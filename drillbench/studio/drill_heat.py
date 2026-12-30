@@ -28,6 +28,7 @@ METERS = (
     "to_air_j",
     "to_water_j",
     "effluent_j",
+    "water_j",
     "bulk_c",
     "contact_max_c",
 )
@@ -212,9 +213,6 @@ class Domain:
         s = self.spec
         q["stored_j"] = float(
             np.sum(self.capacity * self.left * (self.t - s.initial_c))
-        )
-        q["water_j"] = float(
-            WATER_C * s.bath.volume_ml * (q["bulk_c"] - s.bath.inlet_c)
         )
         q["to_bone_j"] = q["input_j"] * s.bone
         q["to_burr_j"] = q["input_j"] * (1 - s.bone)

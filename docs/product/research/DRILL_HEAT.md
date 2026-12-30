@@ -166,14 +166,19 @@ python -m scripts.research.drill_work .build/drill --out work.json
 
 물속에서는 뼈에 가지 않은 열이 일단 버로 간 뒤 같은 단계에 전부 물로
 넘어간다고 둔다. 그 절반만 물로 넘기는 경우와 비교한다. 두 경우 모두
-버의 온도와 자루 방향 전도를 따로 풀지 않는다. 공기 중에는 뼈로
+버의 온도와 자루 방향 전도를 따로 풀지 않는다. 예를 들어 공구 열용량을
+0.05 J/K로 가정하면 5 W를 혼자 받아 열을 내보내지 않을 때 초당
+100°C 상승한다. 물속에서 열이 계속 버에만 남기 어려운 이유다.
+열용량과 버에서 물로 넘기는 비율은 장비 실측값이 아니다. 공기 중에는 뼈로
 들어가지 않은 열을 공구 쪽에 남겨 둔다. **뜨거운 버가 뼈로 다시 열을
 넘기는 경로가 빠져 건식 온도가 낮게 나올 수 있다.** 공기와 골 표면의
 막 계수는 [드릴 열 연구의 규모](https://pmc.ncbi.nlm.nih.gov/articles/PMC6059311/)를
 따라 10 W/(m²·K)로 가정한다.
 
 물은 한 온도로 완전 혼합한다고 두고 한 단계 평균 열유속에 대해 유입·배출을
-지수식으로 적분한다. 물 2 mL만 따로 놓고 일정하게 10 W를 모두 넣으면
+지수식으로 적분한다. 유입 온도에 대한 초과 에너지를 J로 누적해
+매 단계 절대온도를 더할 때 작은 온도 변화가 반올림으로 사라지는
+문제를 피했다. 물 2 mL만 따로 놓고 일정하게 10 W를 모두 넣으면
 150 mL/min 유입에서 정상 상승은 0.963°C, 유입이 끊기면 초당 1.204°C다.
 이 계산은 남은 뼈의 온도를 알려 주지 않는다.
 
@@ -318,4 +323,12 @@ python -m scripts.research.drill_film --device cpu --out film.json
 ```sh
 python -m scripts.research.drill_series .build/thermal .build/drill work.json film.json --workers 2
 python -m scripts.research.drill_series .build/thermal .build/drill work.json film.json --out series.json
+python -m scripts.research.drill_report series.json film.json work.json
 ```
+
+[결과 검산](../../../scripts/research/drill_report.py)에는 같은 버전의
+코드와 위 세 JSON 파일만 필요하다. 물 속도나 절삭 기록을 다시 계산하거나
+GPU를 열지 않는다. 기본 범위는 1/3 mm, 2 ms의 가열 조건으로만 만든다.
+종료 시에도 온도 눈금을 넘는 경우는 `open_43`과 `open_47`에 따로 센다.
+각각 같은 두께와 계수에서 격자 또는 간격 하나만 바꾼 짝의 차이를 출력한다.
+양수는 더 촘촘한 쪽이 큰 값이다.

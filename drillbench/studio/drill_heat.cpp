@@ -9,7 +9,7 @@
 namespace {
 using std::vector;
 
-enum Meter { INPUT, CHIPS, VAPOR, TOOL, AIR, WATER, EFFLUENT, BATH_C, LOCAL_MAX };
+enum Meter { INPUT, CHIPS, VAPOR, TOOL, AIR, WATER, EFFLUENT, STORED, BATH_C, LOCAL_MAX };
 enum Setting {
     H,
     INITIAL,
@@ -212,9 +212,12 @@ struct Plate {
         double a = dt * p[REPLACEMENT];
         double change = -std::expm1(-a);
         double kept = (a > 0 ? change / a : 1.);
-        double prev = meter[BATH_C] - p[INLET];
-        meter[EFFLUENT] += p[BATH_CAP] * prev * change + (1 - kept) * gain;
-        meter[BATH_C] = p[INLET] + prev * (1 - change) + kept * gain / p[BATH_CAP];
+        // Store excess energy directly. Accumulating absolute Celsius
+        // loses the small increments near the inlet temperature.
+        double advected = meter[STORED] * change;
+        meter[EFFLUENT] += advected + (1 - kept) * gain;
+        meter[STORED] += kept * gain - advected;
+        meter[BATH_C] = p[INLET] + meter[STORED] / p[BATH_CAP];
     }
 
     void measure(double *out) const {

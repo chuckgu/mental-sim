@@ -10,9 +10,7 @@ from time import perf_counter
 import json
 import numpy as np
 
-from drillbench.studio.current import STOCK, FREE
 from drillbench.studio.lamina import RADIUS, Experiment
-from drillbench.studio.lavage import Lavage, Suction
 from drillbench.studio.wet import irrigate
 from drillbench.studio.saline import RHO, MU, IRRIGATION
 from drillbench.studio.thermometry import PROPERTIES, Tissue
@@ -22,6 +20,8 @@ REACH_MM = 1.0
 
 
 def adjacent(kind):
+    from drillbench.studio.current import STOCK, FREE
+
     rock = kind == STOCK
     touch = np.zeros_like(rock)
     for axis in range(3):
@@ -68,6 +68,8 @@ def distribution(frames):
 
 
 def collect(device):
+    from drillbench.studio.lavage import Lavage, Suction
+
     case = Experiment()
     if case.version != 1:
         raise ValueError("Use the original wash")
