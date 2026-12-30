@@ -26,6 +26,8 @@ class Response:
     peak_mm: float
     min_j: float
     iterations: int
+    burr_mm2: float
+    lip_mm2: float
 
 
 def attach(world, body):
@@ -127,6 +129,8 @@ class CompliantDrive(Drive):
                 float(np.linalg.norm(t.x - body.rest, axis=1).max()),
                 t.min_j,
                 t.iterations,
+                burr.area_mm2,
+                lip.area_mm2,
             )
         )
         # Once the unloaded body has relaxed to roundoff, avoid solving a
