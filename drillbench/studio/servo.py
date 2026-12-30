@@ -73,6 +73,7 @@ class Sample:
     crush_j: float
     stored_j: float
     work_residual_j: float
+    max_local_bite_um: float
 
     @property
     def lag_mm(self):
@@ -617,5 +618,8 @@ class Drive:
             plastic,
             energy,
             residual,
+            float(c.edge_um[c.take > 0].max())
+            if c is not None and c.take.any()
+            else 0.0,
         )
         return self.last

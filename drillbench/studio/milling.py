@@ -11,6 +11,7 @@ import math
 import numpy as np
 
 from .contact_law import frozen
+from .fluted import fitted, FLUTED, MAX_BITE_UM
 from .cut import Layer, Mechanism, PhaseStep, PARCEL, MARROW, EMPTY, kinetic_j
 from .fragments import chip_um, COARSE_MM
 from .material import Composition
@@ -43,6 +44,8 @@ class Mill:
     ejection_fraction: float = SLIP
     population: Population = Population()
     composition: Composition = Composition()
+    burr: str = "diamond"
+    normal_ratio: float | None = None
 
     def __post_init__(self):
         params = (
@@ -71,7 +74,72 @@ class Mill:
             or not 1 <= self.edges <= 64
         ):
             raise ValueError("Invalid mill")
-        frozen(self.law)
+        # Resolve now so a mismatched family cannot reach the solver.
+        _ = self.coefficients
+
+    @classmethod
+    def for_stage(cls, stage):
+        if stage == "bulk":
+            return cls(
+                burr="fluted", law=FLUTED, normal_ratio=1.0, edges=8, rpm=80000.0
+            )
+        if stage == "finish":
+            return cls()
+        raise ValueError("Unknown offline milling stage")
+
+    @property
+    def coefficients(self):
+        if (
+            self.burr == "fluted"
+            and self.law == FLUTED
+            and type(self.normal_ratio) in (float, int)
+        ):
+            return fitted(self.normal_ratio, self.edges)
+        if (
+            self.burr == "diamond"
+            and self.normal_ratio is None
+            and isinstance(self.law, str)
+        ):
+            return frozen(self.law)
+        raise ValueError("Tool and force law do not match")
+
+    @property
+    def tool_id(self):
+        return f"ball-{self.burr}/1"
+
+    def observe(self):
+        """Public mounting state. The coefficient set stays internal."""
+        return dict(
+            tool_id=self.tool_id,
+            burr=self.burr,
+            diameter_mm=self.diameter,
+            aspect=self.aspect,
+        )
+
+    def outside(self, rpm, feed, max_bite_um, *, angle=None, depth=None):
+        """Geometric warnings for reports, never a claim of tissue validity."""
+        if self.burr == "fluted":
+            diameter = 5.0
+            speeds = (80000.0, 80000.0)
+            feeds = (1.0, 8.0)
+            depths = (0.62, 1.64)
+            reference_angle = 20.0
+        else:
+            diameter = 4.0
+            speeds = (20000.0, 60000.0)
+            feeds = (1 / 3, 1.0)
+            depths = (0.2, 0.4)
+            reference_angle = 0.0
+        checks = dict(
+            diameter=self.diameter != diameter,
+            aspect=self.aspect != 1.0,
+            rpm=not speeds[0] <= rpm <= speeds[1],
+            feed=not feeds[0] <= feed <= feeds[1],
+            angle=angle is not None and abs(angle - reference_angle) > 1.0e-6,
+            depth=depth is not None and not depths[0] <= depth <= depths[1],
+            local_bite=self.burr == "fluted" and max_bite_um > MAX_BITE_UM,
+        )
+        return tuple(k for k, v in checks.items() if v)
 
     @property
     def radius(self):
@@ -139,7 +207,7 @@ class CuttingGrid:
         self.layers = layers
         self.costs = mill.composition.work_scale * mill.resistance
         self.fractions = mill.composition.mineral
-        self.law = frozen(mill.law)
+        self.law = mill.coefficients
         self.field = np.array(initial, dtype="f", order="C", copy=True)
         self.solid = initial >= 0.5
         self.wear = np.zeros(self.shape)
