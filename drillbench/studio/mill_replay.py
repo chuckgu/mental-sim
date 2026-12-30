@@ -368,11 +368,13 @@ class Replay:
         return packet
 
 
+VACUUM = {"wet-sweep-bleed": -80.0, "wet-sweep-closed": None}
 WET = {
     f"wet-{path}-{action}": (path, action)
     for path in ("sweep", "narrow")
     for action in ("none", "beside", "portal", "late", "inside")
 }
+WET.update({name: ("sweep", name.split("-")[-1]) for name in VACUUM})
 
 
 class Trials:
@@ -426,13 +428,28 @@ class Trials:
                     self.tapes[path] = irrigate(PRESETS[path])
                 self.update(name, 0, len(self.tapes[path].trial.frames))
                 try:
-                    run = evaluate(
-                        self.tapes[path],
-                        controller(action),
-                        capture=True,
-                        progress=lambda done, total: self.update(name, done, total),
-                    )
-                    self.remember(name, WetReplay(run, action, reused=not new))
+
+                    def progress(done, total):
+                        self.update(name, done, total)
+
+                    if name in VACUUM:
+                        from .bleed import hydrate, reference
+                        from .bleed_replay import BleedReplay
+
+                        choose = reference(path, vacuum=VACUUM[name])
+                        run = hydrate(
+                            self.tapes[path], choose, capture=True, progress=progress
+                        )
+                        replay = BleedReplay(run, action, reused=not new)
+                    else:
+                        run = evaluate(
+                            self.tapes[path],
+                            controller(action),
+                            capture=True,
+                            progress=progress,
+                        )
+                        replay = WetReplay(run, action, reused=not new)
+                    self.remember(name, replay)
                 except Exception:
                     self.update(name, 0, 0)
                     raise

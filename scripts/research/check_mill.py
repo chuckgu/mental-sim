@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 from scripts.check_studio import running
 
 
-def check(browser, port, folder=None, *, theme="light", axe=None):
+def check(browser, port, folder=None, *, theme="light", axe=None, bleed=False):
     base = f"http://127.0.0.1:{port}/"
     p = browser.new_page(viewport={"width": 1500, "height": 960}, accept_downloads=True)
     errors = []
@@ -88,6 +88,88 @@ def check(browser, port, folder=None, *, theme="light", axe=None):
         p.click("#play")
         assert not observed["faded"] and min(observed["frames"]) > 0, observed
         print("Playback", theme, observed, flush=True)
+
+    if bleed:
+        for open_valve, name in [
+            (True, "wet-sweep-bleed"),
+            (False, "wet-sweep-closed"),
+        ]:
+            start = time.monotonic()
+            if open_valve:
+                p.goto(base + "?lab=milling&preset=" + name)
+                if theme == "dark":
+                    p.click("#theme")
+                    get("html[data-theme=dark]").wait_for()
+            else:
+                p.evaluate("window.wetCounts = []")
+                get("#path").select_option(name)
+            wait_run(name)
+            counts = p.evaluate("window.wetCounts")
+            if time.monotonic() - start > 10:
+                assert any(0 < d < n for d, n, _ in counts), counts
+            assert all(
+                0 <= d <= n == 201 and pct == (100 * d) // n for d, n, pct in counts
+            )
+            print(name, "progress", len(counts), counts[:1], counts[-1:], flush=True)
+            assert "l4-bleed/1" in get("#build").text_content()
+            assert get("#metric").input_value() == "pressure_mmhg"
+            assert get("#timeline").get_attribute("max") == "200"
+            assert "170 mL/min" not in get("#context").text_content()
+            for value in ("28", "37"):
+                assert value in get("#along").text_content()
+                assert get(f'#plot [data-mmhg="{value}"] path').count() == 1
+            assert "mmHg" in get("#reading").inner_text()
+            assert "정맥로" in get("#eventList").text_content()
+            assert get("[data-signal]").count() == 6
+            capture(name, audit=True)
+            check_strength()
+            p.click("#mechanics")
+            assert "출혈" in get("#dialog table").inner_text()
+            p.click("#closeModal")
+            p.click('[data-signal="blood_ml_min"]')
+            assert "mL/min" in get("#reading").inner_text()
+            assert get("#plot [data-mmhg]").count() == 0
+            get("#metric").select_option("blood_pct")
+            assert "10 Hz" in get("#mechanics").text_content()
+            seek(200)
+            p.click("[data-panel=score]")
+            summary = get("#reportTable").inner_text()
+            assert (
+                "저시야" in summary
+                and "NaN" not in summary
+                and "undefined" not in summary
+            )
+            capture(name + "-score", audit=True)
+            with p.expect_download() as output:
+                p.click("#export")
+            with np.load(output.value.path(), allow_pickle=False) as data:
+                rows = data["fluid"]
+                s = json.loads(str(data["summary"]))["saline"]
+                assert s["task"] == "l4-bleed/1"
+                assert s["lesion"]["pressure_mmhg"] == 28.0 and s["alarm_mmhg"] == 37
+                assert bool(rows["on"][-1]) == open_valve
+                assert (rows["flow_ml_min"].max() > 0.0) == open_valve
+                assert rows["vacuum_mmhg"][-1] == (-80 if open_valve else 0)
+                assert rows["field_combined_rgb"].shape == (201, 3)
+                assert np.isclose(rows["blood_ml"][-1], s["blood_ml"])
+                print(name, "total blood (mL)", s["blood_ml"], flush=True)
+            p.click("[data-panel=signals]")
+            get("#metric").select_option("pressure_mmhg")
+        p.set_viewport_size({"width": 390, "height": 844})
+        capture("bleed-mobile", audit=True)
+        p.click("#language")
+        get("html[lang=en]").wait_for()
+        wait_run("wet-sweep-closed")
+        assert "Source" in get("#along").text_content()
+        capture("bleed-mobile-en", audit=True)
+        get("#path").select_option("sweep")
+        wait_run()
+        assert get("#metric").input_value() == "load_n"
+        assert get("#metric [value=pressure_mmhg]").count() == 0
+        assert not errors, errors
+        p.close()
+        print(f"Pressure gauge, blood, playback and both valve states passed ({theme})")
+        return
 
     p.goto(base + "?lab=milling")
     wait_run()
@@ -280,6 +362,9 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path)
     parser.add_argument("--theme", choices=("light", "dark"), default="light")
     parser.add_argument("--axe", type=Path, help="Local axe.min.js for WCAG checks")
+    parser.add_argument(
+        "--bleed", action="store_true", help="Check the two pressure presets"
+    )
     args = parser.parse_args()
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)
@@ -293,7 +378,7 @@ if __name__ == "__main__":
         )
         try:
             start = time.monotonic()
-            check(b, port, args.out, theme=args.theme, axe=args.axe)
+            check(b, port, args.out, theme=args.theme, axe=args.axe, bleed=args.bleed)
             print(f"Elapsed {time.monotonic() - start:.2f} s")
         finally:
             b.close()

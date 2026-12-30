@@ -8,6 +8,45 @@
 수술 공간에서 대기압을 뺀 값이다. MAC 격자의 국소 압력차는 상대값이며
 기준 압력이 정해지지 않은 투영 결과로 뼈의 출혈을 켜거나 끄지 않는다.
 
+## Studio에서 압력과 출혈 비교
+
+서버를 시작한 뒤 [밸브를 닫은 실험](http://127.0.0.1:8780/?lab=milling&preset=wet-sweep-closed)과
+[−80 mmHg 실험](http://127.0.0.1:8780/?lab=milling&preset=wet-sweep-bleed)을 연다.
+두 실험에서 수액 높이는 50 cm이고, 석션 관은 같은 경로로 움직인다.
+밸브를 닫으면 관이 물길에 남아 있어도 흡입 유량은 0이다. 처음에는 20초의
+쓸기를 계산하고 201개 관측을 준비한다. [세척 재생](LAVAGE.md)과 합쳐
+가장 최근의 세 기록을 서버 메모리에 보관한다.
+
+1. **공간 압력** 그래프의 점선은 골내압 28과 경보값 37 mmHg다. 골내압은
+   이 실험에 지정한 원천압이며 경보값은 합성 과제의 설정이다. 아래 수치는
+   정책에 제공하는 센서 입력과 구분되는 사후 측정값이다.
+2. **이벤트**에서 정맥로가 처음 열린 관측으로 옮긴다. 실제 개방 시각은
+   `summary.saline.first_vein_s`에, 그 직후 10 Hz 표본은 이벤트에 있다.
+   **측정값**에서 흡입, 관류, 출혈 유량을 비교한다. 석션을 강하게 해도
+   개구가 막히면 흡입 유량이 줄어든다.
+3. **녹색 투과율**은 가루와 혈액을 함께 본 값이다. **가루만**과
+   **혈액만**을 골라 같은 시각의 영향을 나눠 보고 **평가**에서 누적
+   저시야 절삭, 출혈량, 압력 초과 시간과 회복 여부를 확인한다.
+   현재 가상 내시경 영상은 입자와 퇴적물을 그린다. 혈액이 흡수하는 빛은
+   채널별 수치에 반영되며 화면 색에는 아직 적용하지 않았다.
+   이 실험의 고정 정책은 드릴을 일시 정지하거나 지혈을 요청하지 않는다.
+4. **NPZ**의 `fluid`에는 밸브 `on`, 지령 `vacuum_mmhg`,
+   실제 `flow_ml_min`과 `pressure_mmhg`, 혈액·관류 수지가 들어 있다.
+   예를 들어 `field_blood_rgb`는 혈액만의 투과율,
+   `floor_combined_rgb`는 두 성분을 합친 바닥 가시율이다. RGB 순서로
+   0~1이고 `floor_valid`가 거짓인 표본은 바닥 계산에서 제외한다.
+   `field_q1_dust_rgb` 등은 부유 가루 소광 효율만 바꾼 대조다.
+
+[압력 재생](../../../drillbench/studio/bleed_replay.py) · [동기 검사](../../../tests/test_research_bleed_replay.py) · [브라우저 검사](../../../scripts/research/check_mill.py)
+
+```sh
+python -m unittest discover -s tests -p 'test_research_bleed_replay.py'
+python -m scripts.research.check_mill --port 8780 --bleed --theme light --axe axe.min.js
+python -m scripts.research.check_mill --port 8780 --bleed --theme dark --axe axe.min.js
+```
+
+두 화면 검사는 Playwright·Chromium과 로컬에 준비한 axe-core 파일을 사용한다.
+
 ## 근거와 가정
 
 |항목|사용한 값|근거와 한계|

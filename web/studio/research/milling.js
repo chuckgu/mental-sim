@@ -25,6 +25,8 @@ const presets = {
   narrow: L("좁은 진입", "Narrow entry"),
   "wet-sweep-inside": L("쓸기 · 홈 안 석션", "Sweep · in-groove suction"),
   "wet-narrow-inside": L("좁은 진입 · 석션", "Narrow · suction"),
+  "wet-sweep-closed": L("출혈 · 밸브 닫힘", "Bleed · closed"),
+  "wet-sweep-bleed": L("출혈 · −80 mmHg", "Bleed · −80 mmHg"),
   forced: L("과부하", "Overload"),
   locked: L("무회전", "Spindle off"),
 };
@@ -38,6 +40,9 @@ const labels = {
   wash: L("세척", "Wash"),
   inside: L("홈 안 석션", "In-groove suction"),
   suction: L("흡입 시작", "Suction on"),
+  bleeding: L("출혈 시작", "Bleeding begins"),
+  vein: L("정맥로 노출", "Vein exposed"),
+  pressure: L("압력 경보", "Pressure alert"),
   clear: L("바닥 시야 회복", "Floor visible"),
   contact: L("관 접촉", "Tube contact"),
   alarm: L("하중 경보", "Load alert"),
@@ -75,7 +80,31 @@ const fluid = {
   floor_haze_pct: [L("부유물 손실", "Haze loss"), "%", 1],
   floor_cover_pct: [L("퇴적물 손실", "Cover loss"), "%", 1],
 };
-const metrics = { ...fluid, ...mechanical };
+const perfusion = {
+  pressure_mmhg: [L("공간 압력", "Pressure"), "mmHg", 1],
+  flow_ml_min: fluid.flow_ml_min,
+  blood_ml_min: [L("출혈 유량", "Bleed rate"), "mL/min", 3],
+  blood_ml: [L("누적 출혈", "Blood loss"), "mL", 4],
+  transmission_pct: [L("녹색 투과율", "Green light"), "%", 1],
+  floor_visible_pct: [L("녹색 바닥 가시율", "Visible floor G"), "%", 1],
+  inlet_ml_min: [L("관류 유량", "Inflow"), "mL/min", 1],
+  portal_ml_min: [L("포털 유량", "Outflow"), "mL/min", 1],
+  height_cm: [L("수액 높이", "Reservoir"), "cm", 1],
+  seal_mn: [L("막힘 흡착력", "Seal force"), "mN", 2],
+  red_pct: [L("빨강 투과율", "Red light"), "%", 1],
+  blue_pct: [L("파랑 투과율", "Blue light"), "%", 1],
+  dust_pct: [L("가루만 · 녹색", "Dust only G"), "%", 1],
+  blood_pct: [L("혈액만 · 녹색", "Blood only G"), "%", 1],
+  blood_suction_ml: [L("흡입 혈액", "Blood in suction"), "mL", 4],
+  blood_portal_ml: [L("배출 혈액", "Blood at portal"), "mL", 4],
+  pressure_above_37_s: [L("37 mmHg 초과", "Over 37 mmHg"), "s", 3],
+  blind_cutting_s: [L("저시야 절삭", "Low visibility cut"), "s", 3],
+  wall_mm2: [L("노출 해면골", "Exposed wall"), "mm²", 2],
+  floor_haze_pct: [L("가루 가림", "Dust loss"), "%", 1],
+};
+const hasBlood = () => replay?.summary.task === "l4-bleed/1";
+const measures = () => (hasBlood() ? perfusion : replay.fluid ? fluid : mechanical);
+let metrics = mechanical;
 const pct = (x) => (x == null ? "—" : fmt(x, 1) + "%");
 const seconds = (t) => fmt(t, 3) + " s";
 const title = L("L4 후궁 쓸기", "L4 lamina milling");
@@ -115,11 +144,14 @@ const cache = new Map();
 function chart() {
   const s = replay.summary,
     key = $("metric").value,
-    d = Object.hasOwn(fluid, key) ? replay.fluid : replay.signals;
+    d = Object.hasOwn(mechanical, key) ? replay.signals : replay.fluid;
   const data = d[key],
     bound = key === "load_n" ? s.entry_alarm_n : 0;
   const peak = Math.max(0, ...data.filter(Number.isFinite));
-  const ceiling = Math.max(1e-8, bound, key.endsWith("_pct") ? 100 : peak);
+  const gauge = key === "pressure_mmhg" ? s.saline : null;
+  const ceiling = gauge
+    ? 1.1 * Math.max(gauge.alarm_mmhg, gauge.lesion.pressure_mmhg, peak)
+    : Math.max(1e-8, bound, key.endsWith("_pct") ? 100 : peak);
   const x = (i) => fmt((360 * d.time_s[i]) / s.elapsed_s, 2);
   const y = (v) => fmt(115 - (105 * v) / ceiling, 2);
   // Keep both local extrema, in temporal order, in each pixel column.
@@ -134,8 +166,7 @@ function chart() {
       if (data[j] < data[a]) a = j;
       if (data[j] > data[b]) b = j;
     }
-    for (const k of a === b ? [a] : [Math.min(a, b), Math.max(a, b)])
-      points.push(x(k) + "," + y(data[k]));
+    for (const k of a === b ? [a] : [Math.min(a, b), Math.max(a, b)]) points.push(x(k) + "," + y(data[k]));
   }
   let guard = "";
   if (bound) {
@@ -145,9 +176,21 @@ function chart() {
     }
     guard += "H360";
   }
+  let ticks = "",
+    legend = "";
+  if (gauge) {
+    const source = gauge.lesion.pressure_mmhg,
+      alarm = gauge.alarm_mmhg;
+    const tick = (p, label, color) =>
+      `<g data-mmhg="${p}"><path stroke="var(--${color})" stroke-dasharray="4 4" d="M0 ${y(p)}H330"/><text x="358" y="${y(p)}" dy=".35em" text-anchor="end" font-size="12" fill="var(--${color})">${p}<title>${label} ${p} mmHg</title></text></g>`;
+    const origin = L("골내압", "Source"),
+      threshold = L("모사 경보", "Sim alert");
+    ticks = tick(source, origin, "muted") + tick(alarm, threshold, "amber");
+    legend = `${origin} ${source} · ${threshold} ${alarm} mmHg`;
+  }
   $("plot").innerHTML =
     [12, 46, 80, 115].map((v) => `<path class="gridLine" d="M0 ${v}H360"/>`).join("") +
-    (bound ? `<path class="reference" fill="none" d="${guard}"/>` : "") +
+    (bound ? `<path class="reference" fill="none" d="${guard}"/>` : ticks) +
     `<polyline points="${points.join(" ")}" class="signalLine"/><path id="cursor" d="M0,3V119" stroke="currentColor" stroke-dasharray="3 3"/><circle id="valueDot" r="4" fill="currentColor"/>`;
   $("plot").dataset.high = ceiling;
   $("plot").setAttribute(
@@ -158,21 +201,23 @@ function chart() {
       " " +
       fmt(peak, metrics[key][2]) +
       " " +
-      metrics[key][1],
+      metrics[key][1] +
+      (legend ? " · " + legend : ""),
   );
   $("mechanics").querySelector("span").textContent = d === replay.fluid ? "10 Hz" : "500 Hz";
   $("along").style.color = bound ? "" : "var(--muted)";
-  $("along").textContent = bound
-    ? labels.alarm + " " + fmt(bound) + " N"
-    : L("최대 ", "Peak ") + fmt(peak, metrics[key][2]) + " " + metrics[key][1];
+  $("along").textContent =
+    legend ||
+    (bound
+      ? labels.alarm + " " + fmt(bound) + " N"
+      : L("최대 ", "Peak ") + fmt(peak, metrics[key][2]) + " " + metrics[key][1]);
 }
 function inspect() {
   if (!replay) return;
   const r = replay.trace[index],
     s = replay.summary,
     key = $("metric").value;
-  const value = (k) =>
-    r[k] == null ? "—" : `${fmt(r[k], metrics[k][2])} <small>${metrics[k][1]}</small>`;
+  const value = (k) => (r[k] == null ? "—" : `${fmt(r[k], metrics[k][2])} <small>${metrics[k][1]}</small>`);
   select($("panelTabs"), "data-panel", tab);
   for (const k of ["signals", "events", "score", "joints"]) show(k, k === tab);
   if (tab === "events") {
@@ -199,7 +244,7 @@ function inspect() {
     if (r[key] != null) $("valueDot").setAttribute("cy", 115 - (105 * r[key]) / +$("plot").dataset.high);
     if (key === "load_n") $("along").textContent = labels.alarm + " " + fmt(r.alarm_n) + " N";
     $("reading").innerHTML = value(key);
-    $("measures").innerHTML = Object.keys(replay.fluid ? fluid : mechanical)
+    $("measures").innerHTML = Object.keys(measures())
       .slice(0, 6)
       .map(
         (k) =>
@@ -220,28 +265,57 @@ function inspect() {
 }
 function report() {
   const s = replay.summary,
-    wash = s.saline;
-  $("sceneName").textContent = wash ? L("L4 · 세척", "L4 · Lavage") : "L4 · M1";
+    wash = s.saline,
+    blood = hasBlood();
+  metrics = wash ? { ...fluid, ...measures(), ...mechanical } : mechanical;
+  $("sceneName").textContent = blood
+    ? L("L4 · 출혈", "L4 · Bleeding")
+    : wash
+      ? L("L4 · 세척", "L4 · Lavage")
+      : "L4 · M1";
   $("build").textContent = s.engine + "  ·  " + s.task;
   const grainButton = document.querySelector('[data-layer="93"]');
   grainButton.title = wash ? L("부유 입자", "Suspended particles") : L("방출 입자", "Emitted grains");
   grainButton.lastChild.nodeValue = grainButton.title;
-  const preferred = wash ? "floor_visible_pct" : "load_n";
+  const preferred = blood ? "pressure_mmhg" : wash ? "floor_visible_pct" : "load_n";
   $("metric").innerHTML = options(
-    Object.entries(wash ? metrics : mechanical).map(([k, [t]]) => [k, t]),
+    Object.keys({ ...measures(), ...metrics }).map((k) => [k, metrics[k][0]]),
     preferred,
   );
   const end = replay.trace.at(-1);
   const floor = wash
     ? [
-        [L("바닥 가시율", "Visible floor"), pct(end.floor_visible_pct)],
+        ...(blood
+          ? [
+              [L("골내압 가정", "Source setting"), fmt(wash.lesion.pressure_mmhg, 1) + " mmHg"],
+              [
+                L("공간 압력 범위", "Pressure range"),
+                fmt(wash.min_pressure_mmhg, 1) + "–" + fmt(wash.max_pressure_mmhg, 1) + " mmHg",
+              ],
+              [perfusion.pressure_above_37_s[0], seconds(wash.pressure_above_37_s)],
+              [perfusion.blind_cutting_s[0], seconds(wash.blind_cutting_s)],
+              [perfusion.blood_ml[0], fmt(wash.blood_ml, 4) + " mL"],
+              [perfusion.blood_suction_ml[0], fmt(end.blood_suction_ml, 4) + " mL"],
+              [
+                L("가루만 회복", "Dust recovery"),
+                wash.dust_recovery_s == null ? L("미회복", "Not recovered") : seconds(wash.dust_recovery_s),
+              ],
+              [
+                L("함께 회복", "Joint recovery"),
+                wash.censored ? L("미회복", "Not recovered") : seconds(wash.recovery_s),
+              ],
+            ]
+          : []),
+        [metrics.floor_visible_pct[0], pct(end.floor_visible_pct)],
         [
           L("버 이탈 후 회복", "After clearance"),
           wash.censored ? L("미회복", "Not recovered") : seconds(wash.after_clear_s),
         ],
-        [L("홈 퇴적 광물", "Bed mineral"), volume(wash.mineral_on_floor_mm3)],
+        ...(blood ? [] : [[L("홈 퇴적 광물", "Bed mineral"), volume(wash.mineral_on_floor_mm3)]]),
         [L("흡입 광물", "Collected mineral"), volume(end.captured_mm3)],
-        [L("석션 이동", "Tube travel"), fmt(wash.travel_mm) + " mm"],
+        ...(blood
+          ? [[L("최대 흡착력", "Peak seal force"), fmt(wash.max_seal_mn) + " mN"]]
+          : [[L("석션 이동", "Tube travel"), fmt(wash.travel_mm) + " mm"]]),
         [labels.contact, wash.contacts + " · " + seconds(wash.contact_s)],
         [L("수중 묶음 수", "Wet packets"), String(wash.packets)],
         [
@@ -275,6 +349,9 @@ function report() {
       [L("계산 시간", "Computed in"), seconds(s.wall_s)],
       [L("계산 / 모사", "Wall / sim"), fmt(s.wall_per_sim_s) + "×"],
     ]) +
+    (blood
+      ? `<p class="note">${L("37 mmHg는 합성 과제의 경보값입니다. 골내압은 모사 조건으로 두고 실행이 끝난 뒤 공개합니다. 녹색 투과율이 50% 아래인 동안 실제로 깎은 시간을 셉니다.", "37 mmHg is a synthetic task alarm. The model reveals source pressure after the run. Low visibility counts active cutting below 50% green transmission.")}</p>`
+      : "") +
     `<p class="note">${L("합성 평판 파괴 시험입니다. 공구 지름과 각도는 외삽이며 경보는 가상 제어기의 설정입니다.", "Synthetic destructive test. Diameter and inclination are extrapolated. Alerts are model settings.")}</p>`;
   const label = (e) =>
     labels[e.kind] +
@@ -286,10 +363,10 @@ function report() {
     )
     .join("");
   $("pins").innerHTML = replay.events
-    .filter((e) => ["through", "peak", "alarm", "inside", "clear"].includes(e.kind))
+    .filter((e) => ["through", "peak", "alarm", "inside", "clear", "vein", "pressure"].includes(e.kind))
     .map(
       (e) =>
-        `<button class="marker${["alarm", "through"].includes(e.kind) ? " warn" : ""}" data-frame="${e.frame}" style="left:${(100 * e.time_s) / s.elapsed_s}%" aria-label="${label(e)}" title="${label(e)} · ${seconds(e.time_s)}"></button>`,
+        `<button class="marker${["alarm", "through", "pressure"].includes(e.kind) ? " warn" : ""}" data-frame="${e.frame}" style="left:${(100 * e.time_s) / s.elapsed_s}%" aria-label="${label(e)}" title="${label(e)} · ${seconds(e.time_s)}"></button>`,
     )
     .join("");
   const phases = [];
@@ -314,11 +391,22 @@ function report() {
   $("findings").innerHTML =
     `<button data-frame="${focus()}">${outcome(s)} ${s.through ? seconds(s.through_s) + " · +" + fmt(s.jump_mm, 4) + " mm" : ""}</button><button data-frame="${eventFrame("peak")}">${labels.peak} ${fmt(s.peak_force_n)} N</button>`;
   if (wash) {
-    $("context").innerHTML += ` <i></i> ${L("관류", "Inflow")} 170 mL/min`;
+    $("context").innerHTML += blood
+      ? ` <i></i> ${L("수액", "Reservoir")} ${fmt(end.height_cm, 0)} cm`
+      : ` <i></i> ${L("관류", "Inflow")} 170 mL/min`;
     const inFrame = eventFrame("inside");
     if (inFrame != null)
       $("findings").innerHTML =
         `<button data-frame="${inFrame}">${labels.inside} ${seconds(replay.trace[inFrame].time_s)}</button><button data-frame="${replay.trace.length - 1}">${L("최종 바닥 가시율", "Final visible floor")} ${pct(end.floor_visible_pct)}</button>`;
+  }
+  if (blood) {
+    const vein = eventFrame("vein"),
+      endFrame = replay.trace.length - 1;
+    $("findings").innerHTML =
+      (vein == null
+        ? ""
+        : `<button data-frame="${vein}">${labels.vein} ${seconds(replay.trace[vein].time_s)}</button>`) +
+      `<button data-frame="${endFrame}">${perfusion.blood_ml[0]} ${fmt(wash.blood_ml, 4)} mL</button>`;
   }
   bindChoices($("sim"), "data-frame", (i) => seek(+i));
   $("path").value = preset;
@@ -344,9 +432,11 @@ function read(i, frame) {
     ? `<b>${labels.inside}</b><span>${fmt(r.flow_ml_min, 0)} mL/min</span>`
     : `<b>${labels[r.phase]}</b><span>${fmt(r.feed_mm_s)} mm/s</span>`;
   for (const name of ["scope", "section"]) $(name).src = "data:image/jpeg;base64," + frame[name];
-  $("scopeNote").innerHTML = frame.wet
-    ? `<span>${L("투과율", "Transmission")} ${pct(r.transmission_pct)}</span><span>${L("바닥", "Floor")} ${pct(r.floor_visible_pct)}</span>`
-    : `<span>${L("입자 표시용", "Display only")} · 20 ms</span><span>${fmt(r.rpm, 0)} rpm</span>`;
+  $("scopeNote").innerHTML = hasBlood()
+    ? `<span>${L("혈액은 수치에만 반영", "Blood in metrics only")}</span><span>G ${pct(r.transmission_pct)}</span>`
+    : frame.wet
+      ? `<span>${metrics.transmission_pct[0]} ${pct(r.transmission_pct)}</span><span>${L("바닥", "Floor")} ${pct(r.floor_visible_pct)}</span>`
+      : `<span>${L("입자 표시용", "Display only")} · 20 ms</span><span>${fmt(r.rpm, 0)} rpm</span>`;
   $("sectionNote").innerHTML =
     `<span>Y ${fmt(frame.fields.y_mm)} mm</span><span>${volume(r.removed_mm3)}</span>`;
   inspect();
@@ -462,11 +552,13 @@ async function load(name) {
     replay = result;
     report();
     view?.changeView(replay.fluid ? "cut" : "detail");
-    const begin = replay.fluid
-      ? Math.min((eventFrame("inside") ?? eventFrame("peak")) + 5, replay.trace.length - 1)
-      : preset === "sweep"
-        ? Math.round((replay.trace.length - 1) * 0.48)
-        : eventFrame("peak");
+    const begin = hasBlood()
+      ? Math.min((eventFrame("vein") ?? eventFrame("peak")) + 6, replay.trace.length - 1)
+      : replay.fluid
+        ? Math.min((eventFrame("inside") ?? eventFrame("peak")) + 5, replay.trace.length - 1)
+        : preset === "sweep"
+          ? Math.round((replay.trace.length - 1) * 0.48)
+          : eventFrame("peak");
     await display(begin, sequence);
     history.replaceState(null, "", `/?lab=milling&preset=${name}`);
   } finally {
@@ -483,19 +575,21 @@ function mechanics() {
   const r = replay.trace[index],
     signals = replay.signals;
   const rows = [];
-  if (replay.fluid && Object.hasOwn(fluid, $("metric").value)) {
-    const keys = [
-      "transmission_pct",
-      "floor_haze_pct",
-      "floor_cover_pct",
-      "floor_visible_pct",
-      "flow_ml_min",
-      "captured_mm3",
-    ];
-    const header = keys.map((k) => `<th>${fluid[k][0]} (${fluid[k][1]})</th>`).join("");
+  if (replay.fluid && !Object.hasOwn(mechanical, $("metric").value)) {
+    const keys = hasBlood()
+      ? ["pressure_mmhg", "flow_ml_min", "inlet_ml_min", "blood_ml_min", "blood_ml", "transmission_pct"]
+      : [
+          "transmission_pct",
+          "floor_haze_pct",
+          "floor_cover_pct",
+          "floor_visible_pct",
+          "flow_ml_min",
+          "captured_mm3",
+        ];
+    const header = keys.map((k) => `<th>${metrics[k][0]} (${metrics[k][1]})</th>`).join("");
     for (const p of replay.trace.slice(Math.max(0, index - 5), index + 6)) {
       rows.push(
-        `<tr><td>${fmt(p.time_s, 1)}</td>${keys.map((k) => `<td>${fmt(p[k], fluid[k][2])}</td>`).join("")}</tr>`,
+        `<tr><td>${fmt(p.time_s, 1)}</td>${keys.map((k) => `<td>${fmt(p[k], metrics[k][2])}</td>`).join("")}</tr>`,
       );
     }
     return modal(
@@ -560,8 +654,8 @@ export async function start(viewer, params) {
   $("export").querySelector("span").textContent = "NPZ";
   $("export").setAttribute("aria-label", L("전체 표본 NPZ 다운로드", "Download NPZ"));
   $("events").querySelector(".note").textContent = L(
-    "이벤트는 실제 계산 시각입니다. 선택하면 직후의 0.1초 재생 프레임을 표시합니다.",
-    "Exact event times. Select an event to see the first replay frame at or after it.",
+    "선택하면 해당 시각 이후 첫 프레임을 표시합니다. 유체 이벤트는 0.1초 간격으로 기록합니다.",
+    "Select an event to see the frame at or just after it. Fluid events are sampled every 0.1 s.",
   );
   $("path").parentElement.firstChild.nodeValue = L("실험", "Run");
   $("path").innerHTML = options(Object.entries(presets), "sweep");
@@ -589,11 +683,15 @@ export async function start(viewer, params) {
     stop();
     modal(
       title,
-      replay?.fluid
-        ? `<p>${L("합성 후궁을 깎는 동안 관류와 포털 흡입이 이어집니다. 버가 물러나면 석션 관이 홈에 들어가 왕복합니다. 관 끝 위치는 시편 윗면 중심을 기준으로 표시합니다.", "Irrigation and portal suction run during milling. Once the burr clears, the tube traverses the groove. Tube positions are relative to the centre of the specimen top.")}</p>
+      hasBlood()
+        ? `<p>${L("후궁 쓸기 중 관 끝 위치와 수액 높이는 두 실험에서 같습니다. 밸브를 닫거나 −80 mmHg로 흡입할 때의 공간 압력과 출혈량을 비교하세요. 실험별 첫 계산에는 몇 분이 걸립니다.", "Both sweeps use the same tube motion and reservoir height. Compare pressure and bleeding with a closed valve and suction at −80 mmHg. First runs take a few minutes.")}</p>
+        <p>${L("점선은 가정한 골내압과 합성 과제의 압력 경보입니다. 골내압과 실제 공간 압력은 실행 후에 공개합니다. 37 mmHg 경보를 임상 기준으로 사용할 수 없습니다.", "Dashed lines show the assumed source pressure and synthetic alarm. True pressures are revealed after the run. The 37 mmHg marker has no clinical use.")}</p>
+        <p>${L("가루와 혈액이 시야를 가리는 정도를 빨강·녹색·파랑으로 계산합니다. 회복은 버가 비킨 뒤 녹색 바닥 가시율 90%가 0.3초 유지되는지로 판정합니다. 회복 시간은 회전 종료부터 셉니다.", "The model measures dust and blood in red, green and blue. Recovery requires at least 90% green floor visibility for 0.3 s after the burr clears. Time runs from spin-down.")}</p>`
+        : replay?.fluid
+          ? `<p>${L("합성 후궁을 깎는 동안 관류와 포털 흡입이 이어집니다. 버가 물러나면 석션 관이 홈에 들어가 왕복합니다. 관 끝 위치는 시편 윗면 중심을 기준으로 표시합니다.", "Irrigation and portal suction run during milling. Once the burr clears, the tube traverses the groove. Tube positions are relative to the centre of the specimen top.")}</p>
     <p>${L("3D 화면은 일부 부유 입자를 확대합니다. 선은 흡입 직전 경로입니다. 내시경은 깊이에 따라 미세 입자의 흐림을 그리고 0.09 mm 이상 입자는 따로 표시합니다. 천장에 붙은 부유물은 시야에서 제외합니다.", "The 3D view enlarges a sample of suspended particles. Trails show the approach to suction. The scope integrates haze to each surface and draws particles of 0.09 mm and larger. Suspension against the lid lies behind the lens.")}</p>
     <p>${L("투과율은 부유물의 영향을 나타냅니다. 바닥 가시율은 절삭 종료 이후 공구 가림과 퇴적물도 반영합니다. 버 이탈 후 90% 이상이 0.3초 이어지면 회복으로 셉니다. 한 번의 합성 실험으로 임상 성능이나 순위를 판단할 수 없습니다.", "Transmission measures haze. After cutting, visible floor also accounts for instruments and deposits. Recovery needs 90% for 0.3 s after burr clearance. A single synthetic run does not establish clinical performance or rank.")}</p>`
-        : `<p>${L("날 버가 합성 후궁을 층별로 쓸어 깎습니다. 실험 목록에서 좁은 진입, 과부하, 무회전을 비교하세요. 절단면에서 공구 표시를 끄면 홈과 잔여판을 볼 수 있습니다.", "A fluted burr sweeps a synthetic lamina. Compare narrow entry, overload and spindle-off runs. Hide the tool in Section to inspect the floor.")}</p>
+          : `<p>${L("날 버가 합성 후궁을 층별로 쓸어 깎습니다. 실험 목록에서 좁은 진입, 과부하, 무회전을 비교하세요. 절단면에서 공구 표시를 끄면 홈과 잔여판을 볼 수 있습니다.", "A fluted burr sweeps a synthetic lamina. Compare narrow entry, overload and spindle-off runs. Hide the tool in Section to inspect the floor.")}</p>
     <p>${L("입자 표식은 방출 후 20 ms까지 초기 속도와 중력으로 움직이고 남은 뼈에 처음 닿으면 멈춥니다. 작은 표식은 알아보기 쉽게 키웠습니다. 수류와 퇴적은 포함하지 않습니다.", "Markers show up to 20 ms of initial motion with gravity, stopping at first contact with the remaining bone. Small markers are enlarged. Water and sediment are excluded.")}</p>
     <p>${L("광물 비율과 제어 한도는 가정이며 임상적으로 검증되지 않았습니다. 기존 프로젝트와 순위는 변경되지 않습니다.", "Mineral fractions and limits are research assumptions without clinical validation. Drafts and ranks are unchanged.")}</p>`,
     );

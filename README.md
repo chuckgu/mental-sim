@@ -14,6 +14,8 @@ For an interactive preview, download [the single-file precision leaderboard](ben
 
 *Studio screen capture. Adapted VerSe 2020 spine under CC BY-SA 4.0 and MuJoCo Menagerie UR5e. See [sources and changes](NOTICE.md).*
 
+[합성 출혈 · 밸브 닫힘](http://127.0.0.1:8780/?lab=milling&preset=wet-sweep-closed) · [같은 절삭 · −80 mmHg](http://127.0.0.1:8780/?lab=milling&preset=wet-sweep-bleed) · [압력과 출혈 실험](docs/product/research/PERFUSION.md) · Studio에서 같은 시편의 공간 압력, 흡입 유량, 출혈량과 시야 변화를 대조합니다. 압력 눈금은 연구용 설정입니다.
+
 [홈 안 석션 재생](http://127.0.0.1:8780/?lab=milling&preset=wet-sweep-inside) · [좁은 진입 재생](http://127.0.0.1:8780/?lab=milling&preset=wet-narrow-inside) · [측정 방법](docs/product/research/LAVAGE.md) · Studio를 시작한 뒤 열면 합성 후궁에서 절삭, 버 후퇴, 세척, 석션을 볼 수 있습니다. 처음 열 때 물과 입자를 계산합니다.
 
 [M1 후궁 쓸기 실험](docs/product/research/LAMINA.md) · [Studio에서 재생](http://127.0.0.1:8780/?lab=milling) · `./studio mill --out lamina.npz`로 가상 후궁 시편의 절삭력, 관통 시점과 입자별 방출 조건을 기록합니다. 기존 순위에는 포함되지 않습니다.

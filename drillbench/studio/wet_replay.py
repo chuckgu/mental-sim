@@ -19,7 +19,6 @@ from .current import BORE, OUTER
 from .lamina import TOP
 from .mill_replay import Replay, shaded, section
 from .sweep import archive
-from .wet import ACCESS_TASK
 from .veil import underwater
 
 CANNULA = 94
@@ -184,6 +183,9 @@ FLUID = np.dtype(
 
 
 class WetReplay(Replay):
+    control_field = "strength_ml_min"
+    valve_field = "on"
+
     def __init__(self, run, name, *, reused=False):
         r = run.tape.trial
         super().__init__(r)
@@ -208,7 +210,12 @@ class WetReplay(Replay):
             wall_per_sim_s=wall / elapsed,
         )
         controls = []
-        self.fluid = np.zeros(len(run.trace), dtype=FLUID)
+        dtype = np.dtype(FLUID.descr)
+        dtype.names = tuple(
+            self.control_field if key == "strength_ml_min" else key
+            for key in FLUID.names
+        )
+        self.fluid = np.zeros(len(run.trace), dtype=dtype)
         trace = []
         for i, (row, snap) in enumerate(zip(run.trace, run.frames, strict=True)):
             current = base[min(i, len(base) - 1)].copy()
@@ -217,6 +224,8 @@ class WetReplay(Replay):
             if i >= len(base):
                 current["phase"] = "wash"
             a = row["action"]
+            on = a[self.valve_field]
+            strength = a[self.control_field]
             mouth = row.get("mouth_mm", a["mouth_mm"])
             installed = mouth is not None
             floor = tuple(row.get(k) for k in SIGHT)
@@ -228,9 +237,9 @@ class WetReplay(Replay):
                 time_s=row["time_s"],
                 transmission_pct=100.0 * row["transmission"],
                 aspirated_ml=row["water_ml"][2],
-                flow_ml_min=row.get(
-                    "suction_ml_min", a["strength_ml_min"] if a["on"] else 0.0
-                ),
+                flow_ml_min=row["suction_ml_min"]
+                if "suction_ml_min" in row
+                else (strength if on else 0.0),
                 suspended_mm3=c["suspended"],
                 deposited_mm3=c["deposited"],
                 captured_mm3=c["aspirated"],
@@ -261,8 +270,8 @@ class WetReplay(Replay):
                 row.get("floor_visible_q1") or 0.0,
                 current["contacts"],
                 current["contact_s"],
-                a["on"],
-                a["strength_ml_min"],
+                on,
+                strength,
                 *row["water_ml"][:2],
                 *(current[k] for k in FIELDS),
                 *(v if v is not None else 0.0 for v in floor),
@@ -277,7 +286,7 @@ class WetReplay(Replay):
         info["fluid"] = {k: self.fluid[k].tolist() for k in ("time_s", *FIELDS)}
         for k in SIGHT:
             info["fluid"][k + "_pct"] = [r[k + "_pct"] for r in trace]
-        if data["task"] == ACCESS_TASK:
+        if run.tape.access:
 
             def first(condition, event):
                 at = next((j for j, r in enumerate(trace) if condition(r)), None)
