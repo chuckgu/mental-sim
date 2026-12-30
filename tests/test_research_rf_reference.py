@@ -71,3 +71,38 @@ class Cooling(TestCase):
         self.assertEqual(sum(x is not None for _, x in q.values()), 4)
         with self.assertRaises(ValueError):
             validate([])
+
+    def test_published_geometry_gates_and_energy_are_recomputable(self):
+        from pathlib import Path
+        import json
+        from scripts.research.rf_reference import design, validate
+
+        data = json.loads(
+            (Path(__file__).parents[1] / "benchmarks/rf-bath.json").read_text()
+        )
+        self.assertEqual(data["schema"], "drillbench.rf-bath/1")
+        rows = data["rows"]
+        self.assertEqual(len(rows), 33)
+        self.assertEqual(data["comparison"], validate(rows))
+        self.assertTrue(all(r["passed"] for r in data["comparison"]))
+        for spec, r in zip(design(), rows, strict=True):
+            self.assertEqual(r["n"], spec["n"])
+            self.assertEqual(r["shape"], spec["shape"])
+            self.assertEqual(r["closure_mm"], spec["closure"])
+            self.assertEqual(r["extent"], spec.get("extent", "reference"))
+            self.assertEqual(r["duration_s"], spec["seconds"])
+            p = r["initial"]
+            self.assertAlmostEqual(p["saline"] + p["csf"] + p["tissue"], 1, places=12)
+            self.assertLessEqual(r["electrical_error"], 1e-7)
+            q = r["pulse"]
+            if not r["duration_s"]:
+                self.assertIsNone(q)
+            else:
+                self.assertLessEqual(q["heat_error"], 1e-6)
+                self.assertLessEqual(q["max_spent"], 1.0)
+                self.assertAlmostEqual(
+                    q["tissue_j"] + q["unheated_liquid_source_j"],
+                    20 * r["duration_s"],
+                    places=8,
+                )
+                self.assertGreaterEqual(r["refreshes"], round(r["duration_s"] / 0.020))

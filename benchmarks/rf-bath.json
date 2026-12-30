@@ -1,0 +1,1240 @@
+{
+  "schema": "drillbench.rf-bath/1",
+  "source": "d11a4f461af656883c493e83823e4008b95973b6a2efbae7569728ae93550cdd",
+  "comparison": [
+    {
+      "n": 3,
+      "shape": "coaxial",
+      "closure_mm": 0.0,
+      "difference_pp": 0.8498596638022224,
+      "difference_c": null,
+      "passed": true
+    },
+    {
+      "n": 6,
+      "shape": "coaxial",
+      "closure_mm": 0.0,
+      "difference_pp": 0.037912597937357795,
+      "difference_c": -0.001428145972603545,
+      "passed": true
+    },
+    {
+      "n": 12,
+      "shape": "coaxial",
+      "closure_mm": 0.0,
+      "difference_pp": 0.02331337753615248,
+      "difference_c": null,
+      "passed": true
+    },
+    {
+      "n": 6,
+      "shape": "coaxial",
+      "closure_mm": 0.88,
+      "difference_pp": 0.002781670915865675,
+      "difference_c": -0.012411254273226313,
+      "passed": true
+    },
+    {
+      "n": 12,
+      "shape": "coaxial",
+      "closure_mm": 0.88,
+      "difference_pp": -0.033929324406594574,
+      "difference_c": null,
+      "passed": true
+    },
+    {
+      "n": 3,
+      "shape": "split",
+      "closure_mm": 0.0,
+      "difference_pp": 0.17478595766115834,
+      "difference_c": null,
+      "passed": true
+    },
+    {
+      "n": 6,
+      "shape": "split",
+      "closure_mm": 0.0,
+      "difference_pp": -0.03372456582218497,
+      "difference_c": -0.011356946405989277,
+      "passed": true
+    },
+    {
+      "n": 12,
+      "shape": "split",
+      "closure_mm": 0.0,
+      "difference_pp": 0.04791284322881584,
+      "difference_c": null,
+      "passed": true
+    },
+    {
+      "n": 6,
+      "shape": "split",
+      "closure_mm": 0.88,
+      "difference_pp": 0.013999311918734492,
+      "difference_c": -0.018444246718559043,
+      "passed": true
+    },
+    {
+      "n": 12,
+      "shape": "split",
+      "closure_mm": 0.88,
+      "difference_pp": -0.02244993151171215,
+      "difference_c": null,
+      "passed": true
+    }
+  ],
+  "rows": [
+    {
+      "n": 3,
+      "shape": "coaxial",
+      "closure_mm": 0.0,
+      "extent": "reference",
+      "fat_s_m": 0.04373296304,
+      "duration_s": 1.0,
+      "initial": {
+        "tissue": 0.057498596638022224,
+        "saline": 0.942495446469217,
+        "csf": 5.956892760642497e-06,
+        "fat": 0.0025806740038850752,
+        "nerve": 8.426864966058035e-05,
+        "vessel": 0.00038767654996745476,
+        "impedance_ohm": 205.72016941080565
+      },
+      "pulse": {
+        "tissue_j": 1.1198692555820655,
+        "solid_vapor_j": 0.0,
+        "unheated_liquid_source_j": 18.880130744417947,
+        "bath_removed_j": 2.975406735024388,
+        "heat_error": 6.966461454183871e-15,
+        "dry_cells": 0,
+        "max_spent": 0.0,
+        "sensor_rise_c": 0.7832541755470857,
+        "neural_exposure": 0.00010122794618721225,
+        "heated_column_mm": 0.0,
+        "first_omega_s": null,
+        "position_mm": [
+          -0.33333333333333304,
+          -1.333333333333333,
+          -7.833333333333333
+        ],
+        "dt_s": 0.001,
+        "last": {
+          "tissue": 0.055368821978867055,
+          "saline": 0.9446253169270671,
+          "csf": 5.8610940656154605e-06,
+          "fat": 0.002546619776783892,
+          "nerve": 8.35452200971074e-05,
+          "vessel": 0.0003486150939421258,
+          "impedance_ohm": 206.22300922071136
+        }
+      },
+      "refreshes": 50,
+      "transitions": 0,
+      "electrical_error": 1.6146235488754482e-09
+    },
+    {
+      "n": 3,
+      "shape": "coaxial",
+      "closure_mm": 0.0,
+      "extent": "local",
+      "fat_s_m": 0.04373296304,
+      "duration_s": 0.0,
+      "initial": {
+        "tissue": 0.04056384718946983,
+        "saline": 0.9594361528105301,
+        "csf": 0.0,
+        "fat": 0.001380504438081442,
+        "nerve": 3.890052414351709e-05,
+        "vessel": 0.0002841418402963358,
+        "impedance_ohm": 219.4462364229122
+      },
+      "pulse": null,
+      "refreshes": 1,
+      "transitions": 0,
+      "electrical_error": 8.702748450545284e-10
+    },
+    {
+      "n": 3,
+      "shape": "coaxial",
+      "closure_mm": 0.88,
+      "extent": "reference",
+      "fat_s_m": 0.04373296304,
+      "duration_s": 1.0,
+      "initial": {
+        "tissue": 0.12204197123886995,
+        "saline": 0.8779525218409563,
+        "csf": 5.506920173824762e-06,
+        "fat": 0.003542943917748252,
+        "nerve": 0.00011352788925863137,
+        "vessel": 0.0013658223128627754,
+        "impedance_ohm": 227.21492970519873
+      },
+      "pulse": {
+        "tissue_j": 2.5319257192723015,
+        "solid_vapor_j": 0.010702685619871078,
+        "unheated_liquid_source_j": 17.468074280727844,
+        "bath_removed_j": 4.058526005799733,
+        "heat_error": 7.5599321389765e-15,
+        "dry_cells": 0,
+        "max_spent": 0.07819318699631969,
+        "sensor_rise_c": 2.0921808168918474,
+        "neural_exposure": 0.00010564113321054431,
+        "heated_column_mm": 0.0,
+        "first_omega_s": 0.274,
+        "position_mm": [
+          -0.33333333333333304,
+          -1.333333333333333,
+          -7.833333333333333
+        ],
+        "dt_s": 0.001,
+        "last": {
+          "tissue": 0.12740458634554552,
+          "saline": 0.8725899666173903,
+          "csf": 5.447037064441331e-06,
+          "fat": 0.0033484438226708407,
+          "nerve": 0.00011266058251608181,
+          "vessel": 0.001157328671786397,
+          "impedance_ohm": 221.44233540226594
+        }
+      },
+      "refreshes": 50,
+      "transitions": 0,
+      "electrical_error": 1.0136985182500185e-09
+    },
+    {
+      "n": 3,
+      "shape": "coaxial",
+      "closure_mm": 0.88,
+      "extent": "local",
+      "fat_s_m": 0.04373296304,
+      "duration_s": 0.0,
+      "initial": {
+        "tissue": 0.09725016273204239,
+        "saline": 0.9027498372679577,
+        "csf": 0.0,
+        "fat": 0.0022485941238226115,
+        "nerve": 6.11348776387933e-05,
+        "vessel": 0.0010242146091290888,
+        "impedance_ohm": 239.11922579027612
+      },
+      "pulse": null,
+      "refreshes": 1,
+      "transitions": 0,
+      "electrical_error": 5.921003383807776e-10
+    },
+    {
+      "n": 3,
+      "shape": "split",
+      "closure_mm": 0.0,
+      "extent": "reference",
+      "fat_s_m": 0.04373296304,
+      "duration_s": 1.0,
+      "initial": {
+        "tissue": 0.07474785957661158,
+        "saline": 0.9251446141315222,
+        "csf": 0.00010752629186635849,
+        "fat": 0.008792335502737593,
+        "nerve": 0.0003449979036512337,
+        "vessel": 0.016135487321177498,
+        "impedance_ohm": 207.69013889710962
+      },
+      "pulse": {
+        "tissue_j": 1.7035292602555427,
+        "solid_vapor_j": 0.3971714607550988,
+        "unheated_liquid_source_j": 18.296470739744393,
+        "bath_removed_j": 3.3471322017613816,
+        "heat_error": 7.119305296712155e-15,
+        "dry_cells": 3,
+        "max_spent": 1.0,
+        "sensor_rise_c": 4.795347836770894,
+        "neural_exposure": 0.00011581819378176903,
+        "heated_column_mm": 0.3333333333333333,
+        "first_omega_s": 0.083,
+        "position_mm": [
+          -0.33333333333333304,
+          -1.333333333333333,
+          -7.833333333333333
+        ],
+        "dt_s": 0.001,
+        "last": {
+          "tissue": 0.06362629373927392,
+          "saline": 0.9362652978022106,
+          "csf": 0.00010840845851572278,
+          "fat": 0.010766152444451543,
+          "nerve": 0.00037576265500893064,
+          "vessel": 0.000839983938114482,
+          "impedance_ohm": 209.04413647483506
+        }
+      },
+      "refreshes": 53,
+      "transitions": 3,
+      "electrical_error": 1.3416921171483625e-09
+    },
+    {
+      "n": 3,
+      "shape": "split",
+      "closure_mm": 0.0,
+      "extent": "local",
+      "fat_s_m": 0.04373296304,
+      "duration_s": 0.0,
+      "initial": {
+        "tissue": 0.07515894839583881,
+        "saline": 0.9248410516041612,
+        "csf": 0.0,
+        "fat": 0.00799849176947162,
+        "nerve": 0.0005308418167785838,
+        "vessel": 0.01655948071355798,
+        "impedance_ohm": 212.70752194157865
+      },
+      "pulse": null,
+      "refreshes": 1,
+      "transitions": 0,
+      "electrical_error": 7.074685677679954e-10
+    },
+    {
+      "n": 3,
+      "shape": "split",
+      "closure_mm": 0.88,
+      "extent": "reference",
+      "fat_s_m": 0.04373296304,
+      "duration_s": 1.0,
+      "initial": {
+        "tissue": 0.19667724165613404,
+        "saline": 0.8032616086514446,
+        "csf": 6.114969242135038e-05,
+        "fat": 0.006681231795634559,
+        "nerve": 0.00020861453719232427,
+        "vessel": 0.013880745028696167,
+        "impedance_ohm": 266.3664514722004
+      },
+      "pulse": {
+        "tissue_j": 4.439495412939836,
+        "solid_vapor_j": 1.2110301405888995,
+        "unheated_liquid_source_j": 15.560504587060194,
+        "bath_removed_j": 4.673638658304953,
+        "heat_error": 9.500703455777854e-15,
+        "dry_cells": 11,
+        "max_spent": 1.0,
+        "sensor_rise_c": 5.636712616400061,
+        "neural_exposure": 0.00011494283829483504,
+        "heated_column_mm": 0.6666666666666666,
+        "first_omega_s": 0.067,
+        "position_mm": [
+          -0.33333333333333304,
+          -1.333333333333333,
+          -7.833333333333333
+        ],
+        "dt_s": 0.001,
+        "last": {
+          "tissue": 0.16592396408294194,
+          "saline": 0.8339949557479914,
+          "csf": 8.108016906671751e-05,
+          "fat": 0.009243593040089735,
+          "nerve": 0.0002944551511519021,
+          "vessel": 0.0012410077752800675,
+          "impedance_ohm": 272.50403824163226
+        }
+      },
+      "refreshes": 55,
+      "transitions": 11,
+      "electrical_error": 1.4457878143295802e-09
+    },
+    {
+      "n": 3,
+      "shape": "split",
+      "closure_mm": 0.88,
+      "extent": "local",
+      "fat_s_m": 0.04373296304,
+      "duration_s": 0.0,
+      "initial": {
+        "tissue": 0.19113711802079889,
+        "saline": 0.8088628819792012,
+        "csf": 0.0,
+        "fat": 0.00646332103461305,
+        "nerve": 0.00033700360017629516,
+        "vessel": 0.013999675043942518,
+        "impedance_ohm": 270.9636110303586
+      },
+      "pulse": null,
+      "refreshes": 1,
+      "transitions": 0,
+      "electrical_error": 7.001393702376143e-10
+    },
+    {
+      "n": 6,
+      "shape": "coaxial",
+      "closure_mm": 0.0,
+      "extent": "reference",
+      "fat_s_m": 0.04373296304,
+      "duration_s": 1.0,
+      "initial": {
+        "tissue": 0.03737912597937358,
+        "saline": 0.9626154473836076,
+        "csf": 5.426637018800074e-06,
+        "fat": 0.0015525382895385804,
+        "nerve": 5.4888333735230634e-05,
+        "vessel": 4.125828433428388e-05,
+        "impedance_ohm": 149.84156864657527
+      },
+      "pulse": {
+        "tissue_j": 0.718137548934696,
+        "solid_vapor_j": 0.0,
+        "unheated_liquid_source_j": 19.281862451065177,
+        "bath_removed_j": 3.0551284706263444,
+        "heat_error": 2.6839021672845926e-14,
+        "dry_cells": 0,
+        "max_spent": 0.0,
+        "sensor_rise_c": 0.24857185402739645,
+        "neural_exposure": 0.00010028257670511418,
+        "heated_column_mm": 0.0,
+        "first_omega_s": null,
+        "position_mm": [
+          -0.4166666666666661,
+          -1.416666666666666,
+          -7.916666666666667
+        ],
+        "dt_s": 0.0005,
+        "last": {
+          "tissue": 0.03541224608967185,
+          "saline": 0.9645823738765409,
+          "csf": 5.380033787464042e-06,
+          "fat": 0.0015127658855582282,
+          "nerve": 5.354443349853982e-05,
+          "vessel": 3.509558215370624e-05,
+          "impedance_ohm": 150.20914277083014
+        }
+      },
+      "refreshes": 50,
+      "transitions": 0,
+      "electrical_error": 3.934122987239128e-09
+    },
+    {
+      "n": 6,
+      "shape": "coaxial",
+      "closure_mm": 0.0,
+      "extent": "local",
+      "fat_s_m": 0.04373296304,
+      "duration_s": 0.0,
+      "initial": {
+        "tissue": 0.02574163570399802,
+        "saline": 0.9742583642960019,
+        "csf": 0.0,
+        "fat": 0.000790074504077057,
+        "nerve": 2.556198953629909e-05,
+        "vessel": 2.7668814528798522e-05,
+        "impedance_ohm": 156.58393880125723
+      },
+      "pulse": null,
+      "refreshes": 1,
+      "transitions": 0,
+      "electrical_error": 2.5180856968572363e-09
+    },
+    {
+      "n": 6,
+      "shape": "coaxial",
+      "closure_mm": 0.88,
+      "extent": "reference",
+      "fat_s_m": 0.04373296304,
+      "duration_s": 1.0,
+      "initial": {
+        "tissue": 0.08002781670915866,
+        "saline": 0.9199671022269487,
+        "csf": 5.081063892712273e-06,
+        "fat": 0.001946701842935006,
+        "nerve": 6.917307899240423e-05,
+        "vessel": 0.00023340572303858024,
+        "impedance_ohm": 159.979297002272
+      },
+      "pulse": {
+        "tissue_j": 1.5857270839768998,
+        "solid_vapor_j": 0.0,
+        "unheated_liquid_source_j": 18.41427291602301,
+        "bath_removed_j": 3.863360470983004,
+        "heat_error": 2.5641145207804075e-14,
+        "dry_cells": 0,
+        "max_spent": 0.0,
+        "sensor_rise_c": 0.8875887457267737,
+        "neural_exposure": 0.00010401867965555896,
+        "heated_column_mm": 0.0,
+        "first_omega_s": null,
+        "position_mm": [
+          -0.4166666666666661,
+          -1.416666666666666,
+          -7.916666666666667
+        ],
+        "dt_s": 0.0005,
+        "last": {
+          "tissue": 0.07902258118829374,
+          "saline": 0.92097241044235,
+          "csf": 5.00836935618863e-06,
+          "fat": 0.0019157875913214943,
+          "nerve": 6.956141338202693e-05,
+          "vessel": 0.0002324779057376672,
+          "impedance_ohm": 159.78094043303244
+        }
+      },
+      "refreshes": 50,
+      "transitions": 0,
+      "electrical_error": 2.3511003802769255e-09
+    },
+    {
+      "n": 6,
+      "shape": "coaxial",
+      "closure_mm": 0.88,
+      "extent": "local",
+      "fat_s_m": 0.04373296304,
+      "duration_s": 0.0,
+      "initial": {
+        "tissue": 0.06278672150747366,
+        "saline": 0.9372132784925266,
+        "csf": 0.0,
+        "fat": 0.0012040081572693001,
+        "nerve": 3.932960289769646e-05,
+        "vessel": 0.00015952451296609313,
+        "impedance_ohm": 165.61848826325212
+      },
+      "pulse": null,
+      "refreshes": 1,
+      "transitions": 0,
+      "electrical_error": 1.4470803388814097e-09
+    },
+    {
+      "n": 6,
+      "shape": "split",
+      "closure_mm": 0.0,
+      "extent": "reference",
+      "fat_s_m": 0.04373296304,
+      "duration_s": 1.0,
+      "initial": {
+        "tissue": 0.04866275434177816,
+        "saline": 0.9512544671490771,
+        "csf": 8.277850914483377e-05,
+        "fat": 0.007237104888240246,
+        "nerve": 0.00030805207534253176,
+        "vessel": 0.0031605160136365966,
+        "impedance_ohm": 177.51012372923122
+      },
+      "pulse": {
+        "tissue_j": 1.0476034586571337,
+        "solid_vapor_j": 0.015582322333333332,
+        "unheated_liquid_source_j": 18.952396541343088,
+        "bath_removed_j": 3.4337148106675097,
+        "heat_error": 2.6024486485892266e-14,
+        "dry_cells": 2,
+        "max_spent": 1.0,
+        "sensor_rise_c": 2.4886430535940107,
+        "neural_exposure": 0.00011811954167550717,
+        "heated_column_mm": 0.16666666666666666,
+        "first_omega_s": 0.061,
+        "position_mm": [
+          -0.4166666666666661,
+          -1.416666666666666,
+          -7.916666666666667
+        ],
+        "dt_s": 0.0005,
+        "last": {
+          "tissue": 0.049148815055527456,
+          "saline": 0.9507690261174205,
+          "csf": 8.215882705211051e-05,
+          "fat": 0.007487803848906054,
+          "nerve": 0.00031134941270858166,
+          "vessel": 0.0017299178396154309,
+          "impedance_ohm": 177.33551452766963
+        }
+      },
+      "refreshes": 52,
+      "transitions": 2,
+      "electrical_error": 3.509207332289619e-09
+    },
+    {
+      "n": 6,
+      "shape": "split",
+      "closure_mm": 0.0,
+      "extent": "local",
+      "fat_s_m": 0.04373296304,
+      "duration_s": 0.0,
+      "initial": {
+        "tissue": 0.047492362882907306,
+        "saline": 0.9525076371170926,
+        "csf": 0.0,
+        "fat": 0.006380201813545856,
+        "nerve": 0.00046359850781627597,
+        "vessel": 0.0031962741761064413,
+        "impedance_ohm": 181.05986618536693
+      },
+      "pulse": null,
+      "refreshes": 1,
+      "transitions": 0,
+      "electrical_error": 2.1575769338644026e-09
+    },
+    {
+      "n": 6,
+      "shape": "split",
+      "closure_mm": 0.88,
+      "extent": "reference",
+      "fat_s_m": 0.04373296304,
+      "duration_s": 1.0,
+      "initial": {
+        "tissue": 0.24913999311918733,
+        "saline": 0.7508106860070783,
+        "csf": 4.9320873734396075e-05,
+        "fat": 0.006000250679395671,
+        "nerve": 0.00019798738320740472,
+        "vessel": 0.003812081223627034,
+        "impedance_ohm": 260.80690553029234
+      },
+      "pulse": {
+        "tissue_j": 5.007714048430597,
+        "solid_vapor_j": 0.8731989412642199,
+        "unheated_liquid_source_j": 14.992285951569606,
+        "bath_removed_j": 5.705017228926428,
+        "heat_error": 2.588527159031081e-14,
+        "dry_cells": 42,
+        "max_spent": 1.0,
+        "sensor_rise_c": 3.981555753281441,
+        "neural_exposure": 0.00012224009455382253,
+        "heated_column_mm": 0.6666666666666666,
+        "first_omega_s": 0.0335,
+        "position_mm": [
+          -0.4166666666666661,
+          -1.416666666666666,
+          -7.916666666666667
+        ],
+        "dt_s": 0.0005,
+        "last": {
+          "tissue": 0.21645009230172946,
+          "saline": 0.7834840750129191,
+          "csf": 6.583268535158327e-05,
+          "fat": 0.008529291558533825,
+          "nerve": 0.0002775674766540246,
+          "vessel": 0.0042871081107939924,
+          "impedance_ohm": 268.51458955823074
+        }
+      },
+      "refreshes": 80,
+      "transitions": 40,
+      "electrical_error": 3.9671344418535315e-09
+    },
+    {
+      "n": 6,
+      "shape": "split",
+      "closure_mm": 0.88,
+      "extent": "local",
+      "fat_s_m": 0.04373296304,
+      "duration_s": 0.0,
+      "initial": {
+        "tissue": 0.2422456754630802,
+        "saline": 0.7577543245369198,
+        "csf": 0.0,
+        "fat": 0.005708284858719794,
+        "nerve": 0.0003134489126998601,
+        "vessel": 0.0037624485947971424,
+        "impedance_ohm": 264.3701069227926
+      },
+      "pulse": null,
+      "refreshes": 1,
+      "transitions": 0,
+      "electrical_error": 2.2728606871730473e-09
+    },
+    {
+      "n": 12,
+      "shape": "coaxial",
+      "closure_mm": 0.0,
+      "extent": "reference",
+      "fat_s_m": 0.04373296304,
+      "duration_s": 0.0,
+      "initial": {
+        "tissue": 0.026233133775361527,
+        "saline": 0.9737649804191616,
+        "csf": 1.8858054772133071e-06,
+        "fat": 0.000969707566762138,
+        "nerve": 3.333085087624773e-05,
+        "vessel": 2.721431407592202e-05,
+        "impedance_ohm": 153.1401963216257
+      },
+      "pulse": null,
+      "refreshes": 1,
+      "transitions": 0,
+      "electrical_error": 7.957699146659115e-09
+    },
+    {
+      "n": 12,
+      "shape": "coaxial",
+      "closure_mm": 0.0,
+      "extent": "local",
+      "fat_s_m": 0.04373296304,
+      "duration_s": 0.0,
+      "initial": {
+        "tissue": 0.02585305650665376,
+        "saline": 0.9741469434933463,
+        "csf": 0.0,
+        "fat": 0.0008364379065186869,
+        "nerve": 2.844860256457852e-05,
+        "vessel": 2.65142739816899e-05,
+        "impedance_ohm": 153.63966937655218
+      },
+      "pulse": null,
+      "refreshes": 1,
+      "transitions": 0,
+      "electrical_error": 7.514969500155179e-09
+    },
+    {
+      "n": 12,
+      "shape": "coaxial",
+      "closure_mm": 0.88,
+      "extent": "reference",
+      "fat_s_m": 0.04373296304,
+      "duration_s": 0.0,
+      "initial": {
+        "tissue": 0.054660706755934055,
+        "saline": 0.9453371768220832,
+        "csf": 2.116421982818626e-06,
+        "fat": 0.0013231116569197318,
+        "nerve": 4.546148247062341e-05,
+        "vessel": 0.00013785504393375002,
+        "impedance_ohm": 160.05180878954894
+      },
+      "pulse": null,
+      "refreshes": 1,
+      "transitions": 0,
+      "electrical_error": 4.807609970145777e-09
+    },
+    {
+      "n": 12,
+      "shape": "coaxial",
+      "closure_mm": 0.88,
+      "extent": "local",
+      "fat_s_m": 0.04373296304,
+      "duration_s": 0.0,
+      "initial": {
+        "tissue": 0.053986734322726555,
+        "saline": 0.9460132656772732,
+        "csf": 0.0,
+        "fat": 0.0011685919887982285,
+        "nerve": 4.03337759950191e-05,
+        "vessel": 0.0001351143992588277,
+        "impedance_ohm": 160.5106488900124
+      },
+      "pulse": null,
+      "refreshes": 1,
+      "transitions": 0,
+      "electrical_error": 4.556757926161827e-09
+    },
+    {
+      "n": 12,
+      "shape": "split",
+      "closure_mm": 0.0,
+      "extent": "reference",
+      "fat_s_m": 0.04373296304,
+      "duration_s": 0.0,
+      "initial": {
+        "tissue": 0.04747912843228816,
+        "saline": 0.952441849147552,
+        "csf": 7.902242015969076e-05,
+        "fat": 0.007518306373382887,
+        "nerve": 0.0004095672697946414,
+        "vessel": 0.002962408769570174,
+        "impedance_ohm": 173.89750399092304
+      },
+      "pulse": null,
+      "refreshes": 1,
+      "transitions": 0,
+      "electrical_error": 7.044925169068318e-09
+    },
+    {
+      "n": 12,
+      "shape": "split",
+      "closure_mm": 0.0,
+      "extent": "local",
+      "fat_s_m": 0.04373296304,
+      "duration_s": 0.0,
+      "initial": {
+        "tissue": 0.04641085281423445,
+        "saline": 0.9535891471857654,
+        "csf": 0.0,
+        "fat": 0.0062679195985599605,
+        "nerve": 0.00045905822738798754,
+        "vessel": 0.002963543671614095,
+        "impedance_ohm": 174.27062685115678
+      },
+      "pulse": null,
+      "refreshes": 1,
+      "transitions": 0,
+      "electrical_error": 6.230449839157736e-09
+    },
+    {
+      "n": 12,
+      "shape": "split",
+      "closure_mm": 0.88,
+      "extent": "reference",
+      "fat_s_m": 0.04373296304,
+      "duration_s": 0.0,
+      "initial": {
+        "tissue": 0.2227755006848829,
+        "saline": 0.7771720031124412,
+        "csf": 5.249620267613116e-05,
+        "fat": 0.006332559394891094,
+        "nerve": 0.0002776876487272711,
+        "vessel": 0.0030539169069047118,
+        "impedance_ohm": 246.4580576758524
+      },
+      "pulse": null,
+      "refreshes": 1,
+      "transitions": 0,
+      "electrical_error": 7.368699753693806e-09
+    },
+    {
+      "n": 12,
+      "shape": "split",
+      "closure_mm": 0.88,
+      "extent": "local",
+      "fat_s_m": 0.04373296304,
+      "duration_s": 0.0,
+      "initial": {
+        "tissue": 0.22174305428046243,
+        "saline": 0.7782569457195374,
+        "csf": 0.0,
+        "fat": 0.005540185746487947,
+        "nerve": 0.0003126859697278186,
+        "vessel": 0.003046996408032093,
+        "impedance_ohm": 246.9330430383511
+      },
+      "pulse": null,
+      "refreshes": 1,
+      "transitions": 0,
+      "electrical_error": 6.656770456824427e-09
+    },
+    {
+      "n": 6,
+      "shape": "coaxial",
+      "closure_mm": 0.0,
+      "extent": "reference",
+      "fat_s_m": 0.025,
+      "duration_s": 1.0,
+      "initial": {
+        "tissue": 0.03679700476029075,
+        "saline": 0.9632009266067406,
+        "csf": 2.068632968643121e-06,
+        "fat": 0.0009687766803236106,
+        "nerve": 2.9164386877856252e-05,
+        "vessel": 3.826759480829081e-05,
+        "impedance_ohm": 149.94559830178773
+      },
+      "pulse": {
+        "tissue_j": 0.7064584523186005,
+        "solid_vapor_j": 0.0,
+        "unheated_liquid_source_j": 19.293541547681507,
+        "bath_removed_j": 3.053912384735415,
+        "heat_error": 2.926442672294853e-14,
+        "dry_cells": 0,
+        "max_spent": 0.0,
+        "sensor_rise_c": 0.09612289654976536,
+        "neural_exposure": 9.887509879837132e-05,
+        "heated_column_mm": 0.0,
+        "first_omega_s": null,
+        "position_mm": [
+          -0.4166666666666661,
+          -1.416666666666666,
+          -7.916666666666667
+        ],
+        "dt_s": 0.0005,
+        "last": {
+          "tissue": 0.034834540402465704,
+          "saline": 0.9651634079809381,
+          "csf": 2.0516165961372613e-06,
+          "fat": 0.0009448930462468055,
+          "nerve": 2.835339247263265e-05,
+          "vessel": 3.226370713679322e-05,
+          "impedance_ohm": 150.31136372067243
+        }
+      },
+      "refreshes": 50,
+      "transitions": 0,
+      "electrical_error": 3.866473803700474e-09
+    },
+    {
+      "n": 6,
+      "shape": "coaxial",
+      "closure_mm": 0.0,
+      "extent": "reference",
+      "fat_s_m": 0.078,
+      "duration_s": 1.0,
+      "initial": {
+        "tissue": 0.038300235364543855,
+        "saline": 0.9616862384834074,
+        "csf": 1.3526152048669806e-05,
+        "fat": 0.0024331613572643037,
+        "nerve": 9.32413182534632e-05,
+        "vessel": 4.666471653308185e-05,
+        "impedance_ohm": 149.67109467105558
+      },
+      "pulse": {
+        "tissue_j": 0.7366843708539108,
+        "solid_vapor_j": 0.0,
+        "unheated_liquid_source_j": 19.263315629145985,
+        "bath_removed_j": 3.0574899045659505,
+        "heat_error": 2.8051724197897228e-14,
+        "dry_cells": 0,
+        "max_spent": 0.0,
+        "sensor_rise_c": 0.4525515880526285,
+        "neural_exposure": 0.00010230719828465062,
+        "heated_column_mm": 0.0,
+        "first_omega_s": null,
+        "position_mm": [
+          -0.4166666666666661,
+          -1.416666666666666,
+          -7.916666666666667
+        ],
+        "dt_s": 0.0005,
+        "last": {
+          "tissue": 0.03632874554244625,
+          "saline": 0.963657860476137,
+          "csf": 1.3393981416359888e-05,
+          "fat": 0.0023671204188680343,
+          "nerve": 9.110915265410921e-05,
+          "vessel": 4.0261434747277186e-05,
+          "impedance_ohm": 150.04141817813752
+        }
+      },
+      "refreshes": 50,
+      "transitions": 0,
+      "electrical_error": 4.034409371412265e-09
+    },
+    {
+      "n": 6,
+      "shape": "coaxial",
+      "closure_mm": 0.88,
+      "extent": "reference",
+      "fat_s_m": 0.025,
+      "duration_s": 1.0,
+      "initial": {
+        "tissue": 0.07943100584181316,
+        "saline": 0.9205670472300584,
+        "csf": 1.946928128509835e-06,
+        "fat": 0.0012197144360385245,
+        "nerve": 3.793310973844376e-05,
+        "vessel": 0.00021728625728168488,
+        "impedance_ohm": 160.11886485905322
+      },
+      "pulse": {
+        "tissue_j": 1.5740129932340254,
+        "solid_vapor_j": 0.0,
+        "unheated_liquid_source_j": 18.425987006766142,
+        "bath_removed_j": 3.8646050322685532,
+        "heat_error": 2.5042641818432727e-14,
+        "dry_cells": 0,
+        "max_spent": 0.0,
+        "sensor_rise_c": 0.6112835893215447,
+        "neural_exposure": 0.00010148650178859426,
+        "heated_column_mm": 0.0,
+        "first_omega_s": null,
+        "position_mm": [
+          -0.4166666666666661,
+          -1.416666666666666,
+          -7.916666666666667
+        ],
+        "dt_s": 0.0005,
+        "last": {
+          "tissue": 0.07844285204835139,
+          "saline": 0.9215552353520929,
+          "csf": 1.9125995555316782e-06,
+          "fat": 0.0011951395769450532,
+          "nerve": 3.803213167639653e-05,
+          "vessel": 0.00021600642575858405,
+          "impedance_ohm": 159.9140617866396
+        }
+      },
+      "refreshes": 50,
+      "transitions": 0,
+      "electrical_error": 2.276707405096487e-09
+    },
+    {
+      "n": 6,
+      "shape": "coaxial",
+      "closure_mm": 0.88,
+      "extent": "reference",
+      "fat_s_m": 0.078,
+      "duration_s": 1.0,
+      "initial": {
+        "tissue": 0.08096404472865602,
+        "saline": 0.9190234059884024,
+        "csf": 1.2549282941527026e-05,
+        "fat": 0.003026337382869495,
+        "nerve": 0.00011413702391264175,
+        "vessel": 0.0002613910162305494,
+        "impedance_ohm": 159.7519933809295
+      },
+      "pulse": {
+        "tissue_j": 1.6042335284112483,
+        "solid_vapor_j": 0.0,
+        "unheated_liquid_source_j": 18.395766471588722,
+        "bath_removed_j": 3.861749144792874,
+        "heat_error": 2.5798646099743903e-14,
+        "dry_cells": 0,
+        "max_spent": 0.0,
+        "sensor_rise_c": 1.2507541415669081,
+        "neural_exposure": 0.0001077366578391034,
+        "heated_column_mm": 0.0,
+        "first_omega_s": null,
+        "position_mm": [
+          -0.4166666666666661,
+          -1.416666666666666,
+          -7.916666666666667
+        ],
+        "dt_s": 0.0005,
+        "last": {
+          "tissue": 0.07993902011023823,
+          "saline": 0.9200485579412019,
+          "csf": 1.2421948559844743e-05,
+          "fat": 0.00299849586326386,
+          "nerve": 0.00011538828398651115,
+          "vessel": 0.00026149117916318573,
+          "impedance_ohm": 159.56104647105985
+        }
+      },
+      "refreshes": 50,
+      "transitions": 0,
+      "electrical_error": 2.3574362316174603e-09
+    },
+    {
+      "n": 6,
+      "shape": "split",
+      "closure_mm": 0.0,
+      "extent": "reference",
+      "fat_s_m": 0.025,
+      "duration_s": 1.0,
+      "initial": {
+        "tissue": 0.04597142524340833,
+        "saline": 0.9539961464027822,
+        "csf": 3.242835380932116e-05,
+        "fat": 0.0046390027789344045,
+        "nerve": 0.00020515663046426962,
+        "vessel": 0.0031096611054773726,
+        "impedance_ohm": 178.09299028188525
+      },
+      "pulse": {
+        "tissue_j": 0.9908301241824551,
+        "solid_vapor_j": 0.015582322333333332,
+        "unheated_liquid_source_j": 19.00916987581756,
+        "bath_removed_j": 3.4236755664944765,
+        "heat_error": 2.653509807538755e-14,
+        "dry_cells": 2,
+        "max_spent": 1.0,
+        "sensor_rise_c": 1.5807333878972472,
+        "neural_exposure": 0.00010953565108650063,
+        "heated_column_mm": 0.16666666666666666,
+        "first_omega_s": 0.061,
+        "position_mm": [
+          -0.4166666666666661,
+          -1.416666666666666,
+          -7.916666666666667
+        ],
+        "dt_s": 0.0005,
+        "last": {
+          "tissue": 0.04622517643098024,
+          "saline": 0.9537427098991524,
+          "csf": 3.211366986732286e-05,
+          "fat": 0.004714198583409513,
+          "nerve": 0.000205590517176954,
+          "vessel": 0.0016512276793822776,
+          "impedance_ohm": 177.96619074450896
+        }
+      },
+      "refreshes": 52,
+      "transitions": 2,
+      "electrical_error": 3.4687745239920134e-09
+    },
+    {
+      "n": 6,
+      "shape": "split",
+      "closure_mm": 0.0,
+      "extent": "reference",
+      "fat_s_m": 0.078,
+      "duration_s": 1.0,
+      "initial": {
+        "tissue": 0.05274613546742007,
+        "saline": 0.9470628101465274,
+        "csf": 0.0001910543860523359,
+        "fat": 0.010905998047418482,
+        "nerve": 0.00043940353540561724,
+        "vessel": 0.0032454097761296812,
+        "impedance_ohm": 176.589192687516
+      },
+      "pulse": {
+        "tissue_j": 1.1375930348009526,
+        "solid_vapor_j": 0.015582322333333332,
+        "unheated_liquid_source_j": 18.862406965199167,
+        "bath_removed_j": 3.452800842491698,
+        "heat_error": 2.6279792280639907e-14,
+        "dry_cells": 2,
+        "max_spent": 1.0,
+        "sensor_rise_c": 3.9061123164611047,
+        "neural_exposure": 0.00013248713947082067,
+        "heated_column_mm": 0.16666666666666666,
+        "first_omega_s": 0.061,
+        "position_mm": [
+          -0.4166666666666661,
+          -1.416666666666666,
+          -7.916666666666667
+        ],
+        "dt_s": 0.0005,
+        "last": {
+          "tissue": 0.05385406942259478,
+          "saline": 0.9459561372613842,
+          "csf": 0.00018979331602084548,
+          "fat": 0.011571101803636241,
+          "nerve": 0.00044762045219718245,
+          "vessel": 0.0018745913634955421,
+          "impedance_ohm": 176.28441110645156
+        }
+      },
+      "refreshes": 52,
+      "transitions": 2,
+      "electrical_error": 3.594489430590074e-09
+    },
+    {
+      "n": 6,
+      "shape": "split",
+      "closure_mm": 0.88,
+      "extent": "reference",
+      "fat_s_m": 0.025,
+      "duration_s": 1.0,
+      "initial": {
+        "tissue": 0.24619327695341367,
+        "saline": 0.7537871562432086,
+        "csf": 1.956680337769282e-05,
+        "fat": 0.0038865649504405075,
+        "nerve": 0.00013188327992239116,
+        "vessel": 0.0036696844293602053,
+        "impedance_ohm": 261.52060142016853
+      },
+      "pulse": {
+        "tissue_j": 4.931948570582474,
+        "solid_vapor_j": 0.8627576870569948,
+        "unheated_liquid_source_j": 15.068051429417805,
+        "bath_removed_j": 5.687891318360217,
+        "heat_error": 2.5515144494252213e-14,
+        "dry_cells": 42,
+        "max_spent": 1.0,
+        "sensor_rise_c": 2.9204458699445013,
+        "neural_exposure": 0.00011288341613694127,
+        "heated_column_mm": 0.6666666666666666,
+        "first_omega_s": 0.0335,
+        "position_mm": [
+          -0.4166666666666661,
+          -1.416666666666666,
+          -7.916666666666667
+        ],
+        "dt_s": 0.0005,
+        "last": {
+          "tissue": 0.2120014703108408,
+          "saline": 0.7879726684540393,
+          "csf": 2.5861235119770392e-05,
+          "fat": 0.0053920988303790334,
+          "nerve": 0.0001812581002072957,
+          "vessel": 0.004027571595469356,
+          "impedance_ohm": 269.74803669420714
+        }
+      },
+      "refreshes": 79,
+      "transitions": 40,
+      "electrical_error": 3.8907552505698584e-09
+    },
+    {
+      "n": 6,
+      "shape": "split",
+      "closure_mm": 0.88,
+      "extent": "reference",
+      "fat_s_m": 0.078,
+      "duration_s": 1.0,
+      "initial": {
+        "tissue": 0.2536238484554955,
+        "saline": 0.7462645246075967,
+        "csf": 0.00011162693690802492,
+        "fat": 0.008858233911647298,
+        "nerve": 0.00027877772558321267,
+        "vessel": 0.004044292518358337,
+        "impedance_ohm": 259.695629152428
+      },
+      "pulse": {
+        "tissue_j": 5.127239742738152,
+        "solid_vapor_j": 0.8976405644247614,
+        "unheated_liquid_source_j": 14.87276025726203,
+        "bath_removed_j": 5.73200845358735,
+        "heat_error": 2.6806651808158805e-14,
+        "dry_cells": 42,
+        "max_spent": 1.0,
+        "sensor_rise_c": 5.578515417847484,
+        "neural_exposure": 0.00013767357237204976,
+        "heated_column_mm": 0.6666666666666666,
+        "first_omega_s": 0.0335,
+        "position_mm": [
+          -0.4166666666666661,
+          -1.416666666666666,
+          -7.916666666666667
+        ],
+        "dt_s": 0.0005,
+        "last": {
+          "tissue": 0.22343024859939184,
+          "saline": 0.7764188323817509,
+          "csf": 0.00015091901885715554,
+          "fat": 0.0129346920356017,
+          "nerve": 0.0004004430622859987,
+          "vessel": 0.004716323140608383,
+          "impedance_ohm": 266.54893026851107
+        }
+      },
+      "refreshes": 79,
+      "transitions": 40,
+      "electrical_error": 4.016123409824612e-09
+    },
+    {
+      "n": 6,
+      "shape": "split",
+      "closure_mm": 0.88,
+      "extent": "reference",
+      "fat_s_m": 0.04373296304,
+      "duration_s": 3.0,
+      "initial": {
+        "tissue": 0.24913999311918733,
+        "saline": 0.7508106860070783,
+        "csf": 4.9320873734396075e-05,
+        "fat": 0.006000250679395671,
+        "nerve": 0.00019798738320740472,
+        "vessel": 0.003812081223627034,
+        "impedance_ohm": 260.80690553029234
+      },
+      "pulse": {
+        "tissue_j": 12.188691921176162,
+        "solid_vapor_j": 1.4725084000426156,
+        "unheated_liquid_source_j": 47.811308078823274,
+        "bath_removed_j": 13.543991283390024,
+        "heat_error": 5.470005977070243e-14,
+        "dry_cells": 94,
+        "max_spent": 1.0,
+        "sensor_rise_c": 15.5089687857798,
+        "neural_exposure": 0.0017804011394096826,
+        "heated_column_mm": 0.8333333333333333,
+        "first_omega_s": 0.0335,
+        "position_mm": [
+          -0.4166666666666661,
+          -1.416666666666666,
+          -7.916666666666667
+        ],
+        "dt_s": 0.0005,
+        "last": {
+          "tissue": 0.1566620706084436,
+          "saline": 0.8432800025980682,
+          "csf": 5.7926793488114706e-05,
+          "fat": 0.0064017008841613255,
+          "nerve": 0.0002420760577106188,
+          "vessel": 0.001001240180482362,
+          "impedance_ohm": 291.7992868242514
+        }
+      },
+      "refreshes": 208,
+      "transitions": 92,
+      "electrical_error": 4.209953415728453e-09
+    }
+  ]
+}
