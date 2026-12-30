@@ -67,6 +67,7 @@ STATIC = {
             "milling",
             "planes",
             "struts",
+            "plume",
             "locales",
             "ui",
             "icons",

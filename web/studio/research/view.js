@@ -4,6 +4,7 @@ import { $, show, select } from "./ui.js";
 import { cutaway } from "./planes.js";
 import { look, onLook } from "./appearance.js";
 import { setNet, hasNet, porous } from "./struts.js";
+import { setCloud, drawCloud } from "./plume.js";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const unpack = (str, T) => {
@@ -230,7 +231,7 @@ function meshPiece(a) {
   mesh.userData.tag = a.tag;
   return mesh;
 }
-let cloud, trails;
+let dots, trails;
 function setTrails(frame) {
   if (trails) {
     removeParts([trails]);
@@ -250,31 +251,31 @@ function setTrails(frame) {
   gl.dataset.mouth = frame.mouth?.join(",") ?? "";
   gl.dataset.sediment = String(frame.sediment_vertices ?? 0);
 }
-function setCloud(grains) {
-  if (!cloud || cloud.instanceMatrix.count < grains.length) {
-    if (cloud) {
-      cloud.removeFromParent();
-      cloud.dispose();
-      cloud.geometry.dispose();
-      cloud.material.dispose();
+function setDots(grains) {
+  if (!dots || dots.instanceMatrix.count < grains.length) {
+    if (dots) {
+      dots.removeFromParent();
+      dots.dispose();
+      dots.geometry.dispose();
+      dots.material.dispose();
     }
-    cloud = new THREE.InstancedMesh(
+    dots = new THREE.InstancedMesh(
       new THREE.SphereGeometry(0.5, 8, 6),
       new THREE.MeshStandardMaterial({ roughness: 0.96, metalness: 0 }),
       Math.max(256, grains.length),
     );
-    cloud.frustumCulled = false;
-    scene.add(cloud);
+    dots.frustumCulled = false;
+    scene.add(dots);
   }
   const matrix = new THREE.Matrix4();
   const phase = new THREE.Color();
   grains.forEach(([x, y, z, d, medium], i) => {
-    cloud.setMatrixAt(i, matrix.makeScale(d, d, d).setPosition(x, y, z));
-    cloud.setColorAt(i, phase.setHex(pigments[medium === 1 ? 26 : 93]));
+    dots.setMatrixAt(i, matrix.makeScale(d, d, d).setPosition(x, y, z));
+    dots.setColorAt(i, phase.setHex(pigments[medium === 1 ? 26 : 93]));
   });
-  if (cloud.instanceColor) cloud.instanceColor.needsUpdate = true;
-  cloud.count = grains.length;
-  cloud.instanceMatrix.needsUpdate = true;
+  if (dots.instanceColor) dots.instanceColor.needsUpdate = true;
+  dots.count = grains.length;
+  dots.instanceMatrix.needsUpdate = true;
   gl.dataset.grains = String(grains.length);
 }
 function removeParts(items) {
@@ -329,9 +330,9 @@ function configure() {
     obj.visible = !hiddenLayers.has(tag < 50 ? 23 : tag === 94 ? 91 : tag);
     obj.material.clippingPlanes = ["cut", "interface", "response"].includes(mode) ? [plane] : [];
   }
-  if (cloud) {
-    cloud.visible = !!currentFrame?.milling && !hiddenLayers.has(93);
-    cloud.material.clippingPlanes = mode === "cut" ? [plane] : [];
+  if (dots) {
+    dots.visible = !!currentFrame?.milling && !hiddenLayers.has(93);
+    dots.material.clippingPlanes = mode === "cut" ? [plane] : [];
   }
   if (trails) {
     trails.visible = !!currentFrame?.wet && !hiddenLayers.has(93);
@@ -368,7 +369,8 @@ export async function displayScene(frame) {
       fixed = [];
       loaded = frame.case;
     }
-    setCloud(frame.grains);
+    setDots(frame.grains);
+    gl.dataset.cloud = setCloud(frame.cloud) ? "on" : "off";
     setTrails(frame);
   } else if (loaded !== frame.case) {
     const response = await fetch("/" + frame.case + ".json");
@@ -483,6 +485,8 @@ function draw() {
   cam.lookAt(center);
   cam.updateProjectionMatrix();
   renderer.render(scene, cam);
+  if (currentFrame?.wet && mode !== "arm" && !hiddenLayers.has(93))
+    drawCloud(renderer, scene, cam, mode === "cut" ? plane : null);
   const mm =
     [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find((x) => (h * x) / heightMM >= 48) ||
     1000;

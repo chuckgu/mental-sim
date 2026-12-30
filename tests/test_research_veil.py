@@ -1,5 +1,6 @@
 """The endoscope picture may look good but may not disagree with the meter."""
 
+import base64
 import unittest
 from types import SimpleNamespace
 
@@ -20,7 +21,7 @@ from drillbench.studio.current import FREE, Boundary, Chamber, Fluid
 from drillbench.studio.lamina import TOP
 from drillbench.studio.particles import Particles
 from drillbench.studio.pressure_flow import PressureFlow
-from drillbench.studio.turbidity import ROI, clarity
+from drillbench.studio.turbidity import QEXT, ROI, clarity
 from drillbench.studio.veil import (
     DEEP,
     STAIN,
@@ -30,6 +31,7 @@ from drillbench.studio.veil import (
     look,
     pieces,
     underwater,
+    volume,
 )
 from drillbench.studio.visibility import Aperture
 
@@ -252,6 +254,35 @@ class VeilTests(unittest.TestCase):
             self.assertLess((own - 1.32 * deep * (1.0 - passed)).max(), 0.012)
         self.assertTrue(np.all(np.diff(seen, axis=1) < -0.05))
         np.testing.assert_array_equal(snap.blood, keep)
+
+    def test_the_3d_view_gets_the_same_matter_at_the_same_place(self):
+        source = cloud(20000)
+        snap = frame(source)
+        # Blood on its own grid, half a cell off in z, rising along x and z.
+        snap.pitch_mm = 1.0 / 3.0
+        shape = (51, 51, 50)
+        x, _, z = ((np.arange(n) - 0.5 * (n - 1)) * snap.pitch_mm for n in shape)
+        ramp = 0.30 + 0.02 * x[:, None, None] + 0.01 * z
+        snap.blood = np.broadcast_to(ramp, shape).astype(np.float32)
+
+        def read(sent):
+            level = np.frombuffer(base64.b64decode(sent["levels"]), "u1") / 255.0
+            return np.moveaxis(level.reshape(*sent["shape"][::-1], 2) ** 2, -1, 0)
+
+        sent = volume(source, snap, None)
+        haze_mm, red = read(sent)
+        haze_mm = haze_mm * sent["full_per_mm"][0]
+        q = np.where(source.phase == MINERAL, *QEXT)
+        area = (1.5 * q * source.volume_mm3 / source.diameter_mm).sum()
+        self.assertAlmostEqual(haze_mm.sum() * sent["step_mm"] ** 3 / area, 1.0, 2)
+        k, j, i = np.indices(red.shape)
+        at = np.array(sent["low_mm"]) - TOP
+        px = at[0] + (i + 0.5) * sent["step_mm"]
+        pz = at[2] + (k + 0.5) * sent["step_mm"]
+        np.testing.assert_allclose(red, 0.30 + 0.02 * px + 0.01 * pz, atol=0.004)
+        # Settled matter is part of the bone surface, not of the water.
+        snap.status[:] = DEPOSITED
+        self.assertEqual(read(volume(source, snap, None))[0].max(), 0.0)
 
     def test_only_material_in_the_water_is_drawn_and_inputs_stay(self):
         source = cloud(3000, volume=1.0e-4)

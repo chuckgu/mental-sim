@@ -8,9 +8,11 @@ absorption used by the meter. Colours and the lamp falloff are assumptions.
 """
 
 import numpy as np
+from scipy.ndimage import map_coordinates
 
 from ..engine import wp
 from ..scope.optics import APERTURE, CAM, FOCAL, K, SIZE, project
+from ..spine.export import b64
 from .blood_optics import ABSORPTION_MM, REDUCED_MM
 from .cloud import DEPOSITED, MINERAL, SUSPENDED
 from .lamina import TOP
@@ -25,6 +27,7 @@ PALE = (0.83, 0.80, 0.72)
 OCHRE = (0.77, 0.46, 0.19)
 STAIN = tuple(a + REDUCED_MM for a in ABSORPTION_MM)  # RGB, per mm of whole blood
 DEEP = (0.46, 0.055, 0.045)  # whole blood too thick to see through
+FULL_PER_MM = 4.0  # densest haze that the 3-D view can show
 NOTHING = 2**63 - 1
 BASE = 2**24
 
@@ -163,32 +166,65 @@ def _march(
     length[i] = whole
 
 
-def look(source, ids, xyz, depth, device, blood=None, pitch=CELL):
-    """Each pixel up to its own surface: optical depth of the particles, length
-    of whole blood in mm, and the light both send back."""
+def _spread(source, ids, xyz):
+    """Extinction per mm of mineral and of fat on the display lattice."""
     mineral = source.phase[ids] == MINERAL
     area = np.where(mineral, *QEXT) * 1.5
     area = area * source.volume_mm3[ids] / source.diameter_mm[ids]
+    dust, fat = (wp.zeros((COUNT,) * 3, dtype=float) for _ in range(2))
+    if len(ids):
+        wp.launch(
+            _splat,
+            len(ids),
+            inputs=[
+                wp.array(xyz, dtype=wp.vec3),
+                wp.array(area / CELL**3, dtype=float),
+                wp.array(mineral, dtype=int),
+                LOW,
+                CELL,
+                dust,
+                fat,
+            ],
+            record_tape=False,
+        )
+    return dust, fat
+
+
+def volume(source, snap, device):
+    """What hangs in the water, for the 3-D view: extinction of all particles
+    per mm and volume fraction of blood, on one lattice around the block.
+
+    Eight bits hold the square root, which keeps thin haze next to a plume.
+    """
+    wet = (snap.status == SUSPENDED) & below_roof(snap.xyz)
+    with wp.ScopedDevice(device):
+        grey = sum(f.numpy() for f in _spread(source, snap.ids[wet], snap.xyz[wet]))
+    blood = getattr(snap, "blood", None)
+    red = np.zeros_like(grey)
+    if blood is not None:
+        corner = -0.5 * snap.pitch_mm * (np.array(blood.shape) - 1)
+        at = LOW + (np.indices(grey.shape) + 0.5) * CELL
+        at = (at - corner[:, None, None, None]) / snap.pitch_mm
+        red = map_coordinates(blood, at, order=1, mode="nearest")
+    level = np.stack([grey / FULL_PER_MM, red], axis=-1)
+    level = np.sqrt(np.clip(level, 0.0, 1.0)).transpose(2, 1, 0, 3)
+    return dict(
+        shape=[COUNT] * 3,
+        low_mm=(TOP + LOW).tolist(),
+        step_mm=CELL,
+        full_per_mm=[FULL_PER_MM, float(np.mean(STAIN))],
+        levels=b64(np.rint(255 * level), "u1"),
+    )
+
+
+def look(source, ids, xyz, depth, device, blood=None, pitch=CELL):
+    """Each pixel up to its own surface: optical depth of the particles, length
+    of whole blood in mm, and the light both send back."""
     if blood is None:
         blood = np.zeros((1, 1, 1))
     corner = -0.5 * pitch * (np.array(blood.shape) - 1)  # centre of the first cell
     with wp.ScopedDevice(device):
-        dust, fat = (wp.zeros((COUNT,) * 3, dtype=float) for _ in range(2))
-        if len(ids):
-            wp.launch(
-                _splat,
-                len(ids),
-                inputs=[
-                    wp.array(xyz, dtype=wp.vec3),
-                    wp.array(area / CELL**3, dtype=float),
-                    wp.array(mineral, dtype=int),
-                    LOW,
-                    CELL,
-                    dust,
-                    fat,
-                ],
-                record_tape=False,
-            )
+        dust, fat = _spread(source, ids, xyz)
         light = wp.zeros(SIZE * SIZE, dtype=wp.vec3)
         tau, length = (wp.zeros(SIZE * SIZE, dtype=float) for _ in range(2))
         wp.launch(

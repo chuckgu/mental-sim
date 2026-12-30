@@ -20,7 +20,7 @@ from .facies import powder
 from .lamina import TOP
 from .mill_replay import Replay, shaded, section
 from .sweep import archive
-from .veil import underwater
+from .veil import underwater, volume
 
 CANNULA = 94
 
@@ -351,6 +351,7 @@ class WetReplay(Replay):
             scope=scope_image(scope, parts, tip, row, self.run, snap, lines, paint),
             grains=grains.round(4).tolist(),
             trails=np.round(lines, 4).tolist(),
+            cloud=volume(src, snap, scope.device),
             wet=True,
             mouth=row["mouth_world_mm"],
             sediment_vertices=int(np.count_nonzero(coverage > 0.01)),

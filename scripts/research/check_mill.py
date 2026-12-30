@@ -115,6 +115,26 @@ def check(browser, port, folder=None, *, theme="light", axe=None, bleed=False):
         assert changes >= 6, changes
         print("Changes between bone and marrow along one line", changes, flush=True)
 
+    def check_cloud():
+        # Suspended matter fills an area behind the block. Its button hides it.
+        assert get("#gl").get_attribute("data-cloud") == "on"
+        area = """() => {
+            const gl = document.getElementById("gl"), c = document.createElement("canvas");
+            [c.width, c.height] = [gl.width, gl.height];
+            const g = c.getContext("2d");
+            g.drawImage(gl, 0, 0);
+            const {data} = g.getImageData(0, 0, c.width, c.height);
+            let n = 0;
+            for (let i = 3; i < data.length; i += 4) if (data[i] > 5) n++;
+            return n / (data.length / 4);
+        }"""
+        seen = p.evaluate(area)
+        p.click("[data-layer='93']")
+        bare = p.evaluate(area)
+        p.click("[data-layer='93']")
+        assert seen > bare + 0.05, (seen, bare)
+        print("View covered with and without suspended matter", seen, bare, flush=True)
+
     def check_waiting(name):
         # A first wet run takes minutes. Meanwhile the page must name the run
         # being computed and must not show two broken pictures.
@@ -351,6 +371,7 @@ def check(browser, port, folder=None, *, theme="light", axe=None, bleed=False):
         get("#metric").select_option("transmission_pct")
         assert get("#valueDot").get_attribute("visibility") == "visible"
         capture("wet-cloud-" + path)
+        check_cloud()
         check_strength()
         check_pace()
         p.click("#detail")
@@ -391,6 +412,7 @@ def check(browser, port, folder=None, *, theme="light", axe=None, bleed=False):
     get("#path").select_option("sweep")
     wait_run()
     assert get("#gl").get_attribute("data-mouth") == ""
+    assert get("#gl").get_attribute("data-cloud") == "off"
     assert get("#metric").input_value() == "load_n"
     p.click("[data-layer='91']")
     p.set_viewport_size({"width": 390, "height": 844})
