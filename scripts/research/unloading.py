@@ -76,6 +76,67 @@ def replay(case, trace):
     return len(logged)
 
 
+def _rays(view, opened):
+    """For each open ray 0 <= a,b <= 1 implies a+b-1 <= ab <= min(a,b)."""
+    components = [view[k] for k in ("dust", "blood", "combined")]
+    if not 0 <= opened <= 1 or any(len(v) != 3 for v in components):
+        raise ValueError("Expected a shared RGB aperture")
+    for a, b, c in zip(*components, strict=True):
+        if not (
+            0.0 <= min(a, b, c) <= max(a, b, c) <= opened + 1.0e-7
+            and a + b - opened - 1.0e-7 <= c <= min(a, b) + 1.0e-7
+        ):
+            raise ValueError("Channels disagree with the open ray count")
+
+
+def sight(summary, trace):
+    """Independently reconstruct sustained joint visibility, keeping a single clear sample."""
+    if not trace:
+        raise ValueError("Empty optical trace")
+    result = {}
+    clear = summary["cleared_s"]
+    for tag in ("", "_q1"):
+        start = delay = longest = None
+        count = 0
+        for row in trace:
+            t = row["time_s"]
+            field = row["field" + tag]
+            floor = row["floor" + tag]
+            _rays(field, 1.0)
+            n = row["floor_rays"]
+            if n < 0 or (floor is None) != (n == 0) or not 0 <= row["open_rays"] <= n:
+                raise ValueError("Inconsistent reference aperture")
+            if floor is not None:
+                _rays(floor, row["open_rays"] / n)
+            if clear is None or t < clear - 1.0e-8:
+                continue
+            if floor is None or floor["combined"][1] < 0.90:
+                start = None
+                continue
+            count += 1
+            if start is None:
+                start = t
+            longest = max(longest or 0.0, t - start)
+            if delay is None and t - start >= 0.3 - 1.0e-8 and not summary["failure"]:
+                delay = start - summary["off_s"]
+        saved = summary["combined" + tag + "_recovery_s"]
+        if delay != saved and (
+            delay is None
+            or saved is None
+            or not math.isclose(delay, saved, abs_tol=1.0e-8)
+        ):
+            raise ValueError("Sustained visibility disagrees with recovery")
+        result.update(
+            {
+                "field_rgb" + tag: field,
+                "floor_rgb" + tag: floor,
+                "clear_samples" + tag: count,
+                "longest_s" + tag: longest,
+            }
+        )
+    return result
+
+
 def collect(folder, cases, version):
     for case in cases:
         record = json.loads((folder / (case.key + ".json")).read_text())
@@ -89,6 +150,7 @@ def collect(folder, cases, version):
             digest=s["trace_digest"],
             time_s=s["time_s"],
             commands=replay(case, record["trace"]),
+            sight=sight(s, record["trace"]),
             audit=verify_fluid(record["trace"], case.compliance),
             port_errors=verify_ports(
                 record["trace"], Circuit(compliance=case.compliance)
