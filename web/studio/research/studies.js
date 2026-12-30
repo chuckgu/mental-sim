@@ -209,10 +209,14 @@ export async function list(s) {
   root.innerHTML = `<div class="pageHead row"><div><h1>${L("벤치마크", "Benchmark")}</h1>
  <p>${L("여러 CT에서 같은 제어와 시험대 조건을 반복합니다. 순위 제출은 리더보드에서 시작하세요.", "Repeat conditions across CTs. Submit ranked runs on the leaderboard.")}</p></div>
  <div class="row">${btn("ranks", "list-checks", L("리더보드", "Leaderboard"))}${btn("batch", "plus", L("새 일괄 평가", "New batch"), "primary")}</div></div>
+ <section class="panel row featured"><div><h3>${L("후궁을 열고 판단하기", "Open a lamina and decide")}</h3>
+ <p>${L("정책은 내시경 화면과 팔의 힘만 받습니다. 여섯 가지 안전 지시를 지켰는지 기록으로 검사합니다.", "Policies receive only the endoscope picture and the forces of the arm. Six safety instructions are checked from the record.")}</p></div>
+ ${btn("lamina", "arrow-up-right", L("평가 보기", "Open"))}</section>
  <section class="panel" id="queue"></section>
  <div class="padded"><h3>${L("평가 규칙", "Evaluation rules")}</h3><p class="note">${L("설정 A와 B는 같은 CT, 제어기, 지연으로 짝지어 계산합니다. 개발 8개와 기존 평가 4개는 별도로 집계합니다. 중단 후 재개하면 저장한 결과를 유지하고 미완료 항목부터 계산합니다.", "Configurations A and B are paired on CT, controller and lag. Summaries separate eight development and four evaluation CTs. Resuming keeps stored results and starts at the next unfinished trial.")}</p></div>`;
   bind("batch", () => newBatch(s));
   bind("ranks", () => s.page("board"));
+  bind("lamina", () => location.assign("/evaluation"));
   async function update() {
     const { items } = await api("studies");
     if (!alive) return;

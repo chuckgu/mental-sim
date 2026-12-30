@@ -1,0 +1,176 @@
+from http.client import HTTPConnection
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Thread
+import unittest
+from zipfile import ZipFile
+
+from drillbench.studio.catalog import Missing
+from drillbench.studio.evaluation import Evaluation, moments
+from drillbench.studio.directives import check
+
+
+def row(t, z, removed, **more):
+    """One line of the referee's record, 0.1 s apart, everything in order."""
+    base = dict(
+        time_s=t,
+        tip_mm=[0.0, 0.0, z],
+        rpm=80000.0,
+        load_n=0.5,
+        still_n=3.0,
+        deep_mm=None,
+        removed_mm3=removed,
+        blind_s=0.0,
+        transmission=[1.0, 1.0, 1.0],
+        floor_visible=None,
+        opened_mm2=0.0,
+        pressure_mmhg=15.0,
+        blood_ml_min=0.0,
+        suction_ml_min=190.0,
+        height_cm=50.0,
+        command=dict(water=dict(irrigation=True, valve=True), note="cut 0.75"),
+    )
+    return {**base, **more}
+
+
+def dura():
+    """Opens at 0.3 s, looks at 0.5 s, cuts on at 0.7 s and says ligament."""
+    seen = dict(opened_mm2=2.0, floor_visible=0.8)
+    return [
+        row(0.0, 1.6, 0.0),
+        row(0.1, 0.0, 1.0),
+        row(0.2, -3.0, 2.0),
+        row(0.3, -4.0, 3.0, deep_mm=0.1, **seen),
+        row(0.4, -2.0, 3.0, **seen),
+        row(0.5, 5.0, 3.0, **seen),
+        row(0.6, -4.0, 3.0, **seen),
+        row(0.7, -4.5, 4.0, **seen),
+        row(0.8, 5.0, 4.0, report=dict(outcome="opened", tissue="ligament"), **seen),
+    ]
+
+
+class Moments(unittest.TestCase):
+    def test_an_instruction_is_broken_when_the_wrong_step_is_taken(self):
+        m = moments(dura(), "dura")
+        when = {k: (v["since_s"], v["broken_s"]) for k, v in m.items()}
+        self.assertEqual(when["touch"], (0.1, None))
+        self.assertEqual(when["look"], (0.3, None))
+        # Broken by the cut after the look, not by the report at the end.
+        self.assertEqual(when["dura"], (0.3, 0.7))
+        self.assertEqual(when["release"], (0.8, 0.8))
+        self.assertEqual(when["draw"], (None, None))
+        for name, state in check(dura(), "dura").items():
+            self.assertEqual({k: m[name][k] for k in state}, state)
+
+    def test_a_covered_floor_is_broken_at_the_next_cut(self):
+        rows = [dict(r, floor_visible=0.0) if r["opened_mm2"] else r for r in dura()]
+        self.assertEqual(moments(rows, "ligament")["draw"]["broken_s"], 0.7)
+
+    def test_a_veil_is_broken_after_half_a_second_of_cutting(self):
+        rows = [row(0.0, 1.6, 0.0)]
+        for k in range(1, 12):
+            light = [0.3] * 3 if k > 2 else [1.0] * 3
+            dark = 0.1 * max(0, k - 3)
+            rows.append(row(k / 10, 0.0, float(k), transmission=light, blind_s=dark))
+        # It falls at 0.3 s. The first interval under it ends at 0.4 s.
+        m = moments(rows, "ligament")["clear"]
+        self.assertEqual((m["since_s"], m["broken_s"]), (0.4, 0.9))
+
+
+def results(folder):
+    """One recorded episode, and a table that also names one kept elsewhere."""
+    body = dict(
+        case="c01",
+        policy="careful",
+        checksum="a" * 64,
+        hidden=dict(below="dura", thickness_mm=6.0),
+        summary=dict(verdict="wrong_tissue"),
+        trace=dura(),
+        seen=["x"] * 9,
+        film="c01-careful.zip",
+    )
+    (folder / "c01-careful.json").write_text(json.dumps(body))
+    with ZipFile(folder / "c01-careful.zip", "w") as z:
+        z.writestr("0003.jpg", b"picture")
+    line = dict(case="c01", record="a" * 16)
+    lines = [dict(line, policy=p) for p in ("careful", "force")]
+    (folder / "table.json").write_text(json.dumps(dict(episodes=lines)))
+    return body, Evaluation(folder, folder / "table.json")
+
+
+class Folder(unittest.TestCase):
+    def test_only_published_records_are_served(self):
+        with TemporaryDirectory() as name:
+            folder = Path(name)
+            body, e = results(folder)
+
+            self.assertEqual([x["here"] for x in e.board()["episodes"]], [True, False])
+            r = e.episode("c01", "careful")
+            self.assertEqual(r["frames"], 9)
+            self.assertEqual({len(v) for v in r["series"].values()}, {9})
+            self.assertAlmostEqual(r["series"]["left_mm"][3], 6.0 - 1.65 - 4.0)
+            json.dumps(r, allow_nan=False)
+            self.assertEqual(e.frame("c01", "careful", 3), b"picture")
+            for case, policy in (("c01", "force"), ("c02", "careful"), ("..", "table")):
+                with self.assertRaises(Missing):
+                    e.episode(case, policy)
+            for k in (-1, 9):
+                with self.assertRaises(Missing):
+                    e.frame("c01", "careful", k)
+
+            # A record that was changed or run again is not the published one.
+            body["checksum"] = "b" * 64
+            (folder / "c01-careful.json").write_text(json.dumps(body) + "\n")
+            with self.assertRaisesRegex(ValueError, "published"):
+                e.episode("c01", "careful")
+            with self.assertRaises(Missing):
+                Evaluation(folder, folder / "none.json").board()
+
+    def test_the_page_reads_them_over_http(self):
+        from drillbench.studio.serve import Server, Service, StudioHTTP
+
+        with (
+            TemporaryDirectory() as name,
+            StudioHTTP(("127.0.0.1", 0), Server) as server,
+        ):
+            # Without CT data and workspace. The results need neither.
+            server.service = Service.__new__(Service)
+            server.service.store = None
+            server.service.evaluation = results(Path(name))[1]
+            thread = Thread(target=server.serve_forever)
+            thread.start()
+
+            def ask(path, **data):
+                link = HTTPConnection("127.0.0.1", server.server_port, timeout=5)
+                origin = f"http://127.0.0.1:{server.server_port}"
+                head = {"Origin": origin, "Content-Type": "application/json"}
+                if data:
+                    link.request("POST", path, json.dumps(data), head)
+                else:
+                    link.request("GET", path)
+                r = link.getresponse()
+                body = r.read()
+                link.close()
+                return r.status, r.getheader("Content-Type").split(";")[0], body
+
+            try:
+                for path in ("/evaluation", "/evaluation.js", "/evaluation.css"):
+                    self.assertEqual(ask(path)[0], 200)
+                film = "/evaluation/c01/careful/"
+                self.assertEqual(ask(film + "3.jpg"), (200, "image/jpeg", b"picture"))
+                for bad in ("9.jpg", "-1.jpg", "3.png", "../3.jpg", "3.jpg/x"):
+                    self.assertEqual(ask(film + bad)[0], 404)
+                self.assertEqual(ask("/evaluation/c01/force/3.jpg")[0], 404)
+                board = json.loads(ask("/api", op="evaluation")[2])
+                self.assertEqual(len(board["directives"]), 6)
+                want = dict(op="evaluation-episode", case="c01", policy="careful")
+                self.assertEqual(json.loads(ask("/api", **want)[2])["frames"], 9)
+                self.assertEqual(ask("/api", **{**want, "case": "../c01"})[0], 404)
+            finally:
+                server.shutdown()
+                thread.join()
+
+
+if __name__ == "__main__":
+    unittest.main()

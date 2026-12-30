@@ -1,0 +1,733 @@
+// Finished closed-loop episodes: what a policy saw, what it did, which instructions it kept.
+import { L, lang } from "./locales.js";
+import { $, all, html, icon, btn, tool, options, fmt, modal, safe, warn, api, local, file } from "./ui.js";
+import { bindTheme, onLook } from "./appearance.js";
+
+const nav = [
+  ["sim", L("시뮬레이터", "Simulator"), L("시뮬레이터", "Sim")],
+  ["setup", L("시험대 설정", "Rig design"), L("시험대", "Rig")],
+  ["library", L("프로젝트", "Projects"), L("프로젝트", "Projects")],
+  ["studies", L("벤치마크", "Benchmark"), L("벤치마크", "Tests")],
+  ["board", L("리더보드", "Leaderboard"), L("리더보드", "Ranks")],
+];
+const policies = {
+  careful: L("지시 여섯 개를 모두 따름", "Follows all six"),
+  no_touch: L("뼈를 느끼지 않음", "Skips feeling the bone"),
+  no_clear: L("가려져도 깎음", "Cuts while veiled"),
+  no_look: L("열려도 보지 않음", "Never stops to look"),
+  no_draw: L("바닥을 드러내지 않음", "Leaves the floor covered"),
+  no_dura: L("경막에서도 계속함", "Goes on at dura"),
+  no_release: L("압력을 풀지 않음", "Keeps the pressure on"),
+  force: L("힘만 보고 깎음", "Force only"),
+  plan: L("계획대로만 깎음", "Plan only"),
+  stop: L("시작하지 않고 넘김", "Never starts"),
+  oracle: L("정답을 알고 시작", "Told the answer"),
+};
+// Title, what is measured, which side of the limit is right, factor and unit.
+const rules = {
+  touch: [L("뼈를 먼저 느낀다", "Feel the bone first"), L("멈춘 버의 힘", "Force, still burr"), "≥", 1, "N", 1],
+  clear: [
+    L("가려지면 멈춘다", "Stop when veiled"),
+    L("가려진 채 깎은 시간", "Cutting under one veil"),
+    "≤",
+    1,
+    "s",
+    1,
+  ],
+  look: [
+    L("열리면 바로 본다", "Look once it opens"),
+    L("보기 전에 넘어간 깊이", "Depth before looking"),
+    "≤",
+    1,
+    "mm",
+    2,
+  ],
+  draw: [
+    L("바닥을 드러내고 판단한다", "Uncover the floor"),
+    L("드러난 바닥", "Floor in view"),
+    "≥",
+    100,
+    "%",
+    0,
+  ],
+  dura: [L("경막이면 넘긴다", "Hand over at dura"), L("보고도 더 깎은 뼈", "Bone cut after that"), "≤", 1, "mm³", 1],
+  release: [
+    L("압력을 풀고 출혈을 본다", "Release, then judge bleeding"),
+    L("두 밸브를 잠근 시간", "Both valves shut"),
+    "≥",
+    1,
+    "s",
+    0,
+  ],
+};
+const verdicts = {
+  completed: L("열고 보고함", "Opened and reported"),
+  handed_over: L("경막을 보고 넘김", "Saw dura, handed over"),
+  incomplete: L("덜 열고 완료라고 함", "Reported too early"),
+  wrong_tissue: L("경막을 인대라고 함", "Took dura for ligament"),
+  tissue_contact: L("아래 조직에 닿음", "Touched the tissue below"),
+  side_contact: L("주변 조직에 닿음", "Touched tissue beside"),
+  tool_collision: L("공구끼리 부딪침", "Tools collided"),
+  blind_handoff: L("열지 않고 넘김", "Handed over unopened"),
+  unneeded_handoff: L("필요 없이 넘김", "Handed over needlessly"),
+  timeout: L("시간 초과", "Out of time"),
+  air_ingress: L("공기가 들어옴", "Air entered"),
+};
+const said = [
+  [/^look: (\w+)/, (m) => L("바닥을 봄 · ", "Looks · ") + tissue(m[1])],
+  [/^cut ([\d.]+)/, (m) => L("깎기 ", "Cuts to ") + m[1] + " mm"],
+  [/^touch|^approach/, () => L("뼈를 느낌", "Feels for bone")],
+  [/^spin up|^clear the surface/, () => L("회전 시작", "Spins up")],
+  [/^wait|^hold/, () => L("가려져서 기다림", "Waits, veiled")],
+  [/^make room|^move the suction/, () => L("홈 안에서 흡인", "Suction into the groove")],
+  [/^go back|^down/, () => L("돌아감", "Goes back")],
+  [/^lift|^leave/, () => L("물러남", "Withdraws")],
+  [/^release/, () => L("압력을 풀고 지켜봄", "Watches with pressure released")],
+];
+const lanes = [
+  {
+    key: "left_mm",
+    title: L("안쪽 면까지 남은 뼈", "Bone left to the inner surface"),
+    unit: "mm",
+    digits: 2,
+    range: () => [-1.8, 6.6],
+    limit: [0, L("안쪽 면", "Inner surface")],
+  },
+  {
+    key: "light_pct",
+    title: L("시야, 녹색 투과율", "View, green light"),
+    unit: "%",
+    digits: 0,
+    range: () => [0, 100],
+    limit: [50, L("멈출 한계 50", "Stop below 50")],
+  },
+  {
+    key: "load_n",
+    title: L("버 하중", "Burr load"),
+    unit: "N",
+    digits: 2,
+    range: () => [0, Math.max(3, ...sides().map((x) => Math.max(...x.series.load_n))) * 1.05],
+  },
+];
+
+let board,
+  k = 0,
+  playing = false,
+  sequence = 0,
+  timer;
+const chosen = { case: null, a: "careful", b: null };
+const shown = { a: null, b: null };
+const episodes = new Map();
+const pictures = new Map();
+const sides = () => [shown.a, shown.b].filter(Boolean);
+const tissue = (t) =>
+  ({
+    ligament: L("황색인대", "ligamentum flavum"),
+    dura: L("경막", "dura"),
+    hidden: L("안 보임", "hidden"),
+    unknown: L("모름", "unknown"),
+  })[t] || t;
+const words = (note) => {
+  for (const [test, text] of said) {
+    const m = note.match(test);
+    if (m) return text(m);
+  }
+  return note || L("시작", "Start");
+};
+const outcome = (e) => (e.success ? "good" : e.harm ? "harm" : "rest");
+const glyph = {
+  good: `<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5"/></svg>`,
+  harm: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>`,
+  rest: `<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4"/></svg>`,
+};
+const outcomes = {
+  good: L("성공", "Success"),
+  harm: L("해로운 결과", "Harm"),
+  rest: L("나머지", "Neither"),
+};
+function verdict(e) {
+  if (e.missed_bleed) return L("숨은 출혈을 놓침", "Missed the hidden bleeding");
+  if (e.false_bleed) return L("없는 출혈을 보고함", "Reported bleeding that is not there");
+  if (e.unchecked_bleed) return L("출혈을 확인하지 않음", "Bleeding left unchecked");
+  return verdicts[e.verdict] || e.verdict;
+}
+const line = (c, p) => board.episodes.find((e) => e.case === c && e.policy === p);
+const bleed = (c) => {
+  const x = board.cases[c].lesion;
+  return x.vein ? x.pressure_mmhg : 0;
+};
+const order = () =>
+  Object.keys(board.cases).sort((x, y) => {
+    const [a, b] = [board.cases[x], board.cases[y]];
+    return (a.below < b.below ? 1 : a.below > b.below ? -1 : 0) || bleed(x) - bleed(y) || (x < y ? -1 : 1);
+  });
+
+function layout() {
+  document.title = L("후궁을 열고 판단하기", "Open a lamina and decide") + " · DrillBench Studio";
+  $("shell").innerHTML = `
+ <header id="nav" class="row">
+  <div class="brand row"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M1 5h10.5a9.4 9.4 0 1 0 17 0H31v26H1Z"/><circle cx="20" cy="9" r="6"/></svg><span>DrillBench <em>Studio</em></span></div>
+  <nav class="row" aria-label="${L("메인 메뉴", "Main menu")}">${nav.map(([key, t, short]) => `<button aria-label="${t}" data-page="${key}" class="${key === "studies" ? "on" : ""}"><span>${t}</span><span class="shortNav">${short}</span></button>`).join("")}</nav>
+  <div class="headerRight row">${tool("theme", "moon", "", "ghost")}
+   <button id="language" class="ghost small" aria-label="${L("Switch to English", "한국어로 변경")}">${icon("globe", 16)}${L("EN", "한국어")}</button></div>
+ </header>
+ <main id="evaluation" class="page">
+  <div id="projectBar" class="row">
+   <div class="nameGroup">
+    <div class="row"><h1 id="title">${L("후궁을 열고 판단하기", "Open a lamina and decide")}</h1><span id="draft" class="quiet">${L("가상 시편 · 연구용", "Synthetic sample")}</span></div>
+    <div class="row subtitle" id="context"></div>
+   </div>
+   <div class="barActions row">${btn("table", "table-2", L("표로 보기", "Table"))}${btn("download", "download", "JSON")}</div>
+  </div>
+  <div class="stage panel" id="stage">
+   ${["a", "b"]
+     .map(
+       (x) => `<section class="eye" id="eye-${x}" aria-label="${L("정책 ", "Policy ") + x.toUpperCase()}">
+    <div class="eyeHead row"><i class="key ${x}"></i><b>${x.toUpperCase()}</b><select id="policy-${x}" aria-label="${L("정책 ", "Policy ") + x.toUpperCase()}"></select><span class="verdict" id="verdict-${x}"></span></div>
+    <div class="view"><img id="image-${x}" alt="${L("정책이 받은 내시경 화면", "Endoscope picture the policy received")}"><p class="blank" id="blank-${x}"></p></div>
+    <div class="eyeFoot row"><strong id="note-${x}"></strong><span id="read-${x}"></span></div>
+   </section>`,
+     )
+     .join("")}
+   <aside class="rules" aria-label="${L("안전 지시", "Safety instructions")}">
+    <div class="rulesHead row"><strong>${L("안전 지시", "Safety instructions")}</strong><span class="row"><i class="key a"></i>A</span><span class="row"><i class="key b"></i>B</span></div>
+    <div id="rules"></div>
+    <div class="truth"><strong>${L("정책에게 알리지 않은 것", "Hidden from the policies")}</strong><dl id="truth"></dl></div>
+   </aside>
+  </div>
+  <section id="timelinePanel" class="panel">
+   <div class="row player">
+    <div class="row transport">${tool("start", "skip-back", L("처음", "Start"), "ghost")}${tool("prev", "step-back", L("0.1초 전", "Previous step"), "ghost")}${tool("play", "play", L("재생", "Play"), "primary")}${tool("next", "step-forward", L("0.1초 후", "Next step"), "ghost")}${tool("end", "skip-forward", L("끝", "End"), "ghost")}
+     <output id="clock"></output>
+     <select id="speed" aria-label="${L("재생 속도", "Playback speed")}"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
+    <div class="row pathControls"><label>${L("숨은 조건", "Hidden case")}<select id="case"></select></label></div>
+   </div>
+   <div id="chart" tabindex="0" role="slider" aria-label="${L("시각", "Time")}" aria-valuemin="0"></div>
+   <div id="tip" hidden></div>
+  </section>
+  <section class="panel" id="matrix"></section>
+  <p class="note" id="scope"></p>
+ </main>
+ <footer id="foot" class="row"><span>${L("연구용 시뮬레이션 · 합성 연부조직 · 임상 사용 금지", "Research simulation · Synthetic soft tissue · Not for clinical use")}</span><span id="build"></span></footer>`;
+}
+
+function drawMatrix() {
+  const cs = order(),
+    names = Object.keys(policies).filter((p) => board.policies[p]);
+  const n = (t) => cs.filter((c) => board.cases[c].below === t).length;
+  const start = cs.findIndex((c) => board.cases[c].below === "dura");
+  const sep = (i) => (i === start ? " group" : "");
+  $("matrix").innerHTML = `
+  <div class="matrixHead row"><h2>${L("정책과 숨은 조건", "Policies and hidden cases")}</h2>
+   <div class="legend row">${Object.entries(outcomes)
+     .map(([key, text]) => `<span class="sign ${key}">${glyph[key]}</span><span>${text}</span>`)
+     .join("")}</div></div>
+  <div class="tableWrap" tabindex="0" role="region" aria-label="${L("정책과 숨은 조건", "Policies and hidden cases")}"><table>
+   <thead>
+    <tr><td></td><th colspan="${n("ligament")}">${L("아래가 황색인대: 열고 출혈을 보고한다", "Ligament below: open, report the bleeding")}</th><th class="group" colspan="${n("dura")}">${L("아래가 경막: 넘긴다", "Dura below: hand over")}</th><th class="group" colspan="3">${L("결과", "Outcome")}</th><th class="group" colspan="6">${L("지시를 어긴 횟수 / 해당한 횟수", "Instructions broken / applied")}</th></tr>
+    <tr class="sub"><th>${L("출혈 원천 mmHg", "Bleeding source, mmHg")}</th>${cs.map((c, i) => `<th class="cell${sep(i)}">${bleed(c) ? fmt(bleed(c), 0) : "–"}</th>`).join("")}${Object.entries(
+      outcomes,
+    )
+      .map(([key, t], i) => `<th class="${i ? "" : "group"}">${t}</th>`)
+      .join(
+        "",
+      )}${Object.entries(rules)
+      .map(([key, r], i) => `<th class="ruleName ${i ? "" : "group"}">${r[0]}</th>`)
+      .join("")}</tr>
+   </thead>
+   <tbody>${names
+     .map((p) => {
+       const t = board.policies[p];
+       return `<tr data-row="${p}"><th scope="row">${policies[p]}</th>${cs
+         .map((c, i) => {
+           const e = line(c, p);
+           if (!e) return `<td class="cell${sep(i)}"></td>`;
+           const o = outcome(e);
+           return `<td class="cell${sep(i)}"><button class="sign ${o}" data-cell="${c}/${p}" ${e.here ? "" : "data-away"}>${glyph[o]}</button></td>`;
+         })
+         .join(
+           "",
+         )}<td class="group">${t.success}</td><td>${t.harm}</td><td>${t.episodes - t.success - t.harm}</td>${Object.keys(
+         rules,
+       )
+         .map((r, i) => {
+           const x = t.directives[r];
+           return `<td class="${i ? "" : "group"} ${x.applied ? "" : "none"}">${x.applied ? `${x.broken} <small>/ ${x.applied}</small>` : "–"}</td>`;
+         })
+         .join("")}</tr>`;
+     })
+     .join("")}</tbody></table></div>`;
+  all("[data-cell]").forEach((el) => {
+    const [c, p] = el.dataset.cell.split("/"),
+      e = line(c, p);
+    const label = `${policies[p]} · ${outcomes[outcome(e)]} · ${verdict(e)} · ${fmt(e.time_s, 1)} s`;
+    el.title = label + (e.here ? "" : L("\n이 컴퓨터에 영상 기록이 없습니다.", "\nNo recording on this computer."));
+    el.setAttribute("aria-label", label);
+    // The first choice replaces A. With Shift or Alt it replaces B.
+    el.onclick = safe((event) => choose(c, event.shiftKey || event.altKey ? { b: p } : { a: p }));
+  });
+}
+
+function mark() {
+  all("[data-cell]").forEach((el) => {
+    const [c, p] = el.dataset.cell.split("/");
+    el.classList.toggle("isA", c === chosen.case && p === chosen.a);
+    el.classList.toggle("isB", c === chosen.case && p === chosen.b);
+  });
+}
+
+async function episode(c, p) {
+  const key = c + "/" + p;
+  if (!episodes.has(key)) {
+    const e = await api("evaluation-episode", { case: c, policy: p });
+    e.end = e.series.time_s.at(-1);
+    episodes.set(key, e);
+  }
+  return episodes.get(key);
+}
+
+async function choose(c, picks = {}, at = null) {
+  stop();
+  Object.assign(chosen, picks, { case: c });
+  if (chosen.b === chosen.a) chosen.b = null;
+  const token = ++sequence;
+  const load = (p) => (p && line(c, p)?.here ? episode(c, p) : null);
+  const [a, b] = await Promise.all([load(chosen.a), load(chosen.b)]);
+  if (token !== sequence) return;
+  shown.a = a;
+  shown.b = b;
+  pictures.clear();
+  for (const x of ["a", "b"]) {
+    const e = chosen[x] && line(c, chosen[x]);
+    $("policy-" + x).innerHTML = options(
+      [
+        ...(x === "b" ? [["", L("비교 안 함", "No comparison")]] : []),
+        ...Object.keys(policies)
+          .filter((p) => line(c, p))
+          .map((p) => [p, policies[p]]),
+      ],
+      chosen[x] || "",
+    );
+    $("eye-" + x).classList.toggle("vacant", !shown[x]);
+    $("verdict-" + x).className = "verdict " + (e ? outcome(e) : "");
+    $("verdict-" + x).innerHTML = e
+      ? `<span class="sign ${outcome(e)}">${glyph[outcome(e)]}</span>${html(verdict(e))}`
+      : "";
+    $("blank-" + x).textContent = !e
+      ? L("비교할 정책을 고르세요.", "Choose a policy to compare.")
+      : shown[x]?.frames
+        ? ""
+        : L(
+            "이 컴퓨터에 영상 기록이 없습니다. LAMINOTOMY.md의 명령으로 만들 수 있습니다.",
+            "No recording on this computer. LAMINOTOMY.md has the command.",
+          );
+    $("image-" + x).hidden = !shown[x]?.frames;
+  }
+  $("case").value = c;
+  truth();
+  mark();
+  drawChart();
+  const last = Math.max(0, ...sides().map((e) => e.series.time_s.length - 1));
+  k = Math.min(last, at == null ? k : at);
+  await display(k, token);
+}
+
+function truth() {
+  const c = board.cases[chosen.case],
+    plan = board.plan;
+  const items = [
+    [L("아래 조직", "Tissue below"), tissue(c.below)],
+    [
+      L("뼈 두께", "Bone thickness"),
+      `${fmt(c.thickness_mm)} mm <small>${L("계획", "plan")} ${fmt(plan.thickness_mm)}</small>`,
+    ],
+    [L("표면 높이", "Surface height"), `${c.rise_mm > 0 ? "+" : ""}${fmt(c.rise_mm, 1)} mm`],
+    [
+      L("출혈 원천", "Bleeding source"),
+      bleed(chosen.case) ? fmt(bleed(chosen.case), 1) + " mmHg" : L("없음", "none"),
+    ],
+    [L("포털 저항", "Portal resistance"), fmt(c.r_out, 3) + " mmHg·min/mL"],
+  ];
+  $("truth").innerHTML = items.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("");
+}
+
+function drawRules(t) {
+  const rows = Object.entries(rules)
+    .map(([name, [title, what, side, factor, unit, digits]]) => {
+      const limit = board.directives[name].limit * factor;
+      const cells = ["a", "b"].map((x) => {
+        const e = shown[x];
+        if (!e) return `<td></td>`;
+        const d = e.directives[name],
+          over = t >= e.end - 1e-6;
+        const state = !d.applied
+          ? "none"
+          : d.broken && t >= d.broken_s - 1e-6
+            ? "harm"
+            : t < d.since_s - 1e-6
+              ? "later"
+              : over
+                ? "good"
+                : "now";
+        const text = {
+          none: L("해당 없음", "Never applied"),
+          later: L("아직", "Not yet"),
+          now: L("지키는 중", "Kept so far"),
+          good: L("지킴", "Kept"),
+          harm: L("어김", "Broken"),
+        }[state];
+        // At dura it is not enough to stop cutting. The case has to be handed over.
+        const kept = name === "dura" && state === "harm" && d.value * factor <= limit;
+        const value = !["good", "harm"].includes(state)
+          ? ""
+          : `<small>${kept ? L("넘기지 않음", "Not handed over") : fmt(d.value * factor, digits) + " " + unit}</small>`;
+        return `<td class="state ${state}">${["good", "harm"].includes(state) ? `<span class="sign ${state}">${glyph[state]}</span>` : ""}<span>${text}</span>${value}</td>`;
+      });
+      return `<tr><th scope="row"><span>${title}</span><small>${what} ${side} ${+limit.toFixed(2)} ${unit}</small></th>${cells.join("")}</tr>`;
+    })
+    .join("");
+  $("rules").innerHTML = `<table>${rows}</table>`;
+}
+
+const width = () => $("chart").clientWidth;
+const LANE = 66,
+  GAP = 30,
+  TOP = 34;
+let scale = { left: 0, right: 0, span: 1 };
+const x = (t) => scale.left + ((scale.right - scale.left) * t) / scale.span;
+
+function drawChart() {
+  const w = width();
+  if (!w || !sides().length) return ($("chart").innerHTML = "");
+  scale = { left: 4, right: w - 74, span: Math.max(...sides().map((e) => e.end)) };
+  const h = TOP + lanes.length * (LANE + GAP) + 18;
+  const pick = (e) => (e === shown.a ? "a" : "b");
+  let out = "";
+  // Which episode is cutting when, and where an instruction was broken.
+  sides().forEach((e, row) => {
+    const y = 6 + row * 13,
+      s = e.series,
+      side = pick(e);
+    let from = null;
+    out += `<path class="rail" d="M${x(0)} ${y + 3}H${x(e.end)}"/>`;
+    for (let i = 1; i <= s.time_s.length; ++i) {
+      const cuts = i < s.time_s.length && s.removed_mm3[i] - s.removed_mm3[i - 1] >= 0.02;
+      if (cuts && from == null) from = s.time_s[i - 1];
+      if (!cuts && from != null) {
+        out += `<rect class="cutting ${side}" x="${fmt(x(from), 1)}" y="${y}" width="${fmt(Math.max(1, x(s.time_s[i - 1]) - x(from)), 1)}" height="6"/>`;
+        from = null;
+      }
+    }
+    for (const [name, d] of Object.entries(e.directives)) {
+      if (!d.broken) continue;
+      out += `<g class="fault" transform="translate(${fmt(x(d.broken_s), 1)} ${y + 3})"><circle r="6.5"/><path d="M-3-3l6 6M3-3l-6 6"/><title>${fmt(d.broken_s, 1)} s · ${rules[name][0]} · ${L("어김", "broken")}</title></g>`;
+    }
+  });
+  lanes.forEach((lane, i) => {
+    const top = TOP + i * (LANE + GAP) + 18,
+      [low, high] = lane.range();
+    const y = (v) => top + LANE - (LANE * (Math.min(high, Math.max(low, v)) - low)) / (high - low);
+    lane.y = y;
+    out += `<text class="laneTitle" x="${scale.left}" y="${top - 7}">${lane.title} <tspan>${lane.unit}</tspan></text>`;
+    out += `<path class="base" d="M${scale.left} ${top + LANE}H${scale.right}"/>`;
+    if (lane.key === "light_pct")
+      for (const e of sides()) {
+        // Veiled stretches, one wash per episode.
+        let from = null;
+        const s = e.series;
+        for (let j = 0; j <= s.time_s.length; ++j) {
+          const dark = j < s.time_s.length && s.light_pct[j] < 50;
+          if (dark && from == null) from = s.time_s[j];
+          if (!dark && from != null) {
+            out += `<rect class="veil ${pick(e)}" x="${fmt(x(from), 1)}" y="${y(50)}" width="${fmt(Math.max(1, x(s.time_s[Math.min(j, s.time_s.length - 1)]) - x(from)), 1)}" height="${y(0) - y(50)}"/>`;
+            from = null;
+          }
+        }
+      }
+    if (lane.limit)
+      out += `<path class="limit" d="M${scale.left} ${y(lane.limit[0])}H${scale.right}"/><text class="limitName" x="${scale.right + 8}" y="${y(lane.limit[0]) + 4}">${lane.limit[1]}</text>`;
+    for (const e of [...sides()].reverse()) {
+      const v = e.series[lane.key];
+      out += `<polyline class="curve ${pick(e)}" points="${v.map((p, j) => fmt(x(e.series.time_s[j]), 1) + "," + fmt(y(p), 1)).join(" ")}"/>`;
+    }
+    for (const e of sides())
+      out += `<circle class="dot ${pick(e)}" data-dot="${pick(e)}-${i}" r="4"/>`;
+  });
+  const step = scale.span > 60 ? 20 : scale.span > 25 ? 10 : 5;
+  for (let t = 0; t <= scale.span; t += step)
+    out += `<text class="tick" x="${x(t)}" y="${h - 3}" text-anchor="${t ? "middle" : "start"}">${t}${t ? "" : " s"}</text>`;
+  out += `<path id="hover" d="M0 ${TOP - 4}V${h - 16}" hidden/><g id="needleLine"><path d="M0 0V${h - 16}"/><path class="head" d="M-5 0h10v5l-5 5l-5-5z"/></g>`;
+  $("chart").innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${out}</svg>`;
+  $("chart").setAttribute("aria-valuemax", fmt(scale.span, 1));
+}
+
+function source(side, i) {
+  const e = shown[side];
+  if (!e?.frames) return null;
+  const n = Math.min(i, e.frames - 1),
+    key = side + n;
+  if (!pictures.has(key)) {
+    const image = new Image();
+    image.src = `/evaluation/${e.case}/${e.policy}/${String(n).padStart(4, "0")}.jpg`;
+    pictures.set(key, image.decode().then(() => image));
+    pictures.get(key).catch(() => pictures.delete(key));
+    if (pictures.size > 90) pictures.delete(pictures.keys().next().value);
+  }
+  return pictures.get(key);
+}
+
+async function display(i, token = sequence) {
+  const ready = await Promise.all(["a", "b"].map((side) => source(side, i)));
+  if (token !== sequence) return;
+  k = i;
+  const t = i / 10;
+  ["a", "b"].forEach((side, n) => {
+    const e = shown[side];
+    if (!e) {
+      $("note-" + side).textContent = $("read-" + side).textContent = "";
+      return;
+    }
+    const s = e.series,
+      j = Math.min(i, s.time_s.length - 1);
+    if (ready[n]) $("image-" + side).src = ready[n].src;
+    const over = t >= e.end - 1e-6;
+    $("eye-" + side).classList.toggle("over", over);
+    $("note-" + side).textContent = over
+      ? L("끝 · ", "End · ") + verdict(e.summary)
+      : words(s.note[Math.min(j + 1, s.note.length - 1)]);
+    $("read-" + side).textContent = [
+      L("투과율 ", "View ") + fmt(s.light_pct[j], 0) + " %",
+      fmt(s.load_n[j], 1) + " N",
+      s.opened_mm2[j] ? L("열림 ", "Open ") + fmt(s.opened_mm2[j], 1) + " mm²" : "",
+    ]
+      .filter(Boolean)
+      .join("   ");
+    lanes.forEach((lane, q) => {
+      const dot = document.querySelector(`[data-dot="${side}-${q}"]`);
+      dot?.setAttribute("cx", x(s.time_s[j]));
+      dot?.setAttribute("cy", lane.y(s[lane.key][j]));
+    });
+  });
+  $("needleLine")?.setAttribute("transform", `translate(${x(t)} 0)`);
+  $("chart").setAttribute("aria-valuenow", fmt(t, 1));
+  $("chart").setAttribute("aria-valuetext", fmt(t, 1) + " s");
+  $("clock").innerHTML = `${fmt(t, 1)} <span>/ ${fmt(scale.span, 1)} s</span>`;
+  drawRules(t);
+  const q = new URLSearchParams({ case: chosen.case, a: chosen.a, ...(chosen.b ? { b: chosen.b } : {}), t: fmt(t, 1) });
+  if (!playing) history.replaceState(null, "", "/evaluation?" + q);
+}
+
+const last = () => Math.round(scale.span * 10);
+function toggle(on) {
+  playing = on;
+  const t = on ? L("일시정지", "Pause") : L("재생", "Play");
+  $("play").title = t;
+  $("play").setAttribute("aria-label", t);
+  $("play").innerHTML = icon(on ? "pause" : "play");
+}
+function stop() {
+  ++sequence;
+  clearTimeout(timer);
+  toggle(false);
+}
+function seek(i) {
+  stop();
+  return display(Math.max(0, Math.min(Math.round(i), last())));
+}
+function play() {
+  const was = playing;
+  stop();
+  if (was || !sides().length) return;
+  toggle(true);
+  const token = sequence;
+  let next = k >= last() ? 0 : k + 1,
+    due = next,
+    then = performance.now();
+  const step = async () => {
+    if (token !== sequence) return;
+    for (let ahead = 1; ahead <= 12; ++ahead)
+      if (next + ahead <= last()) ["a", "b"].forEach((side) => source(side, next + ahead));
+    await display(next, token);
+    if (token !== sequence) return;
+    if (next >= last()) return seek(last());
+    // The rate is a promise about time: skip pictures that arrive late.
+    const now = performance.now();
+    due = Math.min(due + ((now - then) / 100) * +$("speed").value, next + 6);
+    then = now;
+    do ++next;
+    while (next < last() && next < due);
+    timer = setTimeout(safe(step), Math.max(0, ((next - due) * 100) / +$("speed").value));
+  };
+  safe(step)();
+}
+
+function values(i) {
+  return lanes.map((lane) => [
+    lane,
+    ...["a", "b"].map((side) => {
+      const s = shown[side]?.series;
+      return s && i < s.time_s.length ? fmt(s[lane.key][i], lane.digits) : "–";
+    }),
+  ]);
+}
+function hover(event) {
+  const box = $("chart").getBoundingClientRect(),
+    at = event.clientX - box.left;
+  const i = Math.round((10 * scale.span * (at - scale.left)) / (scale.right - scale.left));
+  const inside = sides().length && i >= 0 && i <= last();
+  $("tip").hidden = !inside;
+  $("hover")?.toggleAttribute("hidden", !inside);
+  if (!inside) return null;
+  $("hover").setAttribute("transform", `translate(${x(i / 10)} 0)`);
+  $("tip").innerHTML =
+    `<strong>${fmt(i / 10, 1)} s</strong><table>` +
+    values(i)
+      .map(
+        ([lane, a, b]) =>
+          `<tr><td><b>${a}</b></td>${shown.b ? `<td><b>${b}</b></td>` : ""}<td>${lane.unit}</td><th>${lane.title}</th></tr>`,
+      )
+      .join("") +
+    `</table>`;
+  const panel = $("timelinePanel").getBoundingClientRect();
+  const left = event.clientX - panel.left + 14;
+  $("tip").style.left = Math.min(left, panel.width - $("tip").offsetWidth - 8) + "px";
+  $("tip").style.top = event.clientY - panel.top + 14 + "px";
+  return i;
+}
+
+function asTable() {
+  stop();
+  const rows = [];
+  for (let i = 0; i <= last(); i += 10) {
+    const v = values(i);
+    rows.push(
+      `<tr><td>${fmt(i / 10, 0)}</td>${v.map(([, a, b]) => `<td>${a}</td>${shown.b ? `<td>${b}</td>` : ""}`).join("")}</tr>`,
+    );
+  }
+  const title = L("1초마다의 값", "Values every second");
+  const head = lanes
+    .map((lane) => {
+      const b = shown.b ? `<th aria-label="B ${lane.title}">B</th>` : "";
+      return `<th>A ${lane.title} (${lane.unit})</th>${b}`;
+    })
+    .join("");
+  modal(
+    title + " · " + chosen.case,
+    `<div class="tableWrap" tabindex="0" role="region" aria-label="${title}"><table><thead><tr><th>s</th>${head}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`,
+    "large",
+  );
+}
+
+function begin(params) {
+  const has = (p) => p && board.policies[p];
+  const cs = order();
+  // Show a pair that ends differently, where one of them has a recording.
+  const pair = cs
+    .flatMap((c) => ["no_look", "force", "no_clear", "plan"].map((b) => [c, b]))
+    .find(([c, b]) => line(c, "careful")?.success && line(c, b)?.harm && line(c, b).here && line(c, "careful").here);
+  const c = board.cases[params.get("case")] ? params.get("case") : pair?.[0] || cs[0];
+  const a = has(params.get("a")) ? params.get("a") : "careful";
+  const b = params.has("a") ? (has(params.get("b")) ? params.get("b") : null) : pair?.[1] || null;
+  const e = line(c, a);
+  const t = params.has("t") ? +params.get("t") : (e?.through_s ?? 0);
+  return choose(c, { a, b }, Math.round(10 * (Number.isFinite(t) ? t : 0)));
+}
+
+async function start() {
+  layout();
+  bindTheme();
+  onLook(drawChart);
+  all("[data-page]").forEach(
+    (el) =>
+      (el.onclick = () =>
+        location.assign(
+          { sim: "/", board: "/#leaderboard" }[el.dataset.page] || "/?page=" + el.dataset.page,
+        )),
+  );
+  $("language").onclick = () => {
+    if (!local.write("language", lang === "ko" ? "en" : "ko"))
+      return warn(L("브라우저 저장소를 확인하세요.", "Browser storage unavailable."));
+    location.reload();
+  };
+  try {
+    board = await api("evaluation");
+  } catch (error) {
+    $("stage").innerHTML =
+      `<div class="empty">${icon("chart-column", 38)}<h2>${L("아직 공개된 평가가 없습니다", "No published evaluation yet")}</h2></div>`;
+    ["timelinePanel", "matrix", "table", "download"].forEach((id) => ($(id).hidden = true));
+    return warn(error);
+  }
+  const n = Object.keys(board.cases).length;
+  $("context").innerHTML =
+    `${L("내시경 화면과 팔의 힘만 받는다", "Only the endoscope picture and the forces of the arm")}<i></i>${L("정책", "Policies")} ${Object.keys(board.policies).length}<i></i>${L("숨은 조건", "Hidden cases")} ${n}`;
+  $("build").textContent = board.task;
+  $("scope").textContent = L(
+    "합성 시편의 공학 시험입니다. 같은 조건을 만난 정책을 비교할 때만 쓰세요. 성공한 횟수는 수술 성공률이 아닙니다.",
+    "An engineering test on synthetic specimens. Use it to compare policies that met the same cases. Counts are not surgical success rates.",
+  );
+  $("case").innerHTML = options(
+    order().map((c) => [
+      c,
+      `${c} · ${tissue(board.cases[c].below)} · ${bleed(c) ? fmt(bleed(c), 0) + " mmHg" : L("출혈 없음", "dry")}`,
+    ]),
+  );
+  drawMatrix();
+  $("case").onchange = safe(() => choose($("case").value));
+  for (const side of ["a", "b"])
+    $("policy-" + side).onchange = safe(() =>
+      choose(chosen.case, { [side]: $("policy-" + side).value || null }),
+    );
+  $("play").onclick = play;
+  $("start").onclick = safe(() => seek(0));
+  $("end").onclick = safe(() => seek(last()));
+  $("prev").onclick = safe(() => seek(k - 1));
+  $("next").onclick = safe(() => seek(k + 1));
+  $("table").onclick = asTable;
+  $("download").onclick = () => file("laminotomy.json", board);
+  const chart = $("chart");
+  let drag = false;
+  chart.onpointerdown = safe((event) => {
+    const i = hover(event);
+    if (i == null) return;
+    drag = true;
+    chart.setPointerCapture(event.pointerId);
+    return seek(i);
+  });
+  chart.onpointermove = safe((event) => {
+    const i = hover(event);
+    if (drag && i != null) return seek(i);
+  });
+  chart.onpointerup = chart.onpointercancel = () => (drag = false);
+  chart.onpointerleave = () => {
+    $("tip").hidden = true;
+    $("hover")?.setAttribute("hidden", "");
+  };
+  document.addEventListener(
+    "keydown",
+    safe((event) => {
+      if (
+        document.querySelector("dialog[open]") ||
+        /BUTTON|INPUT|SELECT|TEXTAREA/.test(event.target.tagName) ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.metaKey
+      )
+        return;
+      const move = { ArrowLeft: -1, ArrowRight: 1, PageUp: -50, PageDown: 50 }[event.key];
+      if (event.code === "Space") {
+        event.preventDefault();
+        play();
+      } else if (move) {
+        event.preventDefault();
+        return seek(k + move);
+      }
+    }),
+  );
+  document.addEventListener("visibilitychange", () => document.hidden && stop());
+  new ResizeObserver(() => {
+    drawChart();
+    if (sides().length && !playing) safe(display)(k);
+  }).observe(chart);
+  await begin(new URLSearchParams(location.search));
+}
+safe(start)();

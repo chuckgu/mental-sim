@@ -1,0 +1,147 @@
+"""Finished l4-laminotomy/1 episodes for the evaluation page. Read only.
+
+The published table holds one line per episode. Records and endoscope pictures
+stay on the computer that computed them. Without them the page still shows the
+table. Names come from the table, never from a request.
+"""
+
+from bisect import bisect_left
+from functools import lru_cache
+import json
+from pathlib import Path
+from zipfile import ZipFile
+
+from ..atlas import BASE
+from .catalog import Missing
+from .directives import DIRECTIVES, LIFT_MM, check
+
+TABLE = BASE / "benchmarks/laminotomy.json"
+FOLDER = BASE / "runs/laminotomy"
+RADIUS_MM = 1.65
+
+
+def moments(rows, below):
+    """When each instruction began to apply and when it was broken, if it was."""
+    final = check(rows, below)
+
+    def first(name, key):
+        # Both answers only ever turn from no to yes for the rules used here.
+        def answer(n):
+            return check(rows[:n], below)[name][key]
+
+        n = 1 + bisect_left(range(1, len(rows) + 1), True, key=answer)
+        return rows[min(n, len(rows)) - 1]["time_s"]
+
+    def next_cut():
+        """The first bone removed after the burr was lifted to look."""
+        z = [r["tip_mm"][2] for r in rows]
+        k = next(i for i, r in enumerate(rows) if r["opened_mm2"] > 0.0)
+        low = min(z[: k + 1])
+        up = next((i for i in range(k, len(rows)) if z[i] >= low + LIFT_MM), len(rows))
+        for a, b in zip(rows[up:], rows[up + 1 :]):
+            if b["removed_mm3"] > a["removed_mm3"]:
+                return b["time_s"]
+        return rows[-1]["time_s"]
+
+    out = {}
+    for name, state in final.items():
+        since = first(name, "applied") if state["applied"] else None
+        at = None
+        if state["broken"]:
+            at = next_cut() if name in ("draw", "dura") else first(name, "broken")
+        out[name] = dict(state, since_s=since, broken_s=at)
+    return out
+
+
+def column(rows, digits, pick):
+    values = [pick(r) for r in rows]
+    return [None if v is None else round(float(v), digits) for v in values]
+
+
+def series(rows, thickness_mm):
+    """The curves of the page at 10 Hz. Depth counts from the true bone surface."""
+
+    def water(r, key):
+        return r["command"]["water"][key]
+
+    return dict(
+        time_s=column(rows, 1, lambda r: r["time_s"]),
+        depth_mm=column(rows, 2, lambda r: RADIUS_MM - r["tip_mm"][2]),
+        left_mm=column(rows, 2, lambda r: thickness_mm - RADIUS_MM + r["tip_mm"][2]),
+        load_n=column(rows, 2, lambda r: r["load_n"]),
+        light_pct=column(rows, 1, lambda r: 100.0 * r["transmission"][1]),
+        floor_pct=column(
+            rows,
+            1,
+            lambda r: None if r["floor_visible"] is None else 100 * r["floor_visible"],
+        ),
+        opened_mm2=column(rows, 1, lambda r: r["opened_mm2"]),
+        removed_mm3=column(rows, 2, lambda r: r["removed_mm3"]),
+        pressure_mmhg=column(rows, 1, lambda r: r["pressure_mmhg"]),
+        blood_ml_min=column(rows, 2, lambda r: r["blood_ml_min"]),
+        suction_ml_min=column(rows, 0, lambda r: r["suction_ml_min"]),
+        rpm=column(rows, 0, lambda r: r["rpm"]),
+        height_cm=column(rows, 0, lambda r: r["height_cm"]),
+        inflow=[bool(water(r, "irrigation")) for r in rows],
+        suction=[bool(water(r, "valve")) for r in rows],
+        note=[r["command"].get("note", "") for r in rows],
+    )
+
+
+@lru_cache(maxsize=8)
+def _parse(path, stamp):
+    return json.loads(path.read_text())
+
+
+def load(path):
+    """A finished file does not change. A new one under the same name is read again."""
+    if not path.is_file():
+        raise Missing()
+    return _parse(path, path.stat().st_mtime_ns)
+
+
+class Evaluation:
+    def __init__(self, folder=None, table=TABLE):
+        self.folder = Path(folder or FOLDER)
+        self.table = Path(table)
+
+    def board(self):
+        """The published table, and which episodes can be replayed here."""
+        t = load(self.table)
+        lines = [
+            dict(x, here=(self.folder / f"{x['case']}-{x['policy']}.json").is_file())
+            for x in t["episodes"]
+        ]
+        limits = {k: dict(limit=d.limit, unit=d.unit) for k, d in DIRECTIVES.items()}
+        return dict(t, episodes=lines, directives=limits)
+
+    def _record(self, case, policy):
+        lines = {(x["case"], x["policy"]): x for x in load(self.table)["episodes"]}
+        line = lines.get((case, policy))
+        if line is None:
+            raise Missing()
+        r = load(self.folder / f"{line['case']}-{line['policy']}.json")
+        if not r["checksum"].startswith(line["record"]):
+            raise ValueError("The record is not the published one")
+        return r
+
+    def episode(self, case, policy):
+        r = self._record(case, policy)
+        rows, hidden = r["trace"], r["hidden"]
+        return dict(
+            case=r["case"],
+            policy=r["policy"],
+            summary=r["summary"],
+            hidden=hidden,
+            directives=moments(rows, hidden["below"]),
+            series=series(rows, hidden["thickness_mm"]),
+            frames=len(r["seen"]) if r.get("film") else 0,
+        )
+
+    def frame(self, case, policy, k):
+        """What the endoscope showed when the policy took decision k."""
+        r = self._record(case, policy)
+        if not r.get("film") or not 0 <= k < len(r["seen"]):
+            raise Missing()
+        with ZipFile(self.folder / Path(r["film"]).name) as z:
+            return z.read(f"{k:04d}.jpg")

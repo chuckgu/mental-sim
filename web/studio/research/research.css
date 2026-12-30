@@ -1769,6 +1769,20 @@ dialog.xl {
 .pageHead .row {
   flex-wrap: wrap;
 }
+.page .featured {
+  justify-content: space-between;
+  gap: 24px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+.featured h3 {
+  margin: 0;
+}
+.featured p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
 .page .panel {
   margin-bottom: 16px;
 }

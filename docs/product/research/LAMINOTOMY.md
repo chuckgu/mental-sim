@@ -218,3 +218,14 @@ python -m scripts.research.laminotomy_report .build/laminotomy --out .build/lami
 실행기는 같은 지령을 내는 정책들을 한 계산으로 묶고, 갈라지면 처음부터 다시
 돌린다. 끝난 기록은 다시 읽고, 과제가 쓰는 파일이 하나라도 바뀌었으면 거부한다.
 결과표 도구는 판정과 지시 위반을 기록에서 새로 계산해, 저장된 판정과 다르면 멈춘다.
+
+`--film`을 붙여 남긴 기록은 화면으로 다시 볼 수 있다. 폴더를 지정하고 Studio를 연다.
+
+```sh
+DRILLBENCH_EVALUATION=.build/laminotomy ./studio serve
+```
+
+**벤치마크 > 후궁을 열고 판단하기**에서 같은 숨은 조건을 만난 두 정책을 나란히
+재생한다. 정책이 받은 내시경 화면, 지시마다 지켰는지와 어긴 시각, 남은 뼈와 투과율,
+버 하중이 한 시간축에 있다. [결과표](../../../benchmarks/laminotomy.json)에 적힌
+기록만 연다. 기록이 없는 컴퓨터에서는 결과표만 보인다.

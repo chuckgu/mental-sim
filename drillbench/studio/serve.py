@@ -38,6 +38,7 @@ from .core import MAX_PATHS, PROGRAMS, Runtime, asset_id, check, integer, score
 from .jobs import Worker, groups
 from .observations import sensor
 from .section import fields, targets, attenuation
+from .evaluation import Evaluation
 from .fixtures import ready_cases
 
 CACHE = BASE / ".build/studio/meshes"
@@ -57,6 +58,8 @@ STATIC = {
     "/pretendard.woff2": (APP / "fonts/PretendardVariable.woff2", "font/woff2"),
     "/PRETENDARD-LICENSE": (APP / "fonts/PRETENDARD-LICENSE", "text/plain"),
     "/mark.svg": (APP / "mark.svg", "image/svg+xml"),
+    "/evaluation": (APP / "evaluation.html", "text/html"),
+    "/evaluation.css": (APP / "evaluation.css", "text/css"),
     **{
         "/" + n + ".js": (APP / (n + ".js"), "text/javascript")
         for n in (
@@ -80,6 +83,7 @@ STATIC = {
             "contact",
             "export",
             "board",
+            "evaluation",
         )
     },
 }
@@ -123,7 +127,7 @@ def focus_step(project, rows):
 
 
 class Service:
-    def __init__(self, workspace=None):
+    def __init__(self, workspace=None, evaluation=None):
         self.available = ready_cases()
         self.tracks = tuple(
             k for k, codes in PROTOCOLS.items() if set(codes).issubset(self.available)
@@ -155,6 +159,7 @@ class Service:
         self.previews = {}
         self.milling = None
         self.milling_lock = Lock()
+        self.evaluation = Evaluation(evaluation)
         self.scene = (
             b"const world="
             + pack(
@@ -319,6 +324,10 @@ class Service:
                 if op != "cancel":
                     self.worker.start()
                 return item
+        if op == "evaluation":
+            return self.evaluation.board()
+        if op == "evaluation-episode":
+            return self.evaluation.episode(d["case"], d["policy"])
         if op == "mill-progress":
             from .mill_replay import Trials
 
@@ -569,7 +578,8 @@ class Server(BaseHTTPRequestHandler):
                 "Content-Disposition", 'attachment; filename="drillbench-frame.zip"'
             )
         else:
-            self.send_header("Content-Type", mime + "; charset=utf-8")
+            text = "" if mime == "image/jpeg" else "; charset=utf-8"
+            self.send_header("Content-Type", mime + text)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Cache-Control", "no-store")
@@ -602,6 +612,12 @@ class Server(BaseHTTPRequestHandler):
             "Sec-Fetch-Site"
         ) not in ("cross-site", "same-site")
 
+    def picture(self, path):
+        """/evaluation/<case>/<policy>/<decision>.jpg"""
+        _, _, case, policy, name = path.split("/")
+        check(name.endswith(".jpg") and name[:-4].isdecimal())
+        return self.server.service.evaluation.frame(case, policy, int(name[:-4]))
+
     def do_GET(self):
         if not self.local():
             return self.fail(403, "origin")
@@ -618,13 +634,15 @@ class Server(BaseHTTPRequestHandler):
                 return self.send(mime, file.read_bytes())
             if path == "/world.js":
                 return self.send("text/javascript", self.server.service.scene)
+            if path.startswith("/evaluation/"):
+                return self.send("image/jpeg", self.picture(path))
             if path == "/status.json":
                 return self.send("application/json", pack(self.server.service.status()))
             if path.endswith(".json") and (path[1:-5] in CASES or is_local(path[1:-5])):
                 return self.send(
                     "application/json", self.server.service.anatomy(path[1:-5])
                 )
-        except (FileNotFoundError, ValueError):
+        except (FileNotFoundError, ValueError, Missing):
             pass
         return self.fail(404, "missing")
 
@@ -681,6 +699,12 @@ def main(argv=None):
     parser.add_argument(
         "--workspace", type=Path, default=os.environ.get("DRILLBENCH_WORKSPACE")
     )
+    parser.add_argument(
+        "--evaluation",
+        type=Path,
+        default=os.environ.get("DRILLBENCH_EVALUATION"),
+        help="folder with the records of laminotomy_study",
+    )
     args = parser.parse_args(argv)
 
     def stop(*_):
@@ -690,7 +714,7 @@ def main(argv=None):
     service = None
     try:
         with StudioHTTP(("127.0.0.1", args.port), Server) as server:
-            server.service = service = Service(args.workspace)
+            server.service = service = Service(args.workspace, args.evaluation)
             print(f"http://127.0.0.1:{server.server_port}/", flush=True)
             server.serve_forever()
     except KeyboardInterrupt:
