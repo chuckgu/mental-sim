@@ -71,6 +71,55 @@ def envelopes(data):
     return result
 
 
+def boundary_effects(data):
+    """Change exactly one input in each pair. Positive means right minus left."""
+    powered = [c for c in study.primary() if not c.control]
+    table = []
+    for tool, medium in product(study.TOOLS, study.MEDIA):
+        inputs = [("share", 5, 30)]
+        if medium != "air":
+            inputs.extend((("spin", 5, 95), ("after", 50, 95), ("release", 50, 100)))
+        if medium == "flow":
+            inputs.append(("medium", "flow", "still"))
+        group = [c for c in powered if (c.tool, c.medium) == (tool, medium)]
+        for key, left, right in inputs:
+            pairs = [
+                (c, replace(c, **{key: right}))
+                for c in group
+                if getattr(c, key) == left
+            ]
+            if not pairs or any(a not in data or b not in data for a, b in pairs):
+                raise ValueError("Incomplete boundary pair")
+            for i, target in enumerate(study.LEVELS):
+                values = [(data[a][i], data[b][i]) for a, b in pairs]
+                if any(
+                    a["target_mm"] != target or b["target_mm"] != target
+                    for a, b in values
+                ):
+                    raise ValueError("Inconsistent residual thickness")
+                deltas = [{k: b[k] - a[k] for k in READINGS} for a, b in values]
+                bounds = {k: extent(deltas, k) for k in READINGS}
+                peaks = [(a["canal_c"], b["canal_c"]) for a, b in values]
+                for t in (43, 47):
+                    bounds[f"gained_{t}"] = sum(a <= t < b for a, b in peaks)
+                    bounds[f"lost_{t}"] = sum(b <= t < a for a, b in peaks)
+                table.append(
+                    dict(
+                        tool=tool,
+                        medium=medium,
+                        target_mm=target,
+                        parameter=key,
+                        left=left,
+                        right=right,
+                        cases=len(values),
+                        warmer=sum(b > a for a, b in peaks),
+                        cooler=sum(b < a for a, b in peaks),
+                        **bounds,
+                    )
+                )
+    return table
+
+
 def differences(data, chosen):
     """Fine minus coarse. Other settings and residual thickness remain fixed."""
     result = []
@@ -119,6 +168,7 @@ def results(bundle, wall, archive):
         balances=len(ledgers),
         max_abs_j=errors,
         envelopes=envelopes(data),
+        boundary_effects=boundary_effects(data),
         differences=differences(data, chosen),
     )
 

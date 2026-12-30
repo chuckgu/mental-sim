@@ -126,3 +126,72 @@ class Aggregate(TestCase):
         packet["branches"][0]["end"]["tool_j"] += 0.001
         with self.assertRaises(ValueError):
             report.validate(bundle, w, archive)
+
+
+class BoundaryPairs(TestCase):
+    def test_only_one_coefficient_changes_per_pair(self):
+        cases = {c: result(c) for c in s.primary()}
+        for c, rows in cases.items():
+            for r in rows:
+                r["canal_c"] += (
+                    3.0 * (c.medium == "still")
+                    - c.spin / 10
+                    + c.after / 100
+                    + c.release / 50
+                )
+        for c in s.refine(s.selection(cases)):
+            cases[c] = result(c)
+            for r in cases[c]:
+                r["canal_c"] = 1000.0
+        table = report.boundary_effects(cases)
+        self.assertEqual(len(table), 60)
+        for r in table:
+            name = r["parameter"]
+            self.assertEqual(
+                r["cases"],
+                {
+                    "medium": 36,
+                    "spin": 12,
+                    "after": 18,
+                    "share": 1 if r["medium"] == "air" else 12,
+                    "release": 18,
+                }[name],
+            )
+            expected = {
+                "medium": 3.0,
+                "spin": -9.0,
+                "after": 0.45,
+                "share": 12.5,
+                "release": 1.0,
+            }[name]
+            for value in r["canal_c"]:
+                self.assertAlmostEqual(value, expected)
+            self.assertIn(r["target_mm"], s.LEVELS)
+            if name == "medium":
+                self.assertEqual((r["left"], r["right"]), ("flow", "still"))
+            self.assertEqual(r["cooler"] if expected < 0 else r["warmer"], r["cases"])
+
+    def test_gains_and_losses_are_not_netted(self):
+        cases = {c: result(c) for c in s.primary()}
+        r = s.base("fluted", "still")
+        b = replace(r, release=50)
+        for a, value in (
+            (r, 44.0),
+            (b, 42.0),
+            (replace(r, medium="flow"), 42.0),
+            (replace(b, medium="flow"), 44.0),
+        ):
+            cases[a][0]["canal_c"] = value
+        table = report.boundary_effects(cases)
+        test = next(
+            x
+            for x in table
+            if x["parameter"] == "medium"
+            and x["tool"] == "fluted"
+            and x["target_mm"] == 2.0
+        )
+        self.assertEqual((test["gained_43"], test["lost_43"]), (1, 1))
+        self.assertEqual(test["canal_c"], [-2.0, 2.0])
+        cases[r][0]["target_mm"] = 1.0
+        with self.assertRaises(ValueError):
+            report.boundary_effects(cases)
