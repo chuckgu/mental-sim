@@ -176,6 +176,12 @@ def play(args):
         for name in ("cut", "peak_probe_load", "leak", "issued", "peak_heat"):
             if name in rows[-1]:
                 print(f"{name}: {rows[-1][name]:.6g} vs {other[-1][name]:.6g}")
+    elif args.action == "intervene":
+        from .intervention import evaluate, save
+
+        result = evaluate(e, doc, rule=args.rule, at=args.at)
+        save(result, args.out)
+        print(json.dumps(result["report"], indent=2))
     elif args.action == "audit":
         from .instrument import sample_project, save_audit
 
@@ -278,7 +284,7 @@ def run(args):
             print("Ranking reproduced")
         print(f"{len(board['trials'])} trials · {board['result_id']}")
         show(board["standings"])
-    elif action in ("run", "replay", "export", "audit", "control"):
+    elif action in ("run", "replay", "export", "audit", "control", "intervene"):
         play(args)
     elif action == "calibrate":
         from .calibrate import report, save
@@ -450,6 +456,10 @@ def parser():
     for action, help in (
         ("run", "Run one case and save its Studio project"),
         ("control", "Pair the original path with a no-heat or no-cut control"),
+        (
+            "intervene",
+            "Compare a retraction request with its original trajectory at 500 Hz",
+        ),
         ("audit", "Record a branch at the 500 Hz mechanical integration rate"),
         ("replay", "Check a project or frame ZIP and optionally write a full report"),
         ("export", "Export an observation and state ZIP, or an aligned PNG sequence"),
@@ -457,7 +467,20 @@ def parser():
         cmd = sub(
             action, help, out=True if action == "replay" else "required", store=True
         )
-        cmd.add_argument("--tick", type=int, metavar="0..105")
+        if action == "intervene":
+            from .intervention import RULES
+
+            cmd.set_defaults(tick=None)
+            source = cmd.add_mutually_exclusive_group()
+            source.add_argument("--rule", choices=RULES, default="clearance")
+            source.add_argument(
+                "--at",
+                type=int,
+                metavar="0..104",
+                help="Override after this many completed 100 ms requests",
+            )
+        else:
+            cmd.add_argument("--tick", type=int, metavar="0..105")
         if action == "run":
             cmd.add_argument("--case", default="005")
             cmd.add_argument("--rig", type=Path)

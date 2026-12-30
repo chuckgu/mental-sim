@@ -99,6 +99,22 @@ class ResearchAPI(unittest.TestCase):
         self.assertEqual(headers["X-Content-Type-Options"], "nosniff")
         self.assertNotIn(b"/home/", body)
 
+    def test_local_intervention_preserves_queued_motion(self):
+        frame = self.api(
+            "open", case="005", policy="rig_access", lag=1, tick=30, rig=Rig().data()
+        )
+        doc = {k: frame[k] for k in ("project", "tick", "index", "compare")}
+        self.api("intervene", status=400, document=doc, at=105)
+        self.api("intervene", status=400, document=doc, rule="unknown")
+        result = self.api("intervene", document=doc, at=30)
+        self.assertEqual(result["report"]["outcome"], "prevented")
+        a, b = result["clearance"]["original"], result["clearance"]["alternative"]
+        self.assertEqual(len(a), 5251)
+        self.assertEqual(a[:1551], b[:1551])
+        self.assertNotEqual(a, b)
+        proof = self.api("seek", **result["document"])
+        self.assertEqual((proof["index"], proof["compare"]), (1, 0))
+
     def test_inspect_frame_sensor_and_storage(self):
         rig = Rig(tilt_x=2, shape="oval", tcp=225)
         header = dict(case="005", rig=rig.data())

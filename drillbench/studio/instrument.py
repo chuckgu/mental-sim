@@ -134,7 +134,7 @@ def summarize(a):
     )
 
 
-def sample_project(engine, doc):
+def sample_project(engine, doc, *, observations=None):
     clean_document(doc)
     p = doc["project"]
     idx = doc["index"]
@@ -147,6 +147,10 @@ def sample_project(engine, doc):
     sampler.sample(w, "reset")
     replay = [dict(request="reset", **w.record())]
     for row in expected[1:]:
+        if observations is not None:
+            from .sdk import observation
+
+            observations.append(observation(w, p["lag"]))
         replay.append(w.step(row["request"], lag=p["lag"], render=False))
     check(sampler.count == COUNT)
     check(evidence(replay) == p["paths"][idx]["digest"])

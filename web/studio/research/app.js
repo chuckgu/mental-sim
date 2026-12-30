@@ -179,6 +179,7 @@ function layout() {
  <div class="strip row" id="strip">
  <div id="findings" class="row"></div><div class="row stripTools">
  ${btn("jump", "crosshair", L("관심 시점", "Focus"), "small ghost")}
+ ${btn("intervene", "shield-check", L("후퇴 검산", "Retraction"), "small flat")}
  ${btn("control", "git-compare-arrows", L("무절삭 비교", "No-cut control"), "small tint")}
  </div></div>
  <section id="timelinePanel" class="panel">
@@ -252,6 +253,7 @@ function lock() {
     "path",
     "compare",
     "control",
+    "intervene",
     "jump",
     "fork",
     "timeline",
@@ -309,6 +311,7 @@ function readout(f, reset = false) {
       ? f.trace.some((r) => r.request === "heat") || f.other?.some((r) => r.request === "heat")
       : ["rig_access", "contact", "rig_partial"].includes(f.project.policy);
     show("control", !!eligible);
+    show("intervene", !!f.project.rig);
     $("control").querySelector("span").textContent = heat
       ? L("비가열 비교", "No-heat control")
       : L("무절삭 비교", "No-cut control");
@@ -571,6 +574,10 @@ function events() {
   bind("printScore", async () => {
     stop();
     (await import("./export.js")).printScore(s);
+  });
+  bind("intervene", async () => {
+    stop();
+    (await import("./retraction.js")).reviewRetraction(s);
   });
   bind("mechanics", async () => {
     stop();

@@ -47,6 +47,37 @@ def write_tape(actions):
     return f.getvalue()
 
 
+def observation(w, lag):
+    """Visible state for both policy clients and offline intervention checks."""
+    rig = w.rig
+    row = w.record()
+    obs = dict(
+        step=w.k,
+        time_s=row["time"],
+        done=w.k == MAX_STEPS,
+        lag_ms=100 * lag,
+        position_mm=w.arm.tip.tolist(),
+        commanded_mm=w.target.tolist(),
+        axis=w.measured_axis().tolist(),
+        force_n=w.force.tolist(),
+        peak_n=row["peak_n"],
+        spindle=row["rotor"],
+        status=row["status"],
+        joint_deg=[row[f"q{i}"] for i in range(1, 7)],
+        torque_nm=[row[f"tau{i}"] for i in range(1, 7)],
+        tool=w.tool,
+        applied=w.last,
+        queued=w.pending if lag else None,
+        planned_plane=float(w.bone.limit + rig.bias),
+        bound_mm=rig.uncertainty,
+        load_limit_n=rig.load_limit,
+        feed_mm_s=rig.feed,
+        tool_radius_mm=w._radius(),
+        tool_aspect=rig.aspect(w.tool),
+    )
+    return obs
+
+
 class Bench:
     """One 10 Hz policy interface. Observations are detached from the solver.
 
@@ -93,32 +124,7 @@ class Bench:
         w = self._w
         if w is None:
             raise RuntimeError("Call reset before observing")
-        rig = w.rig
-        row = w.record()
-        obs = dict(
-            step=w.k,
-            time_s=row["time"],
-            done=self.done,
-            lag_ms=100 * self._lag,
-            position_mm=w.arm.tip.tolist(),
-            commanded_mm=w.target.tolist(),
-            axis=w.measured_axis().tolist(),
-            force_n=w.force.tolist(),
-            peak_n=row["peak_n"],
-            spindle=row["rotor"],
-            status=row["status"],
-            joint_deg=[row[f"q{i}"] for i in range(1, 7)],
-            torque_nm=[row[f"tau{i}"] for i in range(1, 7)],
-            tool=w.tool,
-            applied=w.last,
-            queued=w.pending if self._lag else None,
-            planned_plane=float(w.bone.limit + rig.bias),
-            bound_mm=rig.uncertainty,
-            load_limit_n=rig.load_limit,
-            feed_mm_s=rig.feed,
-            tool_radius_mm=w._radius(),
-            tool_aspect=rig.aspect(w.tool),
-        )
+        obs = observation(w, self._lag)
         if self._rgb:
             obs["rgb"] = w.observe()
         return obs

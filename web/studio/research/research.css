@@ -3104,3 +3104,177 @@ td.title > small {
     display: none;
   }
 }
+
+.retractForm {
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.retractForm label {
+  flex: 1 1 142px;
+}
+.retractForm select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+.retractForm button {
+  min-height: 35px;
+}
+.retractPlot {
+  margin: 10px 0;
+  padding: 10px 14px;
+}
+.retractPlot strong {
+  font-size: 13px;
+}
+.retractPlot svg {
+  display: block;
+  width: 100%;
+  font: 12px var(--mono);
+}
+.retractPlot small {
+  margin-left: auto;
+}
+.retractKey {
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+.retractKey span:first-child {
+  color: var(--blue);
+}
+.retractKey span:nth-child(2) {
+  color: var(--mint);
+}
+.retractKey span:nth-child(3) {
+  color: var(--amber);
+}
+.retractKey span:last-child {
+  color: var(--red);
+}
+.retractSummary {
+  margin: 14px 0;
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 13px;
+  border-top: 1px solid var(--edge);
+  padding-top: 12px;
+}
+.retractSummary strong {
+  font-size: 16px;
+}
+.retractTable {
+  font-size: 13px;
+  white-space: normal;
+  table-layout: fixed;
+  width: 100%;
+}
+.retractTable th,
+.retractTable td {
+  padding: 5px 8px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.retractTable th:first-child {
+  text-align: left;
+  width: 38%;
+}
+.retractTable tbody th {
+  font-weight: 400;
+  color: var(--muted);
+}
+@media (max-width: 560px) {
+  .stripTools {
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .stripTools button.small {
+    padding-inline: 6px;
+  }
+  .retractPlot {
+    padding-inline: 6px;
+  }
+  .retractKey {
+    gap: 4px 10px;
+    font-size: 11px;
+  }
+  .retractTable {
+    font-size: 12px;
+  }
+  .retractTable th,
+  .retractTable td {
+    padding-inline: 3px;
+  }
+}
+
+.retractStats {
+  grid-template-columns: repeat(4, 1fr);
+}
+.retractDetails {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: center;
+  gap: 18px;
+  margin-top: 12px;
+}
+.retractDetails .retractPlot {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-self: stretch;
+  margin: 0;
+}
+.retractDetails svg {
+  font-size: 16px;
+}
+.retractDialog .note {
+  margin-block: 0;
+}
+.retractDialog .retractKey {
+  gap: 4px 10px;
+}
+.retractDialog .retractTable th:first-child {
+  width: 36%;
+}
+.retractDialog .retractTable td {
+  white-space: normal;
+}
+@media (max-width: 920px) {
+  .retractDetails {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .retractStats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .retractDialog.xl {
+    width: min(690px, 96vw);
+  }
+  .retractDialog .dialogFoot {
+    background: #121c28;
+    position: sticky;
+    bottom: -1px;
+    padding: 10px 0;
+  }
+}
+@media (max-width: 560px) {
+  .retractDetails svg {
+    font-size: 21px;
+  }
+  .retractDialog .dialogFoot button {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  .retractDialog .dialogFoot {
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .retractDialog .retractTable th:first-child {
+    width: 31%;
+  }
+}

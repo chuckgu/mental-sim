@@ -69,6 +69,7 @@ STATIC = {
             "charts",
             "setup",
             "review",
+            "retraction",
             "export",
             "board",
         )
@@ -312,6 +313,20 @@ class Service:
                 from .exchange import bundle
 
                 return bundle(e, d["document"])
+            if op == "intervene":
+                from .intervention import evaluate
+
+                result = evaluate(
+                    e, d["document"], rule=d.get("rule", "clearance"), at=d.get("at")
+                )
+                return dict(
+                    document=result["document"],
+                    report=result["report"],
+                    clearance={
+                        k: result[k]["clearance_mm"].tolist()
+                        for k in ("original", "alternative")
+                    },
+                )
             if op == "mechanics":
                 from .instrument import sample_project
 

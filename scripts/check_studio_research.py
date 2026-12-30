@@ -211,6 +211,33 @@ def check(browser, port, folder=None, axe=None):
     branched = json.loads(export("downloadProject"))
     assert branched["index"] == 1 and len(branched["project"]["paths"]) == 2
     save("L4 branch")
+    get("#path").select_option("0")
+    wait_scene(path="A")
+    click("intervene")
+    click("checkRetraction")
+    get("#openRetraction").wait_for()
+    shot("retraction", True)
+    for w in [320, 390, 1500]:
+        page.set_viewport_size({"width": w, "height": 960 if w == 1500 else 804})
+        page.wait_for_timeout(150)
+        assert page.evaluate("""() => {
+            const svg = document.querySelector('.retractPlot svg');
+            const bounds = svg.viewBox.baseVal;
+            const d = document.querySelector('dialog[open]');
+            return d.scrollWidth <= d.clientWidth && [...svg.querySelectorAll('text')].every(n => {
+              const b = n.getBBox();
+              return b.x >= bounds.x && b.x + b.width <= bounds.x + bounds.width &&
+                     b.y >= bounds.y && b.y + b.height <= bounds.y + bounds.height;
+            });
+        }"""), w
+    audit = json.loads(download("saveRetraction", "intervention.json"))
+    assert audit["report"]["outcome"] == "prevented"
+    assert audit["report"]["decision"]["reasons"] == ["clearance"]
+    assert audit["document"]["index"] == 2
+    click("openRetraction")
+    wait_scene(audit["report"]["decision"]["tick"], "recorded", "C")
+    assert get("#compare").input_value() == "0"
+    save("L4 retraction")
     goto("setup")
     click("preset-heat")
     click("create")
