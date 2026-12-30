@@ -1,0 +1,1410 @@
+{
+  "engine": "atlas-l4-perfusion/1",
+  "optics": {
+    "order": [
+      "red",
+      "green",
+      "blue"
+    ],
+    "bands_nm": [
+      [
+        600,
+        640
+      ],
+      [
+        520,
+        560
+      ],
+      [
+        440,
+        480
+      ]
+    ],
+    "hb_g_l": 140,
+    "saturation": 0.7,
+    "absorption_mm": [
+      1.5586342480417912,
+      21.079012496891146,
+      31.485827965724535
+    ],
+    "rounded_mm": [
+      1.6,
+      21.1,
+      31.5
+    ],
+    "reduced_mm": 1.3,
+    "length_mm": 9.3,
+    "total_ml_min": 200,
+    "mixed": [
+      {
+        "blood_ml_min": 0.0,
+        "reduced_mm": 1.2,
+        "rgb": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "blood_ml_min": 0.0,
+        "reduced_mm": 1.3,
+        "rgb": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "blood_ml_min": 0.0,
+        "reduced_mm": 1.4,
+        "rgb": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "blood_ml_min": 0.0,
+        "reduced_mm": 4.3,
+        "rgb": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "blood_ml_min": 0.5,
+        "reduced_mm": 1.2,
+        "rgb": [
+          0.9369737613162469,
+          0.5954278834733264,
+          0.4675378364244973
+        ]
+      },
+      {
+        "blood_ml_min": 0.5,
+        "reduced_mm": 1.3,
+        "rgb": [
+          0.9347978278240612,
+          0.5940451217276712,
+          0.4664520736431459
+        ]
+      },
+      {
+        "blood_ml_min": 0.5,
+        "reduced_mm": 1.4,
+        "rgb": [
+          0.9326269475006599,
+          0.5926655711686236,
+          0.4653688323279208
+        ]
+      },
+      {
+        "blood_ml_min": 0.5,
+        "reduced_mm": 4.3,
+        "rgb": [
+          0.8718176446938015,
+          0.5540224885545358,
+          0.43502577359716016
+        ]
+      },
+      {
+        "blood_ml_min": 2.0,
+        "reduced_mm": 1.2,
+        "rgb": [
+          0.770743226845148,
+          0.12569461555293857,
+          0.04778230004525441
+        ]
+      },
+      {
+        "blood_ml_min": 2.0,
+        "reduced_mm": 1.3,
+        "rgb": [
+          0.7636085425406669,
+          0.12453107448049329,
+          0.047339984609593294
+        ]
+      },
+      {
+        "blood_ml_min": 2.0,
+        "reduced_mm": 1.4,
+        "rgb": [
+          0.7565399032150474,
+          0.12337830417830987,
+          0.04690176363871176
+        ]
+      },
+      {
+        "blood_ml_min": 2.0,
+        "reduced_mm": 4.3,
+        "rgb": [
+          0.5777003328678996,
+          0.09421272703473826,
+          0.035814587374743544
+        ]
+      }
+    ]
+  },
+  "steady": [
+    {
+      "source_mmhg": 8.3,
+      "k": 3e-05,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 50,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 24.151447156231214,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 8.3,
+      "k": 3e-05,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 50,
+      "vacuum_mmhg": -80,
+      "pressure_mmhg": 14.838889853159529,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 8.3,
+      "k": 3e-05,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 60,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 28.981736587477457,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 8.3,
+      "k": 3e-05,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 80,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 38.64231544996994,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 8.3,
+      "k": 3e-05,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 50,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 24.151447156231214,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 8.3,
+      "k": 3e-05,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 50,
+      "vacuum_mmhg": -80,
+      "pressure_mmhg": 14.838889853159529,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 8.3,
+      "k": 3e-05,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 60,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 28.981736587477457,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 8.3,
+      "k": 3e-05,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 80,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 38.64231544996994,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 8.3,
+      "k": 0.0001,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 50,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 24.151447156231214,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 8.3,
+      "k": 0.0001,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 50,
+      "vacuum_mmhg": -80,
+      "pressure_mmhg": 14.838889853159525,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 8.3,
+      "k": 0.0001,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 60,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 28.981736587477457,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 8.3,
+      "k": 0.0001,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 80,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 38.64231544996994,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 8.3,
+      "k": 0.0001,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 50,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 24.151447156231214,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 8.3,
+      "k": 0.0001,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 50,
+      "vacuum_mmhg": -80,
+      "pressure_mmhg": 14.838889853159529,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 8.3,
+      "k": 0.0001,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 60,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 28.981736587477457,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 8.3,
+      "k": 0.0001,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 80,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 38.64231544996994,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 8.3,
+      "k": 0.0003,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 50,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 24.151447156231214,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 8.3,
+      "k": 0.0003,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 50,
+      "vacuum_mmhg": -80,
+      "pressure_mmhg": 14.838889853159529,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 8.3,
+      "k": 0.0003,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 60,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 28.981736587477457,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 8.3,
+      "k": 0.0003,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 80,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 38.64231544996994,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 8.3,
+      "k": 0.0003,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 50,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 24.151447156231214,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 8.3,
+      "k": 0.0003,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 50,
+      "vacuum_mmhg": -80,
+      "pressure_mmhg": 14.838889853159525,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 8.3,
+      "k": 0.0003,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 60,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 28.981736587477457,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 8.3,
+      "k": 0.0003,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 80,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 38.64231544996994,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 28.0,
+      "k": 3e-05,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 50,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 24.15153952108584,
+      "wall_ml_min": 0.0018729174330715575,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 28.0,
+      "k": 3e-05,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 50,
+      "vacuum_mmhg": -80,
+      "pressure_mmhg": 14.839193723195175,
+      "wall_ml_min": 0.006404925721378348,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 28.0,
+      "k": 3e-05,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 60,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 28.981736587477457,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 28.0,
+      "k": 3e-05,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 80,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 38.64231544996994,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 28.0,
+      "k": 3e-05,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 50,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 24.1704481894629,
+      "wall_ml_min": 0.0023360266044276314,
+      "vein_ml_min": 0.3829551810537101
+    },
+    {
+      "source_mmhg": 28.0,
+      "k": 3e-05,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 50,
+      "vacuum_mmhg": -80,
+      "pressure_mmhg": 14.901412272104338,
+      "wall_ml_min": 0.007990138514016353,
+      "vein_ml_min": 1.3098587727895663
+    },
+    {
+      "source_mmhg": 28.0,
+      "k": 3e-05,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 60,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 28.981736587477457,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 28.0,
+      "k": 3e-05,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 80,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 38.64231544996994,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 28.0,
+      "k": 0.0001,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 50,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 24.151755021839584,
+      "wall_ml_min": 0.006242708520126897,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 28.0,
+      "k": 0.0001,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 50,
+      "vacuum_mmhg": -80,
+      "pressure_mmhg": 14.839902698616834,
+      "wall_ml_min": 0.02134860228891047,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 28.0,
+      "k": 0.0001,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 60,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 28.981736587477457,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 28.0,
+      "k": 0.0001,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 80,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 38.64231544996994,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 28.0,
+      "k": 0.0001,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 50,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 24.17071565193308,
+      "wall_ml_min": 0.007786211507736071,
+      "vein_ml_min": 0.3829284348066921
+    },
+    {
+      "source_mmhg": 28.0,
+      "k": 0.0001,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 50,
+      "vacuum_mmhg": -80,
+      "pressure_mmhg": 14.90229251053053,
+      "wall_ml_min": 0.02663200522858792,
+      "vein_ml_min": 1.309770748946947
+    },
+    {
+      "source_mmhg": 28.0,
+      "k": 0.0001,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 60,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 28.981736587477457,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 28.0,
+      "k": 0.0001,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 80,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 38.64231544996994,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 28.0,
+      "k": 0.0003,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 50,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 24.15237060531341,
+      "wall_ml_min": 0.018725129720808063,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 28.0,
+      "k": 0.0003,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 50,
+      "vacuum_mmhg": -80,
+      "pressure_mmhg": 14.841927921101789,
+      "wall_ml_min": 0.06403595078397128,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 28.0,
+      "k": 0.0003,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 60,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 28.981736587477457,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 28.0,
+      "k": 0.0003,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 80,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 38.64231544996994,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 28.0,
+      "k": 0.0003,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 50,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 24.171479624598728,
+      "wall_ml_min": 0.023353974289947756,
+      "vein_ml_min": 0.3828520375401272
+    },
+    {
+      "source_mmhg": 28.0,
+      "k": 0.0003,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 50,
+      "vacuum_mmhg": -80,
+      "pressure_mmhg": 14.904806824556077,
+      "wall_ml_min": 0.07988067837020792,
+      "vein_ml_min": 1.3095193175443924
+    },
+    {
+      "source_mmhg": 28.0,
+      "k": 0.0003,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 60,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 28.981736587477457,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 28.0,
+      "k": 0.0003,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 80,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 38.64231544996994,
+      "wall_ml_min": 0.0,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 49.1,
+      "k": 3e-05,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 50,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 24.152045918818143,
+      "wall_ml_min": 0.012141337652841838,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 49.1,
+      "k": 3e-05,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 50,
+      "vacuum_mmhg": -80,
+      "pressure_mmhg": 14.83968089008307,
+      "wall_ml_min": 0.016673355300159575,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 49.1,
+      "k": 3e-05,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 60,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 28.98221942363717,
+      "wall_ml_min": 0.009790653213829912,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 49.1,
+      "k": 3e-05,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 80,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 38.64256643327521,
+      "wall_ml_min": 0.005089284335806063,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 49.1,
+      "k": 3e-05,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 50,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 24.27462287991512,
+      "wall_ml_min": 0.015143480043251776,
+      "vein_ml_min": 2.4825377120084884
+    },
+    {
+      "source_mmhg": 49.1,
+      "k": 3e-05,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 50,
+      "vacuum_mmhg": -80,
+      "pressure_mmhg": 15.001646543449597,
+      "wall_ml_min": 0.020799995608495745,
+      "vein_ml_min": 3.4098353456550408
+    },
+    {
+      "source_mmhg": 49.1,
+      "k": 3e-05,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 60,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 29.081064258730333,
+      "wall_ml_min": 0.012211550802174497,
+      "vein_ml_min": 2.001893574126967
+    },
+    {
+      "source_mmhg": 49.1,
+      "k": 3e-05,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 80,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 38.69394701636077,
+      "wall_ml_min": 0.006347692320019933,
+      "vein_ml_min": 1.0406052983639236
+    },
+    {
+      "source_mmhg": 49.1,
+      "k": 0.0001,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 50,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 24.15344291975872,
+      "wall_ml_min": 0.04046885926350252,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 49.1,
+      "k": 0.0001,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 50,
+      "vacuum_mmhg": -80,
+      "pressure_mmhg": 14.841526500207163,
+      "wall_ml_min": 0.05557485701077505,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 49.1,
+      "k": 0.0001,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 60,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 28.983345951219192,
+      "wall_ml_min": 0.03263368323468887,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 49.1,
+      "k": 0.0001,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 80,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 38.64315201414013,
+      "wall_ml_min": 0.016963331177061572,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 49.1,
+      "k": 0.0001,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 50,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 24.276356726854956,
+      "wall_ml_min": 0.05047474132206159,
+      "vein_ml_min": 2.482364327314505
+    },
+    {
+      "source_mmhg": 49.1,
+      "k": 0.0001,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 50,
+      "vacuum_mmhg": -80,
+      "pressure_mmhg": 15.003937925477635,
+      "wall_ml_min": 0.06932865955152881,
+      "vein_ml_min": 3.409606207452237
+    },
+    {
+      "source_mmhg": 49.1,
+      "k": 0.0001,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 60,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 29.08246241555614,
+      "wall_ml_min": 0.04070232642170252,
+      "vein_ml_min": 2.0017537584443863
+    },
+    {
+      "source_mmhg": 49.1,
+      "k": 0.0001,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 80,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 38.69467379295852,
+      "wall_ml_min": 0.02115749662098435,
+      "vein_ml_min": 1.0405326207041483
+    },
+    {
+      "source_mmhg": 49.1,
+      "k": 0.0003,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 50,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 24.15743348905841,
+      "wall_ml_min": 0.12138715701991573,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 49.1,
+      "k": 0.0003,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 50,
+      "vacuum_mmhg": -80,
+      "pressure_mmhg": 14.846798571436894,
+      "wall_ml_min": 0.1666989136190071,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 49.1,
+      "k": 0.0003,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 60,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 28.986563906378347,
+      "wall_ml_min": 0.0978853889889587,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 49.1,
+      "k": 0.0003,
+      "lumen": false,
+      "area_mm2": 16.22222222222222,
+      "height_cm": 80,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 38.64482474101822,
+      "wall_ml_min": 0.05088185292704467,
+      "vein_ml_min": 0.0
+    },
+    {
+      "source_mmhg": 49.1,
+      "k": 0.0003,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 50,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 24.28130924100611,
+      "wall_ml_min": 0.15139401362986274,
+      "vein_ml_min": 2.4818690758993895
+    },
+    {
+      "source_mmhg": 49.1,
+      "k": 0.0003,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 50,
+      "vacuum_mmhg": -80,
+      "pressure_mmhg": 15.010483026918457,
+      "wall_ml_min": 0.2079460535357974,
+      "vein_ml_min": 3.4089516973081544
+    },
+    {
+      "source_mmhg": 49.1,
+      "k": 0.0003,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 60,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 29.086456073419633,
+      "wall_ml_min": 0.12208261795214023,
+      "vein_ml_min": 2.001354392658037
+    },
+    {
+      "source_mmhg": 49.1,
+      "k": 0.0003,
+      "lumen": true,
+      "area_mm2": 20.333333333333332,
+      "height_cm": 80,
+      "vacuum_mmhg": null,
+      "pressure_mmhg": 38.69674973824668,
+      "wall_ml_min": 0.06345982659669526,
+      "vein_ml_min": 1.040325026175332
+    }
+  ],
+  "transients": [
+    {
+      "source_mmhg": 8.3,
+      "max_flux_error": 1.5788936244719886e-07,
+      "dosing_relative": 0.0,
+      "skipped": 4,
+      "steps": 1000,
+      "peak_substeps": 0,
+      "trace": [
+        {
+          "elapsed_s": 0.05,
+          "edge_mm": null,
+          "vacuum_mmhg": null,
+          "pressure_mmhg": 24.15144715623122,
+          "area_mm2": 0.0,
+          "lumen": false,
+          "blood_ml_min": 0.0,
+          "ledger": {
+            "initial_ml": 0.0,
+            "wall_ml": -0.0,
+            "vein_ml": -0.0,
+            "liquid_ml": 0.0,
+            "storage_ml": 0.0,
+            "portal_ml": 0.0,
+            "aspirated_ml": 0.0,
+            "reverse_ml": 0.0,
+            "displaced_ml": 0.0,
+            "returned_ml": 0.0,
+            "min_c": 0.0,
+            "max_c": 0.0,
+            "max_cell_volume_drift": 0.0,
+            "maximum_cfl": 0.0,
+            "substeps": 0,
+            "volume_error": 0.0
+          },
+          "relative": 0.0,
+          "issued_ml": 0.0
+        },
+        {
+          "elapsed_s": 0.15,
+          "edge_mm": 1.0,
+          "vacuum_mmhg": null,
+          "pressure_mmhg": 24.15144715623122,
+          "area_mm2": 16.22222222222222,
+          "lumen": false,
+          "blood_ml_min": 0.0,
+          "ledger": {
+            "initial_ml": 0.0,
+            "wall_ml": -0.0,
+            "vein_ml": -0.0,
+            "liquid_ml": 0.0,
+            "storage_ml": 0.0,
+            "portal_ml": 0.0,
+            "aspirated_ml": 0.0,
+            "reverse_ml": 0.0,
+            "displaced_ml": 0.0,
+            "returned_ml": 0.0,
+            "min_c": 0.0,
+            "max_c": 0.0,
+            "max_cell_volume_drift": 0.0,
+            "maximum_cfl": 0.0,
+            "substeps": 0,
+            "volume_error": 0.0
+          },
+          "relative": 0.0,
+          "issued_ml": 0.0
+        },
+        {
+          "elapsed_s": 0.25,
+          "edge_mm": 1.5,
+          "vacuum_mmhg": null,
+          "pressure_mmhg": 24.15144715623122,
+          "area_mm2": 20.333333333333332,
+          "lumen": true,
+          "blood_ml_min": 0.0,
+          "ledger": {
+            "initial_ml": 0.0,
+            "wall_ml": -0.0,
+            "vein_ml": -0.0,
+            "liquid_ml": 0.0,
+            "storage_ml": 0.0,
+            "portal_ml": 0.0,
+            "aspirated_ml": 0.0,
+            "reverse_ml": 0.0,
+            "displaced_ml": 0.0,
+            "returned_ml": 0.0,
+            "min_c": 0.0,
+            "max_c": 0.0,
+            "max_cell_volume_drift": 0.0,
+            "maximum_cfl": 0.0,
+            "substeps": 0,
+            "volume_error": 0.0
+          },
+          "relative": 0.0,
+          "issued_ml": 0.0
+        },
+        {
+          "elapsed_s": 0.65,
+          "edge_mm": 1.5,
+          "vacuum_mmhg": -80.0,
+          "pressure_mmhg": 17.126827930629528,
+          "area_mm2": 20.333333333333332,
+          "lumen": true,
+          "blood_ml_min": 0.0,
+          "ledger": {
+            "initial_ml": 0.0,
+            "wall_ml": -0.0,
+            "vein_ml": -0.0,
+            "liquid_ml": 0.0,
+            "storage_ml": 0.0,
+            "portal_ml": 0.0,
+            "aspirated_ml": 0.0,
+            "reverse_ml": 0.0,
+            "displaced_ml": 0.0,
+            "returned_ml": 0.0,
+            "min_c": 0.0,
+            "max_c": 0.0,
+            "max_cell_volume_drift": 0.0,
+            "maximum_cfl": 0.0,
+            "substeps": 0,
+            "volume_error": 0.0
+          },
+          "relative": 0.0,
+          "issued_ml": 0.0
+        },
+        {
+          "elapsed_s": 1.0,
+          "edge_mm": 1.5,
+          "vacuum_mmhg": null,
+          "pressure_mmhg": 21.99477148634851,
+          "area_mm2": 20.333333333333332,
+          "lumen": true,
+          "blood_ml_min": 0.0,
+          "ledger": {
+            "initial_ml": 0.0,
+            "wall_ml": -0.0,
+            "vein_ml": -0.0,
+            "liquid_ml": 0.0,
+            "storage_ml": 0.0,
+            "portal_ml": 0.0,
+            "aspirated_ml": 0.0,
+            "reverse_ml": 0.0,
+            "displaced_ml": 0.0,
+            "returned_ml": 0.0,
+            "min_c": 0.0,
+            "max_c": 0.0,
+            "max_cell_volume_drift": 0.0,
+            "maximum_cfl": 0.0,
+            "substeps": 0,
+            "volume_error": 0.0
+          },
+          "relative": 0.0,
+          "issued_ml": 0.0
+        }
+      ]
+    },
+    {
+      "source_mmhg": 28.0,
+      "max_flux_error": 1.2642934896460318e-07,
+      "dosing_relative": 4.322569324215267e-10,
+      "skipped": 4,
+      "steps": 1000,
+      "peak_substeps": 21,
+      "trace": [
+        {
+          "elapsed_s": 0.05,
+          "edge_mm": null,
+          "vacuum_mmhg": null,
+          "pressure_mmhg": 24.15144715623122,
+          "area_mm2": 0.0,
+          "lumen": false,
+          "blood_ml_min": 0.0,
+          "ledger": {
+            "initial_ml": 0.0,
+            "wall_ml": -0.0,
+            "vein_ml": -0.0,
+            "liquid_ml": 0.0,
+            "storage_ml": 0.0,
+            "portal_ml": 0.0,
+            "aspirated_ml": 0.0,
+            "reverse_ml": 0.0,
+            "displaced_ml": 0.0,
+            "returned_ml": 0.0,
+            "min_c": 0.0,
+            "max_c": 0.0,
+            "max_cell_volume_drift": 0.0,
+            "maximum_cfl": 0.0,
+            "substeps": 0,
+            "volume_error": 0.0
+          },
+          "relative": 0.0,
+          "issued_ml": 0.0
+        },
+        {
+          "elapsed_s": 0.15,
+          "edge_mm": 1.0,
+          "vacuum_mmhg": null,
+          "pressure_mmhg": 24.151535324728936,
+          "area_mm2": 16.22222222222222,
+          "lumen": false,
+          "blood_ml_min": 0.006243064917661948,
+          "ledger": {
+            "initial_ml": 0.0,
+            "wall_ml": 1.04052194749096e-05,
+            "vein_ml": -0.0,
+            "liquid_ml": 1.0405219469367462e-05,
+            "storage_ml": 0.0,
+            "portal_ml": 5.542978980902871e-15,
+            "aspirated_ml": 0.0,
+            "reverse_ml": 0.0,
+            "displaced_ml": 0.0,
+            "returned_ml": 0.0,
+            "min_c": 0.0,
+            "max_c": 0.005750969222905464,
+            "max_cell_volume_drift": 0.0027916524559259415,
+            "maximum_cfl": 0.49998812675476073,
+            "substeps": 524,
+            "volume_error": 9.168296139830632e-11
+          },
+          "relative": 8.075338398218324e-14,
+          "issued_ml": 1.0405219505535223e-05
+        },
+        {
+          "elapsed_s": 0.25,
+          "edge_mm": 1.5,
+          "vacuum_mmhg": null,
+          "pressure_mmhg": 24.157051117628146,
+          "area_mm2": 20.333333333333332,
+          "lumen": true,
+          "blood_ml_min": 0.39210888429800816,
+          "ledger": {
+            "initial_ml": 0.0,
+            "wall_ml": 2.3437271843765207e-05,
+            "vein_ml": 0.0006409206072489418,
+            "liquid_ml": 0.0006643578762822698,
+            "storage_ml": 2.4233444469219704e-17,
+            "portal_ml": 2.8104135872289747e-12,
+            "aspirated_ml": 0.0,
+            "reverse_ml": 0.0,
+            "displaced_ml": 0.0,
+            "returned_ml": 0.0,
+            "min_c": 0.0,
+            "max_c": 0.9815181678857973,
+            "max_cell_volume_drift": 0.0027916524559259415,
+            "maximum_cfl": 0.49998812675476073,
+            "substeps": 1024,
+            "volume_error": 1.4483827547261053e-10
+          },
+          "relative": 9.79173008950687e-16,
+          "issued_ml": 0.0006643578810134458
+        },
+        {
+          "elapsed_s": 0.65,
+          "edge_mm": 1.5,
+          "vacuum_mmhg": -80.0,
+          "pressure_mmhg": 17.16063347592224,
+          "area_mm2": 20.333333333333332,
+          "lumen": true,
+          "blood_ml_min": 1.105976697673401,
+          "ledger": {
+            "initial_ml": 0.0,
+            "wall_ml": 0.0001338717097741717,
+            "vein_ml": 0.00607212246576945,
+            "liquid_ml": 0.004739473555603591,
+            "storage_ml": 2.4233444469219704e-17,
+            "portal_ml": 2.077190827912969e-10,
+            "aspirated_ml": 0.0014665204122209057,
+            "reverse_ml": 0.0,
+            "displaced_ml": 0.0,
+            "returned_ml": 0.0,
+            "min_c": 0.0,
+            "max_c": 0.9929017460550021,
+            "max_cell_volume_drift": 0.0027916524559259415,
+            "maximum_cfl": 0.49998812675476073,
+            "substeps": 8392,
+            "volume_error": 2.974520421749095e-10
+          },
+          "relative": 2.9350005788816174e-15,
+          "issued_ml": 0.006205994181636513
+        },
+        {
+          "elapsed_s": 1.0,
+          "edge_mm": 1.5,
+          "vacuum_mmhg": null,
+          "pressure_mmhg": 22.031231905058156,
+          "area_mm2": 20.333333333333332,
+          "lumen": true,
+          "blood_ml_min": 0.6090133046205661,
+          "ledger": {
+            "initial_ml": 0.0,
+            "wall_ml": 0.00022788712729474218,
+            "vein_ml": 0.010695831523895251,
+            "liquid_ml": 0.00912488309918952,
+            "storage_ml": 0.00015934676964631984,
+            "portal_ml": 0.00017296837013308064,
+            "aspirated_ml": 0.0014665204122209057,
+            "reverse_ml": 0.0,
+            "displaced_ml": 0.0,
+            "returned_ml": 0.0,
+            "min_c": 0.0,
+            "max_c": 0.9004655932426773,
+            "max_cell_volume_drift": 0.0028790109790861607,
+            "maximum_cfl": 0.49998812675476073,
+            "substeps": 10670,
+            "volume_error": 3.551111976990022e-10
+          },
+          "relative": 1.5245124761212326e-14,
+          "issued_ml": 0.010923718655911846
+        }
+      ]
+    },
+    {
+      "source_mmhg": 49.1,
+      "max_flux_error": 1.3729410764861654e-07,
+      "dosing_relative": 1.0164174524083265e-09,
+      "skipped": 4,
+      "steps": 1000,
+      "peak_substeps": 23,
+      "trace": [
+        {
+          "elapsed_s": 0.05,
+          "edge_mm": null,
+          "vacuum_mmhg": null,
+          "pressure_mmhg": 24.15144715623122,
+          "area_mm2": 0.0,
+          "lumen": false,
+          "blood_ml_min": 0.0,
+          "ledger": {
+            "initial_ml": 0.0,
+            "wall_ml": -0.0,
+            "vein_ml": -0.0,
+            "liquid_ml": 0.0,
+            "storage_ml": 0.0,
+            "portal_ml": 0.0,
+            "aspirated_ml": 0.0,
+            "reverse_ml": 0.0,
+            "displaced_ml": 0.0,
+            "returned_ml": 0.0,
+            "min_c": 0.0,
+            "max_c": 0.0,
+            "max_cell_volume_drift": 0.0,
+            "maximum_cfl": 0.0,
+            "substeps": 0,
+            "volume_error": 0.0
+          },
+          "relative": 0.0,
+          "issued_ml": 0.0
+        },
+        {
+          "elapsed_s": 0.15,
+          "edge_mm": 1.0,
+          "vacuum_mmhg": null,
+          "pressure_mmhg": 24.15201871559572,
+          "area_mm2": 16.22222222222222,
+          "lumen": false,
+          "blood_ml_min": 0.040471169639144725,
+          "ledger": {
+            "initial_ml": 0.0,
+            "wall_ml": 6.745267122073186e-05,
+            "vein_ml": -0.0,
+            "liquid_ml": 6.745267117770645e-05,
+            "storage_ml": 0.0,
+            "portal_ml": 4.302612272382237e-14,
+            "aspirated_ml": 0.0,
+            "reverse_ml": 0.0,
+            "displaced_ml": 0.0,
+            "returned_ml": 0.0,
+            "min_c": 0.0,
+            "max_c": 0.03673277411348481,
+            "max_cell_volume_drift": 0.0027916503604501486,
+            "maximum_cfl": 0.49994468688964844,
+            "substeps": 524,
+            "volume_error": 6.562768598169513e-11
+          },
+          "relative": 1.0447791012003329e-14,
+          "issued_ml": 6.74526709709031e-05
+        },
+        {
+          "elapsed_s": 0.25,
+          "edge_mm": 1.5,
+          "vacuum_mmhg": null,
+          "pressure_mmhg": 24.187775285977207,
+          "area_mm2": 20.333333333333332,
+          "lumen": true,
+          "blood_ml_min": 2.5418773283207923,
+          "ledger": {
+            "initial_ml": 0.0,
+            "wall_ml": 0.0001519339973363586,
+            "vein_ml": 0.004154819305419923,
+            "liquid_ml": 0.004306753279901443,
+            "storage_ml": 1.238364638457402e-15,
+            "portal_ml": 2.2853593490660828e-11,
+            "aspirated_ml": 0.0,
+            "reverse_ml": 0.0,
+            "displaced_ml": 0.0,
+            "returned_ml": 0.0,
+            "min_c": 0.0,
+            "max_c": 1.0,
+            "max_cell_volume_drift": 0.0027916503604501486,
+            "maximum_cfl": 0.49994468688964844,
+            "substeps": 1024,
+            "volume_error": 2.9913910795788843e-10
+          },
+          "relative": 1.6111658634977772e-15,
+          "issued_ml": 0.004306753310786775
+        },
+        {
+          "elapsed_s": 0.65,
+          "edge_mm": 1.5,
+          "vacuum_mmhg": -80.0,
+          "pressure_mmhg": 17.244899132623615,
+          "area_mm2": 20.333333333333332,
+          "lumen": true,
+          "blood_ml_min": 3.2502821251679705,
+          "ledger": {
+            "initial_ml": 0.0,
+            "wall_ml": 0.0005475278896101396,
+            "vein_ml": 0.023610256608751067,
+            "liquid_ml": 0.01100981032309493,
+            "storage_ml": 1.238364638457402e-15,
+            "portal_ml": 9.20276621979972e-09,
+            "aspirated_ml": 0.013147964972499183,
+            "reverse_ml": 0.0,
+            "displaced_ml": 0.0,
+            "returned_ml": 0.0,
+            "min_c": 0.0,
+            "max_c": 1.0,
+            "max_cell_volume_drift": 0.005941444542258978,
+            "maximum_cfl": 0.49998628525506883,
+            "substeps": 8691,
+            "volume_error": 1.0286013130632927e-10
+          },
+          "relative": 1.507969118525095e-14,
+          "issued_ml": 0.024157784547961674
+        },
+        {
+          "elapsed_s": 1.0,
+          "edge_mm": 1.5,
+          "vacuum_mmhg": null,
+          "pressure_mmhg": 22.130349182010672,
+          "area_mm2": 20.333333333333332,
+          "lumen": true,
+          "blood_ml_min": 2.7518033717955115,
+          "ledger": {
+            "initial_ml": 0.0,
+            "wall_ml": 0.0008907079112053424,
+            "vein_ml": 0.040487962605794285,
+            "liquid_ml": 0.02709639986479028,
+            "storage_ml": 0.00041413019260400183,
+            "portal_ml": 0.0007201754871063256,
+            "aspirated_ml": 0.013147964972499183,
+            "reverse_ml": 0.0,
+            "displaced_ml": 0.0,
+            "returned_ml": 0.0,
+            "min_c": 0.0,
+            "max_c": 1.0,
+            "max_cell_volume_drift": 0.010453948751091957,
+            "maximum_cfl": 0.49998628525506883,
+            "substeps": 10939,
+            "volume_error": 2.2121201250977606e-10
+          },
+          "relative": 3.856928166029402e-15,
+          "issued_ml": 0.04137867055905763
+        }
+      ]
+    }
+  ]
+}
