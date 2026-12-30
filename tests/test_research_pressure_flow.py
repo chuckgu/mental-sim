@@ -2,11 +2,17 @@
 
 from dataclasses import replace
 import unittest
+from unittest import mock
+from weakref import ref
 import numpy as np
 
+from drillbench.engine import wp
+from drillbench.studio.blood import Blood
 from drillbench.studio.hydraulics import Supply
 from drillbench.studio.current import Boundary, Chamber
+from drillbench.studio.mixture import Mixture
 from drillbench.studio.pressure_flow import PressureFlow, controlled, abrupt
+from drillbench.studio.wound import Lesion, Wound
 
 EMPTY = Boundary(tip=(0.0, 0.0, 17.0), mouth=(0.0, 0.0, 0.05), irrigation=0.0)
 
@@ -110,3 +116,82 @@ class PressureCarrier(unittest.TestCase):
                 v = driven_vortex(n, dt)
                 self.assertEqual(v["skip"], 2)
                 self.assertLess(abs(v["relative_to_quiescent"]), 0.05)
+
+
+class HostReads(unittest.TestCase):
+    """Waiting for the device must not set the pace of a liquid step."""
+
+    def bleeding(self, ahead=None):
+        """Yield after each step of a wound that bleeds, first without suction."""
+        f = PressureFlow()
+        x, y, z = f.box.xyz
+        block = (abs(x) < 4) & (abs(y) < 5) & (z < 0) & (z > -6)
+        wound = Wound(f, block, block & (z < -1.8) & (z > -4.2), Lesion(28.0))
+        hole = (x < 1.5) & (x > -0.5) & (abs(y) < 1) & (z > -4)
+        f.geometry(block & ~hole, EMPTY, sources=wound)
+        blood = Blood(f)
+        for k in range(24):
+            if ahead is not None:
+                f.rounds = ahead(k)
+            r = f.drive(Supply(vacuum_mmhg=None if k < 12 else -80.0), wound.model)
+            blood.advance(r.dt_s)
+            yield f, blood
+
+    def moving(self, ahead=None):
+        """A prescribed carrier that rests, runs, and rests again."""
+        f = Mixture()
+        for k in range(18):
+            if ahead is not None:
+                f.rounds = ahead(k)
+            q = 120.0 if 6 <= k < 12 else 0.0
+            f.update(None, Boundary(mouth=(3.0, 0.0, 1.0), suction=q, irrigation=q))
+            yield f, None
+
+    def test_one_read_per_step_with_and_without_blood(self):
+        read = wp.array.numpy
+        for run in (self.bleeding, self.moving):
+            seen = []
+
+            def numpy(a):
+                seen.append(a)
+                return read(a)
+
+            with mock.patch.object(wp.array, "numpy", numpy):
+                counts = []
+                for _ in run():
+                    counts.append(len(seen))
+                    seen.clear()
+            # A change of flow needs more rounds than the step before it.
+            self.assertLessEqual(np.mean(np.array(counts[3:]) > 1), 0.4, counts)
+
+    def test_carrier_does_not_keep_the_blood_solver_alive(self):
+        f = PressureFlow()
+        f.geometry(None, EMPTY)
+        b = Blood(f)
+        b.seed(np.zeros(f.box.shape))
+        gone = ref(b)
+        del b
+        self.assertIsNone(gone())
+        f.drive(Supply())
+
+    def test_rounds_sent_ahead_never_change_the_accepted_field(self):
+        for run in (self.bleeding, self.moving):
+            sweeps = []
+            pairs = zip(run(lambda k: k % 8 + 1), run(lambda k: 1), strict=True)
+            for (a, x), (b, y) in pairs:
+                self.assertEqual((a.iterations, a.peak), (b.iterations, b.peak))
+                sweeps.append(a.iterations)
+                for k in ("phi", "face", "velocity", "counts"):
+                    np.testing.assert_array_equal(
+                        getattr(a, k).numpy(), getattr(b, k).numpy(), k
+                    )
+                np.testing.assert_array_equal(a.flux, b.flux)
+                if x is not None:
+                    for k in ("concentration", "volume"):
+                        np.testing.assert_array_equal(
+                            getattr(x, k).numpy(), getattr(y, k).numpy(), k
+                        )
+            self.assertGreater(len(set(sweeps[1:])), 1, sweeps)
+            if x is not None:
+                self.assertGreater(x.report().released_ml, 0.0)
+                self.assertEqual(x.report(), y.report())

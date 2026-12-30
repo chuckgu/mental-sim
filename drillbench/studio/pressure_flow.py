@@ -11,7 +11,7 @@ import math
 import numpy as np
 
 from ..engine import wp
-from .current import Chamber, FREE, BORE, _centres
+from .current import Chamber, FREE, BORE
 from .mixture import Mixture
 from .hydraulics import Circuit, Bleeding, Supply, Flow
 from .saline import NU
@@ -165,9 +165,11 @@ class PressureFlow(Mixture):
         self.outward = np.zeros(6, float)
         self.flux_error = 0.0
         self.ports = wp.zeros(box.shape, dtype=wp.vec3i, device=self.device)
-        self.tally = wp.zeros(7, dtype=int, device=self.device)
+        self.tally = self.slate.array(7, int)
         self.rates = wp.zeros(7, dtype=float, device=self.device)
-        self.port_meter = wp.zeros(6, dtype=wp.float64, device=self.device)
+        self.port_meter = self.slate.array(6, wp.float64)
+        self.values = None
+        self.follow = None  # weak: further launches on the faces, same read
         self.drive_field = wp.zeros_like(self.face)
         self.request = np.zeros(6)
         self.areas = np.zeros(7, np.int64)
@@ -204,12 +206,13 @@ class PressureFlow(Mixture):
         )
         if sources is not None:
             sources.tag(self)
-        self.areas = self.tally.numpy().copy()
+        values = self.slate.read()
+        self.areas = values(self.tally)
         n = self.areas[0]
         if self.areas[3] > n or min(self.areas[1:3]) == 0 or self.areas[4] == 0:
             raise ValueError("Inconsistent carrier port raster")
         self.open_fraction = float(self.areas[3] / n) if n else 0.0
-        self.water_mm3 = int(self.counts.numpy()[3]) * self.box.pitch**3
+        self.water_mm3 = int(values(self.counts)[3]) * self.box.pitch**3
 
     def drive(self, feed, source=Bleeding(), *, dt=None):
         limit = carrier_interval(self.box)
@@ -268,11 +271,11 @@ class PressureFlow(Mixture):
         wp.copy(self.previous_phi, self.phi)
         self._transport(dt / h, self.first)
         self._predict(self.pose, dt)
+        self.last_dt = dt
         self._project_step()
         self.previous = requested
         self.spun = False
         self.skip = reset_next
-        self.last_dt = dt
         self.bc = self.pose  # rates are in outward, not in /6 fields
         self.flux = self.outward[:3] * np.array([-1.0, 1.0, 1.0])
 
@@ -283,36 +286,18 @@ class PressureFlow(Mixture):
         there are six signed port classes including two distinct sources.
         """
         h = self.box.pitch
+
+        def measure():
+            self.port_meter.zero_()
+            self._launch(_flux, self.ports, self.face, self.port_meter)
+            if self.follow and (more := self.follow()):
+                more()
+
         self._right_hand_side()
-        self._iterations(initial=True)
-        self.iterations = 2
-        self.restarted = False
         blocks = math.ceil(100 / h / self.block) if self.first else 1
-        while True:
-            self._solve(blocks)
-            self.iterations += blocks * self.block
-            self._project_faces()
-            self.residual.zero_()
-            self._launch(_centres, self.kind, self.face, h, self.counts, self.velocity)
-            self.peak = float(self.counts.numpy()[4]) * 0.001
-            if self.peak <= 1.0:
-                break
-            if self.iterations >= round(140 / h) and not self.restarted:
-                self.phi.zero_()
-                self._iterations(initial=True)
-                self.restarted = True
-                self.iterations += 2
-                blocks = math.ceil(100 / h / self.block)
-            elif self.iterations >= round(450 / h):
-                raise FloatingPointError(
-                    f"Unresolved pressure divergence {self.peak:g} /s"
-                )
-            else:
-                blocks = math.ceil(10 / h / self.block)
+        self.values = self._relax(blocks, measure)
         self.first = False
-        self.port_meter.zero_()
-        self._launch(_flux, self.ports, self.face, self.port_meter)
-        self.outward[:] = self.port_meter.numpy() * (0.06 * h * h)
+        self.outward[:] = self.values(self.port_meter) * (0.06 * h * h)
         scale = max(1.0e-10, float(np.max(abs(self.request))))
         self.flux_error = (
             max(

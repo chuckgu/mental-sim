@@ -8,6 +8,7 @@ volume too. Never clip away red-cell mass or re-normalize the field.
 
 from dataclasses import dataclass
 import math
+from weakref import WeakMethod
 import numpy as np
 
 from ..engine import wp
@@ -27,17 +28,60 @@ def _add(a: wp.array(dtype=wp.int64), p: int, amount: wp.float64):
     wp.atomic_add(a, 2 * p + 1, lo)
 
 
+@wp.func
+def _faces(face: wp.array3d(dtype=wp.vec3), i: int, j: int, k: int):
+    """Total outflow and net outflow of one cell."""
+    right = face[i, j, k]
+    out = wp.float64(0.0)
+    net = wp.float64(0.0)
+    for d in range(3):
+        q = wp.vec3i(i, j, k)
+        q[d] -= 1
+        left = face[q[0], q[1], q[2]][d]
+        out += wp.float64(wp.max(right[d], 0.0)) + wp.float64(wp.max(-left, 0.0))
+        net += wp.float64(right[d]) - wp.float64(left)
+    return wp.vec2d(out, net)
+
+
+@wp.kernel
+def _limits(
+    kind: wp.array3d(dtype=int),
+    face: wp.array3d(dtype=wp.vec3),
+    interval: wp.float64,
+    v: wp.array3d(dtype=wp.float64),
+    bounds: wp.array(dtype=float),
+):
+    # Changes nothing, so it can run before the projection is accepted.
+    i, j, k = wp.tid()
+    if kind[i, j, k] != FREE:
+        return
+    one = wp.float64(1.0)
+    before = v[i, j, k]
+    if before == wp.float64(0.0):
+        before = one
+    f = _faces(face, i, j, k)
+    low = wp.min(before, before - f[1] * interval)
+    if low <= wp.float64(0.0):
+        wp.atomic_max(bounds, 2, 1.0)
+        return
+    # Most cells are far from the maximum. Look first, then compete for it.
+    a = float(f[0] * interval / low)
+    b = float(wp.abs(before - f[1] * interval - one))
+    if not (a <= bounds[0]):
+        wp.atomic_max(bounds, 0, a)
+    if not (b <= bounds[1]):
+        wp.atomic_max(bounds, 1, b)
+
+
 @wp.kernel
 def _prepare(
     kind: wp.array3d(dtype=int),
     face: wp.array3d(dtype=wp.vec3),
-    interval: wp.float64,
     buffer: wp.float64,
     c: wp.array3d(dtype=wp.float64),
     v: wp.array3d(dtype=wp.float64),
     div: wp.array3d(dtype=wp.float64),
     ledger: wp.array(dtype=wp.int64),
-    bounds: wp.array(dtype=float),
 ):
     i, j, k = wp.tid()
     before = v[i, j, k]
@@ -54,25 +98,9 @@ def _prepare(
         # A newly wetted cell exchanges with the compliant compartment.
         _add(ledger, 8, buffer)
         _add(ledger, 10, one)
-        before = one
         c[i, j, k] = buffer
-        v[i, j, k] = before
-    right = face[i, j, k]
-    out = wp.float64(0.0)
-    net = wp.float64(0.0)
-    for d in range(3):
-        q = wp.vec3i(i, j, k)
-        q[d] -= 1
-        left = face[q[0], q[1], q[2]][d]
-        out += wp.float64(wp.max(right[d], 0.0)) + wp.float64(wp.max(-left, 0.0))
-        net += wp.float64(right[d]) - wp.float64(left)
-    div[i, j, k] = net
-    low = wp.min(before, before - net * interval)
-    if low <= zero:
-        wp.atomic_max(bounds, 2, 1.0)
-    else:
-        wp.atomic_max(bounds, 0, float(out * interval / low))
-        wp.atomic_max(bounds, 1, float(wp.abs(before - net * interval - one)))
+        v[i, j, k] = one
+    div[i, j, k] = _faces(face, i, j, k)[1]
 
 
 @wp.func
@@ -250,6 +278,8 @@ class Blood:
         self.drift = 0.0
         self.maximum_cfl = 0.0
         self.active = False
+        self.known = None  # projection for which the step limits were computed
+        self.pending = None  # storage exchange of the interval not yet booked
         self.graphs = {}
         d = water.device
         sh = water.box.shape
@@ -258,8 +288,10 @@ class Blood:
         self.div = wp.empty_like(self.volume)
         self.flux = wp.empty(sh, dtype=wp.vec3d, device=d)
         self.params = wp.empty(2, dtype=wp.float64, device=d)
-        self.ledger = wp.empty(22, dtype=wp.int64, device=d)
-        self.bounds = wp.empty(3, dtype=float, device=d)
+        self.ledger = water.slate.array(22, wp.int64)
+        self.bounds = water.slate.array(3, float)
+        self.limits = water.slate.array(3, float)
+        water.follow = WeakMethod(self._limit)
 
     @property
     def target_ml(self):
@@ -326,45 +358,21 @@ class Blood:
             wp.capture_launch(self.graphs[batch])
             n -= batch
 
-    def advance(self, dt):
+    def _limit(self):
         f = self.water
-        if dt != f.last_dt or dt <= 0.0:
-            raise ValueError("Blood and pressure intervals must coincide")
-        exchange = f.outward[3] * dt / 60.0
-        if not self.active:
-            if f.outward[4] == 0.0 and f.outward[5] == 0.0:
-                return
-            self.seed(np.zeros(f.box.shape), prior_exchange=exchange)
-        if not 0.0 <= self.stored <= self.capacity or self.capacity <= 0.0:
-            raise RuntimeError("Invalid compliant volume")
-        buffer = self.stored / self.capacity
-        self.ledger.zero_()
-        self.bounds.zero_()
-        interval = dt / f.box.pitch
-        f._launch(
-            _prepare,
-            f.kind,
-            f.face,
-            wp.float64(interval),
-            wp.float64(buffer),
-            self.concentration,
-            self.volume,
-            self.div,
-            self.ledger,
-            self.bounds,
-        )
-        peak, drift, failure = map(float, self.bounds.numpy())
-        if failure or not math.isfinite(peak) or peak > 512:
-            raise FloatingPointError("Unresolved transport capacity")
-        n = max(1, math.ceil(2 * peak))
-        self.peak_substeps = max(self.peak_substeps, n)
-        self.substeps += n
-        self.drift = max(self.drift, drift)
-        self.maximum_cfl = max(self.maximum_cfl, peak / n)
-        self.params.assign(np.array([interval / n, buffer], dtype=float))
-        self._run(n)
-        limbs = self.ledger.numpy().reshape(-1, 2)
-        if self.bounds.numpy()[2]:
+        if self.active:
+            self.limits.zero_()
+            interval = wp.float64(f.last_dt / f.box.pitch)
+            f._launch(_limits, f.kind, f.face, interval, self.volume, self.limits)
+            self.known = f.steps
+
+    def _collect(self, values):
+        """Book the last interval. Its ledger came with a later read."""
+        if self.pending is None:
+            return
+        exchange, self.pending = self.pending, None
+        limbs = values(self.ledger).reshape(-1, 2)
+        if values(self.bounds)[2]:
             raise FloatingPointError("Blood escaped admissible interval")
         change = (limbs[:, 0].astype(float) + limbs[:, 1] / BASE) * (self.cell / BASE)
         # Integrate each external flux once. Storage and changes in occupied
@@ -375,7 +383,58 @@ class Blood:
         if not 0.0 <= self.stored <= self.capacity:
             raise FloatingPointError("Invalid blood reservoir after transport")
 
+    def advance(self, dt):
+        """Move blood through the accepted faces.
+
+        The step limits and the ledger of the previous interval are read
+        together with the projection. The new ledger stays on the device
+        until the next one, or until a report asks for it.
+        """
+        f = self.water
+        if dt != f.last_dt or dt <= 0.0:
+            raise ValueError("Blood and pressure intervals must coincide")
+        exchange = f.outward[3] * dt / 60.0
+        if not self.active:
+            if f.outward[4] == 0.0 and f.outward[5] == 0.0:
+                return
+            self.seed(np.zeros(f.box.shape), prior_exchange=exchange)
+        values = f.values
+        if self.known != f.steps:
+            self._limit()
+            values = f.slate.read()
+        self.known = None
+        self._collect(values)
+        if not 0.0 <= self.stored <= self.capacity or self.capacity <= 0.0:
+            raise RuntimeError("Invalid compliant volume")
+        peak, drift, failure = map(float, values(self.limits))
+        if failure or not math.isfinite(peak) or peak > 512:
+            raise FloatingPointError("Unresolved transport capacity")
+        buffer = self.stored / self.capacity
+        interval = dt / f.box.pitch
+        self.ledger.zero_()
+        self.bounds.zero_()
+        f._launch(
+            _prepare,
+            f.kind,
+            f.face,
+            wp.float64(buffer),
+            self.concentration,
+            self.volume,
+            self.div,
+            self.ledger,
+        )
+        n = max(1, math.ceil(2 * peak))
+        self.peak_substeps = max(self.peak_substeps, n)
+        self.substeps += n
+        self.drift = max(self.drift, drift)
+        self.maximum_cfl = max(self.maximum_cfl, peak / n)
+        self.params.assign(np.array([interval / n, buffer], dtype=float))
+        self._run(n)
+        self.pending = exchange
+
     def report(self):
+        if self.pending is not None:
+            self._collect(self.water.slate.read())
         c = self.concentration.numpy()
         a = self.amounts
         v = self.volume.numpy()

@@ -365,6 +365,46 @@ def _meter(
         wp.atomic_add(q, code - 1, wp.float64(face[i, j, k][axis]))
 
 
+class Slate:
+    """Small device results side by side. One copy brings them all to the host.
+
+    A host read waits for everything in the queue and, on a shared GPU, for
+    the next turn of this process. That wait can outlast the work itself.
+    """
+
+    HOST = {
+        wp.int32: np.int32,
+        wp.int64: np.int64,
+        wp.float32: np.float32,
+        wp.float64: np.float64,
+    }
+
+    def __init__(self, device, size=1024):
+        self.memory = wp.zeros(size, dtype=wp.uint8, device=device)
+        self.used = 0
+
+    def array(self, count, dtype):
+        a = wp.array(
+            ptr=self.memory.ptr + self.used,
+            dtype=dtype,
+            shape=count,
+            device=self.memory.device,
+        )
+        a._ref = self.memory
+        self.used += -(-a.capacity // 8) * 8
+        if self.used > self.memory.size:
+            raise ValueError("Too many results on one slate")
+        return a
+
+    def read(self):
+        """Host values at this moment, looked up by their device array."""
+        data = self.memory.numpy().tobytes()
+        start = self.memory.ptr
+        return lambda a: np.frombuffer(
+            data, self.HOST[a.dtype], count=a.size, offset=a.ptr - start
+        )
+
+
 class Fluid:
     def __init__(self, box=Chamber(), *, device=None):
         self.box = box
@@ -379,9 +419,12 @@ class Fluid:
         self.phi = field(float)
         self.rhs = field(wp.vec2)
         self.star, self.face, self.velocity = (field(wp.vec3) for _ in range(3))
-        self.counts = wp.zeros(5, dtype=int, device=self.device)
-        self.residual = self.counts[4:5]
-        self.flowmeter = wp.zeros(3, dtype=wp.float64, device=self.device)
+        self.slate = Slate(self.device)
+        self.counts = self.slate.array(5, int)
+        self.tests = [self.slate.array(5, int) for _ in range(7)]
+        self.flowmeter = self.slate.array(3, wp.float64)
+        self.start = field(float)
+        self.rounds = 1  # needed by the last step
         self.first = True
         self.revision = 0
         self.graph = None
@@ -474,13 +517,29 @@ class Fluid:
     def _project_faces(self):
         self._launch(_project, self.kind, self.star, self.phi, self.face)
 
-    def _balance(self, bc, reset, iterations):
+    def _relax(self, blocks, measure, check=None):
+        """Sweep in rounds until the divergence test passes.
+
+        Reading a test stalls the queue. Send as many rounds as the last step
+        needed, each with its own test, and read them together. If fewer would
+        have passed, go back to the start and stop there. The accepted field
+        never depends on what was sent ahead. Returns the device results.
+        """
         h = self.box.pitch
-        self._right_hand_side()
-        # Reset and topology changes converge more slowly than warm starts.
-        if iterations is None:
-            iterations = round((100 if reset or self.first else 12) / h)
-        blocks = math.ceil(iterations / self.block)
+        more = math.ceil(10 / h / self.block)
+        limit = round(140 / h)
+
+        def attempt(plan):
+            tests = [*self.tests[: len(plan) - 1], self.counts]
+            for n, counts in zip(plan, tests, strict=True):
+                self._solve(n)
+                self._project_faces()
+                counts[4:5].zero_()
+                self._launch(_centres, self.kind, self.face, h, counts, self.velocity)
+            measure()
+            values = self.slate.read()
+            return values, [float(values(t)[4]) * 0.001 for t in tests]
+
         # The additive constant is arbitrary in *each* isolated fluid pocket.
         # Removing/adding a cell with a different constant can amplify the
         # red/black mode on every topology change. Smooth at unit relaxation
@@ -488,19 +547,31 @@ class Fluid:
         self._iterations(initial=True)
         self.iterations = 2
         self.restarted = False
+        plan = [blocks]
+        while (
+            len(plan) < self.rounds
+            and not self.first
+            and self.iterations + sum(plan) * self.block < limit
+        ):
+            plan.append(more)
+        if len(plan) > 1:
+            wp.copy(self.start, self.phi)
+        values, peaks = attempt(plan)
+        if check is not None:
+            check(values(self.counts))
+        enough = next((n for n, x in enumerate(peaks, 1) if x <= 1.0), len(plan))
+        if enough < len(plan):
+            wp.copy(self.phi, self.start)
+            plan = plan[:enough]
+            values, peaks = attempt([sum(plan)])
+        rounds = len(plan)
+        self.iterations += sum(plan) * self.block
         while True:
-            self._solve(blocks)
-            self.iterations += blocks * self.block
-            self._project_faces()
-            self.residual.zero_()
-            self._launch(_centres, self.kind, self.face, h, self.counts, self.velocity)
-            counts = self.counts.numpy()
-            if min(counts[:2]) <= 0 or (bc.suction and not counts[2]):
-                raise ValueError("No open flow boundary")
-            self.peak = float(counts[4]) * 0.001
+            self.peak = peaks[-1]
             if self.peak <= 1.0:
-                break
-            if self.iterations >= round(140 / h) and not self.restarted:
+                self.rounds = min(rounds, len(self.tests) + 1)
+                return values
+            if self.iterations >= limit and not self.restarted:
                 self.phi.zero_()
                 self._iterations(initial=True)
                 self.iterations += 2
@@ -509,13 +580,31 @@ class Fluid:
             elif self.iterations >= round(450 / h):
                 raise FloatingPointError(f"Unresolved flow divergence {self.peak:g} /s")
             else:
-                blocks = math.ceil(10 / h / self.block)
+                blocks = more
+            values, peaks = attempt([blocks])
+            self.iterations += blocks * self.block
+            rounds += 1
+
+    def _balance(self, bc, reset, iterations):
+        h = self.box.pitch
+        self._right_hand_side()
+        # Reset and topology changes converge more slowly than warm starts.
+        if iterations is None:
+            iterations = round((100 if reset or self.first else 12) / h)
+
+        def measure():
+            self.flowmeter.zero_()
+            self._launch(_meter, self.section, self.face, self.flowmeter)
+
+        def check(counts):
+            if min(counts[:2]) <= 0 or (bc.suction and not counts[2]):
+                raise ValueError("No open flow boundary")
+
+        values = self._relax(math.ceil(iterations / self.block), measure, check)
         self.first = False
         self.bc = bc
-        self.water_mm3 = int(counts[3]) * h**3
-        self.flowmeter.zero_()
-        self._launch(_meter, self.section, self.face, self.flowmeter)
-        self.flux = self.flowmeter.numpy() * h * h * 0.06
+        self.water_mm3 = int(values(self.counts)[3]) * h**3
+        self.flux = values(self.flowmeter) * h * h * 0.06
         if not np.allclose(
             self.flux,
             [bc.irrigation, bc.irrigation - bc.suction, bc.suction],
