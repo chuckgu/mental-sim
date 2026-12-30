@@ -37,13 +37,14 @@ import {
   Failure,
 } from "./ui.js";
 import { paintInspector, findings } from "./charts.js";
+import { bindTheme } from "./appearance.js";
 
 const nav = [
-  ["sim", "box", L("시뮬레이터", "Simulator")],
-  ["setup", "sliders-horizontal", L("시험대 설정", "Rig design")],
-  ["library", "folders", L("프로젝트", "Projects")],
-  ["studies", "chart-column", L("벤치마크", "Benchmark")],
-  ["board", "list-checks", L("리더보드", "Leaderboard")],
+  ["sim", L("시뮬레이터", "Simulator")],
+  ["setup", L("시험대 설정", "Rig design")],
+  ["library", L("프로젝트", "Projects")],
+  ["studies", L("벤치마크", "Benchmark")],
+  ["board", L("리더보드", "Leaderboard")],
 ];
 const shortNav = {
   sim: L("시뮬레이터", "Sim"),
@@ -84,12 +85,13 @@ const s = {
 function layout() {
   $("shell").innerHTML = `
  <header id="nav" class="row">
- <div class="brand row"><img src="mark.svg" width="26" height="28" alt=""><span>DrillBench <em>Studio</em></span></div>
- <nav class="row" aria-label="${L("메인 메뉴", "Main menu")}">${nav.map(([key, im, t]) => `<button aria-label="${t}" data-page="${key}">${icon(im, 16)}<span>${t}</span><span class="shortNav">${shortNav[key]}</span></button>`).join("")}</nav>
+ <div class="brand row"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M1 5h10.5a9.4 9.4 0 1 0 17 0H31v26H1Z"/><circle cx="20" cy="9" r="6"/></svg><span>DrillBench <em>Studio</em></span></div>
+ <nav class="row" aria-label="${L("메인 메뉴", "Main menu")}">${nav.map(([key, t]) => `<button aria-label="${t}" data-page="${key}"><span>${t}</span><span class="shortNav">${shortNav[key]}</span></button>`).join("")}</nav>
  <div class="headerRight row">
  <button id="status" class="ghost small" title="${L("실행 환경과 데이터 출처", "Runtime and sources")}"><i class="dot"></i><span id="device">Local</span></button>
  <span class="rule"></span>
  ${tool("help", "circle-help", L("사용 안내", "User guide"), "ghost")}
+ ${tool("theme", "moon", "", "ghost")}
  <button id="language" class="ghost small" aria-label="${L("Switch to English", "한국어로 변경")}">${icon("globe", 16)}${L("EN", "한국어")}</button>
  </div></header>
  <main id="sim">
@@ -138,12 +140,12 @@ function layout() {
  </section>
  <div class="sensors" id="sensors">
  ${[
-   ["scope", L("가상 내시경", "Endoscope"), "scan-eye"],
-   ["section", L("CT 축상 단면", "Axial CT"), "layers"],
+   ["scope", L("가상 내시경", "Endoscope")],
+   ["section", L("CT 축상 단면", "Axial CT")],
  ]
    .map(
-     ([k, title, i]) => `<button class="feed panel" id="${k}Zoom" aria-label="${title}">
-   <span class="row feedHead">${icon(i, 15)}<strong>${title}</strong>${icon("expand", 14)}</span>
+     ([k, title]) => `<button class="feed panel" id="${k}Zoom" aria-label="${title}">
+   <span class="row feedHead"><strong>${title}</strong>${icon("expand", 14)}</span>
    <span class="image"><img id="${k}" alt="${title}"></span>
    <span class="feedNote" id="${k}Note"></span>
   </button>`,
@@ -159,7 +161,7 @@ function layout() {
   <strong id="reading"></strong>
  </div>
  <svg id="plot" viewBox="0 0 360 124" preserveAspectRatio="none" aria-label="${L("가상 시간별 측정값", "Signal over time")}" role="img"></svg>
- <div class="row chartAxis"><span>0.0 s</span><span id="along"></span><span>10.5 s</span>${btn("mechanics", "activity", "500 Hz", "ghost small")}</div>
+ <div class="row chartAxis"><span>0.0 s</span><span id="along"></span><span>10.5 s</span>${btn("mechanics", "", "500 Hz", "ghost small")}</div>
  <div id="measures"></div>
  <div id="coverageLine" class="line row"><span>${L("골 과제 목표", "Coverage target")} 95%</span><span id="coveragePct"></span></div>
  <div class="progressBar"><span id="progress"></span><i></i></div>
@@ -211,6 +213,7 @@ function layout() {
  <section id="paper" hidden></section>`;
 }
 layout();
+bindTheme();
 
 const doc = () => {
   const { project, index, compare, tick } = s.packet;
@@ -232,7 +235,8 @@ function updateTitle() {
     : s.saved
       ? L("자동 저장", "Autosaved")
       : L("저장 안 됨", "Unsaved");
-  $("draft").innerHTML = icon(s.saved ? "circle-check" : "circle-alert", 13) + html(tag);
+  $("draft").textContent = tag;
+  $("draft").classList.toggle("warn", !s.saved);
   $("context").innerHTML =
     `<strong>CT ${f.case}</strong> <i></i> UR5e <i></i> ${tools[f.stats.tool]} Ø${fmt((f.stats.tool_radius ?? { drill: 1.65, blade: 0.45, probe: 0.73 }[f.stats.tool]) * 2, 2)} mm<i></i> ${L("지연", "Lag")} ${f.project.lag * 100} ms${s.project ? "<i></i>" + programs[f.project.policy] : ""}`;
   document.title = $("title").textContent + " · DrillBench Studio";
@@ -319,42 +323,38 @@ function readout(f, reset = false) {
   }
   paintInspector(f, s.panel, s.metric, reset);
   const items = [];
-  const add = (name, t, label, cls) =>
-    items.push(`<button class="${cls}" data-k="${t}">${icon(name, 15)}${html(label)}</button>`);
-  if (r.status !== "ok") add("triangle-alert", f.tick, reasons[r.status], "warn");
+  const add = (t, label, cls) =>
+    items.push(`<button class="${cls}" data-k="${t}">${html(label)}</button>`);
+  if (r.status !== "ok") add(f.tick, reasons[r.status], "warn");
   else if (r.tool === "probe" && r.ligament_load > 1e-6)
     add(
-      "activity",
       f.tick,
       L("탐침 · 인대 접촉", "Probe contact") + " " + fmt(r.ligament_load) + " N",
       "ok",
     );
   else if (r.tool === "drill" && r.ligament_load > 1e-6)
     add(
-      "triangle-alert",
       f.tick,
       L("드릴 · 인대 접촉", "Burr contact") + " " + fmt(r.ligament_load) + " N",
       "risk",
     );
-  else add("circle-dot", f.tick, tools[r.tool] + " · " + actions[r.command], "info");
+  else add(f.tick, tools[r.tool] + " · " + actions[r.command], "info");
   if (r.spill > 0)
     add(
-      "triangle-alert",
       f.trace.find((a) => a.spill > 0).step,
       L("경계 초과 ", "Overrun ") + fmt(r.spill) + " mm³",
       "warn",
     );
   if (r.peak_drill_load > 1e-6)
     add(
-      "activity",
       f.trace.find((a) => a.peak_drill_load > 1e-6).step,
       L("드릴 · 인대 최대 ", "Peak burr load ") + fmt(r.peak_drill_load) + " N",
       "risk",
     );
   else if (r.alarm != null)
-    add("activity", r.alarm, L("하중 경보 ", "Force alert ") + time(r.alarm), "warn");
+    add(r.alarm, L("하중 경보 ", "Force alert ") + time(r.alarm), "warn");
   else if (r.clearance != null)
-    add("ruler", f.tick, L("경계 여유 ", "Gap ") + fmt(r.clearance) + " mm", "");
+    add(f.tick, L("경계 여유 ", "Gap ") + fmt(r.clearance) + " mm", "");
   $("findings").innerHTML = items.join("");
   $("sim").dataset.tick = f.tick;
   $("sim").dataset.branch = letter(f.index);

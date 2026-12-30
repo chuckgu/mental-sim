@@ -21,7 +21,7 @@ from drillbench.studio.sdk import make_entry, example_policy, read_tape
 from scripts.check_studio import running
 
 
-def check(browser, port, folder=None, axe=None):
+def check(browser, port, folder=None, axe=None, theme="light"):
     base = f"http://127.0.0.1:{port}/"
     page = browser.new_page(
         viewport={"width": 1500, "height": 960}, accept_downloads=True
@@ -123,6 +123,14 @@ def check(browser, port, folder=None, axe=None):
         )
 
     wait_scene(85, "rig_access", "A")
+    assert get("html").get_attribute("data-theme") == "light"
+    if theme == "dark":
+        # The switch repaints in place and survives the reloads further down.
+        light = page.evaluate("getComputedStyle(document.body).backgroundColor")
+        click("theme")
+        get("html[data-theme=dark]").wait_for()
+        assert light != page.evaluate("getComputedStyle(document.body).backgroundColor")
+        assert get("#sim").get_attribute("data-tick") == "85"
     print("Studio loaded", flush=True)
     shot("spine", True)
     for selector in ["arm", "detail", "cut", "response", "interface"]:
@@ -406,6 +414,7 @@ def check(browser, port, folder=None, axe=None):
                 if tab in ("sim", "setup"):
                     assert get("#gl").bounding_box()["height"] >= 160
         goto("sim")
+    assert get("html").get_attribute("data-theme") == theme
     assert not errors, errors
     page.close()
     print("OK both languages and six viewport sizes", flush=True)
@@ -423,6 +432,7 @@ def main():
         type=Path,
         help="Locally installed axe.min.js for automated WCAG checks",
     )
+    parser.add_argument("--theme", choices=("light", "dark"), default="light")
     args = parser.parse_args()
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)
@@ -435,7 +445,7 @@ def main():
             ]
         )
         try:
-            check(b, port, args.out, args.axe)
+            check(b, port, args.out, args.axe, args.theme)
         finally:
             b.close()
 

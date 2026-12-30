@@ -39,18 +39,18 @@ function curve({ original: a, alternative: b }, r) {
       .map((v, i) => fmt(x(start + i)) + "," + fmt(y(v)))
       .join(" ")}" stroke="${color}" stroke-dasharray="${dash}" fill="none" stroke-width="2.6"/>`;
   const mark = r.response
-    ? `<rect x="${x(pivot)}" y="10" width="${x(Math.min(end, pivot + r.lag_ms / 2)) - x(pivot)}" height="142" fill="#f6b667" opacity=".11"/><path d="M${x(pivot)},9v144" stroke="#f6b667" stroke-width="1.3" stroke-dasharray="4 3"/>`
+    ? `<rect x="${x(pivot)}" y="10" width="${x(Math.min(end, pivot + r.lag_ms / 2)) - x(pivot)}" height="142" fill="var(--amber)" opacity=".11"/><path d="M${x(pivot)},9v144" stroke="var(--amber)" stroke-width="1.3" stroke-dasharray="4 3"/>`
     : "";
   const title = L("공구와 기준면 사이의 거리", "Tool clearance from the reference plane");
   return `<div class="wavePanel retractPlot"><div class="row">
     <strong>${title} · mm</strong><small>500 Hz</small></div>
-    <svg viewBox="-45 0 708 190" role="img" aria-label="${title}" fill="#afc2d7">
-    ${[high, (low + high) / 2, low].map((v) => `<text x="42" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text><path d="M52,${y(v)}h595" stroke="#243242"/>`).join("")}
+    <svg viewBox="-45 0 708 190" role="img" aria-label="${title}" fill="var(--muted)">
+    ${[high, (low + high) / 2, low].map((v) => `<text x="42" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text><path d="M52,${y(v)}h595" stroke="var(--line)"/>`).join("")}
     ${[start, start + 175, start + 350, start + 525, end].map((i) => `<text x="${x(i)}" y="178" text-anchor="${i === start ? "start" : i === end ? "end" : "middle"}">${fmt(i / 500)} s</text>`).join("")}
-    <path d="M52,${y(0)}h595" stroke="#ff9086" stroke-width="1.6" stroke-dasharray="7 4"/>
+    <path d="M52,${y(0)}h595" stroke="var(--red)" stroke-width="1.6" stroke-dasharray="7 4"/>
     ${mark}
-    ${line(a, "#8cbbff", "none")}
-    ${r.decision ? line(b, "#6ce5ca", "6 3") : ""}
+    ${line(a, "var(--quiet)", "none")}
+    ${r.decision ? line(b, "var(--trace)", "6 3") : ""}
     </svg><div class="row retractKey"><span>━ ${L("원본", "Original")}</span>
     ${r.decision ? `<span>┅ ${L("후퇴 경로", "Retraction")}</span><span>┊ ${L("후퇴 요청", "Requested")}</span>` : ""}
     <span>┄ ${L("기준면 0 mm", "Plane 0 mm")}</span></div></div>`;

@@ -48,7 +48,7 @@ export function plot(rows, other, key, tick, ref = null, id = "signal") {
  <polyline points="${points(data)}" class="signalLine"/>
  ${b.length ? `<polyline points="${points(b)}" class="signalLine compareLine"/>` : ""}
  <path d="M${x(tick)},3V119" stroke="currentColor" stroke-dasharray="3 3"/>
- <circle cx="${Math.max(3, Math.min(357, x(tick)))}" cy="${y(data[tick])}" r="4.5" fill="currentColor" stroke="#131e29" stroke-width="1.75"/>`;
+ <circle cx="${Math.max(3, Math.min(357, x(tick)))}" cy="${y(data[tick])}" r="4.5" fill="currentColor" stroke="var(--panel)" stroke-width="1.75"/>`;
 }
 export function findings(f) {
   const rows = f.trace,

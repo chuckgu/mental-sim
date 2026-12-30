@@ -259,10 +259,10 @@ ${btn("waveInspect", "scan-line", L("선택 시점 보기 · 2 ms", "Inspect at 
       if (i % 50 === 0) dots.push(`<circle cx="${px}" cy="${py}" r="${zoom ? 4 : 1.9}"/>`);
     }
     plot.innerHTML = `${[11, 50, 90, 130, 170].map((v) => `<path class="gridLine" d="M0 ${v}H640"/>`).join("")}
-      <line x1="0" x2="640" y1="${y(0)}" y2="${y(0)}" stroke="#42546b"/>
+      <line x1="0" x2="640" y1="${y(0)}" y2="${y(0)}" stroke="var(--tick)"/>
       <polyline class="signalLine" points="${points.join(" ")}"/>
       <g fill="var(--amber)">${dots.join("")}</g>
-      <g id="waveMark"><path d="M0 0V182" stroke="white"/><path d="M-4 0H4L0 7z" fill="white"/></g>`;
+      <g id="waveMark"><path d="M0 0V182" stroke="var(--text)"/><path d="M-4 0H4L0 7z" fill="var(--text)"/></g>`;
     $("waveMin").textContent = t(start);
     $("waveMax").textContent = t(end);
     selectIndex(index);

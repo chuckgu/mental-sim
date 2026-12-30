@@ -85,9 +85,9 @@ function render(response) {
       return `<path d="M0,${base}H640 M0,${base - 62}H640" class="gridLine"/><polyline points="${path}" stroke="${color}" fill="none" stroke-width="2"/>`;
     };
     plot.innerHTML =
-      panels(a.contact_n, 74, r.peak_contact_n, "#6ce5ca") +
-      panels(a.tip_delta_mm, 154, r.peak_tip_delta_mm, "#f6b667") +
-      `<path d="M${x(first)},0v160" stroke="#8cbbff" stroke-dasharray="4 4"/><path id="contactMark" d="M0 0V162" stroke="white"/>`;
+      panels(a.contact_n, 74, r.peak_contact_n, "var(--trace)") +
+      panels(a.tip_delta_mm, 154, r.peak_tip_delta_mm, "var(--amber)") +
+      `<path d="M${x(first)},0v160" stroke="var(--quiet)" stroke-dasharray="4 4"/><path id="contactMark" d="M0 0V162" stroke="var(--text)"/>`;
     readout(cursor);
   }
   slider.oninput = () => readout(Number(slider.value));

@@ -4,37 +4,86 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
 <title>DrillBench Studio · L4</title>
-<style>* {
-  box-sizing: border-box;
-}
+<style>/* The same two looks as the Studio, with the same token values. "Two-tone" is the default. */
 :root {
-  --bg: #0a1018;
-  --panel: #111b26;
-  --edge: #273847;
-  --quiet: #a1b7cc;
-  --ink: #edf5ff;
-  --mint: #71e5c9;
-  --warn: #ffb272;
-  --risk: #ff9289;
-  --muted: #182636;
-  --r: 11px;
+  color-scheme: light;
+  --base: #eceef1;
+  --bar: #ffffff;
+  --panel: #ffffff;
+  --raised: #ffffff;
+  --sub: #f4f5f7;
+  --field: #f7f8fa;
+  --hover: #e8ebf0;
+  --edge: #d3d7de;
+  --line: #e4e7ec;
+  --ctl: #b9c0cb;
+  --ctl-hover: #8791a0;
+  --text: #0b1020;
+  --muted: #586170;
+  --accent: #1c3cff;
+  --go: #1c3cff;
+  --go-text: #ffffff;
+  --tint: #e9edff;
+  --amber: #c2350a;
+  --red: #c9230b;
+  --trace: #1c3cff;
+  --limit: #ff5a2b;
+  --now: #1c3cff;
+  --mark: var(--text);
+  --mark-ball: var(--accent);
+  --ctl-r: 4px;
+  --title-weight: 650;
   font:
-    14px/1.5 -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
+    14px/1.5 "Pretendard",
     "Noto Sans CJK KR",
     "Malgun Gothic",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
     sans-serif;
-  letter-spacing: -0.012em;
+  letter-spacing: -0.008em;
   font-variant-numeric: tabular-nums;
-  color-scheme: dark;
+}
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --base: #070707;
+    --bar: #070707;
+    --panel: #0f0f0f;
+    --raised: #161615;
+    --sub: #151514;
+    --field: #0a0a0a;
+    --hover: #262522;
+    --edge: #2a2926;
+    --line: #201f1d;
+    --ctl: #45423c;
+    --ctl-hover: #6e6a60;
+    --text: #f3efe7;
+    --muted: #a09b91;
+    --accent: #eadfc9;
+    --go: #eadfc9;
+    --go-text: #14120e;
+    --tint: #1d1b18;
+    --amber: #ff6a3d;
+    --red: #ff5f43;
+    --trace: #eadfc9;
+    --limit: #ff6a3d;
+    --now: #f3efe7;
+    --mark: var(--accent);
+    --mark-ball: var(--limit);
+    --ctl-r: 2px;
+    --title-weight: 500;
+  }
+}
+* {
+  box-sizing: border-box;
 }
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--ink);
+  background: var(--base);
+  color: var(--text);
 }
 .wrap {
   width: min(1360px, 94%);
@@ -42,7 +91,7 @@ body {
 }
 header {
   border-bottom: 1px solid var(--edge);
-  background: #0d151e;
+  background: var(--bar);
 }
 .row,
 .brand,
@@ -59,9 +108,20 @@ header .row {
   padding-block: 15px;
 }
 .brand {
-  font-size: 18px;
-  letter-spacing: -0.04em;
-  gap: 9px;
+  font-size: 17px;
+  letter-spacing: -0.022em;
+  gap: 11px;
+}
+.mark {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.mark path {
+  fill: var(--mark);
+}
+.mark circle {
+  fill: var(--mark-ball);
 }
 .actions {
   gap: 8px;
@@ -76,21 +136,21 @@ input {
   color: inherit;
   font-weight: 500;
   font-size: 13px;
-  background: var(--muted);
-  border: 1px solid #33495e;
-  border-radius: 7px;
+  background: var(--raised);
+  border: 1px solid var(--ctl);
+  border-radius: var(--ctl-r);
   padding-inline: 13px;
   max-width: 100%;
 }
 select,
 input {
-  background: var(--bg);
+  background: var(--field);
 }
 input {
   width: 220px;
 }
 input::placeholder {
-  color: var(--quiet);
+  color: var(--muted);
 }
 select,
 button,
@@ -99,20 +159,22 @@ summary {
 }
 button:hover,
 select:hover {
-  background: #263d51;
+  background: var(--hover);
+  border-color: var(--ctl-hover);
 }
 :focus-visible {
-  outline: 2px solid var(--mint);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 button.primary {
-  background: var(--mint);
-  border-color: var(--mint);
-  color: #0d302d;
-  font-weight: 700;
+  background: var(--go);
+  border-color: transparent;
+  color: var(--go-text);
+  font-weight: 600;
 }
 button.primary:hover {
-  background: #98ffe4;
+  background: var(--go);
+  filter: brightness(1.12);
 }
 h1,
 h2,
@@ -121,26 +183,27 @@ p {
 }
 h1 {
   margin-top: 4px;
-  font-size: 31px;
-  letter-spacing: -0.047em;
-  line-height: 1.35;
+  font-size: 29px;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  font-weight: var(--title-weight);
 }
 h2 {
   font-size: 18px;
-  letter-spacing: -0.032em;
+  letter-spacing: -0.025em;
   overflow-wrap: anywhere;
+  font-weight: 600;
 }
 p {
-  color: var(--quiet);
+  color: var(--muted);
   line-height: 1.8;
 }
 #kicker,
 #detail {
-  font-size: 11.5px;
-  letter-spacing: 0.08em;
-  font-weight: 650;
-  color: var(--mint);
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0;
+  font-weight: 500;
+  color: var(--muted);
 }
 #hero {
   margin: 30px 0 22px;
@@ -154,7 +217,6 @@ section,
 aside {
   border: 1px solid var(--edge);
   background: var(--panel);
-  border-radius: var(--r);
   margin-bottom: 18px;
   overflow: hidden;
 }
@@ -175,13 +237,14 @@ aside {
   line-height: 1.4;
   display: block;
   margin: 3px 0 1px;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.04em;
+  font-weight: 550;
 }
 #summary span {
   font-size: 13px;
 }
 #summary small {
-  color: var(--quiet);
+  color: var(--muted);
   font-size: 12px;
   margin-right: 3px;
   font-weight: 440;
@@ -190,7 +253,7 @@ aside {
 #summary > div:first-child strong,
 .good,
 #name {
-  color: var(--mint);
+  color: var(--accent);
 }
 #summary strong small {
   padding-left: 0.35em;
@@ -220,8 +283,8 @@ td {
   text-align: right;
 }
 th {
-  background: #162433;
-  color: #bbcee1;
+  background: none;
+  color: var(--muted);
   font-weight: 500;
   font-size: 12px;
 }
@@ -239,13 +302,13 @@ td.left {
   text-align: left;
 }
 tbody tr.on td {
-  background: #15312f;
+  background: var(--tint);
 }
 tr.on td:first-child {
-  box-shadow: inset 3px 0 var(--mint);
+  box-shadow: inset 2px 0 var(--now);
 }
 #leaders tbody tr:hover td {
-  background: #1b2c3b;
+  background: var(--hover);
 }
 #leaders tbody tr {
   cursor: pointer;
@@ -262,10 +325,10 @@ tr.on td:first-child {
   padding: 0;
   width: 100%;
   font-size: 14px;
-  color: var(--ink);
+  color: var(--text);
 }
 #leaders .on .policy {
-  color: var(--mint);
+  color: var(--accent);
 }
 #leaders .left {
   max-width: 260px;
@@ -274,7 +337,7 @@ tr.on td:first-child {
 #leaders td small {
   display: block;
   margin-top: 3px;
-  color: var(--quiet);
+  color: var(--muted);
   font-size: 11px;
 }
 .bar {
@@ -282,17 +345,15 @@ tr.on td:first-child {
   position: relative;
   overflow: hidden;
   width: 72px;
-  height: 6px;
-  border-radius: 6px;
-  background: #2b3f4d;
+  height: 3px;
+  background: var(--line);
   margin-right: 10px;
   vertical-align: middle;
 }
 .bar i {
   display: block;
   height: 100%;
-  border-radius: 5px;
-  background: var(--mint);
+  background: var(--trace);
 }
 .value {
   display: inline-block;
@@ -304,7 +365,7 @@ aside,
 footer {
   padding: 15px 21px;
   font-size: 13px;
-  color: var(--quiet);
+  color: var(--muted);
 }
 #rules,
 #summaryLine {
@@ -315,21 +376,21 @@ footer {
 }
 #summaryLine {
   padding-block: 12px;
-  background: #0e1925;
+  background: var(--sub);
 }
 #summaryLine strong {
-  color: var(--ink);
+  color: var(--text);
   font-weight: 540;
 }
 #detail {
   margin-bottom: 3px;
-  color: var(--quiet);
+  color: var(--muted);
 }
 .warn {
-  color: var(--warn);
+  color: var(--amber);
 }
 .bad {
-  color: var(--risk);
+  color: var(--red);
 }
 #trials td {
   padding-block: 11px;
@@ -341,20 +402,20 @@ footer {
   font-size: 12px;
 }
 #trials tbody tr:hover {
-  background: var(--muted);
+  background: var(--sub);
 }
 .empty {
   text-align: center;
   padding: 26px;
 }
 aside h2 {
-  color: var(--ink);
+  color: var(--text);
   font-size: 15px;
   margin-bottom: 6px;
 }
 aside summary {
   padding-top: 12px;
-  color: var(--mint);
+  color: var(--accent);
 }
 #how {
   margin: 6px 0;
@@ -387,13 +448,13 @@ footer.wrap {
   #leaders .left {
     position: sticky;
     left: 0;
-    background: #111b26;
+    background: var(--panel);
     max-width: 38vw;
     min-width: 128px;
     z-index: 1;
   }
   #leaders th.left {
-    background: #162433;
+    background: var(--panel);
   }
   .bar {
     display: none;
@@ -416,7 +477,7 @@ footer.wrap {
     padding-left: 10px;
   }
   h1 {
-    font-size: 25px;
+    font-size: 24px;
   }
   #hero {
     margin-block: 19px;
@@ -458,17 +519,6 @@ footer.wrap {
     size: A4 landscape;
     margin: 11mm;
   }
-  :root {
-    color-scheme: light;
-    --bg: white;
-    --panel: white;
-    --ink: #0d1826;
-    --quiet: #39526a;
-    --mint: #085f54;
-    --risk: #a11f26;
-    --warn: #89420e;
-    --edge: #bdc9d6;
-  }
   .wrap {
     width: 100%;
   }
@@ -482,8 +532,8 @@ footer.wrap {
   #summaryLine,
   tr.on td,
   #leaders .left {
-    background: white !important;
-    color: #102335;
+    background: none !important;
+    color: var(--text);
   }
   th,
   td {
@@ -509,7 +559,6 @@ footer.wrap {
     padding-block: 5px;
   }
 }
-
 .table:focus-visible {
   outline-offset: -3px;
 }
@@ -519,7 +568,7 @@ button:disabled {
 }
 @media (max-width: 800px) {
   #leaders .on .left {
-    background: #15312f;
+    background: var(--tint);
   }
   #trials th:first-child,
   #trials td:first-child {
@@ -533,9 +582,9 @@ button:disabled {
 <body>
 <header><div class="wrap row">
 <div class="brand">
-<svg width="26" height="28" aria-hidden="true" viewBox="0 0 32 34"><path d="M2 9 16 2l14 7-14 7Z" fill="#77e5ce"/><path d="m2 16 14 7 14-7M2 23l14 7 14-7" fill="none" stroke="#77e5ce" stroke-width="3.6" stroke-linejoin="round"/></svg>
+<svg class="mark" aria-hidden="true" viewBox="0 0 32 32"><path d="M1 5h10.5a9.4 9.4 0 1 0 17 0H31v26H1Z"/><circle cx="20" cy="9" r="6"/></svg>
 <span><b>DrillBench</b> Studio</span></div>
-<div class="actions"><button id="language"></button><button id="print"></button></div>
+<div class="actions"><button id="theme"></button><button id="language"></button><button id="print"></button></div>
 </div></header>
 <main class="wrap">
 <div id="hero" class="row"><div><div id="kicker"></div><h1 id="title"></h1><p id="scope"></p></div>
@@ -569,6 +618,15 @@ button:disabled {
     trials = board.trials;
   const groups = new Map(list.map((r) => [r.id, []]));
   for (const t of trials) groups.get(t.id).push(t);
+  const root = document.documentElement;
+  // A page opened from disk may have no storage. It then starts in the default look.
+  const saved = (value) => {
+    try {
+      if (value) localStorage.setItem("drillbench.theme", value);
+      return localStorage.getItem("drillbench.theme");
+    } catch {}
+  };
+  root.dataset.theme = saved() === "dark" ? "dark" : "light";
   let ko = true,
     selected = list[0].id;
   const L = (a, b) => (ko ? a : b);
@@ -604,6 +662,10 @@ button:disabled {
     set("language", L("EN", "한국어"));
     $("language").setAttribute("aria-label", L("Switch to English", "한국어로 변경"));
     set("print", L("인쇄", "Print"));
+    set(
+      "theme",
+      root.dataset.theme === "dark" ? L("밝은 화면", "Light") : L("어두운 화면", "Dark"),
+    );
     const label = {
       quick: L("빠른 검증", "Quick"),
       stress: L("변동 조건", "Stress"),
@@ -727,7 +789,10 @@ button:disabled {
         return div;
       }),
     );
-    set("edition", "DrillBench Studio  /  " + board.version + "  ·  " + L("연구 전용", "Research only"));
+    set(
+      "edition",
+      "DrillBench Studio  /  " + board.version + "  ·  " + L("연구 전용", "Research only"),
+    );
     set("stamp", board.result_id.slice(0, 20));
     draw();
   }
@@ -736,7 +801,8 @@ button:disabled {
       source = $("source").value;
     return list.filter(
       (r) =>
-        r.agent.toLowerCase().includes(q) && (source === "all" || (source === "ref") === !!r.reference),
+        r.agent.toLowerCase().includes(q) &&
+        (source === "all" || (source === "ref") === !!r.reference),
     );
   }
   function draw() {
@@ -807,7 +873,9 @@ button:disabled {
       .filter(
         (t) =>
           (code === "all" || code === t.case) &&
-          { all: true, miss: !t.success, pass: t.success, harm: t.adverse, error: !!t.error }[outcome],
+          { all: true, miss: !t.success, pass: t.success, harm: t.adverse, error: !!t.error }[
+            outcome
+          ],
       );
   }
   function detail() {
@@ -872,8 +940,14 @@ button:disabled {
     ko = !ko;
     render();
   };
+  $("theme").onclick = () => {
+    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    saved(root.dataset.theme);
+    render();
+  };
   $("print").onclick = () => window.print();
-  $("json").onclick = () => save("results.json", JSON.stringify(board, null, 2), "application/json");
+  $("json").onclick = () =>
+    save("results.json", JSON.stringify(board, null, 2), "application/json");
   $("csv").onclick = () => csv("standings", list);
   $("trialsCSV").onclick = () => csv("trials", filtered());
   render();

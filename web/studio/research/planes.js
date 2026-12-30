@@ -2,6 +2,7 @@
 // and the cut faces, so a removed voxel cannot reappear as bone on the plane.
 import { L } from "./locales.js";
 import { $, show, fmt } from "./ui.js";
+import { look, onLook } from "./appearance.js";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 function decode(s, Type = Uint8Array) {
@@ -80,6 +81,7 @@ export function cutaway(scene, plane, renderer) {
     });
   const front = stenciler(THREE.FrontSide, THREE.DecrementWrapStencilOp);
   const back = stenciler(THREE.BackSide, THREE.IncrementWrapStencilOp);
+  onLook(() => goal.children.forEach((voxels) => voxels.material.color.setHex(look().path)));
   let frame = null,
     meshSet = null;
   function rebuildCaps() {
@@ -153,7 +155,7 @@ function buildGoal(group, { origin_mm: origin, step_mm: s, ijk_live: encoded }) 
   if (remaining === 0) return;
   const geom = new THREE.BoxGeometry(s * 0.76, s * 0.76, s * 0.76);
   const m = new THREE.MeshBasicMaterial({
-    color: 0x5cebd3,
+    color: look().path,
     opacity: 0.19,
     depthWrite: false,
     depthTest: false,

@@ -2,6 +2,7 @@
 import { L, tissues } from "./locales.js";
 import { $, show, select } from "./ui.js";
 import { cutaway } from "./planes.js";
+import { look, onLook } from "./appearance.js";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const unpack = (str, T) => {
@@ -31,9 +32,17 @@ try {
 }
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.localClippingEnabled = true;
-renderer.setClearColor(0x101a28, 0);
+renderer.setClearColor(0x000000, 0);
 const material = (color, opts = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: 0.68, metalness: 0.05, ...opts });
+// Lights, robot and bench take their colours by name, so a change of look repaints them in place.
+const painted = [];
+function paint(name, target) {
+  target.color.setHex(look()[name]);
+  painted.push([name, target]);
+  return target;
+}
+const finish = (name, opts) => paint(name, material(0xffffff, opts));
 function object(geo, mat, parent = scene) {
   const o = new THREE.Mesh(geo, mat);
   parent.add(o);
@@ -70,15 +79,17 @@ function decode(m, unit = 0.01) {
   }
   return geo;
 }
-function light(pos, power, color) {
-  const l = new THREE.DirectionalLight(color, power);
+function light(pos, power, name) {
+  const l = paint(name, new THREE.DirectionalLight(0xffffff, power));
   l.position.set(...pos);
   scene.add(l);
 }
-scene.add(new THREE.HemisphereLight(0xefedff, 0x8ba5c6, 1.26));
-light([-340, 350, 600], 2.15, 0xfff4e4);
-light([490, -50, 50], 1.12, 0xb9ddff);
-light([0, -300, -80], 0.67, 0xffe7d9);
+const room = paint("sky", new THREE.HemisphereLight(0xffffff, 0xffffff, 1.2));
+paint("ground", { color: room.groundColor });
+scene.add(room);
+light([-340, 350, 600], 2.35, "key");
+light([490, -50, 50], 0.95, "fill");
+light([0, -300, -80], 0.55, "rim");
 
 const armLinks = Array.from({ length: 8 }, () => {
   const g = new THREE.Group();
@@ -86,14 +97,14 @@ const armLinks = Array.from({ length: 8 }, () => {
   return g;
 });
 const mats = [
-  material(0x152331),
-  material(0x465664),
+  finish("housing"),
+  finish("grip"),
   material(0xcdd9de, { metalness: 0.42, roughness: 0.32 }),
-  material(0x65b8dc),
+  finish("collar"),
 ];
 world.arm.forEach((g) => object(decode(g, 0.02), mats[g.mat], armLinks[g.link]));
 const tool = armLinks[7],
-  steel = material(0xc5d5df, { metalness: 0.42, roughness: 0.26 });
+  steel = finish("steel", { metalness: 0.55, roughness: 0.24 });
 function part(r1, r2, z1, z2, mat) {
   const o = object(new THREE.CylinderGeometry(r2, r1, z2 - z1, 40), mat, tool);
   o.rotation.x = Math.PI / 2;
@@ -114,33 +125,34 @@ const blade = object(new THREE.BoxGeometry(0.42, 1.7, 1.6), steel, tool);
 blade.position.z = ball.position.z = world.tcp;
 const stand = new THREE.Group();
 scene.add(stand);
-function block(x, y, z, w, h, d, color) {
-  const piece = object(new THREE.BoxGeometry(w, h, d), material(color), stand);
+function block(x, y, z, w, h, d, name) {
+  const piece = object(new THREE.BoxGeometry(w, h, d), finish(name), stand);
   piece.position.set(x, y, z);
   return piece;
 }
 const bench = new THREE.Group();
 stand.add(bench);
 for (const part of [
-  block(55, -197, -79, 474, 886, 42, 0x224559),
-  block(55, -197, -104, 461, 870, 8, 0x152837),
-  ...[-163, 273].flatMap((x) => [-611, 211].map((y) => block(x, y, -192, 23, 26, 170, 0x172734))),
-  ...[-177, 287].map((x) => block(x, -197, -58, 7, 853, 4, 0x708a99)),
+  block(55, -197, -79, 474, 886, 42, "deck"),
+  block(55, -197, -104, 461, 870, 8, "apron"),
+  ...[-163, 273].flatMap((x) => [-611, 211].map((y) => block(x, y, -192, 23, 26, 170, "leg"))),
+  ...[-177, 287].map((x) => block(x, -197, -58, 7, 853, 4, "rail")),
 ])
   bench.add(part);
-const fixturePost = block(0, 38, -58, 139, 207, 1, 0x263e4f);
-const mount = block(134, -492, -56.5, 170, 170, 3, 0x839daa);
-const support = block(134, -492, -56.5, 130, 130, 1, 0x273d4d);
+const fixturePost = block(0, 38, -58, 139, 207, 1, "post");
+const mount = block(134, -492, -56.5, 170, 170, 3, "flange");
+const support = block(134, -492, -56.5, 130, 130, 1, "riser");
 
-block(0, 38, -52, 160, 236, 12, 0x398592);
-for (let y of [-32, 1, 34, 68, 100]) block(0, y, -37, 29, 12, 18, 0x556e7a);
+block(0, 38, -52, 160, 236, 12, "vise");
+for (let y of [-32, 1, 34, 68, 100]) block(0, y, -37, 29, 12, 18, "jaw");
 
+// Tissue colours belong to the anatomy and stay the same in both looks.
 const pigments = {
   22: 0xb1b6bd,
-  23: 0xefd9b8,
+  23: 0xe9e1d3,
   24: 0xb1b6bd,
-  25: 0xbf754f,
-  26: 0xd79c62,
+  25: 0x9a4a40,
+  26: 0xc79482,
   93: 0xfff7dc,
   50: 0x599dc6,
   53: 0xffc94c,
@@ -244,7 +256,7 @@ let hasPose = true;
 const hiddenLayers = new Set();
 for (const btn of document.querySelectorAll("[data-layer]")) {
   const tag = Number(btn.dataset.layer);
-  btn.style.setProperty("--color", "#" + (pigments[tag] ?? 0xc9dce6).toString(16));
+  btn.style.setProperty("--color", "#" + (pigments[tag] ?? 0xc9ccd2).toString(16));
   btn.setAttribute("aria-pressed", "true");
   btn.onclick = () => {
     if (hiddenLayers.has(tag)) hiddenLayers.delete(tag);
@@ -442,7 +454,7 @@ function markWorld(w, h) {
           y = ((1 - p.y) * h) / 2;
         if (x < 62 || x > w - 40 || y < 32 || y > h - 38) continue;
         const tx = Math.max(10, x - 135);
-        out += `<g fill="white"><path d="M${tx + name.length * 6 + 10} ${y} H${x}" stroke="white"/><circle cx="${x}" cy="${y}" r="2.6"/><text x="${tx}" y="${y + 4}">${name}</text></g>`;
+        out += `<g fill="var(--text)"><path d="M${tx + name.length * 6 + 10} ${y} H${x}" stroke="var(--text)"/><circle cx="${x}" cy="${y}" r="2.6"/><text x="${tx}" y="${y + 4}">${name}</text></g>`;
       }
     }
     $("marks").innerHTML = out;
@@ -455,7 +467,7 @@ function markWorld(w, h) {
       [53, tissues[53], "#ffd459", 0.59],
       [50, tissues[50], "#86d1fc", 0.79],
     ];
-    if (tipPoint && !hiddenLayers.has(91)) labels.push([0, L("공구 끝", "Tool tip"), "#77edcf", 0.24]);
+    if (tipPoint && !hiddenLayers.has(91)) labels.push([0, L("공구 끝", "Tool tip"), "var(--accent)", 0.24]);
     for (const [tag, label, color, ty] of labels) {
       let point = tipPoint;
       if (tag) {
@@ -521,16 +533,16 @@ function markWorld(w, h) {
               const tag = m.userData.tag;
               if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
               const pt = m.geometry.boundingBox.getCenter(V(0, 0, 0));
-              return [pt, "L" + (tag - 19), -1, tag === 23 ? "#ffdaaf" : "#e0e6ed"];
+              return [pt, "L" + (tag - 19), -1, tag === 23 ? "var(--text)" : "var(--muted)"];
             }),
-            [tipPoint, L("공구 끝", "Tool tip"), 1, "#7ef5d8"],
+            [tipPoint, L("공구 끝", "Tool tip"), 1, "var(--accent)"],
           ]
         : [
             [
               tipPoint,
               mode === "arm" ? L("L4 작업점", "L4 fixture") : L("공구 끝", "Tool tip"),
               1,
-              "#7ef5d8",
+              "var(--accent)",
             ],
           ];
     for (const [point, label, side, color] of labels) {
@@ -622,9 +634,9 @@ function axes() {
   $("compass").style.opacity = mode === "interface" ? "0" : "1";
   const origin = V(0, 0, 0).project(cam);
   const vectors = [
-    ["R", V(1, 0, 0), "#ff938c"],
-    ["S", V(0, 1, 0), "#82e2c2"],
-    ["P", V(0, 0, 1), "#8cbbff"],
+    ["R", V(1, 0, 0), "var(--axis-r)"],
+    ["S", V(0, 1, 0), "var(--axis-s)"],
+    ["P", V(0, 0, 1), "var(--axis-p)"],
   ];
   $("compass").innerHTML = vectors
     .map(([label, v, color]) => {
@@ -667,18 +679,18 @@ function updateOverlay(f) {
       [-8, -6],
       [-8, -10],
     ].map(([x, y]) => V(x, y, h));
-  if (!f.milling) plotLine(border(z), 0xffb15e, true);
-  if (offset) plotLine(border(z + offset), 0x6ef2d4, true);
+  if (!f.milling) plotLine(border(z), look().limit, true);
+  if (offset) plotLine(border(z + offset), look().path, true);
   if (f.plan) {
     plotLine(
       f.plan.map((p) => V(...p)),
-      f.pose ? 0x68f8da : 0xff817b,
+      f.pose ? look().path : look().blocked,
       true,
     );
   } else if (f.trace) {
     plotLine(
       f.trace.map((p) => V(p.x, p.y, p.z)),
-      0x68f8da,
+      look().path,
       true,
     );
   }
@@ -690,7 +702,7 @@ function updateOverlay(f) {
       const proxy = object(
         new THREE.SphereGeometry(r.tool_radius ?? (r.tool === "probe" ? 0.73 : 1.65), 24, 16),
         new THREE.MeshBasicMaterial({
-          color: 0xffae57,
+          color: look().limit,
           wireframe: true,
           transparent: true,
           opacity: 0.38,
@@ -711,11 +723,17 @@ function updateOverlay(f) {
       return;
     plotLine(
       f.other.map((p) => V(p.x, p.y, p.z)),
-      0xffb661,
+      look().limit,
       true,
     );
   }
 }
+onLook(() => {
+  for (const [name, target] of painted) target.color.setHex(look()[name]);
+  if (currentFrame) updateOverlay(currentFrame);
+  configure();
+  draw();
+});
 export function overlayOn(on) {
   visiblePlan = !!on;
   $("overlayToggle").setAttribute("aria-pressed", visiblePlan);

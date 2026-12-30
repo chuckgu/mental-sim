@@ -21,7 +21,7 @@ from .sweep import archive, simulate
 
 # Indexed by cut.Layer. This code never reads a CT or a patient image.
 TAGS = np.array([25, 26, 23], "i")
-COLORS = np.array([[169, 95, 59], [203, 150, 98], [237, 216, 185]], "f")
+COLORS = np.array([[150, 72, 62], [199, 148, 130], [233, 225, 211]], "f")
 SIGNALS = (
     "time_s",
     "load_n",
@@ -85,7 +85,7 @@ def section(g, f, tip, radius):
         step_mm=g.h,
         pixels=b64(intensity, "u1"),
     )
-    bg = np.array([19, 30, 42], "f")
+    bg = np.array([15, 17, 22], "f")
     rgb = bg + field[..., None] * (COLORS[tags] - bg)
     w = 480
     h = round(w * len(z) / len(x))
@@ -97,7 +97,7 @@ def section(g, f, tip, radius):
         round((tip[0] - x[0] + 0.5 * g.h) * scale),
         round((z[-1] - tip[2] + 0.5 * g.h) * scale),
     )
-    cv.circle(view, centre, round(radius * scale), (125, 225, 241), 2, cv.LINE_AA)
+    cv.circle(view, centre, round(radius * scale), (255, 255, 255), 2, cv.LINE_AA)
     return dict(y_mm=float(tip[1]), ct=ct), jpeg(view)
 
 

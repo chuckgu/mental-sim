@@ -54,11 +54,15 @@ STATIC = {
     "/UR5e-LICENSE": (BASE / "assets/v3/ur5e/LICENSE", "text/plain"),
     "/research.css": (APP / "research.css", "text/css"),
     "/LUCIDE-LICENSE": (APP / "LUCIDE-LICENSE", "text/plain"),
+    "/pretendard.woff2": (APP / "fonts/PretendardVariable.woff2", "font/woff2"),
+    "/PRETENDARD-LICENSE": (APP / "fonts/PRETENDARD-LICENSE", "text/plain"),
     "/mark.svg": (APP / "mark.svg", "image/svg+xml"),
     **{
         "/" + n + ".js": (APP / (n + ".js"), "text/javascript")
         for n in (
+            "theme",
             "app",
+            "appearance",
             "view",
             "milling",
             "planes",

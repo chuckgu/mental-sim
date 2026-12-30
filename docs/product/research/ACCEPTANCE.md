@@ -23,10 +23,11 @@
 python -m pip install playwright
 python -m playwright install chromium
 python -m scripts.check_studio_research --out .build/acceptance
+python -m scripts.check_studio_research --theme dark
 python -m scripts.check_studio
 ```
 
-`--axe /path/to/axe.min.js`를 붙이면 로컬 axe-core로 WCAG 2.0·2.1 A/AA 자동 규칙을 검사한다. 이 검사는 키보드 접근, 화면 읽기와 같은 수동 사용성 평가를 대체하지 않는다. `--out`을 생략하면 스크린샷과 예제 출력 파일을 남기지 않는다.
+`--axe /path/to/axe.min.js`를 붙이면 로컬 axe-core로 WCAG 2.0·2.1 A/AA 자동 규칙을 검사한다. 이 검사는 키보드 접근, 화면 읽기와 같은 수동 사용성 평가를 대체하지 않는다. `--out`을 생략하면 스크린샷과 예제 출력 파일을 남기지 않는다. `--theme dark`는 어두운 모드로 바꾼 뒤 같은 흐름을 반복하고, 새로고침 뒤에도 선택이 남는지 확인한다. 색과 모양의 규칙은 [화면 디자인](DESIGN.md)에 있다.
 
 시험은 임시 서비스와 빈 프로젝트 목록을 만들고 종료 시 닫는다. 사용자 입력을 업로드하는 외부 서비스는 필요하지 않다.
 

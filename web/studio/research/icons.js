@@ -156,6 +156,7 @@ export const paths = {
     '<path d="M8 3v3a2 2 0 0 1-2 2H3" />\n  <path d="M21 8h-3a2 2 0 0 1-2-2V3" />\n  <path d="M3 16h3a2 2 0 0 1 2 2v3" />\n  <path d="M16 21v-3a2 2 0 0 1 2-2h3" />',
   "monitor-cog":
     '<path d="M12 17v4" />\n  <path d="m15.2 4.9-.9-.4" />\n  <path d="m15.2 7.1-.9.4" />\n  <path d="m16.9 3.2-.4-.9" />\n  <path d="m16.9 8.8-.4.9" />\n  <path d="m19.5 2.3-.4.9" />\n  <path d="m19.5 9.7-.4-.9" />\n  <path d="m21.7 4.5-.9.4" />\n  <path d="m21.7 7.5-.9-.4" />\n  <path d="M22 13v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7" />\n  <path d="M8 21h8" />\n  <circle cx="18" cy="6" r="3" />',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />',
   move: '<path d="M12 2v20" />\n  <path d="m15 19-3 3-3-3" />\n  <path d="m19 9 3 3-3 3" />\n  <path d="M2 12h20" />\n  <path d="m5 9-3 3 3 3" />\n  <path d="m9 5 3-3 3 3" />',
   "move-3d":
     '<path d="M5 3v16h16" />\n  <path d="m5 19 6-6" />\n  <path d="m2 6 3-3 3 3" />\n  <path d="m18 16 3 3-3 3" />',
@@ -232,6 +233,7 @@ export const paths = {
   "step-forward": '<line x1="6" x2="6" y1="4" y2="20" />\n  <polygon points="10,4 20,12 10,20" />',
   stethoscope:
     '<path d="M11 2v2" />\n  <path d="M5 2v2" />\n  <path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1" />\n  <path d="M8 15a6 6 0 0 0 12 0v-3" />\n  <circle cx="20" cy="10" r="2" />',
+  sun: '<circle cx="12" cy="12" r="4" />\n  <path d="M12 2v2" />\n  <path d="M12 20v2" />\n  <path d="m4.93 4.93 1.41 1.41" />\n  <path d="m17.66 17.66 1.41 1.41" />\n  <path d="M2 12h2" />\n  <path d="M20 12h2" />\n  <path d="m6.34 17.66-1.41 1.41" />\n  <path d="m19.07 4.93-1.41 1.41" />',
   "swatch-book":
     '<path d="M11 17a4 4 0 0 1-8 0V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2Z" />\n  <path d="M16.7 13H19a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H7" />\n  <path d="M 7 17h.01" />\n  <path d="m11 8 2.3-2.3a2.4 2.4 0 0 1 3.404.004L18.6 7.6a2.4 2.4 0 0 1 .026 3.434L9.9 19.8" />',
   "table-2":

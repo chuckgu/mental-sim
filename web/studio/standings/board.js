@@ -8,6 +8,15 @@
     trials = board.trials;
   const groups = new Map(list.map((r) => [r.id, []]));
   for (const t of trials) groups.get(t.id).push(t);
+  const root = document.documentElement;
+  // A page opened from disk may have no storage. It then starts in the default look.
+  const saved = (value) => {
+    try {
+      if (value) localStorage.setItem("drillbench.theme", value);
+      return localStorage.getItem("drillbench.theme");
+    } catch {}
+  };
+  root.dataset.theme = saved() === "dark" ? "dark" : "light";
   let ko = true,
     selected = list[0].id;
   const L = (a, b) => (ko ? a : b);
@@ -43,6 +52,10 @@
     set("language", L("EN", "한국어"));
     $("language").setAttribute("aria-label", L("Switch to English", "한국어로 변경"));
     set("print", L("인쇄", "Print"));
+    set(
+      "theme",
+      root.dataset.theme === "dark" ? L("밝은 화면", "Light") : L("어두운 화면", "Dark"),
+    );
     const label = {
       quick: L("빠른 검증", "Quick"),
       stress: L("변동 조건", "Stress"),
@@ -166,7 +179,10 @@
         return div;
       }),
     );
-    set("edition", "DrillBench Studio  /  " + board.version + "  ·  " + L("연구 전용", "Research only"));
+    set(
+      "edition",
+      "DrillBench Studio  /  " + board.version + "  ·  " + L("연구 전용", "Research only"),
+    );
     set("stamp", board.result_id.slice(0, 20));
     draw();
   }
@@ -175,7 +191,8 @@
       source = $("source").value;
     return list.filter(
       (r) =>
-        r.agent.toLowerCase().includes(q) && (source === "all" || (source === "ref") === !!r.reference),
+        r.agent.toLowerCase().includes(q) &&
+        (source === "all" || (source === "ref") === !!r.reference),
     );
   }
   function draw() {
@@ -246,7 +263,9 @@
       .filter(
         (t) =>
           (code === "all" || code === t.case) &&
-          { all: true, miss: !t.success, pass: t.success, harm: t.adverse, error: !!t.error }[outcome],
+          { all: true, miss: !t.success, pass: t.success, harm: t.adverse, error: !!t.error }[
+            outcome
+          ],
       );
   }
   function detail() {
@@ -311,8 +330,14 @@
     ko = !ko;
     render();
   };
+  $("theme").onclick = () => {
+    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    saved(root.dataset.theme);
+    render();
+  };
   $("print").onclick = () => window.print();
-  $("json").onclick = () => save("results.json", JSON.stringify(board, null, 2), "application/json");
+  $("json").onclick = () =>
+    save("results.json", JSON.stringify(board, null, 2), "application/json");
   $("csv").onclick = () => csv("standings", list);
   $("trialsCSV").onclick = () => csv("trials", filtered());
   render();

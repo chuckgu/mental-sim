@@ -18,6 +18,7 @@ The repository does not grant a blanket license to the original project code or 
 - [MuJoCo Menagerie UR5e](https://github.com/google-deepmind/mujoco_menagerie/tree/main/universal_robots_ur5e). Copyright 2018 ROS Industrial Consortium. [BSD 3-Clause notice](assets/v3/ur5e/LICENSE). The runtime adds a handpiece and a tip site and replaces servo inputs with torque inputs.
 - [Three.js](https://github.com/mrdoob/three.js) is bundled with its [MIT notice](web/v3/THREE-LICENSE).
 - [Lucide](https://lucide.dev/) 0.468.0 icon subset, including Feather portions, is bundled with the [ISC and MIT notices](web/studio/research/LUCIDE-LICENSE).
+- [Pretendard](https://github.com/orioncactus/pretendard) variable font by Kil Hyung-jin, unmodified, is bundled with its [SIL Open Font License 1.1](web/studio/research/fonts/PRETENDARD-LICENSE).
 - Python dependencies are installed under their respective terms. The source repository does not bundle their binary wheels.
 
 Generated data and reports must retain any relevant third-party terms. Keep private inputs and research outputs local unless their release has been authorized.
