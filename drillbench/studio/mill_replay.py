@@ -15,22 +15,17 @@ from ..spine.anatomy import mesh
 from ..spine.export import b64
 from ..transfer.scene import combine, part
 from .core import integer, check
-from .lamina import Experiment
+from .lamina import PRESETS
 from .rig import instruments
 from .sweep import archive, simulate
 
-PRESETS = {
-    "sweep": Experiment(),
-    "narrow": Experiment(width=0.0),
-    "forced": Experiment(feed=7.0, rpm=20000.0, power=60.0, increment=1.0),
-    "locked": Experiment(rpm=0.0, feed=7.0, increment=1.0),
-}
 # Indexed by cut.Layer. This code never reads a CT or a patient image.
 TAGS = np.array([25, 26, 23], "i")
 COLORS = np.array([[169, 95, 59], [203, 150, 98], [237, 216, 185]], "f")
 SIGNALS = (
     "time_s",
     "load_n",
+    "alarm_n",
     "torque_nm",
     "power_w",
     "local_bite_um",
@@ -235,7 +230,7 @@ class Replay:
         if not f.tick:
             wrist = f.pose[-1]
             tip = wrist[:3] + Rotation.from_quat(wrist[3:]).apply([0.0, 0.0, 215.0])
-            values.update(factor=1.0, rpm=float(s["rpm"]))
+            values.update(factor=1.0, rpm=float(s["rpm"]), alarm_n=float(s["alarm_n"]))
         else:
             tip = s["tip_mm"]
         return dict(

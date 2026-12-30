@@ -1,18 +1,19 @@
 """Closed-loop M1 research coupon. No clinical anatomy or physical control."""
 
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, replace
 import math
 from time import perf_counter
 import numpy as np
 
 from .actuation import Robot
 from .cut import ENGINE, TASK, PHASE_INTERFACE, Layer, Mechanism, PARCEL, MARROW
-from .lamina import TOP, Experiment, specimen, alarm_and_limit
+from .lamina import TOP, Experiment, specimen, alarm_and_limit, entry_limit
 from .milling import MAX_RPM
 from .servo import BalanceFailure, Drive, Support, Sample
 
 DT = 0.002
 VIEW_DT = 0.1
+ENTRY_RELEASE_S = 0.1  # assumed 10 controller time constants after turning
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,6 +38,7 @@ class Tick:
     removed_by_layer: np.ndarray
     joint_limited: bool
     fracture: bool
+    alarm_n: float
 
 
 @dataclass(slots=True)
@@ -55,7 +57,10 @@ class Sweep:
             raise ValueError("Unsupported milling experiment")
         self.case, self.dt = case, dt
         self.grid = g = specimen(case, h)
-        self.alarm, self.hold = alarm_and_limit(case.layer_mm)
+        self.lateral = alarm_and_limit(case.layer_mm)
+        self.axial = entry_limit()
+        self.entry_until = -math.inf
+        self.alarm, self.hold = self.axial
         start = TOP + np.array([0.0, -case.width / 2, g.mill.radius])
         robot = Robot(start, location=start)
         self.drive = Drive(
@@ -80,6 +85,7 @@ class Sweep:
             rpm=drive.rpm,
             force_n=s.force_n.tolist() if s else [0.0] * 3,
             alarm=bool(s and s.alarm),
+            alarm_n=self.alarm,
             torque_nm=s.cut.torque_nm if s else 0.0,
             stalled=drive.stalled,
         )
@@ -130,7 +136,18 @@ class Sweep:
         before = len(g.breaks)
         arm = d.robot.arm
         d.axis = arm.data.xmat[arm.tool].reshape(3, 3)[:, 2].copy()
+        # The governor reads the last sample with its own threshold.
+        # Assign the next threshold from commanded motion, never measured load.
+        # A horizontal sweep with a tiny downward component stays lateral.
+        downward = -v[2] > math.hypot(v[0], v[1])
+        axial = downward or g.elapsed < self.entry_until - 1e-9
+        alarm, hold = self.axial if axial else self.lateral
+        if d.support.alarm_n != alarm:
+            d.support = replace(d.support, alarm_n=alarm)
         s = d.step(target, dt, rpm=action.rpm, external_n=external_n)
+        self.alarm, self.hold = alarm, hold
+        if downward:
+            self.entry_until = g.elapsed + ENTRY_RELEASE_S
         if (
             self.through is None
             and s.cut.removed_mm3
@@ -170,6 +187,7 @@ class Sweep:
             g.layer_mm3 - current,
             d.robot.joint_limited,
             len(g.breaks) > before,
+            alarm,
         )
         return self.last
 
@@ -214,6 +232,7 @@ SAMPLES = np.dtype(
         ("parcel_end", "<i8"),
         ("marrow_end", "<i8"),
         ("alarm", "?"),
+        ("alarm_n", "<f8"),
         ("stalled", "?"),
         ("joint_limited", "?"),
         ("fracture", "?"),
@@ -298,6 +317,7 @@ class Recorder:
                 self.a,
                 self.b,
                 s.alarm,
+                tick.alarm_n,
                 s.stalled,
                 tick.joint_limited,
                 tick.fracture,
@@ -386,8 +406,11 @@ class Recorder:
             wear_error_mm3=abs(
                 g.total_mm3 + w.drive.compacted_mm3 - float(g.wear.sum()) * g.h**3
             ),
-            alarm_n=w.alarm,
-            hold_n=w.hold,
+            alarm_n=w.lateral[0],
+            hold_n=w.lateral[1],
+            entry_alarm_n=w.axial[0],
+            entry_hold_n=w.axial[1],
+            entry_release_s=ENTRY_RELEASE_S,
             alarm_s=duration(s["alarm"]),
             min_dt_s=float(s["dt_s"].min()),
             refined_steps=int((s["dt_s"] < w.dt).sum()),

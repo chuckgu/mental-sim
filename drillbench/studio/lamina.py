@@ -112,6 +112,14 @@ class Experiment:
         return self.lamina.thickness / self.passes
 
 
+PRESETS = {
+    "sweep": Experiment(),
+    "narrow": Experiment(width=0.0),
+    "forced": Experiment(feed=7.0, rpm=20000.0, power=60.0, increment=1.0),
+    "locked": Experiment(rpm=0.0, feed=7.0, increment=1.0),
+}
+
+
 def specimen(case, h=1 / 3):
     from .milling import CuttingGrid
 
@@ -201,10 +209,37 @@ def normal_sweep(tool, layer, feed, *, tilt=90.0, previous=False):
     return reaction(patch, tool.coefficients)
 
 
+def _limits(peak):
+    # Experimental policy thresholds, not tissue injury or hardware limits.
+    alarm = math.ceil(1.25 * peak * 4) / 4
+    return alarm, 2.0 * alarm
+
+
+@lru_cache(maxsize=1)
+def entry_limit():
+    """Axial feed at 1 mm/s anywhere up to full hemisphere engagement."""
+    ref = Mill.for_stage("bulk")
+    peak = 0.0
+    for z in EDGES:
+        for rpm in (60000.0, 80000.0):
+            patch = ball_contact(
+                ref.radius, ref.radius, 1.0, rpm, z, plunge=True, order=96
+            )
+            for k in RATIOS:
+                tool = replace(ref, normal_ratio=k, edges=z, rpm=rpm)
+                peak = max(
+                    peak, math.hypot(*reaction(patch, tool.coefficients).force_n)
+                )
+    return _limits(peak)
+
+
 @lru_cache(maxsize=64)
 def alarm_and_limit(layer):
     if not 0.3 - 1.0e-8 <= layer <= 1.0 + 1.0e-8:
         raise ValueError("Outside the layer study")
+    # The front and the previous groove can each be half a nominal
+    # cell away from the continuous profile. Keep the guard fixed on refinement.
+    engagement = layer + 1 / 3
     ref = Mill.for_stage("bulk")
     peak = 0.0
     for z in EDGES:
@@ -213,11 +248,9 @@ def alarm_and_limit(layer):
                 for repeated in (False, True):
                     r = normal_sweep(
                         replace(ref, normal_ratio=k, edges=z, rpm=rpm),
-                        layer,
+                        engagement,
                         3.0,
                         previous=repeated,
                     )
                     peak = max(peak, math.hypot(*r.force_n))
-    # Experimental policy thresholds, not tissue injury or hardware limits.
-    alarm = math.ceil(1.25 * peak * 4) / 4
-    return alarm, 2.0 * alarm
+    return _limits(peak)

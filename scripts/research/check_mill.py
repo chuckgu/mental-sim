@@ -47,6 +47,7 @@ def check(browser, port, folder=None):
     p.click("#start")
     get('#sim[data-tick="0"]').wait_for()
     assert get("#gl").get_attribute("data-grains") == "0"
+    assert "5.00 N" in get("#along").inner_text()
     first = get("#section").get_attribute("src")
     p.click("#play")
     p.wait_for_function("()=>+document.querySelector('#sim').dataset.tick>=5")
@@ -56,6 +57,8 @@ def check(browser, port, folder=None):
     assert get("#dialog table tr").count() > 1
     p.click("#closeModal")
     p.click("#cut")
+    seek(10)
+    assert "3.25 N" in get("#along").inner_text()
     seek(84)
     assert get("#gl").get_attribute("data-caps") == "on"
     assert first != get("#section").get_attribute("src")

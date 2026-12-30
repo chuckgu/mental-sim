@@ -90,7 +90,7 @@ function chart() {
   const { summary: s, signals: d } = replay,
     key = $("metric").value;
   const data = d[key],
-    bound = key === "load_n" ? s.alarm_n : 0;
+    bound = key === "load_n" ? s.entry_alarm_n : 0;
   const ceiling = Math.max(1e-8, bound, ...data);
   const x = (i) => fmt((360 * d.time_s[i]) / s.elapsed_s, 2);
   const y = (v) => fmt(115 - (105 * v) / ceiling, 2);
@@ -107,9 +107,17 @@ function chart() {
     for (const k of a === b ? [a] : [Math.min(a, b), Math.max(a, b)])
       points.push(x(k) + "," + y(data[k]));
   }
+  let guard = "";
+  if (bound) {
+    guard = `M0 ${y(d.alarm_n[0])}`;
+    for (let i = 1; i < d.alarm_n.length; i++) {
+      if (d.alarm_n[i] !== d.alarm_n[i - 1]) guard += `H${x(i - 1)}V${y(d.alarm_n[i])}`;
+    }
+    guard += "H360";
+  }
   $("plot").innerHTML =
     [12, 46, 80, 115].map((v) => `<path class="gridLine" d="M0 ${v}H360"/>`).join("") +
-    (bound ? `<path class="reference" d="M0 ${y(bound)}H360"/>` : "") +
+    (bound ? `<path class="reference" fill="none" d="${guard}"/>` : "") +
     `<polyline points="${points.join(" ")}" class="signalLine"/><path id="cursor" d="M0,3V119" stroke="currentColor" stroke-dasharray="3 3"/><circle id="valueDot" r="4" fill="currentColor"/>`;
   $("plot").dataset.high = ceiling;
   $("plot").setAttribute(
@@ -149,6 +157,7 @@ function inspect() {
     $("cursor").setAttribute("transform", `translate(${a} 0)`);
     $("valueDot").setAttribute("cx", a);
     $("valueDot").setAttribute("cy", 115 - (105 * r[key]) / +$("plot").dataset.high);
+    if (key === "load_n") $("along").textContent = labels.alarm + " " + fmt(r.alarm_n) + " N";
     $("reading").innerHTML = value(key);
     $("measures").innerHTML = Object.keys(metrics)
       .slice(0, 6)
@@ -180,6 +189,7 @@ function report() {
       [L("입자 묶음", "Parcels"), String(s.parcels)],
       [L("축 일", "Shaft work"), fmt(s.drive_j) + " J"],
       [L("열 발생량", "Heat generated"), fmt(s.heat_j) + " J"],
+      [labels.alarm, seconds(s.alarm_s)],
       [labels.slow, seconds(s.slowed_s)],
       [L("이송 보류", "Hold"), seconds(s.held_s)],
       [labels.stall, seconds(s.stall_s)],

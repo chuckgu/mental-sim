@@ -1,0 +1,1250 @@
+{
+  "changes": {
+    "nominal": {},
+    "fraction_low": {
+      "fraction": 0.13
+    },
+    "fraction_high": {
+      "fraction": 0.35
+    },
+    "pitch_half": {
+      "h": 0.16666666666666666
+    },
+    "interval_half": {
+      "dt": 0.001
+    },
+    "both_half": {
+      "h": 0.16666666666666666,
+      "dt": 0.001
+    },
+    "normal_half": {
+      "feed": 2.0,
+      "increment": 0.5,
+      "rpm": 60000.0
+    },
+    "normal_deep": {
+      "feed": 3.0,
+      "increment": 1.0,
+      "rpm": 60000.0
+    },
+    "power_low": {
+      "power": 60.0
+    },
+    "power_high": {
+      "power": 120.0
+    },
+    "forced": {
+      "feed": 7.0,
+      "rpm": 20000.0,
+      "increment": 1.0,
+      "power": 60.0
+    },
+    "locked": {
+      "feed": 7.0,
+      "rpm": 0.0,
+      "increment": 1.0
+    },
+    "narrow": {
+      "width": 0.0
+    }
+  },
+  "tests": {
+    "nominal": {
+      "dt_s": 0.002,
+      "pitch_mm": 0.3333333333333339,
+      "steps": 7950,
+      "path_complete": true,
+      "complete": true,
+      "passes": 8,
+      "layer_mm": 0.75,
+      "speed_mm_s": 2.5,
+      "width_mm": 3.0,
+      "command_rpm": 80000.0,
+      "peak_force_n": 2.4881158838098134,
+      "peak_torque_nm": 0.003151330704804533,
+      "peak_power_w": 26.40052637665564,
+      "peak_chip_um": 0.28527108506232673,
+      "peak_local_bite_um": 0.26156712868769394,
+      "max_overlap_mm": 0.00010542969807558755,
+      "force_balance_n": 1.2837406385136984e-09,
+      "cuts": 7869,
+      "removed_mm3": 101.4945605750991,
+      "mineral_mm3": 57.20101714730068,
+      "marrow_mm3": 44.293543427798674,
+      "layers_mm3": {
+        "trabecular": 49.10765725134478,
+        "transition": 12.260221832645286,
+        "cortex": 40.12668149110953
+      },
+      "modes_mm3": {
+        "abrasion": 52.485206223718045,
+        "chip": 0.0,
+        "mixed": 0.0,
+        "crack": 0.0,
+        "plate": 0.03831916705028272,
+        "strut": 4.677201628763593,
+        "overload": 0.00029012776873280977
+      },
+      "parcels": 96416,
+      "drive_j": 157.06974272744228,
+      "feed_j": 0.017448118566119226,
+      "fracture_j": 13.50915736492247,
+      "kinetic_j": 3.82596132469433e-06,
+      "heat_j": 143.57802965512496,
+      "drag_heat_j": 0.0,
+      "pore_mm3": 0.0,
+      "volume_error_mm3": 2.5579538487363607e-13,
+      "work_error_j": 3.757499453794469e-13,
+      "wear_error_mm3": 3.552713678800501e-13,
+      "alarm_n": 3.25,
+      "hold_n": 6.5,
+      "entry_alarm_n": 5.0,
+      "entry_hold_n": 10.0,
+      "entry_release_s": 0.1,
+      "alarm_s": 0.0,
+      "min_dt_s": 0.002,
+      "refined_steps": 0,
+      "slowed_s": 0.0,
+      "saturated_s": 0.0,
+      "stall_s": 0.0,
+      "command_off_s": 0.14,
+      "held_s": 0.0,
+      "joint_limited_s": 0.0,
+      "first_break": {
+        "time_s": 15.716000000001918,
+        "thickness_mm": 0.05151781372141634,
+        "support": "clamped",
+        "load_n": 1.0814258826052727,
+        "critical_n": 1.0745300156999504,
+        "bulk_mm3": 0.040335965316087075
+      },
+      "through_s": 15.716000000001918,
+      "jump_mm": 0.01655108276834228,
+      "elapsed_s": 15.90000000000198
+    },
+    "fraction_low": {
+      "dt_s": 0.002,
+      "pitch_mm": 0.3333333333333339,
+      "steps": 7950,
+      "path_complete": true,
+      "complete": true,
+      "passes": 8,
+      "layer_mm": 0.75,
+      "speed_mm_s": 2.5,
+      "width_mm": 3.0,
+      "command_rpm": 80000.0,
+      "peak_force_n": 2.4744023437988787,
+      "peak_torque_nm": 0.0030903386990307757,
+      "peak_power_w": 25.88956094394486,
+      "peak_chip_um": 0.28600616091594,
+      "peak_local_bite_um": 0.265818010708253,
+      "max_overlap_mm": 0.00010057532346330333,
+      "force_balance_n": 1.2119440292128684e-09,
+      "cuts": 7869,
+      "removed_mm3": 101.50565566481268,
+      "mineral_mm3": 51.137820238724004,
+      "marrow_mm3": 50.367835426088604,
+      "layers_mm3": {
+        "trabecular": 49.10237105444804,
+        "transition": 12.264898483416165,
+        "cortex": 40.138386126948284
+      },
+      "modes_mm3": {
+        "abrasion": 48.16069544055472,
+        "chip": 0.0,
+        "mixed": 0.0,
+        "crack": 0.0,
+        "plate": 0.038549650291144856,
+        "strut": 2.938308704521736,
+        "overload": 0.0002664433563624751
+      },
+      "parcels": 96253,
+      "drive_j": 140.14025114823727,
+      "feed_j": 0.01554247761693203,
+      "fracture_j": 12.381766540213762,
+      "kinetic_j": 3.3940218455468707e-06,
+      "heat_j": 127.77402369161828,
+      "drag_heat_j": 0.0,
+      "pore_mm3": 0.0,
+      "volume_error_mm3": 7.105427357601002e-14,
+      "work_error_j": 2.9689757097124095e-13,
+      "wear_error_mm3": 1.4210854715202004e-14,
+      "alarm_n": 3.25,
+      "hold_n": 6.5,
+      "entry_alarm_n": 5.0,
+      "entry_hold_n": 10.0,
+      "entry_release_s": 0.1,
+      "alarm_s": 0.0,
+      "min_dt_s": 0.002,
+      "refined_steps": 0,
+      "slowed_s": 0.0,
+      "saturated_s": 0.0,
+      "stall_s": 0.0,
+      "command_off_s": 0.14,
+      "held_s": 0.0,
+      "joint_limited_s": 0.0,
+      "first_break": {
+        "time_s": 15.704000000001914,
+        "thickness_mm": 0.05224781052984101,
+        "support": "clamped",
+        "load_n": 1.1073920178205297,
+        "critical_n": 1.1050615722134598,
+        "bulk_mm3": 0.04057857925383669
+      },
+      "through_s": 15.704000000001914,
+      "jump_mm": 0.021650193067111214,
+      "elapsed_s": 15.90000000000198
+    },
+    "fraction_high": {
+      "dt_s": 0.002,
+      "pitch_mm": 0.3333333333333339,
+      "steps": 7950,
+      "path_complete": true,
+      "complete": true,
+      "passes": 8,
+      "layer_mm": 0.75,
+      "speed_mm_s": 2.5,
+      "width_mm": 3.0,
+      "command_rpm": 80000.0,
+      "peak_force_n": 2.492975800339223,
+      "peak_torque_nm": 0.003204439434608104,
+      "peak_power_w": 26.845449031035336,
+      "peak_chip_um": 0.28468808645434884,
+      "peak_local_bite_um": 0.26046239943164234,
+      "max_overlap_mm": 0.00011608311690336492,
+      "force_balance_n": 1.0469704456956475e-09,
+      "cuts": 7869,
+      "removed_mm3": 101.52168555688199,
+      "mineral_mm3": 63.28857168119237,
+      "marrow_mm3": 38.23311387568975,
+      "layers_mm3": {
+        "trabecular": 49.13338214649683,
+        "transition": 12.25666769982559,
+        "cortex": 40.13163571055985
+      },
+      "modes_mm3": {
+        "abrasion": 56.83196843776376,
+        "chip": 0.0,
+        "mixed": 0.0,
+        "crack": 0.0,
+        "plate": 0.03770090084274793,
+        "strut": 6.418588496149149,
+        "overload": 0.00031384643702314185
+      },
+      "parcels": 96448,
+      "drive_j": 174.0427131750463,
+      "feed_j": 0.019413517589739228,
+      "fracture_j": 14.642275516400078,
+      "kinetic_j": 4.263349053929795e-06,
+      "heat_j": 159.4198469128874,
+      "drag_heat_j": 0.0,
+      "pore_mm3": 0.0,
+      "volume_error_mm3": 1.3500311979441904e-13,
+      "work_error_j": 5.263852869143398e-13,
+      "wear_error_mm3": 1.9895196601282805e-13,
+      "alarm_n": 3.25,
+      "hold_n": 6.5,
+      "entry_alarm_n": 5.0,
+      "entry_hold_n": 10.0,
+      "entry_release_s": 0.1,
+      "alarm_s": 0.0,
+      "min_dt_s": 0.002,
+      "refined_steps": 0,
+      "slowed_s": 0.0,
+      "saturated_s": 0.0,
+      "stall_s": 0.0,
+      "command_off_s": 0.14,
+      "held_s": 0.0,
+      "joint_limited_s": 0.0,
+      "first_break": {
+        "time_s": 15.728000000001922,
+        "thickness_mm": 0.05092823414371633,
+        "support": "clamped",
+        "load_n": 1.0580903516733893,
+        "critical_n": 1.0508503107640539,
+        "bulk_mm3": 0.039685158781839924
+      },
+      "through_s": 15.728000000001922,
+      "jump_mm": 0.011937218581168498,
+      "elapsed_s": 15.90000000000198
+    },
+    "pitch_half": {
+      "dt_s": 0.002,
+      "pitch_mm": 0.16666666666666607,
+      "steps": 7950,
+      "path_complete": true,
+      "complete": true,
+      "passes": 8,
+      "layer_mm": 0.75,
+      "speed_mm_s": 2.5,
+      "width_mm": 3.0,
+      "command_rpm": 80000.0,
+      "peak_force_n": 2.467302458203281,
+      "peak_torque_nm": 0.002880337416154242,
+      "peak_power_w": 24.130258310533264,
+      "peak_chip_um": 0.26518539686289877,
+      "peak_local_bite_um": 0.2409987961506267,
+      "max_overlap_mm": 8.559402056440568e-05,
+      "force_balance_n": 8.167722985330483e-10,
+      "cuts": 7880,
+      "removed_mm3": 101.38733294832855,
+      "mineral_mm3": 52.82930040906302,
+      "marrow_mm3": 48.558032539265305,
+      "layers_mm3": {
+        "trabecular": 55.201651900165764,
+        "transition": 12.099980402059911,
+        "cortex": 34.08570064610253
+      },
+      "modes_mm3": {
+        "abrasion": 47.68241943433326,
+        "chip": 0.0,
+        "mixed": 0.0,
+        "crack": 0.0,
+        "plate": 0.040758171385320105,
+        "strut": 5.105861294103623,
+        "overload": 0.0002615092408754342
+      },
+      "parcels": 92013,
+      "drive_j": 144.92055226123654,
+      "feed_j": 0.016697767940981205,
+      "fracture_j": 12.28211642012768,
+      "kinetic_j": 3.4719139088098433e-06,
+      "heat_j": 132.6551301371355,
+      "drag_heat_j": 0.0,
+      "pore_mm3": 0.0,
+      "volume_error_mm3": 2.2026824808563106e-13,
+      "work_error_j": 4.152281956754111e-13,
+      "wear_error_mm3": 2.8421709430404007e-13,
+      "alarm_n": 3.25,
+      "hold_n": 6.5,
+      "entry_alarm_n": 5.0,
+      "entry_hold_n": 10.0,
+      "entry_release_s": 0.1,
+      "alarm_s": 0.0,
+      "min_dt_s": 0.002,
+      "refined_steps": 0,
+      "slowed_s": 0.0,
+      "saturated_s": 0.0,
+      "stall_s": 0.0,
+      "command_off_s": 0.14,
+      "held_s": 0.0,
+      "joint_limited_s": 0.0,
+      "first_break": {
+        "time_s": 15.680000000001906,
+        "thickness_mm": 0.05294293765261874,
+        "support": "clamped",
+        "load_n": 1.1216657516008115,
+        "critical_n": 1.12111954412715,
+        "bulk_mm3": 0.042903338300336956
+      },
+      "through_s": 15.680000000001906,
+      "jump_mm": 0.03977754172420545,
+      "elapsed_s": 15.90000000000198
+    },
+    "interval_half": {
+      "dt_s": 0.001,
+      "pitch_mm": 0.3333333333333339,
+      "steps": 15900,
+      "path_complete": true,
+      "complete": true,
+      "passes": 8,
+      "layer_mm": 0.75,
+      "speed_mm_s": 2.5,
+      "width_mm": 3.0,
+      "command_rpm": 80000.0,
+      "peak_force_n": 2.4965594549131036,
+      "peak_torque_nm": 0.0031502552780030466,
+      "peak_power_w": 26.39151690215158,
+      "peak_chip_um": 0.28671234072736784,
+      "peak_local_bite_um": 0.2617176599802002,
+      "max_overlap_mm": 0.00010970229004092502,
+      "force_balance_n": 2.7158482414841617e-09,
+      "cuts": 15737,
+      "removed_mm3": 101.50584377843116,
+      "mineral_mm3": 57.20932210296801,
+      "marrow_mm3": 44.296521675464014,
+      "layers_mm3": {
+        "trabecular": 49.11052283821582,
+        "transition": 12.26129090537768,
+        "cortex": 40.13403003483835
+      },
+      "modes_mm3": {
+        "abrasion": 52.493104092604554,
+        "chip": 0.0,
+        "mixed": 0.0,
+        "crack": 0.0,
+        "plate": 0.03837418054248644,
+        "strut": 4.677552955250638,
+        "overload": 0.00029087457020900777
+      },
+      "parcels": 192809,
+      "drive_j": 156.85261101739445,
+      "feed_j": 0.01745874739422349,
+      "fracture_j": 13.511186496949986,
+      "kinetic_j": 3.840707285996461e-06,
+      "heat_j": 143.3588794271303,
+      "drag_heat_j": 0.0,
+      "pore_mm3": 0.0,
+      "volume_error_mm3": 8.668621376273222e-13,
+      "work_error_j": 1.105326316992684e-12,
+      "wear_error_mm3": 8.810729923425242e-13,
+      "alarm_n": 3.25,
+      "hold_n": 6.5,
+      "entry_alarm_n": 5.0,
+      "entry_hold_n": 10.0,
+      "entry_release_s": 0.1,
+      "alarm_s": 0.0,
+      "min_dt_s": 0.001,
+      "refined_steps": 0,
+      "slowed_s": 0.0,
+      "saturated_s": 0.0,
+      "stall_s": 0.0,
+      "command_off_s": 0.14,
+      "held_s": 0.0,
+      "joint_limited_s": 0.0,
+      "first_break": {
+        "time_s": 15.71399999999673,
+        "thickness_mm": 0.0517061405768249,
+        "support": "clamped",
+        "load_n": 1.0848277987053703,
+        "critical_n": 1.082730764985836,
+        "bulk_mm3": 0.04039387425524889
+      },
+      "through_s": 15.71399999999673,
+      "jump_mm": 0.01738004758899243,
+      "elapsed_s": 15.899999999996627
+    },
+    "both_half": {
+      "dt_s": 0.001,
+      "pitch_mm": 0.16666666666666607,
+      "steps": 15900,
+      "path_complete": true,
+      "complete": true,
+      "passes": 8,
+      "layer_mm": 0.75,
+      "speed_mm_s": 2.5,
+      "width_mm": 3.0,
+      "command_rpm": 80000.0,
+      "peak_force_n": 2.4764369236866495,
+      "peak_torque_nm": 0.002882470397802084,
+      "peak_power_w": 24.1481275358002,
+      "peak_chip_um": 0.26613456984849815,
+      "peak_local_bite_um": 0.24127745479340246,
+      "max_overlap_mm": 9.134643727914948e-05,
+      "force_balance_n": 2.4232074762330574e-09,
+      "cuts": 15760,
+      "removed_mm3": 101.39756968914615,
+      "mineral_mm3": 52.83688512428372,
+      "marrow_mm3": 48.560684564862925,
+      "layers_mm3": {
+        "trabecular": 55.20403256555666,
+        "transition": 12.101247771436977,
+        "cortex": 34.09228935215261
+      },
+      "modes_mm3": {
+        "abrasion": 47.69016483945733,
+        "chip": 0.0,
+        "mixed": 0.0,
+        "crack": 0.0,
+        "plate": 0.04025798257327817,
+        "strut": 5.106200126684695,
+        "overload": 0.0002621755684122979
+      },
+      "parcels": 184004,
+      "drive_j": 144.73168168039876,
+      "feed_j": 0.01669912776277895,
+      "fracture_j": 12.284100744072537,
+      "kinetic_j": 3.481222860042642e-06,
+      "heat_j": 132.4642765828666,
+      "drag_heat_j": 0.0,
+      "pore_mm3": 0.0,
+      "volume_error_mm3": 4.902744876744691e-13,
+      "work_error_j": 4.439297139696111e-13,
+      "wear_error_mm3": 2.7000623958883807e-13,
+      "alarm_n": 3.25,
+      "hold_n": 6.5,
+      "entry_alarm_n": 5.0,
+      "entry_hold_n": 10.0,
+      "entry_release_s": 0.1,
+      "alarm_s": 0.0,
+      "min_dt_s": 0.001,
+      "refined_steps": 0,
+      "slowed_s": 0.0,
+      "saturated_s": 0.0,
+      "stall_s": 0.0,
+      "command_off_s": 0.14,
+      "held_s": 0.0,
+      "joint_limited_s": 0.0,
+      "first_break": {
+        "time_s": 15.679999999996749,
+        "thickness_mm": 0.05275072510992105,
+        "support": "clamped",
+        "load_n": 1.1188389992493697,
+        "critical_n": 1.1145346150014024,
+        "bulk_mm3": 0.042376823761345446
+      },
+      "through_s": 15.679999999996749,
+      "jump_mm": 0.0397505927629101,
+      "elapsed_s": 15.899999999996627
+    },
+    "normal_half": {
+      "dt_s": 0.002,
+      "pitch_mm": 0.3333333333333339,
+      "steps": 12150,
+      "path_complete": true,
+      "complete": true,
+      "passes": 12,
+      "layer_mm": 0.5,
+      "speed_mm_s": 2.0,
+      "width_mm": 3.0,
+      "command_rpm": 60000.0,
+      "peak_force_n": 2.6578150218867873,
+      "peak_torque_nm": 0.0032162231388496803,
+      "peak_power_w": 20.208125970631322,
+      "peak_chip_um": 0.33636831370353787,
+      "peak_local_bite_um": 0.30726048232635816,
+      "max_overlap_mm": 0.00010087967904803818,
+      "force_balance_n": 8.35345331674233e-10,
+      "cuts": 12069,
+      "removed_mm3": 102.19980839450245,
+      "mineral_mm3": 57.59120290646162,
+      "marrow_mm3": 44.608605488040546,
+      "layers_mm3": {
+        "trabecular": 49.49808245994754,
+        "transition": 12.267539497896234,
+        "cortex": 40.434186436659196
+      },
+      "modes_mm3": {
+        "abrasion": 52.58952303592647,
+        "chip": 0.0,
+        "mixed": 0.0,
+        "crack": 0.0,
+        "plate": 0.2932604991827739,
+        "strut": 4.708115088914167,
+        "overload": 0.00030428243832581955
+      },
+      "parcels": 147620,
+      "drive_j": 148.22419349378765,
+      "feed_j": 0.0194678968274532,
+      "fracture_j": 13.53908429142141,
+      "kinetic_j": 2.01133104745895e-06,
+      "heat_j": 134.70457508786274,
+      "drag_heat_j": 0.0,
+      "pore_mm3": 0.0,
+      "volume_error_mm3": 2.913225216616411e-13,
+      "work_error_j": 9.145014466085456e-14,
+      "wear_error_mm3": 1.2789769243681803e-13,
+      "alarm_n": 2.75,
+      "hold_n": 5.5,
+      "entry_alarm_n": 5.0,
+      "entry_hold_n": 10.0,
+      "entry_release_s": 0.1,
+      "alarm_s": 0.0,
+      "min_dt_s": 0.002,
+      "refined_steps": 0,
+      "slowed_s": 0.0,
+      "saturated_s": 0.0,
+      "stall_s": 0.0,
+      "command_off_s": 0.14,
+      "held_s": 0.0,
+      "joint_limited_s": 0.0,
+      "first_break": {
+        "time_s": 22.78399999999825,
+        "thickness_mm": 0.052407262879840266,
+        "support": "clamped",
+        "load_n": 1.0943370726809547,
+        "critical_n": 1.0897999221594257,
+        "bulk_mm3": 0.04431029951606651
+      },
+      "through_s": 22.78399999999825,
+      "jump_mm": 0.022313075940959423,
+      "elapsed_s": 24.29999999999741
+    },
+    "normal_deep": {
+      "dt_s": 0.002,
+      "pitch_mm": 0.3333333333333339,
+      "steps": 6150,
+      "path_complete": true,
+      "complete": true,
+      "passes": 6,
+      "layer_mm": 1.0,
+      "speed_mm_s": 3.0,
+      "width_mm": 3.0,
+      "command_rpm": 60000.0,
+      "peak_force_n": 2.7531142954980212,
+      "peak_torque_nm": 0.0034195174677207323,
+      "peak_power_w": 21.48546191082685,
+      "peak_chip_um": 0.45134056618085144,
+      "peak_local_bite_um": 0.40458879382663515,
+      "max_overlap_mm": 0.0001931534930350587,
+      "force_balance_n": 8.197140375983512e-10,
+      "cuts": 6069,
+      "removed_mm3": 101.05959440274044,
+      "mineral_mm3": 56.953986930262545,
+      "marrow_mm3": 44.105607472477615,
+      "layers_mm3": {
+        "trabecular": 48.872206234598394,
+        "transition": 12.262989650072779,
+        "cortex": 39.924398518069204
+      },
+      "modes_mm3": {
+        "abrasion": 52.22400940383469,
+        "chip": 0.0,
+        "mixed": 0.0,
+        "crack": 0.0,
+        "plate": 0.041235696772849426,
+        "strut": 4.68796196729959,
+        "overload": 0.0007798623554995435
+      },
+      "parcels": 74061,
+      "drive_j": 118.34087564691998,
+      "feed_j": 0.01947882642985628,
+      "fracture_j": 13.442326621753855,
+      "kinetic_j": 2.2622199883689136e-06,
+      "heat_j": 104.91802558937573,
+      "drag_heat_j": 0.0,
+      "pore_mm3": 0.0,
+      "volume_error_mm3": 2.8421709430404007e-13,
+      "work_error_j": 2.6986228210428747e-13,
+      "wear_error_mm3": 1.1368683772161603e-13,
+      "alarm_n": 3.25,
+      "hold_n": 6.5,
+      "entry_alarm_n": 5.0,
+      "entry_hold_n": 10.0,
+      "entry_release_s": 0.1,
+      "alarm_s": 0.0,
+      "min_dt_s": 0.002,
+      "refined_steps": 0,
+      "slowed_s": 0.0,
+      "saturated_s": 0.0,
+      "stall_s": 0.0,
+      "command_off_s": 0.14,
+      "held_s": 0.0,
+      "joint_limited_s": 0.0,
+      "first_break": {
+        "time_s": 12.150000000000727,
+        "thickness_mm": 0.052641864826054506,
+        "support": "clamped",
+        "load_n": 1.1278035172094807,
+        "critical_n": 1.1245444274234906,
+        "bulk_mm3": 0.043405996602999396
+      },
+      "through_s": 12.150000000000727,
+      "jump_mm": 0.004332748644700625,
+      "elapsed_s": 12.300000000000777
+    },
+    "power_low": {
+      "dt_s": 0.002,
+      "pitch_mm": 0.3333333333333339,
+      "steps": 7950,
+      "path_complete": true,
+      "complete": true,
+      "passes": 8,
+      "layer_mm": 0.75,
+      "speed_mm_s": 2.5,
+      "width_mm": 3.0,
+      "command_rpm": 80000.0,
+      "peak_force_n": 2.4881158838098134,
+      "peak_torque_nm": 0.003151330704804533,
+      "peak_power_w": 26.40052637665564,
+      "peak_chip_um": 0.28527108506232673,
+      "peak_local_bite_um": 0.26156712868769394,
+      "max_overlap_mm": 0.00010542969807558755,
+      "force_balance_n": 1.2837406385136984e-09,
+      "cuts": 7869,
+      "removed_mm3": 101.4945605750991,
+      "mineral_mm3": 57.20101714730068,
+      "marrow_mm3": 44.293543427798674,
+      "layers_mm3": {
+        "trabecular": 49.10765725134478,
+        "transition": 12.260221832645286,
+        "cortex": 40.12668149110953
+      },
+      "modes_mm3": {
+        "abrasion": 52.485206223718045,
+        "chip": 0.0,
+        "mixed": 0.0,
+        "crack": 0.0,
+        "plate": 0.03831916705028272,
+        "strut": 4.677201628763593,
+        "overload": 0.00029012776873280977
+      },
+      "parcels": 96416,
+      "drive_j": 157.06974272744228,
+      "feed_j": 0.017448118566119226,
+      "fracture_j": 13.50915736492247,
+      "kinetic_j": 3.82596132469433e-06,
+      "heat_j": 143.57802965512496,
+      "drag_heat_j": 0.0,
+      "pore_mm3": 0.0,
+      "volume_error_mm3": 2.5579538487363607e-13,
+      "work_error_j": 3.757499453794469e-13,
+      "wear_error_mm3": 3.552713678800501e-13,
+      "alarm_n": 3.25,
+      "hold_n": 6.5,
+      "entry_alarm_n": 5.0,
+      "entry_hold_n": 10.0,
+      "entry_release_s": 0.1,
+      "alarm_s": 0.0,
+      "min_dt_s": 0.002,
+      "refined_steps": 0,
+      "slowed_s": 0.0,
+      "saturated_s": 0.0,
+      "stall_s": 0.0,
+      "command_off_s": 0.14,
+      "held_s": 0.0,
+      "joint_limited_s": 0.0,
+      "first_break": {
+        "time_s": 15.716000000001918,
+        "thickness_mm": 0.05151781372141634,
+        "support": "clamped",
+        "load_n": 1.0814258826052727,
+        "critical_n": 1.0745300156999504,
+        "bulk_mm3": 0.040335965316087075
+      },
+      "through_s": 15.716000000001918,
+      "jump_mm": 0.01655108276834228,
+      "elapsed_s": 15.90000000000198
+    },
+    "power_high": {
+      "dt_s": 0.002,
+      "pitch_mm": 0.3333333333333339,
+      "steps": 7950,
+      "path_complete": true,
+      "complete": true,
+      "passes": 8,
+      "layer_mm": 0.75,
+      "speed_mm_s": 2.5,
+      "width_mm": 3.0,
+      "command_rpm": 80000.0,
+      "peak_force_n": 2.4881158838098134,
+      "peak_torque_nm": 0.003151330704804533,
+      "peak_power_w": 26.40052637665564,
+      "peak_chip_um": 0.28527108506232673,
+      "peak_local_bite_um": 0.26156712868769394,
+      "max_overlap_mm": 0.00010542969807558755,
+      "force_balance_n": 1.2837406385136984e-09,
+      "cuts": 7869,
+      "removed_mm3": 101.4945605750991,
+      "mineral_mm3": 57.20101714730068,
+      "marrow_mm3": 44.293543427798674,
+      "layers_mm3": {
+        "trabecular": 49.10765725134478,
+        "transition": 12.260221832645286,
+        "cortex": 40.12668149110953
+      },
+      "modes_mm3": {
+        "abrasion": 52.485206223718045,
+        "chip": 0.0,
+        "mixed": 0.0,
+        "crack": 0.0,
+        "plate": 0.03831916705028272,
+        "strut": 4.677201628763593,
+        "overload": 0.00029012776873280977
+      },
+      "parcels": 96416,
+      "drive_j": 157.06974272744228,
+      "feed_j": 0.017448118566119226,
+      "fracture_j": 13.50915736492247,
+      "kinetic_j": 3.82596132469433e-06,
+      "heat_j": 143.57802965512496,
+      "drag_heat_j": 0.0,
+      "pore_mm3": 0.0,
+      "volume_error_mm3": 2.5579538487363607e-13,
+      "work_error_j": 3.757499453794469e-13,
+      "wear_error_mm3": 3.552713678800501e-13,
+      "alarm_n": 3.25,
+      "hold_n": 6.5,
+      "entry_alarm_n": 5.0,
+      "entry_hold_n": 10.0,
+      "entry_release_s": 0.1,
+      "alarm_s": 0.0,
+      "min_dt_s": 0.002,
+      "refined_steps": 0,
+      "slowed_s": 0.0,
+      "saturated_s": 0.0,
+      "stall_s": 0.0,
+      "command_off_s": 0.14,
+      "held_s": 0.0,
+      "joint_limited_s": 0.0,
+      "first_break": {
+        "time_s": 15.716000000001918,
+        "thickness_mm": 0.05151781372141634,
+        "support": "clamped",
+        "load_n": 1.0814258826052727,
+        "critical_n": 1.0745300156999504,
+        "bulk_mm3": 0.040335965316087075
+      },
+      "through_s": 15.716000000001918,
+      "jump_mm": 0.01655108276834228,
+      "elapsed_s": 15.90000000000198
+    },
+    "forced": {
+      "dt_s": 0.002,
+      "pitch_mm": 0.3333333333333339,
+      "steps": 4764,
+      "path_complete": true,
+      "complete": false,
+      "passes": 6,
+      "layer_mm": 1.0,
+      "speed_mm_s": 7.0,
+      "width_mm": 3.0,
+      "command_rpm": 20000.0,
+      "peak_force_n": 5.72401913613069,
+      "peak_torque_nm": 0.005871773390136175,
+      "peak_power_w": 12.297813430663894,
+      "peak_chip_um": 3.0085090029905497,
+      "peak_local_bite_um": 2.8194352648649494,
+      "max_overlap_mm": 0.0001616525618177711,
+      "force_balance_n": 5.326210382337434e-09,
+      "cuts": 4683,
+      "removed_mm3": 102.75963838723806,
+      "mineral_mm3": 57.16717269156679,
+      "marrow_mm3": 45.592465695671265,
+      "layers_mm3": {
+        "trabecular": 50.78858824749247,
+        "transition": 12.379115832647548,
+        "cortex": 39.591934307098185
+      },
+      "modes_mm3": {
+        "abrasion": 52.00403453624311,
+        "chip": 0.0,
+        "mixed": 0.0,
+        "crack": 0.0,
+        "plate": 0.0,
+        "strut": 5.145392500092698,
+        "overload": 0.017745655230784852
+      },
+      "parcels": 57466,
+      "drive_j": 56.89983062901572,
+      "feed_j": 0.04706209204456319,
+      "fracture_j": 13.390384876933508,
+      "kinetic_j": 2.5442485531761084e-07,
+      "heat_j": 43.55650758970183,
+      "drag_heat_j": 0.0,
+      "pore_mm3": 0.0,
+      "volume_error_mm3": 0.0,
+      "work_error_j": 8.6241639488877e-14,
+      "wear_error_mm3": 8.526512829121202e-14,
+      "alarm_n": 3.25,
+      "hold_n": 6.5,
+      "entry_alarm_n": 5.0,
+      "entry_hold_n": 10.0,
+      "entry_release_s": 0.1,
+      "alarm_s": 2.1040000000000005,
+      "min_dt_s": 0.001,
+      "refined_steps": 6,
+      "slowed_s": 2.006000000000001,
+      "saturated_s": 0.0,
+      "stall_s": 0.0,
+      "command_off_s": 0.14,
+      "held_s": 0.0,
+      "joint_limited_s": 0.0,
+      "first_break": null,
+      "through_s": null,
+      "jump_mm": null,
+      "elapsed_s": 9.52199999999985
+    },
+    "locked": {
+      "dt_s": 0.002,
+      "pitch_mm": 0.3333333333333339,
+      "steps": 2150,
+      "path_complete": false,
+      "complete": false,
+      "passes": 1,
+      "layer_mm": 1.0,
+      "speed_mm_s": 7.0,
+      "width_mm": 3.0,
+      "command_rpm": 0.0,
+      "peak_force_n": 10.000000000231543,
+      "peak_torque_nm": 0.0,
+      "peak_power_w": 0.0,
+      "peak_chip_um": 0.0,
+      "peak_local_bite_um": 0.0,
+      "max_overlap_mm": 0.01122830516570339,
+      "force_balance_n": 3.196543906158894e-10,
+      "cuts": 0,
+      "removed_mm3": 0.0,
+      "mineral_mm3": 0.0,
+      "marrow_mm3": 0.0,
+      "layers_mm3": {
+        "trabecular": 0.0,
+        "transition": 0.0,
+        "cortex": 0.0
+      },
+      "modes_mm3": {
+        "abrasion": 0.0,
+        "chip": 0.0,
+        "mixed": 0.0,
+        "crack": 0.0,
+        "plate": 0.0,
+        "strut": 0.0,
+        "overload": 0.0
+      },
+      "parcels": 0,
+      "drive_j": 0.0,
+      "feed_j": 0.0,
+      "fracture_j": 0.0,
+      "kinetic_j": 0.0,
+      "heat_j": 0.0,
+      "drag_heat_j": 0.0,
+      "pore_mm3": 0.0,
+      "volume_error_mm3": 0.0,
+      "work_error_j": 0.0,
+      "wear_error_mm3": 0.0,
+      "alarm_n": 3.25,
+      "hold_n": 6.5,
+      "entry_alarm_n": 5.0,
+      "entry_hold_n": 10.0,
+      "entry_release_s": 0.1,
+      "alarm_s": 4.150000000000002,
+      "min_dt_s": 0.002,
+      "refined_steps": 0,
+      "slowed_s": 3.8480000000000016,
+      "saturated_s": 0.0,
+      "stall_s": 0.0,
+      "command_off_s": 4.300000000000001,
+      "held_s": 0.30000000000000004,
+      "joint_limited_s": 0.0,
+      "first_break": null,
+      "through_s": null,
+      "jump_mm": null,
+      "elapsed_s": 4.2999999999997485
+    },
+    "narrow": {
+      "dt_s": 0.002,
+      "pitch_mm": 0.3333333333333339,
+      "steps": 3150,
+      "path_complete": true,
+      "complete": true,
+      "passes": 8,
+      "layer_mm": 0.75,
+      "speed_mm_s": 2.5,
+      "width_mm": 0.0,
+      "command_rpm": 80000.0,
+      "peak_force_n": 2.598476876097546,
+      "peak_torque_nm": 0.0034340201874983505,
+      "peak_power_w": 28.768780248863635,
+      "peak_chip_um": 0.10876085163622547,
+      "peak_local_bite_um": 0.1086127629637371,
+      "max_overlap_mm": 3.5311432297513434e-05,
+      "force_balance_n": 6.400168388611982e-10,
+      "cuts": 3080,
+      "removed_mm3": 46.71862644368756,
+      "mineral_mm3": 26.034865408938884,
+      "marrow_mm3": 20.683761034748667,
+      "layers_mm3": {
+        "trabecular": 22.98534392297288,
+        "transition": 5.7133395133902365,
+        "cortex": 18.019943007324475
+      },
+      "modes_mm3": {
+        "abrasion": 23.797318543991796,
+        "chip": 0.0,
+        "mixed": 0.0,
+        "crack": 0.0,
+        "plate": 0.05917043817600727,
+        "strut": 2.178326472261042,
+        "overload": 4.995451004207355e-05
+      },
+      "parcels": 34402,
+      "drive_j": 92.27880080035835,
+      "feed_j": 0.00836478590969533,
+      "fracture_j": 6.126267867362953,
+      "kinetic_j": 1.4719503918186484e-06,
+      "heat_j": 86.16089624695482,
+      "drag_heat_j": 0.0,
+      "pore_mm3": 0.0,
+      "volume_error_mm3": 1.0658141036401503e-14,
+      "work_error_j": 1.1992680641250287e-13,
+      "wear_error_mm3": 1.4210854715202004e-14,
+      "alarm_n": 3.25,
+      "hold_n": 6.5,
+      "entry_alarm_n": 5.0,
+      "entry_hold_n": 10.0,
+      "entry_release_s": 0.1,
+      "alarm_s": 0.0,
+      "min_dt_s": 0.002,
+      "refined_steps": 0,
+      "slowed_s": 0.0,
+      "saturated_s": 0.0,
+      "stall_s": 0.0,
+      "command_off_s": 0.14,
+      "held_s": 0.0,
+      "joint_limited_s": 0.0,
+      "first_break": {
+        "time_s": 6.059999999999555,
+        "thickness_mm": 0.061470977902149906,
+        "support": "clamped",
+        "load_n": 1.549137579798208,
+        "critical_n": 1.5490874903932481,
+        "bulk_mm3": 0.06228467176421818
+      },
+      "through_s": 6.059999999999555,
+      "jump_mm": 0.024709783596896476,
+      "elapsed_s": 6.299999999999528
+    }
+  },
+  "reference": {
+    "sweeps": {
+      "0.3": {
+        "20_first": {
+          "force_n": [
+            0.35179318476179194,
+            0.38300952235535457
+          ],
+          "torque_nmm": [
+            0.2147504809176867,
+            0.5210375296161484
+          ],
+          "power_w": [
+            1.3493170664117593,
+            3.2737753505733322
+          ]
+        },
+        "20_later": {
+          "force_n": [
+            1.1665119397992818,
+            1.2250350621944441
+          ],
+          "torque_nmm": [
+            0.5573566765998001,
+            1.3503976571509866
+          ],
+          "power_w": [
+            3.5019752812703087,
+            8.484798718260816
+          ]
+        },
+        "90_first": {
+          "force_n": [
+            0.6957155782503063,
+            0.9946830807673015
+          ],
+          "torque_nmm": [
+            0.21475048091768673,
+            0.5210375296161485
+          ],
+          "power_w": [
+            1.3493170664117595,
+            3.273775350573333
+          ]
+        },
+        "90_later": {
+          "force_n": [
+            0.9576349864091286,
+            1.42788741918069
+          ],
+          "torque_nmm": [
+            0.5573566765998001,
+            1.3503976571509866
+          ],
+          "power_w": [
+            3.5019752812703087,
+            8.484798718260816
+          ]
+        },
+        "alarm_n": 2.5,
+        "hold_n": 5.0
+      },
+      "0.5": {
+        "20_first": {
+          "force_n": [
+            0.5736637318800676,
+            0.605492350067426
+          ],
+          "torque_nmm": [
+            0.342409006234338,
+            0.8230230105750098
+          ],
+          "power_w": [
+            2.1514192370175564,
+            5.171206087515611
+          ]
+        },
+        "20_later": {
+          "force_n": [
+            1.357237208046215,
+            1.4336106760585774
+          ],
+          "torque_nmm": [
+            0.701533020508859,
+            1.683682021026416
+          ],
+          "power_w": [
+            4.407861966962579,
+            10.578886136475608
+          ]
+        },
+        "90_first": {
+          "force_n": [
+            0.8663896255822855,
+            1.2018857093799904
+          ],
+          "torque_nmm": [
+            0.34240900623433795,
+            0.8230230105750097
+          ],
+          "power_w": [
+            2.151419237017556,
+            5.1712060875156105
+          ]
+        },
+        "90_later": {
+          "force_n": [
+            1.1245928766033326,
+            1.5581100498532239
+          ],
+          "torque_nmm": [
+            0.701533020508859,
+            1.683682021026416
+          ],
+          "power_w": [
+            4.407861966962579,
+            10.578886136475608
+          ]
+        },
+        "alarm_n": 2.75,
+        "hold_n": 5.5
+      },
+      "0.75": {
+        "20_first": {
+          "force_n": [
+            1.0538326971299325,
+            1.0948428006882265
+          ],
+          "torque_nmm": [
+            0.6073541381913213,
+            1.4886979029091738
+          ],
+          "power_w": [
+            3.81611859733843,
+            9.353764790387984
+          ]
+        },
+        "20_later": {
+          "force_n": [
+            1.8575331933430268,
+            2.0760745758704378
+          ],
+          "torque_nmm": [
+            1.0384767176654819,
+            2.5443030499398573
+          ],
+          "power_w": [
+            6.52494165428384,
+            15.986327540394322
+          ]
+        },
+        "90_first": {
+          "force_n": [
+            1.2760411029877294,
+            1.7384953672553987
+          ],
+          "torque_nmm": [
+            0.6073541381913213,
+            1.488697902909174
+          ],
+          "power_w": [
+            3.81611859733843,
+            9.353764790387986
+          ]
+        },
+        "90_later": {
+          "force_n": [
+            1.5776997332808458,
+            2.082879745986552
+          ],
+          "torque_nmm": [
+            1.0384767176654819,
+            2.544303049939858
+          ],
+          "power_w": [
+            6.52494165428384,
+            15.986327540394324
+          ]
+        },
+        "alarm_n": 3.25,
+        "hold_n": 6.5
+      },
+      "1.0": {
+        "20_first": {
+          "force_n": [
+            1.490905864316376,
+            1.585476505261582
+          ],
+          "torque_nmm": [
+            0.8508159113486957,
+            2.0620811407049846
+          ],
+          "power_w": [
+            5.345834033300735,
+            12.95643792548968
+          ]
+        },
+        "20_later": {
+          "force_n": [
+            2.1618845244388036,
+            2.490278683749261
+          ],
+          "torque_nmm": [
+            1.285813974555193,
+            3.1197833820142824
+          ],
+          "power_w": [
+            8.079007472691377,
+            19.60217710745518
+          ]
+        },
+        "90_first": {
+          "force_n": [
+            1.57041853032205,
+            2.0487646202070926
+          ],
+          "torque_nmm": [
+            0.8508159113486957,
+            2.0620811407049846
+          ],
+          "power_w": [
+            5.345834033300735,
+            12.95643792548968
+          ]
+        },
+        "90_later": {
+          "force_n": [
+            1.871963389641054,
+            2.3302042732769572
+          ],
+          "torque_nmm": [
+            1.285813974555193,
+            3.1197833820142824
+          ],
+          "power_w": [
+            8.079007472691377,
+            19.60217710745518
+          ]
+        },
+        "alarm_n": 3.25,
+        "hold_n": 6.5
+      }
+    },
+    "hemisphere_axial_n": {
+      "1.0": [
+        0.9928313153004972,
+        3.927473794887438
+      ],
+      "2.0": [
+        1.1996565028372501,
+        4.875690083168656
+      ],
+      "3.0": [
+        1.379954875404747,
+        6.041432373369807
+      ],
+      "4.0": [
+        1.5785332233408387,
+        7.851632362123031
+      ]
+    }
+  }
+}
