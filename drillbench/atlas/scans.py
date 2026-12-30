@@ -49,7 +49,7 @@ def locate(seg):
     return min(candidates)
 
 
-def build(code, *, assets=ASSETS, manifest=MANIFEST, resolve=local):
+def build(code, *, assets=ASSETS, manifest=MANIFEST, resolve=local, reference_center=None):
     files = [resolve(f"verse{code}{suffix}.nii.gz") for suffix in ("", "_seg")]
     for f in files:
         if checksum(f) != manifest[f"VERSE20/01_training/verse{code}/{f.name}"]:
@@ -58,12 +58,29 @@ def build(code, *, assets=ASSETS, manifest=MANIFEST, resolve=local):
     if ct.shape != lab.shape or not np.allclose(ct.affine, lab.affine):
         raise ValueError("CT and segmentation grids differ")
     raw = np.asarray(lab.dataobj, dtype="u1")
-    return resample(code, assets, lab, raw, ct.get_fdata(dtype=np.float32))
+    return resample(
+        code, assets, lab, raw, ct.get_fdata(dtype=np.float32), reference_center=reference_center
+    )
 
 
-def resample(code, assets, lab, raw, intensity):
+def _origin(computed, reference):
+    """Stabilize only the last bits of a verified public affine transform."""
+    if reference is None:
+        return computed
+    pinned = np.asarray(reference, dtype=np.float64)
+    if (
+        pinned.shape != (3,)
+        or not np.isfinite(pinned).all()
+        or not np.allclose(computed, pinned, rtol=0, atol=1e-9)
+    ):
+        raise ValueError("Public L4 origin differs from the reference")
+    return pinned
+
+
+def resample(code, assets, lab, raw, intensity, *, reference_center=None):
     """Both verified public pairs and local input use this same fixture transform."""
     center = nib.affines.apply_affine(lab.affine, ndi.center_of_mass(raw == 23))
+    center = _origin(center, reference_center)
 
     def sample(volume, offset, order, fill):
         to_ras = np.eye(4)

@@ -1,5 +1,6 @@
 """One physical state per cursor. Durable projects are replayable action edits."""
 
+from copy import deepcopy
 from functools import lru_cache
 from hashlib import sha256
 import json
@@ -323,6 +324,27 @@ class Runtime:
         # Each row holds only scalar readings. External callers may annotate
         # their copy without modifying cached benchmark evidence.
         return tuple(tuple(row.copy() for row in rows) for rows in paths)
+
+    def rerun(self, project):
+        """Use the declared inputs as a recipe for a fresh experiment.
+
+        The source trace is untrusted. Only an explicit rerun may replace digests
+        in a new copy. Ordinary project and benchmark validation stays exact.
+        """
+        key = self._parse(project)
+        check(self.asset(project["case"]) == project["asset"])
+        for path in project["paths"]:
+            digest = path["digest"]
+            check(
+                type(digest) is str
+                and len(digest) == 64
+                and all(c in "0123456789abcdef" for c in digest)
+            )
+        result = deepcopy(project)
+        for path, digest in zip(result["paths"], self._digests(*key), strict=True):
+            path["digest"] = digest
+        self.validate(result)
+        return result
 
     def fork(self, project, parent, start, count, action):
         self.validate(project)

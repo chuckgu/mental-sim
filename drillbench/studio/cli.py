@@ -334,6 +334,19 @@ def run(args):
             print("Ranking reproduced")
         print(f"{len(board['trials'])} trials · {board['result_id']}")
         show(board["standings"])
+    elif action == "rerun":
+        source = clean_document(read_json(args.project))
+        fresh = Runtime(path).rerun(source["project"])
+        paths = fresh["paths"]
+        changes = sum(
+            old["digest"] != new["digest"]
+            for old, new in zip(source["project"]["paths"], paths, strict=True)
+        )
+        write(out, dict(source, project=fresh))
+        print(
+            f"New experiment, {changes}/{len(paths)} path digests changed. "
+            "Use replay on the source to verify the original results."
+        )
     elif action in (
         "run",
         "replay",
@@ -594,6 +607,12 @@ def parser():
         help="Include 72 high-rate controls across 12 public scans",
     )
     cmd.add_argument("--workers", type=int, choices=range(1, 17), default=4)
+    sub(
+        "rerun",
+        "Run a JSON project's inputs as a new experiment without verifying its results",
+        out="required",
+        store=True,
+    ).add_argument("project", type=Path)
     for action, help in (
         ("run", "Run one case and save its Studio project"),
         ("control", "Pair the original path with a no-heat or no-cut control"),

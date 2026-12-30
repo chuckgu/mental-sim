@@ -36,6 +36,7 @@
 /assets/studio/*
 !/assets/studio/references/
 !/assets/studio/fixtures.json
+!/assets/studio/origins.json
 /web/*
 !/web/studio/
 !/web/v3/

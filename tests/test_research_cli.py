@@ -88,6 +88,52 @@ class Participant(unittest.TestCase):
                 ]
             )
 
+    def test_rerun_recomputes_a_new_project_without_authenticating_the_source(self):
+        from drillbench.studio.core import Runtime
+
+        engine = Runtime()
+        project = engine.record("005", 1, Rig(), ["hold"] * 105)
+        project = engine.fork(project, 0, 17, 3, "lift")
+        expected = dict(project=project, index=1, compare=0, tick=19)
+        source = self.root / "other.json"
+        fresh = self.root / "fresh.json"
+        foreign = json.loads(json.dumps(expected))
+        for path in foreign["project"]["paths"]:
+            path["digest"] = "a" * 64
+        source.write_text(json.dumps(foreign))
+        before = source.read_bytes()
+        with self.assertRaises(SystemExit):
+            main(["replay", str(source)])
+        message = self.invoke("rerun", source, "--out", fresh)
+        self.assertIn("2/2 path digests changed", message)
+        self.assertEqual(source.read_bytes(), before)
+        self.assertEqual(json.loads(fresh.read_bytes()), expected)
+        self.invoke("replay", fresh)
+        with self.assertRaises(SystemExit):
+            main(["rerun", str(source), "--out", str(source)])
+        self.assertEqual(source.read_bytes(), before)
+        with self.assertRaises(SystemExit):
+            main(["replay", str(source)])
+
+    def test_rerun_rejects_malformed_paths_and_inconsistent_inputs(self):
+        from copy import deepcopy
+        from drillbench.studio.core import Runtime
+
+        engine = Runtime()
+        project = engine.open("005", "rig_goal")
+        for key, value in (
+            ("paths", [dict(digest="invalid")]),
+            ("paths", [dict(digest=5)]),
+            ("asset", "a" * 64),
+            ("setup", "f" * 64),
+            ("engine", "unknown"),
+            ("lag", 1),
+        ):
+            corrupted = deepcopy(project)
+            corrupted[key] = value
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                engine.rerun(corrupted)
+
     def test_paired_heat_control_project_is_portable(self):
         original = self.root / "heat.json"
         pair = self.root / "pair.json"

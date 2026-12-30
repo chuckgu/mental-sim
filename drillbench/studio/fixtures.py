@@ -18,6 +18,13 @@ from ..atlas.scans import build, Bone
 from ..navigation import ASSETS as EXTRA, CASES, DEVELOPMENT
 
 PINS = BASE / "assets/studio/fixtures.json"
+ORIGINS = PINS.with_name("origins.json")
+
+
+def origin(code):
+    if code not in CASES:
+        raise ValueError("Unknown public fixture")
+    return json.loads(ORIGINS.read_bytes())[code]
 
 
 def offline():
@@ -72,7 +79,13 @@ def install(code, dest=None):
     target.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=target) as tmp:
         folder = Path(tmp)
-        build(code, assets=folder, manifest=manifest, resolve=resolve)
+        build(
+            code,
+            assets=folder,
+            manifest=manifest,
+            resolve=resolve,
+            reference_center=origin(code),
+        )
         b = Bone(code, assets=folder, cases=(code,))
         v, f, n, k = outside(b)
         np.savez(folder / files[1], v=v, f=f, n=n, k=k)
