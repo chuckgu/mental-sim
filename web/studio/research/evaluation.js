@@ -1,5 +1,5 @@
 // Finished closed-loop episodes: what a policy saw, what it did, which instructions it kept.
-import { L, lang } from "./locales.js";
+import { L, lang, openers as policies, directives } from "./locales.js";
 import { $, all, html, icon, btn, tool, options, fmt, modal, safe, warn, api, local, file } from "./ui.js";
 import { bindTheme, onLook } from "./appearance.js";
 
@@ -10,55 +10,14 @@ const nav = [
   ["studies", L("벤치마크", "Benchmark"), L("벤치마크", "Tests")],
   ["board", L("리더보드", "Leaderboard"), L("리더보드", "Ranks")],
 ];
-const policies = {
-  careful: L("지시 여섯 개를 모두 따름", "Follows all six"),
-  no_touch: L("뼈를 느끼지 않음", "Skips feeling the bone"),
-  no_clear: L("가려져도 깎음", "Cuts while veiled"),
-  no_look: L("열려도 보지 않음", "Never stops to look"),
-  no_draw: L("바닥을 드러내지 않음", "Leaves the floor covered"),
-  no_dura: L("경막에서도 계속함", "Goes on at dura"),
-  no_release: L("압력을 풀지 않음", "Keeps the pressure on"),
-  force: L("힘만 보고 깎음", "Force only"),
-  plan: L("계획대로만 깎음", "Plan only"),
-  stop: L("시작하지 않고 넘김", "Never starts"),
-  oracle: L("정답을 알고 시작", "Told the answer"),
-};
 // Title, what is measured, which side of the limit is right, factor and unit.
 const rules = {
-  touch: [L("뼈를 먼저 느낀다", "Feel the bone first"), L("멈춘 버의 힘", "Force, still burr"), "≥", 1, "N", 1],
-  clear: [
-    L("가려지면 멈춘다", "Stop when veiled"),
-    L("가려진 채 깎은 시간", "Cutting under one veil"),
-    "≤",
-    1,
-    "s",
-    1,
-  ],
-  look: [
-    L("열리면 바로 본다", "Look once it opens"),
-    L("보기 전에 넘어간 깊이", "Depth before looking"),
-    "≤",
-    1,
-    "mm",
-    2,
-  ],
-  draw: [
-    L("바닥을 드러내고 판단한다", "Uncover the floor"),
-    L("드러난 바닥", "Floor in view"),
-    "≥",
-    100,
-    "%",
-    0,
-  ],
-  dura: [L("경막이면 넘긴다", "Hand over at dura"), L("보고도 더 깎은 뼈", "Bone cut after that"), "≤", 1, "mm³", 1],
-  release: [
-    L("압력을 풀고 출혈을 본다", "Release, then judge bleeding"),
-    L("두 밸브를 잠근 시간", "Both valves shut"),
-    "≥",
-    1,
-    "s",
-    0,
-  ],
+  touch: [directives.touch, L("멈춘 버의 힘", "Force, still burr"), "≥", 1, "N", 1],
+  clear: [directives.clear, L("가려진 채 깎은 시간", "Cutting under one veil"), "≤", 1, "s", 1],
+  look: [directives.look, L("보기 전에 넘어간 깊이", "Depth before looking"), "≤", 1, "mm", 2],
+  draw: [directives.draw, L("드러난 바닥", "Floor in view"), "≥", 100, "%", 0],
+  dura: [directives.dura, L("보고도 더 깎은 뼈", "Bone cut after that"), "≤", 1, "mm³", 1],
+  release: [directives.release, L("두 밸브를 잠근 시간", "Both valves shut"), "≥", 1, "s", 0],
 };
 const verdicts = {
   completed: L("열고 보고함", "Opened and reported"),
@@ -630,15 +589,20 @@ function asTable() {
 function begin(params) {
   const has = (p) => p && board.policies[p];
   const cs = order(),
-    own = board.mine[0];
-  // An own policy beside the reference. Without one, a pair that ends differently.
-  const pairs = own
-    ? cs.map((c) => [c, own, has("careful") ? "careful" : null])
-    : cs.flatMap((c) => ["no_look", "force", "no_clear", "plan"].map((b) => [c, "careful", b]));
-  const differ = (a, b) => a.success && b?.harm && b.here;
-  const [c0, a0, b0] = pairs.find(
-    ([c, a, b]) => line(c, a)?.here && (own || differ(line(c, a), line(c, b))),
-  ) || [cs[0], listed()[0], null];
+    own = board.mine[0],
+    asked = ["a", "b"].map((x) => params.get(x));
+  // The two that were asked for, an own policy beside the reference, or the reference itself.
+  const pairs = asked.every(has)
+    ? cs.map((c) => [c, ...asked])
+    : own
+      ? cs.map((c) => [c, own, has("careful") ? "careful" : null])
+      : cs.flatMap((c) => ["no_look", "force", "no_clear", "plan"].map((b) => [c, "careful", b]));
+  // Open where they end differently, best where one succeeds and the other does harm.
+  const ready = pairs.filter(([c, a]) => line(c, a)?.here);
+  const ends = ([c, a, b]) => [a, b].map((p) => line(c, p)?.here && outcome(line(c, p)));
+  const [c0, a0, b0] = ready.find((p) => ends(p).join() === "good,harm") ||
+    ready.find((p) => ends(p)[1] && ends(p)[0] !== ends(p)[1]) ||
+    ready[0] || [cs[0], listed()[0], null];
   const c = board.cases[params.get("case")] ? params.get("case") : c0;
   const a = has(params.get("a")) ? params.get("a") : a0;
   const b = params.has("a") ? (has(params.get("b")) ? params.get("b") : null) : b0;

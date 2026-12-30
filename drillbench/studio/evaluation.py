@@ -116,6 +116,10 @@ class Evaluation:
         public = kind == "evaluation" and self.table.is_file()
         return ([load(self.table)] if public else []) + self._own(kind)
 
+    def sets(self):
+        """The kinds of cases that have a table here."""
+        return [k for k in KINDS if self._tables(k)]
+
     def board(self, kind=None):
         """The published table with the policies of this computer beside it.
 
@@ -123,7 +127,7 @@ class Evaluation:
         device, and `here` tells which episodes can be replayed. Without a
         `kind` the first set that has a table is shown.
         """
-        sets = [k for k in KINDS if self._tables(k)]
+        sets = self.sets()
         kind = kind or next(iter(sets), None)
         if kind not in sets:
             raise Missing()

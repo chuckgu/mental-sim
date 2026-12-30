@@ -324,6 +324,8 @@ class Service:
                 if op != "cancel":
                     self.worker.start()
                 return item
+        if op == "evaluation-sets":
+            return dict(sets=self.evaluation.sets())
         if op == "evaluation":
             return self.evaluation.board(d.get("set"))
         if op == "evaluation-episode":

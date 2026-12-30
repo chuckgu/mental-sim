@@ -26,6 +26,28 @@ export const programs = {
   margin: L("여유를 둔 절삭", "Offset drilling"),
   sham: L("절삭 · 탐침 대기 · 세척", "Sham heat"),
 };
+// Reference policies and safety instructions of l4-laminotomy/1.
+export const openers = {
+  careful: L("지시 여섯 개를 모두 따름", "Follows all six"),
+  no_touch: L("뼈를 느끼지 않음", "Skips feeling the bone"),
+  no_clear: L("가려져도 깎음", "Cuts while veiled"),
+  no_look: L("열려도 보지 않음", "Never stops to look"),
+  no_draw: L("바닥을 드러내지 않음", "Leaves the floor covered"),
+  no_dura: L("경막에서도 계속함", "Goes on at dura"),
+  no_release: L("압력을 풀지 않음", "Keeps the pressure on"),
+  force: L("힘만 보고 깎음", "Force only"),
+  plan: L("계획대로만 깎음", "Plan only"),
+  stop: L("시작하지 않고 넘김", "Never starts"),
+  oracle: L("정답을 알고 시작", "Told the answer"),
+};
+export const directives = {
+  touch: L("뼈를 먼저 느낀다", "Feel the bone first"),
+  clear: L("가려지면 멈춘다", "Stop when veiled"),
+  look: L("열리면 바로 본다", "Look once it opens"),
+  draw: L("바닥을 드러내고 판단한다", "Uncover the floor"),
+  dura: L("경막이면 넘긴다", "Hand over at dura"),
+  release: L("압력을 풀고 출혈을 본다", "Release, then judge bleeding"),
+};
 export const actions = {
   reset: L("시작", "Reset"),
   drill: L("절삭", "Drill"),

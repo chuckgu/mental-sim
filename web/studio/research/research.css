@@ -2021,6 +2021,24 @@ pre {
   display: block;
   background: var(--trace);
 }
+.decisions th.span {
+  color: var(--text);
+  text-align: center;
+  border-left: 1px solid var(--edge);
+  border-right: 1px solid var(--edge);
+}
+.decisions th.narrow {
+  white-space: normal;
+  word-break: keep-all;
+  min-width: 84px;
+  max-width: 104px;
+  line-height: 1.35;
+  text-align: right;
+  vertical-align: top;
+}
+.decisions .entryDetail .mono {
+  white-space: nowrap;
+}
 .queueKpis .progressBar {
   max-width: 190px;
 }

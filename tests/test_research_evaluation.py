@@ -171,6 +171,7 @@ class Folder(unittest.TestCase):
             self.assertEqual((b["set"], b["sets"]), ("practice", ["practice"]))
             self.assertEqual(b["mine"], ["lab-v1"])
             (folder / "lab-v1.practice.json").unlink()
+            self.assertEqual(e.sets(), [])
             with self.assertRaises(Missing):
                 e.board()
 
@@ -211,6 +212,8 @@ class Folder(unittest.TestCase):
                 self.assertEqual(ask("/evaluation/c01/force/3.jpg")[0], 404)
                 board = json.loads(ask("/api", op="evaluation")[2])
                 self.assertEqual(len(board["directives"]), 6)
+                sets = json.loads(ask("/api", op="evaluation-sets")[2])
+                self.assertEqual(sets, dict(sets=["evaluation"]))
                 want = dict(op="evaluation-episode", case="c01", policy="careful")
                 self.assertEqual(json.loads(ask("/api", **want)[2])["frames"], 9)
                 self.assertEqual(ask("/api", **{**want, "case": "../c01"})[0], 404)
