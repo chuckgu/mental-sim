@@ -129,3 +129,25 @@
 python -m scripts.research.bipolar_study .build/bipolar
 python -m scripts.research.bipolar_study .build/bipolar --out trials.json
 ```
+
+## 공개 수치로 검산하기
+
+[종료 시점 검산](../../../scripts/research/bipolar_results.py) · [인계·지연 노출·누락 검사](../../../tests/test_research_bipolar_results.py)
+
+`python -m scripts.research.bipolar_results trials.json`은 80회가 모두
+있을 때 집계한다. 여덟 쌍은 유동 격자 번호 한 항목만 바꿔 찾는다.
+소스 지문은 계산에 사용한 판의 기록이다. 공개 파일에서 시간별 관측을
+복원하거나 정책을 다시 실행하지 않는다. 그 확인은 원래 실행기에서 한다.
+
+- 열수지에는 초기 열, 들어온 혈액의 열, 전기 에너지, 고체의 내부 에너지
+  변화, 남은 액체와 순응도 구획의 열, 유출 열, 고체와 액체의 증발 몫을
+  쓴다. 이동하는 경계가 액체를 밀어내고 되돌리는 항은 내부 교환이다.
+  두 혈관의 누적 출혈도 유체 내부와 경계로 나간 부피의 합과 대조한다.
+- `physical`은 보고 때 잠재 유량이 0.1 mL/min 이하이고 냉각까지
+  관측을 마쳤으며 열과 압력 경보가 없는 경우다. `joint_success`에는
+  이와 함께 올바른 마름 보고와 탐침 이탈도 필요하다. 인계가 맞았는지는
+  별도로 센다. 모형의 판정값은 실제 지혈 여부나 신경 손상을 확정하지 않는다.
+- `delayed_alarm`은 냉각 중 처음 노출 한계에 닿은 경우이고,
+  `late_threshold`는 보고 후에야 잠재 유량이 기준 이하가 된 경우다.
+  보고 당시 놓친 출혈은 그대로 놓침으로 남는다. 절개 없는 세 대조와
+  절개한 77회는 분리하며 두 격자의 시도를 합산해 독립 표본으로 세지 않는다.
