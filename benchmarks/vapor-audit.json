@@ -1,0 +1,1066 @@
+{
+  "schema": "drillbench.vapor-audit/1",
+  "legacy_error_j": 4.884981308350689e-14,
+  "rows": [
+    {
+      "n": 3,
+      "covered": true,
+      "source": "exponential",
+      "axis": null,
+      "spacing_mm": null,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "ligament_max": 0.0,
+          "fat_max": 0.0,
+          "booked_j": 0.0,
+          "unfunded_j": 0.0,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.0,
+          "ratio_max": 0.0,
+          "over_cells": 0
+        },
+        {
+          "time_s": 0.1,
+          "ligament_max": 0.11007133856597044,
+          "fat_max": 0.3665496658960587,
+          "booked_j": 0.15128990830238737,
+          "unfunded_j": 0.0,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.0,
+          "ratio_max": 0.3665496658960587,
+          "over_cells": 0
+        },
+        {
+          "time_s": 0.25,
+          "ligament_max": 0.49636239175887414,
+          "fat_max": 1.5872479543285924,
+          "booked_j": 0.865278601714533,
+          "unfunded_j": 0.0855289225859441,
+          "no_face_j": 0.0855289225859441,
+          "water_required_mg": 0.03790503571438757,
+          "ratio_max": 1.5872479543285924,
+          "over_cells": 15
+        },
+        {
+          "time_s": 1.0,
+          "ligament_max": 2.455353493324785,
+          "fat_max": 7.81696927491973,
+          "booked_j": 4.946144730750395,
+          "unfunded_j": 3.1276238856448586,
+          "no_face_j": 1.9486681365945204,
+          "water_required_mg": 1.386112340739611,
+          "ratio_max": 7.81696927491973,
+          "over_cells": 71
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "covered": true,
+      "source": "solid-only",
+      "axis": "x",
+      "spacing_mm": 0.4,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "ligament_max": 0.14531415715448903,
+          "fat_max": 0.0,
+          "booked_j": 0.04624958435467912,
+          "unfunded_j": 0.0,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.0,
+          "ratio_max": 0.1613040202309478,
+          "over_cells": 0
+        },
+        {
+          "time_s": 0.1,
+          "ligament_max": 1.0258878640839666,
+          "fat_max": 0.5948743170177309,
+          "booked_j": 0.4159166253687095,
+          "unfunded_j": 0.006092353280709534,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.0027000324768257106,
+          "ratio_max": 1.0749466918396842,
+          "over_cells": 2
+        },
+        {
+          "time_s": 0.25,
+          "ligament_max": 2.7998252056353348,
+          "fat_max": 2.176165507539936,
+          "booked_j": 1.244870915483425,
+          "unfunded_j": 0.6424228903023682,
+          "no_face_j": 0.05618323447932202,
+          "water_required_mg": 0.28471143870872545,
+          "ratio_max": 2.9147826057078223,
+          "over_cells": 14
+        },
+        {
+          "time_s": 1.0,
+          "ligament_max": 11.67404872986844,
+          "fat_max": 10.344229183682193,
+          "booked_j": 5.673417367924478,
+          "unfunded_j": 4.638346350068048,
+          "no_face_j": 0.5474600419675234,
+          "water_required_mg": 2.055640112598851,
+          "ratio_max": 12.116940842818101,
+          "over_cells": 18
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "covered": true,
+      "source": "solid-only",
+      "axis": "x",
+      "spacing_mm": 0.8,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "ligament_max": 0.05106265812536739,
+          "fat_max": 0.0,
+          "booked_j": 0.015362182609829746,
+          "unfunded_j": 0.0,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.0,
+          "ratio_max": 0.06349833198781135,
+          "over_cells": 0
+        },
+        {
+          "time_s": 0.1,
+          "ligament_max": 0.6502019079725956,
+          "fat_max": 0.08709476903818306,
+          "booked_j": 0.33546594213784425,
+          "unfunded_j": 0.0,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.0,
+          "ratio_max": 0.6846113822337496,
+          "over_cells": 0
+        },
+        {
+          "time_s": 0.25,
+          "ligament_max": 1.8662192491680594,
+          "fat_max": 0.875973524966029,
+          "booked_j": 1.1232097424271315,
+          "unfunded_j": 0.27760557578211253,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.12303030304117732,
+          "ratio_max": 1.9449149649444293,
+          "over_cells": 8
+        },
+        {
+          "time_s": 1.0,
+          "ligament_max": 7.993091923109366,
+          "fat_max": 5.002047566334666,
+          "booked_j": 5.271003852978502,
+          "unfunded_j": 4.063850227150858,
+          "no_face_j": 0.36087583051113575,
+          "water_required_mg": 1.8010327189996709,
+          "ratio_max": 8.294599351198475,
+          "over_cells": 29
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "covered": true,
+      "source": "solid-only",
+      "axis": "y",
+      "spacing_mm": 0.4,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "ligament_max": 0.37371200292602225,
+          "fat_max": 0.0,
+          "booked_j": 0.07658592738386903,
+          "unfunded_j": 0.0,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.0,
+          "ratio_max": 0.398273764092238,
+          "over_cells": 0
+        },
+        {
+          "time_s": 0.1,
+          "ligament_max": 1.945434004132297,
+          "fat_max": 0.11727920795286871,
+          "booked_j": 0.4906448628473018,
+          "unfunded_j": 0.17043698854708447,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.07553491781026611,
+          "ratio_max": 2.0279866872016217,
+          "over_cells": 4
+        },
+        {
+          "time_s": 0.25,
+          "ligament_max": 5.112211067266433,
+          "fat_max": 0.8929775854812099,
+          "booked_j": 1.3831195435382633,
+          "unfunded_j": 0.8508241467732799,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.3770715062813685,
+          "ratio_max": 5.311220219144787,
+          "over_cells": 4
+        },
+        {
+          "time_s": 1.0,
+          "ligament_max": 20.990094430948016,
+          "fat_max": 5.264060203261837,
+          "booked_j": 6.025599590348345,
+          "unfunded_j": 5.2584514418861135,
+          "no_face_j": 0.14825411937347122,
+          "water_required_mg": 2.3304606638389083,
+          "ratio_max": 21.7724735594268,
+          "over_cells": 13
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "covered": true,
+      "source": "solid-only",
+      "axis": "y",
+      "spacing_mm": 0.8,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "ligament_max": 0.15225172993347078,
+          "fat_max": 0.0,
+          "booked_j": 0.05162308089145605,
+          "unfunded_j": 0.0,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.0,
+          "ratio_max": 0.16848080970319512,
+          "over_cells": 0
+        },
+        {
+          "time_s": 0.1,
+          "ligament_max": 1.0482706265007742,
+          "fat_max": 0.0794466958011666,
+          "booked_j": 0.42986166883609456,
+          "unfunded_j": 0.008885110340366723,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.003937737254195498,
+          "ratio_max": 1.098405165170674,
+          "over_cells": 2
+        },
+        {
+          "time_s": 0.25,
+          "ligament_max": 2.866803855051084,
+          "fat_max": 0.822298526426595,
+          "booked_j": 1.2485845069550414,
+          "unfunded_j": 0.6580062062555847,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.29161771239832684,
+          "ratio_max": 2.9846578602970957,
+          "over_cells": 7
+        },
+        {
+          "time_s": 1.0,
+          "ligament_max": 11.999407188619678,
+          "fat_max": 4.937914503466021,
+          "booked_j": 5.576532775587174,
+          "unfunded_j": 4.720305137461098,
+          "no_face_j": 0.16510254412469494,
+          "water_required_mg": 2.0919629221153597,
+          "ratio_max": 12.455805750266572,
+          "over_cells": 16
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "covered": false,
+      "source": "exponential",
+      "axis": null,
+      "spacing_mm": null,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "ligament_max": 0.0,
+          "fat_max": 0.0,
+          "booked_j": 0.0,
+          "unfunded_j": 0.0,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.0,
+          "ratio_max": 0.0,
+          "over_cells": 0
+        },
+        {
+          "time_s": 0.1,
+          "ligament_max": 0.08217150995386006,
+          "fat_max": 0.3656563899639511,
+          "booked_j": 0.1248774450120349,
+          "unfunded_j": 0.0,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.0,
+          "ratio_max": 0.3656563899639511,
+          "over_cells": 0
+        },
+        {
+          "time_s": 0.25,
+          "ligament_max": 0.41136409232583393,
+          "fat_max": 1.5862950638861175,
+          "booked_j": 0.7798574818347894,
+          "unfunded_j": 0.08533602820559262,
+          "no_face_j": 0.08533602820559262,
+          "water_required_mg": 0.037819548043606016,
+          "ratio_max": 1.5862950638861175,
+          "over_cells": 15
+        },
+        {
+          "time_s": 1.0,
+          "ligament_max": 2.083061801610707,
+          "fat_max": 7.814482303408209,
+          "booked_j": 4.558547756946013,
+          "unfunded_j": 2.7593179119532802,
+          "no_face_j": 1.94801618210662,
+          "water_required_mg": 1.2228850877296933,
+          "ratio_max": 7.814482303408209,
+          "over_cells": 71
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "covered": false,
+      "source": "solid-only",
+      "axis": "x",
+      "spacing_mm": 0.4,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "ligament_max": 0.1379775627924491,
+          "fat_max": 0.0,
+          "booked_j": 0.04361063177846066,
+          "unfunded_j": 0.0,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.0,
+          "ratio_max": 0.15371001430817238,
+          "over_cells": 0
+        },
+        {
+          "time_s": 0.1,
+          "ligament_max": 0.9895110735088039,
+          "fat_max": 0.5947607151052626,
+          "booked_j": 0.3985054774294048,
+          "unfunded_j": 0.0022655417489595917,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.0010040514753410705,
+          "ratio_max": 1.0378464188666885,
+          "over_cells": 1
+        },
+        {
+          "time_s": 0.25,
+          "ligament_max": 2.7052036379826094,
+          "fat_max": 2.1755909399236617,
+          "booked_j": 1.1737385278685653,
+          "unfunded_j": 0.5988640257669586,
+          "no_face_j": 0.05612442147061927,
+          "water_required_mg": 0.26540685417787563,
+          "ratio_max": 2.8188444417377188,
+          "over_cells": 12
+        },
+        {
+          "time_s": 1.0,
+          "ligament_max": 11.295310085071172,
+          "fat_max": 10.343356484012237,
+          "booked_j": 5.3127266024975555,
+          "unfunded_j": 4.448489145345388,
+          "no_face_j": 0.547352100972303,
+          "water_required_mg": 1.9714984689529282,
+          "ratio_max": 11.732837287170376,
+          "over_cells": 17
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "covered": false,
+      "source": "solid-only",
+      "axis": "x",
+      "spacing_mm": 0.8,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "ligament_max": 0.0450983686688874,
+          "fat_max": 0.0,
+          "booked_j": 0.01325016905209537,
+          "unfunded_j": 0.0,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.0,
+          "ratio_max": 0.05724206205070357,
+          "over_cells": 0
+        },
+        {
+          "time_s": 0.1,
+          "ligament_max": 0.6171952413656827,
+          "fat_max": 0.08676853320929899,
+          "booked_j": 0.3078734754726149,
+          "unfunded_j": 0.0,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.0,
+          "ratio_max": 0.6509379925691858,
+          "over_cells": 0
+        },
+        {
+          "time_s": 0.25,
+          "ligament_max": 1.7793977853632474,
+          "fat_max": 0.8756401587919719,
+          "booked_j": 1.044978504219594,
+          "unfunded_j": 0.24247213019426556,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.1074597279712221,
+          "ratio_max": 1.8566587631039233,
+          "over_cells": 6
+        },
+        {
+          "time_s": 1.0,
+          "ligament_max": 7.6364110769126885,
+          "fat_max": 5.00170786924521,
+          "booked_j": 4.925679364259642,
+          "unfunded_j": 3.72731545697077,
+          "no_face_j": 0.3606563114173407,
+          "water_required_mg": 1.651885949729999,
+          "ratio_max": 7.932684760942803,
+          "over_cells": 29
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "covered": false,
+      "source": "solid-only",
+      "axis": "y",
+      "spacing_mm": 0.4,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "ligament_max": 0.3654518131857368,
+          "fat_max": 0.0,
+          "booked_j": 0.07459597693381952,
+          "unfunded_j": 0.0,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.0,
+          "ratio_max": 0.3898126915149202,
+          "over_cells": 0
+        },
+        {
+          "time_s": 0.1,
+          "ligament_max": 1.9078167755135569,
+          "fat_max": 0.11718575223244201,
+          "booked_j": 0.4718720124992616,
+          "unfunded_j": 0.16127652728319647,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.07147514947845969,
+          "ratio_max": 1.9897528532973194,
+          "over_cells": 4
+        },
+        {
+          "time_s": 0.25,
+          "ligament_max": 5.0134060137553975,
+          "fat_max": 0.8917706133212205,
+          "booked_j": 1.3243599025055333,
+          "unfunded_j": 0.8267139802055465,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.36638627025595927,
+          "ratio_max": 5.210891160025421,
+          "over_cells": 4
+        },
+        {
+          "time_s": 1.0,
+          "ligament_max": 20.587054797273193,
+          "fat_max": 5.247874240052168,
+          "booked_j": 5.70721575062777,
+          "unfunded_j": 5.041207655629707,
+          "no_face_j": 0.14771322955957775,
+          "water_required_mg": 2.2341817300255746,
+          "ratio_max": 21.363335997997833,
+          "over_cells": 13
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "covered": false,
+      "source": "solid-only",
+      "axis": "y",
+      "spacing_mm": 0.8,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "ligament_max": 0.14489271772655765,
+          "fat_max": 0.0,
+          "booked_j": 0.04879281998721617,
+          "unfunded_j": 0.0,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.0,
+          "ratio_max": 0.1608671002197559,
+          "over_cells": 0
+        },
+        {
+          "time_s": 0.1,
+          "ligament_max": 1.0114187684564537,
+          "fat_max": 0.07935236151297101,
+          "booked_j": 0.41134370699997913,
+          "unfunded_j": 0.004348783387654653,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.001927310489121899,
+          "ratio_max": 1.0608142278110648,
+          "over_cells": 2
+        },
+        {
+          "time_s": 0.25,
+          "ligament_max": 2.7691978893306937,
+          "fat_max": 0.8220094050207735,
+          "booked_j": 1.1904865992119285,
+          "unfunded_j": 0.619859566750552,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.27471173849962416,
+          "ratio_max": 2.885622425336896,
+          "over_cells": 7
+        },
+        {
+          "time_s": 1.0,
+          "ligament_max": 11.61102613276463,
+          "fat_max": 4.936392030557568,
+          "booked_j": 5.253208805516434,
+          "unfunded_j": 4.513952368999173,
+          "no_face_j": 0.16455817734641576,
+          "water_required_mg": 2.0005107113096847,
+          "ratio_max": 12.061923859737552,
+          "over_cells": 16
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "covered": true,
+      "source": "exponential",
+      "axis": null,
+      "spacing_mm": null,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "ligament_max": 0.0,
+          "fat_max": 0.0,
+          "booked_j": 0.0,
+          "unfunded_j": 0.0,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.0,
+          "ratio_max": 0.0,
+          "over_cells": 0
+        },
+        {
+          "time_s": 0.1,
+          "ligament_max": 0.22246458973874958,
+          "fat_max": 0.7114868791791977,
+          "booked_j": 0.1616042285369711,
+          "unfunded_j": 0.0,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.0,
+          "ratio_max": 0.7114868791791977,
+          "over_cells": 0
+        },
+        {
+          "time_s": 0.25,
+          "ligament_max": 0.7877319780739784,
+          "fat_max": 2.4732562001765634,
+          "booked_j": 0.8458374616820101,
+          "unfunded_j": 0.0715006604104699,
+          "no_face_j": 0.0715006604104699,
+          "water_required_mg": 0.031687936717988786,
+          "ratio_max": 2.4732562001765634,
+          "over_cells": 97
+        },
+        {
+          "time_s": 1.0,
+          "ligament_max": 3.614068919750236,
+          "fat_max": 11.282102805163303,
+          "booked_j": 4.728980887436503,
+          "unfunded_j": 3.025473180514009,
+          "no_face_j": 2.594738074477752,
+          "water_required_mg": 1.3408407997314344,
+          "ratio_max": 11.282102805163303,
+          "over_cells": 454
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "covered": true,
+      "source": "solid-only",
+      "axis": "x",
+      "spacing_mm": 0.4,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "ligament_max": 0.674863040078463,
+          "fat_max": 0.0,
+          "booked_j": 0.06832834179495652,
+          "unfunded_j": 0.0,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.0,
+          "ratio_max": 0.674863040078463,
+          "over_cells": 0
+        },
+        {
+          "time_s": 0.1,
+          "ligament_max": 3.1892842885285493,
+          "fat_max": 0.6485189809820051,
+          "booked_j": 0.4100402981965389,
+          "unfunded_j": 0.20114233443973983,
+          "no_face_j": 0.01835959195727371,
+          "water_required_mg": 0.08914303068593327,
+          "ratio_max": 3.1892842885285493,
+          "over_cells": 18
+        },
+        {
+          "time_s": 0.25,
+          "ligament_max": 8.219310596730747,
+          "fat_max": 2.50672413712325,
+          "booked_j": 1.1811420765833236,
+          "unfunded_j": 0.7574206273441508,
+          "no_face_j": 0.08454596232871629,
+          "water_required_mg": 0.3356765765574148,
+          "ratio_max": 8.219310596730747,
+          "over_cells": 35
+        },
+        {
+          "time_s": 1.0,
+          "ligament_max": 33.369442137742794,
+          "fat_max": 12.223674034294188,
+          "booked_j": 5.281548384290833,
+          "unfunded_j": 4.434553496049118,
+          "no_face_j": 0.8693092442626909,
+          "water_required_mg": 1.9653224144872887,
+          "ratio_max": 33.369442137742794,
+          "over_cells": 99
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "covered": true,
+      "source": "solid-only",
+      "axis": "x",
+      "spacing_mm": 0.8,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "ligament_max": 0.32448735229566383,
+          "fat_max": 0.0,
+          "booked_j": 0.03659901296091426,
+          "unfunded_j": 0.0,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.0,
+          "ratio_max": 0.32448735229566383,
+          "over_cells": 0
+        },
+        {
+          "time_s": 0.1,
+          "ligament_max": 1.776336999013917,
+          "fat_max": 0.7538651341808562,
+          "booked_j": 0.321900801099004,
+          "unfunded_j": 0.04191736815282496,
+          "no_face_j": 0.025346615627209038,
+          "water_required_mg": 0.018577099872728663,
+          "ratio_max": 1.776336999013917,
+          "over_cells": 14
+        },
+        {
+          "time_s": 0.25,
+          "ligament_max": 4.685074646477504,
+          "fat_max": 2.7823757450538706,
+          "booked_j": 1.0010944480906383,
+          "unfunded_j": 0.48936922723447474,
+          "no_face_j": 0.22988825313758393,
+          "water_required_mg": 0.21688052970859542,
+          "ratio_max": 4.685074646477504,
+          "over_cells": 46
+        },
+        {
+          "time_s": 1.0,
+          "ligament_max": 19.228762883796463,
+          "fat_max": 13.098471702993887,
+          "booked_j": 4.735925342719216,
+          "unfunded_j": 3.6557493413219984,
+          "no_face_j": 1.772358655340158,
+          "water_required_mg": 1.6201690043086323,
+          "ratio_max": 19.228762883796463,
+          "over_cells": 155
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "covered": true,
+      "source": "solid-only",
+      "axis": "y",
+      "spacing_mm": 0.4,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "ligament_max": 2.1067912535161777,
+          "fat_max": 0.0,
+          "booked_j": 0.09399968116374702,
+          "unfunded_j": 0.028075157828553278,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.01244245604881815,
+          "ratio_max": 2.194639146528291,
+          "over_cells": 4
+        },
+        {
+          "time_s": 0.1,
+          "ligament_max": 8.896892968760922,
+          "fat_max": 0.2237496817325972,
+          "booked_j": 0.48717818744247604,
+          "unfunded_j": 0.29658295864153333,
+          "no_face_j": 0.0022098780482646945,
+          "water_required_mg": 0.13144077231055368,
+          "ratio_max": 9.23301186737195,
+          "over_cells": 14
+        },
+        {
+          "time_s": 0.25,
+          "ligament_max": 22.477096399250424,
+          "fat_max": 1.2801142792490918,
+          "booked_j": 1.3251264808040435,
+          "unfunded_j": 1.0243847612626862,
+          "no_face_j": 0.04191319276838739,
+          "water_required_mg": 0.45399076460852955,
+          "ratio_max": 23.309757309059325,
+          "over_cells": 30
+        },
+        {
+          "time_s": 1.0,
+          "ligament_max": 90.37811355169936,
+          "fat_max": 7.241389488247065,
+          "booked_j": 5.676608552084304,
+          "unfunded_j": 5.109922688008523,
+          "no_face_j": 0.4409891630022452,
+          "water_required_mg": 2.264635121436147,
+          "ratio_max": 93.69348451749767,
+          "over_cells": 60
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "covered": true,
+      "source": "solid-only",
+      "axis": "y",
+      "spacing_mm": 0.8,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "ligament_max": 2.1785886183601137,
+          "fat_max": 0.0,
+          "booked_j": 0.08183492017378127,
+          "unfunded_j": 0.03602185124501829,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.015964302094051714,
+          "ratio_max": 2.1785886183601137,
+          "over_cells": 4
+        },
+        {
+          "time_s": 0.1,
+          "ligament_max": 9.191668954388726,
+          "fat_max": 0.3322864238193652,
+          "booked_j": 0.43816221998951943,
+          "unfunded_j": 0.2584719275052602,
+          "no_face_j": 0.006440465988687496,
+          "water_required_mg": 0.11455057946519243,
+          "ratio_max": 9.191668954388726,
+          "over_cells": 6
+        },
+        {
+          "time_s": 0.25,
+          "ligament_max": 23.21846228881932,
+          "fat_max": 1.59101264688475,
+          "booked_j": 1.2082863408013071,
+          "unfunded_j": 0.9096548571941111,
+          "no_face_j": 0.08764908711641288,
+          "water_required_mg": 0.4031443260034174,
+          "ratio_max": 23.21846228881932,
+          "over_cells": 32
+        },
+        {
+          "time_s": 1.0,
+          "ligament_max": 93.35242896096761,
+          "fat_max": 8.525666894090557,
+          "booked_j": 5.265194471856659,
+          "unfunded_j": 4.638015878309264,
+          "no_face_j": 0.6833497091538541,
+          "water_required_mg": 2.055493652858209,
+          "ratio_max": 93.35242896096761,
+          "over_cells": 65
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "covered": false,
+      "source": "exponential",
+      "axis": null,
+      "spacing_mm": null,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "ligament_max": 0.0,
+          "fat_max": 0.0,
+          "booked_j": 0.0,
+          "unfunded_j": 0.0,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.0,
+          "ratio_max": 0.0,
+          "over_cells": 0
+        },
+        {
+          "time_s": 0.1,
+          "ligament_max": 0.13691214919369177,
+          "fat_max": 0.7108276617213389,
+          "booked_j": 0.11903190158464781,
+          "unfunded_j": 0.0,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.0,
+          "ratio_max": 0.7108276617213389,
+          "over_cells": 0
+        },
+        {
+          "time_s": 0.25,
+          "ligament_max": 0.5650824840776588,
+          "fat_max": 2.472596982718705,
+          "booked_j": 0.7088277358927103,
+          "unfunded_j": 0.07146575185516474,
+          "no_face_j": 0.07146575185516474,
+          "water_required_mg": 0.03167246581065623,
+          "ratio_max": 2.472596982718705,
+          "over_cells": 97
+        },
+        {
+          "time_s": 1.0,
+          "ligament_max": 2.7059341584975423,
+          "fat_max": 11.281443587705443,
+          "booked_j": 4.116837813101691,
+          "unfunded_j": 2.4954546019512382,
+          "no_face_j": 2.23644114475808,
+          "water_required_mg": 1.1059451347062745,
+          "ratio_max": 11.281443587705443,
+          "over_cells": 438
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "covered": false,
+      "source": "solid-only",
+      "axis": "x",
+      "spacing_mm": 0.4,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "ligament_max": 0.6395038666265442,
+          "fat_max": 0.0,
+          "booked_j": 0.06354274392567506,
+          "unfunded_j": 0.0,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.0,
+          "ratio_max": 0.6395038666265442,
+          "over_cells": 0
+        },
+        {
+          "time_s": 0.1,
+          "ligament_max": 3.0392094666494573,
+          "fat_max": 0.6483816487256149,
+          "booked_j": 0.3720796369553124,
+          "unfunded_j": 0.17996968881764558,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.07975965645171315,
+          "ratio_max": 3.0392094666494573,
+          "over_cells": 18
+        },
+        {
+          "time_s": 0.25,
+          "ligament_max": 7.841942113136241,
+          "fat_max": 2.5065395527791114,
+          "booked_j": 1.0619716444158702,
+          "unfunded_j": 0.6991230102981498,
+          "no_face_j": 0.0073075061696993935,
+          "water_required_mg": 0.30984001520038545,
+          "ratio_max": 7.841942113136241,
+          "over_cells": 25
+        },
+        {
+          "time_s": 1.0,
+          "ligament_max": 31.855605345569597,
+          "fat_max": 12.223483989494056,
+          "booked_j": 4.726370036237351,
+          "unfunded_j": 3.9979173014284988,
+          "no_face_j": 0.2832257263792828,
+          "water_required_mg": 1.7718123122799585,
+          "ratio_max": 31.855605345569597,
+          "over_cells": 91
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "covered": false,
+      "source": "solid-only",
+      "axis": "x",
+      "spacing_mm": 0.8,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "ligament_max": 0.29172967339497347,
+          "fat_max": 0.0,
+          "booked_j": 0.02899651718873551,
+          "unfunded_j": 0.0,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.0,
+          "ratio_max": 0.29172967339497347,
+          "over_cells": 0
+        },
+        {
+          "time_s": 0.1,
+          "ligament_max": 1.629924197633015,
+          "fat_max": 0.7535898135131934,
+          "booked_j": 0.27771807635084894,
+          "unfunded_j": 0.028052656549744922,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.012432483845836253,
+          "ratio_max": 1.629924197633015,
+          "over_cells": 11
+        },
+        {
+          "time_s": 0.25,
+          "ligament_max": 4.311368183381289,
+          "fat_max": 2.7820963214772405,
+          "booked_j": 0.8767207579297519,
+          "unfunded_j": 0.38184378285312975,
+          "no_face_j": 0.006694813507392897,
+          "water_required_mg": 0.16922699115986958,
+          "ratio_max": 4.311368183381289,
+          "over_cells": 42
+        },
+        {
+          "time_s": 1.0,
+          "ligament_max": 17.718588112122703,
+          "fat_max": 13.09819227941726,
+          "booked_j": 4.186528157174802,
+          "unfunded_j": 3.1634316666097773,
+          "no_face_j": 0.4959514524297785,
+          "water_required_mg": 1.401981770346471,
+          "ratio_max": 17.718588112122703,
+          "over_cells": 151
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "covered": false,
+      "source": "solid-only",
+      "axis": "y",
+      "spacing_mm": 0.4,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "ligament_max": 2.0698374256382412,
+          "fat_max": 0.0,
+          "booked_j": 0.08850317509854749,
+          "unfunded_j": 0.026921941941170983,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.01193136941197083,
+          "ratio_max": 2.1570730752578573,
+          "over_cells": 4
+        },
+        {
+          "time_s": 0.1,
+          "ligament_max": 8.746292310025318,
+          "fat_max": 0.22364418032616273,
+          "booked_j": 0.4521167689699568,
+          "unfunded_j": 0.28068262899713686,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.12439400327829145,
+          "ratio_max": 9.080179639430595,
+          "over_cells": 11
+        },
+        {
+          "time_s": 0.25,
+          "ligament_max": 22.099202078799433,
+          "fat_max": 1.2795622918579654,
+          "booked_j": 1.2204811561650026,
+          "unfunded_j": 0.9513226333315736,
+          "no_face_j": 0.0003990713664738287,
+          "water_required_mg": 0.421610810730178,
+          "ratio_max": 22.92639276777611,
+          "over_cells": 29
+        },
+        {
+          "time_s": 1.0,
+          "ligament_max": 88.86375092266915,
+          "fat_max": 7.239173561741535,
+          "booked_j": 5.185254535047966,
+          "unfunded_j": 4.696856522014969,
+          "no_face_j": 0.07590916152111736,
+          "water_required_mg": 2.08157087485152,
+          "ratio_max": 92.1574584095005,
+          "over_cells": 55
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "covered": false,
+      "source": "solid-only",
+      "axis": "y",
+      "spacing_mm": 0.8,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "ligament_max": 2.1413083356882,
+          "fat_max": 0.0,
+          "booked_j": 0.07705495318184812,
+          "unfunded_j": 0.03486952557709955,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.015453609988078152,
+          "ratio_max": 2.1413083356882,
+          "over_cells": 4
+        },
+        {
+          "time_s": 0.1,
+          "ligament_max": 9.040702267362798,
+          "fat_max": 0.33216771910964105,
+          "booked_j": 0.40806014325991413,
+          "unfunded_j": 0.25140465237359044,
+          "no_face_j": 0.0,
+          "water_required_mg": 0.11141847738592024,
+          "ratio_max": 9.040702267362798,
+          "over_cells": 6
+        },
+        {
+          "time_s": 0.25,
+          "ligament_max": 22.840200545799014,
+          "fat_max": 1.5905295761936558,
+          "booked_j": 1.116403687393287,
+          "unfunded_j": 0.8414814352260802,
+          "no_face_j": 0.0015735650257926457,
+          "water_required_mg": 0.37293096757050176,
+          "ratio_max": 22.840200545799014,
+          "over_cells": 30
+        },
+        {
+          "time_s": 1.0,
+          "ligament_max": 91.8376989093764,
+          "fat_max": 8.523589444104552,
+          "booked_j": 4.812934581683039,
+          "unfunded_j": 4.288734682328664,
+          "no_face_j": 0.10847261393518039,
+          "water_required_mg": 1.9006978737496292,
+          "ratio_max": 91.8376989093764,
+          "over_cells": 59
+        }
+      ]
+    }
+  ]
+}
