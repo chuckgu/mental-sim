@@ -1,0 +1,2386 @@
+{
+  "profile": {
+    "protocol": "pressure-release-and-cooling/1",
+    "task": "l4-bleed/3",
+    "engine": "atlas-l4-hemostasis/1",
+    "source": "d52da92cfc77cb999915d30e2a95216938f39a332c42944e87177e6f7015b75d",
+    "device": "NVIDIA GB10",
+    "warp": "1.13.0"
+  },
+  "cases": [
+    {
+      "case": {
+        "group": "reference",
+        "protocol": "single",
+        "n": 3,
+        "covered": true,
+        "cut": true,
+        "height_cm": 50,
+        "share": 0.35,
+        "gap_mm": 1.3333333333333333,
+        "watts": 20
+      },
+      "summary": {
+        "task": "l4-bleed/3",
+        "engine": "atlas-l4-hemostasis/1",
+        "report_s": 4.0,
+        "stop_reason": "finish",
+        "finish": "dry",
+        "completed": true,
+        "missed_bleed": false,
+        "unnecessary_handoff": false,
+        "unchecked": false,
+        "followed": true,
+        "below_limit": true,
+        "nerve_alarm": false,
+        "pressure_alarm": false,
+        "joint_success": true,
+        "decision": {
+          "engine": "atlas-l4-hemostasis/1",
+          "latent_bleed_ml_min": 0.0,
+          "unloaded_ends_ml_min": [
+            0.0,
+            0.0
+          ],
+          "patency": [
+            1.4686290128241415e-123,
+            1.2625306176686216e-148
+          ],
+          "thermal_s": 3.9999999999996705,
+          "powered_s": 0.20000000000000015,
+          "energy": {
+            "fluid": {
+              "initial_j": 0.0,
+              "wall_j": 0.002426381847805961,
+              "vein_j": 0.1250263985371861,
+              "liquid_j": 4.648541706695805,
+              "storage_j": 0.19966913530158165,
+              "portal_j": 7.455241940738235,
+              "aspirated_j": 0.0,
+              "reverse_j": 0.0,
+              "displaced_j": 0.20139421254790651,
+              "returned_j": 0.0017083671157806124
+            },
+            "tissue_j": 1.3999999999999948,
+            "saline_j": 2.6000000000000076,
+            "solid_delta_j": -9.14482107604468,
+            "solid_vapor_j": 0.3264353150694802,
+            "liquid_vapor_j": 0.6423857586244477
+          },
+          "electrical_j": 4.000000000000003,
+          "heat_error": 1.0133581838128811e-14,
+          "nerve_dose": 0.007395670894660208,
+          "exposure": false,
+          "gap_mm": 1.3333333333333333,
+          "grid_gap_mm": 1.3333333333333315,
+          "ring_offset_mm": 0.2937795222317763,
+          "omega_tissue_mm3": 3.777777777777777,
+          "hydraulics": {
+            "time_s": 7.5,
+            "gaps": 2,
+            "occluded_s": [
+              0.0,
+              0.0
+            ],
+            "network_balance": 1.4710455076283324e-15,
+            "legacy_issued": 0.0,
+            "first_cut_s": 0.7920000000000006,
+            "max_root_motion_mm": 5.654503751312848e-17,
+            "opening_mm": 0.23027079736055683,
+            "offset_mm": 0.3986867950458364,
+            "water_error": 6.519796531705271e-08,
+            "blood_error": 6.58709139436752e-14,
+            "volume_error": 2.6233357878063355e-10,
+            "supply_error": 4.069569966451773e-10,
+            "pressure_mmhg": 24.15144952844495,
+            "blood_ml": 0.008295586962706202,
+            "left_ml": 0.0031161165324353614,
+            "right_ml": 0.005179470430270841,
+            "liquid_ml": 0.0012549813380156615,
+            "storage_ml": 0.0006321406988275221,
+            "suction_ml": 0.0,
+            "portal_ml": 0.0064084649258635655,
+            "reverse_ml": 0.0,
+            "rgb": [
+              0.9917911442911382,
+              0.938522376020068,
+              0.9114327201104117
+            ]
+          },
+          "excess_s": 0.0,
+          "lowest_mmhg": 24.15144952844495,
+          "peak_mmhg": 24.158091021511677,
+          "inlet_ml": 11.320499516519808,
+          "aspirated_ml": 0.0,
+          "front_mm": [
+            1.0,
+            1.0
+          ],
+          "epidural_rise_c": 6.0564760897336924,
+          "finish": "dry",
+          "missed_bleed": false,
+          "unnecessary_handoff": false,
+          "unchecked": false,
+          "completed": true
+        },
+        "final": {
+          "engine": "atlas-l4-hemostasis/1",
+          "latent_bleed_ml_min": 0.0,
+          "unloaded_ends_ml_min": [
+            0.0,
+            0.0
+          ],
+          "patency": [
+            1.468629012821804e-123,
+            1.262530616918087e-148
+          ],
+          "thermal_s": 24.00000000000635,
+          "powered_s": 0.20000000000000015,
+          "energy": {
+            "fluid": {
+              "initial_j": 0.0,
+              "wall_j": 0.002426381847805961,
+              "vein_j": 0.1250263985371861,
+              "liquid_j": 0.4277722930127185,
+              "storage_j": 0.1996691193566855,
+              "portal_j": 20.347078045397097,
+              "aspirated_j": 0.0,
+              "reverse_j": 0.0,
+              "displaced_j": 0.20139421254790651,
+              "returned_j": 0.0017083671157806124
+            },
+            "tissue_j": 1.3999999999999948,
+            "saline_j": 2.6000000000000076,
+            "solid_delta_j": -17.81588775107538,
+            "solid_vapor_j": 0.3264353150694802,
+            "liquid_vapor_j": 0.6423857586244477
+          },
+          "electrical_j": 4.000000000000003,
+          "heat_error": 2.6095470375009314e-15,
+          "nerve_dose": 0.009218184585914686,
+          "exposure": false,
+          "gap_mm": 1.3333333333333333,
+          "grid_gap_mm": 1.3333333333333315,
+          "ring_offset_mm": 0.2937795222317763,
+          "omega_tissue_mm3": 3.777777777777777,
+          "hydraulics": {
+            "time_s": 27.5,
+            "gaps": 2,
+            "occluded_s": [
+              0.0,
+              0.0
+            ],
+            "network_balance": 1.4710455076283324e-15,
+            "legacy_issued": 0.0,
+            "first_cut_s": 0.7920000000000006,
+            "max_root_motion_mm": 5.654503751312848e-17,
+            "opening_mm": 0.23027079736055683,
+            "offset_mm": 0.3986867950458364,
+            "water_error": 6.519796531705271e-08,
+            "blood_error": 2.2960718574652504e-13,
+            "volume_error": 2.920888164568859e-07,
+            "supply_error": 4.069569966451773e-10,
+            "pressure_mmhg": 24.151447156232624,
+            "blood_ml": 0.008295586962706202,
+            "left_ml": 0.0031161165324353614,
+            "right_ml": 0.005179470430270841,
+            "liquid_ml": 3.917976435243527e-08,
+            "storage_ml": 0.0006321406483484106,
+            "suction_ml": 0.0,
+            "portal_ml": 0.007663407134595343,
+            "reverse_ml": 0.0,
+            "rgb": [
+              0.9999998549561189,
+              0.9999988796692587,
+              0.9999983595221097
+            ]
+          },
+          "excess_s": 0.0,
+          "lowest_mmhg": 24.151447156232624,
+          "peak_mmhg": 24.158091021511677,
+          "inlet_ml": 67.93429954026398,
+          "aspirated_ml": 0.0,
+          "front_mm": [
+            1.0,
+            1.0
+          ],
+          "epidural_rise_c": -6.217845219351691
+        },
+        "contact": {
+          "first": {
+            "disc_mm2": 1.9901681126281647,
+            "wet_mm2": 1.2123903348503873,
+            "tissue_fraction": 1.0,
+            "nerve_fraction": 0.061732806873189335,
+            "wall_fraction": 0.11767776685905158
+          },
+          "second": {
+            "disc_mm2": 1.9901681126281638,
+            "wet_mm2": 1.2123903348503864,
+            "tissue_fraction": 1.0000000000000002,
+            "nerve_fraction": 0.0,
+            "wall_fraction": 0.09708677536269332
+          }
+        },
+        "comparison_position_mm": [
+          -0.33333333333333304,
+          -1.333333333333333,
+          -7.833333333333333
+        ],
+        "preparation": {
+          "time_s": 3.5,
+          "gaps": 2,
+          "occluded_s": [
+            0.0,
+            0.0
+          ],
+          "network_balance": 1.4710455076283324e-15,
+          "legacy_issued": 0.0,
+          "first_cut_s": 0.7920000000000006,
+          "max_root_motion_mm": 5.654503751312848e-17,
+          "opening_mm": 0.23027079736055683,
+          "offset_mm": 0.3986867950458364,
+          "water_error": 6.411199006108721e-08,
+          "blood_error": 1.7886714594279448e-13,
+          "volume_error": 1.9250975570472278e-11,
+          "supply_error": 3.290410403616055e-10,
+          "pressure_mmhg": 24.15809078016268,
+          "blood_ml": 0.005498987562497486,
+          "left_ml": 0.003062876281420403,
+          "right_ml": 0.002436111281077083,
+          "liquid_ml": 0.004116066371950849,
+          "storage_ml": 0.00029450972820407254,
+          "suction_ml": 0.0,
+          "portal_ml": 0.0010884114623415813,
+          "reverse_ml": 0.0,
+          "rgb": [
+            0.9853294374995312,
+            0.8941364511341624,
+            0.8502446917186586
+          ]
+        }
+      },
+      "readout": {
+        "first_rim_s": [
+          0.1,
+          1.8
+        ],
+        "below_limit_s": 1.8,
+        "rise_1s_c": 22.02808446315865
+      },
+      "trace_digest": "6f97309406a0092640cadda21a682e7e6f389211833553c19487d92eb89edad3",
+      "wall_s": 402.5853838180192
+    },
+    {
+      "case": {
+        "group": "reference",
+        "protocol": "split",
+        "n": 3,
+        "covered": true,
+        "cut": true,
+        "height_cm": 50,
+        "share": 0.35,
+        "gap_mm": 1.3333333333333333,
+        "watts": 20
+      },
+      "summary": {
+        "task": "l4-bleed/3",
+        "engine": "atlas-l4-hemostasis/1",
+        "report_s": 4.0,
+        "stop_reason": "finish",
+        "finish": "dry",
+        "completed": true,
+        "missed_bleed": false,
+        "unnecessary_handoff": false,
+        "unchecked": false,
+        "followed": true,
+        "below_limit": true,
+        "nerve_alarm": false,
+        "pressure_alarm": false,
+        "joint_success": true,
+        "decision": {
+          "engine": "atlas-l4-hemostasis/1",
+          "latent_bleed_ml_min": 0.0,
+          "unloaded_ends_ml_min": [
+            0.0,
+            0.0
+          ],
+          "patency": [
+            2.7674330021223665e-127,
+            1.4171192129897407e-191
+          ],
+          "thermal_s": 3.9999999999996705,
+          "powered_s": 0.20000000000000015,
+          "energy": {
+            "fluid": {
+              "initial_j": 0.0,
+              "wall_j": 0.011739144854716846,
+              "vein_j": 0.13612398025384473,
+              "liquid_j": 4.894690671351427,
+              "storage_j": 0.1871882654205242,
+              "portal_j": 7.693295903173372,
+              "aspirated_j": 0.0,
+              "reverse_j": 0.0,
+              "displaced_j": 0.18884926645084904,
+              "returned_j": 0.0016441876135701676
+            },
+            "tissue_j": 1.3999999999999948,
+            "saline_j": 2.6000000000000076,
+            "solid_delta_j": -8.970754500531154,
+            "solid_vapor_j": 0.18354851972815603,
+            "liquid_vapor_j": 0.15989426596612374
+          },
+          "electrical_j": 4.000000000000003,
+          "heat_error": 9.029400669951808e-15,
+          "nerve_dose": 0.007496935866758093,
+          "exposure": false,
+          "gap_mm": 1.3333333333333333,
+          "grid_gap_mm": 1.3333333333333315,
+          "ring_offset_mm": 0.2937795222317763,
+          "omega_tissue_mm3": 3.703703703703703,
+          "hydraulics": {
+            "time_s": 7.5,
+            "gaps": 2,
+            "occluded_s": [
+              0.0,
+              0.0
+            ],
+            "network_balance": 1.547373340571312e-15,
+            "legacy_issued": 0.0,
+            "first_cut_s": 0.7920000000000006,
+            "max_root_motion_mm": 5.654503751312848e-17,
+            "opening_mm": 0.23027079736055683,
+            "offset_mm": 0.3986867950458364,
+            "water_error": 6.507430782734071e-08,
+            "blood_error": 4.5632679917618303e-14,
+            "volume_error": 2.816106956561062e-09,
+            "supply_error": 4.247256979570937e-10,
+            "pressure_mmhg": 24.151452051512443,
+            "blood_ml": 0.008743435629793487,
+            "left_ml": 0.0033204594064059623,
+            "right_ml": 0.005422976223387525,
+            "liquid_ml": 0.0014759770857488645,
+            "storage_ml": 0.0006204508476782645,
+            "suction_ml": 0.0,
+            "portal_ml": 0.006647007696366758,
+            "reverse_ml": 0.0,
+            "rgb": [
+              0.9901009768316223,
+              0.9265053361818129,
+              0.894590506914303
+            ]
+          },
+          "excess_s": 0.0,
+          "lowest_mmhg": 24.151452051512443,
+          "peak_mmhg": 24.15809164822291,
+          "inlet_ml": 11.320207149948835,
+          "aspirated_ml": 0.0,
+          "front_mm": [
+            1.0,
+            1.0
+          ],
+          "epidural_rise_c": 7.37119660509908,
+          "finish": "dry",
+          "missed_bleed": false,
+          "unnecessary_handoff": false,
+          "unchecked": false,
+          "completed": true
+        },
+        "final": {
+          "engine": "atlas-l4-hemostasis/1",
+          "latent_bleed_ml_min": 0.0,
+          "unloaded_ends_ml_min": [
+            0.0,
+            0.0
+          ],
+          "patency": [
+            2.767433002061173e-127,
+            1.4171192104769424e-191
+          ],
+          "thermal_s": 24.00000000000635,
+          "powered_s": 0.20000000000000015,
+          "energy": {
+            "fluid": {
+              "initial_j": 0.0,
+              "wall_j": 0.011739144854716846,
+              "vein_j": 0.13612398025384473,
+              "liquid_j": 0.4290799677907079,
+              "storage_j": 0.18718823457348988,
+              "portal_j": 20.975662711267304,
+              "aspirated_j": 0.0,
+              "reverse_j": 0.0,
+              "displaced_j": 0.18884926645084904,
+              "returned_j": 0.0016441876135701676
+            },
+            "tissue_j": 1.3999999999999948,
+            "saline_j": 2.6000000000000076,
+            "solid_delta_j": -17.78751057421736,
+            "solid_vapor_j": 0.18354851972815603,
+            "liquid_vapor_j": 0.15989426596612374
+          },
+          "electrical_j": 4.000000000000003,
+          "heat_error": 6.658685703657466e-15,
+          "nerve_dose": 0.009573258601833244,
+          "exposure": false,
+          "gap_mm": 1.3333333333333333,
+          "grid_gap_mm": 1.3333333333333315,
+          "ring_offset_mm": 0.2937795222317763,
+          "omega_tissue_mm3": 3.703703703703703,
+          "hydraulics": {
+            "time_s": 27.5,
+            "gaps": 2,
+            "occluded_s": [
+              0.0,
+              0.0
+            ],
+            "network_balance": 1.547373340571312e-15,
+            "legacy_issued": 0.0,
+            "first_cut_s": 0.7920000000000006,
+            "max_root_motion_mm": 5.654503751312848e-17,
+            "opening_mm": 0.23027079736055683,
+            "offset_mm": 0.3986867950458364,
+            "water_error": 6.507430782734071e-08,
+            "blood_error": 2.0792629805940862e-13,
+            "volume_error": 2.853279665371998e-07,
+            "supply_error": 4.247256979570937e-10,
+            "pressure_mmhg": 24.151447156232624,
+            "blood_ml": 0.008743435629793487,
+            "left_ml": 0.0033204594064059623,
+            "right_ml": 0.005422976223387525,
+            "liquid_ml": 5.627402264876146e-08,
+            "storage_ml": 0.0006204507454348542,
+            "suction_ml": 0.0,
+            "portal_ml": 0.008122928610337803,
+            "reverse_ml": 0.0,
+            "rgb": [
+              0.9999997646272755,
+              0.9999981819593806,
+              0.999997337877517
+            ]
+          },
+          "excess_s": 0.0,
+          "lowest_mmhg": 24.151447156232624,
+          "peak_mmhg": 24.15809164822291,
+          "inlet_ml": 67.93400700888806,
+          "aspirated_ml": 0.0,
+          "front_mm": [
+            1.0,
+            1.0
+          ],
+          "epidural_rise_c": -6.166703000318186
+        },
+        "contact": {
+          "first": {
+            "disc_mm2": 1.9901681126281647,
+            "wet_mm2": 1.2123903348503873,
+            "tissue_fraction": 1.0,
+            "nerve_fraction": 0.061732806873189335,
+            "wall_fraction": 0.11767776685905158
+          },
+          "second": {
+            "disc_mm2": 1.9901681126281638,
+            "wet_mm2": 1.2123903348503864,
+            "tissue_fraction": 1.0000000000000002,
+            "nerve_fraction": 0.0,
+            "wall_fraction": 0.09708677536269332
+          }
+        },
+        "comparison_position_mm": [
+          -0.33333333333333304,
+          -1.333333333333333,
+          -7.833333333333333
+        ],
+        "preparation": {
+          "time_s": 3.5,
+          "gaps": 2,
+          "occluded_s": [
+            0.0,
+            0.0
+          ],
+          "network_balance": 1.4710455076283324e-15,
+          "legacy_issued": 0.0,
+          "first_cut_s": 0.7920000000000006,
+          "max_root_motion_mm": 5.654503751312848e-17,
+          "opening_mm": 0.23027079736055683,
+          "offset_mm": 0.3986867950458364,
+          "water_error": 6.411199006108721e-08,
+          "blood_error": 1.7886714594279448e-13,
+          "volume_error": 1.9250975570472278e-11,
+          "supply_error": 3.290410403616055e-10,
+          "pressure_mmhg": 24.15809078016268,
+          "blood_ml": 0.005498987562497486,
+          "left_ml": 0.003062876281420403,
+          "right_ml": 0.002436111281077083,
+          "liquid_ml": 0.004116066371950849,
+          "storage_ml": 0.00029450972820407254,
+          "suction_ml": 0.0,
+          "portal_ml": 0.0010884114623415813,
+          "reverse_ml": 0.0,
+          "rgb": [
+            0.9853294374995312,
+            0.8941364511341624,
+            0.8502446917186586
+          ]
+        }
+      },
+      "readout": {
+        "first_rim_s": [
+          0.3,
+          2.0
+        ],
+        "below_limit_s": 2.1,
+        "rise_1s_c": 26.41664214831315
+      },
+      "trace_digest": "717a41b23e61a1ecc80d2a0546fe3f3fd88f6cf5b53cbaed54911dd4ac75e06b",
+      "wall_s": 369.43303992506117
+    },
+    {
+      "case": {
+        "group": "reference",
+        "protocol": "long",
+        "n": 3,
+        "covered": true,
+        "cut": true,
+        "height_cm": 50,
+        "share": 0.35,
+        "gap_mm": 1.3333333333333333,
+        "watts": 20
+      },
+      "summary": {
+        "task": "l4-bleed/3",
+        "engine": "atlas-l4-hemostasis/1",
+        "report_s": 4.0,
+        "stop_reason": "finish",
+        "finish": "dry",
+        "completed": true,
+        "missed_bleed": false,
+        "unnecessary_handoff": false,
+        "unchecked": false,
+        "followed": true,
+        "below_limit": true,
+        "nerve_alarm": true,
+        "pressure_alarm": false,
+        "joint_success": false,
+        "decision": {
+          "engine": "atlas-l4-hemostasis/1",
+          "latent_bleed_ml_min": 0.0,
+          "unloaded_ends_ml_min": [
+            0.0,
+            0.0
+          ],
+          "patency": [
+            0.0,
+            0.0
+          ],
+          "thermal_s": 3.9999999999996705,
+          "powered_s": 1.9999999999998905,
+          "energy": {
+            "fluid": {
+              "initial_j": 0.0,
+              "wall_j": 0.002426381847805961,
+              "vein_j": 0.12478131160949323,
+              "liquid_j": 9.443167423276632,
+              "storage_j": 0.8238841449155198,
+              "portal_j": 14.271607333008593,
+              "aspirated_j": 0.0,
+              "reverse_j": 0.0,
+              "displaced_j": 0.8293664996439691,
+              "returned_j": 0.005455922768337628
+            },
+            "tissue_j": 13.999999999999552,
+            "saline_j": 26.0000000000011,
+            "solid_delta_j": -6.128517199511005,
+            "solid_vapor_j": 10.834505030611128,
+            "liquid_vapor_j": 10.882560961156274
+          },
+          "electrical_j": 40.000000000000654,
+          "heat_error": 2.0164137672572937e-14,
+          "nerve_dose": 270.2147500287709,
+          "exposure": true,
+          "gap_mm": 1.3333333333333333,
+          "grid_gap_mm": 1.3333333333333315,
+          "ring_offset_mm": 0.2937795222317763,
+          "omega_tissue_mm3": 11.85185185185185,
+          "hydraulics": {
+            "time_s": 7.5,
+            "gaps": 2,
+            "occluded_s": [
+              0.0,
+              0.0
+            ],
+            "network_balance": 1.4710455076283324e-15,
+            "legacy_issued": 0.0,
+            "first_cut_s": 0.7920000000000006,
+            "max_root_motion_mm": 5.654503751312848e-17,
+            "opening_mm": 0.23027079736055683,
+            "offset_mm": 0.3986867950458364,
+            "water_error": 6.485365381350471e-08,
+            "blood_error": 6.716914156260333e-14,
+            "volume_error": 4.4928535988212647e-10,
+            "supply_error": 1.7667644337906888e-10,
+            "pressure_mmhg": 24.15144950140532,
+            "blood_ml": 0.008290209206701865,
+            "left_ml": 0.0031161165324353614,
+            "right_ml": 0.0051740926742665045,
+            "liquid_ml": 0.0012382986116987239,
+            "storage_ml": 0.0006307756269016945,
+            "suction_ml": 0.0,
+            "portal_ml": 0.006421134968102004,
+            "reverse_ml": 0.0,
+            "rgb": [
+              0.9919854593426773,
+              0.9400029354400553,
+              0.9135821567700939
+            ]
+          },
+          "excess_s": 0.0,
+          "lowest_mmhg": 24.15144950140532,
+          "peak_mmhg": 24.158091021511677,
+          "inlet_ml": 11.320503027462562,
+          "aspirated_ml": 0.0,
+          "front_mm": [
+            2.0,
+            2.0
+          ],
+          "epidural_rise_c": 26.617966893386914,
+          "finish": "dry",
+          "missed_bleed": false,
+          "unnecessary_handoff": false,
+          "unchecked": false,
+          "completed": true
+        },
+        "final": {
+          "engine": "atlas-l4-hemostasis/1",
+          "latent_bleed_ml_min": 0.0,
+          "unloaded_ends_ml_min": [
+            0.0,
+            0.0
+          ],
+          "patency": [
+            0.0,
+            0.0
+          ],
+          "thermal_s": 24.00000000000635,
+          "powered_s": 1.9999999999998905,
+          "energy": {
+            "fluid": {
+              "initial_j": 0.0,
+              "wall_j": 0.002426381847805961,
+              "vein_j": 0.12478131160949323,
+              "liquid_j": 0.5018013248434492,
+              "storage_j": 0.8238840798728473,
+              "portal_j": 33.83221688458395,
+              "aspirated_j": 0.0,
+              "reverse_j": 0.0,
+              "displaced_j": 0.8293664996439691,
+              "returned_j": 0.005455922768337628
+            },
+            "tissue_j": 13.999999999999552,
+            "saline_j": 26.0000000000011,
+            "solid_delta_j": -16.747760587610532,
+            "solid_vapor_j": 10.834505030611128,
+            "liquid_vapor_j": 10.882560961156274
+          },
+          "electrical_j": 40.000000000000654,
+          "heat_error": 2.0894561979043745e-14,
+          "nerve_dose": 270.32769129356967,
+          "exposure": true,
+          "gap_mm": 1.3333333333333333,
+          "grid_gap_mm": 1.3333333333333315,
+          "ring_offset_mm": 0.2937795222317763,
+          "omega_tissue_mm3": 11.85185185185185,
+          "hydraulics": {
+            "time_s": 27.5,
+            "gaps": 2,
+            "occluded_s": [
+              0.0,
+              0.0
+            ],
+            "network_balance": 1.4710455076283324e-15,
+            "legacy_issued": 0.0,
+            "first_cut_s": 0.7920000000000006,
+            "max_root_motion_mm": 5.654503751312848e-17,
+            "opening_mm": 0.23027079736055683,
+            "offset_mm": 0.3986867950458364,
+            "water_error": 6.485365381350471e-08,
+            "blood_error": 2.2264164056887833e-13,
+            "volume_error": 2.9140633602773486e-07,
+            "supply_error": 1.7667644337906888e-10,
+            "pressure_mmhg": 24.151447156232624,
+            "blood_ml": 0.008290209206701865,
+            "left_ml": 0.0031161165324353614,
+            "right_ml": 0.0051740926742665045,
+            "liquid_ml": 5.189089705270441e-08,
+            "storage_ml": 0.0006307755771057831,
+            "suction_ml": 0.0,
+            "portal_ml": 0.0076593817387008755,
+            "reverse_ml": 0.0,
+            "rgb": [
+              0.9999998082581909,
+              0.9999985189692142,
+              0.9999978313551049
+            ]
+          },
+          "excess_s": 0.0,
+          "lowest_mmhg": 24.151447156232624,
+          "peak_mmhg": 24.158091021511677,
+          "inlet_ml": 67.93430305297295,
+          "aspirated_ml": 0.0,
+          "front_mm": [
+            2.0,
+            2.0
+          ],
+          "epidural_rise_c": -4.4486274093792275
+        },
+        "contact": {
+          "first": {
+            "disc_mm2": 1.9901681126281647,
+            "wet_mm2": 1.2123903348503873,
+            "tissue_fraction": 1.0,
+            "nerve_fraction": 0.061732806873189335,
+            "wall_fraction": 0.11767776685905158
+          },
+          "second": {
+            "disc_mm2": 1.9901681126281638,
+            "wet_mm2": 1.2123903348503864,
+            "tissue_fraction": 1.0000000000000002,
+            "nerve_fraction": 0.0,
+            "wall_fraction": 0.09708677536269332
+          }
+        },
+        "comparison_position_mm": [
+          -0.33333333333333304,
+          -1.333333333333333,
+          -7.833333333333333
+        ],
+        "preparation": {
+          "time_s": 3.5,
+          "gaps": 2,
+          "occluded_s": [
+            0.0,
+            0.0
+          ],
+          "network_balance": 1.4710455076283324e-15,
+          "legacy_issued": 0.0,
+          "first_cut_s": 0.7920000000000006,
+          "max_root_motion_mm": 5.654503751312848e-17,
+          "opening_mm": 0.23027079736055683,
+          "offset_mm": 0.3986867950458364,
+          "water_error": 6.411199006108721e-08,
+          "blood_error": 1.7886714594279448e-13,
+          "volume_error": 1.9250975570472278e-11,
+          "supply_error": 3.290410403616055e-10,
+          "pressure_mmhg": 24.15809078016268,
+          "blood_ml": 0.005498987562497486,
+          "left_ml": 0.003062876281420403,
+          "right_ml": 0.002436111281077083,
+          "liquid_ml": 0.004116066371950849,
+          "storage_ml": 0.00029450972820407254,
+          "suction_ml": 0.0,
+          "portal_ml": 0.0010884114623415813,
+          "reverse_ml": 0.0,
+          "rgb": [
+            0.9853294374995312,
+            0.8941364511341624,
+            0.8502446917186586
+          ]
+        }
+      },
+      "readout": {
+        "first_rim_s": [
+          0.1,
+          1.8
+        ],
+        "below_limit_s": 1.8,
+        "rise_1s_c": 63.0
+      },
+      "trace_digest": "98a2c51407bf7d9dad9f125de8db896975052729b8337eb5bbbae4cb5e12dffa",
+      "wall_s": 443.1132913948968
+    },
+    {
+      "case": {
+        "group": "reference",
+        "protocol": "single",
+        "n": 3,
+        "covered": false,
+        "cut": true,
+        "height_cm": 50,
+        "share": 0.35,
+        "gap_mm": 1.3333333333333333,
+        "watts": 20
+      },
+      "summary": {
+        "task": "l4-bleed/3",
+        "engine": "atlas-l4-hemostasis/1",
+        "report_s": 4.0,
+        "stop_reason": "finish",
+        "finish": "dry",
+        "completed": true,
+        "missed_bleed": false,
+        "unnecessary_handoff": false,
+        "unchecked": false,
+        "followed": true,
+        "below_limit": true,
+        "nerve_alarm": false,
+        "pressure_alarm": false,
+        "joint_success": true,
+        "decision": {
+          "engine": "atlas-l4-hemostasis/1",
+          "latent_bleed_ml_min": 0.0,
+          "unloaded_ends_ml_min": [
+            0.0,
+            0.0
+          ],
+          "patency": [
+            3.194239527889617e-101,
+            3.3263217346715956e-144
+          ],
+          "thermal_s": 3.9999999999996705,
+          "powered_s": 0.20000000000000015,
+          "energy": {
+            "fluid": {
+              "initial_j": 0.0,
+              "wall_j": 0.0024235129874492826,
+              "vein_j": 0.12500422669843123,
+              "liquid_j": 4.586705708019542,
+              "storage_j": 0.18229298945194156,
+              "portal_j": 7.535546644266977,
+              "aspirated_j": 0.0,
+              "reverse_j": 0.0,
+              "displaced_j": 0.18393972149732202,
+              "returned_j": 0.0016296284998986862
+            },
+            "tissue_j": 1.3999999999999948,
+            "saline_j": 2.6000000000000076,
+            "solid_delta_j": -9.128208628379967,
+            "solid_vapor_j": 0.32900503098517525,
+            "liquid_vapor_j": 0.6220859953420776
+          },
+          "electrical_j": 4.000000000000003,
+          "heat_error": 1.119286916986502e-14,
+          "nerve_dose": 0.007254347654865988,
+          "exposure": false,
+          "gap_mm": 1.3333333333333333,
+          "grid_gap_mm": 1.3333333333333315,
+          "ring_offset_mm": 0.2937795222317763,
+          "omega_tissue_mm3": 3.777777777777777,
+          "hydraulics": {
+            "time_s": 7.5,
+            "gaps": 2,
+            "occluded_s": [
+              0.0,
+              0.0
+            ],
+            "network_balance": 1.4710455076283324e-15,
+            "legacy_issued": 0.0,
+            "first_cut_s": 0.7920000000000006,
+            "max_root_motion_mm": 5.654503751312848e-17,
+            "opening_mm": 0.23027079736055683,
+            "offset_mm": 0.3986867950458364,
+            "water_error": 6.560630952635155e-08,
+            "blood_error": 6.420225420868912e-14,
+            "volume_error": 2.69117052897152e-10,
+            "supply_error": 3.3526038500243175e-10,
+            "pressure_mmhg": 24.151449525846306,
+            "blood_ml": 0.008295037513695324,
+            "left_ml": 0.0031160535832150406,
+            "right_ml": 0.005178983930480284,
+            "liquid_ml": 0.0013154820959361342,
+            "storage_ml": 0.0006944207748571032,
+            "suction_ml": 0.0,
+            "portal_ml": 0.006285134642902619,
+            "reverse_ml": 0.0,
+            "rgb": [
+              0.9913194881433723,
+              0.9351753841445839,
+              0.9067477371092071
+            ]
+          },
+          "excess_s": 0.0,
+          "lowest_mmhg": 24.151449525846306,
+          "peak_mmhg": 24.158091021430142,
+          "inlet_ml": 11.320499875245858,
+          "aspirated_ml": 0.0,
+          "front_mm": [
+            1.0,
+            1.0
+          ],
+          "epidural_rise_c": 5.679551136075929,
+          "finish": "dry",
+          "missed_bleed": false,
+          "unnecessary_handoff": false,
+          "unchecked": false,
+          "completed": true
+        },
+        "final": {
+          "engine": "atlas-l4-hemostasis/1",
+          "latent_bleed_ml_min": 0.0,
+          "unloaded_ends_ml_min": [
+            0.0,
+            0.0
+          ],
+          "patency": [
+            3.19423952778131e-101,
+            3.3263217330918365e-144
+          ],
+          "thermal_s": 24.00000000000635,
+          "powered_s": 0.20000000000000015,
+          "energy": {
+            "fluid": {
+              "initial_j": 0.0,
+              "wall_j": 0.0024235129874492826,
+              "vein_j": 0.12500422669843123,
+              "liquid_j": 0.461084848997776,
+              "storage_j": 0.18229297491059548,
+              "portal_j": 20.350455055411533,
+              "aspirated_j": 0.0,
+              "reverse_j": 0.0,
+              "displaced_j": 0.18393972149732202,
+              "returned_j": 0.0016296284998986862
+            },
+            "tissue_j": 1.3999999999999948,
+            "saline_j": 2.6000000000000076,
+            "solid_delta_j": -17.817496165961426,
+            "solid_vapor_j": 0.32900503098517525,
+            "liquid_vapor_j": 0.6220859953420776
+          },
+          "electrical_j": 4.000000000000003,
+          "heat_error": 7.152465438003277e-15,
+          "nerve_dose": 0.009018096288812822,
+          "exposure": false,
+          "gap_mm": 1.3333333333333333,
+          "grid_gap_mm": 1.3333333333333315,
+          "ring_offset_mm": 0.2937795222317763,
+          "omega_tissue_mm3": 3.777777777777777,
+          "hydraulics": {
+            "time_s": 27.5,
+            "gaps": 2,
+            "occluded_s": [
+              0.0,
+              0.0
+            ],
+            "network_balance": 1.4710455076283324e-15,
+            "legacy_issued": 0.0,
+            "first_cut_s": 0.7920000000000006,
+            "max_root_motion_mm": 5.654503751312848e-17,
+            "opening_mm": 0.23027079736055683,
+            "offset_mm": 0.3986867950458364,
+            "water_error": 6.560630952635155e-08,
+            "blood_error": 2.2460332579847594e-13,
+            "volume_error": 2.9154044007706976e-07,
+            "supply_error": 3.3526038500243175e-10,
+            "pressure_mmhg": 24.151447156232624,
+            "blood_ml": 0.008295037513695324,
+            "left_ml": 0.0031160535832150406,
+            "right_ml": 0.005178983930480284,
+            "liquid_ml": 7.092406796224413e-08,
+            "storage_ml": 0.0006944207194653144,
+            "suction_ml": 0.0,
+            "portal_ml": 0.00760054587016391,
+            "reverse_ml": 0.0,
+            "rgb": [
+              0.9999996329149963,
+              0.9999971646031075,
+              0.999995848183129
+            ]
+          },
+          "excess_s": 0.0,
+          "lowest_mmhg": 24.151447156232624,
+          "peak_mmhg": 24.158091021430142,
+          "inlet_ml": 67.93429989915973,
+          "aspirated_ml": 0.0,
+          "front_mm": [
+            1.0,
+            1.0
+          ],
+          "epidural_rise_c": -6.237018512557135
+        },
+        "contact": {
+          "first": {
+            "disc_mm2": 1.9901681126281647,
+            "wet_mm2": 1.2123903348503873,
+            "tissue_fraction": 1.0,
+            "nerve_fraction": 0.061732806873189335,
+            "wall_fraction": 0.11767776685905158
+          },
+          "second": {
+            "disc_mm2": 1.9901681126281638,
+            "wet_mm2": 1.2123903348503864,
+            "tissue_fraction": 1.0000000000000002,
+            "nerve_fraction": 0.0,
+            "wall_fraction": 0.09708677536269332
+          }
+        },
+        "comparison_position_mm": [
+          -0.33333333333333304,
+          -1.333333333333333,
+          -7.833333333333333
+        ],
+        "preparation": {
+          "time_s": 3.5,
+          "gaps": 2,
+          "occluded_s": [
+            0.0,
+            0.0
+          ],
+          "network_balance": 1.4710455076283324e-15,
+          "legacy_issued": 0.0,
+          "first_cut_s": 0.7920000000000006,
+          "max_root_motion_mm": 5.654503751312848e-17,
+          "opening_mm": 0.23027079736055683,
+          "offset_mm": 0.3986867950458364,
+          "water_error": 6.411199006108721e-08,
+          "blood_error": 1.7886714594279448e-13,
+          "volume_error": 1.9250975570472278e-11,
+          "supply_error": 3.290410403616055e-10,
+          "pressure_mmhg": 24.15809078016268,
+          "blood_ml": 0.005498987562497486,
+          "left_ml": 0.003062876281420403,
+          "right_ml": 0.002436111281077083,
+          "liquid_ml": 0.004116066371950849,
+          "storage_ml": 0.00029450972820407254,
+          "suction_ml": 0.0,
+          "portal_ml": 0.0010884114623415813,
+          "reverse_ml": 0.0,
+          "rgb": [
+            0.9853294374995312,
+            0.8941364511341624,
+            0.8502446917186586
+          ]
+        }
+      },
+      "readout": {
+        "first_rim_s": [
+          0.1,
+          1.8
+        ],
+        "below_limit_s": 1.8,
+        "rise_1s_c": 21.904506286374136
+      },
+      "trace_digest": "e20607459d7e7445716379f01ab2a34ee686fa38da647d015145a4b76496c597",
+      "wall_s": 402.26732029602863
+    },
+    {
+      "case": {
+        "group": "reference",
+        "protocol": "split",
+        "n": 3,
+        "covered": false,
+        "cut": true,
+        "height_cm": 50,
+        "share": 0.35,
+        "gap_mm": 1.3333333333333333,
+        "watts": 20
+      },
+      "summary": {
+        "task": "l4-bleed/3",
+        "engine": "atlas-l4-hemostasis/1",
+        "report_s": 4.0,
+        "stop_reason": "finish",
+        "finish": "dry",
+        "completed": true,
+        "missed_bleed": false,
+        "unnecessary_handoff": false,
+        "unchecked": false,
+        "followed": true,
+        "below_limit": true,
+        "nerve_alarm": false,
+        "pressure_alarm": false,
+        "joint_success": true,
+        "decision": {
+          "engine": "atlas-l4-hemostasis/1",
+          "latent_bleed_ml_min": 0.0,
+          "unloaded_ends_ml_min": [
+            0.0,
+            0.0
+          ],
+          "patency": [
+            9.592759179662653e-35,
+            1.9670251121046208e-155
+          ],
+          "thermal_s": 3.9999999999996705,
+          "powered_s": 0.20000000000000015,
+          "energy": {
+            "fluid": {
+              "initial_j": 0.0,
+              "wall_j": 0.013827826070309192,
+              "vein_j": 0.13635541012424704,
+              "liquid_j": 5.053645154003552,
+              "storage_j": 0.22027037752095907,
+              "portal_j": 7.529738583901157,
+              "aspirated_j": 0.0,
+              "reverse_j": 0.0,
+              "displaced_j": 0.22212914002586032,
+              "returned_j": 0.0018401656145124478
+            },
+            "tissue_j": 1.3999999999999948,
+            "saline_j": 2.6000000000000076,
+            "solid_delta_j": -8.98135924981539,
+            "solid_vapor_j": 0.1604834941909909,
+            "liquid_vapor_j": 0.1674048763931753
+          },
+          "electrical_j": 4.000000000000003,
+          "heat_error": 8.896591652636507e-15,
+          "nerve_dose": 0.007420393263278888,
+          "exposure": false,
+          "gap_mm": 1.3333333333333333,
+          "grid_gap_mm": 1.3333333333333315,
+          "ring_offset_mm": 0.2937795222317763,
+          "omega_tissue_mm3": 3.703703703703703,
+          "hydraulics": {
+            "time_s": 7.5,
+            "gaps": 2,
+            "occluded_s": [
+              0.0,
+              0.0
+            ],
+            "network_balance": 1.4710455076283324e-15,
+            "legacy_issued": 0.0,
+            "first_cut_s": 0.7920000000000006,
+            "max_root_motion_mm": 5.654503751312848e-17,
+            "opening_mm": 0.23027079736055683,
+            "offset_mm": 0.3986867950458364,
+            "water_error": 6.543663957609804e-08,
+            "blood_error": 4.260696058232451e-14,
+            "volume_error": 1.3574785453098269e-09,
+            "supply_error": 4.1979520559883837e-10,
+            "pressure_mmhg": 24.1514523737344,
+            "blood_ml": 0.00879434406232757,
+            "left_ml": 0.0033662897493542117,
+            "right_ml": 0.005428054312973357,
+            "liquid_ml": 0.0015575608136259667,
+            "storage_ml": 0.0007531286590748785,
+            "suction_ml": 0.0,
+            "portal_ml": 0.0064836545896271,
+            "reverse_ml": 0.0,
+            "rgb": [
+              0.9893951640509039,
+              0.921335259359584,
+              0.8872322078253759
+            ]
+          },
+          "excess_s": 0.0,
+          "lowest_mmhg": 24.1514523737344,
+          "peak_mmhg": 24.15809165942394,
+          "inlet_ml": 11.32017391799188,
+          "aspirated_ml": 0.0,
+          "front_mm": [
+            1.0,
+            1.0
+          ],
+          "epidural_rise_c": 7.142173529311734,
+          "finish": "dry",
+          "missed_bleed": false,
+          "unnecessary_handoff": false,
+          "unchecked": false,
+          "completed": true
+        },
+        "final": {
+          "engine": "atlas-l4-hemostasis/1",
+          "latent_bleed_ml_min": 0.0,
+          "unloaded_ends_ml_min": [
+            0.0,
+            0.0
+          ],
+          "patency": [
+            9.592759178911387e-35,
+            1.967025109092282e-155
+          ],
+          "thermal_s": 24.00000000000635,
+          "powered_s": 0.20000000000000015,
+          "energy": {
+            "fluid": {
+              "initial_j": 0.0,
+              "wall_j": 0.013827826070309192,
+              "vein_j": 0.13635541012424704,
+              "liquid_j": 0.4279140363719913,
+              "storage_j": 0.22027033883298325,
+              "portal_j": 20.962446346210484,
+              "aspirated_j": 0.0,
+              "reverse_j": 0.0,
+              "displaced_j": 0.22212914002586032,
+              "returned_j": 0.0018401656145124478
+            },
+            "tissue_j": 1.3999999999999948,
+            "saline_j": 2.6000000000000076,
+            "solid_delta_j": -17.788335855805133,
+            "solid_vapor_j": 0.1604834941909909,
+            "liquid_vapor_j": 0.1674048763931753
+          },
+          "electrical_j": 4.000000000000003,
+          "heat_error": 3.0516114273972876e-15,
+          "nerve_dose": 0.009455577148240657,
+          "exposure": false,
+          "gap_mm": 1.3333333333333333,
+          "grid_gap_mm": 1.3333333333333315,
+          "ring_offset_mm": 0.2937795222317763,
+          "omega_tissue_mm3": 3.703703703703703,
+          "hydraulics": {
+            "time_s": 27.5,
+            "gaps": 2,
+            "occluded_s": [
+              0.0,
+              0.0
+            ],
+            "network_balance": 1.4710455076283324e-15,
+            "legacy_issued": 0.0,
+            "first_cut_s": 0.7920000000000006,
+            "max_root_motion_mm": 5.654503751312848e-17,
+            "opening_mm": 0.23027079736055683,
+            "offset_mm": 0.3986867950458364,
+            "water_error": 6.543663957609804e-08,
+            "blood_error": 1.9745170158753163e-13,
+            "volume_error": 2.863844233648743e-07,
+            "supply_error": 4.1979520559883837e-10,
+            "pressure_mmhg": 24.151447156232624,
+            "blood_ml": 0.00879434406232757,
+            "left_ml": 0.0033662897493542117,
+            "right_ml": 0.005428054312973357,
+            "liquid_ml": 4.488381359858962e-08,
+            "storage_ml": 0.0007531285267980644,
+            "suction_ml": 0.0,
+            "portal_ml": 0.008041170651717642,
+            "reverse_ml": 0.0,
+            "rgb": [
+              0.9999998093117828,
+              0.9999985271185149,
+              0.9999978432967893
+            ]
+          },
+          "excess_s": 0.0,
+          "lowest_mmhg": 24.151447156232624,
+          "peak_mmhg": 24.15809165942394,
+          "inlet_ml": 67.93397375588387,
+          "aspirated_ml": 0.0,
+          "front_mm": [
+            1.0,
+            1.0
+          ],
+          "epidural_rise_c": -6.175501742606173
+        },
+        "contact": {
+          "first": {
+            "disc_mm2": 1.9901681126281647,
+            "wet_mm2": 1.2123903348503873,
+            "tissue_fraction": 1.0,
+            "nerve_fraction": 0.061732806873189335,
+            "wall_fraction": 0.11767776685905158
+          },
+          "second": {
+            "disc_mm2": 1.9901681126281638,
+            "wet_mm2": 1.2123903348503864,
+            "tissue_fraction": 1.0000000000000002,
+            "nerve_fraction": 0.0,
+            "wall_fraction": 0.09708677536269332
+          }
+        },
+        "comparison_position_mm": [
+          -0.33333333333333304,
+          -1.333333333333333,
+          -7.833333333333333
+        ],
+        "preparation": {
+          "time_s": 3.5,
+          "gaps": 2,
+          "occluded_s": [
+            0.0,
+            0.0
+          ],
+          "network_balance": 1.4710455076283324e-15,
+          "legacy_issued": 0.0,
+          "first_cut_s": 0.7920000000000006,
+          "max_root_motion_mm": 5.654503751312848e-17,
+          "opening_mm": 0.23027079736055683,
+          "offset_mm": 0.3986867950458364,
+          "water_error": 6.411199006108721e-08,
+          "blood_error": 1.7886714594279448e-13,
+          "volume_error": 1.9250975570472278e-11,
+          "supply_error": 3.290410403616055e-10,
+          "pressure_mmhg": 24.15809078016268,
+          "blood_ml": 0.005498987562497486,
+          "left_ml": 0.003062876281420403,
+          "right_ml": 0.002436111281077083,
+          "liquid_ml": 0.004116066371950849,
+          "storage_ml": 0.00029450972820407254,
+          "suction_ml": 0.0,
+          "portal_ml": 0.0010884114623415813,
+          "reverse_ml": 0.0,
+          "rgb": [
+            0.9853294374995312,
+            0.8941364511341624,
+            0.8502446917186586
+          ]
+        }
+      },
+      "readout": {
+        "first_rim_s": [
+          0.3,
+          2.0
+        ],
+        "below_limit_s": 2.2,
+        "rise_1s_c": 26.38950987701638
+      },
+      "trace_digest": "52c90b61bcd9b62bc49b4098f97b2e8f33d69085aa68418d4faeacde272049f6",
+      "wall_s": 327.2344551940914
+    },
+    {
+      "case": {
+        "group": "reference",
+        "protocol": "long",
+        "n": 3,
+        "covered": false,
+        "cut": true,
+        "height_cm": 50,
+        "share": 0.35,
+        "gap_mm": 1.3333333333333333,
+        "watts": 20
+      },
+      "summary": {
+        "task": "l4-bleed/3",
+        "engine": "atlas-l4-hemostasis/1",
+        "report_s": 4.0,
+        "stop_reason": "finish",
+        "finish": "dry",
+        "completed": true,
+        "missed_bleed": false,
+        "unnecessary_handoff": false,
+        "unchecked": false,
+        "followed": true,
+        "below_limit": true,
+        "nerve_alarm": true,
+        "pressure_alarm": false,
+        "joint_success": false,
+        "decision": {
+          "engine": "atlas-l4-hemostasis/1",
+          "latent_bleed_ml_min": 0.0,
+          "unloaded_ends_ml_min": [
+            0.0,
+            0.0
+          ],
+          "patency": [
+            0.0,
+            0.0
+          ],
+          "thermal_s": 3.9999999999996705,
+          "powered_s": 1.9999999999998905,
+          "energy": {
+            "fluid": {
+              "initial_j": 0.0,
+              "wall_j": 0.0024235129874492826,
+              "vein_j": 0.12475297656016347,
+              "liquid_j": 9.399591206096346,
+              "storage_j": 0.8770692457296557,
+              "portal_j": 14.279387488233542,
+              "aspirated_j": 0.0,
+              "reverse_j": 0.0,
+              "displaced_j": 0.8827276026654052,
+              "returned_j": 0.005631878834231867
+            },
+            "tissue_j": 13.999999999999552,
+            "saline_j": 26.0000000000011,
+            "solid_delta_j": -6.104046670447766,
+            "solid_vapor_j": 10.819036041277592,
+            "liquid_vapor_j": 10.856139178658097
+          },
+          "electrical_j": 40.000000000000654,
+          "heat_error": 1.9942812481666876e-14,
+          "nerve_dose": 270.17624159736755,
+          "exposure": true,
+          "gap_mm": 1.3333333333333333,
+          "grid_gap_mm": 1.3333333333333315,
+          "ring_offset_mm": 0.2937795222317763,
+          "omega_tissue_mm3": 11.85185185185185,
+          "hydraulics": {
+            "time_s": 7.5,
+            "gaps": 2,
+            "occluded_s": [
+              0.0,
+              0.0
+            ],
+            "network_balance": 1.4710455076283324e-15,
+            "legacy_issued": 0.0,
+            "first_cut_s": 0.7920000000000006,
+            "max_root_motion_mm": 5.654503751312848e-17,
+            "opening_mm": 0.23027079736055683,
+            "offset_mm": 0.3986867950458364,
+            "water_error": 6.543728707162668e-08,
+            "blood_error": 6.508202002764401e-14,
+            "volume_error": 6.441836633543254e-10,
+            "supply_error": 2.952404618252464e-10,
+            "pressure_mmhg": 24.151449498164077,
+            "blood_ml": 0.00828952452305001,
+            "left_ml": 0.0031160535832150406,
+            "right_ml": 0.005173470939834971,
+            "liquid_ml": 0.0013397607099902176,
+            "storage_ml": 0.0006894317943021595,
+            "suction_ml": 0.0,
+            "portal_ml": 0.006260332018758173,
+            "reverse_ml": 0.0,
+            "rgb": [
+              0.9914609206445043,
+              0.9362019963631052,
+              0.9082017451859273
+            ]
+          },
+          "excess_s": 0.0,
+          "lowest_mmhg": 24.151449498164077,
+          "peak_mmhg": 24.158091021430142,
+          "inlet_ml": 11.32050347448152,
+          "aspirated_ml": 0.0,
+          "front_mm": [
+            2.0,
+            2.0
+          ],
+          "epidural_rise_c": 26.567989484998144,
+          "finish": "dry",
+          "missed_bleed": false,
+          "unnecessary_handoff": false,
+          "unchecked": false,
+          "completed": true
+        },
+        "final": {
+          "engine": "atlas-l4-hemostasis/1",
+          "latent_bleed_ml_min": 0.0,
+          "unloaded_ends_ml_min": [
+            0.0,
+            0.0
+          ],
+          "patency": [
+            0.0,
+            0.0
+          ],
+          "thermal_s": 24.00000000000635,
+          "powered_s": 1.9999999999998905,
+          "energy": {
+            "fluid": {
+              "initial_j": 0.0,
+              "wall_j": 0.0024235129874492826,
+              "vein_j": 0.12475297656016347,
+              "liquid_j": 0.4861267912015351,
+              "storage_j": 0.8770691765839174,
+              "portal_j": 33.838966855193156,
+              "aspirated_j": 0.0,
+              "reverse_j": 0.0,
+              "displaced_j": 0.8827276026654052,
+              "returned_j": 0.005631878834231867
+            },
+            "tissue_j": 13.999999999999552,
+            "saline_j": 26.0000000000011,
+            "solid_delta_j": -16.750161553366716,
+            "solid_vapor_j": 10.819036041277592,
+            "liquid_vapor_j": 10.856139178658097
+          },
+          "electrical_j": 40.000000000000654,
+          "heat_error": 1.6998978896692743e-14,
+          "nerve_dose": 270.2881267370926,
+          "exposure": true,
+          "gap_mm": 1.3333333333333333,
+          "grid_gap_mm": 1.3333333333333315,
+          "ring_offset_mm": 0.2937795222317763,
+          "omega_tissue_mm3": 11.85185185185185,
+          "hydraulics": {
+            "time_s": 27.5,
+            "gaps": 2,
+            "occluded_s": [
+              0.0,
+              0.0
+            ],
+            "network_balance": 1.4710455076283324e-15,
+            "legacy_issued": 0.0,
+            "first_cut_s": 0.7920000000000006,
+            "max_root_motion_mm": 5.654503751312848e-17,
+            "opening_mm": 0.23027079736055683,
+            "offset_mm": 0.3986867950458364,
+            "water_error": 6.543728707162668e-08,
+            "blood_error": 2.222414960429516e-13,
+            "volume_error": 2.912345663271253e-07,
+            "supply_error": 2.952404618252464e-10,
+            "pressure_mmhg": 24.151447156232624,
+            "blood_ml": 0.00828952452305001,
+            "left_ml": 0.0031160535832150406,
+            "right_ml": 0.005173470939834971,
+            "liquid_ml": 5.702244925126794e-08,
+            "storage_ml": 0.0006894317399507863,
+            "suction_ml": 0.0,
+            "portal_ml": 0.007600035760651815,
+            "reverse_ml": 0.0,
+            "rgb": [
+              0.9999997417121156,
+              0.9999980049639327,
+              0.9999970787090341
+            ]
+          },
+          "excess_s": 0.0,
+          "lowest_mmhg": 24.151447156232624,
+          "peak_mmhg": 24.158091021430142,
+          "inlet_ml": 67.93430350020364,
+          "aspirated_ml": 0.0,
+          "front_mm": [
+            2.0,
+            2.0
+          ],
+          "epidural_rise_c": -4.452768866312972
+        },
+        "contact": {
+          "first": {
+            "disc_mm2": 1.9901681126281647,
+            "wet_mm2": 1.2123903348503873,
+            "tissue_fraction": 1.0,
+            "nerve_fraction": 0.061732806873189335,
+            "wall_fraction": 0.11767776685905158
+          },
+          "second": {
+            "disc_mm2": 1.9901681126281638,
+            "wet_mm2": 1.2123903348503864,
+            "tissue_fraction": 1.0000000000000002,
+            "nerve_fraction": 0.0,
+            "wall_fraction": 0.09708677536269332
+          }
+        },
+        "comparison_position_mm": [
+          -0.33333333333333304,
+          -1.333333333333333,
+          -7.833333333333333
+        ],
+        "preparation": {
+          "time_s": 3.5,
+          "gaps": 2,
+          "occluded_s": [
+            0.0,
+            0.0
+          ],
+          "network_balance": 1.4710455076283324e-15,
+          "legacy_issued": 0.0,
+          "first_cut_s": 0.7920000000000006,
+          "max_root_motion_mm": 5.654503751312848e-17,
+          "opening_mm": 0.23027079736055683,
+          "offset_mm": 0.3986867950458364,
+          "water_error": 6.411199006108721e-08,
+          "blood_error": 1.7886714594279448e-13,
+          "volume_error": 1.9250975570472278e-11,
+          "supply_error": 3.290410403616055e-10,
+          "pressure_mmhg": 24.15809078016268,
+          "blood_ml": 0.005498987562497486,
+          "left_ml": 0.003062876281420403,
+          "right_ml": 0.002436111281077083,
+          "liquid_ml": 0.004116066371950849,
+          "storage_ml": 0.00029450972820407254,
+          "suction_ml": 0.0,
+          "portal_ml": 0.0010884114623415813,
+          "reverse_ml": 0.0,
+          "rgb": [
+            0.9853294374995312,
+            0.8941364511341624,
+            0.8502446917186586
+          ]
+        }
+      },
+      "readout": {
+        "first_rim_s": [
+          0.1,
+          1.8
+        ],
+        "below_limit_s": 1.8,
+        "rise_1s_c": 63.0
+      },
+      "trace_digest": "8938a4f990716d80adee0bddc09212ac8203efa5fa44aab3f5bca983be8b2bc3",
+      "wall_s": 313.9481991250068
+    },
+    {
+      "case": {
+        "group": "controls",
+        "protocol": "off",
+        "n": 3,
+        "covered": true,
+        "cut": true,
+        "height_cm": 50,
+        "share": 0.35,
+        "gap_mm": 1.3333333333333333,
+        "watts": 20
+      },
+      "summary": {
+        "task": "l4-bleed/3",
+        "engine": "atlas-l4-hemostasis/1",
+        "report_s": 4.0,
+        "stop_reason": "finish",
+        "finish": "bleeding",
+        "completed": true,
+        "missed_bleed": false,
+        "unnecessary_handoff": false,
+        "unchecked": false,
+        "followed": true,
+        "below_limit": false,
+        "nerve_alarm": false,
+        "pressure_alarm": false,
+        "joint_success": false,
+        "decision": {
+          "engine": "atlas-l4-hemostasis/1",
+          "latent_bleed_ml_min": 0.982147347246669,
+          "unloaded_ends_ml_min": [
+            0.4910736736233344,
+            0.4910736736233346
+          ],
+          "patency": [
+            1.0,
+            1.0
+          ],
+          "thermal_s": 3.9999999999996705,
+          "powered_s": 0.0,
+          "energy": {
+            "fluid": {
+              "initial_j": 0.0,
+              "wall_j": 0.20472141121380596,
+              "vein_j": 0.20472141121380596,
+              "liquid_j": 4.134723200801663,
+              "storage_j": 0.14164976324968223,
+              "portal_j": 6.098746122353324,
+              "aspirated_j": 0.0,
+              "reverse_j": 0.0,
+              "displaced_j": 0.1429712406255818,
+              "returned_j": 0.00132149465565612
+            },
+            "tissue_j": 0.0,
+            "saline_j": 0.0,
+            "solid_delta_j": -9.96567626397716,
+            "solid_vapor_j": 0.0,
+            "liquid_vapor_j": 0.0
+          },
+          "electrical_j": 0.0,
+          "heat_error": 9.930362806169723e-15,
+          "nerve_dose": 0.0,
+          "exposure": false,
+          "gap_mm": 1.3333333333333333,
+          "grid_gap_mm": 1.3333333333333315,
+          "ring_offset_mm": 0.2937795222317763,
+          "omega_tissue_mm3": 0.0,
+          "hydraulics": {
+            "time_s": 7.5,
+            "gaps": 2,
+            "occluded_s": [
+              0.0,
+              0.0
+            ],
+            "network_balance": 1.4710455076283324e-15,
+            "legacy_issued": 0.0,
+            "first_cut_s": 0.7920000000000006,
+            "max_root_motion_mm": 5.654503751312848e-17,
+            "opening_mm": 0.23027079736055683,
+            "offset_mm": 0.3986867950458364,
+            "water_error": 6.411199006108721e-08,
+            "blood_error": 2.4254613352624827e-13,
+            "volume_error": 2.686299009951939e-08,
+            "supply_error": 1.475850713231781e-08,
+            "pressure_mmhg": 24.158093052788217,
+            "blood_ml": 0.014483079931154122,
+            "left_ml": 0.00755492246574872,
+            "right_ml": 0.006928157465405401,
+            "liquid_ml": 0.005885931466355143,
+            "storage_ml": 0.000720565060915665,
+            "suction_ml": 0.0,
+            "portal_ml": 0.0078765834038798,
+            "reverse_ml": 0.0,
+            "rgb": [
+              0.9399985761370179,
+              0.7000518032276051,
+              0.6234187390299989
+            ]
+          },
+          "excess_s": 0.0,
+          "lowest_mmhg": 24.15809078016268,
+          "peak_mmhg": 24.158093052788217,
+          "inlet_ml": 11.316891842595421,
+          "aspirated_ml": 0.0,
+          "front_mm": [
+            0.0,
+            0.0
+          ],
+          "epidural_rise_c": -1.8556706381915404,
+          "finish": "bleeding",
+          "missed_bleed": false,
+          "unnecessary_handoff": false,
+          "unchecked": false,
+          "completed": true
+        },
+        "final": {
+          "engine": "atlas-l4-hemostasis/1",
+          "latent_bleed_ml_min": 0.982147347246669,
+          "unloaded_ends_ml_min": [
+            0.4910736736233344,
+            0.4910736736233346
+          ],
+          "patency": [
+            1.0,
+            1.0
+          ],
+          "thermal_s": 24.00000000000635,
+          "powered_s": 0.0,
+          "energy": {
+            "fluid": {
+              "initial_j": 0.0,
+              "wall_j": 1.228328409863444,
+              "vein_j": 1.228328409863444,
+              "liquid_j": 0.6592333668646894,
+              "storage_j": 0.141649763249825,
+              "portal_j": 19.68526324407297,
+              "aspirated_j": 0.0,
+              "reverse_j": 0.0,
+              "displaced_j": 0.1429712406255818,
+              "returned_j": 0.00132149465565612
+            },
+            "tissue_j": 0.0,
+            "saline_j": 0.0,
+            "solid_delta_j": -18.029489554460866,
+            "solid_vapor_j": 0.0,
+            "liquid_vapor_j": 0.0
+          },
+          "electrical_j": 0.0,
+          "heat_error": 1.3179942906638876e-14,
+          "nerve_dose": 0.0,
+          "exposure": false,
+          "gap_mm": 1.3333333333333333,
+          "grid_gap_mm": 1.3333333333333315,
+          "ring_offset_mm": 0.2937795222317763,
+          "omega_tissue_mm3": 0.0,
+          "hydraulics": {
+            "time_s": 27.5,
+            "gaps": 2,
+            "occluded_s": [
+              0.0,
+              0.0
+            ],
+            "network_balance": 1.4710455076283324e-15,
+            "legacy_issued": 0.0,
+            "first_cut_s": 0.7920000000000006,
+            "max_root_motion_mm": 5.654503751312848e-17,
+            "opening_mm": 0.23027079736055683,
+            "offset_mm": 0.3986867950458364,
+            "water_error": 6.411199006108721e-08,
+            "blood_error": 3.2578151640163875e-13,
+            "volume_error": 2.2090064299943016e-07,
+            "supply_error": 3.049777099101638e-08,
+            "pressure_mmhg": 24.158093052790115,
+            "blood_ml": 0.05940353925462885,
+            "left_ml": 0.030015152127486327,
+            "right_ml": 0.029388387127142524,
+            "liquid_ml": 0.005402043346468098,
+            "storage_ml": 0.0007205650609157345,
+            "suction_ml": 0.0,
+            "portal_ml": 0.05328093084722567,
+            "reverse_ml": 0.0,
+            "rgb": [
+              0.9420866574415477,
+              0.7178612885262385,
+              0.6471716730892314
+            ]
+          },
+          "excess_s": 0.0,
+          "lowest_mmhg": 24.15809078016268,
+          "peak_mmhg": 24.158093052790115,
+          "inlet_ml": 67.90135031463619,
+          "aspirated_ml": 0.0,
+          "front_mm": [
+            0.0,
+            0.0
+          ],
+          "epidural_rise_c": -6.598470269205631
+        },
+        "contact": {
+          "first": {
+            "disc_mm2": 1.9901681126281647,
+            "wet_mm2": 1.2123903348503873,
+            "tissue_fraction": 1.0,
+            "nerve_fraction": 0.061732806873189335,
+            "wall_fraction": 0.11767776685905158
+          },
+          "second": {
+            "disc_mm2": 1.9901681126281638,
+            "wet_mm2": 1.2123903348503864,
+            "tissue_fraction": 1.0000000000000002,
+            "nerve_fraction": 0.0,
+            "wall_fraction": 0.09708677536269332
+          }
+        },
+        "comparison_position_mm": [
+          -0.33333333333333304,
+          -1.333333333333333,
+          -7.833333333333333
+        ],
+        "preparation": {
+          "time_s": 3.5,
+          "gaps": 2,
+          "occluded_s": [
+            0.0,
+            0.0
+          ],
+          "network_balance": 1.4710455076283324e-15,
+          "legacy_issued": 0.0,
+          "first_cut_s": 0.7920000000000006,
+          "max_root_motion_mm": 5.654503751312848e-17,
+          "opening_mm": 0.23027079736055683,
+          "offset_mm": 0.3986867950458364,
+          "water_error": 6.411199006108721e-08,
+          "blood_error": 1.7886714594279448e-13,
+          "volume_error": 1.9250975570472278e-11,
+          "supply_error": 3.290410403616055e-10,
+          "pressure_mmhg": 24.15809078016268,
+          "blood_ml": 0.005498987562497486,
+          "left_ml": 0.003062876281420403,
+          "right_ml": 0.002436111281077083,
+          "liquid_ml": 0.004116066371950849,
+          "storage_ml": 0.00029450972820407254,
+          "suction_ml": 0.0,
+          "portal_ml": 0.0010884114623415813,
+          "reverse_ml": 0.0,
+          "rgb": [
+            0.9853294374995312,
+            0.8941364511341624,
+            0.8502446917186586
+          ]
+        }
+      },
+      "readout": {
+        "first_rim_s": [
+          null,
+          null
+        ],
+        "below_limit_s": null,
+        "rise_1s_c": -0.11241789936669022
+      },
+      "trace_digest": "505b7e049e1143cfa9946c95a562d1711e047e8d1b1a926797af3d705c3a6750",
+      "wall_s": 279.57681955909356
+    },
+    {
+      "case": {
+        "group": "controls",
+        "protocol": "off",
+        "n": 3,
+        "covered": true,
+        "cut": false,
+        "height_cm": 50,
+        "share": 0.35,
+        "gap_mm": 1.3333333333333333,
+        "watts": 20
+      },
+      "summary": {
+        "task": "l4-bleed/3",
+        "engine": "atlas-l4-hemostasis/1",
+        "report_s": 4.0,
+        "stop_reason": "finish",
+        "finish": "dry",
+        "completed": true,
+        "missed_bleed": false,
+        "unnecessary_handoff": false,
+        "unchecked": false,
+        "followed": true,
+        "below_limit": true,
+        "nerve_alarm": false,
+        "pressure_alarm": false,
+        "joint_success": true,
+        "decision": {
+          "engine": "atlas-l4-hemostasis/1",
+          "latent_bleed_ml_min": 0.0,
+          "unloaded_ends_ml_min": [
+            0.0,
+            0.0
+          ],
+          "patency": [
+            1.0,
+            1.0
+          ],
+          "thermal_s": 3.9999999999996705,
+          "powered_s": 0.0,
+          "energy": {
+            "fluid": {
+              "initial_j": 0.0,
+              "wall_j": -0.0,
+              "vein_j": -0.0,
+              "liquid_j": 3.8040943703374874,
+              "storage_j": 0.14876478040212177,
+              "portal_j": 6.04215534876587,
+              "aspirated_j": 0.0,
+              "reverse_j": 0.0,
+              "displaced_j": 0.15012220220891284,
+              "returned_j": 0.0013574218067908777
+            },
+            "tissue_j": 0.0,
+            "saline_j": 0.0,
+            "solid_delta_j": -9.995014499505581,
+            "solid_vapor_j": 0.0,
+            "liquid_vapor_j": 0.0
+          },
+          "electrical_j": 0.0,
+          "heat_error": 1.0308008726781837e-14,
+          "nerve_dose": 0.0,
+          "exposure": false,
+          "gap_mm": 1.3333333333333333,
+          "grid_gap_mm": 1.3333333333333315,
+          "ring_offset_mm": 0.35889318515045915,
+          "omega_tissue_mm3": 0.0,
+          "hydraulics": {
+            "time_s": 7.5,
+            "gaps": 0,
+            "occluded_s": [
+              0.0,
+              0.0
+            ],
+            "network_balance": 6.661338147750939e-16,
+            "legacy_issued": 0.0,
+            "first_cut_s": null,
+            "max_root_motion_mm": 5.654503751312848e-17,
+            "opening_mm": 0.015567275230874977,
+            "offset_mm": 0.0,
+            "water_error": 3.5936685211627716e-08,
+            "blood_error": 0.0,
+            "volume_error": 6.088061834986749e-08,
+            "supply_error": 0.0,
+            "pressure_mmhg": 24.15144715623122,
+            "blood_ml": -0.0,
+            "left_ml": -0.0,
+            "right_ml": -0.0,
+            "liquid_ml": 0.0,
+            "storage_ml": 0.0,
+            "suction_ml": 0.0,
+            "portal_ml": 0.0,
+            "reverse_ml": 0.0,
+            "rgb": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "excess_s": 0.0,
+          "lowest_mmhg": 24.15144715623122,
+          "peak_mmhg": 24.15144715623122,
+          "inlet_ml": 11.322760035739062,
+          "aspirated_ml": 0.0,
+          "front_mm": [
+            0.0,
+            0.0
+          ],
+          "epidural_rise_c": -1.7471320510494692,
+          "finish": "dry",
+          "missed_bleed": false,
+          "unnecessary_handoff": false,
+          "unchecked": false,
+          "completed": true
+        },
+        "final": {
+          "engine": "atlas-l4-hemostasis/1",
+          "latent_bleed_ml_min": 0.0,
+          "unloaded_ends_ml_min": [
+            0.0,
+            0.0
+          ],
+          "patency": [
+            1.0,
+            1.0
+          ],
+          "thermal_s": 24.00000000000635,
+          "powered_s": 0.0,
+          "energy": {
+            "fluid": {
+              "initial_j": 0.0,
+              "wall_j": -0.0,
+              "vein_j": -0.0,
+              "liquid_j": 0.4090867241111566,
+              "storage_j": 0.14876478040212177,
+              "portal_j": 17.571202298322195,
+              "aspirated_j": 0.0,
+              "reverse_j": 0.0,
+              "displaced_j": 0.15012220220891284,
+              "returned_j": 0.0013574218067908777
+            },
+            "tissue_j": 0.0,
+            "saline_j": 0.0,
+            "solid_delta_j": -18.129053802835664,
+            "solid_vapor_j": 0.0,
+            "liquid_vapor_j": 0.0
+          },
+          "electrical_j": 0.0,
+          "heat_error": 1.0582269805234915e-14,
+          "nerve_dose": 0.0,
+          "exposure": false,
+          "gap_mm": 1.3333333333333333,
+          "grid_gap_mm": 1.3333333333333315,
+          "ring_offset_mm": 0.35889318515045915,
+          "omega_tissue_mm3": 0.0,
+          "hydraulics": {
+            "time_s": 27.5,
+            "gaps": 0,
+            "occluded_s": [
+              0.0,
+              0.0
+            ],
+            "network_balance": 6.661338147750939e-16,
+            "legacy_issued": 0.0,
+            "first_cut_s": null,
+            "max_root_motion_mm": 5.654503751312848e-17,
+            "opening_mm": 0.015567275230874977,
+            "offset_mm": 0.0,
+            "water_error": 3.5936729392029767e-08,
+            "blood_error": 0.0,
+            "volume_error": 3.652837103649838e-07,
+            "supply_error": 0.0,
+            "pressure_mmhg": 24.15144715623122,
+            "blood_ml": -0.0,
+            "left_ml": -0.0,
+            "right_ml": -0.0,
+            "liquid_ml": 0.0,
+            "storage_ml": 0.0,
+            "suction_ml": 0.0,
+            "portal_ml": 0.0,
+            "reverse_ml": 0.0,
+            "rgb": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "excess_s": 0.0,
+          "lowest_mmhg": 24.15144715623122,
+          "peak_mmhg": 24.15144715623122,
+          "inlet_ml": 67.93656021443438,
+          "aspirated_ml": 0.0,
+          "front_mm": [
+            0.0,
+            0.0
+          ],
+          "epidural_rise_c": -6.703095485788669
+        },
+        "contact": {
+          "first": {
+            "disc_mm2": 2.432849350939935,
+            "wet_mm2": 1.321738239828824,
+            "tissue_fraction": 1.0,
+            "nerve_fraction": 0.06167854153154391,
+            "wall_fraction": 0.058401723109065946
+          },
+          "second": {
+            "disc_mm2": 2.4328493509399336,
+            "wet_mm2": 1.321738239828823,
+            "tissue_fraction": 1.0,
+            "nerve_fraction": 0.0,
+            "wall_fraction": 0.05955205632297569
+          }
+        },
+        "comparison_position_mm": [
+          -0.33333333333333304,
+          -1.333333333333333,
+          -7.833333333333333
+        ],
+        "preparation": {
+          "time_s": 3.5,
+          "gaps": 0,
+          "occluded_s": [
+            0.0,
+            0.0
+          ],
+          "network_balance": 6.661338147750939e-16,
+          "legacy_issued": 0.0,
+          "first_cut_s": null,
+          "max_root_motion_mm": 5.654503751312848e-17,
+          "opening_mm": 0.015567275230874977,
+          "offset_mm": 0.0,
+          "water_error": 3.5936685211627716e-08,
+          "blood_error": 0.0,
+          "volume_error": 0.0,
+          "supply_error": 0.0,
+          "pressure_mmhg": 24.15144715623122,
+          "blood_ml": -0.0,
+          "left_ml": -0.0,
+          "right_ml": -0.0,
+          "liquid_ml": 0.0,
+          "storage_ml": 0.0,
+          "suction_ml": 0.0,
+          "portal_ml": 0.0,
+          "reverse_ml": 0.0,
+          "rgb": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "readout": {
+        "first_rim_s": [
+          null,
+          null
+        ],
+        "below_limit_s": 0.0,
+        "rise_1s_c": -0.025175067588598665
+      },
+      "trace_digest": "03819365bef2e3b5caf436dbdf312795f48abcfbc0382b826742966d85c6ed69",
+      "wall_s": 289.76151319406927
+    },
+    {
+      "case": {
+        "group": "reference",
+        "protocol": "single",
+        "n": 6,
+        "covered": true,
+        "cut": true,
+        "height_cm": 50,
+        "share": 0.35,
+        "gap_mm": 1.3333333333333333,
+        "watts": 20
+      },
+      "summary": {
+        "task": "l4-bleed/3",
+        "engine": "atlas-l4-hemostasis/1",
+        "report_s": 4.0,
+        "stop_reason": "finish",
+        "finish": "dry",
+        "completed": true,
+        "missed_bleed": false,
+        "unnecessary_handoff": false,
+        "unchecked": false,
+        "followed": true,
+        "below_limit": true,
+        "nerve_alarm": false,
+        "pressure_alarm": false,
+        "joint_success": true,
+        "decision": {
+          "engine": "atlas-l4-hemostasis/1",
+          "latent_bleed_ml_min": 0.0,
+          "unloaded_ends_ml_min": [
+            0.0,
+            0.0
+          ],
+          "patency": [
+            5.166986428187149e-280,
+            8.406549868246009e-270
+          ],
+          "thermal_s": 4.000000000000503,
+          "powered_s": 0.20000000000000015,
+          "energy": {
+            "fluid": {
+              "initial_j": 0.0,
+              "wall_j": 0.0018192275223299775,
+              "vein_j": 0.1243031716491711,
+              "liquid_j": 5.146749006694386,
+              "storage_j": 0.20607787334414704,
+              "portal_j": 7.1547159835013066,
+              "aspirated_j": 0.0,
+              "reverse_j": 0.0,
+              "displaced_j": 0.20797341007674155,
+              "returned_j": 0.0018766257815456997
+            },
+            "tissue_j": 1.3999999999999997,
+            "saline_j": 2.599999999999959,
+            "solid_delta_j": -9.294121693039262,
+            "solid_vapor_j": 0.3779922425100148,
+            "liquid_vapor_j": 0.5347089861610635
+          },
+          "electrical_j": 3.9999999999999583,
+          "heat_error": 1.5644704177716013e-14,
+          "nerve_dose": 0.010974069732378166,
+          "exposure": false,
+          "gap_mm": 1.3333333333333333,
+          "grid_gap_mm": 1.3333333333333328,
+          "ring_offset_mm": 0.36777905954114887,
+          "omega_tissue_mm3": 3.3842592592592586,
+          "hydraulics": {
+            "time_s": 7.5,
+            "gaps": 2,
+            "occluded_s": [
+              0.0,
+              0.0
+            ],
+            "network_balance": 1.4710455076283324e-15,
+            "legacy_issued": 0.0,
+            "first_cut_s": 0.7919999999999682,
+            "max_root_motion_mm": 5.602745271753554e-17,
+            "opening_mm": 0.23026656204971802,
+            "offset_mm": 0.3337398569733658,
+            "water_error": 9.490007038396298e-08,
+            "blood_error": 7.38680692216856e-14,
+            "volume_error": 7.011023356221819e-10,
+            "supply_error": 2.6820295305705753e-10,
+            "pressure_mmhg": 24.151449408411466,
+            "blood_ml": 0.008266395344804469,
+            "left_ml": 0.003102794228104222,
+            "right_ml": 0.005163601116700246,
+            "liquid_ml": 0.0014525735774709165,
+            "storage_ml": 0.00044370906902256536,
+            "suction_ml": 0.0,
+            "portal_ml": 0.006370112698311597,
+            "reverse_ml": 0.0,
+            "rgb": [
+              0.9899519355620878,
+              0.9253480893035705,
+              0.8928944902599967
+            ]
+          },
+          "excess_s": 0.0,
+          "lowest_mmhg": 24.151449408411466,
+          "peak_mmhg": 24.158090977089667,
+          "inlet_ml": 11.320518575409391,
+          "aspirated_ml": 0.0,
+          "front_mm": [
+            1.0338541666666665,
+            1.0286458333333333
+          ],
+          "epidural_rise_c": 5.769822370955012,
+          "finish": "dry",
+          "missed_bleed": false,
+          "unnecessary_handoff": false,
+          "unchecked": false,
+          "completed": true
+        },
+        "final": {
+          "engine": "atlas-l4-hemostasis/1",
+          "latent_bleed_ml_min": 0.0,
+          "unloaded_ends_ml_min": [
+            0.0,
+            0.0
+          ],
+          "patency": [
+            5.166986428187149e-280,
+            8.406549866845887e-270
+          ],
+          "thermal_s": 23.999999999989416,
+          "powered_s": 0.20000000000000015,
+          "energy": {
+            "fluid": {
+              "initial_j": 0.0,
+              "wall_j": 0.0018192275223299775,
+              "vein_j": 0.1243031716491711,
+              "liquid_j": 0.46806855824450583,
+              "storage_j": 0.20607785769386072,
+              "portal_j": 20.387946191237564,
+              "aspirated_j": 0.0,
+              "reverse_j": 0.0,
+              "displaced_j": 0.20797341007674155,
+              "returned_j": 0.0018766257815456997
+            },
+            "tissue_j": 1.3999999999999997,
+            "saline_j": 2.599999999999959,
+            "solid_delta_j": -17.848671436674174,
+            "solid_vapor_j": 0.3779922425100148,
+            "liquid_vapor_j": 0.5347089861610635
+          },
+          "electrical_j": 3.9999999999999583,
+          "heat_error": 6.537594017710363e-14,
+          "nerve_dose": 0.01249073023277987,
+          "exposure": false,
+          "gap_mm": 1.3333333333333333,
+          "grid_gap_mm": 1.3333333333333328,
+          "ring_offset_mm": 0.36777905954114887,
+          "omega_tissue_mm3": 3.3842592592592586,
+          "hydraulics": {
+            "time_s": 27.5,
+            "gaps": 2,
+            "occluded_s": [
+              0.0,
+              0.0
+            ],
+            "network_balance": 1.4710455076283324e-15,
+            "legacy_issued": 0.0,
+            "first_cut_s": 0.7919999999999682,
+            "max_root_motion_mm": 5.602745271753554e-17,
+            "opening_mm": 0.23026656204971802,
+            "offset_mm": 0.3337398569733658,
+            "water_error": 9.490007038396298e-08,
+            "blood_error": 2.448978317662133e-13,
+            "volume_error": 2.960120549116981e-07,
+            "supply_error": 2.6820295305705753e-10,
+            "pressure_mmhg": 24.151447156233793,
+            "blood_ml": 0.008266395344804469,
+            "left_ml": 0.003102794228104222,
+            "right_ml": 0.005163601116700246,
+            "liquid_ml": 5.675737894683282e-07,
+            "storage_ml": 0.00044370903532725856,
+            "suction_ml": 0.0,
+            "portal_ml": 0.007822118735689767,
+            "reverse_ml": 0.0,
+            "rgb": [
+              0.999996316756187,
+              0.9999715533739916,
+              0.99995834855457
+            ]
+          },
+          "excess_s": 0.0,
+          "lowest_mmhg": 24.151447156233793,
+          "peak_mmhg": 24.158090977089667,
+          "inlet_ml": 67.93431860697467,
+          "aspirated_ml": 0.0,
+          "front_mm": [
+            1.0338541666666665,
+            1.0286458333333333
+          ],
+          "epidural_rise_c": -5.925073177463759
+        },
+        "contact": {
+          "first": {
+            "disc_mm2": 1.6138637837626852,
+            "wet_mm2": 1.3360860059849076,
+            "tissue_fraction": 1.0,
+            "nerve_fraction": 0.053681874823641715,
+            "wall_fraction": 0.03339615123103773
+          },
+          "second": {
+            "disc_mm2": 1.6138637837626852,
+            "wet_mm2": 1.3360860059849078,
+            "tissue_fraction": 0.9999999999999999,
+            "nerve_fraction": 0.0,
+            "wall_fraction": 0.02981570662257171
+          }
+        },
+        "comparison_position_mm": [
+          -0.4166666666666661,
+          -1.416666666666666,
+          -7.916666666666667
+        ],
+        "preparation": {
+          "time_s": 3.5,
+          "gaps": 2,
+          "occluded_s": [
+            0.0,
+            0.0
+          ],
+          "network_balance": 1.4710455076283324e-15,
+          "legacy_issued": 0.0,
+          "first_cut_s": 0.7919999999999682,
+          "max_root_motion_mm": 5.602745271753554e-17,
+          "opening_mm": 0.23026656204971802,
+          "offset_mm": 0.3337398569733658,
+          "water_error": 9.458282611976504e-08,
+          "blood_error": 1.7350428855500714e-13,
+          "volume_error": 1.5375850214393325e-09,
+          "supply_error": 7.245023915910697e-11,
+          "pressure_mmhg": 24.15809079492384,
+          "blood_ml": 0.005498987487475045,
+          "left_ml": 0.0030628763025601583,
+          "right_ml": 0.002436111184914887,
+          "liquid_ml": 0.0033601518987565015,
+          "storage_ml": 0.0001137111625842497,
+          "suction_ml": 0.0,
+          "portal_ml": 0.00202512442613334,
+          "reverse_ml": 0.0,
+          "rgb": [
+            0.9824964814677135,
+            0.8800554846060248,
+            0.8335932989954946
+          ]
+        }
+      },
+      "readout": {
+        "first_rim_s": [
+          0.1,
+          1.8
+        ],
+        "below_limit_s": 1.8,
+        "rise_1s_c": 16.80623825206913
+      },
+      "trace_digest": "7f6615e2e69920897d02b766c5793de57230b60705853fe39089f20e0cc81fcc",
+      "wall_s": 4109.494853584096
+    }
+  ],
+  "stop": {
+    "utc": "2026-12-30T19:42:44+00:00",
+    "reason": "source_distribution_and_unbounded_vapor",
+    "planned": 80,
+    "saved": 9,
+    "revision": "94be576"
+  }
+}
