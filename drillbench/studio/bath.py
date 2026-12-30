@@ -159,7 +159,7 @@ class Bath:
             self.fluid, self.source, parent_h=tape.trial.world.grid.h
         )
         self.inlet = Inlet(self.fluid)
-        self.cloud.kind = self.inlet.kind
+        self.cloud.kind = self.inlet.space
         self.packing = Packing(
             self.cloud, resolution.fill, exponent=resolution.hindered_n
         )

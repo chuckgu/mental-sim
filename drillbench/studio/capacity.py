@@ -49,9 +49,12 @@ def subdivide(source, h, *, max_extinction_mm2=0.0):
 def _seeds(
     kind: wp.array3d(dtype=int), ports: wp.array3d(dtype=int), par: wp.array(dtype=int)
 ):
+    # Two wall cells serve as roots: 0 for the inlet, 1 for the rooms.
     i, j, k = wp.tid()
     idx = (i * kind.shape[1] + j) * kind.shape[2] + k
-    if kind[i, j, k] != FREE:
+    if idx == 1:
+        par[idx] = 1
+    elif kind[i, j, k] != FREE:
         par[idx] = -1
     elif i == 1 and ports[0, j, k] == 1:
         par[idx] = 0
@@ -86,7 +89,9 @@ def _join(par: wp.array(dtype=int), left: int, right: int):
 
 
 @wp.kernel
-def _links(kind: wp.array3d(dtype=int), par: wp.array(dtype=int)):
+def _links(
+    kind: wp.array3d(dtype=int), room: wp.array3d(dtype=int), par: wp.array(dtype=int)
+):
     i, j, k = wp.tid()
     if kind[i, j, k] != FREE:
         return
@@ -99,35 +104,52 @@ def _links(kind: wp.array3d(dtype=int), par: wp.array(dtype=int)):
         _join(par, idx, idx - row)
     if kind[i, j, k - 1] == FREE:
         _join(par, idx, idx - 1)
+    if room[i, j, k] == 1:
+        _join(par, idx, 1)
 
 
 @wp.kernel
 def _connected(
-    kind: wp.array3d(dtype=int), par: wp.array(dtype=int), out: wp.array3d(dtype=int)
+    kind: wp.array3d(dtype=int),
+    par: wp.array(dtype=int),
+    out: wp.array3d(dtype=int),
+    space: wp.array3d(dtype=int),
 ):
     i, j, k = wp.tid()
     label = kind[i, j, k]
+    held = label
     if label == FREE:
-        idx = (i * kind.shape[1] + j) * kind.shape[2] + k
-        if _root(par, idx) != 0:
+        root = _root(par, (i * kind.shape[1] + j) * kind.shape[2] + k)
+        if root != 0:
             label = POCKET
+        if root > 1:
+            held = POCKET
     out[i, j, k] = label
+    space[i, j, k] = held
 
 
 class Inlet:
-    """Six-connected component of the actual inlet. Does not alter fluid faces."""
+    """Six-connected component of the actual inlet. Does not alter fluid faces.
+
+    `kind` calls all other water a pocket. `room` marks cells of a real space,
+    such as the one below a lamina. In `space` they count as water even while
+    the burr plugs the only way in, so powder may stay there. Closed water
+    without a room is an unresolved gap between tool and bone.
+    """
 
     def __init__(self, f):
         self.water = f
+        self.room = wp.zeros(f.box.shape, dtype=int, device=f.device)
         self.kind = wp.zeros(f.box.shape, dtype=int, device=f.device)
+        self.space = wp.zeros(f.box.shape, dtype=int, device=f.device)
         self.parent = wp.zeros(math.prod(f.box.shape), dtype=int, device=f.device)
 
     def refresh(self):
         f = self.water
         for kernel, args in (
             (_seeds, [f.kind, f.section, self.parent]),
-            (_links, [f.kind, self.parent]),
-            (_connected, [f.kind, self.parent, self.kind]),
+            (_links, [f.kind, self.room, self.parent]),
+            (_connected, [f.kind, self.parent, self.kind, self.space]),
         ):
             wp.launch(
                 kernel, f.box.shape, inputs=args, device=f.device, record_tape=False

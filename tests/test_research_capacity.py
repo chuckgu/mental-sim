@@ -100,6 +100,51 @@ class CapacityTests(unittest.TestCase):
         self.assertTrue((abs(xyz[down, 1]) < b.pitch * 0.5).all())
         self.assertAlmostEqual(p.source.volume_mm3.sum(), 0.21)
 
+    def test_powder_stays_in_a_space_that_the_burr_plugs(self):
+        """A closed space below a plate is water. A gap round the burr is not."""
+        f = Fluid()
+        b = f.box
+        x, y, z = b.xyz
+        plate = (abs(z + 3.0) < 1.0) & (np.hypot(x, y) > 1.5)
+        f.update(
+            np.broadcast_to(plate, b.shape),
+            Boundary(tip=(0.0, 0.0, -3.0), irrigation=0.0),
+            reset=True,
+        )
+        below = np.broadcast_to(z < -4.0, b.shape)
+        src = Source(
+            np.zeros(1),
+            np.array([[2.0, 0.0, -5.0]]),
+            np.zeros((1, 3)),
+            np.array([0.055]),
+            np.array([2000.0]),
+            np.array([1.0e-4]),
+            np.zeros(1, int),
+        )
+        for known in (False, True):
+            water = Inlet(f)
+            if known:
+                water.room.assign((below & (f.kind.numpy() == FREE)).astype(np.int32))
+            water.refresh()
+            inside = below & (f.kind.numpy() == FREE)
+            # The wound bleeds only into water that reaches the inlet.
+            self.assertEqual(set(water.kind.numpy()[inside]), {POCKET})
+            space = water.space.numpy()
+            self.assertEqual(set(space[inside]), {FREE if known else POCKET})
+            above = np.broadcast_to(z > -2.0, b.shape)
+            np.testing.assert_array_equal(space[above], water.kind.numpy()[above])
+            p = Particles(f, src)
+            p.end = 1
+            p.status.zero_()
+            packing = Packing(p)
+            packing.enforce(water.space)
+            if known:
+                packing.report()
+                np.testing.assert_allclose(p.position.numpy()[0], [2.0, 0.0, -5.0])
+            else:
+                with self.assertRaisesRegex(RuntimeError, "Inaccessible"):
+                    packing.report()
+
     def test_both_phases_share_one_capacity_even_at_walls(self):
         f = Fluid(Chamber(1 / 6))
         f.update(
