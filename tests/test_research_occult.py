@@ -3,6 +3,8 @@
 from dataclasses import asdict
 import math
 from unittest import TestCase
+import numpy as np
+from drillbench.studio.field_view import pack, unpack, COUNTS
 
 from drillbench.studio.hydraulics import Bleeding, Circuit, Supply
 from drillbench.studio.occult import (
@@ -161,6 +163,7 @@ class Trial(TestCase):
                 {
                     "time_s",
                     "transmission_rgb",
+                    "view",
                     "mouth_mm",
                     "height_cm",
                     "irrigation",
@@ -191,6 +194,7 @@ class Trial(TestCase):
             with self.assertRaises(ValueError):
                 e.step(finish("bleeding"))
         self.assertEqual(records[0][0], records[1][0])
+        np.testing.assert_array_equal(records[0][0].view, records[1][0].view)
         self.assertNotEqual(records[0][1], records[1][1])
 
     def test_sensor_channels_are_separate_and_no_time_is_charged_for_reports(self):
@@ -198,7 +202,16 @@ class Trial(TestCase):
             seen = []
 
             def policy(o):
-                seen.append(asdict(o))
+                self.assertFalse(o.view.flags.writeable)
+                self.assertEqual(o.view.shape, (36, 36, 3))
+                np.testing.assert_allclose(
+                    np.average(o.view.reshape(-1, 3), axis=0, weights=COUNTS.ravel())
+                    / 255.0,
+                    o.transmission_rgb,
+                    atol=0.5 / 255.0,
+                )
+                seen.append(dict(asdict(o), view=pack(o.view)))
+                np.testing.assert_array_equal(unpack(seen[-1]["view"]), o.view)
                 return finish("unchecked")
 
             run = inspect(self.tape, policy, mode=mode)
@@ -241,7 +254,9 @@ class Trial(TestCase):
     def test_early_report_is_final_and_does_not_mutate_the_clock(self):
         e = Entry(self.tape)
         first = e.observe()
-        self.assertEqual(e.step(finish("dry")), first)
+        after = e.step(finish("dry"))
+        self.assertEqual(after, first)
+        np.testing.assert_array_equal(after.view, first.view)
         self.assertEqual(e.result(), e.result())
 
     def test_failures_and_deadline_override_a_dry_claim(self):

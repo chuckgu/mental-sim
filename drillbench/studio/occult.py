@@ -5,11 +5,13 @@ distinct experimental instruments. All rates and thresholds concern this
 synthetic apparatus only.
 """
 
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, field, replace
 import math
 from time import perf_counter
 
-from . import bleed
+import numpy as np
+
+from . import bleed, field_view
 from .hydraulics import Circuit, Supply, Tube
 from .wound import Lesion
 
@@ -115,6 +117,9 @@ class Observation:
     irrigation: bool
     valve: bool
     vacuum_mmhg: float
+    view: np.ndarray | None = field(
+        default=None, kw_only=True, compare=False, repr=False
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -180,14 +185,26 @@ class Entry(bleed.Entry):
         )
         self.bath.total = DURATION_US
         self.action = Control()
-        self.trace = [bleed._row(self, self.bath.state())]
+        self._last_reading = None
+        self.trace = [self._sample()]
         self._elapsed = perf_counter() - self._start
 
     @property
     def done(self):
         return self.terminal is not None or super().done
 
+    def _sample(self):
+        row = bleed._row(self, self.bath.state())
+        o = row["observation"]
+        o["view"] = field_view.pack(o["view"])
+        return row
+
     def observe(self):
+        # The admitted rays have already been computed by the optical meter.
+        # Reuse the host arrays without another GPU read or a second ray cast.
+        if self._last_reading is not self.reading:
+            self._view = field_view.combine(self.tau, self.path.mm)
+            self._last_reading = self.reading
         b = self.bath
         a = self.action
         record = (
@@ -200,13 +217,15 @@ class Entry(bleed.Entry):
             a.vacuum_mmhg,
         )
         if self.mode == "pressure":
-            return Pressure(*record, b.fluid.pressure)
+            return Pressure(*record, b.fluid.pressure, view=self._view)
         if self.mode == "flow":
             r = b.last_flow
             return Flow(
-                *record, *(bleed.indicated(q) for q in (r.inlet, r.outlet, r.suction))
+                *record,
+                *(bleed.indicated(q) for q in (r.inlet, r.outlet, r.suction)),
+                view=self._view,
             )
-        return Observation(*record)
+        return Observation(*record, view=self._view)
 
     def step(self, command):
         if self.done or type(command) not in (Control, Finish):
@@ -223,7 +242,7 @@ class Entry(bleed.Entry):
             obs = self.observe()
         else:
             obs = super().step(command)
-            self.trace.append(bleed._row(self, self.bath.state()))
+            self.trace.append(self._sample())
         self._elapsed = perf_counter() - self._start
         return obs
 
