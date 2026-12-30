@@ -134,7 +134,7 @@ def _partition(
         after += (surplus - (used - before)) / c
         spent[i, j, k] = used
         if code >= _SOLID and active != 0:
-            mean = wp.float64(0.5) * (wp.min(old[i, j, k], boil) + wp.min(after, boil))
+            mean = wp.min(boil, wp.float64(0.5) * (old[i, j, k] + after))
             inv = one / (_ABS + mean)
             omega[i, j, k] += dt * wp.exp(_J - _E * inv)
             dose[i, j, k] += dt * _RATE * wp.exp(_N * (_INV - inv))
@@ -205,6 +205,9 @@ class PhaseExchange(Exchange):
     def _excite(self, power_w):
         """An electrical drive can now read the decoded local state."""
 
+    def _gather(self):
+        """A deformed surface can transfer heat to reference parcels here."""
+
     def _exchange(self, dt, power_w):
         q = self.field
         b = self.carrier
@@ -247,6 +250,7 @@ class PhaseExchange(Exchange):
             q.external,
             shape=q.shape,
         )
+        self._gather()
         q.input_j += power_w * dt
         f._launch(
             _partition,
