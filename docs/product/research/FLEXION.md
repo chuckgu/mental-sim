@@ -263,7 +263,19 @@ python -m scripts.research.flex_episode .build/flex --out .build/flex.json
    달라지면 흡인만의 효과로 보고하지 않는다.
 3. 첫 접촉 시각, 접촉 지속 시간과 판정, 최대 반력·변위·흡인력,
    변형으로 새로 열린 액체 칸과 그 안의 속력, 영상 변화, 개창 면적과
-   수지를 대조한다. 경막을 깎는 두 조건은 정맥로 유무와 무관하게 같은
+   수지를 대조한다. 경막 위의 뼈를 깎는 두 조건은 정맥로 유무와 무관하게 같은
    버 반력과 변위를 내야 한다. 현재는 일반 공간 압력을 조직에 걸지
    않기 때문이다. 두 시간 간격을 대조한 값으로 수렴 차수를 정하지
    않는다. 미접촉이나 수치 실패도 공개한다.
+
+[실행과 대조](../../../scripts/research/flex_pair.py)에서 기계 간격이 줄어도
+100 ms 동안의 하중은 단계별 지속 시간으로 가중해 기록한다.
+근접 시 관과 버가 지령을 받는 시각을 포함해 두 밸브 조건의 지령과
+실제 위치를 모두 대조한다. 기구 위치는 관측 때 10⁻⁸ mm 이내로
+비교한다. 재현하려면 새 광로의 기록을 만든 디렉터리와 추가 실험의
+디렉터리를 따로 둔다. 비교표의 기준 네 건은 `ec15264`에서 만들었다.
+
+```sh
+python -m scripts.research.flex_pair .build/pairs --reference .build/flex
+python -m scripts.research.flex_pair .build/pairs --reference .build/flex --out .build/pairs.json
+```

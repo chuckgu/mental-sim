@@ -129,8 +129,8 @@ def measure(env, obs):
     )
 
 
-def protocol(name):
-    window = WindowTask(CASES[name])
+def protocol(name, *, build=WindowTask):
+    window = build(CASES[name])
     b = window.entry.bath
     diagnostics = []
     tube = name == "tube-dura"
