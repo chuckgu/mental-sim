@@ -139,13 +139,13 @@ def measure(tape, name, resolution):
     )
 
 
-def report():
+def report(**physics):
     wp.init()
     raw = []
     for width, name in ((0.0, "beside"), (3.0, "none")):
         tape = record(Experiment(width=width), capture=False)
         for n in (3, 6):
-            r = measure(tape, name, Resolution(1 / n))
+            r = measure(tape, name, Resolution(1 / n, **physics))
             print(
                 r["path"],
                 n,
@@ -173,10 +173,12 @@ def report():
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out", type=Path, required=True)
-    out = p.parse_args().out
+    p.add_argument("--hindered", type=float, default=0.0)
+    args = p.parse_args()
+    out = args.out
     if out.exists():
         p.error("Output already exists")
-    rows = report()
+    rows = report(hindered_n=args.hindered)
     with out.open("x") as f:
         json.dump(rows, f, allow_nan=False, indent=2)
         f.write("\n")

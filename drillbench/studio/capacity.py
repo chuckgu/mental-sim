@@ -463,7 +463,7 @@ def _peak(amount: wp.array(dtype=wp.int64), stats: wp.array(dtype=int)):
 class Packing:
     """End-of-interval non-overlap projection for weighted parcels."""
 
-    def __init__(self, particles, fill=PACKING):
+    def __init__(self, particles, fill=PACKING, *, exponent=0.0):
         if not 0.5 <= fill <= 0.64:
             raise ValueError("Unsupported packing assumption")
         self.fill = fill
@@ -491,6 +491,11 @@ class Packing:
         self._history.released = particles.release_us
         self._history.recent = alloc(cells, wp.int64)
         self._history.hits = alloc((n, 5))
+        self.concentration = None
+        if exponent:
+            from .suspension import Concentration
+
+            self.concentration = Concentration(particles, fill, exponent)
 
     def enforce(self, kind):
         p = self.p
@@ -578,6 +583,9 @@ class Packing:
         launch(
             _deposits, n, p.position, p.status, f.origin, h, ny, nz, self.weight, p.bed
         )
+
+        if self.concentration is not None:
+            self.concentration.update(p, self.weight)
 
     def history(self):
         """Volume-weighted concentration of corrections. Counters never steer motion."""

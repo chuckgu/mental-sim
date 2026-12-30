@@ -13,7 +13,7 @@ from .particles import Particles, DENSE
 from .capacity import Inlet, Packing, subdivide, PACKING
 from .outlet import outlets
 from .saline import IRRIGATION, NU, transmission, pump_ml_min
-from .wet import ENGINE, PROJECTED
+from .wet import ENGINE, PROJECTED, SUSPENSION
 from .momentum import Momentum
 
 
@@ -27,9 +27,12 @@ class Resolution:
     convection: bool | None = None
     coupling_s: float | None = None
     offset_s: float | None = 0.0
+    hindered_n: float = 0.0
 
     @property
     def engine(self):
+        if self.hindered_n:
+            return SUSPENSION
         return ENGINE if self.inertia else PROJECTED
 
     def __post_init__(self):
@@ -41,6 +44,9 @@ class Resolution:
             type(self.inertia) is bool
             and type(self.convection) is bool
             and (self.inertia or not self.convection)
+            and type(self.hindered_n) in (float, int)
+            and 0.0 <= self.hindered_n <= 6.0
+            and (self.convection or not self.hindered_n)
             and 0.0001 <= self.step_s <= self.flow_s <= 0.02
             and 0.1 <= self.pitch <= 2 / 3
             and 0.50 <= self.fill <= 0.64
@@ -136,7 +142,9 @@ class Bath:
         )
         self.inlet = Inlet(self.fluid)
         self.cloud.kind = self.inlet.kind
-        self.packing = Packing(self.cloud, resolution.fill)
+        self.packing = Packing(
+            self.cloud, resolution.fill, exponent=resolution.hindered_n
+        )
         g = tape.trial.world.grid
         self.mapping = self.fluid.box.index_map(g)
         self.seconds = np.r_[0.0, tape.trial.samples["time_s"]]

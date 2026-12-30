@@ -261,6 +261,7 @@ def _motion(
     history: wp.array2d(dtype=wp.vec3),
     final_step: wp.array(dtype=int),
     bed: wp.array(dtype=wp.int64),
+    hindrance: wp.array(dtype=float),
 ):
     a = wp.tid()
     state = status[a]
@@ -326,15 +327,21 @@ def _motion(
         r = (p - _centre(c, origin, h)) / h + wp.vec3(0.5)
         u = _current(face, c, r)
         slip = wp.length(v - u)
-        k0 = _drag(slip, d, beta)
+        # H = (1-phi)^n is the reduction in terminal slip. Evaluate
+        # the entire isolated nonlinear drag at slip/H, not just its
+        # Stokes prefactor. At zero volume fraction the original law holds.
+        gain = float(1.0)
+        if hindrance.shape[0] > 1:
+            gain = hindrance[_id(c, kind.shape[1], kind.shape[2])]
+        k0 = gain * _drag(slip * gain, d, beta)
         maxspeed = wp.max(wp.length(v), wp.length(u) + wp.length(gravity) / beta)
         step = wp.min(remaining, wp.min(dt, 0.45 * h / wp.max(1.0, maxspeed)))
         # Resolve the initial nonlinear drag transient. Stiff Stokes relaxation
         # and constant gravity are integrated in closed form at frozen drag.
-        if slip / k0 > 0.005 * h and k0 > 1.1 * beta:
+        if slip / k0 > 0.005 * h and k0 > 1.1 * beta * gain:
             step = wp.min(step, 0.35 / k0)
         mid = v + _decay(0.5 * k0 * step) * (u + gravity / k0 - v)
-        drag = _drag(wp.length(mid - u), d, beta)
+        drag = gain * _drag(wp.length(mid - u) * gain, d, beta)
         eq = u + gravity / drag
         dv = _decay(drag * step) * (eq - v)
         dx = eq * step - dv / drag
@@ -427,6 +434,7 @@ class Particles:
         ]
         self.graph = None
         self.bed = wp.zeros(1, dtype=wp.int64, device=self.device)
+        self.hindrance = wp.ones(1, dtype=float, device=self.device)
         self.history = wp.empty((1, 1), dtype=wp.vec3, device=self.device)
         self.final_step = wp.empty(1, dtype=int, device=self.device)
 
@@ -529,5 +537,6 @@ class Particles:
             self.history,
             self.final_step,
             self.bed,
+            self.hindrance,
         ]
         wp.launch(_motion, self.end, inputs=args, device=self.device, record_tape=False)
