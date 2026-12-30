@@ -78,11 +78,24 @@ def main():
     p = ArgumentParser(description=__doc__)
     p.add_argument("controls", type=Path)
     p.add_argument("--grid", type=Path)
+    p.add_argument(
+        "--replication",
+        type=Path,
+        help="Fresh, exact coarse reruns made by the grid solver",
+    )
     opts = p.parse_args()
     data = json.loads(opts.controls.read_text())
     fine = json.loads(opts.grid.read_text()) if opts.grid else None
+    paired_data = data
+    if opts.replication:
+        from .wash_replication import verify
+
+        if not fine:
+            p.error("Replication requires the grid file")
+        paired_data = json.loads(opts.replication.read_text())
+        verify(data, paired_data, fine["profile"])
     if data["group"] != "controls" or (
-        fine and (fine["group"] != "grid" or data["profile"] != fine["profile"])
+        fine and (fine["group"] != "grid" or paired_data["profile"] != fine["profile"])
     ):
         p.error("Use controls and grid tables from the same engine")
     for path in PATHS:
@@ -112,8 +125,13 @@ def main():
                 changed = reversals(fine_cells[a], fine_cells[b], primary=False)
                 if changed:
                     print("Q2/Q1", path, "lift", "grid", a, b, *changed)
+            matches = {
+                c["choice"]: c
+                for c in paired_data["cells"]
+                if c["path"] == path and c["withdraw"]
+            }
             paired = {
-                name: pair_grids(cells[name], c) for name, c in fine_cells.items()
+                name: pair_grids(matches[name], c) for name, c in fine_cells.items()
             }
             if cells.keys() != paired.keys():
                 p.error("Missing grid pairs")

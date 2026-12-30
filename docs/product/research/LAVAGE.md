@@ -357,6 +357,20 @@ python -m scripts.research.wash_pairs controls.json --grid grid.json
 작은 절댓값을 넘는지 확인한다. 격자 세분에 따른 순서 역전도 별도로 센다.
 이 비교는 순위나 통계적 유의성을 부여하지 않는다.
 
+계산 코드가 바뀌면 서로 다른 지문을 가진 두 표를 곧바로 짝짓지 않는다.
+[재실행 검사](../../../scripts/research/wash_replication.py)는 새 코드로 1/3 mm
+대조군 중 격자 비교에 쓰일 30개 시점만 분기 없이 다시 계산한다. 장치,
+Warp 버전, 과제와 설정이 같아야 한다. 각 시점의 10 Hz 전체 이력, 정지 전
+구간과 집계의 지문, 경과 시간 비용을 제외한 모든 공개 수치가 일치해야 한다.
+홈 안 석션 시점 0의 두 경로는 기존 두 번의 GPU 배열 지문과도 대조한다.
+하나라도 다르면 비교를 중단한다. 새 계산은 격자 비교에만 쓰며 200회
+표나 표본 보충 기준을 바꾸지 않는다.
+
+```sh
+python -m scripts.research.wash_replication controls.json .build/matched --out matched.json
+python -m scripts.research.wash_pairs controls.json --grid grid.json --replication matched.json
+```
+
 ## 버 후퇴와 바닥 관측
 
 [과제](../../../drillbench/studio/wet.py) · [광학 적분](../../../drillbench/studio/turbidity.py) · [재현](../../../scripts/research/withdrawal.py) · [원자료](../../../benchmarks/withdrawal.json) · [시험](../../../tests/test_research_withdrawal.py)
