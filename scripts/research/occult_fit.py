@@ -6,7 +6,7 @@ from itertools import product
 import json
 from pathlib import Path
 
-from .occult_area import AreaRule, FRAMES, VALID
+from .occult_area import AreaRule, Bounds, Unresolved, FRAMES, VALID
 
 DEVELOPMENT = (
     Path(__file__).resolve().parents[2] / "benchmarks" / "occult_development.json"
@@ -30,7 +30,7 @@ class Example:
         return self.counts[-1] - self.counts[0]
 
 
-def fit(rows):
+def _validate(rows):
     if sorted((e.r_out, e.pair_source, e.dry) for e in rows) != list(labels()) or any(
         type(e.dry) is not bool
         or len(e.counts) != FRAMES
@@ -40,6 +40,11 @@ def fit(rows):
         raise ValueError(
             "Expected four distinct development pairs with complete movies"
         )
+
+
+def fit(rows):
+    """Replay only the initial, rejected change-of-area experiment."""
+    _validate(rows)
 
     def loss(twice):
         misses = sum(not e.dry and 2 * e.delta <= twice for e in rows)
@@ -74,6 +79,44 @@ def reproduce(obj):
     return fit(rows)
 
 
+def _edges(rows):
+    _validate(rows)
+    dry = max(max(r.counts[-4:]) for r in rows if r.dry)
+    vein = min(min(r.counts[-4:]) for r in rows if not r.dry)
+    return dry, vein
+
+
+def limits(rows):
+    dry, vein = _edges(rows)
+    return Bounds(dry, vein) if dry < vein else Unresolved()
+
+
+def terminal_study(rows):
+    dry, vein = _edges(rows)
+    rule = limits(rows)
+    rejected = study(rows)
+    examples = rejected.pop("examples")
+    return dict(
+        frames=FRAMES,
+        valid_bins=VALID,
+        green_below_byte=128,
+        final_times_s=[29.7, 29.8, 29.9, 30.0],
+        dry_max_fraction=dry / VALID,
+        vein_min_fraction=vein / VALID,
+        status="separated" if isinstance(rule, Bounds) else "indistinguishable",
+        rule=asdict(rule) if isinstance(rule, Bounds) else None,
+        rejected_growth=rejected,
+        examples=examples,
+    )
+
+
+def reconstruct(obj):
+    rows = [Example(**e) for e in obj["examples"]]
+    if terminal_study(rows) != obj:
+        raise ValueError("Cannot reproduce final area limits from development frames")
+    return limits(rows)
+
+
 def frozen():
     """The benchmark runner never fits a threshold to its own records."""
     if not FROZEN_SHA256 or not DEVELOPMENT.is_file():
@@ -81,4 +124,4 @@ def frozen():
     raw = DEVELOPMENT.read_bytes()
     if sha256(raw).hexdigest() != FROZEN_SHA256:
         raise ValueError("Changed development record")
-    return reproduce(json.loads(raw))
+    return reconstruct(json.loads(raw))
