@@ -80,6 +80,26 @@ OPENBLAS_NUM_THREADS=1 .studio-env/bin/python -m scripts.research.rf_study .buil
 OPENBLAS_NUM_THREADS=1 .studio-env/bin/python -m scripts.research.rf_study .build/rf-trials --out .build/rf-trials.json
 ```
 
+### 기록으로 다시 계산하는 항목
+
+[검산기](../../../scripts/research/rf_reconcile.py)는 31개 공개 기록에서
+접촉 조건과 순서, 전력과 펄스 길이로 구한 전기 에너지, 조직별 배분,
+압력 해제 시 유량과 네 장의 보고 판정을 다시 계산한다. 냉각 중 뒤늦게
+0.1 mL/min 이하가 되어도 이미 제출한 판정을 고치지 않는다.
+신경 노출과 수압 경보에는 관찰 종료까지의 기록을 쓴다.
+
+시간별 기록이 있으면 `--records`도 지정한다. 모든 통전 구간에서
+첫 전류 계산이 켜는 순간에 있었는지 확인하고 각 전류장 해가 적용된
+시간과 전력, 조직 비율을 곱해 더한다. 마지막 해부터 끈 순간까지도
+20 ms를 넘으면 실패다. 이 적분과 열장의 누적 조직 입력을 대조한다.
+물을 따라 나간 잠열은 이미 액체 엔탈피에 포함돼 액체의 누적 증발열을
+전체 에너지에서 또 빼지 않는다. 원본 시계열의 마지막 네 관측을 풀어
+공개된 녹색 칸 수와도 대조한다.
+
+```sh
+python -m scripts.research.rf_reconcile .build/rf-trials.json --records .build/rf-trials
+```
+
 ## 지수 열원으로 계산한 9회와 중단 근거
 
 [실행 순서대로 보존한 9회](../../../benchmarks/bipolar-exponential.json) · [부분 기록 검사](../../../scripts/research/bipolar_stop.py) · [누락·혼입 시험](../../../tests/test_research_bipolar_stop.py)
