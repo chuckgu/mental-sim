@@ -48,7 +48,8 @@
 최대 0.22 mm로 제한한다. 이 크기와 색은 **표시용 가정**이다. 세척 중 단면은
 관 끝을 따라가고 두 공구가 비켰을 때는 홈 중앙으로 돌아온다. 내시경의
 부유물 산란색도 가정이다. 광학 적분, 물리 격자와 판정에는 표시 개수나
-표시 두께를 쓰지 않는다. 퇴적 광물 총량에는 공구나 수조의 퇴적도 들어가므로
+표시 두께를 쓰지 않는다. 관성과 점성을 계산한 유동을 그린다. 별도 난류
+모형은 없으며 난류 해석 검증도 하지 않았다. 퇴적 광물 총량에는 공구나 수조의 퇴적도 들어가므로
 평가의 홈 퇴적 광물과 구별한다.
 
 ## 관이 움직이는 세척 과제
@@ -247,6 +248,52 @@ python -m scripts.research.ceiling --out ceiling.json
 python -m scripts.research.optical_sampling --out optical_sampling.json
 python -m scripts.research.packet_control optical_sampling.json --out packet_control.json
 ```
+
+## 세척 정책 비교 절차
+
+[실행](../../../scripts/research/wash_study.py) · [기준과 집계](../../../scripts/research/wash_series.py) · [이력 분기](../../../scripts/research/wash_branch.py) · [회복 재판정](../../../scripts/research/wash_recovery.py) · [시험](../../../tests/test_research_wash_series.py)
+
+합성 후궁과 같은 기계 기록으로 계산 시점에 따른 변동을 잰다. 시점의 개수는
+환자, 독립 시편, 독립 수술의 수를 뜻하지 않는다. 다음 절차를 첫 표 전에 정했다.
+
+1. **1/3 mm, 200회.** 좁은 진입·쓸기 × 흡입 없음·버 옆·포털·정지 후·홈 안
+   × 버 후퇴·고정 × 10시점이다. 형상 갱신의 시작을 0~9 ms로 1 ms씩 옮긴다.
+   기계 이력 2 ms, 형상 간격 10 ms, 유동·입자 1 ms, 정책 100 ms는 같다.
+   각 시점은 별도 절반 표본을 뽑고 같은 시점은 정책끼리 짝짓는다.
+2. **표본 검사.** 위 [회복 판정](#회복-판정)의 2%p 기준을 적용한다.
+   추가 대상으로 정해진 조건만 0.5~9.5 ms의 10개 시점을 섞어 한 번 더 판정한다.
+   경계 시각에 걸친 유동 간격은 나눠서 계산한다. 첫 검사 수치와 모든 시도를
+   보존한다. 시점 간 표준편차는 n−1로 나눈 표본 표준편차다.
+3. **1/6 mm, 30회.** 후퇴하는 두 경로와 다섯 정책만 시점 0·3·6 ms에서
+   1/3 mm와 짝지어 본다. 3회로 절반 표본 기준에 합격했다고 보지 않는다.
+   격자 차이는 같은 정책의 광물 흡입률·홈 퇴적 광물·가시율과 회복에서 직접
+   확인한다. 용량 보정 누적량은 원인 파악용이다. 같은 시점에서 정책 간 차이보다
+   격자 차이가 크거나 순서가 달라지면 순위를 매기지 않는다. 버 고정은 미이탈로
+   회복을 얻을 수 없으므로 후퇴와의 대조에만 쓴다.
+4. **독립 재실행.** 같은 시점에 아직 공구나 명령이 갈리지 않은 구간은 한 번
+   계산한다. 분기 직전 고체, 입자, 이전 압력·속도, 물성·보정 이력, 관 위치를
+   복사한다. 모든 후퇴·고정 쌍의 정지까지의 관측 지문이 같아야 한다.
+   두 경로의 홈 안 석션과 후퇴 시점 0은 같은 GPU에서 분기 없이 두 번 더 돌려
+   관측과 수지의 재현, 10 Hz의 유속·입자·시야 배열의 비트 일치를 검사한다.
+   이 재현 실험은 표에서 추가 시도로 세지 않는다. 계산 시간에는 수중 초기화,
+   공유 구간의 원래 비용, 분기 복사와 해당 가지의 이력이 포함된다. 기계 기록
+   생성, 렌더, 파일 기록은 제외한다.
+
+```sh
+python -m scripts.research.wash_study .build/lavage --groups controls --repeat
+python -m scripts.research.wash_study .build/lavage --groups controls --out controls.json
+python -m scripts.research.wash_recovery .build/lavage --threshold 0.8 --out diagnostic.json
+python -m scripts.research.wash_study .build/lavage --groups grid
+python -m scripts.research.wash_study .build/lavage --groups grid --out grid.json
+```
+
+각 시도의 `samples_10hz`는 로컬 작업 디렉터리에 남긴다. 항목에는 두 Q의
+투과율·바닥 가시율과 절반 표본, 퇴적 덮임, 광물과 골수의 상태별 부피,
+누적 흡입량, 관의 목표와 실제 위치, 접촉과 실패가 있다. 마지막 충돌은
+100 ms보다 짧은 간격에서 끝날 수 있다. 내보내기 전에는 90% 기준으로
+시계열에서 직접 다시 계산해 회복 시각과 대조한다. 80% 예시는 보관한 시도를
+다르게 읽어 보는 **진단용**이다. 공식 판정과 시도 횟수는 바뀌지 않는다.
+공개 기록에는 시계열 지문과 시도별 요약, 모든 조건의 집계를 넣는다.
 
 ## 버 후퇴와 바닥 관측
 
