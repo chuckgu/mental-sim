@@ -132,14 +132,22 @@ class TissueSurface:
     def gap(self, y, offset):
         return float((self.rim @ (self.rest_heights - y)).min() + offset)
 
-    def loading(self, y, offset):
+    def _blocked(self, y, offset):
         # The datum is the highest point under the rim. Subtract the rest
         # sample before adding offset to avoid creating loads at r/2.
         u = self.mouth
         gaps = np.full(u.z.size, np.inf)
         gaps[self.valid] = self.top - u.z.ravel()[self.valid] - self.rim @ y
         clearance = gaps.reshape(u.z.shape).min(axis=1) + offset
-        blocked = np.clip(1.0 - 2.0 * clearance / u.bore, 0.0, 1.0)
+        return np.clip(1.0 - 2.0 * clearance / u.bore, 0.0, 1.0)
+
+    def sectors(self, y, offset):
+        """Open fraction at each azimuth, including the missing surface area."""
+        return 1.0 - self._blocked(y, offset) * self.mouth.fraction
+
+    def loading(self, y, offset):
+        u = self.mouth
+        blocked = self._blocked(y, offset)
         weights = blocked @ self.weights
         total = float(weights.sum())
         s = 1.0 - total / u.sectors
