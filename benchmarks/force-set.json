@@ -1,0 +1,74 @@
+{
+  "criterion": "retain MSE <= minimum MSE + SE at minimum, n=6 paired rows",
+  "candidate_count": 8,
+  "summary": {
+    "size:constant": {
+      "mse": 0.05836065853120069,
+      "se": 0.024934253984145786
+    },
+    "size:speed": {
+      "mse": 0.06956549500724275,
+      "se": 0.024468267448740987
+    },
+    "size:bite": {
+      "mse": 0.04916238467043874,
+      "se": 0.0184481018887536
+    },
+    "size:speed+bite": {
+      "mse": 0.054306362757144816,
+      "se": 0.017654301336117374
+    },
+    "size-slip:constant": {
+      "mse": 0.05613842914200104,
+      "se": 0.0212264418578559
+    },
+    "size-slip:speed": {
+      "mse": 0.040358433051198,
+      "se": 0.012946157997382496
+    },
+    "size-slip:bite": {
+      "mse": 0.061100811878525806,
+      "se": 0.02027819832762928
+    },
+    "size-slip:speed+bite": {
+      "mse": 0.056085196997865995,
+      "se": 0.01979359031125573
+    }
+  },
+  "cutoff_mse": 0.0533045910485805,
+  "retained": [
+    "size:bite",
+    "size-slip:speed"
+  ],
+  "inner_fit_sha256": "4c98b22a3fe0d7a64de85b7caae402a983a17fd9e397ee6646760d6052df84ad",
+  "train_ids": [
+    2,
+    3,
+    4,
+    6,
+    7,
+    8
+  ],
+  "coefficients": {
+    "size:bite": {
+      "u_ref": 4.242170766006846,
+      "size_exp": 1.0174947145627581e-24,
+      "speed_exp": 0.0,
+      "normal_ratio": 1.5015724876752845,
+      "rub_mpa": 0.030553294508464793,
+      "ratio_speed_exp": 0.0,
+      "ratio_size_exp": -0.2983665135592103,
+      "speed_floor": 3.3510321638291125
+    },
+    "size-slip:speed": {
+      "u_ref": 2.1784494840777895,
+      "size_exp": 0.02895413641420843,
+      "speed_exp": -0.8999999999999999,
+      "normal_ratio": 2.523373110960339,
+      "rub_mpa": 0.053821566933783656,
+      "ratio_speed_exp": 0.4647608746238431,
+      "ratio_size_exp": 0.0,
+      "speed_floor": 3.3510321638291125
+    }
+  }
+}

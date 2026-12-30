@@ -14,6 +14,7 @@ from ..atlas import BASE
 
 
 FROZEN = BASE / "benchmarks/local-force.json"
+FORCE_SET = BASE / "benchmarks/force-set.json"
 # Dry diamond wheel: effective edge count is unknown. Use the same proxy as
 # the default fixture and expose the alternative counts in extrapolations.
 EFFECTIVE_EDGES = 4
@@ -50,10 +51,13 @@ class LocalLaw:
         return u, ratio, rub
 
 
-@lru_cache(maxsize=1)
-def frozen():
-    dataset = json.loads(FROZEN.read_text(encoding="ascii"))
-    return LocalLaw(**dataset["coefficients"])
+@lru_cache(maxsize=2)
+def frozen(name):
+    """Explicit branch, no implicit choice of the lowest training error."""
+    dataset = json.loads(FORCE_SET.read_text(encoding="ascii"))
+    if name not in dataset["retained"]:
+        raise ValueError("Force law outside the locked uncertainty set")
+    return LocalLaw(**dataset["coefficients"][name])
 
 
 @dataclass(frozen=True, slots=True)
