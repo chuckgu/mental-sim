@@ -181,3 +181,6 @@ python -m scripts.research.aspiration_study .build/approach --surface --out .bui
 python -m scripts.research.aspiration_boundary benchmarks/surface-aspiration.json .build/close
 python -m scripts.research.aspiration_boundary benchmarks/surface-aspiration.json .build/close --out .build/aspiration-boundary.json
 ```
+
+전체 노출면에 가로·길이·높이 방향을 남긴 후속 시험은
+[편심과 측방 반력의 사전 조건](VECTOR.md)을 따른다.
