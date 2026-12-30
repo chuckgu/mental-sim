@@ -2997,3 +2997,110 @@ td.title > small {
     animation-duration: 0s !important;
   }
 }
+
+.sceneKey {
+  position: absolute;
+  pointer-events: none;
+  border: 1px solid #3e586d91;
+  background: #091622da;
+  color: #ebf4fc;
+  font-size: 11.5px;
+  line-height: 1.5;
+  padding: 7px 10px;
+  border-radius: 7px;
+  backdrop-filter: blur(4px);
+}
+#goalKey {
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  color: #77f6d5;
+  white-space: nowrap;
+}
+#flowKey {
+  left: 17px;
+  top: 68px;
+  display: grid;
+  gap: 4px;
+  font-size: 11px;
+}
+#flowKey span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#flowKey b {
+  font: 600 12px var(--mono);
+}
+#flowRate {
+  color: #f98b90;
+  margin-left: 4px;
+}
+.flowLegend i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff383f;
+}
+.flowLegend i:nth-of-type(2) {
+  background: #67ecd3;
+  margin-left: 6px;
+}
+.heatScale {
+  width: 56px;
+  height: 6px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #ff5e12, #fff46b);
+}
+.cameraButtons {
+  min-width: 0;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.cameraActions,
+.cameraButtons button {
+  flex-shrink: 0;
+}
+@media screen and (max-width: 1290px) {
+  .cameraButtons button {
+    padding-inline: 6px;
+  }
+}
+@media screen and (max-width: 675px) {
+  .cameraButtons button {
+    padding-inline: 4px;
+  }
+  #flowKey {
+    left: 8px;
+    top: 52px;
+    font-size: 10px;
+    padding: 6px;
+    gap: 2px;
+  }
+  #flowKey b {
+    font-size: 10px;
+  }
+  .heatScale {
+    width: 35px;
+  }
+  #goalKey {
+    bottom: 34px;
+    font-size: 10px;
+    padding: 5px;
+  }
+}
+@media screen and (max-width: 460px) {
+  #flowKey {
+    top: auto;
+    bottom: 3px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+  }
+  #flowKey span {
+    justify-content: center;
+  }
+  #flowKey .flowLegend {
+    display: none;
+  }
+}

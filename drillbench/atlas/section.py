@@ -22,10 +22,23 @@ def pixel(x, z):
     return round(320 + (x - X) * S), round(320 - (z - Z) * S)
 
 
-def sample(field, y, origin, unit):
-    yy = round((y - origin[1]) / unit)
+def plane_at(field, y, y0, unit):
+    """Interpolate an XZ plane at the physical superior coordinate, no wrapping."""
+    pos = (y - y0) / unit
+    if not 0 <= pos <= field.shape[1] - 1:
+        return np.zeros(field.shape[::2], dtype="f")
+    lo = int(pos)
+    mix = pos - lo
+    left = field[:, lo, :].astype("f")
+    if not mix:
+        return left
+    return left + (field[:, lo+1, :] - left) * float(mix)
+
+
+def sample(field, y, origin, unit, *, linear=False):
+    plane = plane_at(field, y, origin[1], unit) if linear else field[:, round((y-origin[1])/unit), :].astype("f")
     return cv.remap(
-        field[:, yy, :].T.astype("f"),
+        plane.T,
         ((SX - origin[0]) / unit).astype("f"),
         ((SZ - origin[2]) / unit).astype("f"),
         cv.INTER_LINEAR,
@@ -39,13 +52,18 @@ def section(e, bias=0, *, axis=None):
     if rig:
         bias=rig.bias
         axis=e.measured_axis()
-    raw = sample(e.bone.hu, y, -ZERO, 1)
+    def read(field, origin, spacing):
+        return sample(field, y, origin, spacing, linear=rig is not None)
+
+    raw = read(e.bone.hu, -ZERO, 1)
     gray = np.clip((raw + 170) * 0.18, 10, 225)
     im = np.clip(gray[:, :, None] * [0.92, 1.0, 1.03] + [3, 7, 13], 0, 255).astype("u1")
-    stock = sample(e.stock.field, y, LO, STEP)
-    base = sample(e.bone.initial, y, LO, STEP)
-    context = sample(e.bone.src, y, -ZERO, 1)
+    stock = read(e.stock.field, LO, STEP)
+    base = read(e.bone.initial, LO, STEP)
+    context = read(e.bone.src, -ZERO, 1)
     outside = (SX < LO[0]) | (SX > HI[0]) | (SZ < LO[2]) | (SZ > HI[2])
+    if rig is not None and not LO[1] <= y <= HI[1]:
+        outside = np.ones_like(outside)
     stock[outside] = base[outside] = context[outside]
     live = stock >= 0.5
     im[live] = np.clip(im[live] * [1.19, 1.04, 0.88] + [46, 39, 24], 0, 255)
@@ -84,7 +102,7 @@ def section(e, bias=0, *, axis=None):
             )
     n = e.network
     if n.peak:
-        hot = sample(n.temp, y, ORIGIN, DX)
+        hot = read(n.temp, ORIGIN, DX)
         alpha = np.clip(hot * 0.68, 0, 0.86)[:, :, None]
         im = (im * (1 - alpha) + [253, 91, 38] * alpha).astype("u1")
     # Project all three branches onto the section regardless of Y.

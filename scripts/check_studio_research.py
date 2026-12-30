@@ -125,9 +125,14 @@ def check(browser, port, folder=None, axe=None):
     wait_scene(85, "rig_access", "A")
     print("Studio loaded", flush=True)
     shot("spine", True)
-    for selector in ["arm", "detail", "cut", "interface"]:
+    for selector in ["arm", "detail", "cut", "response", "interface"]:
         click(selector)
         shot(selector)
+        if selector in ("cut", "response", "interface"):
+            assert get("#gl").get_attribute("data-caps") == "on"
+        if selector == "response":
+            assert int(get("#gl").get_attribute("data-particles")) > 0
+            assert float(get("#flowRate").inner_text()) > 0
     click("control")
     wait_scene(85, "rig_access", "A")
     until("document.getElementById('compare').value==='1'")

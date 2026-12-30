@@ -58,6 +58,7 @@ const cameras = [
   ["detail", L("작업 부위", "Site")],
   ["cut", L("절단면", "Section")],
   ["interface", L("조직 접촉", "Contact")],
+  ["response", L("유량·열", "Flow")],
 ];
 const tabs = [
   ["signals", L("측정값", "Signals")],
@@ -121,6 +122,12 @@ function layout() {
    </div>
    <svg id="compass" viewBox="0 0 64 64" aria-hidden="true"></svg>
    <span id="scale"></span>
+  <span id="goalKey" class="sceneKey" hidden></span>
+  <div id="flowKey" class="sceneKey" hidden>
+   <span>${L("합성 회로", "Model circuit")}<b id="flowRate"></b> a.u./s</span>
+   <span class="flowLegend"><i></i>${L("열림", "Opened")} <b id="flowOpen"></b> <i></i>${L("차단 ≥80%", "Seal ≥80%")} <b id="flowSeal"></b></span>
+   <span>${L("단면 열", "Heat")} 0<i class="heatScale"></i>2.4+ a.u.</span>
+  </div>
    <button id="tipOffscreen" hidden>${L("공구 위치 보기", "Locate tool")} ${icon("arrow-up-right", 13)}</button>
    <div id="loading" class="row">${icon("loader-circle", 18)}<span id="loadingLabel">${L("CT와 시험대를 준비합니다", "Preparing CT and rig")}</span></div>
    <div id="lost" class="errorMsg" hidden>${L("3D 연결 복구 중", "Restoring 3D context")}</div>
@@ -588,9 +595,11 @@ function events() {
     const focus = s.packet.focus;
     if (await seek(focus))
       s.view?.changeView(
-        s.packet.trace[focus].tool === "probe" && s.packet.project.policy !== "rig_heat"
-          ? "interface"
-          : "cut",
+        s.packet.project.policy === "rig_heat"
+          ? "response"
+          : s.packet.trace[focus].tool === "probe"
+            ? "interface"
+            : "cut",
       );
   });
   bind("control", () => load("control", doc()));

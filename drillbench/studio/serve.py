@@ -37,6 +37,7 @@ from .catalog import Catalog, Conflict, Missing, clean_document
 from .core import MAX_PATHS, PROGRAMS, Runtime, asset_id, check, integer, score
 from .jobs import Worker, groups
 from .observations import sensor
+from .section import fields, targets, attenuation
 
 CACHE = BASE / ".build/studio/meshes"
 WEB = BASE / "web/studio"
@@ -58,6 +59,7 @@ STATIC = {
         for n in (
             "app",
             "view",
+            "planes",
             "locales",
             "ui",
             "icons",
@@ -302,6 +304,7 @@ class Service:
                         geo.extend(encode(item))
                     self.previews[code] = dict(
                         geo=geo,
+                        goal=targets(w.bone, w.stock.field),
                         layer_center=w.bone.bottom + float(w.tissue.p.fit[0]),
                         limit=w.bone.limit,
                         case=code,
@@ -310,7 +313,9 @@ class Service:
                 return self.previews[code]
             if op == "inspect":
                 e.asset(d["case"])
-                return rig.inspect_rig(e.lab, d["case"], rig.Rig.from_json(d["rig"]))
+                result = rig.inspect_rig(e.lab, d["case"], rig.Rig.from_json(d["rig"]))
+                result["ct"] = attenuation(e.lab.get(d["case"]).b, result["start"][1])
+                return result
             if op == "save":
                 doc = clean_document(d["document"])
                 e.validate(doc["project"])
@@ -397,6 +402,7 @@ class Service:
                 geo=geo,
                 scope=jpeg(img),
                 section=jpeg(section(state)),
+                fields=fields(state),
                 limit=state.bone.limit,
                 layer_center=state.bone.bottom + float(state.tissue.p.fit[0])
                 if focus is not None

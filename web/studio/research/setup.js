@@ -241,6 +241,7 @@ export async function editSetup(s) {
           ...geo,
           pose: proof.pose,
           preview: true,
+          fields: { y_mm: y, ct: proof.ct, goal: geo.goal },
           plan: [proof.start, proof.end],
           stats: {
             x,
@@ -377,7 +378,7 @@ export async function editSetup(s) {
   });
   bind("create", async () => {
     const cfg = read();
-    if (await s.run({ ...cfg, view: "cut" })) s.config = null;
+    if (await s.run({ ...cfg, view: cfg.policy === "rig_heat" ? "response" : "cut" })) s.config = null;
   });
   bind("cancelSetup", () => {
     s.config = null;

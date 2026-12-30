@@ -1,6 +1,7 @@
 // Fixture, CT and robot transforms are expressed in millimetres.
 import { L, tissues } from "./locales.js";
-import { $, show, select, api } from "./ui.js";
+import { $, show, select } from "./ui.js";
+import { cutaway } from "./planes.js";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const unpack = (str, T) => {
@@ -16,6 +17,7 @@ try {
   renderer = new THREE.WebGLRenderer({
     canvas: $("gl"),
     antialias: true,
+    stencil: true,
     alpha: true,
     preserveDrawingBuffer: true,
   });
@@ -117,12 +119,19 @@ function block(x, y, z, w, h, d, color) {
   piece.position.set(x, y, z);
   return piece;
 }
-block(55, -197, -79, 474, 886, 42, 0x224559);
-block(55, -197, -104, 461, 870, 8, 0x152837);
+const bench = new THREE.Group();
+stand.add(bench);
+for (const part of [
+  block(55, -197, -79, 474, 886, 42, 0x224559),
+  block(55, -197, -104, 461, 870, 8, 0x152837),
+  ...[-163, 273].flatMap((x) => [-611, 211].map((y) => block(x, y, -192, 23, 26, 170, 0x172734))),
+  ...[-177, 287].map((x) => block(x, -197, -58, 7, 853, 4, 0x708a99)),
+])
+  bench.add(part);
+const fixturePost = block(0, 38, -58, 139, 207, 1, 0x263e4f);
 const mount = block(134, -492, -56.5, 170, 170, 3, 0x839daa);
 const support = block(134, -492, -56.5, 130, 130, 1, 0x273d4d);
-for (const x of [-163, 273]) for (const y of [-611, 211]) block(x, y, -192, 23, 26, 170, 0x172734);
-for (const x of [-177, 287]) block(x, -197, -58, 7, 853, 4, 0x708a99);
+
 block(0, 38, -52, 160, 236, 12, 0x398592);
 for (let y of [-32, 1, 34, 68, 100]) block(0, y, -37, 29, 12, 18, 0x556e7a);
 
@@ -140,6 +149,7 @@ let fixed = [],
   moving = [],
   loaded = null;
 const plane = new THREE.Plane(V(0, 1, 0), 8);
+const slices = cutaway(scene, plane, renderer);
 function meshPiece(a) {
   const pos = Float32Array.from(unpack(a.v, Int16Array), (x) => x * 0.01);
   const g = geometry(pos, unpack(a.f, a.large ? Uint32Array : Uint16Array));
@@ -182,6 +192,7 @@ function removeParts(items) {
 const views = {
   interface: [[-3.8, -8, 19], [-0.12, -1, 0.08], 13],
   cut: [[-5, -8, 27], [-0.27, -1, 0.13], 34],
+  response: [[-5, -8, 24], [-0.16, -1, 0.09], 14],
   detail: [[-5, -8, 31], [-0.64, -0.42, 1], 32],
   spine: [[0, 0, 15], [-0.95, 0.42, 1.16], 135],
   arm: [[60, -197, 195], [-1.6, -1, 0.91], 913],
@@ -221,8 +232,9 @@ function configure() {
   for (const obj of fixed.concat(moving)) {
     const tag = obj.userData.tag;
     obj.visible = !hiddenLayers.has(tag < 50 ? 23 : tag);
-    obj.material.clippingPlanes = mode === "cut" || mode === "interface" ? [plane] : [];
+    obj.material.clippingPlanes = ["cut", "interface", "response"].includes(mode) ? [plane] : [];
   }
+  slices.showMode(mode, hiddenLayers, visiblePlan || currentFrame?.preview);
   if (overlay) overlay.visible = !!(visiblePlan || currentFrame?.preview) && mode !== "arm";
   dirty = true;
 }
@@ -244,9 +256,14 @@ export function refreshScene() {
   dirty = true;
   draw();
 }
+let seq = 0;
 export async function displayScene(frame) {
+  const request = ++seq;
   if (loaded !== frame.case) {
-    const geo = await (await fetch("/" + frame.case + ".json")).json();
+    const response = await fetch("/" + frame.case + ".json");
+    if (!response.ok) throw new Error(L("척추 형상을 불러올 수 없습니다.", "Could not load anatomy."));
+    const geo = await response.json();
+    if (request !== seq) return;
 
     removeParts(fixed);
     fixed = geo.map(meshPiece);
@@ -255,6 +272,10 @@ export async function displayScene(frame) {
   removeParts(moving);
   moving = frame.geo.map(meshPiece);
   currentFrame = frame;
+  if (frame.fields?.vessels) {
+    const [x, y, z] = frame.fields.vessels[0];
+    views.response[0] = [x, y, z + 0.58];
+  } else if (mode === "response") changeView("cut");
   const cfg = frame.project?.rig || world.defaults;
   hasPose = !!frame.pose;
   frame.pose?.forEach((v, i) => {
@@ -264,17 +285,37 @@ export async function displayScene(frame) {
   if (frame.pose) {
     const [baseX, baseY, baseZ] = frame.pose[0];
     mount.position.set(baseX, baseY, baseZ - 1.5);
-    support.visible = baseZ > -55;
-    support.position.set(baseX, baseY, (baseZ - 58) * 0.5);
-    support.scale.z = Math.max(0.01, baseZ + 55);
-    const mid = V(0, 0, 0),
-      bounds = new THREE.Box3();
-    for (const v of frame.pose) bounds.expandByPoint(V(...v));
-    bounds.expandByPoint(V(-170, -610, -110)).expandByPoint(V(274, 205, 0));
-    const center = bounds.getCenter(mid),
-      ext = bounds.getSize(V(0, 0, 0));
-    views.arm[0] = center.toArray();
-    views.arm[2] = Math.max(897, 0.88 * ext.y, 1.15 * ext.z);
+    // Adapt only the illustrative bench to the physical base pose. It is not a collider.
+    const x1 = Math.min(-182, baseX - 110),
+      x2 = Math.max(292, baseX + 110);
+    const y1 = Math.min(-640, baseY - 110),
+      y2 = 246,
+      top = Math.min(-58, baseZ - 3);
+    bench.scale.set((x2 - x1) / 474, (y2 - y1) / 886, 1);
+    bench.position.set(x1 + 182 * bench.scale.x, y1 + 640 * bench.scale.y, top + 58);
+    fixturePost.visible = top < -58;
+    fixturePost.position.z = (top - 58) / 2;
+    fixturePost.scale.z = Math.max(0.01, -58 - top);
+    support.visible = baseZ - 3 > top;
+    support.position.set(baseX, baseY, (baseZ - 3 + top) / 2);
+    support.scale.z = Math.max(0.01, baseZ - 3 - top);
+    const eye = V(...views.arm[1]).normalize();
+    const right = V(0, 0, 1).cross(eye).normalize(),
+      up = eye.clone().cross(right);
+    const bounds = new THREE.Box2();
+    function extent(p, radius) {
+      const h = p.dot(right),
+        v = p.dot(up);
+      for (const d of [-radius, radius]) bounds.expandByPoint(new THREE.Vector2(h + d, v + d));
+    }
+    for (const v of frame.pose) extent(V(...v), 89);
+    extent(V(0, 0, 0), 104);
+    for (const x of [x1, x2])
+      for (const y of [y1, y2]) for (const z of [top - 219, top]) extent(V(x, y, z), 0);
+    const center = bounds.getCenter(new THREE.Vector2()),
+      size = bounds.getSize(new THREE.Vector2());
+    views.arm[0] = right.multiplyScalar(center.x).addScaledVector(up, center.y).toArray();
+    views.arm[2] = 1.14 * Math.max(size.y, size.x / 1.2);
   }
   const toolName = frame.stats.tool,
     r = frame.stats.tool_radius ?? { drill: 1.65, probe: 0.73, blade: 0.45 }[toolName];
@@ -287,6 +328,7 @@ export async function displayScene(frame) {
   shaft.position.z = (cfg.tcp + 178) / 2;
   if (frame.layer_center != null) views.interface[0] = [-3.8, -8, frame.layer_center - 1.3];
   plane.constant = -frame.stats.y;
+  slices.set(frame, fixed.concat(moving));
   tipPoint = hasPose ? V(frame.stats.x, frame.stats.y, frame.stats.z) : null;
   updateOverlay(frame);
   configure();
@@ -305,7 +347,7 @@ function draw() {
     renderer.setSize(w, h, false);
   const [aim, eye, height] = views[mode],
     center = V(...aim).add(pan);
-  const alongZ = mode === "cut" || mode === "arm" || mode === "interface",
+  const alongZ = ["cut", "arm", "interface", "response"].includes(mode),
     up = alongZ ? V(0, 0, 1) : V(0, 1, 0);
   const v = V(...eye)
     .normalize()
@@ -348,7 +390,7 @@ function markWorld(w, h) {
       [53, tissues[53], "#ffd459", 0.59],
       [50, tissues[50], "#86d1fc", 0.79],
     ];
-    if (tipPoint) labels.push([0, L("공구 끝", "Tool tip"), "#77edcf", 0.24]);
+    if (tipPoint && !hiddenLayers.has(91)) labels.push([0, L("공구 끝", "Tool tip"), "#77edcf", 0.24]);
     for (const [tag, label, color, ty] of labels) {
       let point = tipPoint;
       if (tag) {
@@ -406,7 +448,7 @@ function markWorld(w, h) {
     $("marks").innerHTML = out;
     return;
   }
-  if (tipPoint && mode !== "detail" && zoom > 0.46 && zoom < 1.7) {
+  if (tipPoint && !["detail", "response"].includes(mode) && zoom > 0.46 && zoom < 1.7) {
     const labels =
       mode === "spine" && !hiddenLayers.has(23)
         ? [
@@ -427,6 +469,7 @@ function markWorld(w, h) {
             ],
           ];
     for (const [point, label, side, color] of labels) {
+      if (point === tipPoint && hiddenLayers.has(91)) continue;
       const ndc = point.clone().project(cam);
       const x = ((ndc.x + 1) * w) / 2,
         y = ((1 - ndc.y) * h) / 2;
