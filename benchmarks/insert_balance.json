@@ -1,0 +1,352 @@
+{
+  "protocol": "unpowered-insert/1",
+  "preparation": {
+    "complete": true,
+    "volume_error_mm3": 6.821210263296962e-13,
+    "removed_mm3": 109.0222922909259,
+    "work_error_j": 1.60770678589656e-13,
+    "through_s": 14.414000000001483,
+    "peak_force_n": 3.0401503889054027,
+    "alarm_s": 0.0,
+    "jump_mm": 0.02072746857453247,
+    "elapsed_s": 21.067999999999202,
+    "passes": 9,
+    "pitch_mm": 0.3333333333333339,
+    "exit_mm": [
+      -4.900001506112943,
+      1.4999948042213873,
+      4.899999533308943
+    ]
+  },
+  "gap_mm": 0.9551381517293134,
+  "trials": [
+    {
+      "cut": false,
+      "movement": "9d0082abae0d8b32d8ab98ff60bd35768491c9fda1361bddae652a41390ebe3c",
+      "samples": [
+        {
+          "label": "approach",
+          "time_s": 0.85,
+          "gaps": 0,
+          "blood_ml": -0.0,
+          "rgb": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "open_ends": [
+            0,
+            0
+          ]
+        },
+        {
+          "label": "traverse",
+          "time_s": 1.4000000000000001,
+          "gaps": 0,
+          "blood_ml": -0.0,
+          "rgb": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "open_ends": [
+            0,
+            0
+          ]
+        },
+        {
+          "label": "withdraw",
+          "time_s": 2.25,
+          "gaps": 0,
+          "blood_ml": -0.0,
+          "rgb": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "open_ends": [
+            0,
+            0
+          ]
+        },
+        {
+          "label": "exchange",
+          "time_s": 2.75,
+          "gaps": 0,
+          "blood_ml": -0.0,
+          "rgb": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "open_ends": [
+            0,
+            0
+          ]
+        },
+        {
+          "label": "lower",
+          "time_s": 3.5,
+          "gaps": 0,
+          "blood_ml": -0.0,
+          "rgb": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "open_ends": [
+            0,
+            0
+          ]
+        },
+        {
+          "label": "contact",
+          "time_s": 4.5,
+          "gaps": 0,
+          "blood_ml": -0.0,
+          "rgb": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "open_ends": [
+            0,
+            0
+          ]
+        },
+        {
+          "label": "lift",
+          "time_s": 5.25,
+          "gaps": 0,
+          "blood_ml": -0.0,
+          "rgb": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "open_ends": [
+            0,
+            0
+          ]
+        },
+        {
+          "label": "inspect",
+          "time_s": 5.75,
+          "gaps": 0,
+          "blood_ml": -0.0,
+          "rgb": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "open_ends": [
+            0,
+            0
+          ]
+        }
+      ],
+      "summary": {
+        "time_s": 5.75,
+        "gaps": 0,
+        "occluded_s": [
+          0.0,
+          0.0
+        ],
+        "network_balance": 6.661338147750939e-16,
+        "legacy_issued": 0.0,
+        "first_cut_s": null,
+        "max_root_motion_mm": 5.654510977403246e-17,
+        "opening_mm": 0.004853832923438106,
+        "offset_mm": 0.0,
+        "water_error": 3.5936685211627716e-08,
+        "blood_error": 0.0,
+        "volume_error": 0.0,
+        "supply_error": 0.0,
+        "pressure_mmhg": 24.15144715623122,
+        "blood_ml": -0.0,
+        "left_ml": -0.0,
+        "right_ml": -0.0,
+        "liquid_ml": 0.0,
+        "storage_ml": 0.0,
+        "suction_ml": 0.0,
+        "portal_ml": 0.0,
+        "reverse_ml": 0.0,
+        "rgb": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "supply": {
+        "height_cm": 50.0,
+        "vacuum_mmhg": null,
+        "outlet_open": true
+      },
+      "dt_s": 0.001
+    },
+    {
+      "cut": true,
+      "movement": "9d0082abae0d8b32d8ab98ff60bd35768491c9fda1361bddae652a41390ebe3c",
+      "samples": [
+        {
+          "label": "approach",
+          "time_s": 0.85,
+          "gaps": 0,
+          "blood_ml": -0.0,
+          "rgb": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "open_ends": [
+            0,
+            0
+          ]
+        },
+        {
+          "label": "traverse",
+          "time_s": 1.4000000000000001,
+          "gaps": 2,
+          "blood_ml": 0.0007818651776843599,
+          "rgb": [
+            0.9899694720005203,
+            0.9581206435879368,
+            0.9509946350011861
+          ],
+          "open_ends": [
+            1,
+            1
+          ]
+        },
+        {
+          "label": "withdraw",
+          "time_s": 2.25,
+          "gaps": 2,
+          "blood_ml": 0.002691432323985629,
+          "rgb": [
+            0.9599000525724605,
+            0.78368516782125,
+            0.7247964850153281
+          ],
+          "open_ends": [
+            1,
+            1
+          ]
+        },
+        {
+          "label": "exchange",
+          "time_s": 2.75,
+          "gaps": 2,
+          "blood_ml": 0.0038144657201766956,
+          "rgb": [
+            0.9768150845239977,
+            0.8667755054851918,
+            0.8226465330855158
+          ],
+          "open_ends": [
+            1,
+            1
+          ]
+        },
+        {
+          "label": "lower",
+          "time_s": 3.5,
+          "gaps": 2,
+          "blood_ml": 0.005498987562497486,
+          "rgb": [
+            0.9765607202018195,
+            0.8605120616037675,
+            0.8149900712897966
+          ],
+          "open_ends": [
+            1,
+            1
+          ]
+        },
+        {
+          "label": "contact",
+          "time_s": 4.5,
+          "gaps": 2,
+          "blood_ml": 0.007745010999361714,
+          "rgb": [
+            0.9888766199326273,
+            0.9180889185630714,
+            0.883006855698553
+          ],
+          "open_ends": [
+            1,
+            1
+          ]
+        },
+        {
+          "label": "lift",
+          "time_s": 5.25,
+          "gaps": 2,
+          "blood_ml": 0.009429528257264303,
+          "rgb": [
+            0.9852497005036481,
+            0.8966277220530526,
+            0.855044683127941
+          ],
+          "open_ends": [
+            1,
+            1
+          ]
+        },
+        {
+          "label": "inspect",
+          "time_s": 5.75,
+          "gaps": 2,
+          "blood_ml": 0.01055253974035093,
+          "rgb": [
+            0.9663679847963805,
+            0.8072243754165593,
+            0.7463519254303242
+          ],
+          "open_ends": [
+            1,
+            1
+          ]
+        }
+      ],
+      "summary": {
+        "time_s": 5.75,
+        "gaps": 2,
+        "occluded_s": [
+          0.0,
+          0.0
+        ],
+        "network_balance": 1.4710455076283324e-15,
+        "legacy_issued": 0.0,
+        "first_cut_s": 0.7920000000000006,
+        "max_root_motion_mm": 5.654510977403246e-17,
+        "opening_mm": 0.23066711361491016,
+        "offset_mm": 0.39878551886889496,
+        "water_error": 6.411199006108721e-08,
+        "blood_error": 2.298160896890332e-13,
+        "volume_error": 9.901589907563452e-09,
+        "supply_error": 6.583533658482079e-09,
+        "pressure_mmhg": 24.158093051658813,
+        "blood_ml": 0.01055253974035093,
+        "left_ml": 0.005589652370347124,
+        "right_ml": 0.0049628873700038045,
+        "liquid_ml": 0.006223093457588185,
+        "storage_ml": 0.00018087796983680754,
+        "suction_ml": 0.0,
+        "portal_ml": 0.004148568312923511,
+        "reverse_ml": 0.0,
+        "rgb": [
+          0.9663679847963805,
+          0.8072243754165593,
+          0.7463519254303242
+        ]
+      },
+      "supply": {
+        "height_cm": 50.0,
+        "vacuum_mmhg": null,
+        "outlet_open": true
+      },
+      "dt_s": 0.001
+    }
+  ]
+}

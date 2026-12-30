@@ -38,6 +38,19 @@ class Patch:
         self.center, thick = fixture(code) if source is None else fit_bone(source)
         self.code = code
         self.shift = (thick - 12) * 0.055 + offset
+        self._build(scale, nonlinear)
+
+    @classmethod
+    def under_window(cls):
+        """CT-free insert beneath a prepared window. The block takes the flanks."""
+        p = cls.__new__(cls)
+        p.center = np.zeros(3)
+        p.code = "insert"
+        p.shift = 0.0
+        p._build(1.0, True, flanks=False)
+        return p
+
+    def _build(self, scale, nonlinear, *, flanks=True):
         self.points = []
         self.ids = []
         self.faces = [[] for _ in range(4)]
@@ -56,7 +69,7 @@ class Patch:
             0.61,
             True,
         )
-        for sign in [-1, 1]:
+        for sign in (-1, 1) if flanks else ():
             self.tube(
                 3,
                 20,
