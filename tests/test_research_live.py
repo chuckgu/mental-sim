@@ -6,7 +6,7 @@ from dataclasses import replace
 import numpy as np
 
 from drillbench.studio import bleed, live
-from drillbench.studio.lamina import Experiment, Lamina, TOP
+from drillbench.studio.lamina import RADIUS, TOP, Experiment, Lamina
 from drillbench.studio.occult import Control as Valves, Rig
 from drillbench.studio.sweep import Script
 from drillbench.studio.wet import irrigate, leave, route
@@ -95,6 +95,20 @@ class Commands(unittest.TestCase):
         self.assertLess(np.abs(off).max(), 1.0e-9)
         self.assertEqual(s["set_rpm"].max(), 0.0)
         self.assertEqual(len(part.parcels), 0)
+
+    def test_start_pose_and_spindle_are_settings(self):
+        place = (0.0, -THIN.width / 2, RADIUS)
+        plain = live.Machine(THIN)
+        same = live.Machine(THIN, start_mm=place, rpm=plain.spindle)
+        down = live.Motion((*place[:2], RADIUS - 0.2), 2.5, 80000.0)
+        a, b = (m.run(100_000, down(m.world)).samples for m in (plain, same))
+        self.assertGreater(a["removed_mm3"].sum(), 0.0)
+        np.testing.assert_array_equal(a, b)
+        high = live.Machine(THIN, start_mm=(0.5, 0.0, 4.0), rpm=0.0)
+        np.testing.assert_allclose(high.start - TOP, (0.5, 0.0, 4.0))
+        self.assertEqual(high.spindle, 0.0)
+        s = high.run(20_000, live.Motion()(high.world)).samples
+        self.assertEqual((s["rpm"].max(), s["load_n"].max()), (0.0, 0.0))
 
     def test_invalid_commands(self):
         for bad in (

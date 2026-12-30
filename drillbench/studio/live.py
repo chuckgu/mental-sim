@@ -60,8 +60,20 @@ class Motion:
 class Machine:
     """The cutting engine and its growing record."""
 
-    def __init__(self, case=Experiment(), *, h=1 / 3, dt=DT, capture=False):
-        self.world = w = Sweep(case, h=h, dt=dt)
+    def __init__(
+        self,
+        case=Experiment(),
+        *,
+        h=1 / 3,
+        dt=DT,
+        capture=False,
+        start_mm=None,
+        rpm=None,
+    ):
+        start = None if start_mm is None else TOP + np.array(start_mm, float)
+        self.world = w = Sweep(case, h=h, dt=dt, start=start)
+        if rpm is not None:
+            w.drive.set_rpm = w.drive.rpm = float(rpm)
         self.log = Recorder(w, capture)
         self.openings = Openings(w)
         self.start = w.drive.target.copy()
@@ -151,7 +163,8 @@ class LiveRun(ChamberRun):
         self._clock()
         self.total = self.horizon_us
         self.tip0 = self.machine.start - TOP
-        self.tip0[2] = RADIUS
+        if abs(self.tip0[2] - RADIUS) < 1.0e-9:
+            self.tip0[2] = RADIUS
 
     def rotor(self):
         if not len(self.tape.trial.samples):
@@ -253,10 +266,10 @@ class LiveRun(ChamberRun):
 class Entry(bleed.Entry):
     """10 Hz commands for the arm, the tube and the reservoir together."""
 
-    def __init__(self, machine, *, sensor=False, **settings):
+    def __init__(self, machine, *, sensor=False, build=LiveRun, **settings):
         settings.setdefault("resolution", bleed.DEFAULT_ACCESS)
         self.machine = machine
-        self.bath = LiveRun(machine, **settings)
+        self.bath = build(machine, **settings)
         self.sensor = sensor
         self.meter = Aperture(self.bath.cloud)
         self.bath.meters.append(self.meter)

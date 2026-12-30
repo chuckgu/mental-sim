@@ -185,6 +185,10 @@ class ChamberRun(Bath):
         p, rpm = super().rotor()
         return p, 0.0 if self.paused else rpm
 
+    def _stock(self, tick):
+        """Solid cells of the specimen on the liquid grid."""
+        return self.tape.solid(tick, fluid=True)[self.mapping]
+
     def _refresh(self):
         pos = Boundary(*self.rotor(), self.motion.mouth, irrigation=0.0)
         i = self.tick()
@@ -196,7 +200,7 @@ class ChamberRun(Bath):
             return
         stock = None
         if self.stamp != tag:
-            stock = self.tape.solid(i, fluid=True)[self.mapping]
+            stock = self._stock(i)
         self.stamp = tag
         self.last = pos
         self.fluid.geometry(stock, pos, sources=self.wound)

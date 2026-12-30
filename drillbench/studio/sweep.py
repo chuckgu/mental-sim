@@ -52,7 +52,7 @@ class Frame:
 class Sweep:
     """World state at the 500 Hz mechanical boundary. Policy sees observe() only."""
 
-    def __init__(self, case=Experiment(), *, h=1 / 3, dt=DT):
+    def __init__(self, case=Experiment(), *, h=1 / 3, dt=DT, start=None):
         if not isinstance(case, Experiment) or dt not in (0.001, 0.002, 0.004, 0.0005):
             raise ValueError("Unsupported milling experiment")
         self.case, self.dt = case, dt
@@ -61,7 +61,8 @@ class Sweep:
         self.axial = entry_limit()
         self.entry_until = -math.inf
         self.alarm, self.hold = self.axial
-        start = TOP + np.array([0.0, -case.width / 2, g.mill.radius])
+        if start is None:
+            start = TOP + np.array([0.0, -case.width / 2, g.mill.radius])
         robot = Robot(start, location=start)
         self.drive = Drive(
             g,
