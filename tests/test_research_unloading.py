@@ -95,6 +95,7 @@ class JointAperture(TestCase):
         self.assertEqual(x["floor_rgb"], rows[-1]["floor"])
         self.assertAlmostEqual(x["longest_s"], 0.3)
         self.assertEqual(x["clear_samples"], 7)
+        self.assertEqual((x["open_rays"], x["floor_rays"]), (4, 4))
         s.update(combined_q1_recovery_s=None, combined_recovery_s=None)
         self.assertAlmostEqual(sight(s, rows[:-1])["longest_s"], 0.2)
         with self.assertRaises(ValueError):

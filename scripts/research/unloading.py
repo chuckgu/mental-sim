@@ -93,7 +93,7 @@ def sight(summary, trace):
     """Independently reconstruct sustained joint visibility, keeping a single clear sample."""
     if not trace:
         raise ValueError("Empty optical trace")
-    result = {}
+    result = dict(floor_rays=trace[-1]["floor_rays"], open_rays=trace[-1]["open_rays"])
     clear = summary["cleared_s"]
     for tag in ("", "_q1"):
         start = delay = longest = None
