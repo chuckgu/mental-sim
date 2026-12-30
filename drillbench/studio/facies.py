@@ -24,6 +24,7 @@ from .veil import _at, _splat
 wp.set_module_options({"enable_backward": False, "max_unroll": 0})
 
 BONE = (23, 25, 26)  # dense, transition, spongy
+FLAVUM, DURA, MUSCLE = 45, 46, 47  # below and around the lamina
 TURNING = 91
 STRUT_MM = Population().law.thickness_mm
 PITCH_MM = 1.34  # of the foam cells, so that struts and plates fill 24 % of a cut
@@ -34,6 +35,7 @@ COUNT, CELL = 83, 0.2  # display lattice for settled powder
 LOW = -0.5 * COUNT * CELL
 LAMPS = 12
 VOXEL_MM, NEAR_MM, FAR_MM = 0.1, -0.15, 0.36  # lattice sent to the browser
+POWDER = wp.vec3(0.90, 0.865, 0.79)
 
 
 @wp.func
@@ -190,6 +192,90 @@ def _spin(n: wp.vec3, d: wp.vec3, axis: wp.vec3, radius: float, seed: wp.uint32)
     return steel + wp.vec3(1.0, 0.985, 0.95) * (0.52 * band * (1.0 + 0.6 * ring))
 
 
+@wp.func
+def _dusted(
+    s: wp.vec3, dust: wp.array3d(dtype=float), low: float, h: float, seed: wp.uint32
+):
+    """Share of the surface under settled powder."""
+    area = _at(dust, (s - wp.vec3(low)) / h - wp.vec3(0.5)) * h / 0.75
+    if area <= 1.0e-4:
+        return 0.0
+    speck = 0.5 + 0.62 * wp.noise(seed, s * 13.0) + 0.30 * wp.noise(seed, s * 29.0)
+    return _ramp(speck - 0.33, speck + 0.33, 1.0 - wp.exp(-area))
+
+
+@wp.func
+def _lit(
+    mesh: wp.uint64,
+    eye: wp.vec3,
+    right: wp.vec3,
+    down: wp.vec3,
+    front: wp.vec3,
+    p: wp.vec3,
+    d: wp.vec3,
+    n: wp.vec3,
+    colour: wp.vec3,
+    wet: float,
+    i: int,
+):
+    """A ring of lamps around the lens, with cast shadows."""
+    diffuse = float(0.0)
+    gloss = float(0.0)
+    turn = wp.randf(wp.rand_init(3, i)) * 6.2831853 / float(LAMPS)
+    for j in range(LAMPS):
+        a = 6.2831853 * float(j) / float(LAMPS) + turn
+        lamp = eye - p + right * (2.6 * wp.cos(a)) + down * (2.6 * wp.sin(a))
+        way = wp.normalize(lamp)
+        block = wp.mesh_query_ray(mesh, p - 0.018 * d, way, wp.length(lamp))
+        if not block.result:
+            diffuse += wp.max(0.0, wp.dot(n, way))
+            half = wp.normalize(way - d)
+            gloss += wp.pow(wp.max(0.0, wp.dot(half, n)), 48.0)
+    z = wp.dot(p - eye, front)
+    # Light reaches steep walls after a first bounce on bone, so it is warm.
+    light = wp.vec3(0.80 * diffuse / float(LAMPS)) + wp.vec3(0.37, 0.325, 0.265)
+    light *= wp.clamp(600.0 / (z * z), 0.50, 1.32)
+    return wp.cw_mul(colour, light) + wp.vec3(1.0, 0.99, 0.96) * (
+        1.5 * wet * gloss / float(LAMPS)
+    )
+
+
+@wp.func
+def _ligament(s: wp.vec3, seed: wp.uint32):
+    """Yellow elastic tissue. Its fibres run from one lamina to the next."""
+    fibre = 0.6 * wp.noise(seed, wp.cw_mul(s, wp.vec3(6.5, 0.55, 6.5)))
+    fibre += 0.4 * wp.noise(seed, wp.cw_mul(s, wp.vec3(17.0, 1.1, 17.0)))
+    patch = wp.noise(seed, s * 0.55 + wp.vec3(0.0, 0.0, 23.0))
+    colour = wp.vec3(1.08, 0.89, 0.43) + wp.vec3(0.04, 0.07, 0.12) * patch
+    return colour * (1.0 + 0.26 * fibre)
+
+
+@wp.func
+def _membrane(s: wp.vec3, seed: wp.uint32):
+    """Pale, smooth and faintly blue, with thin vessels that run lengthwise."""
+    band = wp.noise(seed, wp.cw_mul(s, wp.vec3(0.9, 0.16, 0.9)))
+    colour = wp.vec3(0.80, 0.80, 0.84) * (1.0 + 0.10 * band)
+    bend = s + 0.5 * wp.vec3(wp.noise(seed, s * 0.45), 0.0, 0.0)
+    line = wp.noise(seed, wp.cw_mul(bend, wp.vec3(1.25, 0.24, 1.25)))
+    vessel = 1.0 - _ramp(0.012, 0.045, wp.abs(line))
+    colour -= wp.vec3(0.16, 0.50, 0.50) * vessel
+    return colour
+
+
+@wp.func
+def _fleshy(s: wp.vec3, seed: wp.uint32):
+    """Muscle bundles with paler sheaths and lobules of fat."""
+    bend = s + 0.7 * wp.vec3(wp.noise(seed, s * 0.4), 0.0, 0.0)
+    bundle = wp.noise(seed, wp.cw_mul(bend, wp.vec3(2.6, 0.5, 2.0)))
+    fibre = wp.noise(seed, wp.cw_mul(bend, wp.vec3(12.0, 1.0, 9.0)))
+    fat = _ramp(0.05, 0.42, wp.noise(seed, s * 0.62 + wp.vec3(5.0, 0.0, 3.0)))
+    lobe = 1.0 + 0.16 * wp.noise(seed, s * 3.4)
+    meat = wp.vec3(0.80, 0.43, 0.36) * (1.0 + 0.30 * bundle + 0.20 * fibre)
+    sheath = _ramp(0.18, 0.46, bundle)
+    meat = meat * (1.0 - 0.6 * sheath) + wp.vec3(0.95, 0.76, 0.68) * (0.6 * sheath)
+    return meat * (1.0 - fat) + wp.vec3(1.0, 0.80, 0.50) * (lobe * fat)
+
+
 @wp.kernel
 def _paint(
     mesh: wp.uint64,
@@ -238,6 +324,25 @@ def _paint(
     if wp.dot(n, d) > 0.0:
         n = -n
     s = p - top
+    if kind[i] >= 3:
+        soft = wp.vec3(0.0)
+        bumpy = float(0.16)
+        if kind[i] == 3:
+            soft = _ligament(s, seed)
+        elif kind[i] == 4:
+            soft = _membrane(s, seed)
+        else:
+            soft = _fleshy(s, seed)
+            bumpy = 0.55
+        u = wp.noise(seed, s * 2.1)
+        v = wp.noise(seed, s * 2.1 + wp.vec3(0.0, 0.0, 9.0))
+        n = wp.normalize(n + bumpy * wp.vec3(u, v, 0.0))
+        moist = float(0.30)
+        cover = _dusted(s, dust, low, h, seed)
+        soft = soft * (1.0 - cover) + POWDER * cover
+        moist *= 1.0 - 0.85 * cover
+        rgb[i] = _lit(mesh, eye, right, down, front, p, d, n, soft, moist, i)
+        return
 
     # The model changes layers at flat depths. Drawn, the border wanders by
     # about 0.1 mm inside the transition.
@@ -291,33 +396,11 @@ def _paint(
         n = wp.normalize(n + rough + 0.07 * (1.0 - cut) * wp.vec3(u, v, 0.0))
 
     # Powder that settled here, by its projected area on the surface.
-    area = _at(dust, (s - wp.vec3(low)) / h - wp.vec3(0.5)) * h / 0.75
-    if area > 1.0e-4:
-        speck = 0.5 + 0.62 * wp.noise(seed, s * 13.0) + 0.30 * wp.noise(seed, s * 29.0)
-        cover = _ramp(speck - 0.33, speck + 0.33, 1.0 - wp.exp(-area))
-        colour = colour * (1.0 - cover) + wp.vec3(0.90, 0.865, 0.79) * cover
-        wet *= 1.0 - 0.85 * cover
+    cover = _dusted(s, dust, low, h, seed)
+    colour = colour * (1.0 - cover) + POWDER * cover
+    wet *= 1.0 - 0.85 * cover
 
-    # A ring of lamps around the lens, with cast shadows.
-    diffuse = float(0.0)
-    gloss = float(0.0)
-    turn = wp.randf(wp.rand_init(3, i)) * 6.2831853 / float(LAMPS)
-    for j in range(LAMPS):
-        a = 6.2831853 * float(j) / float(LAMPS) + turn
-        lamp = eye - p + right * (2.6 * wp.cos(a)) + down * (2.6 * wp.sin(a))
-        way = wp.normalize(lamp)
-        block = wp.mesh_query_ray(mesh, p - 0.018 * d, way, wp.length(lamp))
-        if not block.result:
-            diffuse += wp.max(0.0, wp.dot(n, way))
-            half = wp.normalize(way - d)
-            gloss += wp.pow(wp.max(0.0, wp.dot(half, n)), 48.0)
-    z = wp.dot(p - eye, front)
-    # Light reaches steep walls after a first bounce on bone, so it is warm.
-    light = wp.vec3(0.80 * diffuse / float(LAMPS)) + wp.vec3(0.37, 0.325, 0.265)
-    light *= wp.clamp(600.0 / (z * z), 0.50, 1.32)
-    rgb[i] = wp.cw_mul(colour, light) + wp.vec3(1.0, 0.99, 0.96) * (
-        1.5 * wet * gloss / float(LAMPS)
-    )
+    rgb[i] = _lit(mesh, eye, right, down, front, p, d, n, colour, wet, i)
 
 
 def powder(source, snap, device):
@@ -353,6 +436,8 @@ def dress(rgb, tags, buffers, device, *, tip, axis, radius, lamina, turning, dus
     """
     v, f, n, _ = buffers
     kind = np.isin(tags, BONE).astype(np.int32)
+    for code, tag in enumerate((FLAVUM, DURA, MUSCLE), 3):
+        kind[tags == tag] = code
     if turning:
         kind[tags == TURNING] = 2
     with wp.ScopedDevice(device):

@@ -120,18 +120,24 @@ def _visible(points, depth):
     return xy, z, (APERTURE[y, x] & (z > 0.0) & ((z0 == 0.0) | (z < z0)))
 
 
-def scope_image(scope, parts, tip, row, run, snap, lines, paint):
-    rpm = row["rpm"]
+def submerged(scope, parts, tip, rpm, time_s, source, snap, paint):
+    """The lit scene through the water, and the depth of each first surface."""
     scene = combine(parts)
     rgb, depth, tags = scope.render(
         scene,
         tip,
-        math.tau * (row["time_s"] * rpm / 60 % 1),
+        math.tau * (time_s * rpm / 60 % 1),
         min(1.0, rpm / 20000),
     )
     rgb = paint(rgb, tags, scene, scope.device)
     rgb[tags == CANNULA] *= np.array([0.80, 1.02, 1.12], np.float32)
-    rgb = underwater(run.source, snap, rgb, depth, row["time_s"], scope.device)
+    return underwater(source, snap, rgb, depth, time_s, scope.device), depth
+
+
+def scope_image(scope, parts, tip, row, run, snap, lines, paint):
+    rgb, depth = submerged(
+        scope, parts, tip, row["rpm"], row["time_s"], run.source, snap, paint
+    )
     if len(lines):
         xy, _, keep = _visible(lines.reshape(-1, 3), depth)
         xy, keep = xy.reshape(*lines.shape[:2], 2), keep.reshape(lines.shape[:2])
