@@ -1,6 +1,6 @@
 # 후궁 시편의 관류 압력과 석션
 
-[세척 비교](LAVAGE.md) · [물과 입자](WATER.md) · [인대 절개 대조](INSERT.md) · [회로](../../../drillbench/studio/hydraulics.py) · [3차원 경계](../../../drillbench/studio/pressure_flow.py) · [수치 기록](../../../benchmarks/hydraulics.json)
+[압력 해제 과제](OCCULT.md) · [세척 비교](LAVAGE.md) · [물과 입자](WATER.md) · [인대 절개 대조](INSERT.md) · [회로](../../../drillbench/studio/hydraulics.py) · [3차원 경계](../../../drillbench/studio/pressure_flow.py) · [수치 기록](../../../benchmarks/hydraulics.json)
 
 `atlas-l4-perfusion/1`은 합성 시편에서 압력과 유량의 맞물림을 시험한다.
 수술 장비의 설정 지침이나 환자별 예측에는 쓸 수 없다.
