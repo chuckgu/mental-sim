@@ -1,5 +1,6 @@
 """The drawn bone keeps the numbers of the cutting model and touches nothing else."""
 
+import base64
 import unittest
 from types import SimpleNamespace
 
@@ -7,7 +8,7 @@ import numpy as np
 
 from drillbench.scope.optics import FOCAL, Scope, project
 from drillbench.studio.cloud import DEPOSITED, MARROW, MINERAL
-from drillbench.studio.facies import BONE, STRUT_MM, dress, powder, struts
+from drillbench.studio.facies import BONE, STRUT_MM, dress, lattice, powder, struts
 from drillbench.studio.lamina import Lamina, TOP
 from drillbench.studio.rig import instruments
 from drillbench.transfer.scene import combine, part
@@ -47,6 +48,23 @@ class Net(unittest.TestCase):
     def test_net_is_fixed_in_space(self):
         p = np.random.default_rng(6).uniform(-5.0, 5.0, (500, 3))
         np.testing.assert_array_equal(struts(p), struts(p))
+
+    def test_browser_gets_the_same_net_for_the_whole_spongy_layer(self):
+        low, high = TOP + [-4.7, -5.7, -6.5], TOP + [4.7, 5.7, 0.8]
+        net = lattice(LAMINA, tuple(low), tuple(high))
+        nx, ny, nz = net["shape"]
+        level = np.frombuffer(base64.b64decode(net["gaps"]), "u1").reshape(nz, ny, nx)
+        a, b = net["range_mm"]
+        rng = np.random.default_rng(8)
+        at = np.stack([rng.integers(0, n, 4000) for n in (nx, ny, nz)], axis=1)
+        points = np.array(net["origin_mm"]) + at * net["step_mm"]
+        gap = np.clip(struts(points - TOP), a, b)
+        sent = a + level[at[:, 2], at[:, 1], at[:, 0]] / 255 * (b - a)
+        np.testing.assert_allclose(sent, gap, atol=(b - a) / 500)
+        end = np.array(net["origin_mm"]) + (np.array(net["shape"]) - 1) * net["step_mm"]
+        self.assertTrue(np.all(end[:2] >= high[:2]))
+        self.assertLessEqual(net["origin_mm"][2], TOP[2] - 6.0 + LAMINA.shell)
+        self.assertGreaterEqual(end[2], TOP[2] - LAMINA.shell)
 
 
 class Picture(unittest.TestCase):

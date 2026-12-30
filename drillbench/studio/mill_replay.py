@@ -18,7 +18,7 @@ from ..spine.export import b64
 from ..transfer.scene import combine, part
 from .core import integer, check
 from .burr import fluted, STILL_RPM
-from .facies import dress
+from .facies import dress, lattice
 from .lamina import PRESETS
 from .rig import instruments, shaft_radius
 from .sweep import archive, simulate
@@ -72,6 +72,8 @@ def shaded(g, f, bone, deposit=None):
     for item in outputs:
         ids = np.unique(faces[tags == item["tag"]])
         item["pigment"] = b64(np.rint(255 * rgb[ids] ** 2.2), "u1")
+        if deposit is not None:
+            item["cover"] = b64(np.rint(255 * deposit[ids]), "u1")
     return outputs
 
 
@@ -255,6 +257,10 @@ class Replay:
             trace=trace,
             events=self.events(),
             burr=burr,
+            net=lattice(
+                r.world.case.lamina,
+                *(tuple(float(a[i]) for a in r.world.grid.axes) for i in (0, -1)),
+            ),
             signals={
                 **{k: s[k].tolist() for k in SIGNALS},
                 "removed_mm3": self.removed.tolist(),

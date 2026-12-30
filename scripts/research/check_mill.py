@@ -89,6 +89,32 @@ def check(browser, port, folder=None, *, theme="light", axe=None, bleed=False):
         assert not observed["faded"] and min(observed["frames"]) > 0, observed
         print("Playback", theme, observed, flush=True)
 
+    def check_net():
+        # Along a line through the spongy layer of the cut plane, bone and
+        # marrow alternate. One tone per layer would change at the burr only.
+        assert get("#gl").get_attribute("data-net") == "on"
+        changes = p.evaluate("""() => {
+            const gl = document.getElementById("gl"), c = document.createElement("canvas");
+            [c.width, c.height] = [gl.width, gl.height];
+            const g = c.getContext("2d");
+            g.drawImage(gl, 0, 0);
+            const {data} = g.getImageData(0, 0, c.width, c.height);
+            let most = 0;
+            for (let y = 0; y < c.height; y++) {
+                let last = 0, n = 0;
+                for (let i = 4 * y * c.width; i < 4 * (y + 1) * c.width; i += 4) {
+                    const [r, , b] = data.subarray(i, i + 3);
+                    const now = r < 80 ? 0 : r > 1.7 * b ? 1 : r < 1.4 * b ? 2 : 0;
+                    if (now && last && now !== last) n++;
+                    if (now) last = now;
+                }
+                most = Math.max(most, n);
+            }
+            return most;
+        }""")
+        assert changes >= 6, changes
+        print("Changes between bone and marrow along one line", changes, flush=True)
+
     def check_waiting(name):
         # A first wet run takes minutes. Meanwhile the page must name the run
         # being computed and must not show two broken pictures.
@@ -236,6 +262,7 @@ def check(browser, port, folder=None, *, theme="light", axe=None, bleed=False):
     assert get("#gl").get_attribute("data-caps") == "on"
     assert first != get("#section").get_attribute("src")
     capture("cut")
+    check_net()
     p.click("#scopeZoom")
     assert get("#largeImage").get_attribute("src") == get("#scope").get_attribute("src")
     p.click("#closeModal")

@@ -3,6 +3,7 @@
 import { L } from "./locales.js";
 import { $, show, fmt } from "./ui.js";
 import { look, onLook } from "./appearance.js";
+import { hasNet, porous } from "./struts.js";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 function decode(s, Type = Uint8Array) {
@@ -106,6 +107,7 @@ export function cutaway(scene, plane, renderer) {
         order++;
       }
       const cap = slice(d.ct, d.y_mm, color);
+      if (label === 23 && frame.milling && hasNet()) porous(cap.material, true);
       Object.assign(cap.material, {
         stencilWrite: true,
         stencilRef: 0,

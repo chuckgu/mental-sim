@@ -581,6 +581,7 @@ async function load(name) {
     replay = result;
     report();
     view?.fitBurr(replay.burr);
+    view?.fitNet(replay.net);
     view?.changeView(replay.fluid ? "cut" : "detail");
     const begin = hasBlood()
       ? Math.min((eventFrame("vein") ?? eventFrame("peak")) + 6, replay.trace.length - 1)

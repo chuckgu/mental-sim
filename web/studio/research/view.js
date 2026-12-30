@@ -3,6 +3,7 @@ import { L, tissues } from "./locales.js";
 import { $, show, select } from "./ui.js";
 import { cutaway } from "./planes.js";
 import { look, onLook } from "./appearance.js";
+import { setNet, hasNet, porous } from "./struts.js";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const unpack = (str, T) => {
@@ -180,6 +181,9 @@ export function fitBurr(part) {
   fluted?.dispose();
   fluted = part ? pieceGeometry(part) : null;
 }
+export function fitNet(net) {
+  gl.dataset.net = setNet(net) ? "on" : "off";
+}
 function pieceGeometry(a) {
   const pos = Float32Array.from(unpack(a.v, Int16Array), (x) => x * 0.01);
   const g = geometry(pos, unpack(a.f, a.large ? Uint32Array : Uint16Array));
@@ -207,15 +211,22 @@ function pieceGeometry(a) {
   return g;
 }
 function meshPiece(a) {
-  const mesh = object(
-    pieceGeometry(a),
-    material(a.pigment ? 0xffffff : a.tag === 94 ? look().collar : pigments[a.tag], {
-      side: THREE.DoubleSide,
-      vertexColors: !!a.ao,
-      metalness: 0,
-      roughness: 0.82,
-    }),
-  );
+  const net = a.pigment && hasNet();
+  const geo = pieceGeometry(a);
+  const mat = material(a.pigment ? 0xffffff : a.tag === 94 ? look().collar : pigments[a.tag], {
+    side: THREE.DoubleSide,
+    vertexColors: !!a.ao && !net,
+    metalness: 0,
+    roughness: 0.82,
+  });
+  if (net) {
+    const shade = unpack(a.ao, Uint8Array);
+    const cover = a.cover ? unpack(a.cover, Uint8Array) : new Uint8Array(shade.length);
+    geo.setAttribute("shade", new THREE.BufferAttribute(shade, 1, true));
+    geo.setAttribute("cover", new THREE.BufferAttribute(cover, 1, true));
+    porous(mat);
+  }
+  const mesh = object(geo, mat);
   mesh.userData.tag = a.tag;
   return mesh;
 }

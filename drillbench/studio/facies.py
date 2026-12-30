@@ -7,10 +7,13 @@ is a fixed random foam. Colours, relief and gloss are assumptions. No force,
 particle, flow or visibility result depends on anything here.
 """
 
+from functools import lru_cache
+
 import numpy as np
 
 from ..engine import wp
 from ..scope.optics import CAM, FOCAL, K, SIZE
+from ..spine.export import b64
 from .cloud import DEPOSITED, MINERAL
 from .lamina import TOP
 from .population import Population
@@ -30,6 +33,7 @@ JITTER = 0.92
 COUNT, CELL = 83, 0.2  # display lattice for settled powder
 LOW = -0.5 * COUNT * CELL
 LAMPS = 12
+VOXEL_MM, NEAR_MM, FAR_MM = 0.1, -0.15, 0.36  # lattice sent to the browser
 
 
 @wp.func
@@ -132,6 +136,28 @@ def struts(points, device=None):
     out = wp.zeros(len(p), dtype=float, device=device)
     wp.launch(_probe, dim=len(p), inputs=[p, out], device=device)
     return out.numpy()
+
+
+@lru_cache(maxsize=4)
+def lattice(lamina, low, high):
+    """The same net for the 3-D view of a block that spans low to high, in mm.
+
+    Distances vary smoothly, so a coarse lattice still gives sharp struts.
+    """
+    ends = np.array([low, high], float)
+    ends[:, 2] = TOP[2] - np.array([lamina.thickness - lamina.shell, lamina.shell])
+    n = np.ceil((ends[1] - ends[0]) / VOXEL_MM).astype(int) + 1
+    z, y, x = np.indices(n[::-1]).reshape(3, -1) * VOXEL_MM
+    gap = struts(np.stack([x, y, z], axis=1) + ends[0] - TOP)
+    level = np.clip((gap - NEAR_MM) / (FAR_MM - NEAR_MM), 0.0, 1.0)
+    return dict(
+        shape=n.tolist(),
+        origin_mm=ends[0].tolist(),
+        step_mm=VOXEL_MM,
+        range_mm=[NEAR_MM, FAR_MM],
+        layers_mm=[TOP[2], lamina.thickness, lamina.shell, lamina.transition],
+        gaps=b64(np.rint(255 * level), "u1"),
+    )
 
 
 @wp.func
