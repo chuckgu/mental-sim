@@ -1,0 +1,227 @@
+{
+  "engine": "atlas-l4-perfusion/1",
+  "circuit": {
+    "r_in": 0.0755,
+    "r_out": 0.1422,
+    "compliance": 0.1,
+    "tube": {
+      "diameter_mm": 1.4,
+      "length_mm": 150.0
+    }
+  },
+  "head_50cm_mmhg": 36.97447289670559,
+  "pump_counterfactual_mmhg": 19.595774000918695,
+  "drop_mmhg": {
+    "60": 14.318419493249404,
+    "120": 33.4097006813182,
+    "200": 108.12178316867161,
+    "300": 225.56491991853227
+  },
+  "steady": [
+    {
+      "vacuum_mmhg": null,
+      "dt_s": 0.0,
+      "pressure_mmhg": 24.151447156231214,
+      "inlet": 169.84140053608448,
+      "outlet": 169.84140053608448,
+      "suction": 0.0,
+      "wall": 0.0,
+      "vein": 0.0,
+      "storage": 0.0,
+      "open_fraction": 1.0,
+      "seal_mn": 0.0,
+      "air": false
+    },
+    {
+      "vacuum_mmhg": 0.0,
+      "dt_s": 0.0,
+      "pressure_mmhg": 20.198567153662637,
+      "inlet": 222.1974270601716,
+      "outlet": 142.04336957568663,
+      "suction": 80.15405748448495,
+      "wall": 0.0,
+      "vein": 0.0,
+      "storage": 0.0,
+      "open_fraction": 1.0,
+      "seal_mn": 0.0,
+      "air": false
+    },
+    {
+      "vacuum_mmhg": -20.0,
+      "dt_s": 0.0,
+      "pressure_mmhg": 17.66449213382882,
+      "inlet": 255.76133460763938,
+      "outlet": 124.22287013944317,
+      "suction": 131.5384644681962,
+      "wall": 0.0,
+      "vein": 0.0,
+      "storage": 0.0,
+      "open_fraction": 1.0,
+      "seal_mn": 0.0,
+      "air": false
+    },
+    {
+      "vacuum_mmhg": -40.0,
+      "dt_s": 0.0,
+      "pressure_mmhg": 16.321383368280912,
+      "inlet": 273.55085468112156,
+      "outlet": 114.77766081772793,
+      "suction": 158.77319386339366,
+      "wall": 0.0,
+      "vein": 0.0,
+      "storage": 0.0,
+      "open_fraction": 1.0,
+      "seal_mn": 0.0,
+      "air": false
+    },
+    {
+      "vacuum_mmhg": -80.0,
+      "dt_s": 0.0,
+      "pressure_mmhg": 14.838889853159525,
+      "inlet": 293.1865303780936,
+      "outlet": 104.35224931898401,
+      "suction": 188.83428105910957,
+      "wall": 0.0,
+      "vein": 0.0,
+      "storage": 0.0,
+      "open_fraction": 1.0,
+      "seal_mn": 0.0,
+      "air": false
+    },
+    {
+      "vacuum_mmhg": -120.0,
+      "dt_s": 0.0,
+      "pressure_mmhg": 13.157493484137975,
+      "inlet": 315.45668096116054,
+      "outlet": 92.52808357340348,
+      "suction": 222.928597387757,
+      "wall": 0.0,
+      "vein": 0.0,
+      "storage": 0.0,
+      "open_fraction": 1.0,
+      "seal_mn": 0.0,
+      "air": false
+    }
+  ],
+  "seal_mn": 21.37540457663768,
+  "transients": [
+    {
+      "compliance": 0.03,
+      "tau_s": 0.08876885622416168,
+      "at_1s_mmhg": 24.15132009843453,
+      "peak_error_mmhg": 0.01920674219413243,
+      "residual_ml": 1.2934098236883074e-14
+    },
+    {
+      "compliance": 0.1,
+      "tau_s": 0.2958961874138723,
+      "at_1s_mmhg": 23.832427329240005,
+      "peak_error_mmhg": 0.005780884100449413,
+      "residual_ml": -7.827072323607354e-14
+    },
+    {
+      "compliance": 0.3,
+      "tau_s": 0.8876885622416169,
+      "at_1s_mmhg": 21.13078347780004,
+      "peak_error_mmhg": 0.0019287684291171558,
+      "residual_ml": -9.126033262418787e-14
+    }
+  ],
+  "jets": [
+    {
+      "n": 3,
+      "dt_s": 0.001,
+      "min_core": 0.9990613505326583,
+      "min_forward": 0.9744222187251669,
+      "max_forward": 1.0171495953018659,
+      "min_balance": 0.9526274880689466,
+      "max_balance": 1.0371766289973006,
+      "raw_range": [
+        0.9134150833760044,
+        1.0933751666996838
+      ],
+      "min_pressure_corr": 0.9899633935438625,
+      "samples": 41,
+      "planes": 31,
+      "skip": 2,
+      "steps": 300,
+      "skip_fraction": 0.006666666666666667,
+      "flux_error": 6.869807251992995e-08,
+      "leak": 0.0
+    },
+    {
+      "n": 6,
+      "dt_s": 0.001,
+      "min_core": 0.9935254514597921,
+      "min_forward": 0.9775000516352059,
+      "max_forward": 1.0,
+      "min_balance": 0.8885802082921022,
+      "max_balance": 1.0653140889126178,
+      "raw_range": [
+        0.8744606750449925,
+        1.1052919186493348
+      ],
+      "min_pressure_corr": 0.9754739426316957,
+      "samples": 41,
+      "planes": 61,
+      "skip": 2,
+      "steps": 300,
+      "skip_fraction": 0.006666666666666667,
+      "flux_error": 7.879141252614416e-08,
+      "leak": 0.0
+    },
+    {
+      "n": 6,
+      "dt_s": 0.0005,
+      "min_core": 0.9998797385007533,
+      "min_forward": 0.9782384422638681,
+      "max_forward": 1.0011572110260967,
+      "min_balance": 0.9544560276171162,
+      "max_balance": 1.0060965083840978,
+      "raw_range": [
+        0.9096978753281811,
+        1.0626756274980638
+      ],
+      "min_pressure_corr": 0.9950474223390234,
+      "samples": 41,
+      "planes": 61,
+      "skip": 2,
+      "steps": 600,
+      "skip_fraction": 0.0033333333333333335,
+      "flux_error": 8.077363588283943e-08,
+      "leak": 0.0
+    }
+  ],
+  "vortices": [
+    {
+      "n": 3,
+      "dt_s": 0.001,
+      "remaining": 0.9810458542026761,
+      "quiescent": 0.9901958416788311,
+      "relative_to_quiescent": -0.009240583620954923,
+      "skip": 2,
+      "steps": 21,
+      "skip_fraction": 0.09523809523809523
+    },
+    {
+      "n": 6,
+      "dt_s": 0.001,
+      "remaining": 0.9783472834256226,
+      "quiescent": 0.9901958416788311,
+      "relative_to_quiescent": -0.011965873572161057,
+      "skip": 2,
+      "steps": 21,
+      "skip_fraction": 0.09523809523809523
+    },
+    {
+      "n": 6,
+      "dt_s": 0.0005,
+      "remaining": 0.9898197550695159,
+      "quiescent": 0.9901958416788311,
+      "relative_to_quiescent": -0.000379810329921737,
+      "skip": 2,
+      "steps": 41,
+      "skip_fraction": 0.04878048780487805
+    }
+  ]
+}
