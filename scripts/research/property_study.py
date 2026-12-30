@@ -64,15 +64,19 @@ def one(tape, choice, n, phase, on):
     )
 
 
-def comparison(a, b):
-    if set(a) != set(PHASES) or set(b) != set(PHASES):
+def phases(n):
+    return PHASES if n == 3 else (0, 3, 6)
+
+
+def comparison(a, b, expected=PHASES):
+    if set(a) != set(expected) or set(b) != set(expected):
         raise ValueError("Incomplete paired clocks")
     if len({r["release"] for r in (*a.values(), *b.values())}) != 1:
         raise ValueError("Mismatched source")
     results = {}
     for key in PRIMARY:
-        x = [a[k][key] for k in PHASES]
-        y = [b[k][key] for k in PHASES]
+        x = [a[k][key] for k in expected]
+        y = [b[k][key] for k in expected]
         delta = [v - u for u, v in zip(x, y, strict=True)]
         results[key] = dict(
             off=[mean(x), stdev(x)],
@@ -95,7 +99,7 @@ def compare(work, grids):
             data = []
             for on in (False, True):
                 arm = {}
-                for k in PHASES:
+                for k in phases(n):
                     r = json.loads(shard(work, name, n, k, on).read_text())
                     if [r["path"], r["choice"], r["n"], r["phase"], r["on"]] != [
                         name,
@@ -115,8 +119,26 @@ def compare(work, grids):
                     arm[k] = r
                     raw.append(r)
                 data.append(arm)
-            results.append(dict(path=name, policy=choice, n=n, stats=comparison(*data)))
-    large = any(r["stats"][key]["exceeds"] for r in results for key in PRIMARY)
+            results.append(
+                dict(
+                    path=name,
+                    policy=choice,
+                    n=n,
+                    clock_ms=phases(n),
+                    decision_group=n == 3,
+                    stats=comparison(*data, expected=phases(n)),
+                )
+            )
+    large = (
+        any(
+            r["stats"][key]["exceeds"]
+            for r in results
+            if r["decision_group"]
+            for key in PRIMARY
+        )
+        if 3 in grids
+        else None
+    )
     if len({(r["device"], r["warp"]) for r in raw}) != 1:
         raise ValueError("Mixed hardware or Warp builds")
     return dict(effect_exceeds_timing=large, measurements=results, trials=raw)
@@ -127,7 +149,7 @@ def main():
     p.add_argument("work", type=Path)
     p.add_argument("--grids", type=int, nargs="+", choices=(3, 6), default=[3, 6])
     p.add_argument("--mode", choices=("water", "mixture", "both"), default="both")
-    p.add_argument("--phase", type=int, choices=PHASES, nargs="+", default=PHASES)
+    p.add_argument("--phase", type=int, choices=PHASES, nargs="+", default=None)
     p.add_argument("--summarize", type=Path)
     a = p.parse_args()
     if a.summarize:
@@ -141,7 +163,7 @@ def main():
     tapes = {}
     for n in a.grids:
         for name, choice, width in PATHS:
-            for phase in a.phase:
+            for phase in a.phase or phases(n):
                 for on in (False, True):
                     mode = "mixture" if on else "water"
                     if a.mode not in (mode, "both"):
