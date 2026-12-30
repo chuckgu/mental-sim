@@ -1,0 +1,338 @@
+{
+  "controls": [
+    {
+      "medium": "saline",
+      "diameter_mm": 0.015,
+      "speed_mm_s": 280.0,
+      "gravity_off_mm": 0.0056927608087782985,
+      "horizontal_mm": 0.005692752925687329
+    },
+    {
+      "medium": "saline",
+      "diameter_mm": 0.015,
+      "speed_mm_s": 11000.0,
+      "gravity_off_mm": 0.08104315449530168,
+      "horizontal_mm": 0.08104314643015767
+    },
+    {
+      "medium": "saline",
+      "diameter_mm": 0.035,
+      "speed_mm_s": 280.0,
+      "gravity_off_mm": 0.02720527788888592,
+      "horizontal_mm": 0.02720418787404824
+    },
+    {
+      "medium": "saline",
+      "diameter_mm": 0.035,
+      "speed_mm_s": 11000.0,
+      "gravity_off_mm": 0.297021633308287,
+      "horizontal_mm": 0.2970205195665954
+    },
+    {
+      "medium": "saline",
+      "diameter_mm": 0.055,
+      "speed_mm_s": 280.0,
+      "gravity_off_mm": 0.06121515091164551,
+      "horizontal_mm": 0.0612013696672567
+    },
+    {
+      "medium": "saline",
+      "diameter_mm": 0.055,
+      "speed_mm_s": 11000.0,
+      "gravity_off_mm": 0.5827603882779473,
+      "horizontal_mm": 0.5827462934912622
+    },
+    {
+      "medium": "saline",
+      "diameter_mm": 0.125,
+      "speed_mm_s": 280.0,
+      "gravity_off_mm": 0.25476203123750535,
+      "horizontal_mm": 0.25375936416150185
+    },
+    {
+      "medium": "saline",
+      "diameter_mm": 0.125,
+      "speed_mm_s": 11000.0,
+      "gravity_off_mm": 1.913410112320883,
+      "horizontal_mm": 1.9123812844000159
+    },
+    {
+      "medium": "saline",
+      "diameter_mm": 0.42,
+      "speed_mm_s": 280.0,
+      "gravity_off_mm": 1.8666354608548814,
+      "horizontal_mm": 1.7216158292132602
+    },
+    {
+      "medium": "saline",
+      "diameter_mm": 0.42,
+      "speed_mm_s": 11000.0,
+      "gravity_off_mm": 9.498650674938027,
+      "horizontal_mm": 9.347873045698952
+    },
+    {
+      "medium": "air",
+      "diameter_mm": 0.015,
+      "speed_mm_s": 280.0,
+      "gravity_off_mm": 0.36549118839283873,
+      "horizontal_mm": 0.36537887292994226
+    },
+    {
+      "medium": "air",
+      "diameter_mm": 0.015,
+      "speed_mm_s": 11000.0,
+      "gravity_off_mm": 10.476566944201599,
+      "horizontal_mm": 10.476414078046414
+    },
+    {
+      "medium": "air",
+      "diameter_mm": 0.035,
+      "speed_mm_s": 280.0,
+      "gravity_off_mm": 1.9376067779727952,
+      "horizontal_mm": 1.9270661460235328
+    },
+    {
+      "medium": "air",
+      "diameter_mm": 0.035,
+      "speed_mm_s": 11000.0,
+      "gravity_off_mm": 46.956827055683064,
+      "horizontal_mm": 46.93913123706883
+    },
+    {
+      "medium": "air",
+      "diameter_mm": 0.055,
+      "speed_mm_s": 280.0,
+      "gravity_off_mm": 4.684053338991791,
+      "horizontal_mm": 4.5875176417643555
+    },
+    {
+      "medium": "air",
+      "diameter_mm": 0.055,
+      "speed_mm_s": 11000.0,
+      "gravity_off_mm": 101.74420821737488,
+      "horizontal_mm": 101.55606010719346
+    },
+    {
+      "medium": "air",
+      "diameter_mm": 0.125,
+      "speed_mm_s": 280.0,
+      "gravity_off_mm": 22.84983936637827,
+      "horizontal_mm": 19.756437844188827
+    },
+    {
+      "medium": "air",
+      "diameter_mm": 0.125,
+      "speed_mm_s": 11000.0,
+      "gravity_off_mm": 394.8986454504781,
+      "horizontal_mm": 386.79915652651925
+    },
+    {
+      "medium": "air",
+      "diameter_mm": 0.42,
+      "speed_mm_s": 280.0,
+      "gravity_off_mm": 222.1019058475869,
+      "horizontal_mm": 101.28026333980718
+    },
+    {
+      "medium": "air",
+      "diameter_mm": 0.42,
+      "speed_mm_s": 11000.0,
+      "gravity_off_mm": 2636.176725468514,
+      "horizontal_mm": 2193.4934459626375
+    }
+  ],
+  "releases": [
+    {
+      "width_mm": 0.0,
+      "slip": 0.025,
+      "mineral_mm3": 26.81446005600395,
+      "packets": 35028,
+      "work": {
+        "kinetic_j": 1.5192281661037295e-06,
+        "fracture_j": 6.319190156187058,
+        "heat_j": 88.68825713917404,
+        "max_residual_j": 0.0
+      },
+      "saline": {
+        "median_mm": 0.0061298730505741075,
+        "p95_mm": 1.9681348001203018,
+        "above_one_cell": 0.08351076219311461,
+        "above_one_head": 0.004371511802826993
+      },
+      "air": {
+        "median_mm": 0.39698090191564583,
+        "p95_mm": 224.2565856291443,
+        "above_one_cell": 0.6469425383724938,
+        "above_one_head": 0.2967670817476345
+      }
+    },
+    {
+      "width_mm": 0.0,
+      "slip": 0.1,
+      "mineral_mm3": 26.81446005600395,
+      "packets": 35028,
+      "work": {
+        "kinetic_j": 2.4307473149921532e-05,
+        "fracture_j": 6.319190156187058,
+        "heat_j": 88.68823435092906,
+        "max_residual_j": 0.0
+      },
+      "saline": {
+        "median_mm": 0.01904239192851781,
+        "p95_mm": 4.175665998888325,
+        "above_one_cell": 0.08416365205530148,
+        "above_one_head": 0.0650210462500881
+      },
+      "air": {
+        "median_mm": 1.5018407696956186,
+        "p95_mm": 671.9298555497977,
+        "above_one_cell": 0.9828942187927828,
+        "above_one_head": 0.40033628358535917
+      }
+    },
+    {
+      "width_mm": 0.0,
+      "slip": 0.5,
+      "mineral_mm3": 26.81446005600395,
+      "packets": 35028,
+      "work": {
+        "kinetic_j": 0.0006076877141203863,
+        "fracture_j": 6.319190156187058,
+        "heat_j": 88.68765097068807,
+        "max_residual_j": 0.0
+      },
+      "saline": {
+        "median_mm": 0.05738959365509101,
+        "p95_mm": 8.317896959747147,
+        "above_one_cell": 0.3063903653566378,
+        "above_one_head": 0.0833538342973037
+      },
+      "air": {
+        "median_mm": 6.411832002657295,
+        "p95_mm": 1924.921339528629,
+        "above_one_cell": 0.9959407257125092,
+        "above_one_head": 0.8841347712191204
+      }
+    },
+    {
+      "width_mm": 0.0,
+      "slip": 1.0,
+      "mineral_mm3": 26.81446005600395,
+      "packets": 35028,
+      "work": {
+        "kinetic_j": 0.0024307515441521323,
+        "fracture_j": 6.319190156187058,
+        "heat_j": 88.68582790685804,
+        "max_residual_j": 0.0
+      },
+      "saline": {
+        "median_mm": 0.08596615982095694,
+        "p95_mm": 10.294058527020113,
+        "above_one_cell": 0.3746089078784497,
+        "above_one_head": 0.0835583673239209
+      },
+      "air": {
+        "median_mm": 11.375986552164028,
+        "p95_mm": 2817.454291795863,
+        "above_one_cell": 0.9982903725012534,
+        "above_one_head": 0.971297455894825
+      }
+    },
+    {
+      "width_mm": 3.0,
+      "slip": 0.025,
+      "mineral_mm3": 58.84584114115283,
+      "packets": 97254,
+      "work": {
+        "kinetic_j": 3.985590678717949e-06,
+        "fracture_j": 13.919316579290271,
+        "heat_j": 146.6351378275217,
+        "max_residual_j": 0.0
+      },
+      "saline": {
+        "median_mm": 0.006473306759805433,
+        "p95_mm": 2.0727479656613097,
+        "above_one_cell": 0.08088761204277604,
+        "above_one_head": 0.007370468196706016
+      },
+      "air": {
+        "median_mm": 0.4219638334866959,
+        "p95_mm": 246.28209722227484,
+        "above_one_cell": 0.722007363674931,
+        "above_one_head": 0.32469289190660805
+      }
+    },
+    {
+      "width_mm": 3.0,
+      "slip": 0.1,
+      "mineral_mm3": 58.84584114115283,
+      "packets": 97254,
+      "work": {
+        "kinetic_j": 6.37190723728704e-05,
+        "fracture_j": 13.919316579290271,
+        "heat_j": 146.63507809404,
+        "max_residual_j": 0.0
+      },
+      "saline": {
+        "median_mm": 0.0199719963281371,
+        "p95_mm": 4.380210226724567,
+        "above_one_cell": 0.08093760932367063,
+        "above_one_head": 0.06808773984130131
+      },
+      "air": {
+        "median_mm": 1.5928362864584769,
+        "p95_mm": 722.0126625080421,
+        "above_one_cell": 0.9909807524340347,
+        "above_one_head": 0.3986873880397447
+      }
+    },
+    {
+      "width_mm": 3.0,
+      "slip": 0.5,
+      "mineral_mm3": 58.84584114115283,
+      "packets": 97254,
+      "work": {
+        "kinetic_j": 0.0015926592075487154,
+        "fracture_j": 13.919316579290271,
+        "heat_j": 146.63354915390482,
+        "max_residual_j": 0.0
+      },
+      "saline": {
+        "median_mm": 0.059538709299068765,
+        "p95_mm": 8.637647954937929,
+        "above_one_cell": 0.331916145854229,
+        "above_one_head": 0.08067951206707452
+      },
+      "air": {
+        "median_mm": 6.764030708032373,
+        "p95_mm": 2026.2135774230003,
+        "above_one_cell": 0.9998829618894454,
+        "above_one_head": 0.926304943687576
+      }
+    },
+    {
+      "width_mm": 3.0,
+      "slip": 1.0,
+      "mineral_mm3": 58.84584114115283,
+      "packets": 97254,
+      "work": {
+        "kinetic_j": 0.006370480191061491,
+        "fracture_j": 13.919316579290271,
+        "heat_j": 146.62877133292133,
+        "max_residual_j": 0.0
+      },
+      "saline": {
+        "median_mm": 0.08886876834875698,
+        "p95_mm": 10.557362392952184,
+        "above_one_cell": 0.38750407638807693,
+        "above_one_head": 0.08090365140523453
+      },
+      "air": {
+        "median_mm": 11.960580874878833,
+        "p95_mm": 2958.47828397071,
+        "above_one_cell": 1.0,
+        "above_one_head": 0.9886240286627835
+      }
+    }
+  ]
+}
