@@ -9,7 +9,8 @@ from statistics import mean
 
 from drillbench.studio import occult as oc
 from .occult_policy import POLICIES, ALL_ENDINGS, PRIMARY_S, FINAL_S, classify
-from .occult_area import Occlusion
+from .occult_area import Occlusion, Bounds
+from . import occult_dust
 from .occult_runs import Arm, design, profile, public_digest, read, observe
 from .ledgers import verify_fluid, verify_ports
 from .unloading import at_release, sight
@@ -213,7 +214,13 @@ def extract(arm, body, rule):
     if not arm.wait:
         updated, area = spatial(s, trace, rule)
         results["area"] = compact(updated)
+    components = None
+    if s["stop_reason"] == "finish":
+        components = occult_dust.attribution(
+            trace, rule, None if arm.wait else results["area"]["finish"]
+        )
     return dict(
+        components=components,
         area=area,
         fixture=asdict(arm.fixture),
         offset_ms=arm.fixture.scenario().offset_ms,
@@ -268,12 +275,18 @@ def build(root, version, rule):
                     strategy=strategy,
                     ending=name,
                     **aggregate(rows),
+                    **(
+                        dict(attribution=occult_dust.table(matches))
+                        if name == "area"
+                        else {}
+                    ),
                     by_outlet=by_outlet,
                 )
             )
     return dict(
         profile=version,
-        area_rule=asdict(rule),
+        area_rule=asdict(rule) if isinstance(rule, Bounds) else None,
+        separation="separated" if isinstance(rule, Bounds) else "indistinguishable",
         executions=len({r["executed"] for r in data}),
         comparisons=tables,
         records=data,

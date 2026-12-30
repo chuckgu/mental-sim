@@ -15,7 +15,14 @@ import numpy as np
 
 from drillbench.studio import occult, field_view
 from drillbench.studio.wet import irrigate
-from . import bleed_study, occult_policy, occult_area, occult_fit, pressure_hold
+from . import (
+    bleed_study,
+    occult_policy,
+    occult_area,
+    occult_fit,
+    occult_dust,
+    pressure_hold,
+)
 from .occult_policy import Fixture, Policy, POLICIES, PRIMARY_S, fixtures
 from .wash_runner import digest
 from .wash_series import profile as carrier_profile
@@ -56,7 +63,15 @@ def profile():
         device=base["device"],
         files={
             m.__name__: sha256(Path(m.__file__).read_bytes()).hexdigest()
-            for m in (occult, field_view, occult_policy, occult_area, pressure_hold)
+            for m in (
+                occult,
+                field_view,
+                occult_policy,
+                occult_area,
+                occult_fit,
+                occult_dust,
+                pressure_hold,
+            )
         },
     )
 
@@ -126,6 +141,7 @@ def simulate(tape, arm):
     before = None
     while not env.done:
         o = env.observe()
+        occult_dust.capture(env)
         if o.time_s == PRIMARY_S:
             before = env._measure()
         env.step(policy(o))
