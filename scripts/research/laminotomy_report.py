@@ -43,6 +43,12 @@ FACTS = (
 )
 
 
+def steps(body):
+    """Digest of every command, measurement and observation, without the clock on
+    the wall. The same code on the same device gives it again."""
+    return digest({k: body[k] for k in ("trace", "seen")})[:16]
+
+
 def episode(record):
     """The published line of one record, or an error if it contradicts itself."""
     name = f"{record['case']}-{record['policy']}"
@@ -58,6 +64,7 @@ def episode(record):
         policy=record["policy"],
         **{k: facts[k] for k in FACTS},
         record=record["checksum"][:16],
+        steps=steps(record),
     )
 
 

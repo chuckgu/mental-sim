@@ -270,3 +270,11 @@ python -m scripts.research.laminotomy_report .build/laminotomy --out .build/lami
 기록만 연다. 기록이 없는 컴퓨터에서는 결과표만 보인다. 내 정책의 폴더를 지정하면
 내 정책이 맨 위에 나오고, 연습 조건은 따로 볼 수 있다. 결과표와 코드나 장치가
 다르면 표 아래에 적는다.
+
+코드가 바뀐 뒤에도 결과표의 시도가 비트까지 똑같이 나오면 견줄 수 있다. 아래 명령은
+세 시도를 다시 돌려 확인한다. `--note`를 붙이면 그 코드를 결과표에 적고, 화면은 그
+코드로 얻은 결과를 결과표와 같은 조건으로 다룬다.
+
+```sh
+python -m scripts.research.laminotomy_repeat --note
+```

@@ -160,6 +160,11 @@ class Folder(unittest.TestCase):
             self.assertEqual((b["mine"], b["other"]), (["lab-v1"], ["lab-v1"]))
             self.assertEqual(b["sets"], ["evaluation", "practice"])
             self.assertEqual(b["episodes"][-1], dict(own[0], here=True))
+            # Until that code has repeated the published episodes bit for bit.
+            public = json.loads((folder / "table.json").read_text())
+            public["repeated"] = [dict(profile=dict(code="two"), episodes=[])]
+            (folder / "table.json").write_text(json.dumps(public))
+            self.assertEqual(e.board()["other"], [])
             b = e.board("practice")
             self.assertEqual((list(b["cases"]), b["other"]), (["p03"], []))
             self.assertEqual(e.episode("p03", "lab-v1")["frames"], 0)

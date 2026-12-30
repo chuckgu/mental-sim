@@ -123,9 +123,10 @@ class Evaluation:
     def board(self, kind=None):
         """The published table with the policies of this computer beside it.
 
-        `mine` lists the latter, `other` those that met other code or another
-        device, and `here` tells which episodes can be replayed. Without a
-        `kind` the first set that has a table is shown.
+        `mine` lists the latter, `other` those that met another device or code
+        that has not repeated the published episodes, and `here` tells which
+        episodes can be replayed. Without a `kind` the first set that has a
+        table is shown.
         """
         sets = self.sets()
         kind = kind or next(iter(sets), None)
@@ -133,7 +134,8 @@ class Evaluation:
             raise Missing()
         tables = self._tables(kind)
         first, own = tables[0], self._own(kind)
-        differ = [t for t in own if t["profile"] != first["profile"]]
+        same = [first["profile"], *(x["profile"] for x in first.get("repeated", []))]
+        differ = [t for t in own if t["profile"] not in same]
         body = dict(first, cases={}, policies={}, episodes=[])
         for t in tables:
             body["cases"].update(t["cases"])

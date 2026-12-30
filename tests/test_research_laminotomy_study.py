@@ -12,6 +12,7 @@ import numpy as np
 from drillbench.studio.directives import DIRECTIVES
 from drillbench.studio.laminotomy import PLAN, Case, Command, Motion, Report
 from scripts.research import laminotomy_policy as policy
+from scripts.research import laminotomy_repeat as repeat
 from scripts.research import laminotomy_report as report
 from scripts.research import laminotomy_study as study
 
@@ -57,6 +58,27 @@ def paint(colour, region):
     image = np.full((policy.WIDTH, policy.WIDTH, 3), 120, np.uint8)
     image[region] = np.rint(policy.PEDESTAL + 160.0 * np.array(colour))
     return image
+
+
+class Repeating(unittest.TestCase):
+    def test_code_is_noted_when_the_whole_sample_agrees(self):
+        names = [x.split("-") for x in repeat.SAMPLE]
+        for label, name in names:
+            self.assertIn(label, dict(study.cases()))
+            self.assertIn(name, study.policies())
+        lines = [dict(case=c, policy=p, steps=c + p) for c, p in names]
+        table = dict(profile=dict(code="one"), episodes=lines)
+        good = {f"{c}-{p}": c + p for c, p in names}
+        self.assertEqual(repeat.compare(table, good), [])
+        after = repeat.note(table, good, dict(code="two"))
+        after = repeat.note(after, good, dict(code="two"))
+        self.assertEqual([x["profile"]["code"] for x in after["repeated"]], ["two"])
+        self.assertEqual(repeat.note(table, good, dict(code="one"))["repeated"], [])
+        first = repeat.SAMPLE[0]
+        self.assertEqual(repeat.compare(table, {**good, first: "?"}), [first])
+        for found in ({**good, first: "?"}, {first: good[first]}):
+            with self.assertRaisesRegex(ValueError, "whole sample"):
+                repeat.note(table, found, dict(code="two"))
 
 
 class Looking(unittest.TestCase):
@@ -190,6 +212,7 @@ class Sharing(unittest.TestCase):
                 self.assertEqual(
                     study.digest(alone[name][key]), study.digest(done[name][key])
                 )
+            self.assertEqual(report.steps(alone[name]), report.steps(done[name]))
             a, b = alone[name]["summary"], done[name]["summary"]
             self.assertEqual(a["verdict"], b["verdict"])
             self.assertEqual(a["time_s"], b["time_s"])
