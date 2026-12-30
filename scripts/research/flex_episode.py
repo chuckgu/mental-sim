@@ -206,6 +206,7 @@ def protocol(name):
         tube_obstructed_s=ledger["contact_s"],
         occluded_s=ledger["occluded_s"],
         changed_pixels=max(s["view"]["pixels"] for s in samples),
+        peak_rgb_delta=max(s["view"]["maximum"] for s in samples),
         peak_wet_cells=max(s["wet"] for s in samples),
         wet_speed_mm_s=max(s["speed_mm_s"] for s in samples),
         measured_s=[s["time_s"] for s in samples],

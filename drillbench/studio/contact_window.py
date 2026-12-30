@@ -11,15 +11,15 @@ from time import perf_counter
 import numpy as np
 
 from . import bleed, live
-from .eye import Eye
 from .flex_liquid import Entry
 from .flex_window import Window
 from .lamina import RADIUS, TOP, Experiment, Lamina
 from .laminotomy import Case, Command, Laminotomy, PLAN, TURNING_RPM
 from .occult import Control, Rig
+from .window_eye import WindowEye
 
 TASK = "l4-laminotomy-contact/1"
-ENGINE = "atlas-l4-compliant/1"
+ENGINE = "atlas-l4-compliant/2"
 
 
 def events(rows, until_s):
@@ -71,7 +71,7 @@ class WindowTask(Laminotomy):
             packets=packets,
         )
         self.entry.action = Control()
-        self._eye = Eye(self.entry.bath, self.window, scope=scope)
+        self._eye = WindowEye(self.entry.bath, self.window, scope=scope)
         self._picture = None
         self._watched = self._scored = 0
         self.report = self._contact = None
