@@ -301,6 +301,7 @@ python -m scripts.research.wash_study .build/lavage --groups controls --out cont
 python -m scripts.research.wash_recovery .build/lavage --threshold 0.8 --out diagnostic.json
 python -m scripts.research.wash_study .build/lavage --groups grid
 python -m scripts.research.wash_study .build/lavage --groups grid --out grid.json
+python -m scripts.research.wash_pairs controls.json --grid grid.json
 ```
 
 각 시도의 `samples_10hz`는 로컬 작업 디렉터리에 남긴다. 항목에는 두 Q의
@@ -316,6 +317,18 @@ python -m scripts.research.wash_study .build/lavage --groups grid --out grid.jso
 맞는지, Q=1에서 Q=2보다 시야가 나빠지지 않는지 확인한다. 관의 연속 두
 위치로 구한 속도는 구간 내 최고 속도의 하한이다. 충돌과 접촉 시각은
 유동 간격의 계산을 따른다.
+
+[정책 간 차이 확인](../../../scripts/research/wash_pairs.py)은 공개 요약만으로
+다시 할 수 있다. 같은 경로와 버 동작에서 Q를 바꿔 투과율·가시율 평균,
+회복 비율, 회복 시간 중앙값의 차이가 반대 방향이 되는지 본다.
+최초 10개 시점 비교와 추가 시점을 포함한 조건별 전체 비교를 나눈다.
+충돌을 포함해 미회복은 분모에 남긴다. 중앙값이 정해지지 않으면
+중앙값 차이의 부호는 따지지 않는다.
+
+격자 대조는 Q=2, 후퇴, 0·3·6 ms 쌍으로 제한한다. 두 정책 중 격자에
+더 많이 반응한 쪽의 절댓값이, 두 격자에서 측정한 정책 간 차이 중
+작은 절댓값을 넘는지 확인한다. 격자 세분에 따른 순서 역전도 별도로 센다.
+이 비교는 순위나 통계적 유의성을 부여하지 않는다.
 
 ## 버 후퇴와 바닥 관측
 
