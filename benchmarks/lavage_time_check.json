@@ -1,0 +1,91 @@
+{
+  "group": "time",
+  "threshold": 0.9,
+  "attempts": 20,
+  "audit": {
+    "samples": 3060,
+    "max_water_relative": 2.8723190308943425e-08,
+    "max_material_relative": 2.321954541509316e-13,
+    "max_speed_mm_s": 50.000000000001414
+  },
+  "results": [
+    {
+      "label": "narrow-3-inside-0-lift-fine-base",
+      "q1": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      },
+      "q2": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      }
+    },
+    {
+      "label": "sweep-3-inside-0-lift-fine-base",
+      "q1": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      },
+      "q2": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      }
+    }
+  ]
+}
