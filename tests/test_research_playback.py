@@ -38,6 +38,33 @@ class IsolatedLab(unittest.TestCase):
                 Service.request(s, dict(POLL, preset="private"))
         self.assertIsNone(self.lab.proc)
 
+    def test_cold_wet_mill_never_captures_on_the_server_stream(self):
+        from tempfile import TemporaryDirectory
+        from drillbench.engine import wp
+
+        # A dry cut would pass even on the old, shared CUDA stream. A cold
+        # irrigated cut records the pressure and particle graphs.
+        with TemporaryDirectory() as folder:
+            service = Service(folder)
+            try:
+                self.assertIsNone(service.milling)
+                name = "wet-narrow-none"
+                with patch.object(
+                    wp,
+                    "capture_begin",
+                    side_effect=AssertionError("CUDA capture in the Studio server"),
+                ) as capture:
+                    info = service.request(dict(op="mill", preset=name))
+                    capture.assert_not_called()
+                self.assertTrue(service.milling.proc.is_alive())
+                self.assertNotEqual(service.milling.proc.pid, os.getpid())
+                self.assertEqual(len(info["trace"]), 105)
+                self.assertEqual(
+                    service.request(dict(POLL, preset=name)), dict(done=105, total=105)
+                )
+            finally:
+                service.close()
+
     def test_process_loss_clears_partial_counts_and_allows_next_trial(self):
         with patch("drillbench.studio.playback._run", die):
             with self.assertRaises(RuntimeError):

@@ -1,4 +1,8 @@
-"""Keep the synthetic lab's CUDA context out of the project server."""
+"""Keep the synthetic lab's CUDA context out of the project server.
+
+Never run graph capture and project rendering on sibling threads in one
+process because capture can include another thread's work on the same stream.
+"""
 
 import logging
 from multiprocessing import get_context
