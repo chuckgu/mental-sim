@@ -6,6 +6,8 @@ from types import SimpleNamespace
 import numpy as np
 
 from drillbench.scope.optics import CAM, FOCAL, K, SIZE, project
+from drillbench.studio.blood import Blood
+from drillbench.studio.blood_optics import PathLength, observe
 from drillbench.studio.cloud import (
     ASPIRATED,
     DEPOSITED,
@@ -14,11 +16,21 @@ from drillbench.studio.cloud import (
     SUSPENDED,
     Source,
 )
-from drillbench.studio.current import Boundary, Chamber, Fluid
+from drillbench.studio.current import FREE, Boundary, Chamber, Fluid
 from drillbench.studio.lamina import TOP
 from drillbench.studio.particles import Particles
+from drillbench.studio.pressure_flow import PressureFlow
 from drillbench.studio.turbidity import ROI, clarity
-from drillbench.studio.veil import below_roof, grains, haze, pieces, underwater
+from drillbench.studio.veil import (
+    DEEP,
+    STAIN,
+    below_roof,
+    grains,
+    haze,
+    look,
+    pieces,
+    underwater,
+)
 from drillbench.studio.visibility import Aperture
 
 Y, X = np.mgrid[:SIZE, :SIZE] + 0.5 - 0.5 * SIZE
@@ -175,6 +187,71 @@ class VeilTests(unittest.TestCase):
         snap.xyz[:, 2] = 7.5
         cloudy = underwater(source, snap, grey, depth, 0.0, self.device)
         self.assertGreater(abs(cloudy - clear).max(), 0.05)
+
+    def test_drawn_blood_agrees_with_the_meter(self):
+        # Two plumes over a flat bed at z = -2, with haze in the same water.
+        source = cloud(20_000)
+        source.position_mm[:, 2] = 2.75 + 0.6 * source.position_mm[:, 2]
+        snap = frame(source)
+        f = PressureFlow()
+        x, y, z = f.box.xyz
+        f.geometry(
+            np.broadcast_to(z < -2.0, f.box.shape),
+            Boundary(tip=(0.0, 0.0, 18.0), irrigation=0.0),
+        )
+        plume = 0.02 * np.exp(-((x - 1.0) ** 2 + y**2) / 6.0 - (z + 1.0) ** 2 / 9.0)
+        plume = plume + 0.008 * np.exp(-((x + 3.0) ** 2 + (y - 2.0) ** 2) / 4.0)
+        blood = Blood(f)
+        blood.seed(np.where(f.kind.numpy() == FREE, plume, 0.0))
+        p = Particles(f, source)
+        p.end = len(snap.ids)
+        p.status.assign(np.full(p.end, SUSPENDED, np.int32))
+        meter = Aperture(p)
+        measured = observe(meter, PathLength(blood, meter)).field
+        eye, d = CAM.origin - TOP, rays()
+        bed = (-2.0 - eye[2]) / d[..., 2] * (d @ CAM.axes[2])
+        tau, length, _ = look(
+            source,
+            snap.ids,
+            snap.xyz,
+            bed,
+            self.device,
+            blood.concentration.numpy().astype(np.float32),
+            f.box.pitch,
+        )
+        for i in range(3):
+            stained = np.exp(-STAIN[i] * length[CENTRE])
+            drawn = stained.mean(), (stained * np.exp(-tau[CENTRE])).mean()
+            for a, b in zip(drawn, (measured.blood[i], measured.combined[i])):
+                self.assertLess(abs(a - b), 0.02)
+        self.assertLess(measured.blood[1], 0.75)
+        self.assertGreater(measured.blood[0], measured.blood[1] + 0.15)
+
+    def test_blood_reddens_only_what_is_behind_it(self):
+        source = cloud(1)
+        snap = frame(source, ASPIRATED)
+        eye, d = CAM.origin - TOP, rays()
+        flat = np.full((SIZE, SIZE, 3), 0.6, np.float32)
+        near, far = ((z - eye[2]) / d[..., 2] * (d @ CAM.axes[2]) for z in (3.0, -4.0))
+        clear = underwater(source, snap, flat, far, 0.0, self.device)
+        # A flat layer of diluted blood between the two surfaces.
+        box = Chamber(1 / 3)
+        z = np.broadcast_to(box.xyz[2], box.shape)
+        snap.blood = np.where(abs(z) < 0.6, 0.03, 0.0).astype(np.float32)
+        snap.pitch_mm = box.pitch
+        keep = snap.blood.copy()
+        front = underwater(source, snap, flat, near, 0.0, self.device)
+        np.testing.assert_allclose(front[CENTRE], clear[CENTRE], atol=1.0e-6)
+        seen = underwater(source, snap, flat, far, 0.0, self.device)[CENTRE]
+        thick = (abs(box.xyz[2]) < 0.6).sum() * box.pitch
+        whole = 0.03 * thick / abs(d[..., 2][CENTRE])
+        for value, stain, deep in zip(seen.T, STAIN, DEEP, strict=True):
+            passed = np.exp(-stain * whole)
+            own = value - 0.6 * passed
+            self.assertGreater(own.min(), -0.012)
+            self.assertLess((own - 1.32 * deep * (1.0 - passed)).max(), 0.012)
+        self.assertTrue(np.all(np.diff(seen, axis=1) < -0.05))
+        np.testing.assert_array_equal(snap.blood, keep)
 
     def test_only_material_in_the_water_is_drawn_and_inputs_stay(self):
         source = cloud(3000, volume=1.0e-4)

@@ -3,13 +3,15 @@
 Every reported number comes from `visibility.Aperture`. This module draws the
 same packets for a person: fines become haze that ends at the rendered surface
 of each pixel, and larger grains and marrow drops appear one by one at their
-true size and expected number. Colours and the lamp falloff are assumptions.
+true size and expected number. Blood stains what lies behind it with the
+absorption used by the meter. Colours and the lamp falloff are assumptions.
 """
 
 import numpy as np
 
 from ..engine import wp
 from ..scope.optics import APERTURE, CAM, FOCAL, K, SIZE, project
+from .blood_optics import ABSORPTION_MM, REDUCED_MM
 from .cloud import DEPOSITED, MINERAL, SUSPENDED
 from .lamina import TOP
 from .turbidity import QEXT
@@ -21,6 +23,8 @@ LOW = -0.5 * COUNT * CELL
 STEP_MM = 0.2
 PALE = (0.83, 0.80, 0.72)
 OCHRE = (0.77, 0.46, 0.19)
+STAIN = tuple(a + REDUCED_MM for a in ABSORPTION_MM)  # RGB, per mm of whole blood
+DEEP = (0.46, 0.055, 0.045)  # whole blood too thick to see through
 NOTHING = 2**63 - 1
 BASE = 2**24
 
@@ -67,7 +71,7 @@ def _splat(
 
 @wp.func
 def _at(field: wp.array3d(dtype=float), g: wp.vec3):
-    n = field.shape[0]
+    n = wp.vec3i(field.shape[0], field.shape[1], field.shape[2])
     b = wp.vec3i(int(wp.floor(g[0])), int(wp.floor(g[1])), int(wp.floor(g[2])))
     u = g - wp.vec3(float(b[0]), float(b[1]), float(b[2]))
     total = float(0.0)
@@ -77,7 +81,7 @@ def _at(field: wp.array3d(dtype=float), g: wp.vec3):
                 i = b[0] + x
                 j = b[1] + y
                 k = b[2] + z
-                if i >= 0 and j >= 0 and k >= 0 and i < n and j < n and k < n:
+                if wp.min(wp.min(i, j), k) >= 0 and i < n[0] and j < n[1] and k < n[2]:
                     w = wp.where(x == 1, u[0], 1.0 - u[0])
                     w *= wp.where(y == 1, u[1], 1.0 - u[1])
                     w *= wp.where(z == 1, u[2], 1.0 - u[2])
@@ -99,11 +103,17 @@ def _march(
     step: float,
     dust: wp.array3d(dtype=float),
     fat: wp.array3d(dtype=float),
+    blood: wp.array3d(dtype=float),
+    corner: wp.vec3,
+    pitch: float,
     depth: wp.array(dtype=float),
     pale: wp.vec3,
     ochre: wp.vec3,
+    stain: wp.vec3,
+    deep: wp.vec3,
     scatter: wp.array(dtype=wp.vec3),
     tau: wp.array(dtype=float),
+    length: wp.array(dtype=float),
 ):
     i = wp.tid()
     x = float(i % width) + 0.5 - 0.5 * float(width)
@@ -127,30 +137,41 @@ def _march(
     n = int(wp.ceil((t1 - t0) / step))
     ds = (t1 - t0) / float(n)
     path = float(0.0)
+    whole = float(0.0)
     light = wp.vec3(0.0)
     for s in range(n):
         t = t0 + (float(s) + 0.5) * ds
-        g = (eye + d * t - wp.vec3(low)) / h - wp.vec3(0.5)
-        grey = _at(dust, g)
-        warm = _at(fat, g)
-        both = (grey + warm) * ds
-        if both > 0.0:
+        at = eye + d * t
+        g = (at - wp.vec3(low)) / h - wp.vec3(0.5)
+        grey = _at(dust, g) * ds
+        warm = _at(fat, g) * ds
+        red = _at(blood, (at - corner) / pitch) * ds
+        both = grey + warm
+        if both > 0.0 or red > 0.0:
             # The lamp is at the lens. Haze close to it is bright and haze
             # behind other haze receives less light. Single scattering only.
             lamp = wp.clamp(600.0 / (t * t), 0.50, 1.32)
-            lamp *= 0.45 + 0.55 * wp.exp(-path)
-            colour = (pale * grey + ochre * warm) / (grey + warm)
-            light += colour * (lamp * wp.exp(-path) * (1.0 - wp.exp(-both)))
+            body = (pale * grey + ochre * warm) * (0.45 + 0.55 * wp.exp(-path))
+            for c in range(3):
+                own = stain[c] * red
+                seen = wp.exp(-path - stain[c] * whole) * (1.0 - wp.exp(-both - own))
+                light[c] += lamp * seen * (body[c] + deep[c] * own) / (both + own)
             path += both
+            whole += red
     scatter[i] = light
     tau[i] = path
+    length[i] = whole
 
 
-def haze(source, ids, xyz, depth, device):
-    """Optical depth and scattered light of each pixel up to its own surface."""
+def look(source, ids, xyz, depth, device, blood=None, pitch=CELL):
+    """Each pixel up to its own surface: optical depth of the particles, length
+    of whole blood in mm, and the light both send back."""
     mineral = source.phase[ids] == MINERAL
     area = np.where(mineral, *QEXT) * 1.5
     area = area * source.volume_mm3[ids] / source.diameter_mm[ids]
+    if blood is None:
+        blood = np.zeros((1, 1, 1))
+    corner = -0.5 * pitch * (np.array(blood.shape) - 1)  # centre of the first cell
     with wp.ScopedDevice(device):
         dust, fat = (wp.zeros((COUNT,) * 3, dtype=float) for _ in range(2))
         if len(ids):
@@ -169,7 +190,7 @@ def haze(source, ids, xyz, depth, device):
                 record_tape=False,
             )
         light = wp.zeros(SIZE * SIZE, dtype=wp.vec3)
-        tau = wp.zeros(SIZE * SIZE, dtype=float)
+        tau, length = (wp.zeros(SIZE * SIZE, dtype=float) for _ in range(2))
         wp.launch(
             _march,
             SIZE * SIZE,
@@ -184,15 +205,30 @@ def haze(source, ids, xyz, depth, device):
                 STEP_MM,
                 dust,
                 fat,
+                wp.array(blood, dtype=float),
+                wp.vec3(*corner),
+                float(pitch),
                 wp.array(depth.ravel(), dtype=float),
                 wp.vec3(*PALE),
                 wp.vec3(*OCHRE),
+                wp.vec3(*STAIN),
+                wp.vec3(*DEEP),
                 light,
                 tau,
+                length,
             ],
             record_tape=False,
         )
-        return tau.numpy().reshape(SIZE, SIZE), light.numpy().reshape(SIZE, SIZE, 3)
+        flat = (tau.numpy(), length.numpy())
+        return *(a.reshape(SIZE, SIZE) for a in flat), light.numpy().reshape(
+            SIZE, SIZE, 3
+        )
+
+
+def haze(source, ids, xyz, depth, device):
+    """Optical depth and scattered light of the particles alone."""
+    tau, _, light = look(source, ids, xyz, depth, device)
+    return tau, light
 
 
 def _chance(ids, k):
@@ -369,7 +405,12 @@ def grains(source, ids, xyz, status, rgb, depth, time_s, device):
 
 
 def underwater(source, snap, rgb, depth, time_s, device):
-    """Linear RGB of one replay frame seen through its suspended material."""
+    """RGB of one replay frame seen through its suspended material and blood.
+
+    Light passes the water twice. The picture is display-referred, with values
+    near the square root of the light, so one pass gives what the eye sees and
+    what the meter reports.
+    """
     state = snap.status
     wet = (state == SUSPENDED) & below_roof(snap.xyz)
     fine = source.diameter_mm[snap.ids] < FINE_MM
@@ -385,7 +426,15 @@ def underwater(source, snap, rgb, depth, time_s, device):
         device,
     )
     veiled = wet & fine
-    tau, light = haze(source, snap.ids[veiled], snap.xyz[veiled], depth, device)
-    out = out * np.exp(-tau)[..., None] + light
+    tau, length, light = look(
+        source,
+        snap.ids[veiled],
+        snap.xyz[veiled],
+        depth,
+        device,
+        getattr(snap, "blood", None),
+        getattr(snap, "pitch_mm", CELL),
+    )
+    out = out * np.exp(-tau[..., None] - length[..., None] * np.array(STAIN)) + light
     out[~APERTURE] = 0.0
     return out.astype(np.float32)
