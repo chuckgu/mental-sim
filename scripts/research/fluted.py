@@ -1,4 +1,7 @@
-"""Reproduce the frozen analysis from local originals, without printing tables."""
+"""Reproduce the frozen analysis from local originals, without printing tables.
+
+With --spaced the same steps give the second version, MILLING-2.md.
+"""
 
 import argparse
 from dataclasses import asdict, dataclass
@@ -16,11 +19,13 @@ from drillbench.studio.contact_law import ball_contact, reaction
 from drillbench.studio.fluted import (
     FlutedLaw,
     FLUTED,
+    SPACED,
     AREA,
     RATIOS,
     EDGES,
     BOUND_UM,
     MAX_BITE_UM,
+    spaced,
 )
 from drillbench.studio.material import Composition
 from .inspect_cut import original, PORCINE
@@ -85,8 +90,18 @@ def pig_conditions(path):
     return np.array(result)
 
 
-def patch(d, f, z, r=2.5, angle=20):
-    return ball_contact(r, d, f, 80000, z, tilt_deg=angle, spin=-1, order=48)
+def patch(d, f, z, r=2.5, angle=20, law=FLUTED):
+    return ball_contact(
+        r,
+        d,
+        f,
+        80000,
+        z,
+        tilt_deg=angle,
+        spin=-1,
+        order=48,
+        passing=spaced if law == SPACED else None,
+    )
 
 
 def section(r, d):
@@ -123,7 +138,7 @@ class Family:
         shape = int(np.argmin(np.mean((deviation - means[:, None]) ** 2, axis=1)))
         factor = math.exp(means[shape])
         a = float(GRID[shape])
-        if self.name == FLUTED:
+        if self.name != AREA:
             law = FlutedLaw(factor, a, self.k)
         else:
             law = FlutedLaw(factor * (1.0 - a), 0.0, self.k, factor * a)
@@ -140,7 +155,7 @@ class Family:
         return np.quantile(estimates, [0.05, 0.95]).tolist()
 
 
-def design(patches):
+def design(patches, law=FLUTED):
     # Coefficient-independent geometry for the predeclared two-column design.
     # Preserve both vector components before taking a norm.
     size = []
@@ -153,6 +168,8 @@ def design(patches):
         terms = matrix @ (unit[:, None] * basis)
         size.append(terms)
         area.append((1.0 - GRID[:, None]) * terms[0] + GRID[:, None] * (p.area @ basis))
+    if law == SPACED:
+        return {SPACED: np.stack(size, axis=1)}
     return {FLUTED: np.stack(size, axis=1), AREA: np.stack(area, axis=1)}
 
 
@@ -196,9 +213,9 @@ def extent(values):
     return [float(np.min(values)), float(np.max(values))]
 
 
-def checks(law, edges, angles):
+def checks(law, edges, angles, name=FLUTED):
     def resultant(d, f, r=2.5, a=20):
-        return math.hypot(*reaction(patch(d, f, edges, r, a), law).force_n)
+        return math.hypot(*reaction(patch(d, f, edges, r, a, name), law).force_n)
 
     angular = np.array([resultant(1.0, 2.0, a=tilt) for tilt in (20, 40, 60, 90)])
     differences = {}
@@ -231,23 +248,23 @@ def pig_compare(pig, law):
     return output
 
 
-def report(pdf, xml):
+def report(pdf, xml, version=FLUTED):
     rows, angles = dillon(pdf)
     depths, feed, y, _ = rows.T
     samples = np.random.default_rng(SEED).integers(0, len(y), size=(1000, len(y)))
     fitted = []
     for z in EDGES:
-        caps = [patch(d, f, z) for d, f in zip(depths, feed)]
+        caps = [patch(d, f, z, law=version) for d, f in zip(depths, feed)]
         volume = sum(float(p.rate.sum()) for p in caps)
         excess = sum(float(p.rate[p.bite_um > MAX_BITE_UM].sum()) for p in caps)
-        basis = design(caps)
+        basis = design(caps, version)
         for k in RATIOS:
             families = forms(basis, k)
             fits = {}
             for name, family in families.items():
                 out = validate(family, y, depths)
                 law = FlutedLaw(**out["coefficients"])
-                if name == FLUTED:
+                if name == version:
                     out["bootstrap_m_90"] = family.bootstrap(y, samples)
                     out["boundary_u_j_mm3"] = float(law.fields(0.5, 1.0)[0])
                     results = [reaction(p, law) for p in caps]
@@ -270,11 +287,11 @@ def report(pdf, xml):
         z, k = item["edges"], item["k"]
         for name, result in item["forms"].items():
             law = FlutedLaw(**result["coefficients"])
-            result["contrasts"] = checks(law, z, angles)
-            if name == FLUTED and z == 8:
+            result["contrasts"] = checks(law, z, angles, name)
+            if name == version and z == 8:
                 external.append(dict(k=k, by_tilt=pig_compare(controls, law)))
     return dict(
-        protocol="fluted-cross-validation/1",
+        protocol="fluted-cross-validation/" + version[-1],
         source_sha256=PDF_SHA,
         training_conditions=len(rows),
         held_depths=len(np.unique(depths)),
@@ -292,5 +309,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("pdf", type=Path, help="Dillon 2013 original PDF")
     cli.add_argument("xml", type=Path, help="Porcine JATS file for external comparison")
+    cli.add_argument("--spaced", action="store_true", help="Second version")
     a = cli.parse_args()
-    print(json.dumps(report(a.pdf, a.xml), allow_nan=False, indent=2))
+    out = report(a.pdf, a.xml, SPACED if a.spaced else FLUTED)
+    print(json.dumps(out, allow_nan=False, indent=2))

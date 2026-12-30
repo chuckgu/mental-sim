@@ -8,7 +8,7 @@ import numpy as np
 
 from .contact_law import Patch, ball_contact, quadrature, reaction
 from .cut import Layer
-from .fluted import RATIOS, EDGES
+from .fluted import RATIOS, EDGES, FLUTED, SPACED, spaced
 from .material import Composition
 from .milling import Mill, POWER_BUDGETS
 
@@ -28,6 +28,7 @@ class Lamina:
     shell: float = 1.22
     transition: float = 1 / 3
     fraction: float = 0.24
+    net: int | None = None  # which piece of the strut net, or an even mixture
 
     def __post_init__(self):
         if not (
@@ -36,6 +37,7 @@ class Lamina:
             and _interval(self.transition, 0.1, 0.6)
             and _interval(self.fraction, 0.13, 0.35)
             and 2 * (self.shell + self.transition) < self.thickness
+            and (self.net is None or type(self.net) is int and 0 <= self.net < 32)
         ):
             raise ValueError("Invalid lamina geometry or composition")
 
@@ -52,6 +54,7 @@ class Experiment:
     normal_ratio: float | None = None
     edges: int | None = None
     diamond_law: str | None = None
+    fluted_law: str | None = None
 
     def __post_init__(self):
         bulk = self.burr == "fluted"
@@ -65,14 +68,19 @@ class Experiment:
                 object.__setattr__(self, "normal_ratio", tool.normal_ratio)
             if self.edges is None:
                 object.__setattr__(self, "edges", tool.edges)
+            if self.fluted_law is None:
+                object.__setattr__(self, "fluted_law", tool.law)
             valid = (
-                self.normal_ratio in RATIOS
+                self.fluted_law in (FLUTED, SPACED)
+                and self.normal_ratio in RATIOS
                 and type(self.edges) is int
                 and self.edges in EDGES
             )
         else:
             if self.edges is not None or self.normal_ratio is not None:
                 raise ValueError("A diamond burr cannot use --edges or --ratio")
+            if self.fluted_law is not None:
+                raise ValueError("A diamond burr has no flutes")
             if self.diamond_law is None:
                 object.__setattr__(self, "diamond_law", tool.law)
             valid = self.diamond_law in ("size:bite", "size-slip:speed")
@@ -91,7 +99,10 @@ class Experiment:
     def mill(self):
         if self.burr == "fluted":
             m = replace(
-                Mill.for_stage("bulk"), normal_ratio=self.normal_ratio, edges=self.edges
+                Mill.for_stage("bulk"),
+                law=self.fluted_law,
+                normal_ratio=self.normal_ratio,
+                edges=self.edges,
             )
         else:
             m = replace(Mill.for_stage("finish"), law=self.diamond_law)
@@ -101,6 +112,11 @@ class Experiment:
             max_power_w=self.power,
             composition=Composition(trabecular=self.lamina.fraction),
         )
+
+    @property
+    def version(self):
+        """1 is an even mixture under the first force law, anything newer is 2."""
+        return 1 if self.lamina.net is None and self.fluted_law != SPACED else 2
 
     @property
     def passes(self):
@@ -147,11 +163,18 @@ def specimen(case, h=1 / 3):
             depth < sample.shell + sample.transition, Layer.TRANSITION, Layer.TRABECULAR
         ),
     )
+    mill = case.mill()
+    share = None
+    if sample.net is not None:
+        from .struts import mineral
+
+        share = mineral(sample, (a * h, b * h, z), nz * h, mill.composition.cortex)
     grid = CuttingGrid(
         (a * h + TOP[0], b * h + TOP[1], z + TOP[2]),
         inside.astype("f"),
         np.broadcast_to(layers, shape).astype("u1"),
-        case.mill(),
+        mill,
+        mineral=share,
     )
     return grid
 
@@ -164,7 +187,15 @@ def normal_sweep(tool, layer, feed, *, tilt=90.0, previous=False):
     if not previous:
         return reaction(
             ball_contact(
-                r, layer, feed, tool.rpm, tool.edges, tilt_deg=tilt, spin=-1, order=96
+                r,
+                layer,
+                feed,
+                tool.rpm,
+                tool.edges,
+                tilt_deg=tilt,
+                spin=-1,
+                order=96,
+                passing=spaced if tool.law == SPACED else None,
             ),
             tool.coefficients,
         )
@@ -201,7 +232,7 @@ def normal_sweep(tool, layer, feed, *, tilt=90.0, previous=False):
         tangent / norm[:, None],
         norm * r,
         norm * r * omega * 0.001,
-        approach * 60000.0 / (tool.rpm * tool.edges),
+        approach * 60000.0 / (tool.rpm * tool.flutes(norm * r)),
         area.ravel() * approach,
         velocity,
         omega,
@@ -215,18 +246,26 @@ def _limits(peak):
     return alarm, 2.0 * alarm
 
 
-@lru_cache(maxsize=1)
-def entry_limit():
+@lru_cache(maxsize=2)
+def entry_limit(law=FLUTED):
     """Axial feed at 1 mm/s anywhere up to full hemisphere engagement."""
     ref = Mill.for_stage("bulk")
+    passing = spaced if law == SPACED else None
     peak = 0.0
     for z in EDGES:
         for rpm in (60000.0, 80000.0):
             patch = ball_contact(
-                ref.radius, ref.radius, 1.0, rpm, z, plunge=True, order=96
+                ref.radius,
+                ref.radius,
+                1.0,
+                rpm,
+                z,
+                plunge=True,
+                order=96,
+                passing=passing,
             )
             for k in RATIOS:
-                tool = replace(ref, normal_ratio=k, edges=z, rpm=rpm)
+                tool = replace(ref, law=law, normal_ratio=k, edges=z, rpm=rpm)
                 peak = max(
                     peak, math.hypot(*reaction(patch, tool.coefficients).force_n)
                 )
@@ -234,7 +273,7 @@ def entry_limit():
 
 
 @lru_cache(maxsize=64)
-def alarm_and_limit(layer):
+def alarm_and_limit(layer, law=FLUTED):
     if not 0.3 - 1.0e-8 <= layer <= 1.0 + 1.0e-8:
         raise ValueError("Outside the layer study")
     # The front and the previous groove can each be half a nominal
@@ -247,7 +286,7 @@ def alarm_and_limit(layer):
             for rpm in (60000.0, 80000.0):
                 for repeated in (False, True):
                     r = normal_sweep(
-                        replace(ref, normal_ratio=k, edges=z, rpm=rpm),
+                        replace(ref, law=law, normal_ratio=k, edges=z, rpm=rpm),
                         engagement,
                         3.0,
                         previous=repeated,

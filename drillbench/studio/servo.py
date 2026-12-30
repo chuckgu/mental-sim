@@ -165,8 +165,10 @@ class Patch:
         self.rest = m.radius + h * (0.5 - self.old)
         prior = _scaled(self.delta, self.axis, self.inv)[1]
         self.backlog = np.maximum(0.0, self.rest - prior)
+        # A stopped burr crushes the net as a whole, so the share of pores that
+        # it can close is that of the layer.
         self.phi = grid.fractions[grid.layers[ix]] / (1 - grid.compacted[ix])
-        self.price = grid.costs[grid.layers[ix]] / (1 - grid.compacted[ix])
+        self.price = grid.work(ix) / (1 - grid.compacted[ix])
         self.soft = grid.layers[ix] == Layer.TRABECULAR
 
     def resolve(self, dx, *, full=False):
@@ -197,14 +199,15 @@ class Patch:
             tangent /= lever[:, None]
             surface = self.omega * lever * 0.001
             approach = -(normal @ v)
+            edges = m.flutes(lever)
             # Stock outside the last swept surface includes any backlog.
             # A rotating edge consumes that stock in the current interval,
             # subject to available work. No residence-time penalty here.
             edge_speed = np.maximum(
                 np.maximum(0.0, approach),
-                self.backlog[on] * (self.rpm * m.edges / 60.0),
+                self.backlog[on] * (self.rpm * edges / 60.0),
             )
-            edge = edge_speed * (60000.0 / (self.rpm * m.edges))
+            edge = edge_speed * (60000.0 / (self.rpm * edges))
             u, ratio, shear = g.law.fields(edge, surface)
             price = self.price[on]
             u *= price
@@ -216,7 +219,7 @@ class Patch:
             available[surface + (tangent @ v + ratio * approach) * 0.001 <= 0.0] = 0.0
             q = available * (h**3 / dt)
             area = np.minimum(
-                h * h, q / np.maximum(edge_speed, 0.001 * self.rpm * m.edges / 60000.0)
+                h * h, q / np.maximum(edge_speed, 0.001 * self.rpm * edges / 60000.0)
             )
             ft = u * q / surface + shear * area
             demand = float(lever @ ft) * 0.001

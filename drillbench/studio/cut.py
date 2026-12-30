@@ -13,6 +13,8 @@ import numpy as np
 
 ENGINE = "atlas-l4-m1/1"
 TASK = "l4-milling/1"
+# Flutes counted by position, struts cut one by one. See MILLING-2.md.
+SECOND = ("atlas-l4-m1/2", "l4-milling/2")
 INTERFACE = "drillbench.cut/1"
 PHASE_INTERFACE = "drillbench.cut/2"
 GRAIN_KG_M3 = 2000.0  # Materials 15 (2022) 6414, table 1. Assumed for all dry grains.

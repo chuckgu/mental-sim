@@ -1,10 +1,8 @@
 """Cut bone and a turning burr in the endoscope picture. Display only.
 
-The cutting model holds a homogeneous mixture in each layer. A person expects
-a net of struts around marrow. This module draws one: the share of bone is
-that of the cutting model and the struts have its thickness, but their course
-is a fixed random foam. Colours, relief and gloss are assumptions. No force,
-particle, flow or visibility result depends on anything here.
+A person expects a net of struts around marrow. This module draws one, see
+struts.py. Colours, relief and gloss are assumptions. No force, particle, flow
+or visibility result depends on anything here.
 """
 
 from functools import lru_cache
@@ -16,7 +14,7 @@ from ..scope.optics import CAM, FOCAL, K, SIZE
 from ..spine.export import b64
 from .cloud import DEPOSITED, MINERAL
 from .lamina import TOP
-from .population import Population
+from .struts import STRUT_MM, _gap, _ramp, piece, struts
 from .veil import _at, _splat
 
 # No gradients are needed here. Without them, and with loops kept as loops, the
@@ -26,118 +24,11 @@ wp.set_module_options({"enable_backward": False, "max_unroll": 0})
 BONE = (23, 25, 26)  # dense, transition, spongy
 FLAVUM, DURA, MUSCLE = 45, 46, 47  # below and around the lamina
 TURNING = 91
-STRUT_MM = Population().law.thickness_mm
-PITCH_MM = 1.34  # of the foam cells, so that struts and plates fill 24 % of a cut
-PLATES = 0.26  # share of the walls between two cells that are filled
-THIN_MM, THIN_PITCH_MM = 0.50 * STRUT_MM, 0.86  # cross struts between the main ones
-JITTER = 0.92
 COUNT, CELL = 83, 0.2  # display lattice for settled powder
 LOW = -0.5 * COUNT * CELL
 LAMPS = 12
 VOXEL_MM, NEAR_MM, FAR_MM = 0.1, -0.15, 0.36  # lattice sent to the browser
 POWDER = wp.vec3(0.90, 0.865, 0.79)
-
-
-@wp.func
-def _ramp(a: float, b: float, x: float):
-    t = wp.clamp((x - a) / (b - a), 0.0, 1.0)
-    return t * t * (3.0 - 2.0 * t)
-
-
-@wp.func
-def _node(c: wp.vec3i, seed: int):
-    """One jittered point per lattice cell, with a value used for its walls."""
-    r = wp.rand_init(seed, c[0] * 7919 + c[1] * 104729 + c[2] * 1299709)
-    return wp.vec4(
-        float(c[0]) + 0.5 + JITTER * (wp.randf(r) - 0.5),
-        float(c[1]) + 0.5 + JITTER * (wp.randf(r) - 0.5),
-        float(c[2]) + 0.5 + JITTER * (wp.randf(r) - 0.5),
-        wp.randf(r),
-    )
-
-
-@wp.func
-def _foam(p: wp.vec3, pitch: float, half: float, plates: float, seed: int):
-    """Distance in mm to the nearest strut of one foam, negative inside one.
-
-    Struts run along the edges, where three cells meet. Some of the walls
-    between two cells are filled, as plates in bone are.
-    """
-    q = p / pitch
-    b = wp.vec3i(int(wp.floor(q[0])), int(wp.floor(q[1])), int(wp.floor(q[2])))
-    f1 = float(1.0e6)
-    f2 = float(1.0e6)
-    f3 = float(1.0e6)
-    s1 = wp.vec4(0.0)
-    s2 = wp.vec4(0.0)
-    s3 = wp.vec4(0.0)
-    for x in range(-1, 2):
-        for y in range(-1, 2):
-            for z in range(-1, 2):
-                s = _node(b + wp.vec3i(x, y, z), seed)
-                e = wp.vec3(s[0], s[1], s[2]) - q
-                f = wp.dot(e, e)
-                if f < f1:
-                    f3 = f2
-                    s3 = s2
-                    f2 = f1
-                    s2 = s1
-                    f1 = f
-                    s1 = s
-                elif f < f2:
-                    f3 = f2
-                    s3 = s2
-                    f2 = f
-                    s2 = s
-                elif f < f3:
-                    f3 = f
-                    s3 = s
-    u = wp.vec3(s2[0] - s1[0], s2[1] - s1[1], s2[2] - s1[2])
-    v = wp.vec3(s3[0] - s1[0], s3[1] - s1[1], s3[2] - s1[2])
-    lu = wp.length(u)
-    lv = wp.length(v)
-    # Distances to the two walls, then to the line in which they meet.
-    a = 0.5 * (f2 - f1) / lu
-    c = 0.5 * (f3 - f1) / lv
-    k = wp.dot(u, v) / (lu * lv)
-    line = wp.max(0.0, a * a + c * c - 2.0 * a * c * k) / wp.max(0.02, 1.0 - k * k)
-    gap = wp.sqrt(line) * pitch - half
-    pair = s1[3] + s2[3]
-    if pair - wp.floor(pair) < plates:
-        gap = wp.min(gap, a * pitch - 0.77 * half)
-    return gap
-
-
-@wp.func
-def _gap(p: wp.vec3):
-    """Distance in mm to the nearest strut: main ones, and thin ones in places."""
-    seed = wp.rand_init(911)
-    q = p + 0.20 * wp.vec3(
-        wp.noise(seed, p * 0.9),
-        wp.noise(seed, p * 0.9 + wp.vec3(31.0, 0.0, 0.0)),
-        wp.noise(seed, p * 0.9 + wp.vec3(0.0, 47.0, 0.0)),
-    )
-    wide = 1.0 + 0.55 * wp.noise(seed, p * 1.1)
-    main = _foam(q, PITCH_MM, 0.54 * STRUT_MM * wide, PLATES, 4211)
-    some = 0.25 * _ramp(0.0, 0.25, wp.noise(seed, p * 0.7))
-    if some < 0.25:
-        thin = _foam(q, THIN_PITCH_MM, 0.5 * THIN_MM * wide, 0.0, 977)
-        main = wp.min(main, some + thin)
-    return main
-
-
-@wp.kernel
-def _probe(p: wp.array(dtype=wp.vec3), gap: wp.array(dtype=float)):
-    i = wp.tid()
-    gap[i] = _gap(p[i])
-
-
-def struts(points, device=None):
-    """Drawn distance to a strut at points given in mm from the bone surface."""
-    p = wp.array(np.asarray(points, np.float32), dtype=wp.vec3, device=device)
-    out = wp.zeros(len(p), dtype=float, device=device)
-    wp.launch(_probe, dim=len(p), inputs=[p, out], device=device)
-    return out.numpy()
 
 
 @lru_cache(maxsize=4)
@@ -150,7 +41,8 @@ def lattice(lamina, low, high):
     ends[:, 2] = TOP[2] - np.array([lamina.thickness - lamina.shell, lamina.shell])
     n = np.ceil((ends[1] - ends[0]) / VOXEL_MM).astype(int) + 1
     z, y, x = np.indices(n[::-1]).reshape(3, -1) * VOXEL_MM
-    gap = struts(np.stack([x, y, z], axis=1) + ends[0] - TOP)
+    place, swell = piece(lamina)
+    gap = struts(np.stack([x, y, z], axis=1) + ends[0] - TOP + place) - swell
     level = np.clip((gap - NEAR_MM) / (FAR_MM - NEAR_MM), 0.0, 1.0)
     return dict(
         shape=n.tolist(),
@@ -163,8 +55,8 @@ def lattice(lamina, low, high):
 
 
 @wp.func
-def _edge(p: wp.vec3, seed: wp.uint32):
-    return _gap(p) + 0.05 * wp.noise(seed, p * 6.0)
+def _edge(p: wp.vec3, place: wp.vec3, swell: float, seed: wp.uint32):
+    return _gap(p + place) - swell + 0.05 * wp.noise(seed, p * 6.0)
 
 
 @wp.func
@@ -291,6 +183,8 @@ def _paint(
     kind: wp.array(dtype=int),
     top: wp.vec3,
     layers: wp.vec3,
+    place: wp.vec3,
+    swell: float,
     ball: wp.vec3,
     axis: wp.vec3,
     radius: float,
@@ -364,7 +258,7 @@ def _paint(
     colour -= wp.vec3(0.30, 0.46, 0.42) * pore
     wet = 0.16 + 0.10 * (1.0 - cut)
     if spongy > 0.0:
-        gap = _edge(s, seed)
+        gap = _edge(s, place, swell, seed)
         # The burr smears bone paste and torn fibres from the struts over the
         # marrow, which stays open in the middle of the gaps.
         strut = 1.0 - _ramp(-0.02, 0.11, gap)
@@ -387,7 +281,8 @@ def _paint(
         for j in range(3):
             near = s
             near[j] += e
-            slope[j] = (_relief(near, _edge(near, seed), seed) - here) / e
+            there = _relief(near, _edge(near, place, swell, seed), seed)
+            slope[j] = (there - here) / e
         n = wp.normalize(n - 0.8 * spongy * (slope - n * wp.dot(slope, n)))
     else:
         rough = 0.05 * wp.vec3(marks, tone, marks)
@@ -435,6 +330,7 @@ def dress(rgb, tags, buffers, device, *, tip, axis, radius, lamina, turning, dus
     `buffers` is the scene that was rendered. Other pixels stay as they are.
     """
     v, f, n, _ = buffers
+    place, swell = piece(lamina)
     kind = np.isin(tags, BONE).astype(np.int32)
     for code, tag in enumerate((FLAVUM, DURA, MUSCLE), 3):
         kind[tags == tag] = code
@@ -461,6 +357,8 @@ def dress(rgb, tags, buffers, device, *, tip, axis, radius, lamina, turning, dus
                 wp.array(kind.ravel(), dtype=int),
                 wp.vec3(*TOP),
                 wp.vec3(lamina.thickness, lamina.shell, lamina.transition),
+                wp.vec3(*place),
+                swell,
                 wp.vec3(*map(float, tip)),
                 wp.vec3(*map(float, axis)),
                 float(radius),

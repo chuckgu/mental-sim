@@ -80,13 +80,24 @@ def quadrature(order):
 
 
 def ball_contact(
-    radius, depth, feed, rpm, edges, *, plunge=False, tilt_deg=0.0, spin=1, order=32
+    radius,
+    depth,
+    feed,
+    rpm,
+    edges,
+    *,
+    plunge=False,
+    tilt_deg=0.0,
+    spin=1,
+    order=32,
+    passing=None,
 ):
     """Integrate only the advancing part of a spherical cap.
 
     A lateral stroke advances along +Y over a horizontal surface. At zero
     tilt the rotation axis is +X (Fig. 6, Sensors 2020 20 3325). Axial
-    plunge advances along -Z. The weights are true surface areas.
+    plunge advances along -Z. The weights are true surface areas. `passing`
+    gives the edges at a share of the equator radius, if they are not all there.
     """
     if (
         not all(math.isfinite(x) for x in (radius, depth, feed, rpm, tilt_deg))
@@ -121,13 +132,14 @@ def ball_contact(
     lever = radius * norm
     omega = math.tau * rpm / 60.0
     approach = outward @ motion
+    count = edges if passing is None else passing(edges, norm)
     return Patch(
         area.ravel(),
         outward,
         tangent,
         lever,
         lever * omega * 0.001,
-        approach * (60000.0 / (rpm * edges)),
+        approach * (60000.0 / (rpm * count)),
         area.ravel() * approach,
         motion,
         omega,

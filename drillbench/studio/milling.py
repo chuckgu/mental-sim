@@ -11,10 +11,10 @@ import math
 import numpy as np
 
 from .contact_law import frozen
-from .fluted import fitted, FLUTED, MAX_BITE_UM
+from .fluted import fitted, spaced, FLUTED, SPACED, MAX_BITE_UM
 from .cut import Layer, Mechanism, PhaseStep, PARCEL, MARROW, EMPTY, kinetic_j
 from .fragments import chip_um, COARSE_MM
-from .material import Composition
+from .material import Composition, REFERENCE_CORTEX
 from .plate import breakthrough
 from .population import Population
 from .thermal import GC, SLIP, partition
@@ -91,10 +91,10 @@ class Mill:
     def coefficients(self):
         if (
             self.burr == "fluted"
-            and self.law == FLUTED
+            and self.law in (FLUTED, SPACED)
             and type(self.normal_ratio) in (float, int)
         ):
-            return fitted(self.normal_ratio, self.edges)
+            return fitted(self.normal_ratio, self.edges, self.law)
         if (
             self.burr == "diamond"
             and self.normal_ratio is None
@@ -102,6 +102,12 @@ class Mill:
         ):
             return frozen(self.law)
         raise ValueError("Tool and force law do not match")
+
+    def flutes(self, lever):
+        """Edges that pass a point this far from the shaft axis, in mm."""
+        if self.law != SPACED:
+            return self.edges
+        return spaced(self.edges, lever / self.radius)
 
     @property
     def tool_id(self):
@@ -179,7 +185,9 @@ def _elastic(d0, d1, r0, r1, limit, k):
 class CuttingGrid:
     """Own wear and the exact volume ledger. Rendering reads the same field."""
 
-    def __init__(self, axes, initial, layers, mill=Mill(), *, xyz=None):
+    def __init__(
+        self, axes, initial, layers, mill=Mill(), *, xyz=None, mineral=None
+    ):
         self.axes = tuple(np.asarray(a, float) for a in axes)
         if len(self.axes) != 3 or any(a.ndim != 1 or len(a) < 2 for a in self.axes):
             raise ValueError("Invalid cutting axes")
@@ -207,6 +215,15 @@ class CuttingGrid:
         self.layers = layers
         self.costs = mill.composition.work_scale * mill.resistance
         self.fractions = mill.composition.mineral
+        # With a value for each cell the struts and the marrow between them
+        # are cut one by one. Without it each layer is an even mixture.
+        self.mineral = None
+        if mineral is not None:
+            self.mineral = np.array(mineral, dtype=float)
+            if self.mineral.shape != self.shape or not np.all(
+                (self.mineral >= 0.0) & (self.mineral <= 1.0)
+            ):
+                raise ValueError("Invalid mineral fraction")
         self.law = mill.coefficients
         self.field = np.array(initial, dtype="f", order="C", copy=True)
         self.solid = initial >= 0.5
@@ -248,6 +265,12 @@ class CuttingGrid:
             - self.kinetic_j
             - self.elastic_j
         )
+
+    def work(self, ix):
+        """Cutting work per bulk volume, relative to the cortical coupon."""
+        if self.mineral is None:
+            return self.costs[self.layers[ix]]
+        return self.mineral[ix] * (self.mill.resistance / REFERENCE_CORTEX)
 
     def advance(self, previous, current, axis, rpm, dt):
         p0, p1, a = (np.asarray(x, float) for x in (previous, current, axis))
@@ -344,11 +367,18 @@ class CuttingGrid:
                 weight = amount[which]
                 total = float(weight.sum())
                 pos = self.xyz[tuple(k[which] for k in jx)]
-                cdf = np.cumsum(weight)
                 volume = total * self.h**3
                 phi = self.fractions[material]
                 compacted = self.compacted[jx][which]
-                if compacted.any():
+                bone = marrows = np.cumsum(weight), total
+                if self.mineral is not None:
+                    # Bone comes off the struts and marrow out of the gaps.
+                    phi = self.mineral[jx][which]
+                    held = weight * np.minimum(1.0, phi / (1 - compacted))
+                    bone, marrows = (
+                        (np.cumsum(w), float(w.sum())) for w in (held, weight - held)
+                    )
+                if self.mineral is not None or compacted.any():
                     phi = min(1.0, float(weight @ (phi / (1 - compacted))) / total)
                 spec = m.population.spectrum(
                     material,
@@ -356,15 +386,22 @@ class CuttingGrid:
                     impact_um=float(extra[which] @ weight) / total,
                     plate_mm=t,
                 )
+
+                def drawn(source, u):
+                    cdf, amount = source
+                    return min(len(cdf) - 1, int(np.searchsorted(cdf, amount * u)))
+
                 # A rotating quantile limits fixed-grid bias without an RNG.
                 u = (
                     self.index * 0.618033988749895 + int(group) * 0.414213562373095
                 ) % 1.0
-                j = min(len(weight) - 1, int(np.searchsorted(cdf, total * u)))
                 if phi < 1.0:
+                    j = drawn(marrows, u)
                     marrow.append((pos[j], volume * (1.0 - phi), material))
+                if phi == 0.0:
+                    continue
                 for item in spec.bins:
-                    q = pos[j]
+                    q = pos[drawn(bone, u)]
                     offset = q - p
                     vel = v + omega * m.ejection_fraction * np.cross(a, offset)
                     grains.append(
@@ -378,7 +415,6 @@ class CuttingGrid:
                         )
                     )
                     u = (u + 0.381966011250105) % 1.0
-                    j = min(len(weight) - 1, int(np.searchsorted(cdf, total * u)))
 
         emit(ix, take, nominal, impact, 0.0)
         if split is not None:
@@ -425,8 +461,7 @@ class CuttingGrid:
         delta, g0, g1, r0, r1, limit, old = (
             x[on] for x in (delta, g0, g1, r0, r1, limit, old)
         )
-        layers = self.layers[ix]
-        price = self.costs[layers]
+        price = self.work(ix)
         # Compression is a potential, including when the spindle is stopped.
         # Only this bulk penalty comes from the synthetic M0 stiffness.
         k = (2.6 / r * h**3) * price
@@ -454,7 +489,6 @@ class CuttingGrid:
 
         normal = -g1 / np.maximum(_length(g1), 1.0e-15)[:, None]
         approach = -(normal @ v)
-        nominal = np.maximum(0.0, approach) * (60000.0 / (rpm * m.edges))
         omega = math.tau * rpm / 60
         tangent = np.cross(a, delta)
         radius = _length(tangent)
@@ -462,6 +496,8 @@ class CuttingGrid:
         # tangent at its centre, nonzero second moment and spindle torque.
         lever = np.maximum(radius, h / math.sqrt(6.0))
         tangent /= lever[:, None]
+        edges = m.flutes(lever)
+        nominal = np.maximum(0.0, approach) * (60000.0 / (rpm * edges))
         surface_m_s = omega * lever * 0.001
         u, ratio, shear = self.law.fields(nominal, surface_m_s)
         u *= price
@@ -475,7 +511,8 @@ class CuttingGrid:
         )
         available = np.clip((potential + extension) / h, 0.0, 1.0 - old)
         # Residence time in revolutions increases with mineral fraction.
-        decay = m.turns * price * 60 / rpm
+        # Marrow alone offers none and is gone at once.
+        decay = np.maximum(m.turns * price * 60 / rpm, 1.0e-12)
         take = available * (-np.expm1(-dt / decay))
         # Avoid extracting energy on a retreat faster than the moving edge.
         feed_speed = (tangent @ v + ratio * approach) * 0.001
@@ -486,7 +523,7 @@ class CuttingGrid:
         # dA=dQ/approach for a steady cut. Bound the rubbing patch by one
         # grid face during ramp-up, dwell or a change in feed direction.
         area = np.minimum(
-            h * h, q / np.maximum(approach, 0.001 * rpm * m.edges / 60000.0)
+            h * h, q / np.maximum(approach, 0.001 * rpm * edges / 60000.0)
         )
         cutting = u * q / surface_m_s
         sliding = shear * area
@@ -523,7 +560,7 @@ class CuttingGrid:
         # engagement to one edge with the same relaxation used for wear.
         impact = (
             np.maximum(0.0, potential - np.maximum(0.0, approach) * (dt + decay))
-            * (-np.expm1(-1.0 / (m.turns * m.edges * price)))
+            * (-np.expm1(-1.0 / np.maximum(m.turns * edges * price, 1.0e-12)))
             * 1000.0
         )
         return self._finish(

@@ -1,5 +1,7 @@
 # 날 버의 국소 제거 에너지
 
+이 문서는 `fluted-size/1`을 다룬다. 버 끝으로 갈수록 날이 줄게 한 `fluted-size/2`는 적합에 쓰지 않은 드릴 각도에서 오차가 32.9%에서 10.0%로 준다. [뼈 절삭 2판](MILLING-2.md)에 있다.
+
 [평가 전 규칙](FLUTED-PROTOCOL.md) · [모형](../../../drillbench/studio/fluted.py) · [재현 코드](../../../scripts/research/fluted.py) · [계수와 집계 결과](../../../benchmarks/fluted.json)
 
 [사람 측두골 피질 실험 D04 부록 표 A2](https://www.medicalengineeringlab.com/s/DillonExperimentalON13.pdf)의 14조건을 대상으로 한 **교차검증**이다. 이미 열람한 실험이며 독립 시편 검사와 다르다. 깊이와 이송의 새 조합을 예측하는 정도만 평가한다. 회전수, 공구, 뼈 위치를 바꿨을 때의 성능을 보장하지 않는다.

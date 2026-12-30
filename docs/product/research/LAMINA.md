@@ -1,5 +1,7 @@
 # L4 후궁 층별 쓸기 실험
 
+해면골의 뼈 기둥을 하나씩 깎는 `l4-milling/2`는 [뼈 절삭 2판](MILLING-2.md)에 있다. 이 문서는 1판을 다룬다.
+
 [입력 시편](../../../drillbench/studio/lamina.py) · [실행과 기록](../../../drillbench/studio/sweep.py) · [13개 조건 결과](../../../benchmarks/lamina-motion.json) · [수정 전 기록](../../../benchmarks/lamina.json) · [경보 실험](../../../benchmarks/lamina-guards.json) · [검사](../../../tests/test_research_sweep.py)
 
 `atlas-l4-m1/1`의 `l4-milling/1`은 요추 후궁 중앙부를 본뜬 평판을 이용한 **비채점 공학 시험**이다. 구부러진 후궁 전체, 신경을 포함한 수술 부위, 실제 장비의 허용 하중은 이 시험에서 알 수 없다. 기존 세 공개 트랙의 규칙과 기준 해시는 별개다.

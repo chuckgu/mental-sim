@@ -247,8 +247,13 @@ def run(args):
 
         if out and out.suffix != ".npz":
             raise ValueError("Milling traces use an .npz file")
+        second = args.model == 2
+        if args.net is not None and not second:
+            raise ValueError("--net needs --model 2")
+        law = "fluted-size/2" if second and args.burr == "fluted" else None
+        net = (args.net or 0) if second else None
         case = Experiment(
-            lamina=Lamina(fraction=args.fraction),
+            lamina=Lamina(fraction=args.fraction, net=net),
             burr=args.burr,
             increment=args.layer,
             feed=args.feed,
@@ -258,10 +263,13 @@ def run(args):
             normal_ratio=args.ratio,
             edges=args.edges,
             diamond_law=args.diamond_law,
+            fluted_law=law,
         )
-        trial = simulate(
-            case, h=1 / args.grid, dt=args.interval_ms * 0.001, capture=bool(out)
-        )
+        # The struts are drawn by Warp, which greets on standard output.
+        with redirect_stdout(sys.stderr):
+            trial = simulate(
+                case, h=1 / args.grid, dt=args.interval_ms * 0.001, capture=bool(out)
+            )
         if out:
             write(out, archive(trial))
         print(json.dumps(trial.summary, indent=2, allow_nan=False))
@@ -517,6 +525,14 @@ def parser():
     cmd.add_argument(
         "--fraction", type=float, default=0.24, help="Assumed trabecular BV/TV"
     )
+    cmd.add_argument(
+        "--model",
+        type=int,
+        choices=(1, 2),
+        default=1,
+        help="2 cuts single struts and counts the flutes by position",
+    )
+    cmd.add_argument("--net", type=int, help="Piece of the strut net, 0 to 31")
     cmd.add_argument("--power", type=int, choices=(60, 90, 120), default=90)
     cmd.add_argument("--edges", type=int, choices=(4, 8, 12))
     cmd.add_argument("--ratio", type=float, choices=(0.3, 0.5, 1.0, 1.5, 2.5))

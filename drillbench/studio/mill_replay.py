@@ -86,7 +86,14 @@ def section(g, f, tip, radius, *, plane_y=None, mouth=None):
     weight = u - j
     field = (1 - weight) * f.field[:, j, :] + weight * f.field[:, j + 1, :]
     tags = g.layers[:, j, :]
-    intensity = np.rint(field * np.array([70, 140, 225])[tags]).T.copy()
+    grey, tint = np.array([70.0, 140.0, 225.0])[tags], COLORS[tags]
+    if g.mineral is not None:
+        # A scan sees how much bone a cell holds, so the struts show up in it.
+        held = (1 - weight) * g.mineral[:, j, :] + weight * g.mineral[:, j + 1, :]
+        part_of = np.clip(held / g.mill.composition.cortex, 0.0, 1.0)
+        grey = 38.0 + 187.0 * part_of
+        tint = COLORS[0] + part_of[..., None] * (COLORS[2] - COLORS[0])
+    intensity = np.rint(field * grey).T.copy()
     # The image and the WebGL cut plane share this XZ field.
     ct = dict(
         width=len(x),
@@ -96,7 +103,7 @@ def section(g, f, tip, radius, *, plane_y=None, mouth=None):
         pixels=b64(intensity, "u1"),
     )
     bg = np.array([15, 17, 22], "f")
-    rgb = bg + field[..., None] * (COLORS[tags] - bg)
+    rgb = bg + field[..., None] * (tint - bg)
     w = 480
     h = round(w * len(z) / len(x))
     view = cv.resize(

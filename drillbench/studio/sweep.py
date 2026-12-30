@@ -6,7 +6,17 @@ from time import perf_counter
 import numpy as np
 
 from .actuation import Robot
-from .cut import ENGINE, TASK, PHASE_INTERFACE, Layer, Mechanism, PARCEL, MARROW
+from .cut import (
+    ENGINE,
+    TASK,
+    SECOND,
+    PHASE_INTERFACE,
+    Layer,
+    Mechanism,
+    PARCEL,
+    MARROW,
+)
+from .fluted import FLUTED
 from .lamina import TOP, Experiment, specimen, alarm_and_limit, entry_limit
 from .milling import MAX_RPM
 from .servo import BalanceFailure, Drive, Support, Sample
@@ -57,8 +67,9 @@ class Sweep:
             raise ValueError("Unsupported milling experiment")
         self.case, self.dt = case, dt
         self.grid = g = specimen(case, h)
-        self.lateral = alarm_and_limit(case.layer_mm)
-        self.axial = entry_limit()
+        law = case.fluted_law or FLUTED
+        self.lateral = alarm_and_limit(case.layer_mm, law)
+        self.axial = entry_limit(law)
         self.entry_until = -math.inf
         self.alarm, self.hold = self.axial
         if start is None:
@@ -363,9 +374,10 @@ class Recorder:
         def duration(mask):
             return float(s["dt_s"][mask].sum())
 
+        engine, task = SECOND if w.case.version == 2 else (ENGINE, TASK)
         summary = dict(
-            engine=ENGINE,
-            task=TASK,
+            engine=engine,
+            task=task,
             emissions=PHASE_INTERFACE,
             specimen=asdict(w.case.lamina),
             tool=g.mill.observe(),
