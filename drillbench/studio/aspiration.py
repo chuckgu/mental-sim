@@ -65,9 +65,12 @@ class Chamber:
                 raise ValueError("Invalid damping sensitivity")
             self.spring.damping *= damping_ratio / c.damping_ratio
         aperture = above(c.mode.tissue, sectors=sectors, rings=rings, lip=lip)
-        if abs(circuit.tube.area_mm2 - aperture.area_mm2) > 1.0e-10:
-            raise ValueError("The physical and hydraulic bores must coincide")
         self.lip = aperture.follow(-c.mode.phi[:, 2])
+        self._initialize(command, circuit, height_cm, aperture.area_mm2)
+
+    def _initialize(self, command, circuit, height_cm, area_mm2):
+        if abs(circuit.tube.area_mm2 - area_mm2) > 1.0e-10:
+            raise ValueError("The physical and hydraulic bores must coincide")
         self.offset_mm = command.offset_mm
         self.circuit = circuit
         self.height_cm = height_cm
@@ -77,10 +80,25 @@ class Chamber:
         self.contact = False
         self.air = False
 
+    def _loading(self):
+        return self.lip.state(self.offset_mm, self.spring.x)
+
+    def opening(self):
+        return self._loading()[0]
+
+    def _advance(self, flow, leverage, end, dt):
+        stop, arm = self.lip.limit(end)
+        applied = -flow.seal_mn * 0.001 * leverage
+        if dt > 0.0:
+            self.spring.step(dt, lambda _: applied, minimum=stop)
+        normal = 1000 * self.spring.boundary_n / arm
+        gap = self.lip.gap(end, self.spring.x)
+        return gap, normal
+
     def step(self, command, dt_s=0.00025):
         if self.air or not 0.0 < dt_s <= 0.001:
             raise ValueError("Stopped episode or invalid flow step")
-        s, leverage = self.lip.state(self.offset_mm, self.spring.x)
+        s, leverage = self._loading()
         # The opening is sampled at the start of the interval. The chamber
         # pressure and tube flow are solved together, then drive the springs.
         flow = self.circuit.step(
@@ -94,12 +112,7 @@ class Chamber:
         end = self.offset_mm + max(
             -travel, min(travel, command.offset_mm - self.offset_mm)
         )
-        stop, arm = self.lip.limit(end)
-        applied = -flow.seal_mn * 0.001 * leverage
-        if dt > 0.0:
-            self.spring.step(dt, lambda _: applied, minimum=stop)
-        normal = 1000 * self.spring.boundary_n / arm
-        gap = self.lip.gap(end, self.spring.x)
+        gap, normal = self._advance(flow, leverage, end, dt)
         if gap < -1.0e-10 or abs(gap * normal) > 1.0e-8:
             raise RuntimeError("Lip contact complementarity failed")
         touching = normal > 1.0e-8

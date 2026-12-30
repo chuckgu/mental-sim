@@ -10,6 +10,7 @@ from time import perf_counter
 
 from drillbench.studio.aspiration import Command, Chamber, Supply, ENGINE, TASK
 from drillbench.studio.tissue_fixture import NAMES
+from drillbench.studio import surface_aspiration as local
 
 
 @dataclass(frozen=True)
@@ -17,7 +18,7 @@ class Case:
     name: str
     clearance_mm: float
     vacuum_mmhg: float | None
-    dt_us: int = 250
+    dt_us: float = 250
     quadrature: int = 1
 
     @property
@@ -33,16 +34,21 @@ def design():
             yield Case(name, g, v, dt, m)
 
 
-def run(case, *, duration=0.2, release=0.1):
+def run(case, *, duration=0.2, release=0.1, surface=False):
     """Hold the tool above the undeformed contact plane, then close the valve."""
     m = case.quadrature
-    env = Chamber(
-        case.name,
-        initial_mm=case.clearance_mm,
-        sectors=64 * m,
-        rings=12 * m,
-        lip=4 * m + 1,
-    )
+    if surface:
+        env = local.SurfaceChamber(
+            case.name, initial_mm=case.clearance_mm, quadrature=m
+        )
+    else:
+        env = Chamber(
+            case.name,
+            initial_mm=case.clearance_mm,
+            sectors=64 * m,
+            rings=12 * m,
+            lip=4 * m + 1,
+        )
     dt = case.dt_us * 1.0e-6
     hold = round(duration / dt)
     wait = round(release / dt)
@@ -53,7 +59,7 @@ def run(case, *, duration=0.2, release=0.1):
         raise ValueError("Expected two nonempty windows with whole steps")
     on = Command(case.clearance_mm, case.vacuum_mmhg)
     off = Command(case.clearance_mm, None)
-    s0, _ = env.lip.state(case.clearance_mm, 0.0)
+    s0 = env.opening()
     fixed_p = initial = env.pressure
     suction = fixed = outlet = inlet = 0.0
     onset = detach = None
@@ -85,7 +91,7 @@ def run(case, *, duration=0.2, release=0.1):
                 onset = 1000 * obs.time_s
             if j + 1 == hold:
                 before = obs
-                s_end, _ = env.lip.state(obs.offset_mm, env.spring.x)
+                s_end = env.opening()
         elif before.contact and detach is None and not obs.contact:
             detach = 1000 * (obs.time_s - duration)
     water = abs(
@@ -93,7 +99,7 @@ def run(case, *, duration=0.2, release=0.1):
     )
     if water > 1.0e-8 or balance > 1.0e-8 or overlap > 1.0e-10:
         raise RuntimeError("Local balance or nonpenetration failed")
-    return dict(
+    data = dict(
         case=asdict(case),
         contact=env.events > 0,
         events=env.events,
@@ -120,9 +126,22 @@ def run(case, *, duration=0.2, release=0.1):
         wall_s=perf_counter() - t,
     )
 
+    if surface:
+        data.update(
+            nodal_peak_mm=env.motion.peak_mm,
+            max_complement_n_mm=env.motion.max_complement,
+        )
+    return data
 
-def check(row, case):
+
+def check(row, case, *, surface=False):
     """Audit the 200 ms hold and 100 ms release without dropping transient hits."""
+    if surface != ("nodal_peak_mm" in row) or surface != ("max_complement_n_mm" in row):
+        raise ValueError("Cannot mix surface models")
+    if surface and not (
+        0.0 <= row["max_complement_n_mm"] <= 1e-10 and row["nodal_peak_mm"] >= 0.0
+    ):
+        raise ValueError("Invalid surface contact")
     if row["case"] != asdict(case):
         raise ValueError("Unpaired comparison")
     if not all(
@@ -171,6 +190,9 @@ def main():
     cli = ArgumentParser(description=__doc__)
     cli.add_argument("directory", type=Path)
     cli.add_argument("--name", choices=NAMES)
+    cli.add_argument(
+        "--surface", action="store_true", help="Independent surface heights, /2"
+    )
     cli.add_argument("--out", type=Path)
     args = cli.parse_args()
     args.directory.mkdir(parents=True, exist_ok=True)
@@ -180,17 +202,19 @@ def main():
     for n, c in enumerate(design()):
         if args.name and c.name != args.name:
             continue
-        dest = args.directory / f"{n:03d}.json"
+        prefix = "surface-" if args.surface else ""
+        dest = args.directory / f"{prefix}{n:03d}.json"
         if not args.out:
-            data = run(c)
+            data = run(c, surface=args.surface)
             dest.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")
             print(n, c, data["events"], round(data["wall_s"], 3), flush=True)
         else:
             data = json.loads(dest.read_text())
-            check(data, c)
+            check(data, c, surface=args.surface)
             rows.append(data)
     if args.out:
-        data = dict(task=TASK, engine=ENGINE, hold_s=0.2, release_s=0.1, cases=rows)
+        task, engine = (local.TASK, local.ENGINE) if args.surface else (TASK, ENGINE)
+        data = dict(task=task, engine=engine, hold_s=0.2, release_s=0.1, cases=rows)
         args.out.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")
 
 
