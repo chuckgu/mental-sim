@@ -1,0 +1,148 @@
+{
+  "controls": {
+    "terminal_mm_s": {
+      "15": 0.12177095863485884,
+      "55": 1.5952601911296627,
+      "125": 7.413960611256388,
+      "420": 44.87617851044413
+    },
+    "radius_mm": {
+      "125": {
+        "free": 4.63324140352188,
+        "wall": 6.552392830609197
+      },
+      "420": {
+        "free": 1.8832246597146836,
+        "wall": 2.6632818547639623
+      }
+    },
+    "tank": {
+      "volume_mm3": 3700,
+      "irrigation_ml_min": 170.0,
+      "tau_s": 1.3058823529411765,
+      "after_tau": 0.3678794411714422,
+      "steady_fraction": 0.0012705882352941175
+    }
+  },
+  "through_s": 14.414000000001483,
+  "irrigation_only": {
+    "engine": "atlas-l4-saline/1",
+    "task": "l4-lavage/1",
+    "time_s": 20.0,
+    "inputs": "drillbench.cut/2",
+    "resolution": {
+      "pitch": 0.3333333333333333,
+      "step_s": 0.001,
+      "flow_s": 0.01
+    },
+    "mineral_mm3": {
+      "released": 58.84584114115283,
+      "suspended": 0.7263542709789504,
+      "deposited": 8.153721827920513,
+      "aspirated": 0.0,
+      "exited": 49.96576504225293
+    },
+    "marrow_mm3": {
+      "released": 44.34434121296661,
+      "suspended": 0.2177336543026418,
+      "deposited": 0.0,
+      "aspirated": 0.0,
+      "exited": 44.12660755866372
+    },
+    "max_material_relative": 7.365534427046341e-15,
+    "water_ml": {
+      "inlet": 56.66666666666869,
+      "portal": 56.66666666666869,
+      "aspirated": 0.0,
+      "relative": 0.0
+    },
+    "max_flow_relative": 0.0,
+    "cold_retries": 0,
+    "peak_divergence_s": 0.999,
+    "solves": 1611,
+    "over_1_per_s": 0,
+    "max_iterations": 302,
+    "mineral_on_stock_mm3": 7.873378787940004,
+    "mineral_on_floor_mm3": 7.000218659321922,
+    "trapped_mm3": 0.0,
+    "release_offset_mm": [
+      0.9428091049194336,
+      1.7320510149002075,
+      2.6666667461395264
+    ],
+    "resuspensions": 757246,
+    "packets": 114546,
+    "well_mixed": {
+      "mineral_mm3_s": 3.6778650713215897,
+      "cortex_dominant_mm3_s": 5.033503439331359,
+      "fraction": 0.0012980700251723257,
+      "diameter_mm": 0.021814615578190335,
+      "transmission_10mm": 0.16777389482754354
+    },
+    "unconfined_disk_ml_min": 41.44101215022992,
+    "mouth_mm": null,
+    "requested_ml_min": 0.0
+  },
+  "fixed_sink": {
+    "engine": "atlas-l4-saline/1",
+    "task": "l4-lavage/1",
+    "time_s": 20.0,
+    "inputs": "drillbench.cut/2",
+    "resolution": {
+      "pitch": 0.3333333333333333,
+      "step_s": 0.001,
+      "flow_s": 0.01
+    },
+    "mineral_mm3": {
+      "released": 58.84584114115283,
+      "suspended": 0.3931207171356962,
+      "deposited": 5.825003545043036,
+      "aspirated": 52.623490330930174,
+      "exited": 0.004226548043769227
+    },
+    "marrow_mm3": {
+      "released": 44.34434121296661,
+      "suspended": 0.02009266753520252,
+      "deposited": 0.0,
+      "aspirated": 44.324248545431146,
+      "exited": 0.0
+    },
+    "max_material_relative": 5.928621443909577e-15,
+    "water_ml": {
+      "inlet": 56.66666666666869,
+      "portal": 16.666666666666366,
+      "aspirated": 39.99999918619777,
+      "relative": 1.4361256842555198e-08
+    },
+    "max_flow_relative": 1.4361213081482517e-08,
+    "cold_retries": 0,
+    "peak_divergence_s": 0.999,
+    "solves": 1611,
+    "over_1_per_s": 0,
+    "max_iterations": 302,
+    "mineral_on_stock_mm3": 5.819937812486137,
+    "mineral_on_floor_mm3": 5.088927897944169,
+    "trapped_mm3": 0.0,
+    "release_offset_mm": [
+      0.9428091049194336,
+      1.7320510149002075,
+      2.6666667461395264
+    ],
+    "resuspensions": 625373,
+    "packets": 114546,
+    "well_mixed": {
+      "mineral_mm3_s": 3.6778650713215897,
+      "cortex_dominant_mm3_s": 5.033503439331359,
+      "fraction": 0.0012980700251723257,
+      "diameter_mm": 0.021814615578190335,
+      "transmission_10mm": 0.16777389482754354
+    },
+    "unconfined_disk_ml_min": 41.44101215022992,
+    "mouth_mm": [
+      3.0,
+      0.0,
+      0.8
+    ],
+    "requested_ml_min": 120.0
+  }
+}

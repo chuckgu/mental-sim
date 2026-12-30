@@ -1,0 +1,254 @@
+"""One-way coupling from accepted cut history to the saline and packet state."""
+
+from dataclasses import dataclass, asdict
+from time import perf_counter
+
+import numpy as np
+
+from .cloud import release, account, DEPOSITED, SUSPENDED, MINERAL
+from .current import Boundary, Chamber, Fluid, FREE, STOCK
+from .cut import Layer
+from .lamina import TOP, RADIUS
+from .particles import Particles
+from .saline import IRRIGATION, transmission, pump_ml_min
+from .wet import ENGINE, TASK
+
+
+@dataclass(frozen=True, slots=True)
+class Resolution:
+    pitch: float = 1 / 3
+    step_s: float = 0.001
+    flow_s: float = 0.01
+
+    def __post_init__(self):
+        if not (
+            0.0001 <= self.step_s <= self.flow_s <= 0.02
+            and 0.1 <= self.pitch <= 2 / 3
+            and abs(self.flow_s * 1.0e6 - round(self.flow_s * 1.0e6)) < 1.0e-7
+        ):
+            raise ValueError("Invalid resolution")
+
+
+@dataclass(slots=True)
+class State:
+    time_s: float
+    tick: int
+    boundary: Boundary
+    position_mm: np.ndarray
+    status: np.ndarray
+    changed_us: np.ndarray
+
+    def balance(self, source):
+        n = len(self.status)
+        return account(source.phase[:n], self.status, source.volume_mm3[:n])
+
+
+def reference(tape, source, irrigation=IRRIGATION):
+    """Homogeneous comparator for the actual /2 mineral size distribution."""
+    r = tape.trial
+    duration = r.summary["elapsed_s"]
+    s = r.samples
+    dominant = s["layer_mm3"].argmax(axis=1) == Layer.CORTEX
+    t = s["dt_s"][dominant].sum()
+    i = source.phase == MINERAL
+    j = dominant[np.searchsorted(s["time_s"], source.time_s)]
+    v, d = source.volume_mm3[i], source.diameter_mm[i]
+    throughput = irrigation * 1000 / 60 * duration
+    return dict(
+        mineral_mm3_s=float(v.sum() / duration),
+        cortex_dominant_mm3_s=float(source.volume_mm3[i & j].sum() / t) if t else None,
+        fraction=float(v.sum() / throughput) if throughput else None,
+        diameter_mm=float(v.sum() / (v / d).sum()) if len(v) else None,
+        transmission_10mm=transmission(10.0, throughput, v, d) if throughput else None,
+    )
+
+
+class Bath:
+    """Step, inspect, then choose the mouth for the next interval.
+
+    Geometry is sampled on the left. A dedicated knot at each complete column
+    release prevents a basal shortcut before the mechanical breakthrough.
+    """
+
+    def __init__(
+        self,
+        tape,
+        *,
+        resolution=Resolution(),
+        source=None,
+        irrigation=IRRIGATION,
+        device=None,
+    ):
+        self.tape = tape
+        self.resolution = resolution
+        self.irrigation = irrigation
+        self.source = release(tape.trial) if source is None else source
+        self.fluid = Fluid(Chamber(resolution.pitch), device=device)
+        self.cloud = Particles(
+            self.fluid, self.source, parent_h=tape.trial.world.grid.h
+        )
+        g = tape.trial.world.grid
+        self.mapping = self.fluid.box.index_map(g)
+        self.seconds = np.r_[0.0, tape.trial.samples["time_s"]]
+        self.times = np.rint(self.seconds * 1.0e6).astype(np.int64)
+        self.total = int(self.times[-1])
+        gate = tape.unsealed[(tape.unsealed > 0) & (tape.unsealed < len(self.times))]
+        changes = np.flatnonzero(np.diff(tape.trial.samples["rpm"])) + 1
+        self.events = np.unique(
+            np.r_[self.times[gate], self.times[changes], self.total]
+        )
+        self.tip0 = tape.trial.samples["target_mm"][0].copy() - TOP
+        self.tip0[2] = RADIUS
+        self.elapsed_us = 0
+        self.flux_ml = np.zeros(3, float)
+        self.max_relative = 0.0
+        self.max_div = 0.0
+        self.peak_iterations = 0
+        self.restarts = 0
+        self.over = 0
+        self.solves = 0
+        self.last = None
+        self.stamp = None
+        self.wall = 0.0
+        self.baseline = reference(tape, self.source, irrigation)
+
+    @property
+    def time_s(self):
+        return self.elapsed_us / 1.0e6
+
+    def tick(self):
+        return int(np.searchsorted(self.times, self.elapsed_us, side="right") - 1)
+
+    def rotor(self):
+        i = self.tick()
+        samples = self.tape.trial.samples
+        if not i:
+            return tuple(self.tip0), float(samples["rpm"][0])
+        s = samples[i - 1]
+        return tuple(s["tip_mm"] - TOP), float(s["next_rpm"])
+
+    def _carrier(self, mouth, suction):
+        tip, rpm = self.rotor()
+        condition = Boundary(tip, rpm, mouth, suction, self.irrigation)
+        i = self.tick()
+        stamp = (
+            self.tape.ends[i - 1] if i else 0,
+            np.searchsorted(self.events, self.elapsed_us, side="right"),
+        )
+        if self.stamp == stamp and self.last == condition:
+            return
+        shape = None
+        if self.stamp != stamp:
+            shape = self.tape.solid(i, fluid=True)[self.mapping]
+        f = self.fluid
+        f.update(shape, condition)
+        self.solves += 1
+        self.stamp = stamp
+        self.last = condition
+        self.max_div = max(self.max_div, f.peak)
+        self.peak_iterations = max(self.peak_iterations, f.iterations)
+        self.restarts += int(f.restarted)
+        self.over += int(f.peak > 1.0)
+        a, b, c = f.flux
+        self.max_relative = max(self.max_relative, abs(a - b - c) / max(1.0e-15, a))
+
+    def advance(self, until, *, mouth=None, suction=0.0):
+        end = round(until * 1.0e6)
+        if end <= self.elapsed_us or end > self.total + 60_000_000:
+            raise ValueError("Invalid time horizon")
+        start = perf_counter()
+        step = round(self.resolution.flow_s * 1.0e6)
+        while self.elapsed_us < end:
+            now = self.elapsed_us
+            stop = min(end, now + step)
+            j = np.searchsorted(self.events, now, side="right")
+            if j < len(self.events):
+                stop = min(stop, int(self.events[j]))
+            self._carrier(mouth, suction)
+            self.cloud.advance(now * 1.0e-6, stop * 1.0e-6, self.resolution.step_s)
+            self.flux_ml += self.fluid.flux * ((stop - now) / 60.0e6)
+            self.elapsed_us = stop
+        self.wall += perf_counter() - start
+
+    def state(self):
+        p = self.cloud
+        n = p.end
+        return State(
+            self.time_s,
+            self.tick(),
+            self.last,
+            p.position.numpy()[:n].copy(),
+            p.status.numpy()[:n].copy(),
+            p.changed.numpy()[:n].copy(),
+        )
+
+    def report(self):
+        state = self.state()
+        p = self.cloud
+        source = self.source
+        a, b = state.balance(source)
+        n = len(state.status)
+        x = state.position_mm
+        u = self.fluid.box
+        cells = np.floor((x - u.lower) / u.pitch).astype(int) + 1
+        if not np.isfinite(x).all() or (cells < 0).any() or (cells >= u.shape).any():
+            raise RuntimeError("Packet outside the chamber")
+        kind = self.fluid.kind.numpy()
+        code = kind[tuple(cells.T)]
+        if np.any((state.status == SUSPENDED) & (code != FREE)):
+            raise RuntimeError("Suspended material crossed a solid boundary")
+        base = cells.copy()
+        base[:, 2] -= 1
+        stock = (kind[tuple(base.T)] == STOCK) & (code == FREE)
+        mineral = source.phase[:n] == MINERAL
+        bed = state.status == DEPOSITED
+        volumes = source.volume_mm3[:n]
+        errors, lifts = map(int, p.counter.numpy())
+        inlet, portal, suction = map(float, self.flux_ml)
+        relative = abs(inlet - portal - suction) / max(inlet, 1.0e-15)
+        last = self.fluid.check()
+        if (
+            errors
+            or max(relative, self.max_relative, a.relative, b.relative) > 1.0e-6
+            or last.wall_leak
+        ):
+            raise RuntimeError("Unresolved packet travel or mass imbalance")
+        if self.time_s >= self.total / 1.0e6:
+            r = self.tape.trial.summary
+            if not np.allclose(
+                [a.released, b.released],
+                [r["mineral_mm3"], r["marrow_mm3"] + r["pore_mm3"]],
+                rtol=1.0e-9,
+                atol=1.0e-9,
+            ):
+                raise RuntimeError("Missing /2 release")
+        shift = p.shift.numpy()[:n]
+        return dict(
+            engine=ENGINE,
+            task=TASK,
+            time_s=self.time_s,
+            inputs=self.tape.trial.summary["emissions"],
+            resolution=asdict(self.resolution),
+            mineral_mm3=asdict(a),
+            marrow_mm3=asdict(b),
+            max_material_relative=max(a.relative, b.relative),
+            water_ml=dict(
+                inlet=inlet, portal=portal, aspirated=suction, relative=relative
+            ),
+            max_flow_relative=float(self.max_relative),
+            cold_retries=self.restarts,
+            peak_divergence_s=self.max_div,
+            solves=self.solves,
+            over_1_per_s=self.over,
+            max_iterations=self.peak_iterations,
+            mineral_on_stock_mm3=float(volumes[bed & mineral & stock].sum()),
+            mineral_on_floor_mm3=float(
+                volumes[bed & mineral & stock & (x[:, 2] < 0)].sum()
+            ),
+            trapped_mm3=float(volumes[bed & (code != FREE)].sum()),
+            release_offset_mm=np.percentile(shift, [50, 95, 100]).tolist() if n else [],
+            resuspensions=lifts,
+            packets=n,
+            well_mixed=self.baseline,
+            unconfined_disk_ml_min=pump_ml_min(self.tape.trial.world.case.rpm, RADIUS),
+        )

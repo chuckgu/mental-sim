@@ -1,0 +1,421 @@
+"""Deterministic weighted point-particle transport on the projected MAC field."""
+
+import math
+
+import numpy as np
+
+from ..engine import wp
+from .cloud import DEPOSITED, SUSPENDED, ASPIRATED, EXITED
+from .current import FREE, STOCK, WALL, TUBE, BURR, BORE
+from .saline import NU, MU, RHO, GRAVITY
+
+
+@wp.func
+def _cell(p: wp.vec3, origin: wp.vec3, h: float):
+    q = (p - origin) / h
+    return wp.vec3i(
+        int(wp.floor(q[0])) + 1, int(wp.floor(q[1])) + 1, int(wp.floor(q[2])) + 1
+    )
+
+
+@wp.func
+def _centre(c: wp.vec3i, origin: wp.vec3, h: float):
+    return origin + (wp.vec3(float(c[0]), float(c[1]), float(c[2])) - wp.vec3(0.5)) * h
+
+
+@wp.func
+def _id(c: wp.vec3i, ny: int, nz: int):
+    return (c[0] * ny + c[1]) * nz + c[2]
+
+
+@wp.func
+def _decode(code: int, ny: int, nz: int):
+    return wp.vec3i(code / (ny * nz), (code / nz) % ny, code % nz)
+
+
+@wp.func
+def _at(a: wp.array3d(dtype=int), c: wp.vec3i):
+    return a[c[0], c[1], c[2]]
+
+
+@wp.func
+def _neighbor(c: wp.vec3i, j: int):
+    q = c
+    q[j / 2] += 2 * (j % 2) - 1
+    return q
+
+
+@wp.kernel
+def _distances(
+    kind: wp.array3d(dtype=int),
+    prev: wp.array3d(dtype=int),
+    dest: wp.array3d(dtype=int),
+    first: int,
+):
+    # Shortest 6-connected exit via cells of this instrument only. The initial
+    # unresolved tooth gap is never allowed to connect across residual stock.
+    i, j, k = wp.tid()
+    code = kind[i, j, k]
+    if code != BURR and code != TUBE:
+        return
+    if first == 0 and prev[i, j, k] > 0:
+        dest[i, j, k] = prev[i, j, k]
+        return
+    c = wp.vec3i(i, j, k)
+    out = int(0)
+    for d in range(6):
+        q = _neighbor(c, d)
+        mat = _at(kind, q)
+        if out == 0:
+            if mat == FREE:
+                out = _id(q, kind.shape[1], kind.shape[2])
+            elif first == 0 and mat == code:
+                out = _at(prev, q)
+    dest[i, j, k] = out
+
+
+@wp.func
+def _unblock(
+    kind: wp.array3d(dtype=int),
+    dest: wp.array3d(dtype=int),
+    c: wp.vec3i,
+    towards: wp.vec3,
+):
+    # /2 positions are voxel centres, including fractions still labelled solid.
+    # Select only a face touching the cavity on the cutter side of that voxel.
+    code = _at(kind, c)
+    result = int(0)
+    if code == STOCK:
+        best = float(-1.0e-6)
+        for d in range(6):
+            q = _neighbor(c, d)
+            mat = _at(kind, q)
+            score = towards[d / 2] * float(2 * (d % 2) - 1)
+            if score > best and (mat == FREE or mat == BURR):
+                if mat == FREE:
+                    result = _id(q, kind.shape[1], kind.shape[2])
+                    best = score
+                elif _at(dest, q) > 0:
+                    result = _at(dest, q)
+                    best = score
+    elif code == BURR or code == TUBE:
+        result = _at(dest, c)
+    return result
+
+
+@wp.func
+def _current(face: wp.array3d(dtype=wp.vec3), c: wp.vec3i, r: wp.vec3):
+    # Linear normal speed in a cell. Continuous normal trace, exact MAC
+    # divergence. No interpolation through the opposite side of a wall.
+    i = c[0]
+    j = c[1]
+    k = c[2]
+    lo = wp.vec3(face[i - 1, j, k][0], face[i, j - 1, k][1], face[i, j, k - 1][2])
+    return lo + wp.cw_mul(face[i, j, k] - lo, r)
+
+
+@wp.func
+def _skin(face: wp.array3d(dtype=wp.vec3), c: wp.vec3i, h: float):
+    u = _current(face, c, wp.vec3(0.5))
+    return 2.0 * MU * wp.length(wp.vec2(u[0], u[1])) / h
+
+
+@wp.func
+def _drag(speed: float, d: float, beta: float):
+    re = speed * d / NU
+    if re < 1000.0:
+        return beta * (1.0 + 0.15 * wp.pow(re, 0.687))
+    return beta * (0.44 / 24.0) * re
+
+
+@wp.func
+def _decay(t: float):
+    # A low-order expansion avoids cancellation in 1-exp(-t).
+    if t < 0.001:
+        return t * (1.0 - 0.5 * t + t * t / 6.0)
+    return 1.0 - wp.exp(-t)
+
+
+@wp.func
+def _cross(
+    p: wp.vec3,
+    step: wp.vec3,
+    v: wp.vec3,
+    c: wp.vec3i,
+    h: float,
+    origin: wp.vec3,
+    kind: wp.array3d(dtype=int),
+    section: wp.array3d(dtype=int),
+    face: wp.array3d(dtype=wp.vec3),
+    tau: float,
+    settles: bool,
+    d: float,
+):
+    # Ordered segment/face intersections. The substep is shorter than one
+    # cell on each axis. Remaining motion can slide along a wall.
+    hit = int(SUSPENDED)
+    point = wp.vec3(p)
+    remaining = wp.vec3(step)
+    vel = wp.vec3(v)
+    cell = wp.vec3i(c)
+    for _ in range(3):
+        half = h * 0.5
+        center = _centre(cell, origin, h)
+        t = float(2.0)
+        axis = int(-1)
+        direction = int(0)
+        for j in range(3):
+            move = remaining[j]
+            if wp.abs(move) > 1.0e-9:
+                s = wp.where(move > 0.0, 1, -1)
+                frac = (center[j] + float(s) * half - point[j]) / move
+                if frac >= -1.0e-4 and frac <= 1.0 and frac < t:
+                    t = wp.max(0.0, frac)
+                    axis = j
+                    direction = s
+        if axis >= 0 and hit == SUSPENDED:
+            q = wp.vec3i(cell)
+            q[axis] += direction
+            mat = _at(kind, q)
+            point += t * remaining
+            remaining *= 1.0 - t
+            if mat == FREE:
+                cell = q
+            elif direction == 1 and axis == 0 and _at(section, cell) == 2:
+                hit = EXITED
+            elif (
+                direction == 1
+                and axis == 2
+                and _at(section, cell) == 3
+                and d < 2.0 * BORE
+            ):
+                hit = ASPIRATED
+            else:
+                point[axis] = center[axis] + float(direction) * (0.4999 * h)
+                remaining[axis] = 0.0
+                vel[axis] = 0.0
+                if (
+                    axis == 2
+                    and direction < 0
+                    and (mat == STOCK or mat == WALL)
+                    and settles
+                    and _skin(face, cell, h) < tau
+                ):
+                    hit = DEPOSITED
+    if hit == SUSPENDED:
+        point += remaining
+        # Preserve the side chosen by the ordered tests despite FP32 round-off.
+        center = _centre(cell, origin, h)
+        for j in range(3):
+            point[j] = wp.clamp(
+                point[j], center[j] - 0.49999 * h, center[j] + 0.49999 * h
+            )
+    if hit != SUSPENDED:
+        vel = wp.vec3(0.0)
+    return point, vel, cell, hit
+
+
+@wp.kernel
+def _motion(
+    start_us: int,
+    stop_us: int,
+    dt: float,
+    parent_h: float,
+    origin: wp.vec3,
+    h: float,
+    tip: wp.vec3,
+    kind: wp.array3d(dtype=int),
+    route: wp.array3d(dtype=int),
+    face: wp.array3d(dtype=wp.vec3),
+    section: wp.array3d(dtype=int),
+    release_us: wp.array(dtype=int),
+    material: wp.array(dtype=wp.vec3),
+    position: wp.array(dtype=wp.vec3),
+    velocity: wp.array(dtype=wp.vec3),
+    status: wp.array(dtype=int),
+    changed: wp.array(dtype=int),
+    shift: wp.array(dtype=float),
+    counter: wp.array(dtype=int),
+):
+    a = wp.tid()
+    state = status[a]
+    if state >= ASPIRATED or release_us[a] > stop_us:
+        return
+    remaining = float(stop_us - wp.max(release_us[a], start_us)) * 0.000001
+    data = material[a]
+    d = data[0]
+    rho = data[1]
+    tau = data[2]
+    p = position[a]
+    v = velocity[a]
+    c = _cell(p, origin, h)
+    mat = _at(kind, c)
+    if mat != FREE:
+        # Ready only when the contact has a continuous exit to fluid.
+        towards = tip - p
+        if mat == STOCK and parent_h > h * 1.01:
+            # A release belongs to the worn fraction of its own mechanical
+            # cell. If that cell is subdivided, take the subcell on its face
+            # toward the burr. Never search through another stock voxel.
+            norm = wp.max(
+                wp.abs(towards[0]), wp.max(wp.abs(towards[1]), wp.abs(towards[2]))
+            )
+            if norm > 1.0e-8:
+                c = _cell(p + towards * (0.4999 * parent_h / norm), origin, h)
+        target = _unblock(kind, route, c, towards)
+        if _at(kind, c) == FREE:
+            target = _id(c, kind.shape[1], kind.shape[2])
+        if target == 0:
+            status[a] = DEPOSITED
+            velocity[a] = wp.vec3(0.0)
+            return
+        c = _decode(target, kind.shape[1], kind.shape[2])
+        x = _centre(c, origin, h)
+        if state < 0:
+            shift[a] = wp.length(x - p)
+        p = x
+        state = SUSPENDED
+    elif state == DEPOSITED:
+        below = kind[c[0], c[1], c[2] - 1]
+        if below == STOCK or below == WALL:
+            if _skin(face, c, h) < tau:
+                return
+            # Above threshold, displace the packet into the wall-adjacent fluid.
+            p[2] = _centre(c, origin, h)[2] - 0.5 * h + wp.min(0.5 * h, d)
+        state = SUSPENDED
+        wp.atomic_add(counter, 1, 1)
+    state = SUSPENDED
+    gravity = wp.vec3(0.0, 0.0, (RHO / rho - 1.0) * GRAVITY)
+    beta = 18.0e6 * MU / (rho * d * d)
+    guard = int(0)
+    while remaining > 1.0e-9 and state == SUSPENDED:
+        guard += 1
+        if guard > 4096:
+            wp.atomic_add(counter, 0, 1)
+            break
+        r = (p - _centre(c, origin, h)) / h + wp.vec3(0.5)
+        u = _current(face, c, r)
+        slip = wp.length(v - u)
+        k0 = _drag(slip, d, beta)
+        maxspeed = wp.max(wp.length(v), wp.length(u) + wp.length(gravity) / beta)
+        step = wp.min(remaining, wp.min(dt, 0.45 * h / wp.max(1.0, maxspeed)))
+        # Resolve the initial nonlinear drag transient. Stiff Stokes relaxation
+        # and constant gravity are integrated in closed form at frozen drag.
+        if slip / k0 > 0.005 * h and k0 > 1.1 * beta:
+            step = wp.min(step, 0.35 / k0)
+        mid = v + _decay(0.5 * k0 * step) * (u + gravity / k0 - v)
+        drag = _drag(wp.length(mid - u), d, beta)
+        eq = u + gravity / drag
+        dv = _decay(drag * step) * (eq - v)
+        dx = eq * step - dv / drag
+        x, w, n, hit = _cross(
+            p, dx, v + dv, c, h, origin, kind, section, face, tau, rho > RHO, d
+        )
+        p = x
+        v = w
+        c = n
+        state = hit
+        remaining -= step
+    if state != status[a]:
+        changed[a] = stop_us - int(remaining * 1.0e6)
+    position[a] = p
+    velocity[a] = v
+    status[a] = state
+
+
+class Particles:
+    def __init__(self, water, source, *, parent_h=0.0):
+        self.parent_h = float(parent_h)
+        self.water = water
+        self.source = source
+        self.end = 0
+        self.time_us = 0
+        self.device = water.device
+        self.route = None
+        if np.any(np.abs(source.position_mm) >= np.abs(water.box.lower)):
+            raise ValueError("Release outside the chamber")
+
+        def array(values, dtype):
+            return wp.array(values, dtype=dtype, device=self.device)
+
+        self.position = array(source.position_mm, wp.vec3)
+        self.velocity = array(source.velocity_mm_s, wp.vec3)
+        self.release_us = array(np.rint(source.time_s * 1.0e6), int)
+        self.material = array(
+            np.column_stack((source.diameter_mm, source.density, source.critical_pa)),
+            wp.vec3,
+        )
+        self.status = array(np.full(source.time_s.size, -1), int)
+        self.changed = wp.zeros(source.time_s.size, dtype=int, device=self.device)
+        self.shift = wp.zeros(source.time_s.size, dtype=float, device=self.device)
+        self.counter = wp.zeros(2, dtype=int, device=self.device)
+        self.paths = [
+            wp.zeros(water.box.shape, dtype=int, device=self.device) for _ in range(2)
+        ]
+        self.graph = None
+
+    def _prepare(self):
+        b = self.water.box
+        for step in range(math.ceil(4 / b.pitch)):
+            self.route = self.paths[step % 2]
+            wp.launch(
+                _distances,
+                b.shape,
+                inputs=[
+                    self.water.kind,
+                    self.paths[1 - step % 2],
+                    self.route,
+                    int(step == 0),
+                ],
+                device=self.device,
+                record_tape=False,
+            )
+
+    def _paths(self):
+        if not self.device.is_cuda:
+            self._prepare()
+            return
+        if self.graph is None:
+            wp.load_module(module=__name__, device=self.device)
+            with wp.ScopedCapture(device=self.device) as capture:
+                self._prepare()
+            self.graph = capture.graph
+        wp.capture_launch(self.graph)
+
+    def advance(self, begin, stop, dt):
+        water = self.water
+        start_us = round(begin * 1.0e6)
+        end_us = round(stop * 1.0e6)
+        if not (
+            start_us == self.time_us < end_us
+            and 0 < dt <= 0.01
+            and end_us - start_us <= 100000
+        ):
+            raise ValueError("Non-contiguous particle interval")
+        self.time_us = end_us
+        self.end = self.source.end(stop)
+        if not self.end:
+            return
+        self._paths()
+        args = [
+            start_us,
+            end_us,
+            dt,
+            self.parent_h,
+            water.origin,
+            water.box.pitch,
+            wp.vec3(*water.bc.tip),
+            water.kind,
+            self.route,
+            water.face,
+            water.section,
+            self.release_us,
+            self.material,
+            self.position,
+            self.velocity,
+            self.status,
+            self.changed,
+            self.shift,
+            self.counter,
+        ]
+        wp.launch(_motion, self.end, inputs=args, device=self.device, record_tape=False)

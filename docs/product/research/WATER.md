@@ -1,30 +1,120 @@
-# Wet lamina · research fixture
+# 후궁 쓸기 중 식염수와 입자 이동
 
-**`atlas-l4-saline/1` · `l4-lavage/1`**. Synthetic submerged coupon. No clinical
-limits or patient data. The [dry M1 run](LAMINA.md) and its traces keep their own
-exact schedule. This task reads `drillbench.cut/2` and records each accepted
-mechanical interval, including any refinement, in order.
+`atlas-l4-saline/1` · `l4-lavage/1`은 잠긴 합성 시편을 쓰는 비채점 연구 과제다.
+[M1](LAMINA.md)의 기계 상태, `drillbench.cut/2` 방출과 눌린 공극의 추가 골수를
+받는다. 유동에서 팔로 돌아가는 힘, 혈관, 혈액, 절대 수압, 조직 흡착과 공기 중
+이동은 이 모델의 범위 밖이다. 아래 수치로 사람이나 실제 장비의 작동 조건을 정할 수 없다.
 
-## A reproducible opening
+## 관통 조건
 
-The last commanded entry is 0.85 mm instead of the nominal 0.75 mm. The additional
-0.10 mm is a fixture choice to overcome simulated arm deflection. Across the
-15 dry default combinations six failed to open with exactly 6 mm commanded depth.
-Neither the reaction model nor the specimen thickness was adjusted. The tip still
-comes from the arm and contact solve. A failed run stays closed.
-
-A sparse log records erosion through the 0.5 solid contour. In each column the
-last basal cell remains a hydraulic barrier until the **sum** of residual solid
-thicknesses drops below 1e−8 mm, as in M1. The aperture below is its projected
-through area, before subtracting a tool or accounting for flow resistance.
+[기존 M1](../../../benchmarks/lamina-guards.json)의 기본 이송에서 날 수와 K를
+바꾼 15개 중 6개는 지령 깊이가 시편 두께와 같아 팔 변형만큼 바닥이 남았다.
+[새 경로](../../../drillbench/studio/wet.py)는 마지막 진입만 0.75에서 0.85 mm로
+바꾼다. 추가 0.1 mm는 실험 설계값이다. 뼈의 강도나 공구 위치를 강제로 바꾸지
+않으며 실제로 통과하지 못하면 구멍도 열리지 않는다.
 
 ```sh
-python -m scripts.research.wet_path --workers 4
+.studio-env/bin/python -m scripts.research.wet_path --workers 4
+.studio-env/bin/python -m scripts.research.bath --out bath.json
 ```
 
-[15 fluted combinations](../../../benchmarks/wet-path.json), Z = 4, 8, 12 and
-K = 0.3, 0.5, 1, 1.5, 2.5, at the default 1/3 mm and 2 ms. All 15 opened at
-14.414–14.422 s without a load alarm. Excess travel projected along the stored
-deflection was 0.0196–0.0252 mm over the next 100 ms. Final open area was
-2.33–3.89 mm². Each first open column was checked against the dry controller's
-breakthrough event. The variation in open area remains relevant to washout.
+[15개 조합](../../../benchmarks/wet-path.json) 모두 14.414~14.422초에 열렸고 경보는
+0초였다. Z는 4·8·12, K는 0.3·0.5·1·1.5·2.5였다. 직후 100 ms 동안 저장 변형
+방향으로 더 나아간 거리는 0.0196~0.0252 mm, 끝에서 열린 투영 면적은 2.33~3.89 mm²다.
+이 면적은 도구가 가리는 부분과 유동 저항을 적용하기 전의 값이다. 기계 계산이
+채택한 매 간격의 0.5 등면 통과 이력을 저장한다. 각 기둥의 남은 뼈 두께 합이
+1e−8 mm 미만일 때만 마지막 셀을 열고 처음 열린 시점을 기계적 관통과 대조했다.
+
+## 물의 경계와 형상
+
+[유동 코드](../../../drillbench/studio/current.py)와 [연결부](../../../drillbench/studio/bath.py)는
+0.01초마다 왼쪽 시점의 남은 뼈, 구형 버, 축, 흡입관을 다시 읽는다. 구멍이 열리거나
+회전수가 바뀔 때는 간격을 나눈다. 기준 격자 1/3 mm로 좌우·앞뒤 각각 49셀, 상하
+48셀인 상자에 유한한 시편을 잠근다. 원점은 시편 윗면 중앙, +Z는 위다. 시편
+아래와 측면도 식염수로 연결된다. 이는 실제 경막외 공간에 대한 정합이 아니다.
+
+|종류|값과 근거|
+|---|---|
+|관류|기본 170 mL/min은 [증례 한 건](https://pmc.ncbi.nlm.nih.gov/articles/PMC12738917/)에서 빌린 시험값이다.|
+|유체·중력|식염수 1,005 kg/m³, 1.0 mPa·s, 중력 9.81 m/s²를 고정했다.|
+|가정한 포트|−X면의 (y,z)=(−1.5,3.4) mm에 반경 1.3 mm의 관류 입구를 둔다. +X면의 (1.5,4) mm에는 반경 2.1 mm의 포털이 있다. 수직 흡입관의 내·외반경은 0.7·0.9 mm다.|
+|고체 조건|열린 면에만 지정한 유량을 균등 배분한다. 흡입구가 완전히 막힌 지령은 거부한다. 포털은 관류에서 흡입을 뺀 유량을 받는다. 나머지 외벽과 물체 경계의 법선 속도는 0이다.|
+|회전 기준|[회전 원판 해](https://www.sciencedirect.com/science/article/pii/S0997754620306531)의 한 면에서 πR² × 0.884474√(νω)를 쓴다. R=1.65 mm, 8만 rpm에서 41.44 mL/min, 끝 속도 13.82 m/s, ωR²/ν ≈ 22,922다.|
+
+회전 기준량은 국소 순환의 척도다. 외부 물 수지에 더하지 않는다. 축 근처에서
+당기고 옆으로 밀어내는 축대칭 유선함수와 두께 √(ν/ω)의 지수 감쇠 접선속도를
+격자 면에서 평균낸다. 형상 함수와 축의 수직 근사는 가정이다. 무한 원판의 층류
+해를 좁은 홈의 날 버로 옮길 때 유효한 유량과 난류 강도는 알 수 없다.
+
+면 속도와 셀 퍼텐셜을 엇갈리게 둔 MAC 격자에서 포아송 방정식을 풀고 속도의
+발산을 줄인다. 준정상 근사로 유체 관성의 시간 이력, 이동 경계의 체적 변위,
+공극 침투, 혼합물 점도의 변화는 빠진다. 포트의 실제 면 속도 적분으로 **외부
+경계**의 물 수지를 검사한다. 뼈가 사라질 때 생기는 내부 공간은 즉시 젖는다고
+가정한다. 국소 연속성은 별도로 매 계산 최대 |∇·u| ≤ 1 s⁻¹로 검사한다. 이 값은
+기준 유동 간격 동안 한 셀 부피의 최대 1%에 해당하는 수치 허용치다.
+
+첫 1/6 mm 시험은 포트 수지가 맞아도 고립된 물주머니에 퍼텐셜 기준값이 쌓여
+최대 발산이 약 85,073 s⁻¹까지 커졌다. 이 실행은 폐기했다. 형상이 바뀔 때 먼저
+두 번 단위 완화로 풀고 필요하면 초기 추정을 버린다. 다시 풀어도 기준을 넘으면
+계산을 중단한다. [회귀 시험](../../../tests/test_research_current.py)은 고립된
+공간의 기준값을 일부러 크게 어긋나게 하고 셀을 더 연다.
+
+## 광물과 골수
+
+[부피 원장](../../../drillbench/studio/cloud.py)은 매 방출 묶음의 부피를 FP64로
+유지한다. 지름은 개별 알갱이의 항력과 광학 단면을 정한다. 알갱이 하나의 체적으로
+묶음 전체를 대체하지 않는다. 밀도 고정 시 성분별 부피 보존은 질량 보존과 같다.
+
+* 광물은 [M1](CUT.md)의 2,000 kg/m³다. 골수에는 [황색 골수의 조직값](https://pmc.ncbi.nlm.nih.gov/articles/PMC3125081/)
+  980 kg/m³를 차용해 부력을 적용한다. [다른 조직 모델](https://pmc.ncbi.nlm.nih.gov/articles/PMC5689468/)은
+  황색 930, 적색 1,030 kg/m³를 쓴다. 혼합 골수의 현장 측정값은 없다. 지름 100 µm의
+  방울로 두고 절삭부 병진 속도로 시작하는 것은 가정이다.
+* [입자 계산](../../../drillbench/studio/particles.py)은 부력 보정 중력과
+  [Schiller–Naumann 항력](https://cpp.openfoam.org/v5/multiphaseEulerFoam_2interfacialModels_2dragModels_2SchillerNaumann_2SchillerNaumann_8C_source.html)을
+  쓴다. 구형 입자의 Re가 1,000 미만이면 Cᴅ Re = 24(1+0.15 Re⁰·⁶⁸⁷),
+  그 이상이면 Cᴅ = 0.44다. 단계마다 중간 속도에서 항력 계수를 구해 완화와 이동을
+  지수 적분한다. 기본 1 ms에서 큰 초기 미끄럼과 빠른 이동을 더 나눈다.
+* 한 단계의 이동을 0.45셀 이내로 제한한 뒤 진행 순서대로 면 충돌을 처리한다.
+  입자는 점으로 추적한다. 고체 벽에서는 법선 운동을 잃고 미끄러진다. 바닥과 닿은
+  무거운 성분은 전단응력이 작으면 퇴적한다. 전단응력은 2μ|u평행|/격자 간격으로
+  근사한다. [Soulsby–Whitehouse의 한계 Shields 수](https://www.hec.usace.army.mil/confluence/rasdocs/d2sd/ras2dsedtr/latest/model-description/critical-thresholds-for-transport-and-erosion)를
+  넘거나 지지하던 뼈가 제거되면 재부유시킨다. 비점착성 퇴적물 식을 골편에
+  적용한 가정이다. 응집과 벽면 접착은 없다.
+* 절삭점은 일부만 닳은 **기계 셀 중심**이다. 유동 셀이 더 작으면 같은 기계 셀의
+  공구 쪽 면을 찾는다. 공구 안이면 그 공구의 면으로 이어진 셀만 따라 물까지
+  가장 적은 횟수로 이동한다. 다른 뼈를 건널 수 없다. 길이 없으면 퇴적 원장에
+  보류하고 `trapped_mm3`에 따로 센다. 실제 날 홈에서 방출되는 방향과 시간은
+  미해결이다. 초기 이동 거리의 중앙값, 95%, 최댓값도 남긴다.
+* 흡입구를 통과하거나 포털을 나간 입자는 다시 움직이지 않는다. 매 시점에
+  **방출 = 부유 + 퇴적 + 흡입 + 포털 배출**을 성분별로 적용한다. 바닥 잔류는
+  이 중 시편 윗면보다 낮은 곳에서 뼈가 바로 아래에 있는 광물 퇴적분이다.
+  용기 바닥과 임시 보류분은 들어가지 않는다. 퇴적분의 수중 소광은 0이다.
+
+## 독립 대조와 실패 범위
+
+[해석해](../../../drillbench/studio/saline.py) · [GPU 시험](../../../tests/test_research_particles.py) ·
+[전체 수지](../../../benchmarks/bath.json)
+
+1. 정지 식염수에서 구의 유효 무게와 항력을 같게 놓고 속도를 푼다. 광물
+   15·55·125·420 µm에서 0.12177·1.59526·7.41396·44.87618 mm/s다.
+   같은 입자 커널을 정지 상태에서 0.2초 적분해 상대 오차 0.2% 이내를 검사한다.
+2. 농도 c에 대해 V dc/dt = 발생률 − Qc다. 3,700 mm³, 170 mL/min이면
+   시정수 V/Q는 1.30588초, 발생률 3.6 mm³/s의 평형 농도는 0.001271이다.
+   소광 단면은 구 투영 면적의 2배로 가정한다. 길이 L의 완전 혼합 예측은
+   exp(−3L Σ(Vᵢ/dᵢ)/V)다. 새 경로의 16초 광물 평균은 3.678 mm³/s, 피질골
+   제거가 세 층 중 가장 큰 간격은 5.034 mm³/s다. 부피 가중 조화 지름은
+   21.81 µm로, 10 mm 투과율 16.78%를 얻는다. 이 값은 국소 시야나 영상 선명도와 다르다.
+3. 정지수의 이상적 점 흡입에서 Q = Ωr²v다. Ω는 벽면에서 2π, 자유공간에서 4π다.
+   흡입량 120 mL/min에서 125·420 µm의 침강을 이기는 반경은 벽면 6.55·2.66 mm,
+   자유공간 4.63·1.88 mm다. 유한한 관과 관류가 있는 실제 계산의 합격선으로 쓰지 않는다.
+
+기준 쓸기 후 4초까지 관류만 하거나 (3,0,0.8) mm에서 120 mL/min을 흡입했다.
+광물 58.84584 mm³와 골수 44.34434 mm³를 방출했다. 물은 56.66667 mL 들어왔다.
+두 조건에서 성분별 원장의 최대 상대 오차는 7.37×10⁻¹⁵, 유입과 유출 차이의
+최대 상대 오차는 1.44×10⁻⁸이었다. 이 결과는 내부 보존성 시험이다.
+
+**격자 수렴 실패**도 관측했다. 고정 흡입구와 동일 기계 이력으로 기준 유동 격자
+1/3 mm에서 바닥 광물 5.09 mm³, 1/6 mm에서 14.12 mm³였다. 미세 격자에서
+시간 간격까지 절반으로 하면 12.27 mm³였다. 공구 주변 빈틈, 퇴적과 재부유,
+방출 위치를 격자가 다르게 표현한다. 수지 확인만으로 흡입률이나 잔류량의
+정확도를 주장할 수 없다.
