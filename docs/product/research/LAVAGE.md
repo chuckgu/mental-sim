@@ -403,7 +403,17 @@ python -m scripts.research.wash_replication controls.json .build/matched --insid
 python -m scripts.research.wash_study .build/sensitivity --groups time release
 python -m scripts.research.wash_study .build/sensitivity --groups time --out time.json
 python -m scripts.research.wash_study .build/sensitivity --groups release --out release.json
+python -m scripts.research.wash_effects controls.json matched.json grid.json
+python -m scripts.research.wash_effects controls.json reference.json time.json
+python -m scripts.research.wash_effects controls.json reference.json release.json
 ```
+
+[짝차 검산](../../../scripts/research/wash_effects.py)에서 양수는 바꾼
+조건의 값이 더 크다는 뜻이다. 먼저 기준 실험의 시점과 기록이 일치하는지
+검사한다. 각 행에서 물과 두 종류 입자의 수지를 다시 합하고, 정상 종료한
+짝은 두 종류의 방출 부피가 같은지도 확인한다. 위상별 차이의 표본
+표준편차를 제시한다. 비교값이 없는 시점은 빼고 평균을 내지 않으며
+그 지표의 짝차를 결측으로 둔다.
 
 ## 세척 200회 결과
 
