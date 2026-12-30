@@ -161,6 +161,23 @@ class MixtureTests(unittest.TestCase):
         self.assertAlmostEqual(packing.concentration.total.numpy().sum() * f.scale, 0.2)
 
 
+class InterfacialWaves(unittest.TestCase):
+    def test_bulk_frequency_in_a_closed_box(self):
+        from scripts.research.interfacial import wave
+
+        for fraction in (0.1, 0.25):
+            with self.subTest(phi=fraction):
+                r = wave(fraction)
+                self.assertLess(r["relative_error"], 0.05)
+                self.assertLess(r["mass_error"], 1.0e-6)
+                self.assertGreater(r["damping_s"], 0.0)
+                self.assertLess(r["launch_relative_error"], 0.05)
+                self.assertLess(r["fit_residual"], 0.1)
+                self.assertAlmostEqual(r["amplitude_mm"][0], 0.8, places=5)
+                self.assertLess(min(r["amplitude_mm"]), -0.3)
+                self.assertEqual(r["duration_s"], 3.0)
+
+
 class Decision(unittest.TestCase):
     def test_matched_source_and_signal_relative_to_timing(self):
         def series(delta):
