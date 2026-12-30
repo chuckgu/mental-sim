@@ -1,0 +1,838 @@
+[
+  {
+    "case": {
+      "tissue": "dura",
+      "tool": "ball",
+      "kpa": 100.0,
+      "slack": null,
+      "variant": "nominal",
+      "n": 8,
+      "us": 2000,
+      "penalty": 4.0
+    },
+    "steps": 110,
+    "iterations": 319,
+    "omega_rad_s": 1075.1065217953922,
+    "peak_force_n": 0.0013982356246600941,
+    "peak_side_n": 0.00019457782613467977,
+    "peak_mm": 0.16132885466447025,
+    "final_mm": 2.6443369878952873e-09,
+    "max_residual_n": 9.974413064306929e-12,
+    "min_j": 0.9895121746302648,
+    "overlap_mm": 0.007879851239352309,
+    "checked_overlap_mm": 0.008023139512567612,
+    "external_n_mm": 7.967477723554636e-06,
+    "viscous_n_mm": 7.275820057352779e-07,
+    "backward_n_mm": 7.239895716025687e-06,
+    "stored_n_mm": 4.02193793461339e-17,
+    "sum_abs_residual_n_mm": 7.834736911935024e-15,
+    "wall_s": 12.93476279801689,
+    "issues": [],
+    "max_strain": [
+      0.011218677901245089,
+      0.014323196975869479
+    ],
+    "paired": {
+      "force_change_n": 0.0,
+      "surface_change_mm": 0.0,
+      "relative_l2": 0.0
+    }
+  },
+  {
+    "case": {
+      "tissue": "dura",
+      "tool": "ball",
+      "kpa": 100.0,
+      "slack": 0.0,
+      "variant": "nominal",
+      "n": 8,
+      "us": 2000,
+      "penalty": 4.0
+    },
+    "issues": [
+      "Contact iterations exhausted (3.58e-11 N)"
+    ],
+    "failed_step": 99,
+    "paired": null
+  },
+  {
+    "case": {
+      "tissue": "dura",
+      "tool": "ball",
+      "kpa": 100.0,
+      "slack": 0.01,
+      "variant": "nominal",
+      "n": 8,
+      "us": 2000,
+      "penalty": 4.0
+    },
+    "steps": 110,
+    "iterations": 322,
+    "omega_rad_s": 1075.1065217953922,
+    "peak_force_n": 0.0014055769620967384,
+    "peak_side_n": 0.00019440299756204278,
+    "peak_mm": 0.161519986301025,
+    "final_mm": 2.6443370056543245e-09,
+    "max_residual_n": 8.53735135491576e-12,
+    "min_j": 0.9894319627974637,
+    "overlap_mm": 0.00790618897073081,
+    "checked_overlap_mm": 0.00803810742735056,
+    "external_n_mm": 8.008297349770523e-06,
+    "viscous_n_mm": 7.315277117765271e-07,
+    "backward_n_mm": 7.276769637502468e-06,
+    "stored_n_mm": 4.0708061893153363e-17,
+    "sum_abs_residual_n_mm": 6.474079885915428e-15,
+    "wall_s": 10.86482700589113,
+    "issues": [],
+    "max_strain": [
+      0.010063500781212875,
+      0.010855030654613351
+    ],
+    "paired": {
+      "force_change_n": 1.0287184451178286e-05,
+      "surface_change_mm": 0.0015372917655412533,
+      "relative_l2": 0.006194298724881933
+    }
+  },
+  {
+    "case": {
+      "tissue": "dura",
+      "tool": "ball",
+      "kpa": 100.0,
+      "slack": 0.03,
+      "variant": "nominal",
+      "n": 8,
+      "us": 2000,
+      "penalty": 4.0
+    },
+    "steps": 110,
+    "iterations": 319,
+    "omega_rad_s": 1075.1065217953922,
+    "peak_force_n": 0.0013982356246600941,
+    "peak_side_n": 0.00019457782613467977,
+    "peak_mm": 0.16132885466447025,
+    "final_mm": 2.6443369878952873e-09,
+    "max_residual_n": 9.974413064306929e-12,
+    "min_j": 0.9895121746302648,
+    "overlap_mm": 0.007879851239352309,
+    "checked_overlap_mm": 0.008023139512567612,
+    "external_n_mm": 7.967477723554636e-06,
+    "viscous_n_mm": 7.275820057352779e-07,
+    "backward_n_mm": 7.239895716025687e-06,
+    "stored_n_mm": 4.02193793461339e-17,
+    "sum_abs_residual_n_mm": 7.834736911935024e-15,
+    "wall_s": 10.626069309189916,
+    "issues": [],
+    "max_strain": [
+      0.011218677901245089,
+      0.014323196975869479
+    ],
+    "paired": {
+      "force_change_n": 0.0,
+      "surface_change_mm": 0.0,
+      "relative_l2": 0.0
+    }
+  },
+  {
+    "case": {
+      "tissue": "dura",
+      "tool": "ball",
+      "kpa": 100.0,
+      "slack": 0.0,
+      "variant": "step",
+      "n": 8,
+      "us": 1000,
+      "penalty": 4.0
+    },
+    "issues": [
+      "Contact iterations exhausted (1.88e-11 N)"
+    ],
+    "failed_step": 199,
+    "paired": null
+  },
+  {
+    "case": {
+      "tissue": "dura",
+      "tool": "ball",
+      "kpa": 100.0,
+      "slack": 0.0,
+      "variant": "sampling",
+      "n": 16,
+      "us": 2000,
+      "penalty": 4.0
+    },
+    "issues": [
+      "Contact iterations exhausted (5.56e-11 N)"
+    ],
+    "failed_step": 99,
+    "paired": null
+  },
+  {
+    "case": {
+      "tissue": "dura",
+      "tool": "ball",
+      "kpa": 100.0,
+      "slack": 0.0,
+      "variant": "pressure",
+      "n": 8,
+      "us": 2000,
+      "penalty": 8.0
+    },
+    "steps": 110,
+    "iterations": 405,
+    "omega_rad_s": 1075.1065217953922,
+    "peak_force_n": 0.0026780854422545153,
+    "peak_side_n": 0.0003547975509841866,
+    "peak_mm": 0.16201953955559273,
+    "final_mm": 9.41073565174468e-10,
+    "max_residual_n": 9.900306535542958e-12,
+    "min_j": 0.9847386598125396,
+    "overlap_mm": 0.007703554216001995,
+    "checked_overlap_mm": 0.007883769065315294,
+    "external_n_mm": 1.4363119023376929e-05,
+    "viscous_n_mm": 7.963984769150742e-07,
+    "backward_n_mm": 1.3566720547899553e-05,
+    "stored_n_mm": 4.038598257690355e-17,
+    "sum_abs_residual_n_mm": 1.2197988484019196e-14,
+    "wall_s": 15.516445721965283,
+    "issues": [],
+    "max_strain": [
+      0.001610250430459148,
+      0.0035986537316903267
+    ],
+    "paired": null
+  },
+  {
+    "case": {
+      "tissue": "ligament",
+      "tool": "ball",
+      "kpa": 100.0,
+      "slack": null,
+      "variant": "nominal",
+      "n": 8,
+      "us": 2000,
+      "penalty": 4.0
+    },
+    "steps": 110,
+    "iterations": 349,
+    "omega_rad_s": 877.8480150622217,
+    "peak_force_n": 0.0008154740730153972,
+    "peak_side_n": 3.9699058665445806e-05,
+    "peak_mm": 0.18007897789008082,
+    "final_mm": 5.016938105708933e-07,
+    "max_residual_n": 9.160735288393073e-12,
+    "min_j": 0.99078390387466,
+    "overlap_mm": 0.006050222345692413,
+    "checked_overlap_mm": 0.006109498787218115,
+    "external_n_mm": 5.843528845910185e-06,
+    "viscous_n_mm": 9.028908861124075e-07,
+    "backward_n_mm": 4.94063795944851e-06,
+    "stored_n_mm": 1.4760505780052675e-15,
+    "sum_abs_residual_n_mm": 6.0443212493202024e-15,
+    "wall_s": 7.642845785012469,
+    "issues": [],
+    "max_strain": null,
+    "paired": {
+      "force_change_n": 0.0,
+      "surface_change_mm": 0.0,
+      "relative_l2": 0.0
+    }
+  },
+  {
+    "case": {
+      "tissue": "ligament",
+      "tool": "ball",
+      "kpa": 49.5,
+      "slack": null,
+      "variant": "nominal",
+      "n": 8,
+      "us": 2000,
+      "penalty": 4.0
+    },
+    "steps": 110,
+    "iterations": 364,
+    "omega_rad_s": 617.6208246865209,
+    "peak_force_n": 0.00040802246263997404,
+    "peak_side_n": 2.028127493645241e-05,
+    "peak_mm": 0.18182484028554072,
+    "final_mm": 9.806475706957176e-06,
+    "max_residual_n": 9.179412982245464e-12,
+    "min_j": 0.9904579107390231,
+    "overlap_mm": 0.004329194156790672,
+    "checked_overlap_mm": 0.004358964681504762,
+    "external_n_mm": 3.162146179538852e-06,
+    "viscous_n_mm": 6.480465808706827e-07,
+    "backward_n_mm": 2.5140992964111915e-06,
+    "stored_n_mm": 3.019450960765986e-13,
+    "sum_abs_residual_n_mm": 6.8351998499769806e-15,
+    "wall_s": 8.338079604087397,
+    "issues": [],
+    "max_strain": null,
+    "paired": {
+      "force_change_n": 0.00040745218351575466,
+      "surface_change_mm": 0.0019222856275777748,
+      "relative_l2": 0.5003875368275714
+    }
+  },
+  {
+    "case": {
+      "tissue": "ligament",
+      "tool": "ball",
+      "kpa": 82.7,
+      "slack": null,
+      "variant": "nominal",
+      "n": 8,
+      "us": 2000,
+      "penalty": 4.0
+    },
+    "steps": 110,
+    "iterations": 360,
+    "omega_rad_s": 798.3109499139978,
+    "peak_force_n": 0.000676559007527555,
+    "peak_side_n": 3.321451958101756e-05,
+    "peak_mm": 0.1806242187125255,
+    "final_mm": 5.710286323530029e-07,
+    "max_residual_n": 8.511167386432209e-12,
+    "min_j": 0.9906912790732572,
+    "overlap_mm": 0.00553502887870394,
+    "checked_overlap_mm": 0.005563487047479887,
+    "external_n_mm": 4.940847457878941e-06,
+    "viscous_n_mm": 8.259463062159619e-07,
+    "backward_n_mm": 4.114901147046881e-06,
+    "stored_n_mm": 6.849501900960306e-15,
+    "sum_abs_residual_n_mm": 4.2758159958806094e-15,
+    "wall_s": 8.522399520967156,
+    "issues": [],
+    "max_strain": null,
+    "paired": {
+      "force_change_n": 0.00013891511602624496,
+      "surface_change_mm": 0.0005847344468625125,
+      "relative_l2": 0.17062064918355715
+    }
+  },
+  {
+    "case": {
+      "tissue": "ligament",
+      "tool": "ball",
+      "kpa": 7.0,
+      "slack": null,
+      "variant": "nominal",
+      "n": 8,
+      "us": 2000,
+      "penalty": 4.0
+    },
+    "steps": 110,
+    "iterations": 391,
+    "omega_rad_s": 232.25675367660475,
+    "peak_force_n": 5.89221084834518e-05,
+    "peak_side_n": 3.3905257547932875e-06,
+    "peak_mm": 0.18455368661028002,
+    "final_mm": 0.002093343532440496,
+    "max_residual_n": 7.33184079927333e-12,
+    "min_j": 0.9899806547236165,
+    "overlap_mm": 0.0016296452259501049,
+    "checked_overlap_mm": 0.0016600853890045286,
+    "external_n_mm": 6.841504931083218e-07,
+    "viscous_n_mm": 2.588799875366354e-07,
+    "backward_n_mm": 4.2431352265966003e-07,
+    "stored_n_mm": 9.569819429182474e-10,
+    "sum_abs_residual_n_mm": 1.2297662270991858e-14,
+    "wall_s": 9.073428692063317,
+    "issues": [],
+    "max_strain": null,
+    "paired": {
+      "force_change_n": 0.0007565520497880825,
+      "surface_change_mm": 0.005730253507004718,
+      "relative_l2": 0.9286073970539852
+    }
+  },
+  {
+    "case": {
+      "tissue": "ligament",
+      "tool": "ball",
+      "kpa": 218.5,
+      "slack": null,
+      "variant": "nominal",
+      "n": 8,
+      "us": 2000,
+      "penalty": 4.0
+    },
+    "steps": 110,
+    "iterations": 338,
+    "omega_rad_s": 1297.6125945535152,
+    "peak_force_n": 0.0017528814984947387,
+    "peak_side_n": 8.228826578273666e-05,
+    "peak_mm": 0.17712138146181344,
+    "final_mm": 1.540493916532052e-08,
+    "max_residual_n": 8.956650248928632e-12,
+    "min_j": 0.9911489574665994,
+    "overlap_mm": 0.008892797886915993,
+    "checked_overlap_mm": 0.008916495156313209,
+    "external_n_mm": 1.184080413974305e-05,
+    "viscous_n_mm": 1.2953062335755699e-06,
+    "backward_n_mm": 1.0545497907866502e-05,
+    "stored_n_mm": 6.697803811433172e-17,
+    "sum_abs_residual_n_mm": 3.809883695480156e-15,
+    "wall_s": 7.676639538956806,
+    "issues": [],
+    "max_strain": null,
+    "paired": {
+      "force_change_n": 0.0009379802275372272,
+      "surface_change_mm": 0.0029605040447101333,
+      "relative_l2": 1.1513115144280026
+    }
+  },
+  {
+    "case": {
+      "tissue": "dura",
+      "tool": "tube",
+      "kpa": 100.0,
+      "slack": null,
+      "variant": "nominal",
+      "n": 8,
+      "us": 2000,
+      "penalty": 4.0
+    },
+    "steps": 110,
+    "iterations": 389,
+    "omega_rad_s": 1075.1065217953922,
+    "peak_force_n": 0.0018444157778645842,
+    "peak_side_n": 7.025413531609505e-05,
+    "peak_mm": 0.21124827953228256,
+    "final_mm": 3.7030039455811995e-06,
+    "max_residual_n": 9.75618835619376e-12,
+    "min_j": 0.9852471437086967,
+    "overlap_mm": 0.009954430031200445,
+    "checked_overlap_mm": 0.011780963330074279,
+    "external_n_mm": 1.215681889747197e-05,
+    "viscous_n_mm": 1.1948514494694154e-06,
+    "backward_n_mm": 1.0961967200563605e-05,
+    "stored_n_mm": 3.677613068259876e-13,
+    "sum_abs_residual_n_mm": 2.7283018649999444e-13,
+    "wall_s": 11.685791166033596,
+    "issues": [],
+    "max_strain": [
+      0.009279308475185433,
+      0.02293399570402266
+    ],
+    "paired": {
+      "force_change_n": 0.0,
+      "surface_change_mm": 0.0,
+      "relative_l2": 0.0
+    }
+  },
+  {
+    "case": {
+      "tissue": "dura",
+      "tool": "tube",
+      "kpa": 100.0,
+      "slack": 0.0,
+      "variant": "nominal",
+      "n": 8,
+      "us": 2000,
+      "penalty": 4.0
+    },
+    "steps": 110,
+    "iterations": 459,
+    "omega_rad_s": 1075.1065217953922,
+    "peak_force_n": 0.0035991681289472316,
+    "peak_side_n": 0.00013323026397299515,
+    "peak_mm": 0.20776638048437687,
+    "final_mm": 5.591211410445108e-07,
+    "max_residual_n": 7.613617977618488e-12,
+    "min_j": 0.9807640743524682,
+    "overlap_mm": 0.013350201837035947,
+    "checked_overlap_mm": 0.015000255164919984,
+    "external_n_mm": 2.1812692814222676e-05,
+    "viscous_n_mm": 1.2773087718708307e-06,
+    "backward_n_mm": 2.0535383958819185e-05,
+    "stored_n_mm": 5.006507163820727e-14,
+    "sum_abs_residual_n_mm": 8.841881723219697e-14,
+    "wall_s": 17.38772847200744,
+    "issues": [],
+    "max_strain": [
+      0.0020820498535254472,
+      0.005191582807188011
+    ],
+    "paired": {
+      "force_change_n": 0.0017765461884056946,
+      "surface_change_mm": 0.023359023927408337,
+      "relative_l2": 0.9251134341113141
+    }
+  },
+  {
+    "case": {
+      "tissue": "dura",
+      "tool": "tube",
+      "kpa": 100.0,
+      "slack": 0.01,
+      "variant": "nominal",
+      "n": 8,
+      "us": 2000,
+      "penalty": 4.0
+    },
+    "steps": 110,
+    "iterations": 387,
+    "omega_rad_s": 1075.1065217953922,
+    "peak_force_n": 0.0018947502773591946,
+    "peak_side_n": 6.69049816880704e-05,
+    "peak_mm": 0.2117678576805187,
+    "final_mm": 3.7030039446899603e-06,
+    "max_residual_n": 9.75618835619376e-12,
+    "min_j": 0.9853713574338097,
+    "overlap_mm": 0.010109496287505237,
+    "checked_overlap_mm": 0.012225855506739158,
+    "external_n_mm": 1.2427460778968017e-05,
+    "viscous_n_mm": 1.2272768314956655e-06,
+    "backward_n_mm": 1.120018369270778e-05,
+    "stored_n_mm": 3.6776806693882994e-13,
+    "sum_abs_residual_n_mm": 2.973548598408005e-13,
+    "wall_s": 12.852681339951232,
+    "issues": [],
+    "max_strain": [
+      0.01004114253845878,
+      0.012129400473024354
+    ],
+    "paired": {
+      "force_change_n": 5.1056024748385484e-05,
+      "surface_change_mm": 0.006381235899847022,
+      "relative_l2": 0.022384590208050767
+    }
+  },
+  {
+    "case": {
+      "tissue": "dura",
+      "tool": "tube",
+      "kpa": 100.0,
+      "slack": 0.03,
+      "variant": "nominal",
+      "n": 8,
+      "us": 2000,
+      "penalty": 4.0
+    },
+    "steps": 110,
+    "iterations": 389,
+    "omega_rad_s": 1075.1065217953922,
+    "peak_force_n": 0.0018444157778645842,
+    "peak_side_n": 7.025413531609505e-05,
+    "peak_mm": 0.21124827953228256,
+    "final_mm": 3.7030039455811995e-06,
+    "max_residual_n": 9.75618835619376e-12,
+    "min_j": 0.9852471437086967,
+    "overlap_mm": 0.009954430031200445,
+    "checked_overlap_mm": 0.011780963330074279,
+    "external_n_mm": 1.215681889747197e-05,
+    "viscous_n_mm": 1.1948514494694154e-06,
+    "backward_n_mm": 1.0961967200563605e-05,
+    "stored_n_mm": 3.677613068259876e-13,
+    "sum_abs_residual_n_mm": 2.7283018649999444e-13,
+    "wall_s": 13.328108521876857,
+    "issues": [],
+    "max_strain": [
+      0.009279308475185433,
+      0.02293399570402266
+    ],
+    "paired": {
+      "force_change_n": 0.0,
+      "surface_change_mm": 0.0,
+      "relative_l2": 0.0
+    }
+  },
+  {
+    "case": {
+      "tissue": "dura",
+      "tool": "tube",
+      "kpa": 100.0,
+      "slack": 0.0,
+      "variant": "step",
+      "n": 8,
+      "us": 1000,
+      "penalty": 4.0
+    },
+    "steps": 220,
+    "iterations": 812,
+    "omega_rad_s": 1075.1065217953922,
+    "peak_force_n": 0.0035988617151400944,
+    "peak_side_n": 0.00013312253943105926,
+    "peak_mm": 0.20779611809315546,
+    "final_mm": 2.028391628834149e-07,
+    "max_residual_n": 9.696125110871378e-12,
+    "min_j": 0.9807641066373355,
+    "overlap_mm": 0.0133475793317821,
+    "checked_overlap_mm": 0.01500024728237026,
+    "external_n_mm": 1.1715547707580233e-05,
+    "viscous_n_mm": 1.3170235877448894e-06,
+    "backward_n_mm": 1.0398524103395253e-05,
+    "stored_n_mm": 3.094257800008246e-14,
+    "sum_abs_residual_n_mm": 1.1420360616370866e-13,
+    "wall_s": 31.72352385194972,
+    "issues": [],
+    "max_strain": [
+      0.002086315613595513,
+      0.005191576602581183
+    ],
+    "paired": {
+      "force_change_n": 4.548590594122418e-06,
+      "surface_change_mm": 0.0003746428831288446,
+      "relative_l2": 0.00038531464770033325
+    }
+  },
+  {
+    "case": {
+      "tissue": "dura",
+      "tool": "tube",
+      "kpa": 100.0,
+      "slack": 0.0,
+      "variant": "sampling",
+      "n": 16,
+      "us": 2000,
+      "penalty": 4.0
+    },
+    "steps": 110,
+    "iterations": 451,
+    "omega_rad_s": 1075.1065217953922,
+    "peak_force_n": 0.003593453757065041,
+    "peak_side_n": 7.694583582072526e-05,
+    "peak_mm": 0.2079843539868303,
+    "final_mm": 9.675180431743003e-07,
+    "max_residual_n": 8.573713125265473e-12,
+    "min_j": 0.9807719267988172,
+    "overlap_mm": 0.014031511734120095,
+    "checked_overlap_mm": 0.014766031853701733,
+    "external_n_mm": 2.204923824290187e-05,
+    "viscous_n_mm": 1.1851916690114668e-06,
+    "backward_n_mm": 2.086404647644968e-05,
+    "stored_n_mm": 7.937557466861691e-14,
+    "sum_abs_residual_n_mm": 3.583229049819271e-14,
+    "wall_s": 26.689174965023994,
+    "issues": [],
+    "max_strain": [
+      0.0020703765167211508,
+      0.005188712700550546
+    ],
+    "paired": {
+      "force_change_n": 0.00010572704394147263,
+      "surface_change_mm": 0.004046922546712343,
+      "relative_l2": 0.015178653172907862
+    }
+  },
+  {
+    "case": {
+      "tissue": "dura",
+      "tool": "tube",
+      "kpa": 100.0,
+      "slack": 0.0,
+      "variant": "pressure",
+      "n": 8,
+      "us": 2000,
+      "penalty": 8.0
+    },
+    "steps": 110,
+    "iterations": 466,
+    "omega_rad_s": 1075.1065217953922,
+    "peak_force_n": 0.003656240612360718,
+    "peak_side_n": 0.00012998228158342517,
+    "peak_mm": 0.21068101470936132,
+    "final_mm": 6.084304065253058e-07,
+    "max_residual_n": 7.463218580625168e-12,
+    "min_j": 0.980091902115472,
+    "overlap_mm": 0.00966382922765252,
+    "checked_overlap_mm": 0.011004537244724055,
+    "external_n_mm": 2.2607839893442815e-05,
+    "viscous_n_mm": 1.3087989491844488e-06,
+    "backward_n_mm": 2.1299040812570768e-05,
+    "stored_n_mm": 5.830087724100732e-14,
+    "sum_abs_residual_n_mm": 1.0647385161763509e-13,
+    "wall_s": 27.531093548052013,
+    "issues": [],
+    "max_strain": [
+      0.0021564620572585014,
+      0.0054429627897008
+    ],
+    "paired": {
+      "force_change_n": 8.186657822746166e-05,
+      "surface_change_mm": 0.004531466625139116,
+      "relative_l2": 0.019319315960625836
+    }
+  },
+  {
+    "case": {
+      "tissue": "ligament",
+      "tool": "tube",
+      "kpa": 100.0,
+      "slack": null,
+      "variant": "nominal",
+      "n": 8,
+      "us": 2000,
+      "penalty": 4.0
+    },
+    "steps": 110,
+    "iterations": 453,
+    "omega_rad_s": 877.8480150622217,
+    "peak_force_n": 0.0010583050874505226,
+    "peak_side_n": 4.541183843800086e-05,
+    "peak_mm": 0.208303518063103,
+    "final_mm": 1.1996240378582514e-05,
+    "max_residual_n": 9.999888875099734e-12,
+    "min_j": 0.9897242730770103,
+    "overlap_mm": 0.004539574424998277,
+    "checked_overlap_mm": 0.004624520344595533,
+    "external_n_mm": 7.556596344949272e-06,
+    "viscous_n_mm": 1.1779091462169488e-06,
+    "backward_n_mm": 6.378685382718772e-06,
+    "stored_n_mm": 1.8318770929572793e-12,
+    "sum_abs_residual_n_mm": 7.557773411615199e-14,
+    "wall_s": 15.209530742140487,
+    "issues": [],
+    "max_strain": null,
+    "paired": {
+      "force_change_n": 0.0,
+      "surface_change_mm": 0.0,
+      "relative_l2": 0.0
+    }
+  },
+  {
+    "case": {
+      "tissue": "ligament",
+      "tool": "tube",
+      "kpa": 49.5,
+      "slack": null,
+      "variant": "nominal",
+      "n": 8,
+      "us": 2000,
+      "penalty": 4.0
+    },
+    "steps": 110,
+    "iterations": 467,
+    "omega_rad_s": 617.6208246865209,
+    "peak_force_n": 0.0005273306140624014,
+    "peak_side_n": 2.4545673706540546e-05,
+    "peak_mm": 0.2094777001038725,
+    "final_mm": 0.0001458262936475173,
+    "max_residual_n": 9.348425028606984e-12,
+    "min_j": 0.989257054077431,
+    "overlap_mm": 0.0033438631616637612,
+    "checked_overlap_mm": 0.0034130005050648712,
+    "external_n_mm": 4.052864690022799e-06,
+    "viscous_n_mm": 8.363270329757096e-07,
+    "backward_n_mm": 3.2165050936429456e-06,
+    "stored_n_mm": 3.255291522668358e-11,
+    "sum_abs_residual_n_mm": 2.032430895312236e-13,
+    "wall_s": 11.158262855838984,
+    "issues": [],
+    "max_strain": null,
+    "paired": {
+      "force_change_n": 0.0005310938372609897,
+      "surface_change_mm": 0.0017981163190258372,
+      "relative_l2": 0.5022712052016808
+    }
+  },
+  {
+    "case": {
+      "tissue": "ligament",
+      "tool": "tube",
+      "kpa": 82.7,
+      "slack": null,
+      "variant": "nominal",
+      "n": 8,
+      "us": 2000,
+      "penalty": 4.0
+    },
+    "steps": 110,
+    "iterations": 451,
+    "omega_rad_s": 798.3109499139978,
+    "peak_force_n": 0.0008769000244527679,
+    "peak_side_n": 3.7977365375614224e-05,
+    "peak_mm": 0.20864675674706457,
+    "final_mm": 2.7548093628899977e-05,
+    "max_residual_n": 9.597543223236392e-12,
+    "min_j": 0.9896340655104338,
+    "overlap_mm": 0.004171466727021726,
+    "checked_overlap_mm": 0.004257886156393928,
+    "external_n_mm": 6.372952294567704e-06,
+    "viscous_n_mm": 1.0738294682834983e-06,
+    "backward_n_mm": 5.299118507562166e-06,
+    "stored_n_mm": 4.338155856252155e-12,
+    "sum_abs_residual_n_mm": 7.443333552977783e-14,
+    "wall_s": 10.775324241956696,
+    "issues": [],
+    "max_strain": null,
+    "paired": {
+      "force_change_n": 0.000181490753176527,
+      "surface_change_mm": 0.000538347786893113,
+      "relative_l2": 0.17160772249198536
+    }
+  },
+  {
+    "case": {
+      "tissue": "ligament",
+      "tool": "tube",
+      "kpa": 7.0,
+      "slack": null,
+      "variant": "nominal",
+      "n": 8,
+      "us": 2000,
+      "penalty": 4.0
+    },
+    "steps": 110,
+    "iterations": 553,
+    "omega_rad_s": 232.25675367660475,
+    "peak_force_n": 7.53775391219288e-05,
+    "peak_side_n": 4.389239405404663e-06,
+    "peak_mm": 0.21131841880890054,
+    "final_mm": 0.0026656347249795517,
+    "max_residual_n": 8.334497897278927e-12,
+    "min_j": 0.9883082995274315,
+    "overlap_mm": 0.001430216928006857,
+    "checked_overlap_mm": 0.0015719031809593165,
+    "external_n_mm": 8.582707379424585e-07,
+    "viscous_n_mm": 3.258963496986241e-07,
+    "backward_n_mm": 5.286263085161531e-07,
+    "stored_n_mm": 3.748000916765342e-09,
+    "sum_abs_residual_n_mm": 1.796252834443159e-13,
+    "wall_s": 13.688591660000384,
+    "issues": [],
+    "max_strain": null,
+    "paired": {
+      "force_change_n": 0.0009831228134898895,
+      "surface_change_mm": 0.005690324702910789,
+      "relative_l2": 0.9292063377975596
+    }
+  },
+  {
+    "case": {
+      "tissue": "ligament",
+      "tool": "tube",
+      "kpa": 218.5,
+      "slack": null,
+      "variant": "nominal",
+      "n": 8,
+      "us": 2000,
+      "penalty": 4.0
+    },
+    "steps": 110,
+    "iterations": 429,
+    "omega_rad_s": 1297.6125945535152,
+    "peak_force_n": 0.0022903648400633024,
+    "peak_side_n": 9.293177214107629e-05,
+    "peak_mm": 0.20653417275674316,
+    "final_mm": 7.029422433197521e-07,
+    "max_residual_n": 8.158608365912908e-12,
+    "min_j": 0.9901801918051131,
+    "overlap_mm": 0.006524762521990551,
+    "checked_overlap_mm": 0.006637662747985433,
+    "external_n_mm": 1.5373427109235983e-05,
+    "viscous_n_mm": 1.7204798677910053e-06,
+    "backward_n_mm": 1.3652947208129202e-05,
+    "stored_n_mm": 3.2886146145349356e-14,
+    "sum_abs_residual_n_mm": 2.192558952225772e-14,
+    "wall_s": 10.357686894014478,
+    "issues": [],
+    "max_strain": null,
+    "paired": {
+      "force_change_n": 0.0012324183283333437,
+      "surface_change_mm": 0.0025353420100178575,
+      "relative_l2": 1.1665696466258832
+    }
+  }
+]
