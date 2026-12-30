@@ -16,12 +16,12 @@ from drillbench.studio.occult import (
 )
 from drillbench.studio.wound import Lesion
 from .pressure_hold import Hold
+from .occult_area import PRIMARY_S, FINAL_S, Occlusion
 
 SOURCES = (8.3, 28.0, 49.1)
 POLICIES = ("fixed50", "fixed75", "colour50", "colour60", "hold")
 ENDINGS = ("image", "release", "refer")
-PRIMARY_S = 23.0
-FINAL_S = 30.0
+ALL_ENDINGS = (*ENDINGS, "area")
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,11 +70,14 @@ def classify(tail):
 class Policy:
     """A causal public callback. 'wait' is the additional same-time control."""
 
-    def __init__(self, strategy, ending="release"):
+    def __init__(self, strategy, ending="release", *, rule=None):
         if strategy not in POLICIES or (
-            ending not in ENDINGS and (strategy, ending) != ("fixed50", "wait")
+            ending not in ALL_ENDINGS and (strategy, ending) != ("fixed50", "wait")
         ):
             raise ValueError("Unknown strategy or ending")
+        if rule is not None and ending != "area":
+            raise ValueError("Spatial rule is only valid for the area procedure")
+        self.occlusion = Occlusion(rule) if ending == "area" else None
         self.strategy = strategy
         self.ending = ending
         self.tail = deque(maxlen=4)
@@ -89,11 +92,15 @@ class Policy:
             raise ValueError("Unexpected instrument")
         self.tail.append(o)
         if o.time_s >= PRIMARY_S:
+            if self.occlusion:
+                self.occlusion.update(o)
+                if o.time_s >= FINAL_S:
+                    return self.occlusion.report()
             if self.ending == "refer":
                 return finish("bleeding")
             if self.ending == "image" or o.time_s >= FINAL_S:
                 return classify(self.tail)
-            if self.ending == "release":
+            if self.ending in ("release", "area"):
                 return Control(
                     irrigation=False,
                     valve=False,
