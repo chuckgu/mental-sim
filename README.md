@@ -14,6 +14,8 @@ For an interactive preview, download [the single-file precision leaderboard](ben
 
 *Studio screen capture. Adapted VerSe 2020 spine under CC BY-SA 4.0 and MuJoCo Menagerie UR5e. See [sources and changes](NOTICE.md).*
 
+[M1 후궁 쓸기 실험](docs/product/research/LAMINA.md) · `./studio mill --out lamina.npz`로 가상 후궁 시편의 절삭력, 관통 시점과 입자별 방출 조건을 기록합니다. 기존 순위에는 포함되지 않습니다.
+
 ## Local setup
 
 The initial test platform is Ubuntu 24.04 on ARM64, CPython 3.12, a C++17 compiler, curl and a Chromium browser with WebGL. GPU rendering uses Warp when CUDA is available. Public CT files are provisioned separately. Consult [data and dependency notices](NOTICE.md) first.

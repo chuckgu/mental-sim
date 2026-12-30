@@ -335,6 +335,10 @@ class Patch:
         )
 
 
+class BalanceFailure(RuntimeError):
+    """A failed contact trial. The tissue and plant have not advanced."""
+
+
 class Drive:
     """Unclipped spring, inertia and damper with implicit material reactions."""
 
@@ -456,7 +460,7 @@ class Drive:
                     if err < 1.0e-7:
                         break
             if not err < 1.0e-6:
-                raise RuntimeError(
+                raise BalanceFailure(
                     f"Implicit force balance failed at {self.grid.elapsed:.6f} s: {err:.6g} N"
                 )
             if math.hypot(*dx) <= pad:

@@ -241,6 +241,30 @@ def run(args):
             doctor(codes)
     elif action == "serve":
         serve.main(["--workspace", str(path), "--port", str(args.port)])
+    elif action == "mill":
+        from .lamina import Experiment, Lamina
+        from .sweep import simulate, archive
+
+        if out and out.suffix != ".npz":
+            raise ValueError("Milling traces use an .npz file")
+        case = Experiment(
+            lamina=Lamina(fraction=args.fraction),
+            burr=args.burr,
+            increment=args.layer,
+            feed=args.feed,
+            width=args.stroke,
+            rpm=args.rpm,
+            power=args.power,
+            normal_ratio=args.ratio,
+            edges=args.edges,
+            diamond_law=args.diamond_law,
+        )
+        trial = simulate(
+            case, h=1 / args.grid, dt=args.interval_ms * 0.001, capture=bool(out)
+        )
+        if out:
+            write(out, archive(trial))
+        print(json.dumps(trial.summary, indent=2, allow_nan=False))
     elif action == "protocol":
         write(out, protocol(args.track))
     elif action == "rig":
@@ -470,6 +494,35 @@ def parser():
             cmd.add_argument("--workspace", type=Path, required=store == "required")
         return cmd
 
+    cmd = sub("mill", "Run the synthetic M1 lamina experiment", out=True)
+    cmd.add_argument("--burr", choices=("fluted", "diamond"), default="fluted")
+    cmd.add_argument("--feed", type=float, default=2.5, help="Lateral command in mm/s")
+    cmd.add_argument(
+        "--layer",
+        type=float,
+        default=0.75,
+        help="Requested layer in mm, adjusted to equal passes",
+    )
+    cmd.add_argument(
+        "--stroke",
+        type=float,
+        default=3.0,
+        help="Length of each sweep in mm, zero for a narrow entry",
+    )
+    cmd.add_argument(
+        "--rpm",
+        type=float,
+        help="Spindle target, default 80000 fluted or 40000 diamond",
+    )
+    cmd.add_argument(
+        "--fraction", type=float, default=0.24, help="Assumed trabecular BV/TV"
+    )
+    cmd.add_argument("--power", type=int, choices=(60, 90, 120), default=90)
+    cmd.add_argument("--edges", type=int, choices=(4, 8, 12))
+    cmd.add_argument("--ratio", type=float, choices=(0.3, 0.5, 1.0, 1.5, 2.5))
+    cmd.add_argument("--diamond-law", choices=("size:bite", "size-slip:speed"))
+    cmd.add_argument("--grid", type=int, choices=(3, 6), default=3, help="Cells per mm")
+    cmd.add_argument("--interval-ms", type=float, choices=(1.0, 2.0), default=2.0)
     sub("prepare", "Download and checksum public VerSe training pairs", track="all")
     sub(
         "doctor",
