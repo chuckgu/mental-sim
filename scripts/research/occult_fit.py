@@ -11,7 +11,7 @@ from .occult_area import AreaRule, Bounds, Unresolved, FRAMES, VALID
 DEVELOPMENT = (
     Path(__file__).resolve().parents[2] / "benchmarks" / "occult_development.json"
 )
-FROZEN_SHA256 = None
+FROZEN_SHA256 = "8c10eb1f3ff10c52471bf2af8a10955fbebade942e800826adc16447011e62a3"
 
 
 def labels():
