@@ -18,6 +18,7 @@ from .cloud import SUSPENDED, DEPOSITED, MINERAL
 from .current import BORE, OUTER
 from .facies import powder
 from .lamina import TOP
+from .endoscope import Lens
 from .mill_replay import Replay, shaded, section
 from .sweep import archive
 from .veil import underwater, volume
@@ -138,16 +139,18 @@ def scope_image(scope, parts, tip, row, run, snap, lines, paint):
     rgb, depth = submerged(
         scope, parts, tip, row["rpm"], row["time_s"], run.source, snap, paint
     )
+    trails(rgb, depth, lines, (0.89, 0.94, 0.93))
+    return jpeg(develop(rgb))
+
+
+def trails(rgb, depth, lines, colour):
     if len(lines):
         xy, _, keep = _visible(lines.reshape(-1, 3), depth)
         xy, keep = xy.reshape(*lines.shape[:2], 2), keep.reshape(lines.shape[:2])
         for path, show in zip(xy, keep):
             for j in np.flatnonzero(show[1:] & show[:-1]):
                 if np.any(path[j] != path[j + 1]):
-                    cv.line(
-                        rgb, tuple(path[j]), tuple(path[j + 1]), (0.89, 0.94, 0.93), 1
-                    )
-    return jpeg(develop(rgb))
+                    cv.line(rgb, tuple(path[j]), tuple(path[j + 1]), colour, 1)
 
 
 FIELDS = (
@@ -351,10 +354,21 @@ class WetReplay(Replay):
             opaque.extend(encode(mouth, np.full(len(mouth[0]), 255)))
         grains = markers(src, snap, g, f, tip, row["mouth_mm"])
         lines = paths(snap)
-        paint = self.painter(f, tip, row, powder(src, snap, scope.device))
+        dust = powder(src, snap, scope.device)
+        if isinstance(scope, Lens):
+            view = self.scene(f, tip, row)
+            rgb, depth = scope.picture(
+                [layer, *parts[2:]], water=(src, snap), dust=dust, **view
+            )
+            over = rgb.copy()
+            trails(over, depth, lines, (226, 236, 233))
+            seen = jpeg(cv.addWeighted(over, 0.45, rgb, 0.55, 0.0))
+        else:
+            paint = self.painter(f, tip, row, dust)
+            seen = scope_image(scope, parts, tip, row, self.run, snap, lines, paint)
         return dict(
             geo=opaque,
-            scope=scope_image(scope, parts, tip, row, self.run, snap, lines, paint),
+            scope=seen,
             grains=grains.round(4).tolist(),
             trails=np.round(lines, 4).tolist(),
             cloud=volume(src, snap, scope.device),

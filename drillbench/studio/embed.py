@@ -80,6 +80,21 @@ class Phantom:
             ),
         ]
 
+    def scene(self):
+        """The two surfaces for the lit picture. The lower one bends up to the
+        bone where the space ends, so that no gap shows through an opening."""
+        n = round(2 * REACH / STEP) + 1
+        line = np.linspace(-REACH, REACH, n)
+        x, y = np.meshgrid(line, line, indexing="ij")
+        out = np.maximum(np.abs(x) - HALF[0], np.abs(y) - HALF[1]) + 1.0
+        rise = np.clip((out + 0.6) / 0.6, 0.0, 1.0)
+        rise = rise * rise * (3.0 - 2.0 * rise)
+        floor = rise * (GAPS[self.below] + 0.15) - self.floor_mm
+        return [
+            _sheet(x, y, rim(x, y), ~_inner(x, y), MUSCLE),
+            _sheet(x, y, floor, out < 0.3, TAGS[self.below]),
+        ]
+
     def touched(self, tip):
         """The first contact of a burr centre path with the phantom, or None."""
         x, y, z = np.asarray(tip, float).reshape(-1, 3).T

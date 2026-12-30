@@ -61,7 +61,7 @@
    저장하며 후자에는 `floor_valid`도 필요하다. `roof_mm3`는 부유물 중 천장에
    닿은 부분이다. `summary.saline`에 물과 광물·골수의 최종 수지가 있다.
 
-[재생 코드](../../../drillbench/studio/wet_replay.py) · [내시경 산란 표시](../../../drillbench/studio/veil.py) · [동기 검사](../../../tests/test_research_wet_replay.py) · [브라우저 검사](../../../scripts/research/check_mill.py)
+[재생 코드](../../../drillbench/studio/wet_replay.py) · [내시경 그림](ENDOSCOPE.md) · [동기 검사](../../../tests/test_research_wet_replay.py) · [브라우저 검사](../../../scripts/research/check_mill.py)
 
 내시경 영상은 각 화소의 표면 깊이까지만 부유물을 적분한다. 지름 0.09 mm보다
 작은 입자는 1/3 mm 표시 격자에서 산란을 근사한다. 더 큰 광물과 방울은

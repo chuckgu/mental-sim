@@ -11,7 +11,7 @@ from scipy.spatial.transform import Rotation
 
 from ..atlas.publish import encode
 from ..atlas.serve import jpeg
-from ..scope.optics import Scope, project, FOCAL, SIZE, APERTURE
+from ..scope.optics import project, FOCAL, SIZE, APERTURE
 from ..scope.sim import develop
 from ..spine.anatomy import mesh
 from ..spine.export import b64
@@ -20,6 +20,7 @@ from .core import integer, check
 from .burr import fluted, STILL_RPM
 from .facies import dress, lattice
 from .lamina import PRESETS
+from .endoscope import Lens
 from .rig import instruments, shaft_radius
 from .sweep import archive, simulate
 
@@ -355,11 +356,29 @@ class Replay:
             dust=dust,
         )
 
+    def scene(self, f, tip, row):
+        """What a `Lens` needs to know about the tool and the bone of one frame."""
+        world = self.trial.world
+        return dict(
+            head=self.still[0],
+            tip=tip,
+            rot=Rotation.from_quat(f.pose[-1, 3:]).as_matrix(),
+            mill=world.grid.mill,
+            turning=row["rpm"] >= STILL_RPM,
+            lamina=world.case.lamina,
+            time_s=row["time_s"],
+        )
+
     def draw(self, i, scope, f, bone, parts, tip, row):
         markers = grains(self.trial, f, tip)
-        return dict(
-            geo=shaded(self.trial.world.grid, f, bone),
-            scope=render(
+        if isinstance(scope, Lens):
+            # The head of the burr comes apart, so that it can turn.
+            view = self.scene(f, tip, row)
+            seen = jpeg(
+                scope.picture([bone, *parts[2:]], chips=markers, **view)[0]
+            )
+        else:
+            seen = render(
                 scope,
                 parts,
                 tip,
@@ -367,7 +386,10 @@ class Replay:
                 row["time_s"],
                 markers,
                 self.painter(f, tip, row),
-            ),
+            )
+        return dict(
+            geo=shaded(self.trial.world.grid, f, bone),
+            scope=seen,
             grains=markers.tolist(),
         )
 
@@ -511,5 +533,5 @@ class Trials:
             return replay.data()
         check(integer(d["tick"], 0, len(replay.overview["trace"]) - 1))
         if self.scope is None:
-            self.scope = Scope(material=False)
+            self.scope = Lens()
         return replay.frame(d["tick"], self.scope)
