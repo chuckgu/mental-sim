@@ -268,3 +268,39 @@ class Trial(TestCase):
             self.assertTrue(result["unchecked"])
             self.assertFalse(result["completed"])
             self.assertFalse(result["missed_bleed"])
+
+    def test_evaluator_round_trip_for_stopped_control_and_pre_cut_handoff(self):
+        """Exercise serialization and both replay audits with the physical sensors."""
+        import json
+        from scripts.research.occult_policy import Fixture
+        from scripts.research.occult_runs import Arm, observe, matches
+        from scripts.research.occult_results import extract
+
+        arm = Arm(Fixture(0.143, 28.0, False), "hold")
+        e = Entry(self.tape, scenario=arm.fixture.scenario(), mode="pressure")
+
+        def stop(o):
+            return Control(
+                drill_stop=True, hemostasis=o.time_s >= 0.1, irrigation=False
+            )
+
+        stop.mode = "pressure"
+        while not e.done:
+            e.step(stop(e.observe()))
+        record = json.loads(
+            json.dumps(
+                dict(trace=e.trace, final=e.result(), before=None), allow_nan=False
+            )
+        )
+        self.assertTrue(matches(record["trace"], stop))
+        np.testing.assert_array_equal(
+            observe(record["trace"][-1], "pressure").view, e.observe().view
+        )
+        packet = extract(arm, dict(record=record, executed=arm.label), None)
+        self.assertIsNone(packet["area"])
+        self.assertEqual(set(packet["results"]), {"image", "refer", "release", "area"})
+        for report in packet["results"].values():
+            self.assertTrue(report["unnecessary_handoff"])
+            self.assertFalse(report["completed"])
+            self.assertEqual(report["stop_reason"], "hemostasis")
+            self.assertEqual(report["time_s"], 0.1)
