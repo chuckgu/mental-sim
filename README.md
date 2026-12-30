@@ -59,6 +59,7 @@ Pass multiple action files after the output path to compare teams. The command r
 
 - The Studio runtime, browser client, Python policy interface and reproducible baseline results. [Import aligned CT and labels locally](docs/product/research/WORKFLOWS.md#5-자체-ct와-분할을-로컬에서-사용하기) or [compare both import routes across 12 CTs](benchmarks/reimport.json).
 - Public source manifests and a builder for the CT fixtures. The repository contains no raw CT scans, real surgical footage, trained model weights or user workspaces.
+- [RGB-D reader and point clouds](docs/product/research/RGBD.md) load exported sequences with NumPy and OpenCV. Compare depth and labels with independent CPU ray intersections.
 - [Material fitting](docs/product/research/CALIBRATION.md) takes aligned measurement CSVs and fixed command tapes. The included example uses only synthetic observations.
 - [Matched controls](docs/product/research/RESPONSE.md) show the cut face, remaining target samples, synthetic tracer and heat at the measured tool plane. A no-heat branch preserves tool motion and rinse requests.
 - [Retraction tests](docs/product/research/INTERVENTION.md) show what happens between the decision and the actual motion. Reproduce 232 paired comparisons of missed events, unnecessary triggers and loss of task completion under delay and registration error.

@@ -286,6 +286,36 @@ def run(args):
         show(board["standings"])
     elif action in ("run", "replay", "export", "audit", "control", "intervene"):
         play(args)
+    elif action == "cloud":
+        from .recording import Recording, pointcloud_ply
+
+        seq = Recording(args.sequence)
+        if args.tick not in seq.ticks:
+            raise ValueError("No frame at that decision tick")
+        raw = pointcloud_ply(seq.at(args.tick), args.stride)
+        write(out, raw)
+        print("Keep the sequence README.txt with this geometry.")
+    elif action == "check-data":
+        from .recording import Recording
+        from .camera_check import compare_sequence
+
+        result = compare_sequence(
+            Runtime(path), Recording(args.sequence), rays=args.rays
+        )
+        if out:
+            write(out, result)
+        print(
+            json.dumps(
+                {k: v for k, v in result.items() if k not in ("ticks", "checks")},
+                indent=2,
+            )
+        )
+        if any(
+            result[k] for k in ("hit_mismatches", "label_mismatches", "depth_outliers")
+        ):
+            raise ValueError(
+                "Independent rays disagree with the exported frame. Inspect the saved diagnostics."
+            )
     elif action == "calibrate":
         from .calibrate import report, save
 
@@ -436,6 +466,29 @@ def parser():
         help="Both inputs use millimetres even if units are unset",
     )
     sub("cases", "List available CT fixtures", store=True, out=True)
+    cmd = sub(
+        "cloud",
+        "Unproject a sequence frame to binary XYZ, RGB and class PLY",
+        out="required",
+    )
+    cmd.add_argument("sequence", type=Path)
+    cmd.add_argument(
+        "--tick", type=int, required=True, help="Exported decision step 0..105"
+    )
+    cmd.add_argument("--stride", type=int, default=1, help="Pixel stride 1..720")
+    cmd = sub(
+        "check-data",
+        "Replay a sequence and independently trace depth and label samples",
+        out=True,
+        store=True,
+    )
+    cmd.add_argument("sequence", type=Path)
+    cmd.add_argument(
+        "--rays",
+        type=int,
+        default=128,
+        help="0..4096 samples per frame. Zero disables tracing.",
+    )
     cmd = sub(
         "calibrate",
         "Fit bounded material factors with a disjoint validation cohort",
