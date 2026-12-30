@@ -13,7 +13,8 @@ from .particles import Particles, DENSE
 from .capacity import Inlet, Packing, subdivide, PACKING
 from .outlet import discharge, outlets
 from .saline import IRRIGATION, NU, transmission, pump_ml_min
-from .wet import ENGINE, PROJECTED, SUSPENSION, REFLECTED
+from .wet import ENGINE, PROJECTED, SUSPENSION, REFLECTED, MIXED
+from .mixture import Mixture, JAM
 from .momentum import Momentum
 from .reflection import Reflected
 
@@ -31,9 +32,12 @@ class Resolution:
     hindered_n: float = 0.0
     reflected: bool = False
     outlet_mm: float = 0.0
+    feedback: bool = False
 
     @property
     def engine(self):
+        if self.feedback:
+            return MIXED
         if self.reflected:
             return REFLECTED
         if self.hindered_n:
@@ -52,6 +56,11 @@ class Resolution:
             and type(self.hindered_n) in (float, int)
             and 0.0 <= self.hindered_n <= 6.0
             and type(self.reflected) is bool
+            and type(self.feedback) is bool
+            and (
+                not self.feedback
+                or (self.reflected and self.hindered_n > 0.0 and self.fill < JAM)
+            )
             and type(self.outlet_mm) in (float, int)
             and 0.0 <= self.outlet_mm <= 1.3
             and (self.reflected or not self.outlet_mm)
@@ -146,7 +155,9 @@ class Bath:
             shift = np.linalg.norm(self.source.position_mm - origin, axis=1)
             self.travel = np.percentile(shift, [50, 95, 100]).tolist()
         box = Chamber(resolution.pitch)
-        if resolution.reflected:
+        if resolution.feedback:
+            self.fluid = Mixture(box, device=device)
+        elif resolution.reflected:
             self.fluid = Reflected(box, device=device)
         elif resolution.inertia:
             self.fluid = Momentum(box, device=device, convection=resolution.convection)
@@ -160,6 +171,8 @@ class Bath:
         self.packing = Packing(
             self.cloud, resolution.fill, exponent=resolution.hindered_n
         )
+        if resolution.feedback:
+            self.fluid.bind(self.packing.concentration)
         g = tape.trial.world.grid
         self.mapping = self.fluid.box.index_map(g)
         self.seconds = np.r_[0.0, tape.trial.samples["time_s"]]

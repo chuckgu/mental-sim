@@ -468,9 +468,15 @@ class Fluid:
             target,
         )
 
+    def _right_hand_side(self):
+        self._launch(_poisson, self.kind, self.star, self.rhs, self.phi)
+
+    def _project_faces(self):
+        self._launch(_project, self.kind, self.star, self.phi, self.face)
+
     def _balance(self, bc, reset, iterations):
         h = self.box.pitch
-        self._launch(_poisson, self.kind, self.star, self.rhs, self.phi)
+        self._right_hand_side()
         # Reset and topology changes converge more slowly than warm starts.
         if iterations is None:
             iterations = round((100 if reset or self.first else 12) / h)
@@ -485,7 +491,7 @@ class Fluid:
         while True:
             self._solve(blocks)
             self.iterations += blocks * self.block
-            self._launch(_project, self.kind, self.star, self.phi, self.face)
+            self._project_faces()
             self.residual.zero_()
             self._launch(_centres, self.kind, self.face, h, self.counts, self.velocity)
             counts = self.counts.numpy()

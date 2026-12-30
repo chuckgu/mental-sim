@@ -125,6 +125,27 @@ def _diffuse(
     return value + alpha * lap
 
 
+@wp.func
+def _pump(
+    speed: float,
+    drive: wp.vec3,
+    offset: wp.vec3,
+    a: int,
+    h: float,
+    turns_s: float,
+    dt: float,
+):
+    # One turn near the sphere, a local traversal time for the pumping
+    # envelope farther out. Both time scales are assumed.
+    if turns_s > 0.0 and wp.dot(drive, drive) > 0.0:
+        arm = wp.vec3(offset)
+        arm[a] += 0.5 * h
+        distance = wp.max(0.0, wp.length(arm) - RADIUS - 0.5 * h)
+        rate = wp.max(wp.length(drive) / RADIUS, turns_s * wp.exp(-distance / h))
+        return wp.lerp(speed, drive[a], 1.0 - wp.exp(-dt * rate))
+    return speed
+
+
 @wp.kernel
 def _stress(
     kind: wp.array3d(dtype=int),
@@ -157,17 +178,7 @@ def _stress(
             right[a] += 1
             if kind[right[0], right[1], right[2]] == FREE:
                 speed = _diffuse(kind, drift, c, a, NU * dt / (h * h))
-                # One turn near the sphere, a local traversal time for the
-                # pumping envelope farther out. Both time scales are assumed.
-                if turns_s > 0.0 and wp.dot(drive, drive) > 0.0:
-                    arm = wp.vec3(offset)
-                    arm[a] += 0.5 * h
-                    distance = wp.max(0.0, wp.length(arm) - RADIUS - 0.5 * h)
-                    rate = wp.max(
-                        wp.length(drive) / RADIUS, turns_s * wp.exp(-distance / h)
-                    )
-                    speed = wp.lerp(speed, drive[a], 1.0 - wp.exp(-dt * rate))
-                next_velocity[a] = speed
+                next_velocity[a] = _pump(speed, drive, offset, a, h, turns_s, dt)
     star[i, j, k] = next_velocity
 
 
@@ -185,18 +196,8 @@ class Momentum(Fluid):
             _trace, self.kind, self.face, self.velocity, self.target, travel, self.drift
         )
 
-    def update(self, stock, bc, *, dt=0.001, reset=False, iterations=None):
+    def _predict(self, bc, dt):
         h = self.box.pitch
-        if not (0.0 < dt <= 0.002 and NU * dt / h**2 <= 0.12):
-            raise ValueError("Unsafe explicit diffusion step")
-        cold = reset or self.first
-        if cold:
-            self.phi.zero_()
-            self.velocity.zero_()
-            self.face.zero_()
-        if cold or stock is not None or bc != self.bc:
-            self._boundary(stock, bc, self.target)
-        self._transport(dt / h if self.convection else 0.0, cold)
         self._launch(
             _stress,
             self.kind,
@@ -210,6 +211,20 @@ class Momentum(Fluid):
             dt,
             self.star,
         )
+
+    def update(self, stock, bc, *, dt=0.001, reset=False, iterations=None):
+        h = self.box.pitch
+        if not (0.0 < dt <= 0.002 and NU * dt / h**2 <= 0.12):
+            raise ValueError("Unsafe explicit diffusion step")
+        cold = reset or self.first
+        if cold:
+            self.phi.zero_()
+            self.velocity.zero_()
+            self.face.zero_()
+        if cold or stock is not None or bc != self.bc:
+            self._boundary(stock, bc, self.target)
+        self._transport(dt / h if self.convection else 0.0, cold)
+        self._predict(bc, dt)
         self._balance(
             bc, cold, self.block if not cold and iterations is None else iterations
         )
