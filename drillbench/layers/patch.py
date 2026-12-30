@@ -15,7 +15,10 @@ from . import CASES
 def fixture(code):
     if code not in CASES:
         raise ValueError("CT")
-    b = bone(code)
+    return fit_bone(bone(code))
+
+
+def fit_bone(b):
     # Locate the lowest segmented occupancy beneath a fixed artificial opening.
     x, y, z = np.mgrid[-3:4:0.75, -4:4:0.75, -6:0:0.75]
     points = np.array([x.ravel(), y.ravel(), z.ravel()])
@@ -31,8 +34,8 @@ def fixture(code):
 
 
 class Patch:
-    def __init__(self, code, offset=0.0, scale=1.0, nonlinear=True):
-        self.center, thick = fixture(code)
+    def __init__(self, code, offset=0.0, scale=1.0, nonlinear=True, *, source=None):
+        self.center, thick = fixture(code) if source is None else fit_bone(source)
         self.code = code
         self.shift = (thick - 12) * 0.055 + offset
         self.points = []

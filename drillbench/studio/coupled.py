@@ -113,7 +113,7 @@ class FittedPatch(Patch):
             self.heights.append(
                 max(33.0, cloud[2][inside].max(initial=0)) - b.bottom + 2.35
             )
-        super().__init__(b.meta["case"])
+        super().__init__(b.meta["case"], source=b)
         self.center = np.array([-5.0, -8.0, b.bottom])
 
     def node(self, tag, point, fix):

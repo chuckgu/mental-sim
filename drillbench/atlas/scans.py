@@ -55,8 +55,14 @@ def build(code, *, assets=ASSETS, manifest=MANIFEST, resolve=local):
         if checksum(f) != manifest[f"VERSE20/01_training/verse{code}/{f.name}"]:
             raise ValueError("Unexpected source")
     ct, lab = [nib.load(f) for f in files]
-    assert ct.shape == lab.shape and np.allclose(ct.affine, lab.affine)
+    if ct.shape != lab.shape or not np.allclose(ct.affine, lab.affine):
+        raise ValueError("CT and segmentation grids differ")
     raw = np.asarray(lab.dataobj, dtype="u1")
+    return resample(code, assets, lab, raw, ct.get_fdata(dtype=np.float32))
+
+
+def resample(code, assets, lab, raw, intensity):
+    """Both verified public pairs and local input use this same fixture transform."""
     center = nib.affines.apply_affine(lab.affine, ndi.center_of_mass(raw == 23))
 
     def sample(volume, offset, order, fill):
@@ -71,7 +77,7 @@ def build(code, *, assets=ASSETS, manifest=MANIFEST, resolve=local):
     offset = np.array([x, y, z]) - SITE
     labels = sample(raw, offset, 0, 0)
     hu = (
-        sample(ct.get_fdata(dtype=np.float32), offset, 1, -1024)
+        sample(intensity, offset, 1, -1024)
         .round()
         .clip(-2000, 5000)
         .astype("<i2")
@@ -79,7 +85,8 @@ def build(code, *, assets=ASSETS, manifest=MANIFEST, resolve=local):
     to_ras = np.eye(4)
     to_ras[:3, :3] = BASIS
     to_ras[:3, 3] = center + BASIS @ offset
-    assert labels[tuple(SITE + ZERO)] == 23
+    if labels[tuple(SITE + ZERO)] != 23:
+        raise ValueError("Fixture anchor outside L4")
     meta = dict(
         case=code,
         source_shape=lab.shape,
@@ -127,7 +134,8 @@ class Bone(Anatomy):
             & (self.initial >= 0.5)
         )
         self.meta.update(goal_cells=int(self.goal.sum()), limit_mm=self.limit)
-        assert self.goal.any()
+        if not self.goal.any():
+            raise ValueError("No L4 target in stock")
 
 
 def main():

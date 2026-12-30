@@ -257,7 +257,7 @@ class Catalog:
         from .jobs import validate_spec, schedule
 
         title = text_field(title, title=True)
-        spec = validate_spec(spec)
+        spec = validate_spec(spec, workspace=self.path.parent)
         total = len(schedule(spec))
         id = uuid4().hex
         ts = now()

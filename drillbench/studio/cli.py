@@ -20,6 +20,7 @@ from ..atlas.env import MAX_STEPS
 from ..navigation import CASES
 from . import VERSION, serve
 from .catalog import Catalog, clean_document
+from .cases import case_ids, import_pair, describe
 from .competition import PROTOCOLS, BASELINES, tasks, entry_spec, protocol
 from .core import Runtime, check, score
 from .exchange import bundle, data, save_sequence, verify_bundle
@@ -102,7 +103,7 @@ def show(items):
 
 
 def play(args):
-    e = Runtime()
+    e = Runtime(workspace(args.workspace))
     if args.action == "run":
         rig = Rig.from_json(read_json(args.rig)) if args.rig else Rig()
         proof = inspect_rig(e.lab, args.case, rig)
@@ -186,6 +187,30 @@ def run(args):
         write(out, protocol(args.track))
     elif action == "rig":
         write(out, Rig().data())
+    elif action == "import-ct":
+        info = import_pair(
+            path, args.ct, args.labels, labels=args.label_ids, assume_mm=args.assume_mm
+        )
+        Catalog(path / DATABASE)
+        print(info["case"])
+        print(
+            "Local experiment only. Processed CT data remains private in the workspace."
+        )
+        if out:
+            write(out, info)
+    elif action == "cases":
+        info = [describe(path, c) for c in case_ids(path)]
+        print("Public CTs:", " ".join(CASES))
+        for row in info:
+            print(
+                row["case"],
+                row["sampled_thickness_mm"],
+                "mm",
+                row["goal_cells"],
+                "goal cells",
+            )
+        if out:
+            write(out, dict(public=CASES, local=info))
     elif action == "challenge":
         write(out, make_entry(args.track, args.agent, example_policy))
     elif action in ("leaders", "score"):
@@ -293,12 +318,35 @@ def parser():
         "verify", "Recompute fixed baseline trials and compare digests", track="all"
     )
     cmd.add_argument("--workers", type=int, choices=range(1, 17), default=4)
+    cmd = sub(
+        "import-ct",
+        "Build a local experiment from aligned NIfTI CT and labels",
+        store=True,
+        out=True,
+    )
+    cmd.add_argument("--ct", type=Path, required=True)
+    cmd.add_argument("--labels", type=Path, required=True)
+    cmd.add_argument(
+        "--label-ids",
+        type=int,
+        nargs=3,
+        metavar=("L3", "L4", "L5"),
+        default=(22, 23, 24),
+    )
+    cmd.add_argument(
+        "--assume-mm",
+        action="store_true",
+        help="Both inputs use millimetres even if units are unset",
+    )
+    sub("cases", "List available CT fixtures", store=True, out=True)
     for action, help in (
         ("run", "Run one case and save its Studio project"),
         ("replay", "Check a project or frame ZIP and optionally write a full report"),
         ("export", "Export an observation and state ZIP, or an aligned PNG sequence"),
     ):
-        cmd = sub(action, help, out=True if action == "replay" else "required")
+        cmd = sub(
+            action, help, out=True if action == "replay" else "required", store=True
+        )
         cmd.add_argument("--tick", type=int, metavar="0..105")
         if action == "run":
             cmd.add_argument("--case", default="005")
@@ -333,7 +381,9 @@ def main(argv=None):
     root = parser()
     args = root.parse_args(argv)
     try:
-        if args.action == "run" and args.case not in CASES:
+        if args.action == "run" and args.case not in CASES + case_ids(
+            workspace(args.workspace)
+        ):
             raise ValueError("Unknown CT fixture")
         if args.action == "export":
             check(

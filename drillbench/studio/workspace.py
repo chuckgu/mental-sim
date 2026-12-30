@@ -10,7 +10,8 @@ import tempfile
 
 from ..atlas import BASE
 from .catalog import Catalog
-from .fixtures import digest
+from .cases import ROOT, case_ids, describe
+from .fixtures import digest, pair
 from .core import check
 
 FORMAT = "drillbench.workspace/1"
@@ -23,10 +24,23 @@ def workspace(path=None):
     )
 
 
+def case_files(root):
+    for code in case_ids(root):
+        describe(root, code)
+        for filename in ("fixture.json", *pair(code)):
+            yield Path(ROOT) / code / filename
+
+
+def checksums(root):
+    return {
+        str(name): digest(root / name) for name in [Path(DATABASE), *case_files(root)]
+    }
+
+
 def check_tree(root):
     manifest = json.loads((root / "manifest.json").read_text())
     check(manifest["format"] == FORMAT)
-    check(manifest["sha256"] == {DATABASE: digest(root / DATABASE)})
+    check(manifest["sha256"] == checksums(root))
     return manifest
 
 
@@ -42,11 +56,18 @@ def copy_workspace(source, dest, *, restore=False):
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(prefix=".copy-", dir=dest.parent))
     try:
+        if not restore:
+            db = Catalog(source / DATABASE)
+            db.backup(tmp / DATABASE)
+        for name in case_files(source):
+            (tmp / name).parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+            shutil.copyfile(source / name, tmp / name)
+            (tmp / name).chmod(0o600)
         if restore:
             shutil.copyfile(source / DATABASE, tmp / DATABASE)
             (tmp / DATABASE).chmod(0o600)
             src = json.loads((source / "manifest.json").read_text())
-            check(src["sha256"][DATABASE] == digest(tmp / DATABASE))
+            check(src["sha256"] == checksums(tmp))
             db = Catalog(tmp / DATABASE)
             with db.connection(write=True) as conn:
                 check(conn.execute("PRAGMA integrity_check").fetchall()[0][0] == "ok")
@@ -59,9 +80,7 @@ def copy_workspace(source, dest, *, restore=False):
             for job in db.studies():
                 db.study(job["id"])
         else:
-            db = Catalog(source / DATABASE)
-            db.backup(tmp / DATABASE)
-            manifest = dict(format=FORMAT, sha256={DATABASE: digest(tmp / DATABASE)})
+            manifest = dict(format=FORMAT, sha256=checksums(tmp))
             (tmp / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
             check_tree(tmp)
         tmp.rename(dest)

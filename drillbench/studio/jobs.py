@@ -11,11 +11,12 @@ import traceback
 
 from ..navigation import CASES, DEVELOPMENT
 from .catalog import Catalog
+from .cases import case_ids, is_local
 from .core import Runtime, check, score
 from .rig import Rig, PROGRAMS, inspect_rig
 
 
-def validate_spec(spec):
+def validate_spec(spec, *, workspace=None):
     if isinstance(spec, dict) and "protocol" in spec:
         from .competition import validate_entry
 
@@ -24,12 +25,12 @@ def validate_spec(spec):
         isinstance(spec, dict) and spec.keys() == {"cases", "policies", "lags", "rigs"}
     )
     for name, options, kind in (
-        ("cases", CASES, str),
+        ("cases", CASES + case_ids(workspace), str),
         ("policies", PROGRAMS, str),
         ("lags", (0, 1), int),
     ):
         values = spec[name]
-        check(isinstance(values, list) and 1 <= len(values) <= len(options))
+        check(isinstance(values, list) and 1 <= len(values) <= min(32, len(options)))
         check(
             all(type(i) is kind and i in options for i in values)
             and len(set(values)) == len(values)
@@ -52,7 +53,9 @@ def schedule(spec):
             lag=delay,
             rig=spec["rigs"][i],
             variant="AB"[i],
-            split="development" if c in DEVELOPMENT else "evaluation",
+            split="local"
+            if is_local(c)
+            else ("development" if c in DEVELOPMENT else "evaluation"),
         )
         for c, p, delay, i in product(
             spec["cases"], spec["policies"], spec["lags"], range(len(spec["rigs"]))
@@ -128,7 +131,7 @@ def groups(study):
 
 def _worker(path, wake, stop):
     store = Catalog(path)
-    engine = Runtime()
+    engine = Runtime(store.path.parent)
     while not stop.is_set():
         wake.clear()
         task = store.claim()

@@ -104,6 +104,9 @@ function control(k, rig) {
 }
 const previews = new Map();
 export async function editSetup(s) {
+  const cases = await api("cases");
+  if (s.mode !== "setup") return;
+  world.localCases = cases.local;
   s.wasSetup = true;
   const p = s.packet?.project;
   const config = s.config || {
@@ -130,8 +133,8 @@ export async function editSetup(s) {
    .map(([key, item]) => btn("preset-" + key, "", item[0], "small"))
    .join("")}</div>
  <div class="fields two">
- <label>VerSe CT<select id="case">${options(
-   world.cases.map((c) => [c, c + " · " + split(c)]),
+ <label>${L("척추 CT", "Spine CT")}<select id="case">${options(
+   [...world.cases, ...world.localCases].map((c) => [c, c + " · " + split(c)]),
    config.case,
  )}</select></label>
  <label>${L("명령 지연", "Command delay")}<select id="lag">${options(
@@ -145,7 +148,7 @@ export async function editSetup(s) {
    world.rigPrograms.map((k) => [k, programs[k]]),
    config.policy,
  )}</select></label>
- <p id="policyNote" class="note"></p>
+ <p id="ctNote" class="note warn" hidden></p><p id="policyNote" class="note"></p>
  ${panels
    .map(
      ([key, i, title, fields], n) => `<details id="panel-${key}" ${n === 0 ? "open" : ""}>
@@ -203,12 +206,25 @@ export async function editSetup(s) {
     timer = setTimeout(async () => {
       try {
         const c = settings.case;
-        const [proof, geo] = await Promise.all([
+        const [proof, geo, info] = await Promise.all([
           api("inspect", { case: c, rig: settings.rig }),
           previews.get(c) || api("preview", { case: c }),
+          world.localCases.includes(c) ? api("caseInfo", { case: c }) : null,
         ]);
         if (!active || id !== seq) return;
         previews.set(c, geo);
+        show("ctNote", !!info);
+        if (info)
+          $("ctNote").textContent =
+            L(
+              "로컬 전용 · 공개 순위 제외 · 입력 해상도 ",
+              "Local use · Excluded from public rankings · Voxel size ",
+            ) +
+            info.spacing_mm.map((v) => fmt(v, 2)).join(" × ") +
+            " mm" +
+            (info.clipped.length
+              ? L(" · 잘린 라벨 ", " · Cropped labels ") + info.clipped.join(", ")
+              : "");
         const ok = proof.status === "ok",
           cfg = settings.rig;
         const [x, y, z] = proof.start;

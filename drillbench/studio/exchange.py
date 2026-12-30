@@ -20,6 +20,7 @@ from ..spine.anatomy import LO, STEP
 from . import VERSION
 from .bench import report
 from .catalog import clean_document
+from .cases import is_local
 from .core import check, integer
 from .observations import sensor
 from .sdk import write_tape
@@ -105,6 +106,15 @@ and https://creativecommons.org/licenses/by-sa/4.0/ . Preserve attribution.
 """
 
 
+def attribution(code):
+    if is_local(code):
+        return (
+            "Local CT derivative. Contains sensitive geometry and source coordinates.\n"
+            "Keep private. Apply the input owner's access and distribution terms.\n"
+        )
+    return README[README.index("VerSe 2020") :]
+
+
 def bundle(engine, doc):
     clean_document(doc)
     p = doc["project"]
@@ -122,7 +132,7 @@ def bundle(engine, doc):
         "trace.csv": table(rows),
         "frame.json": data(observation["info"]),
         "state.npz": arrays.getvalue(),
-        "README.txt": README.encode(),
+        "README.txt": (README.split("VerSe 2020")[0] + attribution(p["case"])).encode(),
         **{k + ".png": b64decode(observation[k]) for k in CHANNELS},
     }
     meta = dict(
@@ -190,7 +200,7 @@ def save_sequence(engine, doc, folder, ticks):
         (tmp / "README.txt").write_text(
             README.split("State arrays")[0].replace("frame.json", "index.json")
             + "\nThe sequence stores one directory per channel. No state.npz is included.\n"
-            + README[README.index("VerSe 2020") :]
+            + attribution(p["case"])
         )
         (tmp / "trace.csv").write_bytes(table(rows))
         (tmp / "report.json").write_bytes(data(report(engine, **doc)))

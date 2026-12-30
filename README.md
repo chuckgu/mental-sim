@@ -40,7 +40,7 @@ Start with [examples/policy.py](examples/policy.py). Use **Leaderboard → Submi
 
 ## What is included
 
-- The studio runtime, browser client, Python policy interface and reproducible baseline results.
+- The Studio runtime, browser client, Python policy interface and reproducible baseline results. [Import aligned CT and labels locally](docs/product/research/WORKFLOWS.md#5-자체-ct와-분할을-로컬에서-사용하기) or [compare both import routes across 12 CTs](benchmarks/reimport.json).
 - Public source manifests and a builder for the CT fixtures. The repository contains no raw CT scans, real surgical footage, trained model weights or user workspaces.
 - [Product plan](docs/product/research/PLAN.md) with validation work remaining. Cosmos-H Transfer remains a future optional visual comparison channel. The current optical path renders the simulation directly.
 

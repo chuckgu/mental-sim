@@ -56,7 +56,11 @@ export const tissues = {
   53: L("신경근", "Nerve root"),
 };
 export const split = (code) =>
-  world.development.includes(code) ? L("개발", "Dev") : L("기존 평가", "Evaluation");
+  code.startsWith("local-")
+    ? L("로컬 실험", "Local")
+    : world.development.includes(code)
+      ? L("개발", "Dev")
+      : L("기존 평가", "Evaluation");
 export const metrics = {
   force: [L("공구 반력", "Reaction force"), "N"],
   ligament_load: [L("인대 접촉력", "Ligament load"), "N"],

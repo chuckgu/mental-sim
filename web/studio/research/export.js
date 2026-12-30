@@ -49,13 +49,20 @@ async function frameZip(doc, name) {
   if (res.headers.get("Content-Type") !== "application/zip") throw new Failure("unexpected");
   file(name + ".zip", await res.blob());
 }
+function sources(cases) {
+  const items = [];
+  if (cases.some((c) => c.startsWith("local-")))
+    items.push(L("로컬 CT 포함 · 외부 공유 주의", "Contains local CT · Keep private"));
+  if (cases.some((c) => !c.startsWith("local-"))) items.push("VerSe 2020 · CC BY-SA 4.0");
+  return items.join(" / ");
+}
 export function exportMenu(s) {
   const doc = s.doc(),
     f = s.packet;
   const stem = "drillbench-" + doc.project.case + "-" + doc.project.policy + "-" + letter(doc.index);
   const d = modal(
     L("실험 내보내기", "Export trial"),
-    `<div class="actionList">
+    `${f.case.startsWith("local-") ? `<p class="warn">${L("로컬 CT의 형상과 원본 좌표가 포함될 수 있습니다. 내보낸 파일은 별도로 보호하세요.", "Output may include local geometry and source coordinates. Protect the exported files.")}</p>` : ""}<div class="actionList">
  ${entry("bundle", "box", L("분석 패키지 · ZIP", "Analysis bundle · ZIP"), L("명령·시계열·프로젝트·형상 NPZ·센서 PNG", "Commands, traces, project, NPZ state and PNG channels") + " · " + time(f.tick))}
  ${entry("downloadProject", "file-json", L("프로젝트 · JSON", "Project · JSON"), L("설정, 경로 트리, 현재 시점, 재현 검증값", "Setup, branches, cursor and replay digests"))}
  ${entry("resultJSON", "file-text", L("평가 기록 · JSON", "Evaluation · JSON"), L("모든 경로의 측정값과 최종 점수", "All traces and final scores"))}
@@ -114,7 +121,7 @@ export function printScore(s) {
   const events = findings(f);
   return printBody(`
  ${pageTitle($("title").textContent, L("실험 결과", "Trial report"))}
- <p>VerSe CT ${f.case} · ${split(f.case)} · ${programs[p.policy]} · ${p.lag * 100} ms · ${letter(f.index)} · ${time(f.tick)}</p>
+ <p>CT ${f.case} · ${split(f.case)} · ${programs[p.policy]} · ${p.lag * 100} ms · ${letter(f.index)} · ${time(f.tick)}</p>
  <div class="paperImages">
  ${s.view ? `<img alt="3D" src="${$("gl").toDataURL("image/png")}">` : ""}<img alt="RGB" src="data:image/jpeg;base64,${f.scope}"><img alt="CT" src="data:image/jpeg;base64,${f.section}">
  </div>
@@ -132,7 +139,7 @@ export function printScore(s) {
    .join("")}</div>`
      : ""
  }
- <div class="paperEnd">${p.engine} · ${path.digest}<br>${research} · VerSe 2020 · CC BY-SA 4.0</div>`);
+ <div class="paperEnd">${p.engine} · ${path.digest}<br>${research} · ${sources([f.case])}</div>`);
 }
 export function studyReport(d) {
   const stem = "drillbench-study-" + d.id;
@@ -169,6 +176,6 @@ export function studyReport(d) {
   bind("studyPrint", () => {
     m.close();
     return printBody(`${pageTitle(d.title, L("일괄 평가", "Batch results"))}<p>${date(d.created)}　${d.done} / ${d.total} · ${L("오류 ", "Errors ")}${d.errors} · ${html(d.spec.protocol || "Custom")}</p><div>${$("groupResults").querySelector("table").outerHTML}</div>
-  <p>${criterion} ${L("같은 CT 반복은 독립 사례가 아닙니다.", "Repeated trials share CTs.")}</p><div class="paperEnd">${research}<br>${html(d.spec.fingerprint || d.id)} · VerSe 2020 · CC BY-SA 4.0</div>`);
+  <p>${criterion} ${L("같은 CT 반복은 독립 사례가 아닙니다.", "Repeated trials share CTs.")}</p><div class="paperEnd">${research}<br>${html(d.spec.fingerprint || d.id)} · ${sources(d.spec.cases || d.results.map((r) => r.case))}</div>`);
   });
 }

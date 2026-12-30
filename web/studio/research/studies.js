@@ -234,7 +234,8 @@ export async function list(s) {
 function checks(key, choices, defaults) {
   return `<div class="checkList">${choices.map(([v, title]) => `<label><input name="${key}" type="checkbox" value="${v}" ${defaults.includes(v) ? "checked" : ""}>${html(title)}</label>`).join("")}</div>`;
 }
-export function newBatch(s) {
+export async function newBatch(s) {
+  world.localCases = (await api("cases")).local;
   const current = s.packet?.project;
   const a = current?.rig || world.defaults;
   const changed = Object.keys(a).filter((k) => a[k] !== world.defaults[k]);
@@ -250,6 +251,16 @@ export function newBatch(s) {
    world.cases.map((c) => [c, c]),
    [current?.case || "005"],
  )}</fieldset>
+ ${
+   world.localCases.length
+     ? `<fieldset><legend>${L("로컬 CT · 순위 제외", "Local CT · Unranked")}</legend>
+ ${checks(
+   "ct",
+   world.localCases.map((c) => [c, c]),
+   [current?.case],
+ )}</fieldset>`
+     : ""
+ }
  <fieldset><legend>${L("제어 조건", "Policies")}</legend>${checks(
    "policy",
    world.rigPrograms.map((p) => [p, programs[p]]),
@@ -284,6 +295,7 @@ export function newBatch(s) {
     const n = spec.cases.length * spec.policies.length * spec.lags.length * rigs.length;
     const valid =
       n > 0 &&
+      spec.cases.length <= 32 &&
       $("batchTitle").value.trim() &&
       (mode === "none" || mode === "original" || (el.validity.valid && b[mode] !== a[mode]));
     $("batchSize").textContent = valid
@@ -321,7 +333,9 @@ export function newBatch(s) {
     bind(name, () => {
       all("input[name=ct]", d).forEach(
         (el) =>
-          (el.checked = name === "allCT" || world.development.includes(el.value) === (name === "dev")),
+          (el.checked =
+            world.cases.includes(el.value) &&
+            (name === "allCT" || world.development.includes(el.value) === (name === "dev"))),
       );
       validate();
     });

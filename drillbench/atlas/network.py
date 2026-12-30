@@ -36,7 +36,8 @@ class Network:
         idx = np.rint((self.xyz - LO) / STEP).astype(int)
         self.cells = np.ravel_multi_index(idx.T, SHAPE)
         self.valid = b.initial.ravel()[self.cells] >= 0.5
-        assert self.valid[0]
+        if not self.valid[0]:
+            raise ValueError("Network anchor outside stock")
         self.broken = np.zeros(len(pts), bool)
         self.A = np.zeros((len(pts), len(pts)))
         for i, j in self.edges:

@@ -77,3 +77,26 @@ CSV를 바꾸면 새 실험이 된다. 명령은 `drill`, `fine`, `lower`, `lift
 ```
 
 기본 작업공간은 저장소 안의 `runs/studio/workspace`다. 환경변수 `DRILLBENCH_WORKSPACE`로 변경한다. 백업은 카탈로그의 일관된 사본을 만들고 해시를 검사한다. 신뢰하는 자체 백업만 복구한다. 복구 대상은 새 디렉터리여야 한다. 대기·실행 중인 작업은 복구 후 일시정지된다. 브라우저의 미저장 임시본은 백업되지 않는다. 실험을 저장한 뒤 백업한다. 공개 CT 자산은 별도로 설치한다.
+
+## 5. 자체 CT와 분할을 로컬에서 사용하기
+
+입력은 사용 권한과 비식별 처리를 확인한 연구용 3D NIfTI 한 쌍이다. CT와 분할은 동일한 격자와 voxel-to-RAS 행렬을 사용해야 한다. CT 강도는 HU를 가정한다. 세 분할 ID는 기본적으로 L3=22, L4=23, L5=24이며, 다른 규약이면 순서대로 `--label-ids 3 4 5`처럼 지정한다. 나머지 라벨은 제외한다. 두 파일 모두 단위가 비어 있으면 mm인지 확인한 경우에만 `--assume-mm`을 사용한다.
+
+설치된 공개 CT로 같은 경로를 시험하려면 다음과 같이 실행한다. 원본 NIfTI 파일은 온라인 설치에서만 받을 수 있다.
+
+```bash
+export DRILLBENCH_WORKSPACE="$PWD/runs/local-study"
+./studio import-ct --ct assets/v4/verse005.nii.gz \
+  --labels assets/v3/spine/verse005_seg.nii.gz --out fixture.json
+./studio cases
+CASE_ID=$(.studio-env/bin/python -c 'import json; print(json.load(open("fixture.json"))["case"])')
+./studio run --case "$CASE_ID" --policy rig_goal --out local-trial.json
+./studio serve --port 8790
+```
+
+가져온 실험은 **시험대 설정 → 척추 CT**에서 선택한다. 일괄 평가에서는 로컬 그룹으로 분리된다. 리더보드는 고정된 공개 CT만 사용한다. 자체 프로그램에서 같은 입력을 사용하려면 `Bench(engine=Runtime(workspace_path))`를 만들고 `reset(case=case_id)`로 시작한다.
+
+- 두 파일에서 명시적 공간 변환, 형상, 단위, 라벨 순서, 유한한 값을 검사한다. 1 mm 기준으로 재배열하고 L4 기준점과 절삭 격자를 찾는다. 로봇의 초기 자세와 합성 조직 배치 및 첫 정지 명령을 계산한 다음 작업공간에 등록한다.
+- `fixture.json`의 입력 해상도, 잘림 라벨, 기준 위치와 변환을 검토한다. 자동으로 선택한 시험 위치는 모형 간 비교를 위한 위치다. 진단·수술 계획에는 사용할 수 없다. 신경, 인대, 근육, 유량 등은 환자 실측값이 없다.
+- 원본 파일명과 헤더 설명을 결과로 복사하지 않는다. 자동 비식별 처리는 제공하지 않는다. 처리된 CT, 분할 격자, 표면, 좌표 메타데이터가 작업공간과 백업에 포함된다. 시퀀스, ZIP, 화면과 보고서도 민감하게 취급한다. 내보낸 JSON을 다른 장비에서 열려면 같은 입력을 처리한 작업공간이 필요하다.
+- [입력 경로 비교](../../../scripts/research/reimport.py)는 같은 공개 원본에서 두 경로로 계산한 좌표 변환, CT, 재료 격자, 목표 및 명령별 결과를 검사한다. `.studio-env/bin/python -m scripts.research.reimport --out audit.json`으로 실행한다.

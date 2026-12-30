@@ -10,6 +10,7 @@ from ..atlas.policies import Controller
 from ..navigation import ASSETS as EXTRA, CASES, DEVELOPMENT
 from ..navigation.fixtures import bone
 from . import coupled, rig as fixture
+from .cases import describe, folder, is_local, local_bone
 
 FORMAT = "drillbench.project/1"
 ENGINE = "atlas-l4/1"
@@ -37,6 +38,7 @@ def integer(x, low, high):
 
 @lru_cache(maxsize=len(CASES))
 def asset_id(code):
+    check(code in CASES)
     folder = ASSETS if code in DEVELOPMENT else EXTRA
     digest = sha256()
     for suffix in (".npz", "_outer.npz"):
@@ -135,10 +137,37 @@ def evidence(rows):
 class Runtime:
     """Serialize access to one runtime. A cache miss always replays from reset."""
 
-    def __init__(self):
-        self.lab = Lab(loader=bone)
+    def __init__(self, workspace=None):
+        self.workspace = workspace
+        self.lab = Lab(loader=self.load_case)
         self._run = lru_cache(maxsize=32)(self._calculate)
+        self._digests = lru_cache(maxsize=32)(self._proof)
+        self._known = {}
         self._cursor = None
+
+    def load_case(self, code):
+        return bone(code) if code in CASES else local_bone(self.workspace, code)
+
+    def asset(self, code):
+        if code in CASES:
+            return asset_id(code)
+        root = folder(self.workspace, code)
+        try:
+            stamps = tuple(
+                (root / name).stat().st_ctime_ns
+                for name in (code + ".npz", code + "_outer.npz", "fixture.json")
+            )
+        except FileNotFoundError as exc:
+            raise ValueError("Local CT unavailable in this workspace") from exc
+        if code not in self._known or stamps != self._known[code][0]:
+            value = describe(self.workspace, code)["asset"]
+            if code in self._known:
+                check(self._known[code][1] == value)
+            self._known[code] = (stamps, value)
+        return self._known[code][1]
+
+    def _proof(self, *key):
+        return tuple(evidence(rows) for rows in self._run(*key))
 
     def _calculate(self, code, policy, lag, edits, rig, tape):
         world = episode(self.lab, code, policy, rig)
@@ -171,11 +200,18 @@ class Runtime:
 
     def open(self, case="005", policy="exchange", lag=0, *, rig=None, tape=None):
         check(
-            case in CASES
-            and isinstance(policy, str)
+            isinstance(policy, str)
             and policy in PROGRAMS
+            and (
+                case in CASES
+                or (
+                    is_local(case)
+                    and (policy in fixture.PROGRAMS or policy == "recorded")
+                )
+            )
             and integer(lag, 0, 1)
         )
+        asset = self.asset(case)
         if policy == "recorded":
             tape = tape_tuple(tape)
         else:
@@ -194,7 +230,7 @@ class Runtime:
             engine=engine,
             task=task,
             case=case,
-            asset=asset_id(case),
+            asset=asset,
             policy=policy,
             lag=lag,
             paths=[dict(digest=evidence(rows))],
@@ -234,7 +270,15 @@ class Runtime:
             and p["format"] == (fixture.FORMAT if is_rig else FORMAT)
             and (p["engine"], p["task"]) == identity(p["policy"])
         )
-        check(p["case"] in CASES and asset_id(p["case"]) == p["asset"])
+        if is_local(p["case"]):
+            check(
+                is_rig
+                and type(p["asset"]) is str
+                and len(p["asset"]) == 64
+                and all(c in "0123456789abcdef" for c in p["asset"])
+            )
+        else:
+            check(p["case"] in CASES and asset_id(p["case"]) == p["asset"])
         check(
             isinstance(p["policy"], str)
             and p["policy"] in PROGRAMS
@@ -258,9 +302,11 @@ class Runtime:
         return p["case"], p["policy"], p["lag"], tuple(edits), rig, tape
 
     def validate(self, project):
-        paths = self._run(*self._parse(project))
-        for row, meta in zip(paths, project["paths"]):
-            check(evidence(row) == meta["digest"])
+        key = self._parse(project)
+        check(self.asset(project["case"]) == project["asset"])
+        paths = self._run(*key)
+        for digest, meta in zip(self._digests(*key), project["paths"], strict=True):
+            check(digest == meta["digest"])
         # Each row holds only scalar readings. External callers may annotate
         # their copy without modifying cached benchmark evidence.
         return tuple(tuple(row.copy() for row in rows) for rows in paths)

@@ -26,7 +26,7 @@ from ..atlas.publish import encode, export_case
 from ..atlas.section import section
 from ..atlas.serve import jpeg
 from ..navigation import CASES, DEVELOPMENT
-from ..navigation.fixtures import bone
+from .cases import case_ids, describe, is_local
 from ..spine.arm import TCP
 from ..spine.export import arm_meshes
 from . import VERSION, coupled, rig
@@ -125,7 +125,7 @@ class Service:
         self.store.recover()
         self.worker = Worker(self.store)
         self.jobs_lock = Lock()
-        self.engine = Runtime()
+        self.engine = Runtime(self.workspace)
         self.lock = Lock()
         self.assets_lock = Lock()
         self.frames = OrderedDict()
@@ -138,6 +138,7 @@ class Service:
                     arm=arm_meshes(self.engine.lab.robot),
                     tcp=TCP * 1000,
                     cases=CASES,
+                    localCases=case_ids(self.workspace),
                     development=DEVELOPMENT,
                     programs=PROGRAMS,
                     layered=list(coupled.PROGRAMS),
@@ -161,11 +162,12 @@ class Service:
 
     def anatomy(self, code):
         with self.assets_lock:
-            folder = CACHE / asset_id(code)
+            base = self.workspace / "meshes" if is_local(code) else CACHE
+            folder = base / self.engine.asset(code)
             path = folder / (code + ".json")
             if not path.is_file():
                 folder.mkdir(parents=True, exist_ok=True)
-                export_case(code, loader=bone, folder=folder)
+                export_case(code, loader=self.engine.load_case, folder=folder)
             return path.read_bytes()
 
     def status(self):
@@ -183,6 +185,7 @@ class Service:
             cache=len(self.frames),
             engine=rig.ENGINE,
             ct=len(CASES),
+            local_ct=len(case_ids(self.workspace)),
             simulation_hz=500,
             cases={code: asset_id(code) for code in CASES},
         )
@@ -193,6 +196,20 @@ class Service:
         s = self.store
         if op == "status":
             return self.status()
+        if op == "cases":
+            return {"local": list(case_ids(self.workspace))}
+        if op == "caseInfo":
+            info = describe(self.workspace, d["case"])
+            return {
+                k: info[k]
+                for k in (
+                    "case",
+                    "spacing_mm",
+                    "sampled_thickness_mm",
+                    "clipped",
+                    "goal_cells",
+                )
+            }
         if op == "projects":
             return dict(items=s.projects(d.get("archived", False)))
         if op == "history":
@@ -255,7 +272,7 @@ class Service:
                 return bundle(e, d["document"])
             if op == "preview":
                 code = d["case"]
-                check(code in CASES)
+                e.asset(code)
                 if code not in self.previews:
                     w = rig.RigWorld(e.lab, code, rig.Rig())
                     w.geo.compose(w, w.smooth)
@@ -271,7 +288,7 @@ class Service:
                     )
                 return self.previews[code]
             if op == "inspect":
-                check(d["case"] in CASES)
+                e.asset(d["case"])
                 return rig.inspect_rig(e.lab, d["case"], rig.Rig.from_json(d["rig"]))
             if op == "save":
                 doc = clean_document(d["document"])
@@ -293,8 +310,8 @@ class Service:
             op = "open"
         if op == "open":
             cfg = d.get("rig")
-            if d["policy"] in rig.PROGRAMS:
-                check(d["case"] in CASES)
+            if d["policy"] in rig.PROGRAMS or d["policy"] == "recorded":
+                e.asset(d["case"])
                 cfg = rig.Rig.from_json(cfg) if "rig" in d else rig.Rig()
                 proof = rig.inspect_rig(e.lab, d["case"], cfg)
                 if proof["status"] != "ok":
@@ -480,9 +497,9 @@ class Server(BaseHTTPRequestHandler):
                 return self.send("text/javascript", self.server.service.scene)
             if path == "/status.json":
                 return self.send("application/json", pack(self.server.service.status()))
-            if path in ("/" + c + ".json" for c in CASES):
+            if path.endswith(".json") and (path[1:-5] in CASES or is_local(path[1:-5])):
                 return self.send(
-                    "application/json", self.server.service.anatomy(path[1:4])
+                    "application/json", self.server.service.anatomy(path[1:-5])
                 )
         except (FileNotFoundError, ValueError):
             pass

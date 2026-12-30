@@ -151,6 +151,7 @@ export async function about() {
    ["MuJoCo / NumPy", env.mujoco + " / " + env.numpy],
    ["Warp", env.device || "—"],
    ["VerSe", env.ct + " CT"],
+   [L("로컬 CT", "Local CT"), env.local_ct],
    [L("시뮬레이션 / 명령", "Simulation / commands"), "500 Hz / 10 Hz"],
    [L("남은 디스크", "Free disk"), fmt(env.free / 2 ** 30, 1) + " GiB"],
    ["Cosmos-H Transfer", L("향후 검증 예정 · 미연결", "Planned · disconnected")],
