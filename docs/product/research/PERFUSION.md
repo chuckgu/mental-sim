@@ -381,3 +381,37 @@ python -m scripts.research.bleed_study .build/bleed --out .build/pressure_trials
 python -m unittest discover -s tests -p 'test_research_bleed.py'
 python -m unittest discover -s tests -p 'test_research_perfusion.py'
 ```
+
+### 관측 한계와 보충 실험
+
+고정 35회의 밸브 비교는 수액 높이 50 cm에서만 성립한다. 압력 센서 유무를
+비교할 때도 두 가지 한계가 있다.
+
+- `l4-bleed/1`은 센서가 없어도 수액 높이와 유입량을 보여 준다. 관류 저항이
+  알려져 있어 `P ≈ ρgH − 0.0755 Qin`으로 복원할 수 있다. 이때 정수두는
+  mmHg, 유량은 mL/min이다. 5 mL/min 간격의 반올림으로 생기는 최대 오차는
+  0.18875 mmHg다. 숨긴 것은 출혈원의 압력과 저항이다.
+- 원래 반응 정책이 압력에 따라 명령을 바꾸는 조건은 P > 35다. 수액 높이
+  60 cm, 포털 저항 0.1422, 흡입 중단에서 출혈이 없을 때 평형은 약
+  29.0 mmHg다. 원천 49.1, 총전도 0.3 mL/min/mmHg를 넣은 대조도 29.33이다.
+  센서가 있는 정책과 없는 정책이 같은 명령을 내리면 이 정책과 시험 범위로는
+  센서의 효과를 측정할 수 없다. 10 Hz 명령, 마지막 인계와 상태 지문을 대조한다.
+
+[보충 정책](../../../scripts/research/pressure_hold.py) · [검사](../../../tests/test_research_pressure_hold.py)
+
+별도 세 회는 먼저 관찰한 조건의 재현이다. 위 35회의 설정과 분모를 유지한다.
+세 원천압에서 같은 쓸기와 관 경로를 쓰며, 밸브를 열고 −20 mmHg를 지령한다.
+목표 공간 압력은 24 mmHg에서 출발한다. 녹색 투과율이 빨강의 90% 미만이면
+100 ms마다 목표를 0.4 mmHg씩 올리며 최대 35에서 멈춘다. 붉은 가림이
+일시적으로 사라져도 목표는 낮추지 않는다. 목표가 상한에 도달한 뒤 붉은
+가림이 3초 지속되면 인계를 요청한다. 높이 목표는 현재 높이에
+`(목표 압력 − 센서 압력) / 0.48` cm를 더해 0~100 cm로 한정한다.
+0.48 mmHg/cm는 시험 회로의 무출혈·밸브 닫힘 평형 기울기를 반올림한
+제어 가정이다. 실제 높이는 같은 5 cm/s 한도를 따른다. 수술 지침으로
+사용할 수 없다.
+
+```sh
+python -m scripts.research.pressure_hold .build/pressure-hold
+python -m scripts.research.pressure_hold .build/pressure-hold --original .build/bleed --out .build/pressure_hold.json
+python -m unittest discover -s tests -p 'test_research_pressure_hold.py'
+```
