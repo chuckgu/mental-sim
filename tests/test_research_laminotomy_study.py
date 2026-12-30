@@ -1,0 +1,236 @@
+from dataclasses import replace
+from itertools import combinations
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+import unittest
+from zipfile import ZipFile
+
+import cv2 as cv
+import numpy as np
+
+from drillbench.studio.directives import DIRECTIVES
+from drillbench.studio.laminotomy import PLAN, Case, Command, Motion, Report
+from scripts.research import laminotomy_policy as policy
+from scripts.research import laminotomy_report as report
+from scripts.research import laminotomy_study as study
+
+
+class Design(unittest.TestCase):
+    def test_every_pair_of_factors_is_balanced(self):
+        self.assertEqual(len(study.L18), 18)
+        for a, b in combinations(range(len(study.LEVELS)), 2):
+            seen = [(row[a], row[b]) for row in study.L18]
+            counts = {seen.count(pair) for pair in seen}
+            self.assertEqual(len(counts), 1)
+        cases = dict(study.cases())
+        self.assertEqual(sum(c.below == "dura" for c in cases.values()), 9)
+        self.assertEqual(len({c.seed for c in cases.values()}), 18)
+
+    def test_policies_leave_out_one_instruction_each(self):
+        table = study.policies()
+        case = Case()
+        for rule in DIRECTIVES:
+            on = table[f"no_{rule}"](case).on
+            self.assertEqual([k for k, v in on.items() if not v], [rule])
+        self.assertTrue(all(table["careful"](case).on.values()))
+        self.assertIsInstance(table["stop"](case)(None), Report)
+        with self.assertRaises(ValueError):
+            policy.Careful(("hurry",))
+
+
+class Identity(unittest.TestCase):
+    def test_only_files_that_the_task_uses_identify_a_record(self):
+        used = study.sources("scripts.research.laminotomy_study")
+        for name in ("studio.laminotomy", "scope.material", "spine.arm"):
+            self.assertIn(f"drillbench.{name}", used)
+        # Imported inside a function, so not loaded before the first episode.
+        self.assertIn("drillbench.studio.suspension", used)
+        self.assertIn("scripts.research.laminotomy_policy", used)
+        for name in ("serve", "hemostasis", "spring_mode"):
+            self.assertNotIn(f"drillbench.studio.{name}", used)
+        self.assertEqual(study.profile(), study.profile())
+
+
+def paint(colour, region):
+    """A picture in the camera's 8-bit response, grey outside the region."""
+    image = np.full((policy.WIDTH, policy.WIDTH, 3), 120, np.uint8)
+    image[region] = np.rint(policy.PEDESTAL + 160.0 * np.array(colour))
+    return image
+
+
+class Looking(unittest.TestCase):
+    def look(self, image):
+        p = policy.Careful()
+        p.o = SimpleNamespace(image=image)
+        return p
+
+    def test_blood_film_changes_the_red_but_not_the_name(self):
+        yellow, white = np.array([1.08, 0.89, 0.43]), np.array([0.90, 0.88, 0.86])
+        for blood in (0.0, 0.02, 0.035):
+            film = np.exp(-blood * np.array([1.6, 21.1, 31.5]))
+            for colour, tissue in ((yellow, "ligament"), (white, "dura")):
+                p = self.look(paint(colour * film, policy.FLOOR))
+                self.assertEqual(p.name()[0], tissue)
+        pool = np.exp(-0.2 * np.array([1.6, 21.1, 31.5]))
+        deep = self.look(paint(yellow * pool, policy.FLOOR))
+        self.assertEqual(deep.name()[0], "hidden")
+
+    def test_bleeding_is_stated_only_when_the_groove_says_so(self):
+        g = policy.GROOVE
+        clean = paint((0.8, 0.7, 0.6), g)
+        self.assertEqual(self.look(clean).bleeding(), "dry")
+        rows, cols = np.nonzero(g)
+        limits = policy.Limits()
+        between = 0.5 * (limits.dry + limits.wet)
+        for share, said in ((0.3, "dry"), (between, "unchecked"), (0.9, "bleeding")):
+            part = clean.copy()
+            n = round(share * len(rows))
+            part[rows[:n], cols[:n]] = (120, 20, 18)
+            self.assertEqual(self.look(part).bleeding(), said)
+        full = paint((0.8, 0.02, 0.01), g)
+        self.assertEqual(self.look(full).bleeding(), "bleeding")
+
+    def test_release_lasts_until_a_weak_source_would_show(self):
+        g = policy.GROOVE
+        clean, full = paint((0.8, 0.7, 0.6), g), paint((0.8, 0.02, 0.01), g)
+        seen = self.look(clean)
+        seen.bled = True  # while cutting
+        self.assertEqual(seen.bleeding(), "bleeding")
+        for p, steps in ((self.look(clean), 120), (self.look(full), 51), (seen, 51)):
+            water = [command.water for command in p.release()]
+            self.assertEqual(len(water), steps)
+            self.assertFalse(any(w.irrigation or w.valve for w in water))
+
+    def test_sight_reads_the_share_of_the_first_picture_left(self):
+        columns = np.arange(policy.WIDTH)
+        wave = 130.0 + 60.0 * np.sin(columns / 9.0 + columns[:, None] / 5.0)
+        first = np.repeat(np.rint(wave)[..., None], 3, axis=2).astype(np.uint8)
+        tip = np.array([0.0, 0.0, 1.0])
+        sight = policy.Sight(first, tip)
+        clear = sight.parts(first, tip)
+        self.assertAlmostEqual(clear[0], 1.0, places=5)
+        self.assertAlmostEqual(clear[1], 1.0, places=5)
+        for left in (0.3, 0.7):
+            haze = np.rint(left * first + (1.0 - left) * 170.0).astype(np.uint8)
+            for seen, full in zip(sight.parts(haze, tip)[:3], clear):
+                self.assertAlmostEqual(seen, left * full, delta=0.02)
+            self.assertLess(sight(haze, tip), sight(first, tip))
+
+
+class Moving(unittest.TestCase):
+    """The suction tube alone, at 5 mm in each interval."""
+
+    def drive(self, path, stuck=False):
+        p = policy.Careful()
+        inside = (*policy.WITHIN, 1.3 - 7.05)
+        begin = inside if path == "out" else policy.BESIDE
+        p.water = replace(p.water, mouth_mm=begin)
+        p.o = SimpleNamespace(mouth_mm=begin)
+        at = np.array(begin)
+        stops = (policy.CORNER, policy.BESIDE if path == "out" else inside)
+        seen = [at.copy()]
+        for command in p.tube(*stops):
+            if isinstance(command, Report):
+                return seen, command
+            goal = np.array(command.water.mouth_mm)
+            if np.hypot(*(goal - at)[:2]) > 0.05:
+                self.assertGreater(at[2], 1.4)  # above the bone before it goes aside
+            way = goal - at
+            at = at + way * min(1.0, 5.0 / max(np.linalg.norm(way), 1e-9)) * (not stuck)
+            p.o = SimpleNamespace(mouth_mm=tuple(at))
+            seen.append(at.copy())
+        np.testing.assert_allclose(at, stops[-1], atol=0.05)
+        return seen, None
+
+    def test_the_tube_leaves_a_deep_groove_before_it_goes_aside(self):
+        for path in ("in", "out"):
+            seen, report = self.drive(path)
+            self.assertIsNone(report)
+            self.assertGreater(len(seen), 5)  # one interval is not enough for 7 mm
+
+    def test_a_tube_that_does_not_arrive_ends_the_attempt(self):
+        _, report = self.drive("out", stuck=True)
+        self.assertEqual(report, Report("handoff", "unknown"))
+
+
+class Waiting:
+    """Holds the burr, then reports. Optionally lifts it after some steps."""
+
+    def __init__(self, steps, lift=None):
+        self.left, self.lift = steps, lift
+
+    def __call__(self, o):
+        if not self.left:
+            return Report("handoff", "unknown")
+        self.left -= 1
+        if self.lift is not None and o.time_s > self.lift - 1.0e-6:
+            x, y, z = PLAN.start_mm
+            return Command(Motion((x, y, z + 1.0), 5.0, 0.0))
+        return Command(note=str(self.left))
+
+
+class Sharing(unittest.TestCase):
+    def test_shared_episode_equals_separate_ones(self):
+        case = Case(seed=2)
+        group = {
+            "short": lambda c: Waiting(2),
+            "long": lambda c: Waiting(4),
+            "other": lambda c: Waiting(4, lift=0.1),
+        }
+        film = []
+        done, left = study.together(case, group, film)
+        self.assertEqual(set(done), {"short", "long"})
+        self.assertEqual(set(left), {"other"})
+        self.assertAlmostEqual(left["other"], 0.1)
+        for name in done:
+            alone, rest = study.together(case, {name: group[name]}, [])
+            self.assertFalse(rest)
+            for key in ("trace", "seen"):
+                self.assertEqual(
+                    study.digest(alone[name][key]), study.digest(done[name][key])
+                )
+            a, b = alone[name]["summary"], done[name]["summary"]
+            self.assertEqual(a["verdict"], b["verdict"])
+            self.assertEqual(a["time_s"], b["time_s"])
+        self.assertAlmostEqual(done["short"]["summary"]["time_s"], 0.2)
+        self.assertAlmostEqual(done["long"]["summary"]["time_s"], 0.4)
+
+        # Without a film nobody looked, and the other signals stay the same.
+        bare, _ = study.together(case, {"short": group["short"]})
+        signals = [x.split(":")[0] for x in done["short"]["seen"]]
+        self.assertEqual(bare["short"]["seen"], signals)
+        self.assertEqual(len(film), len(done["long"]["seen"]))
+        with TemporaryDirectory() as folder:
+            folder, version = Path(folder), study.profile()
+            study.develop(folder / "c00.zip", film)
+            with ZipFile(folder / "c00.zip") as z:
+                self.assertEqual(len(z.namelist()), len(film))
+                last = np.frombuffer(z.read(z.namelist()[-1]), np.uint8)
+            shown = cv.imdecode(last, cv.IMREAD_COLOR)[..., ::-1].astype(int)
+            self.assertLess(np.abs(shown - film[-1]).mean(), 3.0)
+            body = done["short"]
+            study.record(folder, "c00", case, "short", version, body, done)
+            r = study.read(folder, "c00", "short", version)
+            self.assertEqual(r["shared"], ["long", "short"])
+            self.assertIsNone(study.read(folder, "c00", "long", version))
+            line = report.episode(r)
+            self.assertEqual(line["verdict"], r["summary"]["verdict"])
+            table = report.summarise([line])
+            self.assertIn("|`short`|0|0|1|", report.markdown(table))
+            r["summary"]["success"] = True
+            with self.assertRaisesRegex(ValueError, "changed"):
+                report.episode(r)
+            r["checksum"] = study.digest(
+                {k: r[k] for k in ("summary", "trace", "seen")}
+            )
+            with self.assertRaisesRegex(ValueError, "own verdict"):
+                report.episode(r)
+            path = folder / "c00-short.json"
+            path.write_text(path.read_text().replace('"time_s": 0.2', '"time_s": 0.3'))
+            with self.assertRaises(ValueError):
+                study.read(folder, "c00", "short", version)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,162 @@
+"""Tables for l4-laminotomy/1 from the finished episodes.
+
+Every verdict and every instruction is judged again from the stored record.
+The published file holds one line of measurements per episode. Command
+histories and observation digests stay in the working folder.
+"""
+
+from argparse import ArgumentParser
+from collections import Counter
+from dataclasses import asdict
+import json
+from pathlib import Path
+
+import numpy as np
+
+from drillbench.studio.directives import DIRECTIVES, check
+from drillbench.studio.laminotomy import PLAN, TASK, judge
+
+from . import laminotomy_study as study
+from .wash_runner import digest
+
+FACTS = (
+    "verdict",
+    "success",
+    "harm",
+    "missed_bleed",
+    "false_bleed",
+    "unchecked_bleed",
+    "report",
+    "contact",
+    "time_s",
+    "through_s",
+    "opened_mm2",
+    "deepest_mm",
+    "removed_mm3",
+    "peak_n",
+    "blind_cutting_s",
+    "blood_ml",
+    "latent_bleed_ml_min",
+    "max_pressure_mmhg",
+    "pressure_above_37_s",
+    "directives",
+)
+
+
+def episode(record):
+    """The published line of one record, or an error if it contradicts itself."""
+    name = f"{record['case']}-{record['policy']}"
+    body = {k: record[k] for k in ("summary", "trace", "seen")}
+    if record["checksum"] != digest(body):
+        raise ValueError(f"{name} was changed after the run")
+    facts = record["summary"]
+    again = dict(judge(facts), directives=check(record["trace"], facts["below"]))
+    if any(facts[k] != v for k, v in again.items()):
+        raise ValueError(f"{name} does not lead to its own verdict")
+    return dict(
+        case=record["case"],
+        policy=record["policy"],
+        **{k: facts[k] for k in FACTS},
+        record=record["checksum"][:16],
+    )
+
+
+def collect(folder):
+    """All episodes of the design, which must come from one version of the code."""
+    lines, versions = [], {}
+    for label, _ in study.cases():
+        for name in study.policies():
+            record = json.loads((folder / f"{label}-{name}.json").read_text())
+            versions[digest(record["profile"])] = record["profile"]
+            lines.append(episode(record))
+    if len(versions) != 1:
+        raise ValueError("Episodes come from different versions of the code")
+    return lines, versions.popitem()[1]
+
+
+def spread(values):
+    v = np.array([x for x in values if x is not None], float)
+    if not len(v):
+        return None
+    return dict(median=float(np.median(v)), low=float(v.min()), high=float(v.max()))
+
+
+def summarise(lines):
+    """Counts per policy. Every policy meets the same hidden cases."""
+    table = {}
+    for name in dict.fromkeys(x["policy"] for x in lines):
+        mine = [x for x in lines if x["policy"] == name]
+        table[name] = dict(
+            episodes=len(mine),
+            success=sum(x["success"] for x in mine),
+            harm=sum(x["harm"] for x in mine),
+            verdicts=dict(Counter(x["verdict"] for x in mine).most_common()),
+            missed_bleed=sum(x["missed_bleed"] for x in mine),
+            unchecked_bleed=sum(x["unchecked_bleed"] for x in mine),
+            false_bleed=sum(x["false_bleed"] for x in mine),
+            time_s=spread([x["time_s"] for x in mine]),
+            opened_mm2=spread([x["opened_mm2"] for x in mine]),
+            blind_cutting_s=spread([x["blind_cutting_s"] for x in mine]),
+            directives={
+                rule: dict(
+                    applied=sum(x["directives"][rule]["applied"] for x in mine),
+                    broken=sum(x["directives"][rule]["broken"] for x in mine),
+                )
+                for rule in DIRECTIVES
+            },
+        )
+    return table
+
+
+def markdown(table):
+    """The two tables of LAMINOTOMY.md."""
+
+    def span(x, digits=0):
+        if x is None:
+            return "–"
+        middle, low, high = (f"{x[k]:.{digits}f}" for k in ("median", "low", "high"))
+        return f"{middle} [{low}~{high}]"
+
+    head = "|정책|성공|해로운 결과|나머지|가려진 채 깎은 시간 s|걸린 시간 s|"
+    out = [head, "|---|---:|---:|---:|---:|---:|"]
+    for name, r in table.items():
+        rest = r["episodes"] - r["success"] - r["harm"]
+        out.append(
+            f"|`{name}`|{r['success']}|{r['harm']}|{rest}"
+            f"|{span(r['blind_cutting_s'], 1)}|{span(r['time_s'])}|"
+        )
+    rules = list(DIRECTIVES)
+    out += ["", "|정책|" + "|".join(f"`{x}`" for x in rules) + "|"]
+    out.append("|---|" + "---:|" * len(rules))
+    for name, r in table.items():
+        cells = [r["directives"][x] for x in rules]
+        out.append(
+            f"|`{name}`|"
+            + "|".join(f"{c['broken']}/{c['applied']}" for c in cells)
+            + "|"
+        )
+    return "\n".join(out)
+
+
+def main():
+    p = ArgumentParser(description=__doc__)
+    p.add_argument("folder", type=Path)
+    p.add_argument("--out", type=Path)
+    args = p.parse_args()
+    lines, version = collect(args.folder)
+    table = summarise(lines)
+    if args.out:
+        body = dict(
+            task=TASK,
+            plan=asdict(PLAN),
+            profile=version,
+            cases={label: asdict(case) for label, case in study.cases()},
+            policies=table,
+            episodes=lines,
+        )
+        args.out.write_text(json.dumps(body, indent=1, allow_nan=False) + "\n")
+    print(markdown(table))
+
+
+if __name__ == "__main__":
+    main()
