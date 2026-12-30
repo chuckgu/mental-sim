@@ -69,3 +69,41 @@ class Reference(unittest.TestCase):
             ]
         )
         self.assertRaises(ValueError, assess, "half_dt", data)
+
+    def test_per_node_force_identity_ignores_only_buffer_permutation(self):
+        from scripts.research.contact_order import ContactOrder
+
+        def take(ids, forces):
+            audit = ContactOrder()
+            x = np.zeros((3, 3), np.float32)
+            audit.update(x, x, np.array(ids, np.int32), np.array(forces, np.float32))
+            return audit.report()
+
+        a, b = [1, 2, 3], [4, 5, 6]
+        p = take([2, 0], [a, b])
+        q = take([0, 2], [b, a])
+        r = take([0, 2], [a, b])
+        self.assertNotEqual(p["indices"], q["indices"])
+        self.assertEqual(p["by_node"], q["by_node"])
+        self.assertNotEqual(p["by_node"], r["by_node"])
+        self.assertEqual(p["sum"], q["sum"])
+        self.assertRaises(ValueError, take, [0, 0], [a, b])
+        self.assertRaises(ValueError, take, [0, 3], [a, b])
+
+    def test_archived_results_preserve_raw_and_nodewise_diagnostics(self):
+        import json
+        from drillbench.atlas import BASE
+        from scripts.research.elastic_study import conditions, assess, compare
+
+        d = json.loads((BASE / "benchmarks/indentation.json").read_text())
+        runs = d["runs"]
+        self.assertEqual(set(runs), set(conditions()))
+        for name, row in runs.items():
+            self.assertEqual(assess(name, row), row["metrics"])
+        self.assertEqual(compare(runs["standard"], runs["repeat"]), d["repeat"]["cpu"])
+        self.assertEqual(compare(runs["gpu"], runs["gpu_repeat"]), d["repeat"]["cuda"])
+        a, b = d["contact_checks"]
+        self.assertEqual(a["steps"], 151)
+        self.assertEqual(a["steps"], b["steps"])
+        for key, same in d["repeat"]["audit"].items():
+            self.assertEqual(a[key] == b[key], same)

@@ -131,7 +131,7 @@ def _build(mesh, material, p, device):
     return model, collision, solver, contacts, obs, limit
 
 
-def solve(mesh, p, material, device, *, record=None):
+def solve(mesh, p, material, device, *, record=None, order=None):
     """Prescribed smooth tool contact. Return late hold and whole-history diagnostics."""
     model, col, solver, c, obs, limit = _build(mesh, material, p, device)
     a, b = model.state(), model.state()
@@ -169,6 +169,17 @@ def solve(mesh, p, material, device, *, record=None):
             if not np.isfinite(buf).all():
                 raise RuntimeError("Non-finite VBD state")
             digest.update(buf)
+        if order is not None:
+            start_soft = c.rigid_contact_max
+            end_soft = start_soft + count
+            if np.any(forces[:start_soft]) or np.any(forces[end_soft:]):
+                raise ValueError("Unexpected force outside active soft contact records")
+            order.update(
+                q,
+                vel,
+                c.soft_contact_particle.numpy()[:count].copy(),
+                forces[start_soft:end_soft],
+            )
         load = forces.astype(float).sum(axis=0)
         if j == 0:
             raw_zero = float(load[2])

@@ -5,6 +5,8 @@ import argparse
 import json
 from pathlib import Path
 
+import numpy as np
+
 from .indentation import Elastic
 from .newton_vbd import Protocol, compare, flat
 
@@ -65,14 +67,43 @@ def summarize(directory):
         if row["material"] != asdict(Elastic()):
             raise ValueError("Reference material mismatch")
         runs[name] = dict(**row, metrics=assess(name, row))
+    contacts = [
+        json.loads((directory / f"contact-{k}.json").read_text()) for k in (1, 2)
+    ]
+    if any(x["steps"] != len(Protocol().path) for x in contacts):
+        raise ValueError("Incomplete contact order check")
+    with (
+        np.load(directory / "gpu.npz", allow_pickle=False) as a,
+        np.load(directory / "gpu_repeat.npz", allow_pickle=False) as b,
+    ):
+        traces = [a["history"], b["history"]]
+        if any(
+            x.shape != (len(Protocol().path), 8)
+            or not np.array_equal(x[:, 1], Protocol().path)
+            for x in traces
+        ):
+            raise ValueError("Missing steps in a GPU run")
+        delta = np.abs(traces[0] - traces[1])
+        end_diff = float(np.max(np.abs(a["xyz_mm"] - b["xyz_mm"])))
     return dict(
         schema="drillbench.indentation/1",
+        contact_checks=contacts,
+        max_cuda_diff=dict(
+            axial_n=float(delta[:, 2].max()),
+            side_n=float(delta[:, 6].max()),
+            side_steps=int(np.count_nonzero(delta[:, 6])),
+            final_position_mm=end_diff,
+        ),
         newton="1.9.0",
         warp="1.19.0",
         runs=runs,
         repeat=dict(
             cpu=compare(runs["standard"], runs["repeat"]),
             cuda=compare(runs["gpu"], runs["gpu_repeat"]),
+            audit={
+                k: contacts[0][k] == contacts[1][k]
+                for k in ("raw", "indices", "q", "velocity", "by_node", "sum")
+            },
         ),
     )
 

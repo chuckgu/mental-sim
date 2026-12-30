@@ -1,0 +1,932 @@
+{
+  "schema": "drillbench.indentation/1",
+  "contact_checks": [
+    {
+      "raw": "2f3d22d7b82bfc3b79fd231f102ec6285e8ddf43e70068ca80c3dd43ccb24d44",
+      "steps": 151,
+      "unordered": 151,
+      "q": "7dbac12dc9a889622d2e8765846519ad92bd7506d799d9bf850058b6c85e52ea",
+      "velocity": "647d80a6a513f982538ec461e382387846227b85d97860abd94b2e34247cb3c5",
+      "indices": "82476fa9db3a66334ce3682ca57885666f96f1e46baeaf0ef2fa4875f32486b8",
+      "by_node": "06e37347f9ce5f9b6954964acca128d4a9b64665c319e3c05a36f6d40e2c9d40",
+      "sum": "5647ee998641df4e0ef2ff0a84385c725fe4e997688cdccba42a34adbccbc3ea"
+    },
+    {
+      "raw": "289affdd83b5aa094d6d3d67f5945545a210d6d8d86bce017f0f85ad2edd5cb9",
+      "steps": 151,
+      "unordered": 151,
+      "q": "7dbac12dc9a889622d2e8765846519ad92bd7506d799d9bf850058b6c85e52ea",
+      "velocity": "647d80a6a513f982538ec461e382387846227b85d97860abd94b2e34247cb3c5",
+      "indices": "e504bddd7c9635d46f63d9b7fd744734009edd547fd817f9bbcd736f41ecb14b",
+      "by_node": "06e37347f9ce5f9b6954964acca128d4a9b64665c319e3c05a36f6d40e2c9d40",
+      "sum": "5647ee998641df4e0ef2ff0a84385c725fe4e997688cdccba42a34adbccbc3ea"
+    }
+  ],
+  "max_cuda_diff": {
+    "axial_n": 0.0,
+    "side_n": 4.3359318784927115e-19,
+    "side_steps": 10,
+    "final_position_mm": 0.0
+  },
+  "newton": "1.9.0",
+  "warp": "1.19.0",
+  "runs": {
+    "standard": {
+      "protocol": {
+        "radius_mm": 2.0,
+        "depth_mm": 0.5,
+        "ramp_ms": 100.0,
+        "hold_ms": 200.0,
+        "window_ms": 100.0,
+        "dt_ms": 2.0,
+        "iterations": 24,
+        "stiffness_n_m": 1000.0,
+        "damping": 0.001
+      },
+      "material": {
+        "kpa": 100.0,
+        "nu": 0.45
+      },
+      "device": "cpu",
+      "nodes": 9261,
+      "tetrahedra": 40000,
+      "max_contacts": 25,
+      "digest": "6c52ee7d86129882db878e892f58b08fc68f0178563f8da725083ccc5b9e0d41",
+      "mean": {
+        "load_n": 0.0794413193652872,
+        "geometric_n": 0.07944020473863671,
+        "support_n": 0.07962918934459035,
+        "displacement_mm": 0.489216479472816,
+        "side_n": 2.3831511109195978e-08,
+        "overlap_mm": 0.010783507488633725
+      },
+      "sd": {
+        "load_n": 0.00020250932232870376,
+        "geometric_n": 0.0002025482524632324,
+        "support_n": 0.0011234612026221366,
+        "displacement_mm": 1.2686074343143446e-05,
+        "side_n": 1.1606452895893585e-08,
+        "overlap_mm": 1.2686074348298536e-05
+      },
+      "max_geometry_gap_n": 1.944753247121178e-06,
+      "drift_n": 3.154225880280803e-05,
+      "unloaded_n": 2.782110319898834e-09,
+      "min_j_at_endpoints": 0.8886342572710776,
+      "wall_s": {
+        "first": 2.2003022071439773,
+        "mean": 0.25771744226726395,
+        "median": 0.25639628153294325,
+        "p95": 0.2664804291562177
+      },
+      "width_mm": 10.0,
+      "pitch_mm": 0.5,
+      "bonded_n": 0.09324438454660929,
+      "hertz_n": 0.08359456635318704,
+      "bonded_moved_n": 0.09013267912436336,
+      "metrics": {
+        "difference_pct": -14.803106104928453,
+        "support_gap_pct": 0.236488996915174,
+        "drift_pct": 0.03970510441521039,
+        "balanced": true
+      }
+    },
+    "repeat": {
+      "protocol": {
+        "radius_mm": 2.0,
+        "depth_mm": 0.5,
+        "ramp_ms": 100.0,
+        "hold_ms": 200.0,
+        "window_ms": 100.0,
+        "dt_ms": 2.0,
+        "iterations": 24,
+        "stiffness_n_m": 1000.0,
+        "damping": 0.001
+      },
+      "material": {
+        "kpa": 100.0,
+        "nu": 0.45
+      },
+      "device": "cpu",
+      "nodes": 9261,
+      "tetrahedra": 40000,
+      "max_contacts": 25,
+      "digest": "6c52ee7d86129882db878e892f58b08fc68f0178563f8da725083ccc5b9e0d41",
+      "mean": {
+        "load_n": 0.0794413193652872,
+        "geometric_n": 0.07944020473863671,
+        "support_n": 0.07962918934459035,
+        "displacement_mm": 0.489216479472816,
+        "side_n": 2.3831511109195978e-08,
+        "overlap_mm": 0.010783507488633725
+      },
+      "sd": {
+        "load_n": 0.00020250932232870376,
+        "geometric_n": 0.0002025482524632324,
+        "support_n": 0.0011234612026221366,
+        "displacement_mm": 1.2686074343143446e-05,
+        "side_n": 1.1606452895893585e-08,
+        "overlap_mm": 1.2686074348298536e-05
+      },
+      "max_geometry_gap_n": 1.944753247121178e-06,
+      "drift_n": 3.154225880280803e-05,
+      "unloaded_n": 2.782110319898834e-09,
+      "min_j_at_endpoints": 0.8886342572710776,
+      "wall_s": {
+        "first": 4.5922756909858435,
+        "mean": 0.3249412103323266,
+        "median": 0.26582311547826976,
+        "p95": 0.7223438424640335
+      },
+      "width_mm": 10.0,
+      "pitch_mm": 0.5,
+      "bonded_n": 0.09324438454660929,
+      "hertz_n": 0.08359456635318704,
+      "bonded_moved_n": 0.09013267912436336,
+      "metrics": {
+        "difference_pct": -14.803106104928453,
+        "support_gap_pct": 0.236488996915174,
+        "drift_pct": 0.03970510441521039,
+        "balanced": true
+      }
+    },
+    "coarse": {
+      "protocol": {
+        "radius_mm": 2.0,
+        "depth_mm": 0.5,
+        "ramp_ms": 100.0,
+        "hold_ms": 200.0,
+        "window_ms": 100.0,
+        "dt_ms": 2.0,
+        "iterations": 24,
+        "stiffness_n_m": 1000.0,
+        "damping": 0.001
+      },
+      "material": {
+        "kpa": 100.0,
+        "nu": 0.45
+      },
+      "device": "cpu",
+      "nodes": 1331,
+      "tetrahedra": 5000,
+      "max_contacts": 9,
+      "digest": "016d57cd16bf20d4e91be98d58fdb9fd373a69a1fb0b58c304010c3b35a2ce08",
+      "mean": {
+        "load_n": 0.0753075083065778,
+        "geometric_n": 0.07530714386888426,
+        "support_n": 0.07530547919132473,
+        "displacement_mm": 0.45042753336019814,
+        "side_n": 3.043804041725669e-08,
+        "overlap_mm": 0.04957245360126938
+      },
+      "sd": {
+        "load_n": 7.634058620718416e-07,
+        "geometric_n": 8.126304947680286e-07,
+        "support_n": 3.860049251977259e-06,
+        "displacement_mm": 1.3463470975659295e-07,
+        "side_n": 1.5678530635621465e-08,
+        "overlap_mm": 1.3463471174777717e-07
+      },
+      "max_geometry_gap_n": 7.020266619139903e-07,
+      "drift_n": 8.996576067454853e-09,
+      "unloaded_n": 1.3507923668498734e-08,
+      "min_j_at_endpoints": 0.9365277275935192,
+      "wall_s": {
+        "first": 3.863787935115397,
+        "mean": 0.10652021126666417,
+        "median": 0.10641176393255591,
+        "p95": 0.10879830262856557
+      },
+      "width_mm": 10.0,
+      "pitch_mm": 1.0,
+      "bonded_n": 0.09324438454660929,
+      "hertz_n": 0.08359456635318704,
+      "bonded_moved_n": 0.07926650224721583,
+      "metrics": {
+        "difference_pct": -19.236414425648906,
+        "support_gap_pct": 0.0026944395037142854,
+        "drift_pct": 1.1946452976281834e-05,
+        "balanced": true
+      }
+    },
+    "third": {
+      "protocol": {
+        "radius_mm": 2.0,
+        "depth_mm": 0.5,
+        "ramp_ms": 100.0,
+        "hold_ms": 200.0,
+        "window_ms": 100.0,
+        "dt_ms": 2.0,
+        "iterations": 24,
+        "stiffness_n_m": 1000.0,
+        "damping": 0.001
+      },
+      "material": {
+        "kpa": 100.0,
+        "nu": 0.45
+      },
+      "device": "cpu",
+      "nodes": 29791,
+      "tetrahedra": 135000,
+      "max_contacts": 61,
+      "digest": "f179d9b09e0ae7703f7cae2de3ed3ce9bc033dc0b82a01255b99559e96b6ea26",
+      "mean": {
+        "load_n": 0.08007462712092092,
+        "geometric_n": 0.08007193769151788,
+        "support_n": 0.08098218418454085,
+        "displacement_mm": 0.4950041079428047,
+        "side_n": 3.123843525744764e-08,
+        "overlap_mm": 0.004995879018634903
+      },
+      "sd": {
+        "load_n": 0.0007848675052444159,
+        "geometric_n": 0.000784909997745664,
+        "support_n": 0.004392524189554462,
+        "displacement_mm": 1.9709253882601706e-05,
+        "side_n": 1.4799545157529752e-08,
+        "overlap_mm": 1.9709253898881537e-05
+      },
+      "max_geometry_gap_n": 4.067656400721931e-06,
+      "drift_n": -0.00038723221805411767,
+      "unloaded_n": 8.849253552156711e-10,
+      "min_j_at_endpoints": 0.8786504541970747,
+      "wall_s": {
+        "first": 2.9805094418115914,
+        "mean": 0.9088644008447105,
+        "median": 0.9126294433372095,
+        "p95": 0.9435754046309739
+      },
+      "width_mm": 10.0,
+      "pitch_mm": 0.3333333333333333,
+      "bonded_n": 0.09324438454660929,
+      "hertz_n": 0.08359456635318704,
+      "bonded_moved_n": 0.09179790306375021,
+      "metrics": {
+        "difference_pct": -14.123914796290293,
+        "support_gap_pct": 1.1333890599945384,
+        "drift_pct": 0.4835891617320393,
+        "balanced": true
+      }
+    },
+    "wide": {
+      "protocol": {
+        "radius_mm": 2.0,
+        "depth_mm": 0.5,
+        "ramp_ms": 100.0,
+        "hold_ms": 200.0,
+        "window_ms": 100.0,
+        "dt_ms": 2.0,
+        "iterations": 24,
+        "stiffness_n_m": 1000.0,
+        "damping": 0.001
+      },
+      "material": {
+        "kpa": 100.0,
+        "nu": 0.45
+      },
+      "device": "cpu",
+      "nodes": 22869,
+      "tetrahedra": 102400,
+      "max_contacts": 25,
+      "digest": "33e4c91e7c760a6cf55b7e1778ae44923877ac9ebda29c5f743fb9ba8f2a87ea",
+      "mean": {
+        "load_n": 0.08544647630071267,
+        "geometric_n": 0.08544528089807761,
+        "support_n": 0.08538071801612306,
+        "displacement_mm": 0.4888575349468738,
+        "side_n": 2.3147762875174548e-08,
+        "overlap_mm": 0.011142452014593233
+      },
+      "sd": {
+        "load_n": 0.0001147932845888798,
+        "geometric_n": 0.00011479348963213818,
+        "support_n": 0.0017197393570312716,
+        "displacement_mm": 6.014440180880996e-06,
+        "side_n": 1.3150139994497008e-08,
+        "overlap_mm": 6.014440186602182e-06
+      },
+      "max_geometry_gap_n": 2.1665250082153475e-06,
+      "drift_n": 2.7704187668856073e-05,
+      "unloaded_n": 0.0,
+      "min_j_at_endpoints": 0.8860626136530231,
+      "wall_s": {
+        "first": 2.651762585155666,
+        "mean": 0.6651807285053656,
+        "median": 0.6661637260112911,
+        "p95": 0.691640793334227
+      },
+      "width_mm": 16.0,
+      "pitch_mm": 0.5,
+      "bonded_n": 0.09324438454660929,
+      "hertz_n": 0.08359456635318704,
+      "bonded_moved_n": 0.09002977503723159,
+      "metrics": {
+        "difference_pct": -8.362871698722774,
+        "support_gap_pct": 0.07695845099356946,
+        "drift_pct": 0.03242285564984147,
+        "balanced": true
+      }
+    },
+    "wider": {
+      "protocol": {
+        "radius_mm": 2.0,
+        "depth_mm": 0.5,
+        "ramp_ms": 100.0,
+        "hold_ms": 200.0,
+        "window_ms": 100.0,
+        "dt_ms": 2.0,
+        "iterations": 24,
+        "stiffness_n_m": 1000.0,
+        "damping": 0.001
+      },
+      "material": {
+        "kpa": 100.0,
+        "nu": 0.45
+      },
+      "device": "cpu",
+      "nodes": 50421,
+      "tetrahedra": 230400,
+      "max_contacts": 25,
+      "digest": "dd909e53bfa924ab6dd7994e5dcc2212810dc78fb4cd5692e47f7fc689e44c55",
+      "mean": {
+        "load_n": 0.08727643941296265,
+        "geometric_n": 0.08727531580103365,
+        "support_n": 0.08689676818047896,
+        "displacement_mm": 0.4887474945280701,
+        "side_n": 2.6257795878733228e-08,
+        "overlap_mm": 0.01125249243340379
+      },
+      "sd": {
+        "load_n": 2.7781242527782593e-05,
+        "geometric_n": 2.7675047116656204e-05,
+        "support_n": 0.0010321495042240761,
+        "displacement_mm": 1.162550822711096e-06,
+        "side_n": 1.2246472068654081e-08,
+        "overlap_mm": 1.16255082069851e-06
+      },
+      "max_geometry_gap_n": 1.829295660449315e-06,
+      "drift_n": -6.53394963592846e-06,
+      "unloaded_n": 0.0,
+      "min_j_at_endpoints": 0.8852241472706254,
+      "wall_s": {
+        "first": 3.4597233841195703,
+        "mean": 1.5302667137918373,
+        "median": 1.5305348160909489,
+        "p95": 1.5789136270061135
+      },
+      "width_mm": 24.0,
+      "pitch_mm": 0.5,
+      "bonded_n": 0.09324438454660929,
+      "hertz_n": 0.08359456635318704,
+      "bonded_moved_n": 0.08999823678865311,
+      "metrics": {
+        "difference_pct": -6.400326585525895,
+        "support_gap_pct": 0.4350214502761851,
+        "drift_pct": 0.007486498853387014,
+        "balanced": true
+      }
+    },
+    "wide_third": {
+      "protocol": {
+        "radius_mm": 2.0,
+        "depth_mm": 0.5,
+        "ramp_ms": 100.0,
+        "hold_ms": 200.0,
+        "window_ms": 100.0,
+        "dt_ms": 2.0,
+        "iterations": 24,
+        "stiffness_n_m": 1000.0,
+        "damping": 0.001
+      },
+      "material": {
+        "kpa": 100.0,
+        "nu": 0.45
+      },
+      "device": "cpu",
+      "nodes": 74431,
+      "tetrahedra": 345600,
+      "max_contacts": 69,
+      "digest": "973bf5ff6fabc91df63dccb9b80c4178928ae7e073efbaf0754d3a7769c46dd7",
+      "mean": {
+        "load_n": 0.08618788186111487,
+        "geometric_n": 0.08618518883614074,
+        "support_n": 0.08693783263824754,
+        "displacement_mm": 0.49486453644931316,
+        "side_n": 2.9161105958747318e-08,
+        "overlap_mm": 0.005135450512160867
+      },
+      "sd": {
+        "load_n": 0.000279643407398153,
+        "geometric_n": 0.0002797370522340059,
+        "support_n": 0.004402018193661598,
+        "displacement_mm": 4.917951457521218e-06,
+        "side_n": 1.5768487050724104e-08,
+        "overlap_mm": 4.917951453007926e-06
+      },
+      "max_geometry_gap_n": 4.1181761821912355e-06,
+      "drift_n": 0.00010418811114505655,
+      "unloaded_n": 4.382407325920212e-09,
+      "min_j_at_endpoints": 0.8754030227563032,
+      "wall_s": {
+        "first": 9.560642983065918,
+        "mean": 5.244982971296025,
+        "median": 5.790172555483878,
+        "p95": 5.840035558643285
+      },
+      "width_mm": 16.0,
+      "pitch_mm": 0.3333333333333333,
+      "bonded_n": 0.09324438454660929,
+      "hertz_n": 0.08359456635318704,
+      "bonded_moved_n": 0.09175761268479446,
+      "metrics": {
+        "difference_pct": -7.567750830042897,
+        "support_gap_pct": 0.8701348274704923,
+        "drift_pct": 0.12088487255429675,
+        "balanced": true
+      }
+    },
+    "half_dt": {
+      "protocol": {
+        "radius_mm": 2.0,
+        "depth_mm": 0.5,
+        "ramp_ms": 100.0,
+        "hold_ms": 200.0,
+        "window_ms": 100.0,
+        "dt_ms": 1.0,
+        "iterations": 24,
+        "stiffness_n_m": 1000.0,
+        "damping": 0.001
+      },
+      "material": {
+        "kpa": 100.0,
+        "nu": 0.45
+      },
+      "device": "cpu",
+      "nodes": 9261,
+      "tetrahedra": 40000,
+      "max_contacts": 25,
+      "digest": "2109e9ce3a9dbb3eb62625add842a1bf50b3c3f04a1126c1637329529f5d0aad",
+      "mean": {
+        "load_n": 0.07947177977999673,
+        "geometric_n": 0.0794705473990397,
+        "support_n": 0.07946091798282107,
+        "displacement_mm": 0.4892145679332316,
+        "side_n": 2.4809838508606495e-08,
+        "overlap_mm": 0.010785419028241476
+      },
+      "sd": {
+        "load_n": 2.2137779444476012e-05,
+        "geometric_n": 2.2185785158809847e-05,
+        "support_n": 0.00012269318955788312,
+        "displacement_mm": 1.392491739244943e-06,
+        "side_n": 1.2120527692469184e-08,
+        "overlap_mm": 1.3924917359254866e-06
+      },
+      "max_geometry_gap_n": 2.029937986272601e-06,
+      "drift_n": -9.180046617318638e-08,
+      "unloaded_n": 3.813724447354616e-09,
+      "min_j_at_endpoints": 0.8886872126557775,
+      "wall_s": {
+        "first": 4.499313988024369,
+        "mean": 0.34921917973241456,
+        "median": 0.26484079647343606,
+        "p95": 0.7174191405880265
+      },
+      "width_mm": 10.0,
+      "pitch_mm": 0.5,
+      "bonded_n": 0.09324438454660929,
+      "hertz_n": 0.08359456635318704,
+      "bonded_moved_n": 0.09013213099903389,
+      "metrics": {
+        "difference_pct": -14.770438813640475,
+        "support_gap_pct": 0.013667489523616627,
+        "drift_pct": 0.00011551328839912658,
+        "balanced": true
+      }
+    },
+    "short": {
+      "protocol": {
+        "radius_mm": 2.0,
+        "depth_mm": 0.5,
+        "ramp_ms": 100.0,
+        "hold_ms": 200.0,
+        "window_ms": 100.0,
+        "dt_ms": 2.0,
+        "iterations": 12,
+        "stiffness_n_m": 1000.0,
+        "damping": 0.001
+      },
+      "material": {
+        "kpa": 100.0,
+        "nu": 0.45
+      },
+      "device": "cpu",
+      "nodes": 9261,
+      "tetrahedra": 40000,
+      "max_contacts": 25,
+      "digest": "8d1a4fc0b224b57355c371c9da459dc3d0712696adb5f59769d08e4c77be7e5f",
+      "mean": {
+        "load_n": 0.07943356607225724,
+        "geometric_n": 0.07943223842244546,
+        "support_n": 0.07967597998302893,
+        "displacement_mm": 0.48921708832494915,
+        "side_n": 2.456130731284084e-08,
+        "overlap_mm": 0.010782898636499498
+      },
+      "sd": {
+        "load_n": 0.0005823619859611385,
+        "geometric_n": 0.000582432842007404,
+        "support_n": 0.0032406060384573025,
+        "displacement_mm": 3.6838585345983674e-05,
+        "side_n": 1.414049430854615e-08,
+        "overlap_mm": 3.683858536223473e-05
+      },
+      "max_geometry_gap_n": 2.4200972679605526e-06,
+      "drift_n": -0.0005306798615492825,
+      "unloaded_n": 5.547855064236273e-09,
+      "min_j_at_endpoints": 0.888557684456052,
+      "wall_s": {
+        "first": 4.141315629007295,
+        "mean": 0.2718704748308907,
+        "median": 0.3518402954796329,
+        "p95": 0.35979461913229893
+      },
+      "width_mm": 10.0,
+      "pitch_mm": 0.5,
+      "bonded_n": 0.09324438454660929,
+      "hertz_n": 0.08359456635318704,
+      "bonded_moved_n": 0.09013285371021758,
+      "metrics": {
+        "difference_pct": -14.811421129010238,
+        "support_gap_pct": 0.3051781793998565,
+        "drift_pct": 0.6680801174991265,
+        "balanced": true
+      }
+    },
+    "long": {
+      "protocol": {
+        "radius_mm": 2.0,
+        "depth_mm": 0.5,
+        "ramp_ms": 100.0,
+        "hold_ms": 200.0,
+        "window_ms": 100.0,
+        "dt_ms": 2.0,
+        "iterations": 48,
+        "stiffness_n_m": 1000.0,
+        "damping": 0.001
+      },
+      "material": {
+        "kpa": 100.0,
+        "nu": 0.45
+      },
+      "device": "cpu",
+      "nodes": 9261,
+      "tetrahedra": 40000,
+      "max_contacts": 25,
+      "digest": "fe74a685f6569fa813ea6ddac6e16de2b42ee23ccd71664c21c06cc054bc02cf",
+      "mean": {
+        "load_n": 0.07947594212484546,
+        "geometric_n": 0.0794748016862399,
+        "support_n": 0.0794374360310524,
+        "displacement_mm": 0.4892143071629107,
+        "side_n": 2.7107380211817388e-08,
+        "overlap_mm": 0.010785679798549408
+      },
+      "sd": {
+        "load_n": 3.1014767703269836e-05,
+        "geometric_n": 3.115245057823019e-05,
+        "support_n": 0.00017155855751543788,
+        "displacement_mm": 1.9528995537378063e-06,
+        "side_n": 1.4337327748384823e-08,
+        "overlap_mm": 1.952899542130554e-06
+      },
+      "max_geometry_gap_n": 2.0235947584268388e-06,
+      "drift_n": -1.4522445853801247e-05,
+      "unloaded_n": 1.1532930166424649e-08,
+      "min_j_at_endpoints": 0.8886881831299288,
+      "wall_s": {
+        "first": 2.470954657997936,
+        "mean": 0.510116862077266,
+        "median": 0.509219111641869,
+        "p95": 0.521885295282118
+      },
+      "width_mm": 10.0,
+      "pitch_mm": 0.5,
+      "bonded_n": 0.09324438454660929,
+      "hertz_n": 0.08359456635318704,
+      "bonded_moved_n": 0.09013205622441953,
+      "metrics": {
+        "difference_pct": -14.765974904238345,
+        "support_gap_pct": 0.04844999979060072,
+        "drift_pct": 0.01827275709545983,
+        "balanced": true
+      }
+    },
+    "flexible": {
+      "protocol": {
+        "radius_mm": 2.0,
+        "depth_mm": 0.5,
+        "ramp_ms": 100.0,
+        "hold_ms": 200.0,
+        "window_ms": 100.0,
+        "dt_ms": 2.0,
+        "iterations": 24,
+        "stiffness_n_m": 500.0,
+        "damping": 0.001
+      },
+      "material": {
+        "kpa": 100.0,
+        "nu": 0.45
+      },
+      "device": "cpu",
+      "nodes": 9261,
+      "tetrahedra": 40000,
+      "max_contacts": 25,
+      "digest": "1dc5c4f68c3e4dbb949423cd9ee0384a9ca9e252448177754f64ccb5b1403dc7",
+      "mean": {
+        "load_n": 0.07806910059181973,
+        "geometric_n": 0.07806854155251991,
+        "support_n": 0.07825117281783973,
+        "displacement_mm": 0.47862257808446884,
+        "side_n": 1.55218945374603e-08,
+        "overlap_mm": 0.02137740887698195
+      },
+      "sd": {
+        "load_n": 0.00020365127184112131,
+        "geometric_n": 0.00020361541541508442,
+        "support_n": 0.0011593660707247574,
+        "displacement_mm": 2.513492676666631e-05,
+        "side_n": 6.98589648009147e-09,
+        "overlap_mm": 2.5134926771078842e-05
+      },
+      "max_geometry_gap_n": 9.372143685987266e-07,
+      "drift_n": 3.192633390426691e-05,
+      "unloaded_n": 3.117202274083297e-09,
+      "min_j_at_endpoints": 0.8936972472892319,
+      "wall_s": {
+        "first": 2.437253586947918,
+        "mean": 0.2618210123820851,
+        "median": 0.26131243153940886,
+        "p95": 0.2697089192806743
+      },
+      "width_mm": 10.0,
+      "pitch_mm": 0.5,
+      "bonded_n": 0.09324438454660929,
+      "hertz_n": 0.08359456635318704,
+      "bonded_moved_n": 0.08711391354277967,
+      "metrics": {
+        "difference_pct": -16.27474300846933,
+        "support_gap_pct": 0.2332193206271871,
+        "drift_pct": 0.04089496825535637,
+        "balanced": true
+      }
+    },
+    "stiff": {
+      "protocol": {
+        "radius_mm": 2.0,
+        "depth_mm": 0.5,
+        "ramp_ms": 100.0,
+        "hold_ms": 200.0,
+        "window_ms": 100.0,
+        "dt_ms": 2.0,
+        "iterations": 24,
+        "stiffness_n_m": 2000.0,
+        "damping": 0.001
+      },
+      "material": {
+        "kpa": 100.0,
+        "nu": 0.45
+      },
+      "device": "cpu",
+      "nodes": 9261,
+      "tetrahedra": 40000,
+      "max_contacts": 25,
+      "digest": "fcb9853a0d044c7bb665b886acfc3adcc8a11a9b34681304eea4b092b47d4825",
+      "mean": {
+        "load_n": 0.08013337150565349,
+        "geometric_n": 0.08013121684163908,
+        "support_n": 0.08032480922392052,
+        "displacement_mm": 0.49459590343758464,
+        "side_n": 4.911673066734623e-08,
+        "overlap_mm": 0.005404083523878829
+      },
+      "sd": {
+        "load_n": 0.00020203018500344197,
+        "geometric_n": 0.00020207542327245188,
+        "support_n": 0.00110654306057984,
+        "displacement_mm": 6.426545858581177e-06,
+        "side_n": 2.4977519671070375e-08,
+        "overlap_mm": 6.426545864967603e-06
+      },
+      "max_geometry_gap_n": 3.6894209824445134e-06,
+      "drift_n": 3.1476004514835454e-05,
+      "unloaded_n": 5.2457655996818175e-09,
+      "min_j_at_endpoints": 0.8858120304021686,
+      "wall_s": {
+        "first": 2.1732899008784443,
+        "mean": 0.25213265838101506,
+        "median": 0.2512788720196113,
+        "p95": 0.2574910667492077
+      },
+      "width_mm": 10.0,
+      "pitch_mm": 0.5,
+      "bonded_n": 0.09324438454660929,
+      "hertz_n": 0.08359456635318704,
+      "bonded_moved_n": 0.09168008429618617,
+      "metrics": {
+        "difference_pct": -14.060914343213993,
+        "support_gap_pct": 0.23889886906047764,
+        "drift_pct": 0.039279521032775704,
+        "balanced": true
+      }
+    },
+    "undamped": {
+      "protocol": {
+        "radius_mm": 2.0,
+        "depth_mm": 0.5,
+        "ramp_ms": 100.0,
+        "hold_ms": 200.0,
+        "window_ms": 100.0,
+        "dt_ms": 2.0,
+        "iterations": 24,
+        "stiffness_n_m": 1000.0,
+        "damping": 0.0
+      },
+      "material": {
+        "kpa": 100.0,
+        "nu": 0.45
+      },
+      "device": "cpu",
+      "nodes": 9261,
+      "tetrahedra": 40000,
+      "max_contacts": 25,
+      "digest": "a7a8d450a85b136e8cfd6a0ad77b6254dd940acc4e68214d7360ffc8bf7e6026",
+      "mean": {
+        "load_n": 0.0794413212465588,
+        "geometric_n": 0.0794401380443835,
+        "support_n": 0.07962919463924995,
+        "displacement_mm": 0.4892164806369692,
+        "side_n": 2.6811387219949332e-08,
+        "overlap_mm": 0.010783506324507445
+      },
+      "sd": {
+        "load_n": 0.000202488970473497,
+        "geometric_n": 0.00020247967961429503,
+        "support_n": 0.0011235115074696366,
+        "displacement_mm": 1.2685275069677393e-05,
+        "side_n": 1.7551053181654484e-08,
+        "overlap_mm": 1.2685275067966068e-05
+      },
+      "max_geometry_gap_n": 2.3763124829545568e-06,
+      "drift_n": 3.1567227561021816e-05,
+      "unloaded_n": 2.7820963310887237e-09,
+      "min_j_at_endpoints": 0.8886341772719267,
+      "wall_s": {
+        "first": 2.0820143329910934,
+        "mean": 0.17619266834886124,
+        "median": 0.17555778613314033,
+        "p95": 0.18160481771919876
+      },
+      "width_mm": 10.0,
+      "pitch_mm": 0.5,
+      "bonded_n": 0.09324438454660929,
+      "hertz_n": 0.08359456635318704,
+      "bonded_moved_n": 0.09013267945817939,
+      "metrics": {
+        "difference_pct": -14.803104087357521,
+        "support_gap_pct": 0.23649328805603886,
+        "drift_pct": 0.039736533916710545,
+        "balanced": true
+      }
+    },
+    "gpu": {
+      "protocol": {
+        "radius_mm": 2.0,
+        "depth_mm": 0.5,
+        "ramp_ms": 100.0,
+        "hold_ms": 200.0,
+        "window_ms": 100.0,
+        "dt_ms": 2.0,
+        "iterations": 24,
+        "stiffness_n_m": 1000.0,
+        "damping": 0.001
+      },
+      "material": {
+        "kpa": 100.0,
+        "nu": 0.45
+      },
+      "device": "cuda:0",
+      "nodes": 9261,
+      "tetrahedra": 40000,
+      "max_contacts": 25,
+      "digest": "49d74c2ae1e5883ab3a9c7b7e6d39f48ea2edc82c915492ce6e966b8338cab9d",
+      "mean": {
+        "load_n": 0.07944131410797127,
+        "geometric_n": 0.07944012192712757,
+        "support_n": 0.07962920577201199,
+        "displacement_mm": 0.48921648412942886,
+        "side_n": 2.6065883736217555e-08,
+        "overlap_mm": 0.01078350283204338
+      },
+      "sd": {
+        "load_n": 0.0002024989964906444,
+        "geometric_n": 0.00020248439176200593,
+        "support_n": 0.0011237032787724114,
+        "displacement_mm": 1.2691827754359537e-05,
+        "side_n": 1.4140106799433441e-08,
+        "overlap_mm": 1.2691827760771073e-05
+      },
+      "max_geometry_gap_n": 2.2130260121377976e-06,
+      "drift_n": 3.161588450893704e-05,
+      "unloaded_n": 6.87504879692824e-08,
+      "min_j_at_endpoints": 0.8886341948403279,
+      "wall_s": {
+        "first": 59.896089299814776,
+        "mean": 0.5917650640538583,
+        "median": 0.5922085865167901,
+        "p95": 0.7167028094292618
+      },
+      "width_mm": 10.0,
+      "pitch_mm": 0.5,
+      "bonded_n": 0.09324438454660929,
+      "hertz_n": 0.08359456635318704,
+      "bonded_moved_n": 0.09013268045962755,
+      "metrics": {
+        "difference_pct": -14.803111743140295,
+        "support_gap_pct": 0.23651630911512012,
+        "drift_pct": 0.039797786408677566,
+        "balanced": true
+      }
+    },
+    "gpu_repeat": {
+      "protocol": {
+        "radius_mm": 2.0,
+        "depth_mm": 0.5,
+        "ramp_ms": 100.0,
+        "hold_ms": 200.0,
+        "window_ms": 100.0,
+        "dt_ms": 2.0,
+        "iterations": 24,
+        "stiffness_n_m": 1000.0,
+        "damping": 0.001
+      },
+      "material": {
+        "kpa": 100.0,
+        "nu": 0.45
+      },
+      "device": "cuda:0",
+      "nodes": 9261,
+      "tetrahedra": 40000,
+      "max_contacts": 25,
+      "digest": "17347f3ad48326e2f7cdfb9f6586b5b112bbe59be868f4896be511c36173d683",
+      "mean": {
+        "load_n": 0.07944131410797127,
+        "geometric_n": 0.07944012192712757,
+        "support_n": 0.07962920577201199,
+        "displacement_mm": 0.48921648412942886,
+        "side_n": 2.6065883736204422e-08,
+        "overlap_mm": 0.01078350283204338
+      },
+      "sd": {
+        "load_n": 0.0002024989964906444,
+        "geometric_n": 0.00020248439176200593,
+        "support_n": 0.0011237032787724114,
+        "displacement_mm": 1.2691827754359537e-05,
+        "side_n": 1.4140106799435997e-08,
+        "overlap_mm": 1.2691827760771073e-05
+      },
+      "max_geometry_gap_n": 2.2130260121377976e-06,
+      "drift_n": 3.161588450893704e-05,
+      "unloaded_n": 6.87504879692824e-08,
+      "min_j_at_endpoints": 0.8886341948403279,
+      "wall_s": {
+        "first": 17.25123296608217,
+        "mean": 0.6321916753550371,
+        "median": 0.6342882129829377,
+        "p95": 0.7024593485868534
+      },
+      "width_mm": 10.0,
+      "pitch_mm": 0.5,
+      "bonded_n": 0.09324438454660929,
+      "hertz_n": 0.08359456635318704,
+      "bonded_moved_n": 0.09013268045962755,
+      "metrics": {
+        "difference_pct": -14.803111743140295,
+        "support_gap_pct": 0.23651630911512012,
+        "drift_pct": 0.039797786408677566,
+        "balanced": true
+      }
+    }
+  },
+  "repeat": {
+    "cpu": true,
+    "cuda": false,
+    "audit": {
+      "raw": false,
+      "indices": false,
+      "q": true,
+      "velocity": true,
+      "by_node": true,
+      "sum": true
+    }
+  }
+}
