@@ -12,12 +12,12 @@ import numpy as np
 from .current import FREE
 from .rf_collar import Folding
 from .rf_contact import Projection
-from .rf_drive import Drive
+from .rf_fast import NativeDrive
 from .rf_media import FAT_S_M, Tissue
 
 
 class Electrical(Folding):
-    drive_type = Drive
+    drive_type = NativeDrive
 
     def __init__(self, *args, factor, fat_s_m=FAT_S_M, **kwargs):
         if (

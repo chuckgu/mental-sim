@@ -1,0 +1,238 @@
+{
+  "schema": "drillbench.rf-solve/1",
+  "fixed": [
+    {
+      "n": 3,
+      "index": 0,
+      "native_s": 0.0018955729901790619,
+      "scipy_s": 0.007058883085846901,
+      "native_iterations": 32,
+      "scipy_iterations": 184,
+      "residual": 5.946473740959886e-10,
+      "distribution_l1": 3.151782813492233e-11,
+      "relative_impedance": 3.1086244689504383e-15
+    },
+    {
+      "n": 3,
+      "index": 1,
+      "native_s": 0.0013684839941561222,
+      "scipy_s": 0.006513120839372277,
+      "native_iterations": 29,
+      "scipy_iterations": 172,
+      "residual": 4.3141201419297927e-10,
+      "distribution_l1": 2.2027432598507622e-11,
+      "relative_impedance": 1.7967849430533533e-12
+    },
+    {
+      "n": 3,
+      "index": 2,
+      "native_s": 0.001339827897027135,
+      "scipy_s": 0.006266223965212703,
+      "native_iterations": 29,
+      "scipy_iterations": 172,
+      "residual": 4.505370905188662e-10,
+      "distribution_l1": 2.2142024227197737e-11,
+      "relative_impedance": 1.0438316877525722e-12
+    },
+    {
+      "n": 6,
+      "index": 0,
+      "native_s": 0.014141494175419211,
+      "scipy_s": 0.0939015292096883,
+      "native_iterations": 41,
+      "scipy_iterations": 363,
+      "residual": 6.55060444459111e-10,
+      "distribution_l1": 6.21682159019989e-11,
+      "relative_impedance": 8.659739592076221e-15
+    },
+    {
+      "n": 6,
+      "index": 1,
+      "native_s": 0.012377297040075064,
+      "scipy_s": 0.08256954699754715,
+      "native_iterations": 35,
+      "scipy_iterations": 327,
+      "residual": 6.255433030897881e-10,
+      "distribution_l1": 5.6950200735183595e-11,
+      "relative_impedance": 1.284528039491306e-13
+    },
+    {
+      "n": 6,
+      "index": 2,
+      "native_s": 0.014135685982182622,
+      "scipy_s": 0.0831654688809067,
+      "native_iterations": 35,
+      "scipy_iterations": 326,
+      "residual": 7.601610814235126e-10,
+      "distribution_l1": 5.266824587375494e-11,
+      "relative_impedance": 4.6024295485835864e-12
+    },
+    {
+      "n": 12,
+      "index": 0,
+      "native_s": 0.31644898606464267,
+      "scipy_s": 2.3906415211968124,
+      "native_iterations": 51,
+      "scipy_iterations": 718,
+      "residual": 7.846191589080089e-10,
+      "distribution_l1": 9.743958913618415e-11,
+      "relative_impedance": 3.930189507173054e-14
+    },
+    {
+      "n": 12,
+      "index": 1,
+      "native_s": 0.22017815499566495,
+      "scipy_s": 2.1164277100469917,
+      "native_iterations": 44,
+      "scipy_iterations": 629,
+      "residual": 6.433297832653712e-10,
+      "distribution_l1": 1.1309738503535568e-10,
+      "relative_impedance": 1.1317613513028846e-12
+    },
+    {
+      "n": 12,
+      "index": 2,
+      "native_s": 0.21609059302136302,
+      "scipy_s": 2.1162514300085604,
+      "native_iterations": 44,
+      "scipy_iterations": 627,
+      "residual": 6.466477499634813e-10,
+      "distribution_l1": 1.0983035967408422e-10,
+      "relative_impedance": 2.8486102365832267e-12
+    }
+  ],
+  "reference": {
+    "solver_s": 7.871077759191394,
+    "engine": "atlas-l4-hemostasis/2",
+    "latent_bleed_ml_min": 0.9821471954059731,
+    "unloaded_ends_ml_min": [
+      0.49107341831095924,
+      0.4910737770950139
+    ],
+    "patency": [
+      0.9999989069725036,
+      0.9999999999666253
+    ],
+    "thermal_s": 0.1300000000000001,
+    "powered_s": 0.04200000000000003,
+    "energy": {
+      "fluid": {
+        "initial_j": 0.0,
+        "wall_j": 0.0012816276199548722,
+        "vein_j": 0.008844332146487997,
+        "liquid_j": 1.526533716000518,
+        "storage_j": 0.005188782619251996,
+        "portal_j": 0.00035711951857287586,
+        "aspirated_j": 0.0,
+        "reverse_j": 0.0,
+        "displaced_j": 0.005188764059350821,
+        "returned_j": 0.0
+      },
+      "tissue_j": 0.17415205389110305,
+      "saline_j": 0.6658479461088973,
+      "solid_delta_j": -0.6888405566191674,
+      "solid_vapor_j": 0.006886898247172689,
+      "backing_vapor_j": 0.0,
+      "liquid_vapor_j": 0.037524961269849354,
+      "liquid_condensed_j": 0.0,
+      "liquid_latent_j": 0.025628477610754614,
+      "csf_j": 0.0
+    },
+    "electrical_j": 0.8400000000000004,
+    "heat_error": 6.207428386720367e-14,
+    "nerve_dose": 4.084948140480209e-06,
+    "exposure": false,
+    "gap_mm": 1.3333333333333333,
+    "grid_gap_mm": 1.3333333333333315,
+    "ring_offset_mm": 0.32880335178089437,
+    "omega_tissue_mm3": 0.11111111111111108,
+    "closure_mm": 0.88,
+    "current": {
+      "evaluations": 3,
+      "events": 0,
+      "pulses": 1,
+      "electrical_pitch_mm": 0.08333333333333333,
+      "first_tissue_fraction": 0.18646686136839233,
+      "mean_tissue_fraction": 0.20732387367988447,
+      "last_ohm": 207.18303755236641,
+      "error": 6.9051556790823895e-09,
+      "fringe_fraction": 0.13592564722867262,
+      "max_shift_mm": 0.3333333333333333,
+      "saline_j": 0.6658479461088932,
+      "csf_j": 0.0,
+      "nerve_j": 0.00026797407627921583,
+      "vessel_j": 0.009649627941362413,
+      "fat_j": 0.004561489638692491,
+      "ligament_j": 0.1592407669492675,
+      "bone_j": 0.0003165385813397477,
+      "dura_j": 0.00011565670416158944
+    }
+  },
+  "accelerated": {
+    "solver_s": 0.8041774157900363,
+    "engine": "atlas-l4-hemostasis/2",
+    "latent_bleed_ml_min": 0.9821471954059734,
+    "unloaded_ends_ml_min": [
+      0.4910734183109595,
+      0.4910737770950139
+    ],
+    "patency": [
+      0.9999989069725042,
+      0.9999999999666253
+    ],
+    "thermal_s": 0.1300000000000001,
+    "powered_s": 0.04200000000000003,
+    "energy": {
+      "fluid": {
+        "initial_j": 0.0,
+        "wall_j": 0.0012816276199548722,
+        "vein_j": 0.008844332146487997,
+        "liquid_j": 1.5265337159995478,
+        "storage_j": 0.005188782619251996,
+        "portal_j": 0.00035711951857287586,
+        "aspirated_j": 0.0,
+        "reverse_j": 0.0,
+        "displaced_j": 0.005188764059350821,
+        "returned_j": 0.0
+      },
+      "tissue_j": 0.17415205389207986,
+      "saline_j": 0.6658479461079205,
+      "solid_delta_j": -0.6888405566179356,
+      "solid_vapor_j": 0.006886898246907555,
+      "backing_vapor_j": 0.0,
+      "liquid_vapor_j": 0.03752496126990171,
+      "liquid_condensed_j": 0.0,
+      "liquid_latent_j": 0.025628477610862267,
+      "csf_j": 0.0
+    },
+    "electrical_j": 0.8400000000000004,
+    "heat_error": 6.434731024054415e-14,
+    "nerve_dose": 4.084948140415965e-06,
+    "exposure": false,
+    "gap_mm": 1.3333333333333333,
+    "grid_gap_mm": 1.3333333333333315,
+    "ring_offset_mm": 0.32880335178089437,
+    "omega_tissue_mm3": 0.11111111111111108,
+    "closure_mm": 0.88,
+    "current": {
+      "evaluations": 3,
+      "events": 0,
+      "pulses": 1,
+      "electrical_pitch_mm": 0.08333333333333333,
+      "first_tissue_fraction": 0.18646686136930699,
+      "mean_tissue_fraction": 0.20732387368104735,
+      "last_ohm": 207.18303755378463,
+      "error": 9.884496918548033e-10,
+      "fringe_fraction": 0.13592564722940753,
+      "max_shift_mm": 0.3333333333333333,
+      "saline_j": 0.66584794610791,
+      "csf_j": 0.0,
+      "nerve_j": 0.000267974075750933,
+      "vessel_j": 0.009649627941215187,
+      "fat_j": 0.0045614896391494774,
+      "ligament_j": 0.15924076695058575,
+      "bone_j": 0.0003165385813035695,
+      "dura_j": 0.00011565670407504335
+    }
+  }
+}
