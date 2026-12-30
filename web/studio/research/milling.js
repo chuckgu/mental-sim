@@ -23,6 +23,8 @@ import {
 const presets = {
   sweep: L("후궁 쓸기", "Lateral sweep"),
   narrow: L("좁은 진입", "Narrow entry"),
+  "wet-sweep-inside": L("쓸기 · 홈 안 석션", "Sweep · in-groove suction"),
+  "wet-narrow-inside": L("좁은 진입 · 석션", "Narrow · suction"),
   forced: L("과부하", "Overload"),
   locked: L("무회전", "Spindle off"),
 };
@@ -31,6 +33,13 @@ const labels = {
   sweep: L("쓸기", "Sweep"),
   dwell: L("제자리 회전", "Dwell"),
   stop: L("회전 종료", "Stopped"),
+  withdraw: L("버 후퇴", "Withdrawal"),
+  park: L("버 이동", "Burr clearance"),
+  wash: L("세척", "Wash"),
+  inside: L("홈 안 석션", "In-groove suction"),
+  suction: L("흡입 시작", "Suction on"),
+  clear: L("바닥 시야 회복", "Floor visible"),
+  contact: L("관 접촉", "Tube contact"),
   alarm: L("하중 경보", "Load alert"),
   peak: L("최대 반력", "Peak load"),
   cut: L("첫 절삭", "First cut"),
@@ -41,7 +50,7 @@ const labels = {
   through: L("관통", "Breakthrough"),
   jump: L("추가 전진", "Overtravel"),
 };
-const metrics = {
+const mechanical = {
   load_n: [L("합력", "Load"), "N", 2],
   torque_nm: [L("토크", "Torque"), "N·m", 5],
   power_w: [L("축 일률", "Power"), "W", 2],
@@ -51,6 +60,23 @@ const metrics = {
   feed_mm_s: [L("실제 이송", "Actual feed"), "mm/s", 2],
   factor: [L("이송 배율", "Feed factor"), "×", 3],
 };
+const fluid = {
+  transmission_pct: [L("투과율", "Transmission"), "%", 1],
+  floor_visible_pct: [L("바닥 가시율", "Visible floor"), "%", 1],
+  flow_ml_min: [L("흡입 유량", "Suction"), "mL/min", 0],
+  suspended_mm3: [L("부유 광물", "Suspended"), "mm³", 2],
+  deposited_mm3: [L("퇴적 광물", "Settled"), "mm³", 2],
+  captured_mm3: [L("흡입 광물", "Collected"), "mm³", 2],
+  exited_mm3: [L("배출 광물", "Outflow mineral"), "mm³", 2],
+  suspended_marrow_mm3: [L("부유 골수", "Marrow"), "mm³", 2],
+  roof_mm3: [L("천장 부유물", "At the lid"), "mm³", 3],
+  aspirated_ml: [L("누적 흡입", "Aspirated"), "mL", 2],
+  floor_open_pct: [L("바닥 노출", "Floor in view"), "%", 1],
+  floor_haze_pct: [L("부유물 손실", "Haze loss"), "%", 1],
+  floor_cover_pct: [L("퇴적물 손실", "Cover loss"), "%", 1],
+};
+const metrics = { ...fluid, ...mechanical };
+const pct = (x) => (x == null ? "—" : fmt(x, 1) + "%");
 const seconds = (t) => fmt(t, 3) + " s";
 const title = L("L4 후궁 쓸기", "L4 lamina milling");
 const volume = (x) => fmt(x, 2) + " mm³";
@@ -87,17 +113,21 @@ let replay,
 const cache = new Map();
 
 function chart() {
-  const { summary: s, signals: d } = replay,
-    key = $("metric").value;
+  const s = replay.summary,
+    key = $("metric").value,
+    d = Object.hasOwn(fluid, key) ? replay.fluid : replay.signals;
   const data = d[key],
     bound = key === "load_n" ? s.entry_alarm_n : 0;
-  const ceiling = Math.max(1e-8, bound, ...data);
+  const peak = Math.max(0, ...data.filter(Number.isFinite));
+  const ceiling = Math.max(1e-8, bound, key.endsWith("_pct") ? 100 : peak);
   const x = (i) => fmt((360 * d.time_s[i]) / s.elapsed_s, 2);
   const y = (v) => fmt(115 - (105 * v) / ceiling, 2);
   // Keep both local extrema, in temporal order, in each pixel column.
   const n = Math.max(1, Math.floor(data.length / 360)),
     points = [];
+  // Floor rays are undefined until the final cut. Do not plot them as zero.
   for (let i = 0; i < data.length; i += n) {
+    if (data[i] == null) continue;
     let a = i,
       b = i;
     for (let j = i + 1; j < Math.min(i + n, data.length); ++j) {
@@ -126,20 +156,23 @@ function chart() {
       " · " +
       L("최대", "Peak") +
       " " +
-      fmt(Math.max(...data), metrics[key][2]) +
+      fmt(peak, metrics[key][2]) +
       " " +
       metrics[key][1],
   );
+  $("mechanics").querySelector("span").textContent = d === replay.fluid ? "10 Hz" : "500 Hz";
+  $("along").style.color = bound ? "" : "var(--muted)";
   $("along").textContent = bound
     ? labels.alarm + " " + fmt(bound) + " N"
-    : L("최대 ", "Peak ") + fmt(Math.max(...data), metrics[key][2]) + " " + metrics[key][1];
+    : L("최대 ", "Peak ") + fmt(peak, metrics[key][2]) + " " + metrics[key][1];
 }
 function inspect() {
   if (!replay) return;
   const r = replay.trace[index],
     s = replay.summary,
     key = $("metric").value;
-  const value = (k) => `${fmt(r[k], metrics[k][2])} <small>${metrics[k][1]}</small>`;
+  const value = (k) =>
+    r[k] == null ? "—" : `${fmt(r[k], metrics[k][2])} <small>${metrics[k][1]}</small>`;
   select($("panelTabs"), "data-panel", tab);
   for (const k of ["signals", "events", "score", "joints"]) show(k, k === tab);
   if (tab === "events") {
@@ -148,6 +181,12 @@ function inspect() {
     $("jointReadings").innerHTML = definition([
       ...r.joints_deg.map((a, i) => ["J" + (i + 1), fmt(a) + "°"]),
       ...r.tip_mm.map((p, i) => ["TCP " + "RSP"[i], fmt(p, 3) + " mm"]),
+      ...(r.mouth_mm
+        ? (r.mouth_world_mm || r.mouth_mm).map((p, i) => [
+            L("석션 끝 ", "Suction tip ") + "RSP"[i],
+            fmt(p, 3) + " mm",
+          ])
+        : []),
       [L("이송 배율", "Feed factor"), fmt(r.factor, 3)],
       [L("광물", "Mineral"), volume(r.mineral_mm3)],
       [L("골수", "Marrow"), volume(r.removed_mm3 - r.mineral_mm3)],
@@ -156,10 +195,11 @@ function inspect() {
     const a = (360 * r.time_s) / s.elapsed_s;
     $("cursor").setAttribute("transform", `translate(${a} 0)`);
     $("valueDot").setAttribute("cx", a);
-    $("valueDot").setAttribute("cy", 115 - (105 * r[key]) / +$("plot").dataset.high);
+    $("valueDot").setAttribute("visibility", r[key] == null ? "hidden" : "visible");
+    if (r[key] != null) $("valueDot").setAttribute("cy", 115 - (105 * r[key]) / +$("plot").dataset.high);
     if (key === "load_n") $("along").textContent = labels.alarm + " " + fmt(r.alarm_n) + " N";
     $("reading").innerHTML = value(key);
-    $("measures").innerHTML = Object.keys(metrics)
+    $("measures").innerHTML = Object.keys(replay.fluid ? fluid : mechanical)
       .slice(0, 6)
       .map(
         (k) =>
@@ -168,14 +208,51 @@ function inspect() {
       .join("");
     $("coveragePct").textContent = r.pass_no + " / " + s.passes;
     $("progress").style.width = (100 * r.time_s) / s.elapsed_s + "%";
-    $("activeTool").textContent = r.alarm ? labels.alarm : L("날 버", "Fluted");
-    $("toolPosition").textContent = r.tip_mm.map((n) => fmt(n)).join(" · ") + " mm";
+    const tube = r.mouth_mm && !r.rpm;
+    $("activeTool").textContent = r.alarm
+      ? labels.alarm
+      : tube
+        ? L("석션 끝", "Suction tip")
+        : L("날 버", "Fluted");
+    $("toolPosition").textContent =
+      (tube ? r.mouth_world_mm || r.mouth_mm : r.tip_mm).map((n) => fmt(n)).join(" · ") + " mm";
   }
 }
 function report() {
-  const s = replay.summary;
+  const s = replay.summary,
+    wash = s.saline;
+  $("sceneName").textContent = wash ? L("L4 · 세척", "L4 · Lavage") : "L4 · M1";
+  $("build").textContent = s.engine + "  ·  " + s.task;
+  const grainButton = document.querySelector('[data-layer="93"]');
+  grainButton.title = wash ? L("부유 입자", "Suspended particles") : L("방출 입자", "Emitted grains");
+  grainButton.lastChild.nodeValue = grainButton.title;
+  const preferred = wash ? "floor_visible_pct" : "load_n";
+  $("metric").innerHTML = options(
+    Object.entries(wash ? metrics : mechanical).map(([k, [t]]) => [k, t]),
+    preferred,
+  );
+  const end = replay.trace.at(-1);
+  const floor = wash
+    ? [
+        [L("바닥 가시율", "Visible floor"), pct(end.floor_visible_pct)],
+        [
+          L("버 이탈 후 회복", "After clearance"),
+          wash.censored ? L("미회복", "Not recovered") : seconds(wash.after_clear_s),
+        ],
+        [L("홈 퇴적 광물", "Bed mineral"), volume(wash.mineral_on_floor_mm3)],
+        [L("흡입 광물", "Collected mineral"), volume(end.captured_mm3)],
+        [L("석션 이동", "Tube travel"), fmt(wash.travel_mm) + " mm"],
+        [labels.contact, wash.contacts + " · " + seconds(wash.contact_s)],
+        [L("수중 묶음 수", "Wet packets"), String(wash.packets)],
+        [
+          L("바닥 절반 표본 차이", "Floor half-sample gap"),
+          fmt(Math.abs(wash.half_end_floor_visible - wash.end_floor_visible) * 100, 1) + " %p",
+        ],
+      ]
+    : [];
   $("reportTable").innerHTML =
     definition([
+      ...floor,
       [L("경로", "Path"), outcome(s)],
       [labels.through, s.through ? seconds(s.through_s) : "—"],
       [labels.jump, s.through ? fmt(s.jump_mm, 4) + " mm" : "—"],
@@ -209,16 +286,17 @@ function report() {
     )
     .join("");
   $("pins").innerHTML = replay.events
-    .filter((e) => ["through", "peak", "alarm"].includes(e.kind))
+    .filter((e) => ["through", "peak", "alarm", "inside", "clear"].includes(e.kind))
     .map(
       (e) =>
-        `<button class="marker warn" data-frame="${e.frame}" style="left:${(100 * e.time_s) / s.elapsed_s}%" aria-label="${label(e)}" title="${label(e)} · ${seconds(e.time_s)}"></button>`,
+        `<button class="marker${["alarm", "through"].includes(e.kind) ? " warn" : ""}" data-frame="${e.frame}" style="left:${(100 * e.time_s) / s.elapsed_s}%" aria-label="${label(e)}" title="${label(e)} · ${seconds(e.time_s)}"></button>`,
     )
     .join("");
   const phases = [];
   for (const r of replay.trace.slice(1)) {
     let q = phases.at(-1);
-    if (q?.pass !== r.pass_no) phases.push((q = { pass: r.pass_no, n: 0 }));
+    const p = wash && ["withdraw", "park", "wash"].includes(r.phase) ? labels.wash : r.pass_no;
+    if (q?.pass !== p) phases.push((q = { pass: p, n: 0 }));
     ++q.n;
   }
   $("phases").innerHTML = phases
@@ -235,6 +313,13 @@ function report() {
     `UR5e <i></i> ${L("날 버", "Fluted")} Ø3.3 mm<i></i> ${fmt(s.layer_mm, 2)} mm × ${s.passes} <i></i> ${s.speed_mm_s} mm/s <i></i> ${s.command_rpm} rpm`;
   $("findings").innerHTML =
     `<button data-frame="${focus()}">${outcome(s)} ${s.through ? seconds(s.through_s) + " · +" + fmt(s.jump_mm, 4) + " mm" : ""}</button><button data-frame="${eventFrame("peak")}">${labels.peak} ${fmt(s.peak_force_n)} N</button>`;
+  if (wash) {
+    $("context").innerHTML += ` <i></i> ${L("관류", "Inflow")} 170 mL/min`;
+    const inFrame = eventFrame("inside");
+    if (inFrame != null)
+      $("findings").innerHTML =
+        `<button data-frame="${inFrame}">${labels.inside} ${seconds(replay.trace[inFrame].time_s)}</button><button data-frame="${replay.trace.length - 1}">${L("최종 바닥 가시율", "Final visible floor")} ${pct(end.floor_visible_pct)}</button>`;
+  }
   bindChoices($("sim"), "data-frame", (i) => seek(+i));
   $("path").value = preset;
   chart();
@@ -254,12 +339,16 @@ function read(i, frame) {
   $("needle").style.left = (100 * i) / (replay.trace.length - 1) + "%";
   $("clock").innerHTML = fmt(r.time_s, 1) + " <span>/ " + fmt(replay.summary.elapsed_s, 1) + " s</span>";
   $("sceneStatus").textContent = presets[preset] + " · " + fmt(r.time_s, 2) + " s";
-  $("command").innerHTML = `<b>${labels[r.phase]}</b><span>${fmt(r.feed_mm_s)} mm/s</span>`;
+  const inGroove = r.mouth_mm && r.mouth_mm[2] < 0;
+  $("command").innerHTML = inGroove
+    ? `<b>${labels.inside}</b><span>${fmt(r.flow_ml_min, 0)} mL/min</span>`
+    : `<b>${labels[r.phase]}</b><span>${fmt(r.feed_mm_s)} mm/s</span>`;
   for (const name of ["scope", "section"]) $(name).src = "data:image/jpeg;base64," + frame[name];
-  $("scopeNote").innerHTML =
-    `<span>${L("입자 표시용", "Display only")} · 20 ms</span><span>${fmt(r.rpm, 0)} rpm</span>`;
+  $("scopeNote").innerHTML = frame.wet
+    ? `<span>${L("투과율", "Transmission")} ${pct(r.transmission_pct)}</span><span>${L("바닥", "Floor")} ${pct(r.floor_visible_pct)}</span>`
+    : `<span>${L("입자 표시용", "Display only")} · 20 ms</span><span>${fmt(r.rpm, 0)} rpm</span>`;
   $("sectionNote").innerHTML =
-    `<span>Y ${fmt(frame.stats.y)} mm</span><span>${volume(r.removed_mm3)}</span>`;
+    `<span>Y ${fmt(frame.fields.y_mm)} mm</span><span>${volume(r.removed_mm3)}</span>`;
   inspect();
 }
 function request(i) {
@@ -324,27 +413,64 @@ function play() {
   step();
 }
 
+function monitor(name) {
+  const handle = new AbortController();
+  let clock;
+  const readProgress = async () => {
+    try {
+      const { done, total } = await api("mill-progress", { preset: name }, handle.signal);
+      if (!handle.signal.aborted && total > 0) {
+        $("loadingLabel").textContent =
+          L("수중 관측 계산 중", "Computing underwater observations") +
+          " · " +
+          done +
+          " / " +
+          total +
+          " (" +
+          Math.floor((100 * done) / total) +
+          "%)";
+      }
+    } catch {
+      // The main request owns failure reporting and can finish independently.
+    }
+    if (!handle.signal.aborted) clock = setTimeout(readProgress, 700);
+  };
+  if (name.startsWith("wet-")) clock = setTimeout(readProgress, 350);
+  return () => {
+    handle.abort();
+    clearTimeout(clock);
+  };
+}
+
 async function load(name) {
   stop();
   busy = true;
   document.body.setAttribute("aria-busy", "true");
   loadingIds.forEach((id) => ($(id).disabled = true));
   show("loading", true);
-  $("loadingLabel").textContent = L(
-    "후궁 시편과 공구 반력을 계산합니다",
-    "Simulating the lamina and tool contact",
-  );
+  $("loadingLabel").textContent = name.startsWith("wet-")
+    ? L(
+        "절삭과 관류, 입자 이동을 계산합니다. 첫 실행은 몇 분 걸릴 수 있습니다.",
+        "Simulating cutting, irrigation and particles. The first run can take a few minutes.",
+      )
+    : L("후궁 시편과 공구 반력을 계산합니다", "Simulating the lamina and tool contact");
+  const finish = monitor(name);
   try {
     const result = await api("mill", { preset: name });
     cache.clear();
     preset = name;
     replay = result;
     report();
-    view?.changeView("detail");
-    const begin = preset === "sweep" ? Math.round((replay.trace.length - 1) * 0.48) : eventFrame("peak");
+    view?.changeView(replay.fluid ? "cut" : "detail");
+    const begin = replay.fluid
+      ? Math.min((eventFrame("inside") ?? eventFrame("peak")) + 5, replay.trace.length - 1)
+      : preset === "sweep"
+        ? Math.round((replay.trace.length - 1) * 0.48)
+        : eventFrame("peak");
     await display(begin, sequence);
     history.replaceState(null, "", `/?lab=milling&preset=${name}`);
   } finally {
+    finish();
     busy = false;
     document.body.setAttribute("aria-busy", "false");
     show("loading", false);
@@ -357,6 +483,28 @@ function mechanics() {
   const r = replay.trace[index],
     signals = replay.signals;
   const rows = [];
+  if (replay.fluid && Object.hasOwn(fluid, $("metric").value)) {
+    const keys = [
+      "transmission_pct",
+      "floor_haze_pct",
+      "floor_cover_pct",
+      "floor_visible_pct",
+      "flow_ml_min",
+      "captured_mm3",
+    ];
+    const header = keys.map((k) => `<th>${fluid[k][0]} (${fluid[k][1]})</th>`).join("");
+    for (const p of replay.trace.slice(Math.max(0, index - 5), index + 6)) {
+      rows.push(
+        `<tr><td>${fmt(p.time_s, 1)}</td>${keys.map((k) => `<td>${fmt(p[k], fluid[k][2])}</td>`).join("")}</tr>`,
+      );
+    }
+    return modal(
+      L("수중 관측", "Wet observations") + " · " + seconds(r.time_s),
+      `<div class="tableWrap"><table><thead><tr><th>s</th>${header}</tr></thead><tbody>${rows.join("")}</tbody></table></div>
+      <p class="note">${L("바닥 값은 절삭 직후부터 표시합니다. 부유물과 퇴적물은 같은 광선을 가릴 수 있어 손실을 단순히 더할 수 없습니다.", "Floor readings begin after cutting. Haze and deposits can obscure the same ray, so the losses overlap.")}</p>`,
+      "large",
+    );
+  }
   for (let i = Math.max(0, r.step - 6); i < Math.min(signals.time_s.length, r.step + 5); i++) {
     const cell = (k) => fmt(signals[k][i], metrics[k]?.[2] ?? 3);
     rows.push(
@@ -393,6 +541,10 @@ export async function start(viewer, params) {
   view = viewer;
   document.title = title + " · DrillBench Studio";
   $("title").textContent = title;
+  const panel = $("score").closest(".panelScroll");
+  panel.tabIndex = 0;
+  panel.setAttribute("role", "region");
+  panel.setAttribute("aria-label", L("실험 상세", "Trial details"));
   $("draft").textContent = L("가상 시편 · 연구용", "Synthetic sample");
   $("sceneName").textContent = "L4 · M1";
   $("build").textContent = "atlas-l4-m1/1  ·  l4-milling/1";
@@ -437,7 +589,11 @@ export async function start(viewer, params) {
     stop();
     modal(
       title,
-      `<p>${L("날 버가 합성 후궁을 층별로 쓸어 깎습니다. 실험 목록에서 좁은 진입, 과부하, 무회전을 비교하세요. 절단면에서 공구 표시를 끄면 홈과 잔여판을 볼 수 있습니다.", "A fluted burr sweeps a synthetic lamina. Compare narrow entry, overload and spindle-off runs. Hide the tool in Section to inspect the floor.")}</p>
+      replay?.fluid
+        ? `<p>${L("합성 후궁을 깎는 동안 관류와 포털 흡입이 이어집니다. 버가 물러나면 석션 관이 홈에 들어가 왕복합니다. 관 끝 위치는 시편 윗면 중심을 기준으로 표시합니다.", "Irrigation and portal suction run during milling. Once the burr clears, the tube traverses the groove. Tube positions are relative to the centre of the specimen top.")}</p>
+    <p>${L("3D 화면은 일부 부유 입자를 확대합니다. 선은 흡입 직전 경로입니다. 내시경은 깊이에 따라 미세 입자의 흐림을 그리고 0.09 mm 이상 입자는 따로 표시합니다. 천장에 붙은 부유물은 시야에서 제외합니다.", "The 3D view enlarges a sample of suspended particles. Trails show the approach to suction. The scope integrates haze to each surface and draws particles of 0.09 mm and larger. Suspension against the lid lies behind the lens.")}</p>
+    <p>${L("투과율은 부유물의 영향을 나타냅니다. 바닥 가시율은 절삭 종료 이후 공구 가림과 퇴적물도 반영합니다. 버 이탈 후 90% 이상이 0.3초 이어지면 회복으로 셉니다. 한 번의 합성 실험으로 임상 성능이나 순위를 판단할 수 없습니다.", "Transmission measures haze. After cutting, visible floor also accounts for instruments and deposits. Recovery needs 90% for 0.3 s after burr clearance. A single synthetic run does not establish clinical performance or rank.")}</p>`
+        : `<p>${L("날 버가 합성 후궁을 층별로 쓸어 깎습니다. 실험 목록에서 좁은 진입, 과부하, 무회전을 비교하세요. 절단면에서 공구 표시를 끄면 홈과 잔여판을 볼 수 있습니다.", "A fluted burr sweeps a synthetic lamina. Compare narrow entry, overload and spindle-off runs. Hide the tool in Section to inspect the floor.")}</p>
     <p>${L("입자 표식은 방출 후 20 ms까지 초기 속도와 중력으로 움직이고 남은 뼈에 처음 닿으면 멈춥니다. 작은 표식은 알아보기 쉽게 키웠습니다. 수류와 퇴적은 포함하지 않습니다.", "Markers show up to 20 ms of initial motion with gravity, stopping at first contact with the remaining bone. Small markers are enlarged. Water and sediment are excluded.")}</p>
     <p>${L("광물 비율과 제어 한도는 가정이며 임상적으로 검증되지 않았습니다. 기존 프로젝트와 순위는 변경되지 않습니다.", "Mineral fractions and limits are research assumptions without clinical validation. Drafts and ranks are unchanged.")}</p>`,
     );
@@ -448,8 +604,8 @@ export async function start(viewer, params) {
     modal(
       title,
       definition([
-        ["Engine", "atlas-l4-m1/1"],
-        ["Task", "l4-milling/1"],
+        ["Engine", replay?.summary.engine ?? "atlas-l4-m1/1"],
+        ["Task", replay?.summary.task ?? "l4-milling/1"],
         ["MuJoCo / NumPy", status.mujoco + " / " + status.numpy],
         ["Warp", device || "—"],
         [L("모사 시간", "Simulated"), replay ? seconds(replay.summary.elapsed_s) : "—"],
@@ -483,7 +639,7 @@ export async function start(viewer, params) {
   };
   $("timeline").onchange = safe(() => seek(+$("timeline").value));
   $("metric").innerHTML = options(
-    Object.entries(metrics).map(([key, [label]]) => [key, label]),
+    Object.entries(mechanical).map(([key, [label]]) => [key, label]),
     "load_n",
   );
   $("metric").onchange = () => {

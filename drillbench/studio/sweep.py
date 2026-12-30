@@ -478,14 +478,16 @@ def run_path(case, segments, *, h, dt, capture, consume, after_stop=()):
     return log.finish(complete, start)
 
 
-def archive(trial):
+def archive(trial, *, summary=None, fluid=None):
     """All accepted physical samples, offsets and replay snapshots. No pickle."""
     import io
     import json
 
     g = trial.world.grid
     fields = dict(
-        summary=np.array(json.dumps(trial.summary, allow_nan=False)),
+        summary=np.array(
+            json.dumps(trial.summary if summary is None else summary, allow_nan=False)
+        ),
         settings=np.array(json.dumps(asdict(trial.world.case), allow_nan=False)),
         samples=trial.samples,
         parcels=trial.parcels,
@@ -500,6 +502,8 @@ def archive(trial):
         frame_pose=np.asarray([f.pose for f in trial.frames]),
         frame_joints=np.asarray([f.joints for f in trial.frames]),
     )
+    if fluid is not None:
+        fields["fluid"] = fluid
     handle = io.BytesIO()
     np.savez_compressed(handle, **fields)
     return handle.getvalue()

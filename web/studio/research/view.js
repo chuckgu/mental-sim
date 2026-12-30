@@ -190,7 +190,7 @@ function meshPiece(a) {
   }
   const mesh = object(
     g,
-    material(a.pigment ? 0xffffff : pigments[a.tag], {
+    material(a.pigment ? 0xffffff : a.tag === 94 ? look().collar : pigments[a.tag], {
       side: THREE.DoubleSide,
       vertexColors: !!a.ao,
       metalness: 0,
@@ -200,7 +200,26 @@ function meshPiece(a) {
   mesh.userData.tag = a.tag;
   return mesh;
 }
-let cloud;
+let cloud, trails;
+function setTrails(frame) {
+  if (trails) {
+    removeParts([trails]);
+    trails = undefined;
+  }
+  const segments = [];
+  for (const path of frame.trails ?? []) {
+    for (let i = 1; i < path.length; i++) segments.push(...path[i - 1], ...path[i]);
+  }
+  if (segments.length) {
+    const lines = new THREE.BufferGeometry();
+    lines.setAttribute("position", new THREE.Float32BufferAttribute(segments, 3));
+    trails = new THREE.LineSegments(lines, new THREE.LineBasicMaterial({ color: look().fill }));
+    scene.add(trails);
+  }
+  gl.dataset.arrivals = String(frame.trails?.length ?? 0);
+  gl.dataset.mouth = frame.mouth?.join(",") ?? "";
+  gl.dataset.sediment = String(frame.sediment_vertices ?? 0);
+}
 function setCloud(grains) {
   if (!cloud || cloud.instanceMatrix.count < grains.length) {
     if (cloud) {
@@ -211,16 +230,19 @@ function setCloud(grains) {
     }
     cloud = new THREE.InstancedMesh(
       new THREE.SphereGeometry(0.5, 8, 6),
-      material(pigments[93], { roughness: 0.96, metalness: 0 }),
+      new THREE.MeshStandardMaterial({ roughness: 0.96, metalness: 0 }),
       Math.max(256, grains.length),
     );
     cloud.frustumCulled = false;
     scene.add(cloud);
   }
   const matrix = new THREE.Matrix4();
-  grains.forEach(([x, y, z, d], i) =>
-    cloud.setMatrixAt(i, matrix.makeScale(d, d, d).setPosition(x, y, z)),
-  );
+  const phase = new THREE.Color();
+  grains.forEach(([x, y, z, d, medium], i) => {
+    cloud.setMatrixAt(i, matrix.makeScale(d, d, d).setPosition(x, y, z));
+    cloud.setColorAt(i, phase.setHex(pigments[medium === 1 ? 26 : 93]));
+  });
+  if (cloud.instanceColor) cloud.instanceColor.needsUpdate = true;
   cloud.count = grains.length;
   cloud.instanceMatrix.needsUpdate = true;
   gl.dataset.grains = String(grains.length);
@@ -274,12 +296,16 @@ function configure() {
   );
   for (const obj of fixed.concat(moving)) {
     const tag = obj.userData.tag;
-    obj.visible = !hiddenLayers.has(tag < 50 ? 23 : tag);
+    obj.visible = !hiddenLayers.has(tag < 50 ? 23 : tag === 94 ? 91 : tag);
     obj.material.clippingPlanes = ["cut", "interface", "response"].includes(mode) ? [plane] : [];
   }
   if (cloud) {
     cloud.visible = !!currentFrame?.milling && !hiddenLayers.has(93);
     cloud.material.clippingPlanes = mode === "cut" ? [plane] : [];
+  }
+  if (trails) {
+    trails.visible = !!currentFrame?.wet && !hiddenLayers.has(93);
+    trails.material.clippingPlanes = mode === "cut" ? [plane] : [];
   }
   slices.showMode(mode, hiddenLayers, visiblePlan || currentFrame?.preview);
   if (overlay) overlay.visible = !!(visiblePlan || currentFrame?.preview) && mode !== "arm";
@@ -313,6 +339,7 @@ export async function displayScene(frame) {
       loaded = frame.case;
     }
     setCloud(frame.grains);
+    setTrails(frame);
   } else if (loaded !== frame.case) {
     const response = await fetch("/" + frame.case + ".json");
     if (!response.ok) throw new Error(L("척추 형상을 불러올 수 없습니다.", "Could not load anatomy."));
@@ -381,7 +408,7 @@ export async function displayScene(frame) {
   shaft.scale.y = (cfg.tcp - 178) / (world.tcp - 178);
   shaft.position.z = (cfg.tcp + 178) / 2;
   if (frame.layer_center != null) views.interface[0] = [-3.8, -8, frame.layer_center - 1.3];
-  plane.constant = -frame.stats.y;
+  plane.constant = -(frame.fields?.y_mm ?? frame.stats.y);
   slices.set(frame, fixed.concat(moving));
   tipPoint = hasPose ? V(frame.stats.x, frame.stats.y, frame.stats.z) : null;
   updateOverlay(frame);
@@ -449,12 +476,26 @@ function markWorld(w, h) {
         [32.5, L("해면골", "Trabeculae")],
         [30.15, L("피질골", "Cortex")],
       ]) {
-        const p = V(-8.0, currentFrame.stats.y, z).project(cam);
+        const p = V(-8.0, -plane.constant, z).project(cam);
         const x = ((p.x + 1) * w) / 2,
           y = ((1 - p.y) * h) / 2;
         if (x < 62 || x > w - 40 || y < 32 || y > h - 38) continue;
         const tx = Math.max(10, x - 135);
         out += `<g fill="var(--text)"><path d="M${tx + name.length * 6 + 10} ${y} H${x}" stroke="var(--text)"/><circle cx="${x}" cy="${y}" r="2.6"/><text x="${tx}" y="${y + 4}">${name}</text></g>`;
+      }
+    }
+    if (currentFrame.mouth && !hiddenLayers.has(91) && mode !== "arm") {
+      const p = V(...currentFrame.mouth).project(cam),
+        x = ((p.x + 1) * w) / 2,
+        y = ((1 - p.y) * h) / 2;
+      if (
+        x > 16 &&
+        x < w - 128 &&
+        y > 52 &&
+        y < h - 32 &&
+        (mode !== "cut" || currentFrame.mouth[1] >= -plane.constant)
+      ) {
+        out += `<g fill="var(--text)"><path d="M${x} ${y} l24 -24 h8" stroke="var(--text)" fill="none"/><text x="${x + 36}" y="${y - 20}">${L("석션 끝", "Suction tip")}</text></g>`;
       }
     }
     $("marks").innerHTML = out;
@@ -467,7 +508,8 @@ function markWorld(w, h) {
       [53, tissues[53], "#ffd459", 0.59],
       [50, tissues[50], "#86d1fc", 0.79],
     ];
-    if (tipPoint && !hiddenLayers.has(91)) labels.push([0, L("공구 끝", "Tool tip"), "var(--accent)", 0.24]);
+    if (tipPoint && !hiddenLayers.has(91))
+      labels.push([0, L("공구 끝", "Tool tip"), "var(--accent)", 0.24]);
     for (const [tag, label, color, ty] of labels) {
       let point = tipPoint;
       if (tag) {
@@ -730,6 +772,8 @@ function updateOverlay(f) {
 }
 onLook(() => {
   for (const [name, target] of painted) target.color.setHex(look()[name]);
+  for (const mesh of moving) if (mesh.userData.tag === 94) mesh.material.color.setHex(look().collar);
+  if (trails) trails.material.color.setHex(look().fill);
   if (currentFrame) updateOverlay(currentFrame);
   configure();
   draw();

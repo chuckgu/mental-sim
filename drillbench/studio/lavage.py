@@ -282,6 +282,7 @@ def evaluate(
     capture=False,
     verify=False,
     tail_s=None,
+    progress=None,
 ):
     """One causal suction policy. Every decision sees only the preceding frame."""
     import hashlib
@@ -296,6 +297,10 @@ def evaluate(
     if capture:
         b.cloud.record_arrivals()
     trace = []
+    # The observed timeline includes t=0 and splits at the tape boundary.
+    count = (
+        1 + (b.total + 99_999) // 100_000 + (sim.until - b.total + 99_999) // 100_000
+    )
     frames = []
     digest = hashlib.sha256()
 
@@ -332,6 +337,9 @@ def evaluate(
                     b.cloud.arrivals(idx[p.status[idx] == ASPIRATED]),
                 )
             )
+
+        if progress is not None:
+            progress(len(trace), count)
 
     obs = sim.observe()
     collect()

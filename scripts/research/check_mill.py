@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 from scripts.check_studio import running
 
 
-def check(browser, port, folder=None):
+def check(browser, port, folder=None, *, theme="light", axe=None):
     base = f"http://127.0.0.1:{port}/"
     p = browser.new_page(viewport={"width": 1500, "height": 960}, accept_downloads=True)
     errors = []
@@ -19,16 +19,40 @@ def check(browser, port, folder=None):
         "response",
         lambda r: errors.append((r.status, r.url)) if r.status >= 400 else None,
     )
+    if axe:
+        p.add_init_script(script=axe.read_text())
+    p.add_init_script(
+        script=r"""(() => {
+        window.wetCounts = [];
+        new MutationObserver(() => {
+            const label = document.getElementById("loadingLabel");
+            if (!label || !label.getClientRects().length) return;
+            const m = label.textContent.match(/(\d+) \/ (\d+) \((\d+)%\)/);
+            if (m && +m[1] !== window.wetCounts.at(-1)?.[0])
+                window.wetCounts.push(m.slice(1).map(Number));
+        }).observe(document, {childList: true, subtree: true});
+    })()"""
+    )
     p.set_default_timeout(150_000)
     get = p.locator
 
-    def capture(name):
+    def capture(name, *, audit=False):
+        p.wait_for_timeout(180)
+        assert p.evaluate("document.documentElement.scrollWidth <= innerWidth"), name
+        assert not errors, errors
+        assert get("html").get_attribute("data-theme") == theme
+        if audit and axe:
+            violations = p.evaluate("""async ()=>(await axe.run(document,{runOnly:{type:'tag',
+                values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>
+                [v.id,v.nodes.slice(0,3).map(n=>n.target),v.nodes[0].failureSummary])""")
+            assert not violations, (name, violations)
         if folder:
-            p.wait_for_timeout(120)
             p.screenshot(path=folder / (name + ".png"), full_page=True)
 
     def wait_run(name="sweep"):
-        get(f'body[aria-busy="false"] #sim[data-preset="{name}"]').wait_for()
+        get(f'body[aria-busy="false"] #sim[data-preset="{name}"]').wait_for(
+            timeout=600_000 if name.startswith("wet-") else 150_000
+        )
         assert not get("#lost").is_visible()
         assert not get("#problem").is_visible()
 
@@ -38,12 +62,42 @@ def check(browser, port, folder=None):
         )
         get(f'#sim[data-tick="{i}"]').wait_for(timeout=12000)
 
+    def check_strength():
+        # Measure the image and every ancestor while the source is changing.
+        p.click("#play")
+        observed = p.evaluate("""() => new Promise(done => {
+            const frames = [0, 0], faded = new Set();
+            const ids = ["scope", "section"], end = performance.now() + 1100;
+            const strength = e => e ? getComputedStyle(e).opacity * strength(e.parentElement) : 1;
+            const read = () => ids.forEach(id => {
+                if (strength(document.getElementById(id)) < 1) faded.add(id);
+            });
+            const watched = ids.map((id, i) => {
+                const w = new MutationObserver(() => { frames[i]++; read(); });
+                w.observe(document.getElementById(id), {attributes:true, attributeFilter:["src"]});
+                return w;
+            });
+            (function look() {
+                read();
+                if (performance.now() < end || (Math.min(...frames) === 0 &&
+                    performance.now() < end + 10000)) return requestAnimationFrame(look);
+                watched.forEach(w => w.disconnect());
+                done({frames, faded:[...faded]});
+            })();
+        })""")
+        p.click("#play")
+        assert not observed["faded"] and min(observed["frames"]) > 0, observed
+        print("Playback", theme, observed, flush=True)
+
     p.goto(base + "?lab=milling")
     wait_run()
     assert get("#timeline").get_attribute("max") == "159"
     assert int(get("#gl").get_attribute("data-grains")) > 0
     assert get("#scope").get_attribute("src").startswith("data:image/jpeg")
-    capture("lamina")
+    if theme == "dark":
+        p.click("#theme")
+        get("html[data-theme=dark]").wait_for()
+    capture("lamina", audit=True)
     p.click("#start")
     get('#sim[data-tick="0"]').wait_for()
     assert get("#gl").get_attribute("data-grains") == "0"
@@ -73,7 +127,7 @@ def check(browser, port, folder=None):
     p.click("[data-layer='91']")
     p.click("[data-panel=score]")
     assert "0.0166" in get("#reportTable").inner_text()
-    capture("through")
+    capture("through", audit=True)
     with p.expect_download() as output:
         p.click("#export")
     with np.load(output.value.path(), allow_pickle=False) as data:
@@ -81,6 +135,116 @@ def check(browser, port, folder=None):
         assert s["complete"] and len(data["samples"]) == s["steps"]
         assert len(data["parcels"]) == s["parcels"] and s["parcels"] > 0
         assert len(data["frame_tick"]) == 160
+    p.click("[data-layer='91']")
+    p.click("[data-panel=signals]")
+    p.click("#detail")
+    for path, final in (("sweep", 200), ("narrow", 104)):
+        name = f"wet-{path}-inside"
+        p.evaluate("window.wetCounts = []")
+        start = time.monotonic()
+        if path == "sweep":
+            p.goto(base + "?lab=milling&preset=" + name)
+        else:
+            get("#path").select_option(name)
+        wait_run(name)
+        counts = p.evaluate("window.wetCounts")
+        if time.monotonic() - start > 10:
+            assert any(0 < d < n for d, n, _ in counts), (name, counts)
+        assert all(
+            0 <= d <= n == final + 1 and percent == (100 * d) // n
+            for d, n, percent in counts
+        ), counts
+        assert all(x[0] < y[0] for x, y in zip(counts, counts[1:])), counts
+        print(name, "progress", len(counts), counts[:1], counts[-1:], flush=True)
+        assert get("#timeline").get_attribute("max") == str(final)
+        assert "atlas-l4-saline/6" in get("#build").text_content()
+        assert "l4-lavage/3" in get("#build").text_content()
+        assert get("#metric").input_value() == "floor_visible_pct"
+        assert get("#valueDot").get_attribute("visibility") == "visible"
+        assert "—" not in get("#scopeNote").text_content()
+        assert int(get("#gl").get_attribute("data-sediment")) > 0
+        assert int(get("#gl").get_attribute("data-grains")) > 0
+        paths = 0
+
+        def mouth():
+            return list(map(float, get("#gl").get_attribute("data-mouth").split(",")))
+
+        before = mouth()
+        assert abs(before[2] - 30.5) < 1e-4
+        # Readout and section share world coordinates. The policy/NPZ retain
+        # the stock-relative tool command and actual measured mouth separately.
+        shown = get("#toolPosition").text_content().replace(" mm", "").replace("−", "-")
+        np.testing.assert_allclose(
+            [float(x) for x in shown.split(" · ")], before, atol=0.0051
+        )
+        active_frame = int(get("#sim").get_attribute("data-tick"))
+        start_scope = get("#scope").get_attribute("src")
+        assert "10 Hz" in get("#mechanics").text_content()
+        p.click("#mechanics")
+        assert "부유물" in get("#dialog table").inner_text()
+        p.click("#closeModal")
+        get("#metric").select_option("load_n")
+        assert "500 Hz" in get("#mechanics").text_content()
+        get("#metric").select_option("floor_visible_pct")
+        capture("wet-" + path, audit=True)
+        p.click("#detail")
+        capture("wet-site-" + path)
+        for at in (active_frame, active_frame + 2, active_frame + 4):
+            seek(at)
+            paths += int(get("#gl").get_attribute("data-arrivals"))
+        assert paths > 0
+        assert abs(mouth()[1] - before[1]) > 0.1
+        assert get("#scope").get_attribute("src") != start_scope
+        p.click("#cut")
+        capture("wet-cut-" + path)
+        seek(12)
+        assert get("#valueDot").get_attribute("visibility") == "hidden"
+        assert "—" in get("#reading").text_content()
+        assert "—" in get("#scopeNote").text_content()
+        get("#metric").select_option("transmission_pct")
+        assert get("#valueDot").get_attribute("visibility") == "visible"
+        capture("wet-cloud-" + path)
+        check_strength()
+        p.click("#detail")
+        p.click("#end")
+        get(f'#sim[data-tick="{final}"]').wait_for()
+        assert mouth()[2] > 35.5
+        p.click("[data-panel=score]")
+        assert "바닥 가시율" in get("#reportTable").text_content()
+        capture("wet-bed-" + path, audit=True)
+        p.click("[data-panel=signals]")
+        if path == "narrow":
+            with p.expect_download() as output:
+                p.click("#export")
+            with np.load(output.value.path(), allow_pickle=False) as data:
+                s = json.loads(str(data["summary"]))
+                a = data["fluid"]
+                assert s["task"] == "l4-lavage/3" and len(a) == final + 1
+                assert not a["floor_valid"][12] and a["floor_valid"][-1]
+                assert (
+                    abs(s["saline"]["end_floor_visible"] - a["floor_visible"][-1])
+                    < 1e-7
+                )
+                assert a["mouth_mm"][:, 2].min() == -5.0
+                assert a["q1_valid"].all()
+                np.testing.assert_allclose(
+                    a["floor_visible_q1"][-1], s["saline"]["end_floor_visible_q1"]
+                )
+    p.set_viewport_size({"width": 390, "height": 844})
+    capture("wet-mobile", audit=True)
+    p.click("#language")
+    get("html[lang=en]").wait_for()
+    wait_run("wet-narrow-inside")
+    assert "Floor" in get("#scopeNote").text_content()
+    capture("wet-english", audit=True)
+    p.click("#language")
+    get("html[lang=ko]").wait_for()
+    wait_run("wet-narrow-inside")
+    get("#path").select_option("sweep")
+    wait_run()
+    assert get("#gl").get_attribute("data-mouth") == ""
+    assert get("#metric").input_value() == "load_n"
+    p.click("[data-layer='91']")
     p.set_viewport_size({"width": 390, "height": 844})
     assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
     capture("mobile")
@@ -105,13 +269,17 @@ def check(browser, port, folder=None):
     wait_run()
     assert not errors, errors
     p.close()
-    print("M1 replay, emission markers, section, download and four presets passed")
+    print(
+        f"M1 and wet playback, actual tube, haze, deposits, two downloads and six presets passed ({theme})"
+    )
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=0)
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--theme", choices=("light", "dark"), default="light")
+    parser.add_argument("--axe", type=Path, help="Local axe.min.js for WCAG checks")
     args = parser.parse_args()
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)
@@ -125,7 +293,7 @@ if __name__ == "__main__":
         )
         try:
             start = time.monotonic()
-            check(b, port, args.out)
+            check(b, port, args.out, theme=args.theme, axe=args.axe)
             print(f"Elapsed {time.monotonic() - start:.2f} s")
         finally:
             b.close()

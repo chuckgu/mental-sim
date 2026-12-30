@@ -1,6 +1,7 @@
 """Three.js and Warp observations from one immutable M1 trial."""
 
 from collections import OrderedDict
+from threading import Lock
 import math
 import cv2 as cv
 import numpy as np
@@ -44,7 +45,7 @@ def surface(g, f):
     return part(v, faces, TAGS[g.layers[0, 0, z]])
 
 
-def shaded(g, f, bone):
+def shaded(g, f, bone, deposit=None):
     """Interpolate layer colours at shared vertices, even at material seams."""
     v, faces, _, tags = bone
     u = (v - np.array([a[0] for a in g.axes])) / g.h
@@ -58,6 +59,8 @@ def shaded(g, f, bone):
         )
         / 255
     )
+    if deposit is not None:
+        rgb += deposit[:, None] * (np.array([246.0, 235.0, 213.0]) / 255.0 - rgb)
     # Ambient occlusion from neighbouring occupied volume, display only.
     density = gaussian_filter(f.field, 0.85 / g.h)
     blocked = map_coordinates(density, u.T, order=1, mode="nearest")
@@ -69,15 +72,17 @@ def shaded(g, f, bone):
     return outputs
 
 
-def section(g, f, tip, radius):
+def section(g, f, tip, radius, *, plane_y=None, mouth=None):
     x, y, z = g.axes
-    u = float(np.clip((tip[1] - y[0]) / g.h, 0, len(y) - 1))
+    if plane_y is None:
+        plane_y = tip[1]
+    u = float(np.clip((plane_y - y[0]) / g.h, 0, len(y) - 1))
     j = min(int(u), len(y) - 2)
     weight = u - j
     field = (1 - weight) * f.field[:, j, :] + weight * f.field[:, j + 1, :]
     tags = g.layers[:, j, :]
     intensity = np.rint(field * np.array([70, 140, 225])[tags]).T.copy()
-    # A true cross-section of the field under the ball centre, in the XZ plane.
+    # The image and the WebGL cut plane share this XZ field.
     ct = dict(
         width=len(x),
         height=len(z),
@@ -97,8 +102,29 @@ def section(g, f, tip, radius):
         round((tip[0] - x[0] + 0.5 * g.h) * scale),
         round((z[-1] - tip[2] + 0.5 * g.h) * scale),
     )
-    cv.circle(view, centre, round(radius * scale), (255, 255, 255), 2, cv.LINE_AA)
-    return dict(y_mm=float(tip[1]), ct=ct), jpeg(view)
+    # After the burr moves aside its full radius must not appear at the
+    # tube centre. Draw only the actual intersections of this slice.
+    rr = radius**2 - (plane_y - tip[1]) ** 2
+    if rr > 0:
+        cv.circle(
+            view, centre, round(math.sqrt(rr) * scale), (255, 255, 255), 2, cv.LINE_AA
+        )
+    if mouth is not None:
+        from .current import BORE, OUTER
+
+        dy = plane_y - mouth[1]
+        if abs(dy) < OUTER:
+            z0 = round((z[-1] - mouth[2] + 0.5 * g.h) * scale)
+            if z0 >= 0:
+                a = math.sqrt(OUTER**2 - dy**2)
+                b = math.sqrt(max(0.0, BORE**2 - dy**2))
+                x0 = (mouth[0] - x[0] + 0.5 * g.h) * scale
+                for side in (-1, 1):
+                    i, j = sorted(
+                        (round(x0 + side * a * scale), round(x0 + side * b * scale))
+                    )
+                    cv.rectangle(view, (i, 0), (j, z0), (255, 255, 255), -1)
+    return dict(y_mm=float(plane_y), ct=ct), jpeg(view)
 
 
 def flight(p, v, t):
@@ -285,14 +311,28 @@ class Replay:
             add(np.searchsorted(s["time_s"], r.world.through["jump_s"]), "jump")
         return sorted(events, key=lambda e: e["time_s"])
 
+    def data(self):
+        return archive(self.trial)
+
+    def profile(self, g, f, tip, row):
+        return section(g, f, tip, g.mill.radius)
+
+    def draw(self, i, scope, f, bone, parts, tip, row):
+        markers = grains(self.trial, f, tip)
+        return dict(
+            geo=shaded(self.trial.world.grid, f, bone),
+            scope=render(scope, parts, tip, row["rpm"], row["time_s"], markers),
+            grains=markers.tolist(),
+        )
+
     def frame(self, i, scope):
-        check(integer(i, 0, len(self.trial.frames) - 1))
+        check(integer(i, 0, len(self.overview["trace"]) - 1))
         if i in self.frames:
             self.frames.move_to_end(i)
             return self.frames[i]
         r = self.trial
         g = r.world.grid
-        f = r.frames[i]
+        f = r.frames[min(i, len(r.frames) - 1)]
         row = self.overview["trace"][i]
         tip = np.array(row["tip_mm"])
         ball = g.mill.radius
@@ -305,25 +345,22 @@ class Replay:
             tool_aspect=1.0,
         )
         bone = surface(g, f)
-        fields, profile = section(g, f, tip, ball)
+        fields, profile = self.profile(g, f, tip, row)
         rot = Rotation.from_quat(f.pose[-1, 3:]).as_matrix()
         parts = [bone] + [
             (v @ rot.T + tip, faces, n @ rot.T, tags) for v, faces, n, tags in self.tool
         ]
-        markers = grains(r, f, tip)
-        image = render(scope, parts, tip, row["rpm"], row["time_s"], markers)
+
         packet = dict(
             case="lamina",
             milling=True,
             tick=i,
             stats=stats,
             pose=f.pose.tolist(),
-            geo=shaded(g, f, bone),
+            **self.draw(i, scope, f, bone, parts, tip, row),
             device=str(scope.device),
             fields=fields,
             section=profile,
-            scope=image,
-            grains=markers.tolist(),
         )
         self.frames[i] = packet
         if len(self.frames) > 32:
@@ -331,34 +368,83 @@ class Replay:
         return packet
 
 
+WET = {
+    f"wet-{path}-{action}": (path, action)
+    for path in ("sweep", "narrow")
+    for action in ("none", "beside", "portal", "late", "inside")
+}
+
+
 class Trials:
     """Bounded process-local cache. Requests select built-in inputs only."""
 
     def __init__(self):
-        self.cache = {}
+        self.cache = OrderedDict()
+        self.progress = {}
+        self.counter_lock = Lock()
+        self.tapes = {}
         self.scope = None
+
+    def update(self, name, done, total):
+        with self.counter_lock:
+            self.progress[name] = dict(done=done, total=total)
+
+    def remember(self, name, replay):
+        self.cache[name] = replay
+        self.cache.move_to_end(name)
+        wet = [key for key in self.cache if key in WET]
+        for key in wet[:-3]:
+            self.cache.pop(key)
+            self.update(key, 0, 0)
 
     def request(self, d):
         name = d.get("preset")
         op = d["op"]
         check(
             isinstance(name, str)
-            and name in PRESETS
-            and op in ("mill", "mill-frame", "mill-data")
+            and (name in PRESETS or name in WET)
+            and op in ("mill", "mill-frame", "mill-data", "mill-progress")
         )
         check(
             set(d)
             == ({"op", "preset", "tick"} if op == "mill-frame" else {"op", "preset"})
         )
+        if op == "mill-progress":
+            check(name in WET)
+            with self.counter_lock:
+                return self.progress.get(name, dict(done=0, total=0)).copy()
         if name not in self.cache:
             check(op == "mill")
-            self.cache[name] = Replay(simulate(PRESETS[name]))
+            if name in WET:
+                from .wet import irrigate
+                from .wet_replay import WetReplay
+                from .lavage import evaluate, controller
+
+                path, action = WET[name]
+                new = path not in self.tapes
+                if new:
+                    self.tapes[path] = irrigate(PRESETS[path])
+                self.update(name, 0, len(self.tapes[path].trial.frames))
+                try:
+                    run = evaluate(
+                        self.tapes[path],
+                        controller(action),
+                        capture=True,
+                        progress=lambda done, total: self.update(name, done, total),
+                    )
+                    self.remember(name, WetReplay(run, action, reused=not new))
+                except Exception:
+                    self.update(name, 0, 0)
+                    raise
+            else:
+                self.remember(name, Replay(simulate(PRESETS[name])))
+        self.cache.move_to_end(name)
         replay = self.cache[name]
         if op == "mill":
             return replay.overview
         if op == "mill-data":
-            return archive(replay.trial)
-        check(integer(d["tick"], 0, len(replay.trial.frames) - 1))
+            return replay.data()
+        check(integer(d["tick"], 0, len(replay.overview["trace"]) - 1))
         if self.scope is None:
             self.scope = Scope(material=False)
         return replay.frame(d["tick"], self.scope)

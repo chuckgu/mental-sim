@@ -152,6 +152,7 @@ class Service:
         self.frames = OrderedDict()
         self.previews = {}
         self.milling = None
+        self.milling_lock = Lock()
         self.scene = (
             b"const world="
             + pack(
@@ -314,13 +315,21 @@ class Service:
                 if op != "cancel":
                     self.worker.start()
                 return item
-        with self.lock:
-            if op in ("mill", "mill-frame", "mill-data"):
-                from .mill_replay import Trials
+        if op == "mill-progress":
+            from .mill_replay import Trials
 
+            # This read never queues behind the long simulated trajectory.
+            return (self.milling or Trials()).request(d)
+        if op in ("mill", "mill-frame", "mill-data"):
+            from .mill_replay import Trials
+
+            # The synthetic lab has its own world. A cold solve must not
+            # serialize interactive project operations behind it.
+            with self.milling_lock:
                 if self.milling is None:
                     self.milling = Trials()
                 return self.milling.request(d)
+        with self.lock:
             e = self.engine
             if op == "bundle":
                 from .exchange import bundle
