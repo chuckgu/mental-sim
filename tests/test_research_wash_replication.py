@@ -107,3 +107,48 @@ class ReplicatedGrid(TestCase):
         self.controls["independent_repeat"][0]["checks"][1]["device_digest"] = "changed"
         with self.assertRaises(ValueError):
             match(self.controls, self.version, self.fresh)
+
+    def test_sensitivity_requires_every_lifted_inside_clock_not_only_the_grid_subset(
+        self,
+    ):
+        inside = cases(inside=True)
+        self.assertEqual(len(inside), 20)
+        self.assertEqual(len(set(inside) & set(cases())), 6)
+        self.assertEqual({x.phase for x in inside}, set(range(10)))
+        self.assertTrue(
+            all(
+                x.withdraw
+                and x.choice == "inside"
+                and not x.half
+                and x.variation == "base"
+                for x in inside
+            )
+        )
+        trial = {}
+        for c in inside:
+            cell = next(
+                x
+                for x in self.controls["cells"]
+                if (x["path"], x["choice"]) == (c.path, c.choice)
+            )
+            trial[c] = dict(cell["measurements"][c.phase])
+            if not c.phase:
+                trial[c]["trace_digest"] = c.label
+        checked = match(self.controls, self.version, trial, inside=True)
+        self.assertEqual(checked["group"], "inside-baseline")
+        self.assertEqual(len(checked["cells"]), 2)
+        verify(self.controls, checked, self.version, inside=True)
+        self.assertRaises(ValueError, verify, self.controls, checked, self.version)
+        self.assertRaises(
+            ValueError,
+            verify,
+            self.controls,
+            match(self.controls, self.version, self.fresh),
+            self.version,
+            inside=True,
+        )
+        untouched = next(c for c in inside if c.phase == 9)
+        trial[untouched]["series_digest"] = "other"
+        self.assertRaises(
+            ValueError, match, self.controls, self.version, trial, inside=True
+        )

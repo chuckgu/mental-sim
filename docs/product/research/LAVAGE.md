@@ -377,6 +377,34 @@ python -m scripts.research.wash_replication controls.json .build/matched --out m
 python -m scripts.research.wash_pairs controls.json --grid grid.json --replication matched.json
 ```
 
+### 시간 간격과 방출 가정의 대조
+
+같은 장치와 물 풀이에서 `inside`와 버 후퇴를 고정한다. 기준은
+1/3 mm, 유동 간격 1 ms, 형상 갱신 10 ms, 입자와 유동의 교환 1 ms다.
+두 경로의 위상 0~9 ms, 총 20회를 원래 200회의 해당 시도와 재대조한다.
+격자 실험에서 이 코드를 재현한 6회는 같은 작업 디렉터리에서 읽고
+나머지 14회를 계산한다. 같은 이력과 수치를 확인하지 못하면 짝짓지 않는다.
+
+- 시간 대조 20회는 격자를 유지하고 위 세 간격을 함께 절반으로 줄인다.
+  형상 주기의 10분의 1씩 옮기는 상대 위상이 같도록 0~4.5 ms를 쓴다.
+  기계 기록과 정책 결정 주기는 그대로다.
+- [방출 가정](../../../drillbench/studio/wet_variation.py) 180회는 기준에서
+  한 항목씩만 바꾼다. 회전 속도에 대한 방출 속도비는 0.025에서
+  0.10·0.50·1로, 두 미분 지름은 15·55 µm에서 각각 절반과 두 배로,
+  작은 미분의 부피 비중은 0.65에서 0.35·0.85로 바꾼다. 골수 밀도도
+  930과 1,030 kg/m³로 바꾼다. 절삭 기록과 각 단계의 광물 총량은 같다.
+- 기준과의 짝차에는 최초 10개 위상만 쓴다. 10회 평균 절반 표본 오차가
+  2%p를 넘는 조건만 앞서 정한 대로 10회 추가하고 전체의 재판정을 함께
+  보인다. 이 실험은 어느 가정이 결과를 좌우하는지 보기 위한 것으로
+  순위에는 사용하지 않는다.
+
+```sh
+python -m scripts.research.wash_replication controls.json .build/matched --inside --out reference.json
+python -m scripts.research.wash_study .build/sensitivity --groups time release
+python -m scripts.research.wash_study .build/sensitivity --groups time --out time.json
+python -m scripts.research.wash_study .build/sensitivity --groups release --out release.json
+```
+
 ## 세척 200회 결과
 
 [전체 집계와 시도별 측정](../../../benchmarks/lavage_controls.json) · [80% 재판정과 수지 검사](../../../benchmarks/lavage_recovery80.json)
