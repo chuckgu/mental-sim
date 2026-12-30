@@ -324,6 +324,14 @@ class Exchange:
             q.faces,
             shape=q.shape,
         )
+        self._exchange(dt, power_w)
+        self.tissue_j += dt * power_w * (self.fraction or 0.0)
+        self.steps += 1
+
+    def _exchange(self, dt, power_w):
+        q = self.field
+        b = self.carrier
+        f = b.water
         q.advance(dt, power_w)
         f._launch(
             _return,
@@ -334,8 +342,6 @@ class Exchange:
             b.heat.temperature,
             self.errors,
         )
-        self.tissue_j += dt * power_w * (self.fraction or 0.0)
-        self.steps += 1
 
     def report(self):
         errors = self.errors.numpy()

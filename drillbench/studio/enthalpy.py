@@ -18,7 +18,6 @@ WATER = PROPERTIES[Tissue.WATER].capacity_j_mm3_k
 BLOOD = PROPERTIES[Tissue.BLOOD].capacity_j_mm3_k
 DELTA = BLOOD / WATER - 1.0
 _DIFF = wp.constant(wp.float64(DELTA))
-_LIMIT = wp.constant(wp.float64(MAX_C))
 
 
 @wp.kernel
@@ -101,6 +100,7 @@ def _recover(
     flux: wp.array3d(dtype=wp.vec3d),
     prior: wp.array3d(dtype=wp.float64),
     invalid: wp.array(dtype=int),
+    maximum: wp.float64,
 ):
     i, j, k = wp.tid()
     if kind[i, j, k] != FREE:
@@ -114,7 +114,7 @@ def _recover(
     after = v[i, j, k] * (wp.float64(1.0) + _DIFF * c[i, j, k])
     temp = base + (prior[i, j, k] - delta) / after
     eps = wp.float64(1.0e-9)
-    if not (temp >= base - eps and temp <= _LIMIT + eps):
+    if not (temp >= base - eps and temp <= maximum + eps):
         wp.atomic_max(invalid, 0, 1)
     t[i, j, k] = temp
 
@@ -168,6 +168,9 @@ class Ledger:
 class Heat:
     """Device fields and one enthalpy ledger. No second fluid or blood solver."""
 
+    # The RF extension carries total specific enthalpy divided by capacity.
+    maximum = MAX_C
+
     def __init__(self, b, base, initial):
         f = b.water
         self.base = base
@@ -206,7 +209,7 @@ class Heat:
         temperature = self.base + self.storage / (
             1000 * WATER * b.capacity * (1.0 + DELTA * fraction)
         )
-        if not self.base - 1e-9 <= temperature <= MAX_C + 1e-9:
+        if not self.base - 1e-9 <= temperature <= self.maximum + 1e-9:
             raise FloatingPointError("Heat buffer out of range")
         self.reservoir.fill_(temperature)
         self.ledger.zero_()
@@ -266,6 +269,7 @@ class Heat:
             self.flux,
             self.prior,
             self.invalid,
+            wp.float64(self.maximum),
         )
 
     def ledger_j(self, b):
@@ -286,6 +290,8 @@ class Heat:
 
 class Carrier(Blood):
     """Thermal extension. Cold steps take the original code path, even in graphs."""
+
+    heat_type = Heat
 
     def __init__(self, water):
         super().__init__(water)
@@ -311,7 +317,7 @@ class Carrier(Blood):
             self.seed(np.zeros(f.box.shape))
             self._bootstrap_ml = int(self.volume.numpy().sum()) * self.cell
         initial[self.volume.numpy() == 0] = base
-        self.heat = Heat(self, base, initial)
+        self.heat = self.heat_type(self, base, initial)
         # Cold graphs contain only the blood kernels.
         self.graphs.clear()
         return self.heat
