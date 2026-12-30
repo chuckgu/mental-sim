@@ -432,11 +432,9 @@ function read(i, frame) {
     ? `<b>${labels.inside}</b><span>${fmt(r.flow_ml_min, 0)} mL/min</span>`
     : `<b>${labels[r.phase]}</b><span>${fmt(r.feed_mm_s)} mm/s</span>`;
   for (const name of ["scope", "section"]) $(name).src = "data:image/jpeg;base64," + frame[name];
-  $("scopeNote").innerHTML = hasBlood()
-    ? `<span>${L("혈액은 수치에만 반영", "Blood in metrics only")}</span><span>G ${pct(r.transmission_pct)}</span>`
-    : frame.wet
-      ? `<span>${metrics.transmission_pct[0]} ${pct(r.transmission_pct)}</span><span>${L("바닥", "Floor")} ${pct(r.floor_visible_pct)}</span>`
-      : `<span>${L("입자 표시용", "Display only")} · 20 ms</span><span>${fmt(r.rpm, 0)} rpm</span>`;
+  $("scopeNote").innerHTML = frame.wet
+    ? `<span>${metrics.transmission_pct[0]} ${pct(r.transmission_pct)}</span><span>${L("바닥", "Floor")} ${pct(r.floor_visible_pct)}</span>`
+    : `<span>${L("입자 표시용", "Display only")} · 20 ms</span><span>${fmt(r.rpm, 0)} rpm</span>`;
   $("sectionNote").innerHTML =
     `<span>Y ${fmt(frame.fields.y_mm)} mm</span><span>${volume(r.removed_mm3)}</span>`;
   inspect();
