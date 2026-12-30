@@ -52,6 +52,21 @@ class Mechanics(TestCase):
             )
         self.assertGreater(piola(s, np.diag((1.08, 1.0, 1.0)))[0, 0], 0.20)
 
+    def test_vanishing_tension_has_no_dead_zone_on_release(self):
+        s = piece()
+        for delta in (5.0e-13, 1.0e-12, 2.0e-12):
+            # Without an artificial dead band, K(x) dx and g(x) agree on
+            # the taut side all the way down to small reversible loads.
+            x = s.points.copy()
+            x[1, 0] += delta
+            x[2, 1] = x[3, 2] = 1.0 - 0.45 * (
+                x[1, 0] - 1.0
+            )  # free sides to first order
+            actual = s.energy(x)[1][1, 0]
+            expected = 3.0 * 4.85 * (x[1, 0] - 1.0) / 6.0
+            self.assertAlmostEqual(actual / expected, 1.0, delta=0.002)
+            self.assertGreater(s.tangent(x)[3, 3], 1.0)
+
     def test_rotation_and_translation_leave_energy_and_resultant_unchanged(self):
         from scipy.spatial.transform import Rotation
 

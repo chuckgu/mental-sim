@@ -83,17 +83,20 @@ class Reinforced:
         self.grad = axes @ base.grad.transpose(0, 2, 1)
 
     def _current(self, x):
-        # F a via displacement gradients to keep the unloaded mesh stress free.
-        return self.axes + self.grad @ (x - self.points)[self.base.cells]
+        # |F a|² = 1 + (2a + du a) · du a. The rest length is exactly one.
+        # A positive width dead band here would introduce a traction jump
+        # on unloading, when hundreds of points cross it simultaneously.
+        u = self.grad @ (x - self.points)[self.base.cells]
+        length = np.sqrt(np.maximum(0.0, 1.0 + ((2.0 * self.axes + u) * u).sum(axis=2)))
+        return self.axes + u, length
 
     def stretches(self, x):
-        return np.linalg.norm(self._current(x), axis=2)
+        return self._current(x)[1]
 
     def _active(self, x):
         b = self.base
-        current = self._current(x)
-        stretch = np.linalg.norm(current, axis=2)
-        cell, axis = np.nonzero(stretch > self.engage + 1.0e-12)
+        current, stretch = self._current(x)
+        cell, axis = np.nonzero(stretch > self.engage)
         length = stretch[cell, axis]
         n = current[cell, axis] / length[:, None]
         w, p, k = law(length / self.engage, axis, b.mu, b.bulk)
