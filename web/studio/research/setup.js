@@ -111,8 +111,22 @@ function control(k, rig) {
 }
 const previews = new Map();
 export async function editSetup(s) {
-  const cases = await api("cases");
   if (s.mode !== "setup") return;
+  s.cancelInspect?.();
+  let active = true,
+    seq = 0,
+    timer;
+  s.cancelInspect = () => {
+    active = false;
+    clearTimeout(timer);
+    $("editor").replaceChildren();
+    $("proof").replaceChildren();
+    s.cancelInspect = null;
+  };
+  $("editor").innerHTML =
+    `<div class="row editorHead" role="status">${icon("loader-circle")}${L("시험대를 준비합니다", "Loading rig")}</div>`;
+  const cases = await api("cases");
+  if (!active || s.mode !== "setup") return;
   world.localCases = cases.local;
   if (!world.cases.length && !world.localCases.length) {
     await s.page("library");
@@ -127,13 +141,7 @@ export async function editSetup(s) {
     rig: { ...(p?.rig || world.defaults) },
   };
   const rig = config.rig;
-  let active = true,
-    seq = 0,
-    timer;
-  s.cancelInspect = () => {
-    active = false;
-    clearTimeout(timer);
-  };
+
   s.view?.changeView("arm");
   show("interface", true);
   show("loading", false);
@@ -376,7 +384,6 @@ export async function editSetup(s) {
       if (key === "line" || key === "guard") s.view?.changeView("cut");
     });
   bind("resetRig", () => {
-    s.cancelInspect();
     s.config = null;
     return editSetup(s);
   });

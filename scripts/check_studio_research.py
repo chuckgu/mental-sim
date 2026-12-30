@@ -259,7 +259,28 @@ def check(browser, port, folder=None, axe=None):
     get("#goalKey").wait_for()
     shot("target")
     save("L4 heat")
+    # The previous editor must be removed before a slow catalogue resolves.
+    pending = []
+
+    def slow_cases(route):
+        if route.request.post_data_json.get("op") == "cases":
+            pending.append(route)
+        else:
+            route.continue_()
+
+    page.route("**/api", slow_cases)
     goto("setup")
+    until("document.querySelector('#editor')?.offsetWidth > 0")
+    for _ in range(200):
+        if pending:
+            break
+        page.wait_for_timeout(20)
+    assert len(pending) == 1
+    try:
+        assert get("#rigFile").count() == 0, "Stale settings can consume an upload"
+    finally:
+        pending.pop().continue_()
+        page.unroute("**/api", slow_cases)
     get("#rigFile").set_input_files("benchmarks/synthetic-fit.json")
     click("applyRig")
     get("#create:enabled").wait_for()

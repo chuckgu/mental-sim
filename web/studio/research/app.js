@@ -487,7 +487,7 @@ async function page(name) {
   if (s.busy) return;
   stop();
   show("problem", false);
-  if (s.mode === "setup" && name !== "setup") s.cancelInspect?.();
+  if (s.mode === "setup") s.cancelInspect?.();
   if (s.mode !== name) s.leave?.();
   s.leave = null;
   const prev = s.mode;
