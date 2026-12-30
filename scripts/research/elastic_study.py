@@ -1,0 +1,104 @@
+"""Controlled VBD indentation comparisons. Each invocation runs one fresh model."""
+
+from dataclasses import asdict, replace
+import argparse
+import json
+from pathlib import Path
+
+from .indentation import Elastic
+from .newton_vbd import Protocol, compare, flat
+
+
+def conditions():
+    def case(*, pitch_mm=0.5, width_mm=10.0, device="cpu", **kwargs):
+        return replace(Protocol(), **kwargs), dict(
+            pitch_mm=pitch_mm, width_mm=width_mm, device=device
+        )
+
+    return dict(
+        standard=case(),
+        repeat=case(),
+        coarse=case(pitch_mm=1.0),
+        third=case(pitch_mm=1 / 3),
+        wide=case(width_mm=16.0),
+        wider=case(width_mm=24.0),
+        wide_third=case(width_mm=16.0, pitch_mm=1 / 3),
+        half_dt=case(dt_ms=1.0),
+        short=case(iterations=12),
+        long=case(iterations=48),
+        flexible=case(stiffness_n_m=500.0),
+        stiff=case(stiffness_n_m=2000.0),
+        undamped=case(damping=0.0),
+        gpu=case(device="cuda:0"),
+        gpu_repeat=case(device="cuda:0"),
+    )
+
+
+def assess(case, row):
+    p, options = conditions()[case]
+    if row["protocol"] != asdict(p) or any(row[k] != v for k, v in options.items()):
+        raise ValueError("Run does not match the reference condition")
+    load = row["mean"]["load_n"]
+    if not load > 0 or not row["min_j_at_endpoints"] > 0:
+        raise ValueError("Invalid deformation or load")
+    mismatch = abs(row["mean"]["support_n"] / load - 1)
+    drift = abs(row["drift_n"]) / load
+    geometry = row["max_geometry_gap_n"] / load
+    return dict(
+        difference_pct=100 * (load / row["bonded_n"] - 1),
+        support_gap_pct=100 * mismatch,
+        drift_pct=100 * drift,
+        balanced=bool(
+            mismatch <= 0.05
+            and drift <= 0.02
+            and geometry <= 0.02
+            and abs(row["unloaded_n"]) <= 1e-5
+            and row["sd"]["load_n"] / load <= 0.10
+        ),
+    )
+
+
+def summarize(directory):
+    runs = {}
+    for name in conditions():
+        row = json.loads((directory / f"{name}.json").read_text())
+        if row["material"] != asdict(Elastic()):
+            raise ValueError("Reference material mismatch")
+        runs[name] = dict(**row, metrics=assess(name, row))
+    return dict(
+        schema="drillbench.indentation/1",
+        newton="1.9.0",
+        warp="1.19.0",
+        runs=runs,
+        repeat=dict(
+            cpu=compare(runs["standard"], runs["repeat"]),
+            cuda=compare(runs["gpu"], runs["gpu_repeat"]),
+        ),
+    )
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("directory", type=Path)
+    group = cli.add_mutually_exclusive_group(required=True)
+    group.add_argument("--case", choices=conditions())
+    group.add_argument("--out", type=Path)
+    args = cli.parse_args()
+    path = args.directory
+    if args.out:
+        data = summarize(path)
+        args.out.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")
+        print(data["repeat"])
+        return
+    case = args.case
+    path.mkdir(exist_ok=True, parents=True)
+    p, options = conditions()[case]
+    row = flat(p, Elastic(), **options, record=path / f"{case}.npz")
+    print(case, row["digest"][:16], row["mean"], assess(case, row), flush=True)
+    (path / f"{case}.json").write_text(
+        json.dumps(row, indent=2, allow_nan=False) + "\n"
+    )
+
+
+if __name__ == "__main__":
+    main()
