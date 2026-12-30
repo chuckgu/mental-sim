@@ -2206,3 +2206,794 @@ td.title > small {
 #waveValues {
   margin-top: 13px;
 }
+
+.shortNav {
+  display: none;
+}
+.row > * {
+  min-width: 0;
+}
+#nav .brand img,
+.row > .icon {
+  flex-shrink: 0;
+}
+#status i,
+.subtitle i {
+  flex-shrink: 0;
+}
+#ranking .title strong,
+.pageHead h1 {
+  overflow-wrap: anywhere;
+}
+#ranking .title strong {
+  display: block;
+  max-width: 23em;
+  white-space: normal;
+}
+#problem,
+#toast {
+  max-width: calc(100vw - 24px);
+}
+#editor select {
+  width: 100%;
+}
+#editor #shape {
+  width: auto;
+}
+@media screen and (max-width: 1300px) {
+  #nav {
+    gap: 12px;
+  }
+  #nav nav {
+    gap: 1px;
+  }
+  #nav nav button {
+    padding-inline: 11px;
+  }
+  .cameraBar {
+    padding-inline: 6px;
+    gap: 4px;
+  }
+  .cameraButtons button,
+  .layers button {
+    padding-inline: 7px;
+  }
+  .headerRight {
+    gap: 0;
+  }
+  .pathControls {
+    gap: 9px;
+  }
+  .tableWrap td,
+  .tableWrap th {
+    padding-inline: 12px;
+  }
+}
+@media screen and (max-width: 1119px) {
+  :root {
+    --gap: 10px;
+  }
+  #nav {
+    padding-inline: 16px;
+    height: 56px;
+  }
+  #nav nav button {
+    padding-inline: 9px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .brand {
+    font-size: 16px;
+    gap: 7px;
+  }
+  #nav .brand img {
+    width: 22px;
+  }
+  .headerRight .rule {
+    display: none;
+  }
+  #device {
+    font-size: 11px;
+  }
+  #projectBar {
+    padding: 12px 0 3px;
+  }
+  .subtitle {
+    font-size: 12px;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .barActions {
+    gap: 6px;
+    flex: none;
+  }
+  .barActions button {
+    padding-inline: 9px;
+  }
+  .lab:not(.design .lab) {
+    grid-template-columns: minmax(0, 1fr) minmax(290px, 32%);
+    grid-template-rows: minmax(328px, 1fr) clamp(210px, 27vh, 318px);
+    min-height: 550px;
+    max-height: none;
+    flex: 1 0 auto;
+    height: clamp(550px, calc(100dvh - 342px), 896px);
+  }
+  .sensors {
+    grid-row: 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .inspector {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .design .lab {
+    grid-template-columns: minmax(0, 1fr) minmax(328px, 40%);
+    min-height: 704px;
+  }
+  #proof {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 12px 15px;
+  }
+  .cameraButtons,
+  .cameraActions,
+  .layers {
+    gap: 1px;
+  }
+  .cameraButtons button,
+  .layers button {
+    padding-inline: 5px;
+    font-size: 12px;
+    gap: 5px;
+  }
+  #panelTabs,
+  .cameraBar {
+    height: 43px;
+  }
+  .layers {
+    height: auto;
+    min-height: 39px;
+    flex-wrap: wrap;
+  }
+  .panelScroll {
+    padding: 12px 14px;
+  }
+  .sliderField {
+    grid-template-columns: minmax(76px, 1fr) minmax(54px, 1fr) 60px 30px;
+    gap: 5px;
+  }
+  #editorScroll {
+    padding: 12px 14px;
+  }
+  .editorHead,
+  .editorFoot {
+    padding: 11px 14px;
+  }
+  .editorHead h1 {
+    font-size: 17px;
+  }
+  #strip {
+    padding: 7px 10px;
+    flex-wrap: wrap;
+  }
+  .stripTools {
+    margin-left: auto;
+  }
+  #findings {
+    gap: 7px;
+  }
+  #findings button + button {
+    padding-left: 7px;
+  }
+  .player {
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  #command {
+    font-size: 11px;
+    gap: 6px;
+  }
+  #timelinePanel {
+    padding: 10px 12px 7px;
+  }
+  .pathControls {
+    gap: 9px;
+  }
+  .pathControls label {
+    gap: 4px;
+  }
+  .kpis > div {
+    padding-inline: 15px;
+  }
+  .pageHead {
+    gap: 14px;
+  }
+  .toolbar .row,
+  .shortcuts {
+    flex-wrap: wrap;
+  }
+}
+@media screen and (min-width: 831px) and (max-width: 1010px) {
+  #nav nav button .icon {
+    display: none;
+  }
+  #nav nav button {
+    font-size: 13px;
+    padding-inline: 8px;
+  }
+  #nav .brand em {
+    display: none;
+  }
+  #nav .brand {
+    font-size: 17px;
+  }
+  .cameraButtons button {
+    padding-inline: 4px;
+    font-size: 11.5px;
+  }
+  #command {
+    order: 4;
+    flex: 1 0 100%;
+    justify-content: center;
+  }
+  #proof .values div {
+    flex-wrap: wrap;
+  }
+  .presetRow {
+    gap: 4px;
+  }
+  .presetRow button {
+    font-size: 11.5px;
+    padding-inline: 6px;
+  }
+}
+@media screen and (max-width: 830px) {
+  #nav {
+    height: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 10px;
+    padding: 0 12px;
+  }
+  .brand,
+  .headerRight {
+    height: 48px;
+  }
+  .headerRight {
+    justify-content: end;
+  }
+  #nav nav {
+    grid-row: 2;
+    grid-column: 1/-1;
+    width: 100%;
+    height: 44px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  #nav nav button {
+    padding: 0;
+    gap: 5px;
+    font-size: 12px;
+  }
+  #sim,
+  .page {
+    padding-inline: 12px;
+  }
+  .page {
+    padding-top: 19px;
+  }
+  #sim {
+    gap: 10px;
+  }
+  #projectBar {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  #sim .lab {
+    display: contents;
+  }
+  #sim.design {
+    padding-top: 10px;
+  }
+  #sim .scene:not(.expanded):not(:fullscreen) {
+    height: clamp(320px, 65vw, 470px);
+    flex: none;
+  }
+  #sim .editor {
+    order: 2;
+    min-height: 0;
+  }
+  #editorScroll {
+    overflow: visible;
+  }
+  .editorHead,
+  .editorFoot {
+    padding: 12px 16px;
+  }
+  #editorScroll {
+    padding: 12px 16px;
+  }
+  #sim #proof {
+    order: 1;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+  }
+  #sim #timelinePanel {
+    order: 1;
+  }
+  #sim #strip {
+    order: 2;
+    justify-content: center;
+  }
+  #sim .sensors {
+    order: 3;
+    height: clamp(216px, calc(48vw + 52px), 354px);
+  }
+  #sim .inspector {
+    order: 4;
+  }
+  .panelScroll {
+    container-type: normal;
+    overflow: visible;
+    flex: 1 0 auto;
+  }
+  #signals {
+    min-height: 385px;
+    height: auto;
+  }
+  #signals #plot {
+    height: 145px;
+    flex: none;
+    min-height: 0;
+  }
+  .waveBar .row {
+    flex-wrap: wrap;
+  }
+  .transport {
+    width: auto;
+    justify-content: center;
+  }
+  .player {
+    justify-content: space-between;
+  }
+  #command {
+    order: 4;
+    flex: 1 0 100%;
+    justify-content: center;
+  }
+  #findings {
+    gap: 5px 12px;
+    justify-content: center;
+  }
+  #findings button + button {
+    border: 0;
+    padding: 0;
+  }
+  .stripTools {
+    margin-inline: auto;
+  }
+  .cameraButtons button,
+  .layers button {
+    font-size: 12px;
+  }
+  .sceneCaption {
+    font-size: 11px;
+  }
+  .pageHead {
+    margin-bottom: 16px;
+  }
+  .pageHead h1 {
+    font-size: 22px;
+  }
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    padding: 0;
+  }
+  .kpis > div {
+    padding: 14px;
+    gap: 5px;
+  }
+  .kpis > div:nth-child(even) {
+    border-right: 0;
+  }
+  .kpis > div:nth-child(n + 3) {
+    border-top: 1px solid var(--edge);
+  }
+  .kpis strong {
+    font-size: 19px;
+  }
+  .toolbar {
+    gap: 9px;
+    padding: 12px;
+  }
+  .chips {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  .chips button {
+    padding-inline: 8px;
+  }
+  .toolbar .row {
+    gap: 6px;
+  }
+  .samples {
+    grid-template-columns: 1fr;
+  }
+  .samples button {
+    padding: 14px;
+    min-height: 0;
+  }
+  .sampleHead {
+    flex-wrap: wrap;
+  }
+  .tableWrap {
+    scrollbar-gutter: auto;
+  }
+  .tableWrap table th,
+  .tableWrap table td {
+    padding: 11px 10px;
+  }
+  .tableWrap #ranking .title {
+    position: sticky;
+    left: 0;
+    background: var(--panel);
+    min-width: 128px;
+    max-width: 38vw;
+    z-index: 1;
+  }
+  .tableWrap #ranking th.title {
+    background: #14202c;
+  }
+  #ranking .title strong {
+    overflow-wrap: anywhere;
+  }
+  #ranking .entryDetail {
+    flex-wrap: wrap;
+  }
+  .tableNote,
+  .page details {
+    padding: 12px 14px;
+  }
+  .dialogFoot,
+  .sensorNav {
+    flex-wrap: wrap;
+  }
+  .legend {
+    gap: 5px 9px;
+  }
+  .modalBody {
+    padding: 16px;
+  }
+  .sensorView img {
+    height: min(76vw, 55dvh);
+  }
+  .waveStats div {
+    padding: 10px;
+  }
+  .waveStats strong {
+    font-size: 17px;
+  }
+  .waveStats span {
+    font-size: 11px;
+  }
+  #foot {
+    font-size: 10.5px;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    justify-content: center;
+    text-align: center;
+  }
+}
+@media screen and (max-width: 675px) {
+  #nav nav button {
+    flex-direction: column;
+    font-size: 11px;
+    gap: 4px;
+    font-weight: 520;
+  }
+  #nav nav {
+    height: 52px;
+  }
+  #nav nav button span:not(.shortNav) {
+    display: none;
+  }
+  .shortNav {
+    display: inline;
+  }
+  #projectBar {
+    gap: 10px;
+  }
+  #projectBar h1 {
+    font-size: 19px;
+    max-width: 68vw;
+  }
+  .nameGroup {
+    flex: 1 0 100%;
+  }
+  .subtitle {
+    font-size: 11.5px;
+    gap: 5px;
+  }
+  .barActions {
+    width: 100%;
+  }
+  .barActions button:not(.square) {
+    flex: 1;
+    padding-inline: 5px;
+    gap: 6px;
+    font-size: 12.5px;
+  }
+  .barActions button {
+    height: 37px;
+  }
+  #sim #proof {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .cameraBar {
+    height: 41px;
+    padding-inline: 5px;
+    gap: 3px;
+  }
+  .cameraButtons {
+    flex: auto;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .cameraButtons button {
+    flex: 1 0 auto;
+    padding-inline: 5px;
+    font-size: 11.5px;
+  }
+  .cameraActions {
+    gap: 0;
+    flex: none;
+  }
+  .cameraActions .square {
+    padding: 0;
+    min-width: 28px;
+    width: 28px;
+  }
+  #marks text {
+    font-size: 10px;
+  }
+  #viewTools {
+    right: 8px;
+    top: 8px;
+  }
+  #compass {
+    right: 9px;
+    bottom: 7px;
+    width: 48px;
+    height: 48px;
+  }
+  #scale {
+    left: 12px;
+    bottom: 13px;
+  }
+  .sceneCaption {
+    top: 10px;
+    left: 11px;
+    max-width: calc(100% - 48px);
+  }
+  .layers {
+    gap: 0 4px;
+    padding-block: 3px;
+  }
+  .layers button {
+    font-size: 11.5px;
+    gap: 4px;
+    padding: 0 4px;
+  }
+  .player {
+    justify-content: center;
+  }
+  .transport,
+  .pathControls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  #clock {
+    min-width: 75px;
+    margin: 0;
+    font-size: 14px;
+  }
+  #clock span {
+    font-size: 10px;
+  }
+  #speed {
+    margin: 0;
+  }
+  .pathControls {
+    padding: 0 5px;
+  }
+  #track {
+    margin: 16px 5px 0;
+    height: 24px;
+  }
+  .phase {
+    font-size: 10px;
+    line-height: 24px;
+  }
+  #ruler {
+    font-size: 10px;
+  }
+  .feedHead {
+    padding: 0 8px;
+    gap: 4px;
+    font-size: 11.5px;
+  }
+  .feedNote {
+    font-size: 10.5px;
+    gap: 3px;
+    padding: 0 7px;
+    white-space: normal;
+    line-height: 1.25;
+  }
+  .feed {
+    grid-template-rows: 32px minmax(0, 1fr) 33px;
+  }
+  .chips {
+    gap: 2px;
+  }
+  .chips button {
+    font-size: 11px;
+    padding-inline: 6px;
+  }
+  .toolbar .row .small,
+  .pageHead .row .small {
+    padding-inline: 6px;
+  }
+  .pageHead .row {
+    gap: 6px;
+  }
+  .pageHead button {
+    font-size: 12px;
+    padding: 0 9px;
+  }
+  .kpis strong small {
+    font-size: 11.5px;
+    display: block;
+    margin-top: 3px;
+  }
+  #sim,
+  .page {
+    padding-inline: 10px;
+  }
+  .dialogTop {
+    padding: 10px 12px 10px 15px;
+  }
+  .dialogTop h2 {
+    font-size: 17px;
+  }
+  .modalBody {
+    padding: 14px;
+  }
+  dialog.large,
+  dialog.xl {
+    max-width: calc(100vw - 12px);
+  }
+  .fields.two {
+    grid-template-columns: 1fr;
+  }
+  #editor .fields.two {
+    grid-template-columns: 1fr 1fr;
+  }
+  .checkList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .checkList label {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  .waveStats {
+    gap: 6px;
+  }
+  .waveStats div {
+    padding: 8px;
+  }
+  .waveStats strong {
+    font-size: 14px;
+  }
+  .waveStats span {
+    display: block;
+    min-height: 34px;
+  }
+  .wavePanel {
+    padding: 12px;
+  }
+  #wavePlot {
+    height: 140px;
+  }
+  #waveValues .values div {
+    flex-wrap: wrap;
+  }
+}
+@media screen and (max-width: 420px) {
+  .brand {
+    gap: 5px;
+    font-size: 15px;
+  }
+  .headerRight .small {
+    padding-inline: 5px;
+  }
+  #status {
+    gap: 0;
+    min-width: 28px;
+  }
+  #device {
+    display: none;
+  }
+  .headerRight #help {
+    padding: 0;
+  }
+  #language {
+    gap: 4px;
+  }
+  #editorScroll {
+    padding: 12px;
+  }
+  .sliderField {
+    grid-template-columns: minmax(80px, 1fr) minmax(42px, 1fr) 56px 29px;
+    gap: 5px;
+  }
+  .editorHead h1 {
+    font-size: 16px;
+  }
+  #sim .scene:not(.expanded):not(:fullscreen) {
+    height: 333px;
+  }
+  .cameraButtons button {
+    padding-inline: 4px;
+  }
+  #sim .sensors {
+    gap: 7px;
+  }
+  #timelinePanel {
+    padding: 9px;
+  }
+  #clock {
+    font-size: 13px;
+  }
+  #clock span {
+    display: none;
+  }
+  #clock {
+    min-width: 50px;
+  }
+  .pathControls {
+    gap: 5px;
+    padding: 0;
+  }
+  .pathControls button {
+    padding: 0 8px;
+  }
+  .transport .primary {
+    margin-inline: 2px;
+  }
+  .layers button {
+    font-size: 11px;
+    padding: 0 3px;
+  }
+  .layers i {
+    width: 6px;
+    height: 6px;
+  }
+  .feedNote {
+    font-size: 10px;
+  }
+  .waveBar > .row {
+    gap: 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    scroll-behavior: auto !important;
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}

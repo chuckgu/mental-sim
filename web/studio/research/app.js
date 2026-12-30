@@ -45,6 +45,13 @@ const nav = [
   ["studies", "chart-column", L("벤치마크", "Benchmark")],
   ["board", "list-checks", L("리더보드", "Leaderboard")],
 ];
+const shortNav = {
+  sim: L("시뮬레이터", "Sim"),
+  setup: L("시험대", "Rig"),
+  library: L("프로젝트", "Projects"),
+  studies: L("벤치마크", "Tests"),
+  board: L("리더보드", "Ranks"),
+};
 const cameras = [
   ["spine", L("척추", "Spine")],
   ["arm", L("로봇", "Robot")],
@@ -77,7 +84,7 @@ function layout() {
   $("shell").innerHTML = `
  <header id="nav" class="row">
  <div class="brand row"><img src="mark.svg" width="26" height="28" alt=""><span>DrillBench <em>Studio</em></span></div>
- <nav class="row" aria-label="${L("메인 메뉴", "Main menu")}">${nav.map(([key, im, t]) => `<button data-page="${key}">${icon(im, 16)}<span>${t}</span></button>`).join("")}</nav>
+ <nav class="row" aria-label="${L("메인 메뉴", "Main menu")}">${nav.map(([key, im, t]) => `<button aria-label="${t}" data-page="${key}">${icon(im, 16)}<span>${t}</span><span class="shortNav">${shortNav[key]}</span></button>`).join("")}</nav>
  <div class="headerRight row">
  <button id="status" class="ghost small" title="${L("실행 환경과 데이터 출처", "Runtime and sources")}"><i class="dot"></i><span id="device">Local</span></button>
  <span class="rule"></span>

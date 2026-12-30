@@ -1,0 +1,325 @@
+"""End-to-end acceptance in Chromium using public CTs and a disposable catalogue.
+
+Run with python -m scripts.check_studio_research after preparing all fixtures.
+Install Playwright and its Chromium build in a development environment first.
+"""
+
+import argparse
+import csv
+import io
+import json
+import time
+from pathlib import Path
+from zipfile import ZipFile
+
+import cv2
+import numpy as np
+from playwright.sync_api import sync_playwright
+
+from drillbench.studio.exchange import verify_bundle
+from drillbench.studio.sdk import make_entry, example_policy, read_tape
+from scripts.check_studio import running
+
+
+def check(browser, port, folder=None, axe=None):
+    base = f"http://127.0.0.1:{port}/"
+    page = browser.new_page(
+        viewport={"width": 1500, "height": 960}, accept_downloads=True
+    )
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on(
+        "response",
+        lambda r: errors.append((r.status, r.url)) if r.status >= 400 else None,
+    )
+    if axe:
+        page.add_init_script(script=axe.read_text())
+    page.set_default_timeout(45000)
+    page.add_init_script("window.print = () => { window.printReady = true }")
+    page.goto(base)
+    get = page.locator
+
+    def until(js, seconds=50):
+        # No eval / unsafe-eval in Studio's content security policy.
+        stop = time.monotonic() + seconds
+        while time.monotonic() < stop:
+            if page.evaluate(js):
+                return
+            page.wait_for_timeout(75)
+        raise AssertionError((js, errors, get("body").inner_text()[:750]))
+
+    def wait_scene(tick=None, policy=None, path=None):
+        until(
+            "document.body.getAttribute('aria-busy')==='false' && document.querySelector('#sim')?.dataset.tick != null"
+        )
+        target = (
+            "#sim"
+            + ("" if tick is None else f'[data-tick="{tick}"]')
+            + ("" if not policy else f'[data-policy="{policy}"]')
+            + ("" if not path else f'[data-branch="{path}"]')
+        )
+        get(target).wait_for()
+        until("""['scope','section'].every(k=>document.getElementById(k)?.naturalWidth)
+            && document.getElementById('gl').clientHeight > 160""")
+        assert not get("#lost").is_visible()
+        assert not get("#problem").is_visible()
+
+    def goto(name):
+        get(f"#nav [data-page={name}]").click()
+        get(f"#nav [data-page={name}][aria-pressed=true]").wait_for()
+
+    def click(id):
+        get("#" + id).click()
+
+    def download(id, name=None):
+        with page.expect_download() as job:
+            click(id)
+        b = job.value.path().read_bytes()
+        if folder and name:
+            (folder / name).write_bytes(b)
+        return b
+
+    def export(id, name=None):
+        click("export")
+        return download(id, name)
+
+    def shot(name, audit=False):
+        page.wait_for_timeout(230)
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), name
+        assert not errors, errors
+        if audit and axe:
+            violations = page.evaluate("""async ()=>(await axe.run(document,{runOnly:{type:'tag',
+                values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>
+                [v.id,v.nodes.slice(0,3).map(n=>n.target),v.nodes[0].failureSummary])""")
+            assert not violations, (name, violations)
+        if folder:
+            page.screenshot(path=folder / (name + ".png"), full_page=True)
+
+    def pdf(name):
+        page.evaluate("window.printReady=false")
+        click("export")
+        click("print")
+        until("window.printReady")
+        body = page.pdf(format="A4", print_background=True, prefer_css_page_size=True)
+        assert body[:4] == b"%PDF" and len(body) > 40_000
+        if folder:
+            (folder / name).write_bytes(body)
+        page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+
+    def save(title):
+        click("save")
+        get("#projectName").fill(title)
+        get("#notes").fill("local · public fixture only")
+        click("saveRevision")
+        get("dialog[open]").wait_for(state="hidden")
+
+    def upload(name, body):
+        get("#file").set_input_files(
+            dict(
+                name=name,
+                buffer=body,
+                mimeType="text/csv" if name.endswith(".csv") else "application/json",
+            )
+        )
+
+    wait_scene(85, "rig_access", "A")
+    print("Studio loaded", flush=True)
+    shot("spine", True)
+    for selector in ["arm", "detail", "cut", "interface"]:
+        click(selector)
+        shot(selector)
+    click("control")
+    wait_scene(85, "rig_access", "A")
+    until("document.getElementById('compare').value==='1'")
+    shot("comparison")
+    info = json.loads(export("resultJSON", "report.json"))
+    assert len(info["scores"]) == 2
+    assert info["traces"][0][85]["ligament_load"] > 0
+    assert info["traces"][1][85]["cut"] == 0
+    bundle = export("bundle", "frame.zip")
+    assert verify_bundle(bundle)
+    with ZipFile(io.BytesIO(bundle)) as z:
+        assert json.loads(z.read("report.json"))["scores"] == info["scores"]
+    pdf("report.pdf")
+    click("scopeZoom")
+    for name, depth in [("rgb", 8), ("depth", 16), ("tags", 8), ("section", 8)]:
+        get(f"[data-channel={name}]").click()
+        img = cv2.imdecode(
+            np.frombuffer(download("imageFile"), dtype="u1"), cv2.IMREAD_UNCHANGED
+        )
+        assert img.dtype.itemsize * 8 == depth and img.max() > img.min()
+        assert img.shape[:2] == ((640, 640) if name == "section" else (720, 720))
+    page.keyboard.press("Escape")
+    click("mechanics")
+    click("toPlane")
+    click("waveZoom")
+    shot("audit", True)
+    rows = list(
+        csv.DictReader(
+            io.StringIO(download("waveCSV", "mechanics.csv").decode("utf-8-sig"))
+        )
+    )
+    assert len(rows) == 5251
+    click("waveJump")
+    get("dialog[open]").wait_for(state="hidden")
+    wait_scene()
+    click("jump")
+    wait_scene(85)
+    click("spine")
+    save("L4 first <check>")
+    click("next")
+    wait_scene(86)
+    save("L4 second")
+    goto("library")
+    click("history0")
+    click("history1")
+    wait_scene(85)
+    save("L4 restored")
+    page.reload()
+    wait_scene(85)
+    goto("library")
+    get("#items").get_by_text("v3", exact=True).wait_for()
+    click("archive0")
+    get("#openProject0").wait_for(state="detached")
+    get('[data-arch="1"]').click()
+    click("archive0")
+    get("#archive0").wait_for(state="detached")
+    get('[data-arch="0"]').click()
+    click("openProject0")
+    wait_scene(85)
+    print("OK sensors, report, ZIP, 500 Hz and version recovery", flush=True)
+    tape = export("commandsCSV", "commands.csv")
+    assert read_tape(tape.decode("utf-8-sig")) == [
+        row["request"] for row in info["traces"][0][1:]
+    ]
+    upload("commands.csv", tape)
+    click("runCSV")
+    wait_scene(policy="recorded")
+    replay = json.loads(export("resultJSON"))
+    assert replay["scores"][0] == info["scores"][0]
+    save("L4 replay")
+    click("fork")
+    get("#action").select_option("lift")
+    get("#count").select_option("5")
+    click("runFork")
+    wait_scene(path="B")
+    branched = json.loads(export("downloadProject"))
+    assert branched["index"] == 1 and len(branched["project"]["paths"]) == 2
+    save("L4 branch")
+    goto("setup")
+    get("#rigFile").set_input_files("benchmarks/synthetic-fit.json")
+    click("applyRig")
+    get("#create:enabled").wait_for()
+    rig = json.loads(download("saveRig"))
+    assert rig["stiffness"] != 1
+    click("preset-tilted")
+    get("#create:enabled").wait_for()
+    shot("rig", True)
+    click("create")
+    wait_scene(policy="rig_access")
+    assert json.loads(export("downloadProject"))["project"]["rig"]["shape"] == "oval"
+    save("L4 oval")
+    print("OK CSV replay, branching, material fit, tilted rig", flush=True)
+    goto("studies")
+    click("batch")
+    get('input[name=lag][value="1"]').uncheck()
+    click("enqueue")
+    click("transition")
+    get("#transition.primary").wait_for()
+    click("transition")
+    get("#transition").wait_for(state="detached", timeout=90000)
+    click("report")
+    study = json.loads(download("studyJSON"))
+    assert study["done"] == study["total"] == len(study["results"]) == 2
+    assert all(r.get("score") for r in study["results"])
+    goto("board")
+    get("#ranking").wait_for()
+    get("[data-track=precision]").click()
+    get("[data-track=precision][aria-pressed=true]").wait_for()
+    shot("leaderboard", True)
+    click("review0")
+    get("#trial23").wait_for()
+    shot("study")
+    click("trial2")
+    wait_scene()
+    click("mechanics")
+    click("toPlane")
+    shot("precision")
+    page.keyboard.press("Escape")
+    goto("board")
+    entry = make_entry("quick", "sample-agent", example_policy)
+    upload("entry.json", json.dumps(entry).encode())
+    get("#studyTitle h1").wait_for()
+    get("#trial3").wait_for(timeout=90000)
+    get("#transition").wait_for(state="detached", timeout=90000)
+    click("toRank")
+    get("#ranking").get_by_text("sample-agent", exact=True).wait_for()
+    assert "sample-agent" in download("rankingCSV").decode()
+    print(
+        "OK job cancellation, resumption, benchmark drilldown and submission",
+        flush=True,
+    )
+    goto("sim")
+    for language in ["ko", "en"]:
+        if language == "en":
+            click("language")
+            get("html[lang=en]").wait_for()
+            wait_scene()
+        for tab, marker in [
+            ("sim", "#timeline"),
+            ("setup", "#create:enabled"),
+            ("library", "#items"),
+            ("studies", "#batch"),
+            ("board", "#ranking"),
+        ]:
+            goto(tab)
+            get(marker).wait_for()
+            for w, h in [
+                (320, 720),
+                (390, 844),
+                (768, 1024),
+                (1024, 768),
+                (1280, 720),
+                (1500, 960),
+            ]:
+                page.set_viewport_size({"width": w, "height": h})
+                shot(f"{language}-{tab}-{w}", w in (390, 1500))
+                if tab in ("sim", "setup"):
+                    assert get("#gl").bounding_box()["height"] >= 160
+        goto("sim")
+    assert not errors, errors
+    page.close()
+    print("OK both languages and six viewport sizes", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--out",
+        type=Path,
+        help="Optional destination for screenshots and public example outputs",
+    )
+    parser.add_argument(
+        "--axe",
+        type=Path,
+        help="Locally installed axe.min.js for automated WCAG checks",
+    )
+    args = parser.parse_args()
+    if args.out:
+        args.out.mkdir(parents=True, exist_ok=True)
+    with running(0) as port, sync_playwright() as pw:
+        b = pw.chromium.launch(
+            args=[
+                "--enable-unsafe-swiftshader",
+                "--use-angle=swiftshader",
+                "--use-gl=angle",
+            ]
+        )
+        try:
+            check(b, port, args.out, args.axe)
+        finally:
+            b.close()
+
+
+if __name__ == "__main__":
+    main()
