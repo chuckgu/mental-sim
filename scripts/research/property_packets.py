@@ -61,6 +61,23 @@ def prepare(tape, split):
     return src, digest(discharge(tape, base, 0.65))
 
 
+def size_statistics(volumes, n):
+    """Liquid-cell fractions are for the initial packet weights, before advection."""
+    cell = (1.0 / n) ** 3
+    if not volumes.size or not np.all(
+        (volumes > 0) & (volumes <= cell * 0.5 + 1.0e-15)
+    ):
+        raise ValueError("Unresolved discharge weight")
+    median = float(np.median(volumes))
+    return dict(
+        cell_mm3=cell,
+        mean_mm3=float(volumes.mean()),
+        median_mm3=median,
+        median_cell_fraction=median / cell,
+        max_cell_fraction=float(volumes.max()) / cell,
+    )
+
+
 def sample(tape, n, split, src, expected):
     opt = Resolution(
         pitch=1 / n, reflected=True, feedback=True, hindered_n=4.48, outlet_mm=0.65
@@ -70,7 +87,9 @@ def sample(tape, n, split, src, expected):
     if s["task"] != TASK or s["engine"] != MIXED or digest(r.source) != expected:
         raise RuntimeError("Changed transport input")
     m = s["mineral_mm3"]
-    return dict(
+    if max(s["max_flow_relative"], s["max_material_relative"]) > 1.0e-6:
+        raise RuntimeError("Fluid or packet budget failed")
+    row = dict(
         task=s["task"],
         engine=s["engine"],
         n=n,
@@ -85,12 +104,25 @@ def sample(tape, n, split, src, expected):
         max_flow_relative=s["max_flow_relative"],
         max_material_relative=s["max_material_relative"],
     )
+    if n == 9:
+        row.update(
+            mean_T=s["mean_transmission"],
+            wall_s=s["wall_s"],
+            size=size_statistics(r.source.volume_mm3, n),
+        )
+    return row
 
 
 def main():
     ap = ArgumentParser(description=__doc__)
     ap.add_argument("--original", type=Path, default=Path("benchmarks/properties.json"))
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument(
+        "--ninth",
+        type=int,
+        choices=(1, 8),
+        help="Run only the 1/9 mm extension at this volume divisor",
+    )
     args = ap.parse_args()
     if args.out.exists():
         ap.error("Output exists")
@@ -103,14 +135,31 @@ def main():
         and r["on"]
     }
     t = record(Experiment(width=0.0), capture=False)
-    inputs = {split: prepare(t, split) for split in (1, 8)}
+    splits = (args.ninth,) if args.ninth else (1, 8)
+    inputs = {split: prepare(t, split) for split in splits}
     runs = []
-    for n in (3, 6):
-        for split in (1, 8):
+    if args.ninth:
+        old = json.loads(args.original.with_name("property_packets.json").read_text())[
+            "trials"
+        ]
+        reference = [v for v in old if v["volume_divisor"] == args.ninth]
+        src, signature = inputs[args.ninth]
+        if {v["n"] for v in reference} != {3, 6} or any(
+            v["release"] != signature or v["packets"] != len(src.volume_mm3)
+            for v in reference
+        ):
+            raise RuntimeError("Different discharge from 1/3 and 1/6 mm")
+        print("packet sizes", size_statistics(src.volume_mm3, 9), flush=True)
+    for n in (9,) if args.ninth else (3, 6):
+        for split in splits:
             r = sample(t, n, split, *inputs[split])
-            if split == 1 and any(
-                r[k] != baseline[n][k]
-                for k in ("release", "corrections", "floor_mm3", "aspirated")
+            if (
+                not args.ninth
+                and split == 1
+                and any(
+                    r[k] != baseline[n][k]
+                    for k in ("release", "corrections", "floor_mm3", "aspirated")
+                )
             ):
                 raise RuntimeError("Could not reproduce archived baseline")
             print(n, split, r, flush=True)

@@ -195,3 +195,18 @@ class Decision(unittest.TestCase):
             comparison(base, bad)
         with self.assertRaisesRegex(ValueError, "paired"):
             comparison(base, {})
+
+
+class NinthGrid(unittest.TestCase):
+    def test_same_packet_different_fraction_of_cell(self):
+        from scripts.research.property_packets import size_statistics
+
+        v = np.array([0.0001, 0.00047, 0.0006])
+        a, b = [size_statistics(v, n) for n in (3, 9)]
+        self.assertAlmostEqual(a["median_mm3"], 0.00047)
+        self.assertAlmostEqual(b["mean_mm3"], v.mean())
+        self.assertAlmostEqual(b["max_cell_fraction"], 27 * a["max_cell_fraction"])
+        self.assertAlmostEqual(b["cell_mm3"], (1.0 / 9) ** 3)
+        self.assertAlmostEqual(b["median_cell_fraction"], 0.00047 * 729)
+        with self.assertRaises(ValueError):
+            size_statistics(np.array([0.001]), 9)

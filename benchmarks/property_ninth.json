@@ -1,0 +1,29 @@
+{
+  "path": "narrow",
+  "choice": "beside",
+  "trials": [
+    {
+      "task": "l4-lavage/1",
+      "engine": "atlas-l4-saline/6",
+      "n": 9,
+      "phase": 0,
+      "volume_divisor": 1,
+      "release": "61b9c3c5f6d6435a668bfd3d302e8b731d0c6c44542eab8c0e24d371f6df63fd",
+      "packets": 98937,
+      "corrections": 31.70780746689002,
+      "aspirated": 0.8893020389157243,
+      "floor_mm3": 0.1504017709318083,
+      "max_flow_relative": 3.7166287908723256e-08,
+      "max_material_relative": 7.517189238304415e-15,
+      "mean_T": 0.8038413937736183,
+      "wall_s": 2943.922024544794,
+      "size": {
+        "cell_mm3": 0.001371742112482853,
+        "mean_mm3": 0.0004805373727853655,
+        "median_mm3": 0.0006209164052435407,
+        "median_cell_fraction": 0.45264805942254127,
+        "max_cell_fraction": 0.49999937240065195
+      }
+    }
+  ]
+}
