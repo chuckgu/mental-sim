@@ -124,9 +124,7 @@ def quads(index):
     return np.concatenate((panels[:, [0, 1, 2]], panels[:, [0, 2, 3]]))
 
 
-def above(tissue, *, sectors=64, rings=12, lip=5):
-    from .current import BORE, OUTER
-
+def upper_faces(tissue):
     if tissue.name == "ligament":
         nodes = np.arange(len(tissue.rest)).reshape(2, 21, 22)[1]
     else:
@@ -139,6 +137,18 @@ def above(tissue, *, sectors=64, rings=12, lip=5):
     # Offsets are relative to first touch. A uniform contact radius cancels.
     if np.ptp(tissue.props[:, 1]) > 0:
         raise ValueError("Non-uniform contact radii")
+    return quads(nodes)
+
+
+def above(tissue, *, sectors=64, rings=12, lip=5):
+    from .current import BORE, OUTER
+
     return Aperture(
-        tissue.rest, quads(nodes), BORE, OUTER, sectors=sectors, rings=rings, lip=lip
+        tissue.rest,
+        upper_faces(tissue),
+        BORE,
+        OUTER,
+        sectors=sectors,
+        rings=rings,
+        lip=lip,
     )
