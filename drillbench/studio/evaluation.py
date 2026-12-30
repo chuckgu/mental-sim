@@ -2,13 +2,14 @@
 
 The published table holds one line per episode. Records and endoscope pictures
 stay on the computer that computed them. Without them the page still shows the
-table. Names come from the table, never from a request.
+table. A request can only name an episode of a table.
 """
 
 from bisect import bisect_left
 from functools import lru_cache
 import json
 from pathlib import Path
+import re
 from zipfile import ZipFile
 
 from ..atlas import BASE
@@ -17,6 +18,8 @@ from .directives import DIRECTIVES, LIFT_MM, check
 
 TABLE = BASE / "benchmarks/laminotomy.json"
 FOLDER = BASE / "runs/laminotomy"
+KINDS = ("evaluation", "practice")
+NAME = re.compile(r"[a-z0-9][a-z0-9._-]{0,39}")
 RADIUS_MM = 1.65
 
 
@@ -105,24 +108,54 @@ class Evaluation:
         self.folder = Path(folder or FOLDER)
         self.table = Path(table)
 
-    def board(self):
-        """The published table, and which episodes can be replayed here."""
-        t = load(self.table)
-        lines = [
-            dict(x, here=(self.folder / f"{x['case']}-{x['policy']}.json").is_file())
-            for x in t["episodes"]
-        ]
+    def _own(self, kind):
+        """Tables that `./studio laminotomy` left beside the recordings."""
+        return [load(path) for path in sorted(self.folder.glob(f"*.{kind}.json"))]
+
+    def _tables(self, kind):
+        public = kind == "evaluation" and self.table.is_file()
+        return ([load(self.table)] if public else []) + self._own(kind)
+
+    def board(self, kind=None):
+        """The published table with the policies of this computer beside it.
+
+        `mine` lists the latter, `other` those that met other code or another
+        device, and `here` tells which episodes can be replayed. Without a
+        `kind` the first set that has a table is shown.
+        """
+        sets = [k for k in KINDS if self._tables(k)]
+        kind = kind or next(iter(sets), None)
+        if kind not in sets:
+            raise Missing()
+        tables = self._tables(kind)
+        first, own = tables[0], self._own(kind)
+        differ = [t for t in own if t["profile"] != first["profile"]]
+        body = dict(first, cases={}, policies={}, episodes=[])
+        for t in tables:
+            body["cases"].update(t["cases"])
+            body["policies"].update(t["policies"])
+            for x in t["episodes"]:
+                path = self.folder / f"{x['case']}-{x['policy']}.json"
+                body["episodes"].append(dict(x, here=path.is_file()))
         limits = {k: dict(limit=d.limit, unit=d.unit) for k, d in DIRECTIVES.items()}
-        return dict(t, episodes=lines, directives=limits)
+        return dict(
+            body,
+            directives=limits,
+            set=kind,
+            sets=sets,
+            mine=[p for t in own for p in t["policies"]],
+            other=[p for t in differ for p in t["policies"]],
+        )
 
     def _record(self, case, policy):
-        lines = {(x["case"], x["policy"]): x for x in load(self.table)["episodes"]}
+        tables = [t for k in KINDS for t in self._tables(k)]
+        lines = {(x["case"], x["policy"]): x for t in tables for x in t["episodes"]}
         line = lines.get((case, policy))
-        if line is None:
+        if line is None or not (NAME.fullmatch(case) and NAME.fullmatch(policy)):
             raise Missing()
-        r = load(self.folder / f"{line['case']}-{line['policy']}.json")
+        r = load(self.folder / f"{case}-{policy}.json")
         if not r["checksum"].startswith(line["record"]):
-            raise ValueError("The record is not the published one")
+            raise ValueError("The record is not the one in the table")
         return r
 
     def episode(self, case, policy):

@@ -95,8 +95,19 @@ def results(folder):
         z.writestr("0003.jpg", b"picture")
     line = dict(case="c01", record="a" * 16)
     lines = [dict(line, policy=p) for p in ("careful", "force")]
-    (folder / "table.json").write_text(json.dumps(dict(episodes=lines)))
+    write(folder / "table.json", lines)
     return body, Evaluation(folder, folder / "table.json")
+
+
+def write(path, lines, code="one"):
+    """A table with the parts that the page merges."""
+    table = dict(
+        profile=dict(code=code),
+        cases={x["case"]: dict(below="dura") for x in lines},
+        policies={x["policy"]: dict(success=0) for x in lines},
+        episodes=lines,
+    )
+    path.write_text(json.dumps(table))
 
 
 class Folder(unittest.TestCase):
@@ -122,10 +133,46 @@ class Folder(unittest.TestCase):
             # A record that was changed or run again is not the published one.
             body["checksum"] = "b" * 64
             (folder / "c01-careful.json").write_text(json.dumps(body) + "\n")
-            with self.assertRaisesRegex(ValueError, "published"):
+            with self.assertRaisesRegex(ValueError, "not the one in the table"):
                 e.episode("c01", "careful")
             with self.assertRaises(Missing):
                 Evaluation(folder, folder / "none.json").board()
+
+    def test_own_policies_stand_beside_the_published_ones(self):
+        with TemporaryDirectory() as name:
+            folder = Path(name)
+            body, e = results(folder)
+            b = e.board()
+            self.assertEqual((b["mine"], b["sets"]), ([], ["evaluation"]))
+            with self.assertRaises(Missing):
+                e.board("practice")
+
+            mine = dict(body, policy="lab-v1", film=None, checksum="c" * 64)
+            for case in ("c01", "p03"):
+                (folder / f"{case}-lab-v1.json").write_text(
+                    json.dumps(dict(mine, case=case))
+                )
+            own = [dict(case="c01", policy="lab-v1", record="c" * 16)]
+            write(folder / "lab-v1.evaluation.json", own, code="two")
+            write(folder / "lab-v1.practice.json", [dict(own[0], case="p03")])
+            b = e.board()
+            self.assertEqual(b["policies"].keys(), {"careful", "force", "lab-v1"})
+            self.assertEqual((b["mine"], b["other"]), (["lab-v1"], ["lab-v1"]))
+            self.assertEqual(b["sets"], ["evaluation", "practice"])
+            self.assertEqual(b["episodes"][-1], dict(own[0], here=True))
+            b = e.board("practice")
+            self.assertEqual((list(b["cases"]), b["other"]), (["p03"], []))
+            self.assertEqual(e.episode("p03", "lab-v1")["frames"], 0)
+
+            # A participant can look at practice before any table is published.
+            (folder / "table.json").unlink()
+            (folder / "lab-v1.evaluation.json").unlink()
+            b = e.board()
+            self.assertEqual((b["set"], b["sets"]), ("practice", ["practice"]))
+            self.assertEqual(b["mine"], ["lab-v1"])
+            (folder / "lab-v1.practice.json").unlink()
+            with self.assertRaises(Missing):
+                e.board()
 
     def test_the_page_reads_them_over_http(self):
         from drillbench.studio.serve import Server, Service, StudioHTTP

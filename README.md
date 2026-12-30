@@ -66,6 +66,13 @@ python3 examples/research/client.py --track quick --agent lab-v1 --out lab.json 
 python3 examples/research/client.py --case 005 --lag-ms 100 --rgb-every 5 --out local-run.json
 ```
 
+A policy that sees and feels can take the closed-loop task instead. It receives the endoscope picture and the forces of the arm ten times a second, commands the burr, the suction tube and the water, and decides whether to go on or hand over. The [second client](examples/research/laminotomy.py) uses only the standard library. [Messages, ten practice cases and what is scored](docs/product/research/LAMINOTOMY.md)
+
+```bash
+python3 examples/research/laminotomy.py --folder .build/mine --practice --case p05
+./studio serve --evaluation .build/mine
+```
+
 Use the quick track to test integration. The same demonstration policy passed 4/4 quick trials and 2/24 precision trials. Evaluate the conditions and failure traces alongside the overall score.
 
 ## Run an evaluation event

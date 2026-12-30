@@ -240,7 +240,14 @@ def run(args):
         else:
             doctor(codes)
     elif action == "serve":
-        serve.main(["--workspace", str(path), "--port", str(args.port)])
+        options = ["--workspace", str(path), "--port", str(args.port)]
+        if args.evaluation:
+            options += ["--evaluation", str(args.evaluation)]
+        serve.main(options)
+    elif action == "laminotomy":
+        from scripts.research.laminotomy_outside import evaluate
+
+        evaluate(args)
     elif action == "mill":
         from .lamina import Experiment, Lamina
         from .sweep import simulate, archive
@@ -545,9 +552,19 @@ def parser():
         "Check fixtures, native kernel, physics and first RGB frame",
         track="all",
     )
-    sub("serve", "Start the loopback web app", store=True).add_argument(
-        "--port", type=int, default=8780
+    cmd = sub("serve", "Start the loopback web app", store=True)
+    cmd.add_argument("--port", type=int, default=8780)
+    cmd.add_argument(
+        "--evaluation", type=Path, help="Folder with recorded laminotomy episodes"
     )
+    cmd = sub("laminotomy", "Score an outside policy that opens a lamina by sight")
+    cmd.add_argument("--agent", required=True, help="Name of the policy in the table")
+    cmd.add_argument("--folder", type=Path, required=True, help="Keeps finished cases")
+    cmd.add_argument(
+        "--practice", action="store_true", help="Ten other cases, for development"
+    )
+    cmd.add_argument("--case", nargs="*", help="Labels such as c01, all by default")
+    cmd.add_argument("--timeout", type=float, default=60.0, help="Seconds per answer")
     sub("rig", "Write the default editable rig configuration", out="required")
     sub("protocol", "Write a benchmark protocol", out="required", track=True)
     cmd = sub(

@@ -325,7 +325,7 @@ class Service:
                     self.worker.start()
                 return item
         if op == "evaluation":
-            return self.evaluation.board()
+            return self.evaluation.board(d.get("set"))
         if op == "evaluation-episode":
             return self.evaluation.episode(d["case"], d["policy"])
         if op == "mill-progress":

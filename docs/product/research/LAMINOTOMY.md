@@ -54,6 +54,45 @@ while not env.done:
 print(env.result()["verdict"])
 ```
 
+## 내 정책 연결하기
+
+모델이 다른 환경에 있어도 된다. 정책 프로세스가 Studio를 자식으로 띄우고 표준입출력으로
+한 줄씩 주고받는다. [표준 라이브러리 예제](../../../examples/research/laminotomy.py)의
+`steps`를 바꾸거나, 같은 규격을 다른 언어로 구현한다. 예제는 힘만 보고 깎는다.
+
+```sh
+python3 examples/research/laminotomy.py --folder .build/mine --practice --case p05
+python3 examples/research/laminotomy.py --folder .build/mine --agent lab-v1
+./studio serve --evaluation .build/mine
+```
+
+`--practice`는 평가와 겹치지 않는 조건 열 개(p01~p10)다. 아래 기준값을 정한 바로 그
+조건이다. 평가 조건 열여덟 개는 마지막에 한 번만 쓴다. 끝난 조건은 폴더에 남고,
+다시 실행하면 이어서 한다.
+
+형식 이름은 `drillbench.laminotomy-stream/1`이다. 메시지는
+[기존 스트림](STREAM.md)과 같은 순서로 오간다.
+
+|Studio가 보내는 줄|내용|
+|---|---|
+|`hello`|`plan`(계획선, 두께, 오차 범위, 시간 제한), `camera`(보정값), `arm`(열 이름과 간격), `water`(처음 물 설정), `episodes`, `timeout_s`|
+|`observe`|`id`, `episode`, `obs`. `obs`는 위 표의 관측과 같고 화면은 `rgb_png`(Base64 PNG)다. `time_s`가 0이면 새 조건이다.|
+|`terminal`|조건이 끝났다. `end`는 `report`, `timeout`, `tissue_contact` 같은 이유다. 판정은 알려 주지 않는다.|
+|`complete`|모든 조건이 끝났다.|
+
+`observe`마다 한 줄로 답한다. 답이 올 때까지 시뮬레이션은 멈춰 있다. 60초
+(`--timeout`) 안에 답이 없거나, 항목이 빠지거나 남으면 이유를 적고 끝낸다.
+
+```json
+{"id":0,"arm":{"target_mm":[-1.2,-0.9,2.9],"speed_mm_s":5.0,"rpm":0.0},"water":{"mouth_mm":[1.75,-2.43,0.8],"height_cm":50.0,"valve":true,"vacuum_mmhg":-80.0,"irrigation":true}}
+{"id":412,"report":{"outcome":"handoff","tissue":"dura","bleeding":"unchecked"}}
+```
+
+기준 정책을 이 길로 연결해도 안에서 돌린 것과 화면, 신호, 판정이 모두 같다.
+[시험](../../../tests/test_research_laminotomy_outside.py)으로 확인한다. 정책은 다른
+프로세스라서 숨은 값에 닿을 수 없다. 다만 조건표와 코드가 공개돼 있으므로 이것만으로
+부정행위를 막지는 못한다.
+
 ## 시편
 
 8×10×6 mm 후궁 블록을 단단한 연조직 모사체가 둘러싼다. 물과 화면이 **같은 높이
@@ -222,10 +261,12 @@ python -m scripts.research.laminotomy_report .build/laminotomy --out .build/lami
 `--film`을 붙여 남긴 기록은 화면으로 다시 볼 수 있다. 폴더를 지정하고 Studio를 연다.
 
 ```sh
-DRILLBENCH_EVALUATION=.build/laminotomy ./studio serve
+./studio serve --evaluation .build/laminotomy
 ```
 
 **벤치마크 > 후궁을 열고 판단하기**에서 같은 숨은 조건을 만난 두 정책을 나란히
 재생한다. 정책이 받은 내시경 화면, 지시마다 지켰는지와 어긴 시각, 남은 뼈와 투과율,
 버 하중이 한 시간축에 있다. [결과표](../../../benchmarks/laminotomy.json)에 적힌
-기록만 연다. 기록이 없는 컴퓨터에서는 결과표만 보인다.
+기록만 연다. 기록이 없는 컴퓨터에서는 결과표만 보인다. 내 정책의 폴더를 지정하면
+내 정책이 맨 위에 나오고, 연습 조건은 따로 볼 수 있다. 결과표와 코드나 장치가
+다르면 표 아래에 적는다.

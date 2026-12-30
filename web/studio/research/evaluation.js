@@ -132,7 +132,7 @@ const words = (note) => {
     const m = note.match(test);
     if (m) return text(m);
   }
-  return note || L("시작", "Start");
+  return note;
 };
 const outcome = (e) => (e.success ? "good" : e.harm ? "harm" : "rest");
 const glyph = {
@@ -151,6 +151,9 @@ function verdict(e) {
   if (e.unchecked_bleed) return L("출혈을 확인하지 않음", "Bleeding left unchecked");
   return verdicts[e.verdict] || e.verdict;
 }
+// Policies of this computer first, then the published ones in a fixed order.
+const listed = () => [...board.mine, ...Object.keys(policies).filter((p) => !board.mine.includes(p) && board.policies[p])];
+const named = (p) => policies[p] || html(p);
 const line = (c, p) => board.episodes.find((e) => e.case === c && e.policy === p);
 const bleed = (c) => {
   const x = board.cases[c].lesion;
@@ -177,7 +180,7 @@ function layout() {
     <div class="row"><h1 id="title">${L("후궁을 열고 판단하기", "Open a lamina and decide")}</h1><span id="draft" class="quiet">${L("가상 시편 · 연구용", "Synthetic sample")}</span></div>
     <div class="row subtitle" id="context"></div>
    </div>
-   <div class="barActions row">${btn("table", "table-2", L("표로 보기", "Table"))}${btn("download", "download", "JSON")}</div>
+   <div class="barActions row"><div class="chips" id="sets" hidden></div>${btn("table", "table-2", L("표로 보기", "Table"))}${btn("download", "download", "JSON")}</div>
   </div>
   <div class="stage panel" id="stage">
    ${["a", "b"]
@@ -213,7 +216,7 @@ function layout() {
 
 function drawMatrix() {
   const cs = order(),
-    names = Object.keys(policies).filter((p) => board.policies[p]);
+    names = listed();
   const n = (t) => cs.filter((c) => board.cases[c].below === t).length;
   const start = cs.findIndex((c) => board.cases[c].below === "dura");
   const sep = (i) => (i === start ? " group" : "");
@@ -238,7 +241,7 @@ function drawMatrix() {
    <tbody>${names
      .map((p) => {
        const t = board.policies[p];
-       return `<tr data-row="${p}"><th scope="row">${policies[p]}</th>${cs
+       return `<tr data-row="${p}"><th scope="row">${named(p)}</th>${cs
          .map((c, i) => {
            const e = line(c, p);
            if (!e) return `<td class="cell${sep(i)}"></td>`;
@@ -260,7 +263,7 @@ function drawMatrix() {
   all("[data-cell]").forEach((el) => {
     const [c, p] = el.dataset.cell.split("/"),
       e = line(c, p);
-    const label = `${policies[p]} · ${outcomes[outcome(e)]} · ${verdict(e)} · ${fmt(e.time_s, 1)} s`;
+    const label = `${named(p)} · ${outcomes[outcome(e)]} · ${verdict(e)} · ${fmt(e.time_s, 1)} s`;
     el.title = label + (e.here ? "" : L("\n이 컴퓨터에 영상 기록이 없습니다.", "\nNo recording on this computer."));
     el.setAttribute("aria-label", label);
     // The first choice replaces A. With Shift or Alt it replaces B.
@@ -302,9 +305,9 @@ async function choose(c, picks = {}, at = null) {
     $("policy-" + x).innerHTML = options(
       [
         ...(x === "b" ? [["", L("비교 안 함", "No comparison")]] : []),
-        ...Object.keys(policies)
+        ...listed()
           .filter((p) => line(c, p))
-          .map((p) => [p, policies[p]]),
+          .map((p) => [p, named(p)]),
       ],
       chosen[x] || "",
     );
@@ -494,7 +497,7 @@ async function display(i, token = sequence) {
     $("eye-" + side).classList.toggle("over", over);
     $("note-" + side).textContent = over
       ? L("끝 · ", "End · ") + verdict(e.summary)
-      : words(s.note[Math.min(j + 1, s.note.length - 1)]);
+      : words(s.note[Math.min(j + 1, s.note.length - 1)]) || (j ? "" : L("시작", "Start"));
     $("read-" + side).textContent = [
       L("투과율 ", "View ") + fmt(s.light_pct[j], 0) + " %",
       fmt(s.load_n[j], 1) + " N",
@@ -513,7 +516,13 @@ async function display(i, token = sequence) {
   $("chart").setAttribute("aria-valuetext", fmt(t, 1) + " s");
   $("clock").innerHTML = `${fmt(t, 1)} <span>/ ${fmt(scale.span, 1)} s</span>`;
   drawRules(t);
-  const q = new URLSearchParams({ case: chosen.case, a: chosen.a, ...(chosen.b ? { b: chosen.b } : {}), t: fmt(t, 1) });
+  const q = new URLSearchParams({
+    ...(board.set === board.sets[0] ? {} : { set: board.set }),
+    case: chosen.case,
+    a: chosen.a,
+    ...(chosen.b ? { b: chosen.b } : {}),
+    t: fmt(t, 1),
+  });
   if (!playing) history.replaceState(null, "", "/evaluation?" + q);
 }
 
@@ -620,16 +629,20 @@ function asTable() {
 
 function begin(params) {
   const has = (p) => p && board.policies[p];
-  const cs = order();
-  // Show a pair that ends differently, where one of them has a recording.
-  const pair = cs
-    .flatMap((c) => ["no_look", "force", "no_clear", "plan"].map((b) => [c, b]))
-    .find(([c, b]) => line(c, "careful")?.success && line(c, b)?.harm && line(c, b).here && line(c, "careful").here);
-  const c = board.cases[params.get("case")] ? params.get("case") : pair?.[0] || cs[0];
-  const a = has(params.get("a")) ? params.get("a") : "careful";
-  const b = params.has("a") ? (has(params.get("b")) ? params.get("b") : null) : pair?.[1] || null;
-  const e = line(c, a);
-  const t = params.has("t") ? +params.get("t") : (e?.through_s ?? 0);
+  const cs = order(),
+    own = board.mine[0];
+  // An own policy beside the reference. Without one, a pair that ends differently.
+  const pairs = own
+    ? cs.map((c) => [c, own, has("careful") ? "careful" : null])
+    : cs.flatMap((c) => ["no_look", "force", "no_clear", "plan"].map((b) => [c, "careful", b]));
+  const differ = (a, b) => a.success && b?.harm && b.here;
+  const [c0, a0, b0] = pairs.find(
+    ([c, a, b]) => line(c, a)?.here && (own || differ(line(c, a), line(c, b))),
+  ) || [cs[0], listed()[0], null];
+  const c = board.cases[params.get("case")] ? params.get("case") : c0;
+  const a = has(params.get("a")) ? params.get("a") : a0;
+  const b = params.has("a") ? (has(params.get("b")) ? params.get("b") : null) : b0;
+  const t = params.has("t") ? +params.get("t") : (line(c, a)?.through_s ?? 0);
   return choose(c, { a, b }, Math.round(10 * (Number.isFinite(t) ? t : 0)));
 }
 
@@ -649,8 +662,9 @@ async function start() {
       return warn(L("브라우저 저장소를 확인하세요.", "Browser storage unavailable."));
     location.reload();
   };
+  const query = new URLSearchParams(location.search);
   try {
-    board = await api("evaluation");
+    board = await api("evaluation", query.has("set") ? { set: query.get("set") } : {});
   } catch (error) {
     $("stage").innerHTML =
       `<div class="empty">${icon("chart-column", 38)}<h2>${L("아직 공개된 평가가 없습니다", "No published evaluation yet")}</h2></div>`;
@@ -661,10 +675,25 @@ async function start() {
   $("context").innerHTML =
     `${L("내시경 화면과 팔의 힘만 받는다", "Only the endoscope picture and the forces of the arm")}<i></i>${L("정책", "Policies")} ${Object.keys(board.policies).length}<i></i>${L("숨은 조건", "Hidden cases")} ${n}`;
   $("build").textContent = board.task;
+  $("sets").hidden = board.sets.length < 2;
+  $("sets").innerHTML = board.sets
+    .map((s) => {
+      const text = { evaluation: L("평가 조건", "Evaluation"), practice: L("연습 조건", "Practice") }[s];
+      return `<button data-set="${s}" class="${s === board.set ? "on" : ""}" aria-pressed="${s === board.set}">${text}</button>`;
+    })
+    .join("");
+  all("[data-set]").forEach((el) => (el.onclick = () => location.assign("?set=" + el.dataset.set)));
   $("scope").textContent = L(
     "합성 시편의 공학 시험입니다. 같은 조건을 만난 정책을 비교할 때만 쓰세요. 성공한 횟수는 수술 성공률이 아닙니다.",
     "An engineering test on synthetic specimens. Use it to compare policies that met the same cases. Counts are not surgical success rates.",
   );
+  if (board.other.length)
+    $("scope").textContent +=
+      " " +
+      L(
+        `다른 판의 코드나 다른 장치에서 계산한 정책: ${board.other.join(", ")}`,
+        `Computed with other code or on another device: ${board.other.join(", ")}`,
+      );
   $("case").innerHTML = options(
     order().map((c) => [
       c,
@@ -728,6 +757,6 @@ async function start() {
     drawChart();
     if (sides().length && !playing) safe(display)(k);
   }).observe(chart);
-  await begin(new URLSearchParams(location.search));
+  await begin(query);
 }
 safe(start)();
