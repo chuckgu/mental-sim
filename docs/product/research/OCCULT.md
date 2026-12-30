@@ -141,3 +141,47 @@ mmHg다. 높이와 저항에 따른 차이를 확인하기 위한 값이다.
 실패라면 세 종료 절차에 모두 같은 종료 결과를 남긴다. 동일한 조건에서
 모든 지령이 같은 실행은 한 번 계산하고 공개 관측만으로 다른 정책의 지령을
 재현해 일치할 때만 공유한다. 공유한 부분은 독립 반복으로 세지 않는다.
+
+## 정책 하나 실행하기
+
+[시뮬레이터](../../../drillbench/studio/occult.py) · [기준 정책](../../../scripts/research/occult_policy.py) · [회로와 종료 시험](../../../tests/test_research_occult.py) · [정책 시험](../../../tests/test_research_occult_policy.py)
+
+저장소 루트의 연구 실행 환경에서 실행한다. `inspect`는 매 관측 시점에
+정책을 한 번 호출한다. 아래 예시는 첫 번째 쌍의 출혈 조건을 사용한다.
+기계 궤도는 같은 설정의 여러 시도에 재사용할 수 있다.
+
+```python
+from drillbench.studio.occult import inspect
+from drillbench.studio.wet import irrigate
+from scripts.research.occult_policy import Policy, fixtures
+
+tape = irrigate(capture=False)
+policy = Policy("colour50", "release")
+case = next(fixtures())
+trial = inspect(tape, policy, scenario=case.scenario(), mode=policy.mode)
+for key in ("finish", "completed", "latent_bleed_ml_min", "missed_bleed"):
+    print(key, trial.summary[key])
+```
+
+사용자 정책은 `Control(...)` 또는 `finish(...)`를 반환한다.
+`Control(irrigation=False, valve=False, mouth_mm=o.mouth_mm,
+height_cm=o.height_cm)`는 관과 수액을 현재 위치에 두고 두 밸브를 잠근다.
+한 번의 이동 지령은 100 ms 동안 유효하다. `irrigation`과 `valve`는
+직전 지령이다. 두 지령이 모두 꺼져도 압력은 즉시 사라지지 않는다.
+
+|`mode`|추가 관측|
+|---|---|
+|`rgb`|없음|
+|`pressure`|`pressure_mmhg`|
+|`flow`|`inlet_ml_min`, `portal_ml_min`, `suction_ml_min`|
+
+기본 관측의 RGB는 `transmission_rgb`다. 상태를 한 단계씩 제어하려면
+`Entry`의 `observe()`, `step(action)`, `done`을 사용하고 종료 뒤에
+`result()`를 호출한다. 시험 관리자가 보는 `trace`에는 숨은 정답을
+재계산할 수 있는 측정값이 있다. 참가 정책에는 매번 불변 관측 객체만
+전달한다. 같은 Python 프로세스에서 신뢰하는 정책으로 계산하는 연구용
+인터페이스다. 외부 코드의 메모리 접근을 막는 격리 환경은 제공하지 않는다.
+
+```sh
+python -m unittest discover -s tests -p 'test_research_occult*.py'
+```
