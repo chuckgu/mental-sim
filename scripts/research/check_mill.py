@@ -89,6 +89,42 @@ def check(browser, port, folder=None, *, theme="light", axe=None, bleed=False):
         assert not observed["faded"] and min(observed["frames"]) > 0, observed
         print("Playback", theme, observed, flush=True)
 
+    def check_waiting(name):
+        # A first wet run takes minutes. Meanwhile the page must name the run
+        # being computed and must not show two broken pictures.
+        get("#path").wait_for()
+        seen = p.evaluate("""() => ({
+            busy: document.body.getAttribute("aria-busy") === "true",
+            path: document.getElementById("path").value,
+            figures: document.getElementById("build").textContent !== "" ||
+                getComputedStyle(document.getElementById("signals")).visibility === "hidden",
+            broken: ["scope", "section"].filter(id => {
+                const e = document.getElementById(id);
+                return !e.hasAttribute("src") && getComputedStyle(e).visibility !== "hidden";
+            })})""")
+        if seen["busy"]:
+            assert seen["path"] == name and not seen["broken"], seen
+            assert seen["figures"], "Readings shown before the first result"
+
+    def check_pace():
+        # At 1x, recorded and wall time agree even when the server draws late.
+        assert get("#speed").input_value() == "1"
+        p.click("#play")
+        pace = p.evaluate("""() => new Promise(done => {
+            const clock = document.getElementById("clock"), marks = [];
+            const w = new MutationObserver(() => {
+                marks.push([performance.now() / 1000, parseFloat(clock.textContent)]);
+                const [a, b] = [marks[0], marks.at(-1)];
+                if (b[0] - a[0] < 3) return;
+                w.disconnect();
+                done({pace: (b[1] - a[1]) / (b[0] - a[0]), frames: marks.length});
+            });
+            w.observe(clock, {childList: true, subtree: true, characterData: true});
+        })""")
+        p.click("#play")
+        assert 0.85 < pace["pace"] < 1.12, pace
+        print("Pace", theme, pace, flush=True)
+
     if bleed:
         for open_valve, name in [
             (True, "wet-sweep-bleed"),
@@ -97,6 +133,7 @@ def check(browser, port, folder=None, *, theme="light", axe=None, bleed=False):
             start = time.monotonic()
             if open_valve:
                 p.goto(base + "?lab=milling&preset=" + name)
+                check_waiting(name)
                 if theme == "dark":
                     p.click("#theme")
                     get("html[data-theme=dark]").wait_for()
@@ -228,6 +265,7 @@ def check(browser, port, folder=None, *, theme="light", axe=None, bleed=False):
             p.goto(base + "?lab=milling&preset=" + name)
         else:
             get("#path").select_option(name)
+        check_waiting(name)
         wait_run(name)
         counts = p.evaluate("window.wetCounts")
         if time.monotonic() - start > 10:
@@ -281,12 +319,13 @@ def check(browser, port, folder=None, *, theme="light", axe=None, bleed=False):
         capture("wet-cut-" + path)
         seek(12)
         assert get("#valueDot").get_attribute("visibility") == "hidden"
-        assert "—" in get("#reading").text_content()
+        assert get("#reading").text_content() == "절삭 후 측정"
         assert "—" in get("#scopeNote").text_content()
         get("#metric").select_option("transmission_pct")
         assert get("#valueDot").get_attribute("visibility") == "visible"
         capture("wet-cloud-" + path)
         check_strength()
+        check_pace()
         p.click("#detail")
         p.click("#end")
         get(f'#sim[data-tick="{final}"]').wait_for()

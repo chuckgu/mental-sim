@@ -107,7 +107,7 @@ const measures = () => (hasBlood() ? perfusion : replay.fluid ? fluid : mechanic
 let metrics = mechanical;
 const pct = (x) => (x == null ? "—" : fmt(x, 1) + "%");
 const seconds = (t) => fmt(t, 3) + " s";
-const title = L("L4 후궁 쓸기", "L4 lamina milling");
+const title = L("L4 후궁 절삭", "L4 lamina milling");
 const volume = (x) => fmt(x, 2) + " mm³";
 const loadingIds = [
   "timeline",
@@ -243,7 +243,10 @@ function inspect() {
     $("valueDot").setAttribute("visibility", r[key] == null ? "hidden" : "visible");
     if (r[key] != null) $("valueDot").setAttribute("cy", 115 - (105 * r[key]) / +$("plot").dataset.high);
     if (key === "load_n") $("along").textContent = labels.alarm + " " + fmt(r.alarm_n) + " N";
-    $("reading").innerHTML = value(key);
+    const blank = r[key] == null;
+    $("reading").classList.toggle("blank", blank);
+    $("reading").innerHTML =
+      blank && key.startsWith("floor_") ? L("절삭 후 측정", "After cutting") : value(key);
     $("measures").innerHTML = Object.keys(measures())
       .slice(0, 6)
       .map(
@@ -274,6 +277,7 @@ function report() {
       ? L("L4 · 세척", "L4 · Lavage")
       : "L4 · M1";
   $("build").textContent = s.engine + "  ·  " + s.task;
+  $("signals").classList.remove("pending");
   const grainButton = document.querySelector('[data-layer="93"]');
   grainButton.title = wash ? L("부유 입자", "Suspended particles") : L("방출 입자", "Emitted grains");
   grainButton.lastChild.nodeValue = grainButton.title;
@@ -479,18 +483,27 @@ function play() {
   if (was || busy || !replay) return;
   toggle(true);
   const token = sequence,
-    last = replay.trace.length - 1;
-  let next = index === last ? 0 : index + 1;
+    trace = replay.trace,
+    last = trace.length - 1;
+  let next = index === last ? 0 : index + 1,
+    due = trace[next].time_s,
+    mark = performance.now();
+  // The selected rate is a promise about time. When frames arrive later than
+  // they were recorded, leave some out; never play the wash in slow motion.
   const step = async () => {
     if (token !== sequence) return;
-    const start = performance.now();
     try {
       await display(next, token);
       if (token !== sequence) return;
       if (next === last) return stop();
-      request(++next);
-      const duration = (replay.trace[next].time_s - replay.trace[next - 1].time_s) * 1000;
-      timer = setTimeout(step, Math.max(0, duration / +$("speed").value - (performance.now() - start)));
+      const rate = +$("speed").value,
+        now = performance.now();
+      due = Math.min(due + ((now - mark) / 1000) * rate, trace[next].time_s + 0.5);
+      mark = now;
+      do ++next;
+      while (next < last && trace[next].time_s < due);
+      request(next);
+      timer = setTimeout(step, Math.max(0, ((trace[next].time_s - due) / rate) * 1000));
     } catch (e) {
       if (token === sequence) {
         stop();
@@ -504,6 +517,22 @@ function play() {
 function monitor(name) {
   const handle = new AbortController();
   let clock;
+  const pace = [];
+  // From the last 20 frames only: later ones carry more grains and take longer.
+  const remaining = (done, total) => {
+    const now = performance.now();
+    if (done && done !== pace.at(-1)?.[0]) pace.push([done, now]);
+    if (pace.length > 20) pace.shift();
+    if (pace.length < 5) return "";
+    const s = ((now - pace[0][1]) / 1000 / (done - pace[0][0])) * (total - done);
+    if (s < 10) return "";
+    return (
+      " · " +
+      (s < 60
+        ? L(`약 ${Math.ceil(s / 10) * 10}초 남음`, `about ${Math.ceil(s / 10) * 10} s left`)
+        : L(`약 ${Math.ceil(s / 60)}분 남음`, `about ${Math.ceil(s / 60)} min left`))
+    );
+  };
   const readProgress = async () => {
     try {
       const { done, total } = await api("mill-progress", { preset: name }, handle.signal);
@@ -516,7 +545,8 @@ function monitor(name) {
           total +
           " (" +
           Math.floor((100 * done) / total) +
-          "%)";
+          "%)" +
+          remaining(done, total);
       }
     } catch {
       // The main request owns failure reporting and can finish independently.
@@ -535,6 +565,7 @@ async function load(name) {
   busy = true;
   document.body.setAttribute("aria-busy", "true");
   loadingIds.forEach((id) => ($(id).disabled = true));
+  $("path").value = name;
   show("loading", true);
   $("loadingLabel").textContent = name.startsWith("wet-")
     ? L(
@@ -638,8 +669,10 @@ export async function start(viewer, params) {
   panel.setAttribute("role", "region");
   panel.setAttribute("aria-label", L("실험 상세", "Trial details"));
   $("draft").textContent = L("가상 시편 · 연구용", "Synthetic sample");
-  $("sceneName").textContent = "L4 · M1";
-  $("build").textContent = "atlas-l4-m1/1  ·  l4-milling/1";
+  // Nothing is measured yet: no task, no figures, no filled progress bar.
+  $("sceneName").textContent = "L4";
+  $("build").textContent = "";
+  $("signals").classList.add("pending");
   const cross = L("시편 단면", "Specimen section");
   $("sectionZoom").querySelector("strong").textContent = cross;
   $("sectionZoom").setAttribute("aria-label", cross);

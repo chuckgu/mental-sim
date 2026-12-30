@@ -804,6 +804,11 @@ small,
   padding: 9px 13px;
   z-index: 1;
 }
+/* Progress and the time left can need two lines on a narrow screen. */
+#loading {
+  width: max-content;
+  white-space: normal;
+}
 .layers {
   height: 40px;
   justify-content: flex-start;
@@ -886,6 +891,10 @@ small,
   height: 100%;
   min-height: 0;
   max-height: 100%;
+}
+/* Before the first frame there is no picture, and no broken one either. */
+.feed img:not([src]) {
+  visibility: hidden;
 }
 .feedNote {
   font-size: 12px;
@@ -974,6 +983,17 @@ small,
   color: var(--muted);
   letter-spacing: 0;
   margin-left: 2px;
+}
+#signals.pending {
+  visibility: hidden;
+}
+/* Same line box as a figure, so the plot below does not move. */
+#reading.blank {
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 46px;
 }
 #plot {
   display: block;
@@ -1463,6 +1483,9 @@ td:first-child {
   }
   #reading {
     font-size: 34px;
+  }
+  #reading.blank {
+    line-height: 34px;
   }
   .chartAxis {
     padding-bottom: 8px;
