@@ -5,7 +5,7 @@ length, not the volume of all the grains it stands for. Volumes are the single
 source of truth. The receiving solver must redistribute, never duplicate them.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import IntEnum
 import math
 
@@ -14,6 +14,7 @@ import numpy as np
 ENGINE = "atlas-l4-m1/1"
 TASK = "l4-milling/1"
 INTERFACE = "drillbench.cut/1"
+PHASE_INTERFACE = "drillbench.cut/2"
 GRAIN_KG_M3 = 2000.0  # Materials 15 (2022) 6414, table 1. Assumed for all dry grains.
 
 
@@ -119,6 +120,10 @@ class CutStep:
         return float(self.parcels["volume_mm3"].sum())
 
     @property
+    def accounted_mm3(self):
+        return self.emitted_mm3
+
+    @property
     def residual_j(self):
         return (
             self.drive_j
@@ -172,7 +177,7 @@ class CutStep:
         ):
             raise ValueError("Invalid debris parcel")
         if not math.isclose(
-            self.emitted_mm3, self.removed_mm3, rel_tol=1e-11, abs_tol=1e-14
+            self.accounted_mm3, self.removed_mm3, rel_tol=1e-11, abs_tol=1e-14
         ):
             raise ValueError("Removal and debris volumes differ")
         if not math.isfinite(self.residual_j) or abs(self.residual_j) > 1e-10:
@@ -181,3 +186,58 @@ class CutStep:
 
 def empty_step(time_s, dt_s):
     return CutStep(time_s, dt_s, EMPTY)
+
+
+# Version two distinguishes the mineralised matrix and the displaced pore
+# contents. Only the former has a particle radius and a ballistic velocity.
+MARROW = np.dtype(
+    [("position_mm", "<f8", (3,)), ("volume_mm3", "<f8"), ("layer", "u1")]
+)
+NO_MARROW = np.empty(0, dtype=MARROW)
+NO_MARROW.flags.writeable = False
+
+
+@dataclass(frozen=True, slots=True)
+class PhaseStep(CutStep):
+    """drillbench.cut/2. Marrow is entrained locally in the fluid."""
+
+    marrow: np.ndarray = field(default_factory=lambda: NO_MARROW)
+
+    def __post_init__(self):
+        CutStep.__post_init__(self)
+        m = self.marrow
+        if not isinstance(m, np.ndarray) or m.dtype != MARROW or m.ndim != 1:
+            raise ValueError("Invalid marrow array")
+        if len(m):
+            frozen = m.copy()
+            frozen.flags.writeable = False
+            object.__setattr__(self, "marrow", frozen)
+
+    @property
+    def mineral_mm3(self):
+        return self.emitted_mm3
+
+    @property
+    def marrow_mm3(self):
+        return float(self.marrow["volume_mm3"].sum())
+
+    @property
+    def accounted_mm3(self):
+        return self.mineral_mm3 + self.marrow_mm3
+
+    @property
+    def specific_j_mm3(self):
+        if not self.removed_mm3:
+            return None
+        return (self.drive_j + self.feed_j - self.elastic_delta_j) / self.removed_mm3
+
+    def validate(self):
+        m = self.marrow
+        if len(m) and (
+            not np.isfinite(m["position_mm"]).all()
+            or not np.isfinite(m["volume_mm3"]).all()
+            or np.any(m["volume_mm3"] <= 0)
+            or np.any(m["layer"] > max(Layer))
+        ):
+            raise ValueError("Invalid marrow release")
+        CutStep.validate(self)
