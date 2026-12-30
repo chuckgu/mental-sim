@@ -174,11 +174,12 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--hindered", type=float, default=0.0)
+    p.add_argument("--reflected", action="store_true")
     args = p.parse_args()
     out = args.out
     if out.exists():
         p.error("Output already exists")
-    rows = report(hindered_n=args.hindered)
+    rows = report(hindered_n=args.hindered, reflected=args.reflected)
     with out.open("x") as f:
         json.dump(rows, f, allow_nan=False, indent=2)
         f.write("\n")

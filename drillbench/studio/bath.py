@@ -13,8 +13,9 @@ from .particles import Particles, DENSE
 from .capacity import Inlet, Packing, subdivide, PACKING
 from .outlet import outlets
 from .saline import IRRIGATION, NU, transmission, pump_ml_min
-from .wet import ENGINE, PROJECTED, SUSPENSION
+from .wet import ENGINE, PROJECTED, SUSPENSION, REFLECTED
 from .momentum import Momentum
+from .reflection import Reflected
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,9 +29,12 @@ class Resolution:
     coupling_s: float | None = None
     offset_s: float | None = 0.0
     hindered_n: float = 0.0
+    reflected: bool = False
 
     @property
     def engine(self):
+        if self.reflected:
+            return REFLECTED
         if self.hindered_n:
             return SUSPENSION
         return ENGINE if self.inertia else PROJECTED
@@ -46,7 +50,8 @@ class Resolution:
             and (self.inertia or not self.convection)
             and type(self.hindered_n) in (float, int)
             and 0.0 <= self.hindered_n <= 6.0
-            and (self.convection or not self.hindered_n)
+            and type(self.reflected) is bool
+            and (self.convection or not (self.hindered_n or self.reflected))
             and 0.0001 <= self.step_s <= self.flow_s <= 0.02
             and 0.1 <= self.pitch <= 2 / 3
             and 0.50 <= self.fill <= 0.64
@@ -132,11 +137,12 @@ class Bath:
         )
         self.source = subdivide(positions, resolution.pitch)
         box = Chamber(resolution.pitch)
-        self.fluid = (
-            Momentum(box, device=device, convection=resolution.convection)
-            if resolution.inertia
-            else Fluid(box, device=device)
-        )
+        if resolution.reflected:
+            self.fluid = Reflected(box, device=device)
+        elif resolution.inertia:
+            self.fluid = Momentum(box, device=device, convection=resolution.convection)
+        else:
+            self.fluid = Fluid(box, device=device)
         self.cloud = Particles(
             self.fluid, self.source, parent_h=tape.trial.world.grid.h
         )

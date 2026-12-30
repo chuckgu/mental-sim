@@ -180,6 +180,11 @@ class Momentum(Fluid):
         self.target = wp.zeros_like(self.star)
         self.drift = wp.zeros_like(self.star)
 
+    def _transport(self, travel, cold):
+        self._launch(
+            _trace, self.kind, self.face, self.velocity, self.target, travel, self.drift
+        )
+
     def update(self, stock, bc, *, dt=0.001, reset=False, iterations=None):
         h = self.box.pitch
         if not (0.0 < dt <= 0.002 and NU * dt / h**2 <= 0.12):
@@ -191,15 +196,7 @@ class Momentum(Fluid):
             self.face.zero_()
         if cold or stock is not None or bc != self.bc:
             self._boundary(stock, bc, self.target)
-        self._launch(
-            _trace,
-            self.kind,
-            self.face,
-            self.velocity,
-            self.target,
-            dt / h if self.convection else 0.0,
-            self.drift,
-        )
+        self._transport(dt / h if self.convection else 0.0, cold)
         self._launch(
             _stress,
             self.kind,

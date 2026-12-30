@@ -12,6 +12,7 @@ from .sweep import Action, DT, Trial, path, run_path
 PROJECTED = "atlas-l4-saline/2"
 ENGINE = "atlas-l4-saline/3"
 SUSPENSION = "atlas-l4-saline/4"
+REFLECTED = "atlas-l4-saline/5"
 TASK = "l4-lavage/1"
 WASH_TASK = "l4-lavage/2"
 WASH_S = 4.0
