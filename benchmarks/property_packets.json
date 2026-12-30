@@ -1,0 +1,62 @@
+{
+  "path": "narrow",
+  "choice": "beside",
+  "trials": [
+    {
+      "task": "l4-lavage/1",
+      "engine": "atlas-l4-saline/6",
+      "n": 3,
+      "phase": 0,
+      "volume_divisor": 1,
+      "release": "61b9c3c5f6d6435a668bfd3d302e8b731d0c6c44542eab8c0e24d371f6df63fd",
+      "packets": 98937,
+      "corrections": 0.9903478703693817,
+      "aspirated": 0.9282864742367493,
+      "floor_mm3": 0.032915709397181844,
+      "max_flow_relative": 2.872242641374482e-08,
+      "max_material_relative": 5.332821368510167e-15
+    },
+    {
+      "task": "l4-lavage/1",
+      "engine": "atlas-l4-saline/6",
+      "n": 3,
+      "phase": 0,
+      "volume_divisor": 8,
+      "release": "0d675bb36cbc51d25d55cbeb0a3f144925c39bcbb6a4407653e3119761107d82",
+      "packets": 580170,
+      "corrections": 0.7211702147310416,
+      "aspirated": 0.9313610494645997,
+      "floor_mm3": 0.03367448172813842,
+      "max_flow_relative": 2.872242641374482e-08,
+      "max_material_relative": 2.0051372533979506e-13
+    },
+    {
+      "task": "l4-lavage/1",
+      "engine": "atlas-l4-saline/6",
+      "n": 6,
+      "phase": 0,
+      "volume_divisor": 1,
+      "release": "61b9c3c5f6d6435a668bfd3d302e8b731d0c6c44542eab8c0e24d371f6df63fd",
+      "packets": 98937,
+      "corrections": 7.021842861078456,
+      "aspirated": 0.8833317745957928,
+      "floor_mm3": 0.060932468514946755,
+      "max_flow_relative": 2.6328891109795936e-08,
+      "max_material_relative": 1.0591550921800484e-14
+    },
+    {
+      "task": "l4-lavage/1",
+      "engine": "atlas-l4-saline/6",
+      "n": 6,
+      "phase": 0,
+      "volume_divisor": 8,
+      "release": "0d675bb36cbc51d25d55cbeb0a3f144925c39bcbb6a4407653e3119761107d82",
+      "packets": 580170,
+      "corrections": 3.678636127724422,
+      "aspirated": 0.8821046631536563,
+      "floor_mm3": 0.06280356374437454,
+      "max_flow_relative": 2.6328891109795936e-08,
+      "max_material_relative": 1.4564922376332818e-13
+    }
+  ]
+}
