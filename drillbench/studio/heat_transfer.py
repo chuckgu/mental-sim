@@ -203,7 +203,8 @@ class Exchange:
             or a.dtype.kind not in "iu"
             or a.shape[:2] != f.box.shape[:2]
             or a.shape[2] < f.box.shape[2]
-            or np.any((a != 0) & ((a < int(Tissue.VESSEL)) | (a >= len(Tissue))))
+            or np.any((a < 0) | (a == Tissue.BLOOD) | (a >= len(Tissue)))
+            or np.any(a[:, :, -f.box.shape[2] :] == Tissue.WATER)
             or not np.any(a)
             or not math.isfinite(diameter_mm)
             or diameter_mm <= 0.0
@@ -246,7 +247,7 @@ class Exchange:
         if (
             f.shape != self.labels.shape
             or not np.all((0 <= f) & (f <= 1))
-            or np.any((f > 0) & (self.labels == 0))
+            or np.any((f > 0) & (self.labels < Tissue.VESSEL))
             or np.any(f[:, :, -1])
             or np.any((f[:, :, :-1] > 0) & (self.labels[:, :, 1:] != 0))
         ):
@@ -265,7 +266,7 @@ class Exchange:
             or not (np.isfinite(a.sum()) and np.isfinite(b.sum()))
             or np.any(a < 0)
             or np.any(b < 0)
-            or np.any((a > 0) & (self.labels == 0))
+            or np.any((a > 0) & (self.labels < Tissue.VESSEL))
             or np.any((b > 0) & (f.kind.numpy() != FREE))
             or (fraction > 0 and a.sum() <= 0)
             or (fraction < 1 and b.sum() <= 0)
@@ -350,8 +351,8 @@ class Exchange:
             self.tissue_j,
             a.input_j - self.tissue_j,
             a.stored_j,
-            float(vapor[self.labels != 0].sum()),
-            float(vapor[self.labels == 0].sum()),
+            float(vapor[self.labels >= Tissue.VESSEL].sum()),
+            float(vapor[self.labels < Tissue.VESSEL].sum()),
         )
         if not b.relative <= 1e-6:
             raise RuntimeError(f"Thermal ledger failed {b}")

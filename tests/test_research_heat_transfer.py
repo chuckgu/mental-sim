@@ -217,3 +217,26 @@ class Transfer(TestCase):
             self.assertRaises(ValueError, t.cover, area)
             area[x, y, z] = 1.1
             self.assertRaises(ValueError, t.cover, area)
+
+    def test_immobile_water_inside_backing_is_conducting_without_tissue_reaction(self):
+        t, (x, y, z) = sample(pad=6)
+        labels = t.labels.copy()
+        labels[x, y, 1] = T.WATER
+        b = t.carrier
+        q = Exchange(b, labels, initial_c=70.0, diameter_mm=3.0)
+        tissue = np.zeros(q.field.shape)
+        tissue[x, y, 2] = 1.0
+        wet = np.zeros(b.water.box.shape)
+        q.source(tissue, wet, 1.0)
+        for _ in range(3):
+            b.advance(0.001)
+            q.advance(0.001, 10.0)
+        self.assertGreater(q.field.temperature.numpy()[x, y, 1], 70.0)
+        self.assertEqual(q.field.omega.numpy()[x, y, 1], 0.0)
+        self.assertEqual(q.field.dose.numpy()[x, y, 1], 0.0)
+        self.assertLess(q.report().relative, 1e-6)
+        tissue[x, y, 1] = 1.0
+        self.assertRaises(ValueError, q.source, tissue, wet, 1.0)
+        labels[x, y, -10] = T.WATER
+        with self.assertRaises(ValueError):
+            Exchange(b, labels, diameter_mm=3.0)
