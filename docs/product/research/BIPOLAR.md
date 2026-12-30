@@ -100,6 +100,27 @@ OPENBLAS_NUM_THREADS=1 .studio-env/bin/python -m scripts.research.rf_study .buil
 python -m scripts.research.rf_reconcile .build/rf-trials.json --records .build/rf-trials
 ```
 
+### 전류장 실험을 집계하는 방법
+
+[집계기](../../../scripts/research/rf_results.py) · [시각과 조건 대조 시험](../../../tests/test_research_rf_results.py)
+
+`python -m scripts.research.rf_results .build/rf-trials.json`은 전체 검산 뒤
+절개 25건, 무절개 2건, 작은 격자로 반복한 4건을 분리한다. 격자 대조는
+조건에서 격자 하나만 다른 쌍에 한한다. 차이는 1/6에서 1/3의 값을
+뺀 것이다. 둘 중 하나라도 출구 주변에 연속된 응고가 없었으면 도달 시각
+차이는 결측이다. 압력 해제 후의 보고와 유량 판정을 냉각 뒤에 덮어쓰지
+않는다. `combined_physics`는 보고 당시 잠재 유량이 한계 이내이고
+냉각을 마칠 때까지 수압·열 노출 경보가 모두 없는 경우다. 정답을 맞힌
+횟수와는 별개다. `joint_success`는 이 조건과 마름 보고를 모두 요구한다.
+
+`phase_j`는 냉각을 포함한 마지막 시점의 조직, 고정 뇌척수액, 이동 액체의
+누적 증발열이다. 이동 액체의 응축열도 따로 기록한다. 주어진 전력이
+없으면 조직과 식염수의 몫은 결측이다. 1초 온도 비교는 실제로 첫
+출구에 연속 1초를 가한 경우만 포함한다. 가열 시작부터 같은 시각이
+흘렀어도 도중에 전극을 껐으면 비교에서 제외한다. 전극에서 1 mm
+떨어진 액체의 온도는 각 출구의 구면 띠 전체에 대한 통전 중 최댓값이다.
+한 지점에서 측정한 온도나 표면 온도와 구분한다.
+
 ## 지수 열원으로 계산한 9회와 중단 근거
 
 [실행 순서대로 보존한 9회](../../../benchmarks/bipolar-exponential.json) · [부분 기록 검사](../../../scripts/research/bipolar_stop.py) · [누락·혼입 시험](../../../tests/test_research_bipolar_stop.py)
