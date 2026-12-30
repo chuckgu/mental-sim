@@ -47,8 +47,9 @@ def channels(dust_tau, path_mm, total, *, reduced=REDUCED_MM):
     b = beer(path_mm, reduced=reduced)
     return Channels(
         (float(d.sum() / total),) * 3,
-        tuple(map(float, b.sum(axis=0) / total)),
-        tuple(map(float, (b * d[:, None]).sum(axis=0) / total)),
+        # Identical reduction order for unobscured and combined bundles.
+        tuple(float(b[:, i].sum() / total) for i in range(3)),
+        tuple(float((b[:, i] * d).sum() / total) for i in range(3)),
     )
 
 
