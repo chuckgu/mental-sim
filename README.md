@@ -4,11 +4,15 @@ A local research workbench for testing robot actions on an L4 spine fixture. A t
 
 척추 로봇 연구용 시뮬레이터입니다. VerSe CT 12개에서 로봇 배치와 공구 형상을 바꾸고, 절삭·회수·탐침의 결과를 재현합니다. 같은 시점에서 다른 행동으로 분기하고 위치 오차와 명령 지연을 바꿔 실패를 비교할 수 있습니다.
 
-[View the public baseline leaderboard](benchmarks/README.md) · [Inputs and outputs](docs/product/research/WORKFLOWS.md) · [Validation](docs/product/research/NUMERICS.md)
+[첫 실험 화면 안내](docs/product/research/TOUR.md) · [View the public baseline leaderboard](benchmarks/README.md) · [Inputs and outputs](docs/product/research/WORKFLOWS.md) · [Validation](docs/product/research/NUMERICS.md)
 
 For an interactive preview, download [the single-file precision leaderboard](benchmarks/precision.html) and open it locally. It contains only the public reference results. No Python, CT download or server is needed to inspect it.
 
 **Research use only.** Model forces, thermal response, flow and tissue deformation have no clinical calibration. No hardware interface, patient-specific planning or medical use is provided. The public tracks measure replay on known cases.
+
+[![Live L4 playback with the robot tool, endoscope, CT section and reaction trace](docs/product/research/images/spine.png)](docs/product/research/TOUR.md)
+
+*Studio screen capture. Adapted VerSe 2020 spine under CC BY-SA 4.0 and MuJoCo Menagerie UR5e. See [sources and changes](NOTICE.md).*
 
 ## Local setup
 

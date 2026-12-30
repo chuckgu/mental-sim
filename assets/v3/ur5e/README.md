@@ -3,9 +3,9 @@
 > [!IMPORTANT]
 > Requires MuJoCo 2.3.3 or later.
 
-## Changelog
+## Upstream project
 
-See [CHANGELOG.md](./CHANGELOG.md) for a full history of changes.
+See [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie/tree/main/universal_robots_ur5e) for the upstream model and [Studio notices](../../../NOTICE.md) for local changes.
 
 ## Overview
 
@@ -15,9 +15,7 @@ This package contains a simplified robot description (MJCF) of the
 [publicly available URDF
 description](https://github.com/ros-industrial/universal_robot/tree/kinetic-devel/ur_e_description).
 
-<p float="left">
-  <img src="ur5e.png" width="400">
-</p>
+[Studio fixture preview](../../../docs/product/research/TOUR.md)
 
 ### URDF → MJCF derivation steps
 
