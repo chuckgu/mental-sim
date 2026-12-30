@@ -267,13 +267,15 @@ function lock() {
   ]) {
     $(id).disabled = busy || !f;
   }
-  $("open").disabled = s.busy;
+  $("open").disabled = busy;
   $("play").disabled = !s.playing && (s.busy || !f);
   $("play").innerHTML = icon(s.playing ? "pause" : "play");
   const label = s.playing ? L("일시정지", "Pause") : L("재생", "Play");
   $("play").title = label;
   $("play").setAttribute("aria-label", label);
-  all("[data-page]").forEach((b) => (b.disabled = s.busy || (b.dataset.page === "sim" && !s.packet)));
+  // The menu stays usable during playback. page() waits for the frame on its way.
+  const wait = s.busy && !s.playing;
+  all("[data-page]").forEach((b) => (b.disabled = wait || (b.dataset.page === "sim" && !s.packet)));
   if (!busy && f) {
     $("start").disabled = $("prev").disabled = f.tick === 0;
     $("next").disabled = $("end").disabled = f.tick === world.steps;
@@ -423,6 +425,7 @@ const seek = (tick) => {
   return load("frame", { ...doc(), tick: Math.max(0, Math.min(world.steps, Math.round(tick))) });
 };
 let animation = 0;
+let arriving = null;
 function stop() {
   s.playing = false;
   animation++;
@@ -434,10 +437,11 @@ async function play() {
   const session = ++animation;
   s.playing = true;
   lock();
-  if (s.packet.tick === world.steps) await seek(0);
+  if (s.packet.tick === world.steps) await (arriving = seek(0));
   while (s.playing && session === animation && s.packet.tick < world.steps) {
     const at = performance.now();
-    if (!(await seek(s.packet.tick + 1))) break;
+    arriving = seek(s.packet.tick + 1);
+    if (!(await arriving)) break;
     const pause = 100 / Number($("speed").value) - (performance.now() - at);
     if (pause > 0) await new Promise((r) => setTimeout(r, pause));
   }
@@ -484,6 +488,10 @@ function fork() {
   });
 }
 async function page(name) {
+  if (s.playing) {
+    stop();
+    await arriving;
+  }
   if (s.busy) return;
   stop();
   show("problem", false);

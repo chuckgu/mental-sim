@@ -133,6 +133,32 @@ def check(browser, port, folder=None, axe=None, theme="light"):
         assert get("#sim").get_attribute("data-tick") == "85"
     print("Studio loaded", flush=True)
     shot("spine", True)
+    # Playback locks the two camera views. Their pictures must not fade, the menu and
+    # title must not blink, and a click on the menu must not be lost.
+    click("play")
+    until("document.getElementById('scopeZoom').disabled")
+    faded = page.evaluate("""() => new Promise(done => {
+        const parts = ['#scope', '#section', '#projectBar', ...document.querySelectorAll('[data-page]')];
+        const faded = new Set(), stop = performance.now() + 1000;
+        const strength = e => e ? getComputedStyle(e).opacity * strength(e.parentElement) : 1;
+        (function look() {
+            for (const p of parts)
+                if (strength(p.nodeType ? p : document.querySelector(p)) < 1) faded.add(p.dataset?.page ?? p);
+            performance.now() < stop ? requestAnimationFrame(look) : done([...faded]);
+        })();
+    })""")
+    assert not faded, faded
+    assert get("#scopeZoom").is_disabled(), "Playback ended too early"
+    page.evaluate("""() => new Promise(done => (function wait() {
+        if (document.body.getAttribute('aria-busy') !== 'true') return requestAnimationFrame(wait);
+        document.querySelector('[data-page=library]').click();
+        done();
+    })())""")
+    get("#nav [data-page=library][aria-pressed=true]").wait_for()
+    goto("sim")
+    assert not get("#scopeZoom").is_disabled()
+    click("jump")
+    wait_scene(85)
     for selector in ["arm", "detail", "cut", "response", "interface"]:
         click(selector)
         shot(selector)

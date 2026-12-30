@@ -233,11 +233,14 @@ button:hover:not(:disabled) {
 button:active:not(:disabled) {
   transform: translateY(1px);
 }
+/* Dim a lock only when it outlasts the wait for the spinner. Stepping one frame
+   locks the page for a moment and must not make it blink. */
 button:disabled,
 select:disabled,
 input:disabled {
   opacity: 0.48;
   cursor: default;
+  transition: opacity 0s 0.28s;
 }
 input,
 select,
@@ -848,6 +851,13 @@ small,
 }
 .feed:hover:not(:disabled) {
   background: var(--screen);
+}
+/* Playback locks the zoom, not the picture. Dimmed, the page would show through. */
+.feed:disabled {
+  opacity: 1;
+}
+.feed:disabled .feedHead .icon {
+  opacity: 0.48;
 }
 .feedHead {
   padding: 0 14px;
@@ -1578,9 +1588,6 @@ td:first-child {
 }
 #problem {
   z-index: 90;
-}
-[aria-busy="true"] #projectBar {
-  opacity: 0.85;
 }
 @keyframes rotating {
   to {

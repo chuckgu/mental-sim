@@ -95,6 +95,15 @@ class Looks(unittest.TestCase):
         named |= set(re.findall(r'(?:block|light)\([^"\n]*"(\w+)"\)', view))
         self.assertEqual(named, light)
 
+    def test_locked_pictures_keep_their_strength(self):
+        # Locked buttons are dimmed. A picture inside one would let the page show through.
+        code = "".join(p.read_text() for p in APP.glob("*.js"))
+        parts = re.findall(r'<button class="([\w ]+)"((?:(?!</button>).)*)', code, re.S)
+        cards = {names.split()[0] for names, body in parts if "<img" in body}
+        self.assertIn("feed", cards)
+        for name in cards:
+            self.assertRegex(SHEET, rf"\.{name}:disabled\s*\{{\s*opacity: 1;", name)
+
     def test_theme_is_chosen_before_the_first_paint(self):
         page = (APP / "index.html").read_text()
         script = '<script src="/theme.js"></script>'
