@@ -1,0 +1,1589 @@
+{
+  "task": "l4-lavage/1",
+  "device": "NVIDIA GB10",
+  "warp": "1.13.0",
+  "paths": {
+    "sweep": {
+      "mechanical_s": 15.765793540980667,
+      "cut_s": 16.00000000000201,
+      "through_s": 14.414000000001483,
+      "comparisons": [
+        {
+          "policy": "none",
+          "pitch_mm": 0.3333333333333333,
+          "source_actions": "e04728a90973e9f3759861ceddcefbb2972c24137a2c8301ab057c88feb12c6e",
+          "laws": [
+            {
+              "law": "projection",
+              "engine": "atlas-l4-saline/2",
+              "settings": {
+                "pitch": 0.3333333333333333,
+                "step_s": 0.001,
+                "flow_s": 0.01,
+                "fill": 0.6,
+                "inertia": false,
+                "convection": false,
+                "coupling_s": 0.001,
+                "offset_s": 0.0
+              },
+              "volume_relative": 2.515658288361631e-14,
+              "water_relative": 0.0,
+              "divergence_s": 0.999,
+              "solves": 1618,
+              "restarts": 0,
+              "packing": {
+                "limit": 0.6,
+                "max_fill": 0.6,
+                "corrections": 4123640,
+                "max_hops": 6,
+                "displaced_mm3": 585.4476386913332,
+                "contact_mm3": 0.0
+              },
+              "mineral_mm3": {
+                "released": 58.84584114115283,
+                "suspended": 0.9311037530085172,
+                "deposited": 6.576088302782054,
+                "aspirated": 0.0,
+                "exited": 51.33864908536336
+              },
+              "marrow_mm3": {
+                "released": 44.34434121296662,
+                "suspended": 0.22542156905668673,
+                "deposited": 0.0,
+                "aspirated": 0.0,
+                "exited": 44.11891964390882
+              },
+              "floor_mm3": 3.7598725762982212,
+              "tool_mm3": 0.27043713944745706,
+              "aspirated_fraction": 0.0,
+              "liquid_ml": 0.0,
+              "mean_T": 0.7644031523044441,
+              "min_T": 0.6212868358677704,
+              "last_T": 0.8386928063011896,
+              "cutting_median_T": 0.7406288966390755,
+              "recovery_s": null,
+              "censored": true,
+              "wall_s": 27.044511358020827,
+              "duration_s": 20.0
+            },
+            {
+              "law": "stokes",
+              "engine": "atlas-l4-saline/3",
+              "settings": {
+                "pitch": 0.3333333333333333,
+                "step_s": 0.001,
+                "flow_s": 0.01,
+                "fill": 0.6,
+                "inertia": true,
+                "convection": false,
+                "coupling_s": 0.001,
+                "offset_s": 0.0
+              },
+              "volume_relative": 2.099052457167985e-14,
+              "water_relative": 0.0,
+              "divergence_s": 1.0,
+              "solves": 20000,
+              "restarts": 0,
+              "packing": {
+                "limit": 0.6,
+                "max_fill": 0.6,
+                "corrections": 5722431,
+                "max_hops": 5,
+                "displaced_mm3": 902.8823188864443,
+                "contact_mm3": 0.0
+              },
+              "mineral_mm3": {
+                "released": 58.84584114115283,
+                "suspended": 2.052327441539534,
+                "deposited": 11.003984993623678,
+                "aspirated": 0.0,
+                "exited": 45.78952870598965
+              },
+              "marrow_mm3": {
+                "released": 44.34434121296662,
+                "suspended": 0.591504094863019,
+                "deposited": 0.0,
+                "aspirated": 0.0,
+                "exited": 43.75283711810267
+              },
+              "floor_mm3": 3.0100120767144727,
+              "tool_mm3": 0.21267714690066047,
+              "aspirated_fraction": 0.0,
+              "liquid_ml": 0.0,
+              "mean_T": 0.5756544138925827,
+              "min_T": 0.3247684242044547,
+              "last_T": 0.8279500557730443,
+              "cutting_median_T": 0.4973488898354006,
+              "recovery_s": null,
+              "censored": true,
+              "wall_s": 26.340538986958563,
+              "duration_s": 20.0
+            },
+            {
+              "law": "inertial",
+              "engine": "atlas-l4-saline/3",
+              "settings": {
+                "pitch": 0.3333333333333333,
+                "step_s": 0.001,
+                "flow_s": 0.01,
+                "fill": 0.6,
+                "inertia": true,
+                "convection": true,
+                "coupling_s": 0.001,
+                "offset_s": 0.0
+              },
+              "volume_relative": 2.6438446979596757e-14,
+              "water_relative": 0.0,
+              "divergence_s": 1.0,
+              "solves": 20000,
+              "restarts": 0,
+              "packing": {
+                "limit": 0.6,
+                "max_fill": 0.6,
+                "corrections": 5456506,
+                "max_hops": 6,
+                "displaced_mm3": 770.4705615002221,
+                "contact_mm3": 0.0
+              },
+              "mineral_mm3": {
+                "released": 58.84584114115283,
+                "suspended": 0.7207019784699247,
+                "deposited": 8.805263706843169,
+                "aspirated": 0.0,
+                "exited": 49.31987545584037
+              },
+              "marrow_mm3": {
+                "released": 44.34434121296662,
+                "suspended": 0.39115160348904776,
+                "deposited": 0.0,
+                "aspirated": 0.0,
+                "exited": 43.9531896094764
+              },
+              "floor_mm3": 1.7815176230389782,
+              "tool_mm3": 0.1780286903286512,
+              "aspirated_fraction": 0.0,
+              "liquid_ml": 0.0,
+              "mean_T": 0.49280404042477227,
+              "min_T": 0.17423348710038464,
+              "last_T": 0.9050442019076747,
+              "cutting_median_T": 0.43426690876300394,
+              "recovery_s": null,
+              "censored": true,
+              "wall_s": 24.60272149182856,
+              "duration_s": 20.0
+            }
+          ]
+        },
+        {
+          "policy": "fixed",
+          "pitch_mm": 0.3333333333333333,
+          "source_actions": "da77b7c9734d86d614682b6c636fb64e046fe0e1d6bd484e360d4bac49cb4663",
+          "laws": [
+            {
+              "law": "projection",
+              "engine": "atlas-l4-saline/2",
+              "settings": {
+                "pitch": 0.3333333333333333,
+                "step_s": 0.001,
+                "flow_s": 0.01,
+                "fill": 0.6,
+                "inertia": false,
+                "convection": false,
+                "coupling_s": 0.001,
+                "offset_s": 0.0
+              },
+              "volume_relative": 2.595774794360409e-14,
+              "water_relative": 1.4361213081482517e-08,
+              "divergence_s": 0.999,
+              "solves": 1618,
+              "restarts": 0,
+              "packing": {
+                "limit": 0.6,
+                "max_fill": 0.6,
+                "corrections": 4058406,
+                "max_hops": 6,
+                "displaced_mm3": 600.9460726893332,
+                "contact_mm3": 0.0
+              },
+              "mineral_mm3": {
+                "released": 58.84584114115283,
+                "suspended": 0.10625348143259176,
+                "deposited": 3.795486583848233,
+                "aspirated": 54.94329390436774,
+                "exited": 0.0008071715055971611
+              },
+              "marrow_mm3": {
+                "released": 44.34434121296662,
+                "suspended": 0.0097378532404096,
+                "deposited": 0.0,
+                "aspirated": 44.33460335972506,
+                "exited": 0.0
+              },
+              "floor_mm3": 2.7636071044866357,
+              "tool_mm3": 0.19693169528505802,
+              "aspirated_fraction": 0.9336818514085966,
+              "liquid_ml": 39.999999186193904,
+              "mean_T": 0.8712111435029655,
+              "min_T": 0.7285285744893778,
+              "last_T": 0.9908930288502571,
+              "cutting_median_T": 0.8433731285626227,
+              "recovery_s": 1.537999999998032,
+              "censored": false,
+              "wall_s": 15.04930914612487,
+              "duration_s": 20.0
+            },
+            {
+              "law": "stokes",
+              "engine": "atlas-l4-saline/3",
+              "settings": {
+                "pitch": 0.3333333333333333,
+                "step_s": 0.001,
+                "flow_s": 0.01,
+                "fill": 0.6,
+                "inertia": true,
+                "convection": false,
+                "coupling_s": 0.001,
+                "offset_s": 0.0
+              },
+              "volume_relative": 2.4789667476657184e-14,
+              "water_relative": 1.4361213081482517e-08,
+              "divergence_s": 1.0,
+              "solves": 20000,
+              "restarts": 0,
+              "packing": {
+                "limit": 0.6,
+                "max_fill": 0.6,
+                "corrections": 4946317,
+                "max_hops": 5,
+                "displaced_mm3": 771.7459658873331,
+                "contact_mm3": 0.0
+              },
+              "mineral_mm3": {
+                "released": 58.84584114115283,
+                "suspended": 1.2894407911699488,
+                "deposited": 7.1878396416220225,
+                "aspirated": 50.36171269187811,
+                "exited": 0.006848016483618989
+              },
+              "marrow_mm3": {
+                "released": 44.34434121296662,
+                "suspended": 0.3200646440996281,
+                "deposited": 0.0,
+                "aspirated": 44.022971066471435,
+                "exited": 0.0013055023944537672
+              },
+              "floor_mm3": 2.7659352171851297,
+              "tool_mm3": 0.20989617586016057,
+              "aspirated_fraction": 0.8558245020421419,
+              "liquid_ml": 39.999999186193904,
+              "mean_T": 0.6925958610146613,
+              "min_T": 0.3820989268705529,
+              "last_T": 0.8978425495703757,
+              "cutting_median_T": 0.6642584860873889,
+              "recovery_s": null,
+              "censored": true,
+              "wall_s": 33.34655151795596,
+              "duration_s": 20.0
+            },
+            {
+              "law": "inertial",
+              "engine": "atlas-l4-saline/3",
+              "settings": {
+                "pitch": 0.3333333333333333,
+                "step_s": 0.001,
+                "flow_s": 0.01,
+                "fill": 0.6,
+                "inertia": true,
+                "convection": true,
+                "coupling_s": 0.001,
+                "offset_s": 0.0
+              },
+              "volume_relative": 2.4142608354569272e-14,
+              "water_relative": 1.4361213081482517e-08,
+              "divergence_s": 1.0,
+              "solves": 20000,
+              "restarts": 0,
+              "packing": {
+                "limit": 0.6,
+                "max_fill": 0.6,
+                "corrections": 4864837,
+                "max_hops": 5,
+                "displaced_mm3": 691.5377660239999,
+                "contact_mm3": 0.0
+              },
+              "mineral_mm3": {
+                "released": 58.84584114115283,
+                "suspended": 0.36736659138598904,
+                "deposited": 5.1293080545613385,
+                "aspirated": 52.56312655416434,
+                "exited": 0.7860399410422317
+              },
+              "marrow_mm3": {
+                "released": 44.34434121296662,
+                "suspended": 0.1749869673718494,
+                "deposited": 0.0,
+                "aspirated": 43.31878931447458,
+                "exited": 0.8505649311191187
+              },
+              "floor_mm3": 1.769078232771597,
+              "tool_mm3": 0.17301454920889162,
+              "aspirated_fraction": 0.893234348168833,
+              "liquid_ml": 39.999999186193904,
+              "mean_T": 0.7486434425362702,
+              "min_T": 0.4156008181952775,
+              "last_T": 0.9536450287582187,
+              "cutting_median_T": 0.7178299487370454,
+              "recovery_s": 0.6379999999980335,
+              "censored": false,
+              "wall_s": 25.940551955951378,
+              "duration_s": 20.0
+            }
+          ]
+        },
+        {
+          "policy": "beside",
+          "pitch_mm": 0.3333333333333333,
+          "source_actions": "f1ac7f1cb2a6a8fe180ddb566063bffd4624e7b48340721f205aceccfdfe0209",
+          "laws": [
+            {
+              "law": "projection",
+              "engine": "atlas-l4-saline/2",
+              "settings": {
+                "pitch": 0.3333333333333333,
+                "step_s": 0.001,
+                "flow_s": 0.01,
+                "fill": 0.6,
+                "inertia": false,
+                "convection": false,
+                "coupling_s": 0.001,
+                "offset_s": 0.0
+              },
+              "volume_relative": 2.547704890761142e-14,
+              "water_relative": 2.872242641374482e-08,
+              "divergence_s": 0.999,
+              "solves": 1618,
+              "restarts": 0,
+              "packing": {
+                "limit": 0.6,
+                "max_fill": 0.6,
+                "corrections": 3702892,
+                "max_hops": 5,
+                "displaced_mm3": 539.7989427464444,
+                "contact_mm3": 0.0
+              },
+              "mineral_mm3": {
+                "released": 58.84584114115283,
+                "suspended": 0.09441846407273788,
+                "deposited": 3.4837728542653776,
+                "aspirated": 55.25899471797327,
+                "exited": 0.008655104842471855
+              },
+              "marrow_mm3": {
+                "released": 44.34434121296662,
+                "suspended": 0.01606741984424625,
+                "deposited": 0.0,
+                "aspirated": 44.32827379312124,
+                "exited": 0.0
+              },
+              "floor_mm3": 2.7113489042375374,
+              "tool_mm3": 0.22684088549478768,
+              "aspirated_fraction": 0.9390467303445313,
+              "liquid_ml": 39.9999989868054,
+              "mean_T": 0.86611637927279,
+              "min_T": 0.7368084450107227,
+              "last_T": 0.969866906985361,
+              "cutting_median_T": 0.8398349734266185,
+              "recovery_s": 1.737999999998035,
+              "censored": false,
+              "wall_s": 11.97013036115095,
+              "duration_s": 20.0
+            },
+            {
+              "law": "inertial",
+              "engine": "atlas-l4-saline/3",
+              "settings": {
+                "pitch": 0.3333333333333333,
+                "step_s": 0.001,
+                "flow_s": 0.01,
+                "fill": 0.6,
+                "inertia": true,
+                "convection": true,
+                "coupling_s": 0.001,
+                "offset_s": 0.0
+              },
+              "volume_relative": 2.7970675156823388e-14,
+              "water_relative": 2.872242641374482e-08,
+              "divergence_s": 1.0,
+              "solves": 20000,
+              "restarts": 0,
+              "packing": {
+                "limit": 0.6,
+                "max_fill": 0.6,
+                "corrections": 4781241,
+                "max_hops": 5,
+                "displaced_mm3": 687.8956201504443,
+                "contact_mm3": 0.0
+              },
+              "mineral_mm3": {
+                "released": 58.84584114115283,
+                "suspended": 0.3048435828846516,
+                "deposited": 4.666918351409713,
+                "aspirated": 51.65536588607085,
+                "exited": 2.218713320788365
+              },
+              "marrow_mm3": {
+                "released": 44.34434121296662,
+                "suspended": 0.10889593142259313,
+                "deposited": 0.0,
+                "aspirated": 42.252678916054954,
+                "exited": 1.9827663654878296
+              },
+              "floor_mm3": 1.7859533434941177,
+              "tool_mm3": 0.17874710023090226,
+              "aspirated_fraction": 0.8778082679142223,
+              "liquid_ml": 39.9999989868054,
+              "mean_T": 0.7498966252698213,
+              "min_T": 0.40488476130724804,
+              "last_T": 0.9070485727511227,
+              "cutting_median_T": 0.7237473164490802,
+              "recovery_s": 0.6379999999980335,
+              "censored": false,
+              "wall_s": 27.582172557944432,
+              "duration_s": 20.0
+            }
+          ]
+        },
+        {
+          "policy": "portal",
+          "pitch_mm": 0.3333333333333333,
+          "source_actions": "c539c48a79c2a609e43aaa9905f4151900b9c9759b81eab3484e8841a25828df",
+          "laws": [
+            {
+              "law": "projection",
+              "engine": "atlas-l4-saline/2",
+              "settings": {
+                "pitch": 0.3333333333333333,
+                "step_s": 0.001,
+                "flow_s": 0.01,
+                "fill": 0.6,
+                "inertia": false,
+                "convection": false,
+                "coupling_s": 0.001,
+                "offset_s": 0.0
+              },
+              "volume_relative": 2.515658288361631e-14,
+              "water_relative": 2.872242641374482e-08,
+              "divergence_s": 0.999,
+              "solves": 1618,
+              "restarts": 0,
+              "packing": {
+                "limit": 0.6,
+                "max_fill": 0.6,
+                "corrections": 4602269,
+                "max_hops": 5,
+                "displaced_mm3": 623.4272214679999,
+                "contact_mm3": 0.0
+              },
+              "mineral_mm3": {
+                "released": 58.84584114115283,
+                "suspended": 0.8060837411030168,
+                "deposited": 6.427607095408364,
+                "aspirated": 51.464364899706524,
+                "exited": 0.14778540493573752
+              },
+              "marrow_mm3": {
+                "released": 44.34434121296662,
+                "suspended": 0.13017225402594865,
+                "deposited": 0.0,
+                "aspirated": 44.21416895893955,
+                "exited": 0.0
+              },
+              "floor_mm3": 3.719002243929141,
+              "tool_mm3": 0.25725840018871193,
+              "aspirated_fraction": 0.8745624822705746,
+              "liquid_ml": 39.999998372391545,
+              "mean_T": 0.7722653044662139,
+              "min_T": 0.6208774578051357,
+              "last_T": 0.8500592771354565,
+              "cutting_median_T": 0.7493276425681371,
+              "recovery_s": null,
+              "censored": true,
+              "wall_s": 12.840663508977741,
+              "duration_s": 20.0
+            },
+            {
+              "law": "inertial",
+              "engine": "atlas-l4-saline/3",
+              "settings": {
+                "pitch": 0.3333333333333333,
+                "step_s": 0.001,
+                "flow_s": 0.01,
+                "fill": 0.6,
+                "inertia": true,
+                "convection": true,
+                "coupling_s": 0.001,
+                "offset_s": 0.0
+              },
+              "volume_relative": 1.2317912797312125e-14,
+              "water_relative": 2.872242641374482e-08,
+              "divergence_s": 1.0,
+              "solves": 20000,
+              "restarts": 0,
+              "packing": {
+                "limit": 0.6,
+                "max_fill": 0.6,
+                "corrections": 5473191,
+                "max_hops": 6,
+                "displaced_mm3": 780.1960951644443,
+                "contact_mm3": 0.0
+              },
+              "mineral_mm3": {
+                "released": 58.84584114115283,
+                "suspended": 0.5785473449492124,
+                "deposited": 8.024760754198159,
+                "aspirated": 46.29176903097667,
+                "exited": 3.950764011029035
+              },
+              "marrow_mm3": {
+                "released": 44.34434121296662,
+                "suspended": 0.27664847727495584,
+                "deposited": 0.0,
+                "aspirated": 39.742272198205235,
+                "exited": 4.325420537485884
+              },
+              "floor_mm3": 1.8328366178755253,
+              "tool_mm3": 0.17246532022849037,
+              "aspirated_fraction": 0.7866616932186786,
+              "liquid_ml": 39.999998372391545,
+              "mean_T": 0.5776676743674866,
+              "min_T": 0.24532718766831746,
+              "last_T": 0.9236443037660643,
+              "cutting_median_T": 0.5087642346235995,
+              "recovery_s": null,
+              "censored": true,
+              "wall_s": 24.60117331892252,
+              "duration_s": 20.0
+            }
+          ]
+        },
+        {
+          "policy": "none",
+          "pitch_mm": 0.16666666666666666,
+          "source_actions": "e04728a90973e9f3759861ceddcefbb2972c24137a2c8301ab057c88feb12c6e",
+          "laws": [
+            {
+              "law": "projection",
+              "engine": "atlas-l4-saline/2",
+              "settings": {
+                "pitch": 0.16666666666666666,
+                "step_s": 0.001,
+                "flow_s": 0.01,
+                "fill": 0.6,
+                "inertia": false,
+                "convection": false,
+                "coupling_s": 0.001,
+                "offset_s": 0.0
+              },
+              "volume_relative": 2.4836116859621195e-14,
+              "water_relative": 4.787071050076888e-09,
+              "divergence_s": 0.995,
+              "solves": 1618,
+              "restarts": 0,
+              "packing": {
+                "limit": 0.6,
+                "max_fill": 0.6,
+                "corrections": 12638840,
+                "max_hops": 13,
+                "displaced_mm3": 1652.302378152083,
+                "contact_mm3": 0.0
+              },
+              "mineral_mm3": {
+                "released": 58.84584114115283,
+                "suspended": 1.2550680630440547,
+                "deposited": 6.011513478812267,
+                "aspirated": 0.0,
+                "exited": 51.579259599297494
+              },
+              "marrow_mm3": {
+                "released": 44.34434121296662,
+                "suspended": 0.2618495870914906,
+                "deposited": 0.0,
+                "aspirated": 0.0,
+                "exited": 44.08249162587403
+              },
+              "floor_mm3": 2.4374670361829303,
+              "tool_mm3": 0.12079075926995571,
+              "aspirated_fraction": 0.0,
+              "liquid_ml": 0.0,
+              "mean_T": 0.7781538502061768,
+              "min_T": 0.616598236415132,
+              "last_T": 0.8861610682070846,
+              "cutting_median_T": 0.7572759392569953,
+              "recovery_s": null,
+              "censored": true,
+              "wall_s": 43.22649776795879,
+              "duration_s": 20.0
+            },
+            {
+              "law": "stokes",
+              "engine": "atlas-l4-saline/3",
+              "settings": {
+                "pitch": 0.16666666666666666,
+                "step_s": 0.001,
+                "flow_s": 0.01,
+                "fill": 0.6,
+                "inertia": true,
+                "convection": false,
+                "coupling_s": 0.001,
+                "offset_s": 0.0
+              },
+              "volume_relative": 2.3233786739645636e-14,
+              "water_relative": 4.787071050076888e-09,
+              "divergence_s": 1.0,
+              "solves": 20000,
+              "restarts": 0,
+              "packing": {
+                "limit": 0.6,
+                "max_fill": 0.6,
+                "corrections": 16096151,
+                "max_hops": 18,
+                "displaced_mm3": 2883.8751340621384,
+                "contact_mm3": 0.0
+              },
+              "mineral_mm3": {
+                "released": 58.84584114115283,
+                "suspended": 3.379691612338626,
+                "deposited": 10.18212439672618,
+                "aspirated": 0.0,
+                "exited": 45.28402513208886
+              },
+              "marrow_mm3": {
+                "released": 44.34434121296662,
+                "suspended": 0.8463528164005114,
+                "deposited": 0.0,
+                "aspirated": 0.0,
+                "exited": 43.49798839656508
+              },
+              "floor_mm3": 2.68745487922917,
+              "tool_mm3": 0.12512137257714923,
+              "aspirated_fraction": 0.0,
+              "liquid_ml": 0.0,
+              "mean_T": 0.6132614814533058,
+              "min_T": 0.38890318061075113,
+              "last_T": 0.8375787339268739,
+              "cutting_median_T": 0.540961326005549,
+              "recovery_s": null,
+              "censored": true,
+              "wall_s": 95.3021662980318,
+              "duration_s": 20.0
+            },
+            {
+              "law": "inertial",
+              "engine": "atlas-l4-saline/3",
+              "settings": {
+                "pitch": 0.16666666666666666,
+                "step_s": 0.001,
+                "flow_s": 0.01,
+                "fill": 0.6,
+                "inertia": true,
+                "convection": true,
+                "coupling_s": 0.001,
+                "offset_s": 0.0
+              },
+              "volume_relative": 2.547704890761142e-14,
+              "water_relative": 4.787071050076888e-09,
+              "divergence_s": 1.0,
+              "solves": 20000,
+              "restarts": 0,
+              "packing": {
+                "limit": 0.6,
+                "max_fill": 0.6,
+                "corrections": 18443014,
+                "max_hops": 22,
+                "displaced_mm3": 2355.9664392123605,
+                "contact_mm3": 0.0
+              },
+              "mineral_mm3": {
+                "released": 58.84584114115283,
+                "suspended": 2.3371051196926653,
+                "deposited": 9.576710828398435,
+                "aspirated": 0.0,
+                "exited": 46.93202519306214
+              },
+              "marrow_mm3": {
+                "released": 44.34434121296662,
+                "suspended": 1.1216356375898424,
+                "deposited": 0.0,
+                "aspirated": 0.0,
+                "exited": 43.22270557537565
+              },
+              "floor_mm3": 1.045461077705179,
+              "tool_mm3": 0.06221669888512295,
+              "aspirated_fraction": 0.0,
+              "liquid_ml": 0.0,
+              "mean_T": 0.5330366038545614,
+              "min_T": 0.1801137281015611,
+              "last_T": 0.7697076222339088,
+              "cutting_median_T": 0.5101361661636412,
+              "recovery_s": null,
+              "censored": true,
+              "wall_s": 175.34523483994417,
+              "duration_s": 20.0
+            }
+          ]
+        },
+        {
+          "policy": "fixed",
+          "pitch_mm": 0.16666666666666666,
+          "source_actions": "da77b7c9734d86d614682b6c636fb64e046fe0e1d6bd484e360d4bac49cb4663",
+          "laws": [
+            {
+              "law": "projection",
+              "engine": "atlas-l4-saline/2",
+              "settings": {
+                "pitch": 0.16666666666666666,
+                "step_s": 0.001,
+                "flow_s": 0.01,
+                "fill": 0.6,
+                "inertia": false,
+                "convection": false,
+                "coupling_s": 0.001,
+                "offset_s": 0.0
+              },
+              "volume_relative": 2.547704890761142e-14,
+              "water_relative": 9.574142100153775e-09,
+              "divergence_s": 0.991,
+              "solves": 1618,
+              "restarts": 0,
+              "packing": {
+                "limit": 0.6,
+                "max_fill": 0.6,
+                "corrections": 10795353,
+                "max_hops": 12,
+                "displaced_mm3": 1300.141185570722,
+                "contact_mm3": 0.0
+              },
+              "mineral_mm3": {
+                "released": 58.84584114115283,
+                "suspended": 0.09872155389740621,
+                "deposited": 2.9548204438631203,
+                "aspirated": 55.78944688440127,
+                "exited": 0.0028522589920663872
+              },
+              "marrow_mm3": {
+                "released": 44.34434121296662,
+                "suspended": 0.011288578497419674,
+                "deposited": 0.0,
+                "aspirated": 44.33305263446807,
+                "exited": 0.0
+              },
+              "floor_mm3": 1.8777743993953528,
+              "tool_mm3": 0.10513355406889471,
+              "aspirated_fraction": 0.9480609980674722,
+              "liquid_ml": 39.999999186193904,
+              "mean_T": 0.8780260147752209,
+              "min_T": 0.7739575730269975,
+              "last_T": 0.9877486599692393,
+              "cutting_median_T": 0.8572448133020949,
+              "recovery_s": 1.537999999998032,
+              "censored": false,
+              "wall_s": 55.631664329906926,
+              "duration_s": 20.0
+            },
+            {
+              "law": "stokes",
+              "engine": "atlas-l4-saline/3",
+              "settings": {
+                "pitch": 0.16666666666666666,
+                "step_s": 0.001,
+                "flow_s": 0.01,
+                "fill": 0.6,
+                "inertia": true,
+                "convection": false,
+                "coupling_s": 0.001,
+                "offset_s": 0.0
+              },
+              "volume_relative": 2.2913320715650523e-14,
+              "water_relative": 9.574142100153775e-09,
+              "divergence_s": 1.0,
+              "solves": 20000,
+              "restarts": 0,
+              "packing": {
+                "limit": 0.6,
+                "max_fill": 0.6,
+                "corrections": 13368155,
+                "max_hops": 18,
+                "displaced_mm3": 2029.2031076802218,
+                "contact_mm3": 0.0
+              },
+              "mineral_mm3": {
+                "released": 58.84584114115283,
+                "suspended": 2.5240104045648963,
+                "deposited": 7.178286104945818,
+                "aspirated": 49.143544631642875,
+                "exited": 0.0
+              },
+              "marrow_mm3": {
+                "released": 44.34434121296662,
+                "suspended": 0.6545351510416002,
+                "deposited": 0.0,
+                "aspirated": 43.689806061924,
+                "exited": 0.0
+              },
+              "floor_mm3": 2.4924908747383183,
+              "tool_mm3": 0.13969850841045162,
+              "aspirated_fraction": 0.8351234968969655,
+              "liquid_ml": 39.999999186193904,
+              "mean_T": 0.7441482976475169,
+              "min_T": 0.5079272257970553,
+              "last_T": 0.8927645576170095,
+              "cutting_median_T": 0.723371071828156,
+              "recovery_s": null,
+              "censored": true,
+              "wall_s": 98.53831038903445,
+              "duration_s": 20.0
+            },
+            {
+              "law": "inertial",
+              "engine": "atlas-l4-saline/3",
+              "settings": {
+                "pitch": 0.16666666666666666,
+                "step_s": 0.001,
+                "flow_s": 0.01,
+                "fill": 0.6,
+                "inertia": true,
+                "convection": true,
+                "coupling_s": 0.001,
+                "offset_s": 0.0
+              },
+              "volume_relative": 2.874179652706163e-14,
+              "water_relative": 9.574142100153775e-09,
+              "divergence_s": 1.0,
+              "solves": 20000,
+              "restarts": 0,
+              "packing": {
+                "limit": 0.6,
+                "max_fill": 0.6,
+                "corrections": 14715209,
+                "max_hops": 22,
+                "displaced_mm3": 1772.9914621522496,
+                "contact_mm3": 0.0
+              },
+              "mineral_mm3": {
+                "released": 58.84584114115283,
+                "suspended": 0.5603658590362416,
+                "deposited": 4.701501194638812,
+                "aspirated": 53.127629834452456,
+                "exited": 0.45634425302601206
+              },
+              "marrow_mm3": {
+                "released": 44.34434121296662,
+                "suspended": 0.212463421561866,
+                "deposited": 0.0,
+                "aspirated": 43.63190705326218,
+                "exited": 0.49997073814129767
+              },
+              "floor_mm3": 1.063735179547793,
+              "tool_mm3": 0.06301336738315325,
+              "aspirated_fraction": 0.9028272653460052,
+              "liquid_ml": 39.999999186193904,
+              "mean_T": 0.7660832915283561,
+              "min_T": 0.48158734941161363,
+              "last_T": 0.9195231825710038,
+              "cutting_median_T": 0.7382819869994748,
+              "recovery_s": 0.7379999999980349,
+              "censored": false,
+              "wall_s": 127.57134410692379,
+              "duration_s": 20.0
+            }
+          ]
+        },
+        {
+          "policy": "beside",
+          "pitch_mm": 0.16666666666666666,
+          "source_actions": "f1ac7f1cb2a6a8fe180ddb566063bffd4624e7b48340721f205aceccfdfe0209",
+          "laws": [
+            {
+              "law": "projection",
+              "engine": "atlas-l4-saline/2",
+              "settings": {
+                "pitch": 0.16666666666666666,
+                "step_s": 0.001,
+                "flow_s": 0.01,
+                "fill": 0.6,
+                "inertia": false,
+                "convection": false,
+                "coupling_s": 0.001,
+                "offset_s": 0.0
+              },
+              "volume_relative": 2.5637281919608976e-14,
+              "water_relative": 2.6328891109795936e-08,
+              "divergence_s": 0.999,
+              "solves": 1618,
+              "restarts": 0,
+              "packing": {
+                "limit": 0.6,
+                "max_fill": 0.6,
+                "corrections": 10544128,
+                "max_hops": 12,
+                "displaced_mm3": 1258.239456944083,
+                "contact_mm3": 0.0
+              },
+              "mineral_mm3": {
+                "released": 58.84584114115283,
+                "suspended": 0.23867357146859097,
+                "deposited": 2.8880644809065843,
+                "aspirated": 55.71762873344144,
+                "exited": 0.001474355337225222
+              },
+              "marrow_mm3": {
+                "released": 44.34434121296662,
+                "suspended": 0.01256273140849164,
+                "deposited": 0.0,
+                "aspirated": 44.33177848155699,
+                "exited": 0.0
+              },
+              "floor_mm3": 1.8593915212283494,
+              "tool_mm3": 0.09227056649031168,
+              "aspirated_fraction": 0.9468405524154581,
+              "liquid_ml": 39.999998854559315,
+              "mean_T": 0.8730068602979859,
+              "min_T": 0.7567741877417538,
+              "last_T": 0.9745563157038615,
+              "cutting_median_T": 0.850657054497607,
+              "recovery_s": 1.737999999998035,
+              "censored": false,
+              "wall_s": 61.32986996578984,
+              "duration_s": 20.0
+            },
+            {
+              "law": "inertial",
+              "engine": "atlas-l4-saline/3",
+              "settings": {
+                "pitch": 0.16666666666666666,
+                "step_s": 0.001,
+                "flow_s": 0.01,
+                "fill": 0.6,
+                "inertia": true,
+                "convection": true,
+                "coupling_s": 0.001,
+                "offset_s": 0.0
+              },
+              "volume_relative": 2.7775391173451365e-14,
+              "water_relative": 2.6328891109795936e-08,
+              "divergence_s": 1.0,
+              "solves": 20000,
+              "restarts": 0,
+              "packing": {
+                "limit": 0.6,
+                "max_fill": 0.6,
+                "corrections": 14328832,
+                "max_hops": 22,
+                "displaced_mm3": 1691.7843687939162,
+                "contact_mm3": 0.0
+              },
+              "mineral_mm3": {
+                "released": 58.84584114115283,
+                "suspended": 0.3906100007861371,
+                "deposited": 3.8151069695805053,
+                "aspirated": 53.903025738969326,
+                "exited": 0.7370984318178296
+              },
+              "marrow_mm3": {
+                "released": 44.34434121296662,
+                "suspended": 0.1658281889827188,
+                "deposited": 0.0,
+                "aspirated": 43.67685235661254,
+                "exited": 0.5016606673701223
+              },
+              "floor_mm3": 1.1035196053887137,
+              "tool_mm3": 0.06696389269899489,
+              "aspirated_fraction": 0.916003997796085,
+              "liquid_ml": 39.999998854559315,
+              "mean_T": 0.7641838274876089,
+              "min_T": 0.48272572326366175,
+              "last_T": 0.947822633707424,
+              "cutting_median_T": 0.7492622921255943,
+              "recovery_s": 2.6379999999980335,
+              "censored": false,
+              "wall_s": 169.77484305691905,
+              "duration_s": 20.0
+            }
+          ]
+        },
+        {
+          "policy": "portal",
+          "pitch_mm": 0.16666666666666666,
+          "source_actions": "c539c48a79c2a609e43aaa9905f4151900b9c9759b81eab3484e8841a25828df",
+          "laws": [
+            {
+              "law": "projection",
+              "engine": "atlas-l4-saline/2",
+              "settings": {
+                "pitch": 0.16666666666666666,
+                "step_s": 0.001,
+                "flow_s": 0.01,
+                "fill": 0.6,
+                "inertia": false,
+                "convection": false,
+                "coupling_s": 0.001,
+                "offset_s": 0.0
+              },
+              "volume_relative": 2.467588384762364e-14,
+              "water_relative": 1.6754748758862372e-08,
+              "divergence_s": 0.998,
+              "solves": 1618,
+              "restarts": 0,
+              "packing": {
+                "limit": 0.6,
+                "max_fill": 0.6,
+                "corrections": 12349537,
+                "max_hops": 13,
+                "displaced_mm3": 1598.2031880393608,
+                "contact_mm3": 0.0
+              },
+              "mineral_mm3": {
+                "released": 58.84584114115283,
+                "suspended": 1.0386179755096843,
+                "deposited": 5.933204692067944,
+                "aspirated": 51.7350653228264,
+                "exited": 0.1389531507495573
+              },
+              "marrow_mm3": {
+                "released": 44.34434121296662,
+                "suspended": 0.14964574979398199,
+                "deposited": 0.0,
+                "aspirated": 44.19469546317154,
+                "exited": 0.0
+              },
+              "floor_mm3": 2.374346892636031,
+              "tool_mm3": 0.12713400808151099,
+              "aspirated_fraction": 0.8791626446247935,
+              "liquid_ml": 39.99999877929361,
+              "mean_T": 0.7847053701605278,
+              "min_T": 0.628183950706236,
+              "last_T": 0.8800483128310258,
+              "cutting_median_T": 0.7671867698716973,
+              "recovery_s": null,
+              "censored": true,
+              "wall_s": 44.84941420098767,
+              "duration_s": 20.0
+            },
+            {
+              "law": "inertial",
+              "engine": "atlas-l4-saline/3",
+              "settings": {
+                "pitch": 0.16666666666666666,
+                "step_s": 0.001,
+                "flow_s": 0.01,
+                "fill": 0.6,
+                "inertia": true,
+                "convection": true,
+                "coupling_s": 0.001,
+                "offset_s": 0.0
+              },
+              "volume_relative": 1.8406767253219257e-14,
+              "water_relative": 1.6754748758862372e-08,
+              "divergence_s": 1.0,
+              "solves": 20000,
+              "restarts": 0,
+              "packing": {
+                "limit": 0.6,
+                "max_fill": 0.6,
+                "corrections": 19541880,
+                "max_hops": 22,
+                "displaced_mm3": 2408.581181978833,
+                "contact_mm3": 0.0
+              },
+              "mineral_mm3": {
+                "released": 58.84584114115283,
+                "suspended": 1.2795696365786187,
+                "deposited": 8.614094252167051,
+                "aspirated": 43.88682243715451,
+                "exited": 5.06535481525339
+              },
+              "marrow_mm3": {
+                "released": 44.34434121296662,
+                "suspended": 0.5077392166344304,
+                "deposited": 0.0,
+                "aspirated": 39.365528765430085,
+                "exited": 4.4710732309012835
+              },
+              "floor_mm3": 1.0941577746582274,
+              "tool_mm3": 0.06330037321138288,
+              "aspirated_fraction": 0.7457931025556028,
+              "liquid_ml": 39.99999877929361,
+              "mean_T": 0.5941132157076033,
+              "min_T": 0.1739614527127338,
+              "last_T": 0.872949352431405,
+              "cutting_median_T": 0.5324587521449764,
+              "recovery_s": null,
+              "censored": true,
+              "wall_s": 129.96773825096898,
+              "duration_s": 20.0
+            }
+          ]
+        }
+      ]
+    },
+    "narrow": {
+      "mechanical_s": 6.766353678889573,
+      "cut_s": 6.399999999999517,
+      "through_s": 6.017999999999559,
+      "comparisons": [
+        {
+          "policy": "none",
+          "pitch_mm": 0.3333333333333333,
+          "source_actions": "18f9b0226081a72bcceaf08690dafbc3d255b474d48b2980e18a18da88946409",
+          "laws": [
+            {
+              "law": "projection",
+              "engine": "atlas-l4-saline/2",
+              "settings": {
+                "pitch": 0.3333333333333333,
+                "step_s": 0.001,
+                "flow_s": 0.01,
+                "fill": 0.6,
+                "inertia": false,
+                "convection": false,
+                "coupling_s": 0.001,
+                "offset_s": 0.0
+              },
+              "volume_relative": 8.214532294351065e-15,
+              "water_relative": 0.0,
+              "divergence_s": 0.979,
+              "solves": 646,
+              "restarts": 0,
+              "packing": {
+                "limit": 0.6,
+                "max_fill": 0.6,
+                "corrections": 1417570,
+                "max_hops": 5,
+                "displaced_mm3": 211.76396622511106,
+                "contact_mm3": 0.0
+              },
+              "mineral_mm3": {
+                "released": 26.814460056003945,
+                "suspended": 0.00817788672316579,
+                "deposited": 2.8306514179573896,
+                "aspirated": 0.0,
+                "exited": 23.97563075132317
+              },
+              "marrow_mm3": {
+                "released": 20.72846599526176,
+                "suspended": 0.0046266218615669446,
+                "deposited": 0.0,
+                "aspirated": 0.0,
+                "exited": 20.72383937340036
+              },
+              "floor_mm3": 0.20841453099029222,
+              "tool_mm3": 1.2225768882723869,
+              "aspirated_fraction": 0.0,
+              "liquid_ml": 0.0,
+              "mean_T": 0.8685553988518654,
+              "min_T": 0.6248301363714758,
+              "last_T": 0.9998727129807802,
+              "cutting_median_T": 0.8216155635241787,
+              "recovery_s": 0.03800000000046744,
+              "censored": false,
+              "wall_s": 4.78453019913286,
+              "duration_s": 10.4
+            },
+            {
+              "law": "inertial",
+              "engine": "atlas-l4-saline/3",
+              "settings": {
+                "pitch": 0.3333333333333333,
+                "step_s": 0.001,
+                "flow_s": 0.01,
+                "fill": 0.6,
+                "inertia": true,
+                "convection": true,
+                "coupling_s": 0.001,
+                "offset_s": 0.0
+              },
+              "volume_relative": 1.28517682669686e-14,
+              "water_relative": 0.0,
+              "divergence_s": 1.0,
+              "solves": 10400,
+              "restarts": 0,
+              "packing": {
+                "limit": 0.6,
+                "max_fill": 0.6,
+                "corrections": 1217563,
+                "max_hops": 5,
+                "displaced_mm3": 190.71019819177775,
+                "contact_mm3": 0.0
+              },
+              "mineral_mm3": {
+                "released": 26.814460056003945,
+                "suspended": 0.17914581552362316,
+                "deposited": 4.286729013932437,
+                "aspirated": 0.0,
+                "exited": 22.34858522654754
+              },
+              "marrow_mm3": {
+                "released": 20.72846599526176,
+                "suspended": 0.09359722132946391,
+                "deposited": 0.0,
+                "aspirated": 0.0,
+                "exited": 20.63486877393255
+              },
+              "floor_mm3": 0.22722393974191024,
+              "tool_mm3": 0.6822136436476431,
+              "aspirated_fraction": 0.0,
+              "liquid_ml": 0.0,
+              "mean_T": 0.6921984987847406,
+              "min_T": 0.29336161220684925,
+              "last_T": 0.9882147316946124,
+              "cutting_median_T": 0.5009642284007313,
+              "recovery_s": 1.2380000000004676,
+              "censored": false,
+              "wall_s": 11.727974876062945,
+              "duration_s": 10.4
+            }
+          ]
+        },
+        {
+          "policy": "beside",
+          "pitch_mm": 0.3333333333333333,
+          "source_actions": "d26996e7f36eef2387825ddaf95e5271ee8fbf2caddf99d1f199967b8cb56bb1",
+          "laws": [
+            {
+              "law": "projection",
+              "engine": "atlas-l4-saline/2",
+              "settings": {
+                "pitch": 0.3333333333333333,
+                "step_s": 0.001,
+                "flow_s": 0.01,
+                "fill": 0.6,
+                "inertia": false,
+                "convection": false,
+                "coupling_s": 0.001,
+                "offset_s": 0.0
+              },
+              "volume_relative": 8.226863320296104e-15,
+              "water_relative": 2.872242641374482e-08,
+              "divergence_s": 0.997,
+              "solves": 646,
+              "restarts": 0,
+              "packing": {
+                "limit": 0.6,
+                "max_fill": 0.6,
+                "corrections": 1304412,
+                "max_hops": 5,
+                "displaced_mm3": 193.7314494695555,
+                "contact_mm3": 0.0
+              },
+              "mineral_mm3": {
+                "released": 26.814460056003945,
+                "suspended": 0.024313674052996222,
+                "deposited": 1.0454770673382117,
+                "aspirated": 25.744669314612757,
+                "exited": 0.0
+              },
+              "marrow_mm3": {
+                "released": 20.72846599526176,
+                "suspended": 0.004130328890758412,
+                "deposited": 0.0,
+                "aspirated": 20.72433566637117,
+                "exited": 0.0
+              },
+              "floor_mm3": 0.18366841556447977,
+              "tool_mm3": 0.8548846672615616,
+              "aspirated_fraction": 0.9601039611031938,
+              "liquid_ml": 20.799999328616583,
+              "mean_T": 0.9375602589813483,
+              "min_T": 0.7292922626093037,
+              "last_T": 0.999590375570911,
+              "cutting_median_T": 0.9405841171978453,
+              "recovery_s": 0.03800000000046744,
+              "censored": false,
+              "wall_s": 6.263247665949166,
+              "duration_s": 10.4
+            },
+            {
+              "law": "inertial",
+              "engine": "atlas-l4-saline/3",
+              "settings": {
+                "pitch": 0.3333333333333333,
+                "step_s": 0.001,
+                "flow_s": 0.01,
+                "fill": 0.6,
+                "inertia": true,
+                "convection": true,
+                "coupling_s": 0.001,
+                "offset_s": 0.0
+              },
+              "volume_relative": 1.0063814511300533e-14,
+              "water_relative": 2.872242641374482e-08,
+              "divergence_s": 0.998,
+              "solves": 10400,
+              "restarts": 0,
+              "packing": {
+                "limit": 0.6,
+                "max_fill": 0.6,
+                "corrections": 1241362,
+                "max_hops": 5,
+                "displaced_mm3": 163.22314413822218,
+                "contact_mm3": 0.0
+              },
+              "mineral_mm3": {
+                "released": 26.814460056003945,
+                "suspended": 0.050037070724028625,
+                "deposited": 2.4626368872052096,
+                "aspirated": 24.26403714498148,
+                "exited": 0.03774895309310652
+              },
+              "marrow_mm3": {
+                "released": 20.72846599526176,
+                "suspended": 0.012441005097629975,
+                "deposited": 0.0,
+                "aspirated": 20.70172029745876,
+                "exited": 0.014304692705578211
+              },
+              "floor_mm3": 0.18630635953657265,
+              "tool_mm3": 0.7183642382168912,
+              "aspirated_fraction": 0.9048862850232403,
+              "liquid_ml": 20.799999328616583,
+              "mean_T": 0.8418809311381671,
+              "min_T": 0.48275970725832396,
+              "last_T": 0.9996416743432799,
+              "cutting_median_T": 0.763211121342904,
+              "recovery_s": 0.03800000000046744,
+              "censored": false,
+              "wall_s": 10.206186078023165,
+              "duration_s": 10.4
+            }
+          ]
+        },
+        {
+          "policy": "none",
+          "pitch_mm": 0.16666666666666666,
+          "source_actions": "18f9b0226081a72bcceaf08690dafbc3d255b474d48b2980e18a18da88946409",
+          "laws": [
+            {
+              "law": "projection",
+              "engine": "atlas-l4-saline/2",
+              "settings": {
+                "pitch": 0.16666666666666666,
+                "step_s": 0.001,
+                "flow_s": 0.01,
+                "fill": 0.6,
+                "inertia": false,
+                "convection": false,
+                "coupling_s": 0.001,
+                "offset_s": 0.0
+              },
+              "volume_relative": 7.8840773486171e-15,
+              "water_relative": 4.787071050076888e-09,
+              "divergence_s": 1.0,
+              "solves": 646,
+              "restarts": 0,
+              "packing": {
+                "limit": 0.6,
+                "max_fill": 0.6,
+                "corrections": 1521950,
+                "max_hops": 11,
+                "displaced_mm3": 503.2316711720277,
+                "contact_mm3": 0.0
+              },
+              "mineral_mm3": {
+                "released": 26.814460056003945,
+                "suspended": 0.19863886652650165,
+                "deposited": 2.549777255987717,
+                "aspirated": 0.0,
+                "exited": 24.066043933489567
+              },
+              "marrow_mm3": {
+                "released": 20.72846599526176,
+                "suspended": 0.0055255145603968535,
+                "deposited": 0.0,
+                "aspirated": 0.0,
+                "exited": 20.722940480701528
+              },
+              "floor_mm3": 0.18969075803893093,
+              "tool_mm3": 0.4284297600353497,
+              "aspirated_fraction": 0.0,
+              "liquid_ml": 0.0,
+              "mean_T": 0.8698352728385176,
+              "min_T": 0.6337471749207425,
+              "last_T": 0.9981579113665009,
+              "cutting_median_T": 0.7916161930801068,
+              "recovery_s": 0.03800000000046744,
+              "censored": false,
+              "wall_s": 13.039726610062644,
+              "duration_s": 10.4
+            },
+            {
+              "law": "inertial",
+              "engine": "atlas-l4-saline/3",
+              "settings": {
+                "pitch": 0.16666666666666666,
+                "step_s": 0.001,
+                "flow_s": 0.01,
+                "fill": 0.6,
+                "inertia": true,
+                "convection": true,
+                "coupling_s": 0.001,
+                "offset_s": 0.0
+              },
+              "volume_relative": 1.3249245636050104e-14,
+              "water_relative": 4.787071050076888e-09,
+              "divergence_s": 1.0,
+              "solves": 10400,
+              "restarts": 0,
+              "packing": {
+                "limit": 0.6,
+                "max_fill": 0.6,
+                "corrections": 2631320,
+                "max_hops": 15,
+                "displaced_mm3": 762.9490668501666,
+                "contact_mm3": 0.0
+              },
+              "mineral_mm3": {
+                "released": 26.814460056003945,
+                "suspended": 0.5880177452680682,
+                "deposited": 3.9861971085020067,
+                "aspirated": 0.0,
+                "exited": 22.240245202233513
+              },
+              "marrow_mm3": {
+                "released": 20.72846599526176,
+                "suspended": 0.4680378118600418,
+                "deposited": 0.0,
+                "aspirated": 0.0,
+                "exited": 20.26042818340182
+              },
+              "floor_mm3": 0.21860995828723262,
+              "tool_mm3": 0.5854215302975232,
+              "aspirated_fraction": 0.0,
+              "liquid_ml": 0.0,
+              "mean_T": 0.7022840143121493,
+              "min_T": 0.39120512721163664,
+              "last_T": 0.9569187357882171,
+              "cutting_median_T": 0.5444613903325154,
+              "recovery_s": 2.3380000000004673,
+              "censored": false,
+              "wall_s": 46.17416426585987,
+              "duration_s": 10.4
+            }
+          ]
+        },
+        {
+          "policy": "beside",
+          "pitch_mm": 0.16666666666666666,
+          "source_actions": "d26996e7f36eef2387825ddaf95e5271ee8fbf2caddf99d1f199967b8cb56bb1",
+          "laws": [
+            {
+              "law": "projection",
+              "engine": "atlas-l4-saline/2",
+              "settings": {
+                "pitch": 0.16666666666666666,
+                "step_s": 0.001,
+                "flow_s": 0.01,
+                "fill": 0.6,
+                "inertia": false,
+                "convection": false,
+                "coupling_s": 0.001,
+                "offset_s": 0.0
+              },
+              "volume_relative": 8.479517207072066e-15,
+              "water_relative": 2.6328891109795936e-08,
+              "divergence_s": 1.0,
+              "solves": 646,
+              "restarts": 0,
+              "packing": {
+                "limit": 0.6,
+                "max_fill": 0.6,
+                "corrections": 718935,
+                "max_hops": 10,
+                "displaced_mm3": 189.92879656741664,
+                "contact_mm3": 0.0
+              },
+              "mineral_mm3": {
+                "released": 26.814460056003945,
+                "suspended": 0.042359589993792135,
+                "deposited": 0.2867639328423887,
+                "aspirated": 26.48533653316799,
+                "exited": 0.0
+              },
+              "marrow_mm3": {
+                "released": 20.72846599526176,
+                "suspended": 0.0011088462467070438,
+                "deposited": 0.0,
+                "aspirated": 20.72735714901522,
+                "exited": 0.0
+              },
+              "floor_mm3": 0.10262252550347503,
+              "tool_mm3": 0.18414096975375832,
+              "aspirated_fraction": 0.987725894082948,
+              "liquid_ml": 20.7999993998242,
+              "mean_T": 0.9387829224324955,
+              "min_T": 0.7366816092270234,
+              "last_T": 0.9998678792279247,
+              "cutting_median_T": 0.925793388402437,
+              "recovery_s": 0.03800000000046744,
+              "censored": false,
+              "wall_s": 12.438980757957324,
+              "duration_s": 10.4
+            },
+            {
+              "law": "inertial",
+              "engine": "atlas-l4-saline/3",
+              "settings": {
+                "pitch": 0.16666666666666666,
+                "step_s": 0.001,
+                "flow_s": 0.01,
+                "fill": 0.6,
+                "inertia": true,
+                "convection": true,
+                "coupling_s": 0.001,
+                "offset_s": 0.0
+              },
+              "volume_relative": 1.2418626931003616e-14,
+              "water_relative": 2.6328891109795936e-08,
+              "divergence_s": 1.0,
+              "solves": 10400,
+              "restarts": 0,
+              "packing": {
+                "limit": 0.6,
+                "max_fill": 0.6,
+                "corrections": 1430454,
+                "max_hops": 13,
+                "displaced_mm3": 381.81313163219437,
+                "contact_mm3": 0.0
+              },
+              "mineral_mm3": {
+                "released": 26.814460056003945,
+                "suspended": 0.11548778598110124,
+                "deposited": 1.6786818588296946,
+                "aspirated": 24.919638525408654,
+                "exited": 0.100651885784606
+              },
+              "marrow_mm3": {
+                "released": 20.72846599526176,
+                "suspended": 0.028421683948551376,
+                "deposited": 0.0,
+                "aspirated": 20.616003848783674,
+                "exited": 0.08404046252979376
+              },
+              "floor_mm3": 0.1895402002958612,
+              "tool_mm3": 0.3744638358400039,
+              "aspirated_fraction": 0.9293358312403898,
+              "liquid_ml": 20.7999993998242,
+              "mean_T": 0.8586138518842049,
+              "min_T": 0.5027136707181814,
+              "last_T": 0.9928629012404152,
+              "cutting_median_T": 0.8007037736788817,
+              "recovery_s": 0.03800000000046744,
+              "censored": false,
+              "wall_s": 86.16605751006864,
+              "duration_s": 10.4
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
