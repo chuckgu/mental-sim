@@ -86,6 +86,7 @@ class Snapshot:
     xyz: np.ndarray
     status: np.ndarray
     tau: np.ndarray
+    arrivals: np.ndarray
 
 
 @dataclass(slots=True)
@@ -195,6 +196,8 @@ def evaluate(
         tape, resolution=resolution, source=source, device=device, tail_s=tail_s
     )
     b = sim.bath
+    if capture:
+        b.cloud.record_arrivals()
     trace = []
     frames = []
     digest = hashlib.sha256()
@@ -233,7 +236,13 @@ def evaluate(
             )
             idx = np.flatnonzero(select).astype(np.int32)
             frames.append(
-                Snapshot(idx, p.position_mm[idx], p.status[idx].astype("u1"), sim.tau)
+                Snapshot(
+                    idx,
+                    p.position_mm[idx],
+                    p.status[idx].astype("u1"),
+                    sim.tau,
+                    b.cloud.arrivals(idx[p.status[idx] == ASPIRATED]),
+                )
             )
 
     obs = sim.observe()

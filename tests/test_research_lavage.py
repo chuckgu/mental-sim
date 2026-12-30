@@ -164,3 +164,42 @@ class Perturbations(unittest.TestCase):
         b = s.step(Suction((3.0, 0.0, 0.8), False, 60.0))
         self.assertAlmostEqual(a.aspirated_ml, b.aspirated_ml)
         self.assertFalse(b.previous.on)
+
+
+class CaptureTest(unittest.TestCase):
+    def test_entry_history_is_observational(self):
+        f = Fluid(Chamber())
+        f.update(
+            np.zeros(f.box.shape, bool),
+            Boundary(mouth=(4.0, 0.0, 1.0), suction=120.0),
+            reset=True,
+        )
+        s = Source(
+            np.zeros(2),
+            np.array([[4.0, 0.0, 0.95], [4.0, 0.0, 0.80]]),
+            np.zeros((2, 3)),
+            np.full(2, 0.015),
+            np.full(2, 2000.0),
+            np.ones(2),
+            np.zeros(2, dtype=int),
+        )
+        reference = Particles(f, s)
+        reference.advance(0.0, 0.01, 0.001)
+        draw = Particles(f, s)
+        draw.record_arrivals()
+        draw.advance(0.0, 0.01, 0.001)
+        np.testing.assert_array_equal(reference.status.numpy(), [ASPIRATED, ASPIRATED])
+        for a, b in (
+            (reference.position, draw.position),
+            (reference.status, draw.status),
+            (reference.changed, draw.changed),
+            (reference.velocity, draw.velocity),
+        ):
+            np.testing.assert_array_equal(a.numpy(), b.numpy())
+        points = draw.arrivals(np.array([0, 1]))
+        np.testing.assert_array_equal(points[:, -1], draw.position.numpy())
+        np.testing.assert_allclose(points[:, -1, 2], 1.0, atol=1.0e-5)
+        self.assertGreater(np.linalg.norm(np.diff(points, axis=1), axis=2).max(), 0.0)
+        self.assertLessEqual(
+            np.linalg.norm(np.diff(points, axis=1), axis=2).max(), 0.15001
+        )

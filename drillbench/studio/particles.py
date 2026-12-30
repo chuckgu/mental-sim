@@ -236,6 +236,8 @@ def _motion(
     changed: wp.array(dtype=int),
     shift: wp.array(dtype=float),
     counter: wp.array(dtype=int),
+    history: wp.array2d(dtype=wp.vec3),
+    final_step: wp.array(dtype=int),
 ):
     a = wp.tid()
     state = status[a]
@@ -293,6 +295,8 @@ def _motion(
         if guard > 4096:
             wp.atomic_add(counter, 0, 1)
             break
+        if history.shape[1] > 1:
+            history[a, guard % history.shape[1]] = p
         r = (p - _centre(c, origin, h)) / h + wp.vec3(0.5)
         u = _current(face, c, r)
         slip = wp.length(v - u)
@@ -316,11 +320,34 @@ def _motion(
         c = n
         state = hit
         remaining -= step
+    if state == ASPIRATED and history.shape[1] > 1:
+        final_step[a] = guard
     if state != status[a]:
         changed[a] = stop_us - int(remaining * 1.0e6)
     position[a] = p
     velocity[a] = v
     status[a] = state
+
+
+@wp.kernel
+def _read_history(
+    history: wp.array2d(dtype=wp.vec3),
+    last: wp.array(dtype=int),
+    position: wp.array(dtype=wp.vec3),
+    ids: wp.array(dtype=int),
+    out: wp.array2d(dtype=wp.vec3),
+):
+    i, j = wp.tid()
+    a = ids[i]
+    n = history.shape[1]
+    if last[a] == 0:
+        out[i, j] = wp.vec3(0.0)
+        return
+    step = wp.max(1, last[a] - n + 1 + j)
+    if j == n:
+        out[i, j] = position[a]
+    else:
+        out[i, j] = history[a, step % n]
 
 
 class Particles:
@@ -353,6 +380,31 @@ class Particles:
             wp.zeros(water.box.shape, dtype=int, device=self.device) for _ in range(2)
         ]
         self.graph = None
+        self.history = wp.empty((1, 1), dtype=wp.vec3, device=self.device)
+        self.final_step = wp.empty(1, dtype=int, device=self.device)
+
+    def record_arrivals(self):
+        """Keep up to 12 real particle substeps within each final carrier solve."""
+        n = max(1, len(self.source.time_s))
+        self.history = wp.empty((n, 12), dtype=wp.vec3, device=self.device)
+        self.final_step = wp.zeros(n, dtype=int, device=self.device)
+
+    def arrivals(self, ids):
+        steps = self.history.shape[1] + 1
+        if not len(ids):
+            return np.empty((0, steps, 3), np.float32)
+        if steps <= 2 or np.min(ids) < 0 or np.max(ids) >= self.end:
+            raise ValueError("Invalid arrival history")
+        out = wp.empty((len(ids), steps), dtype=wp.vec3, device=self.device)
+        selected = wp.array(ids, dtype=int, device=self.device)
+        wp.launch(
+            _read_history,
+            (len(ids), steps),
+            inputs=[self.history, self.final_step, self.position, selected, out],
+            device=self.device,
+            record_tape=False,
+        )
+        return out.numpy().copy()
 
     def _prepare(self):
         b = self.water.box
@@ -417,5 +469,7 @@ class Particles:
             self.changed,
             self.shift,
             self.counter,
+            self.history,
+            self.final_step,
         ]
         wp.launch(_motion, self.end, inputs=args, device=self.device, record_tape=False)
