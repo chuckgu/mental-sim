@@ -1,0 +1,4230 @@
+{
+  "schema": "drillbench.spring-checks/1",
+  "weights": "7c2974eb002444286b994dfacbfeee6bbad27799324284e7b1780957832a3467",
+  "runs": [
+    {
+      "name": "dura",
+      "arm": "fit_1",
+      "group": "fit",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.1,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 1056,
+        "tetrahedra": 2520,
+        "max_contacts": 8,
+        "digest": "53755e535d0f42d61af2036506c88b5152c8b263699cf291b67a4ef7dc957718",
+        "mean": {
+          "load_n": 0.0008728653611615301,
+          "geometric_n": 0.0008725552687942918,
+          "support_n": 0.0008750063716245369,
+          "displacement_mm": 0.10004557319916785,
+          "side_n": 2.4374434006020047e-05,
+          "overlap_mm": 0.0005410477999231654
+        },
+        "sd": {
+          "load_n": 6.695561344947667e-06,
+          "geometric_n": 6.644790290799286e-06,
+          "support_n": 9.425896336182415e-06,
+          "displacement_mm": 9.938698591982707e-07,
+          "side_n": 1.1074682456993468e-07,
+          "overlap_mm": 3.7729347889873163e-06
+        },
+        "max_geometry_gap_n": 5.744882620960495e-07,
+        "drift_n": 3.8117566145956776e-06,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9907392417874613,
+        "wall_s": {
+          "first": 2.0016131999436766,
+          "mean": 0.027426725374534725,
+          "median": 0.027369064511731267,
+          "p95": 0.027841344161424787
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "23d61e65378b29078107ce2ddfedea34aeeb47ce11169f57dd7ed8d8a23eb5d1",
+        "arm": "fit_1",
+        "structure": "dura",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.245285304959042,
+          "drift_pct": 0.4366946821584646,
+          "geometry_pct": 0.06581636614970865,
+          "scatter_pct": 0.7670783654466276
+        }
+      },
+      "legacy": {
+        "load_n": 0.00023314835082046762,
+        "displacement_mm": 0.0891278714775817,
+        "late_force_pct": -73.2893111361167,
+        "late_motion_mm": -0.010917701721586154,
+        "relative_field_pct": 96.58089568727209,
+        "field_rmse_mm": 0.024372971168684514,
+        "ramp_rmse_mn": 0.34682088885473095
+      },
+      "projected": {
+        "load_n": 0.0008298840493212173,
+        "displacement_mm": 0.10005917549563652,
+        "late_force_pct": -4.924162849481983,
+        "late_motion_mm": 1.3602296468670505e-05,
+        "relative_field_pct": 3.8526989095014934,
+        "field_rmse_mm": 0.0009722597701615336,
+        "ramp_rmse_mn": 0.043426451402069244,
+        "balance_n": 2.8435370377777325e-15
+      },
+      "step_ms": {
+        "reference": 27.426725374534726,
+        "legacy": 0.039358378436223446,
+        "projected": 0.6616209045542307
+      }
+    },
+    {
+      "name": "dura",
+      "arm": "fit_3",
+      "group": "fit",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.3,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 1056,
+        "tetrahedra": 2520,
+        "max_contacts": 12,
+        "digest": "86fafdc0cf262c08e89c1325b1686929ced6f805b57da74c5f62e110548d8002",
+        "mean": {
+          "load_n": 0.0024315685051260515,
+          "geometric_n": 0.002431486689787731,
+          "support_n": 0.0024373210202579126,
+          "displacement_mm": 0.3002076398115605,
+          "side_n": 8.045570854838608e-05,
+          "overlap_mm": 0.001552838891770436
+        },
+        "sd": {
+          "load_n": 1.8486800667180348e-05,
+          "geometric_n": 1.847875233179906e-05,
+          "support_n": 2.5486079248462606e-05,
+          "displacement_mm": 2.054952695637241e-06,
+          "side_n": 4.1721456593696943e-07,
+          "overlap_mm": 1.0806843897398049e-05
+        },
+        "max_geometry_gap_n": 4.912548843389285e-07,
+        "drift_n": 1.007563085295279e-05,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9728444995411415,
+        "wall_s": {
+          "first": 0.027900044806301594,
+          "mean": 0.027454751980490983,
+          "median": 0.027406811830587685,
+          "p95": 0.02782651436282322
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "23d61e65378b29078107ce2ddfedea34aeeb47ce11169f57dd7ed8d8a23eb5d1",
+        "arm": "fit_3",
+        "structure": "dura",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.23657631359075282,
+          "drift_pct": 0.41436755048077384,
+          "geometry_pct": 0.02020320971024676,
+          "scatter_pct": 0.7602829460986953
+        }
+      },
+      "legacy": {
+        "load_n": 0.0018942212212050386,
+        "displacement_mm": 0.2700065684304029,
+        "late_force_pct": -22.098792725280713,
+        "late_motion_mm": -0.03020107138115763,
+        "relative_field_pct": 90.06723881250292,
+        "field_rmse_mm": 0.06646507732520449,
+        "ramp_rmse_mn": 4.166017464125022
+      },
+      "projected": {
+        "load_n": 0.002429078415967123,
+        "displacement_mm": 0.3002018197699448,
+        "late_force_pct": -0.10240670389006779,
+        "late_motion_mm": -5.8200416157006e-06,
+        "relative_field_pct": 0.1533415311383412,
+        "field_rmse_mm": 0.00011315831215267917,
+        "ramp_rmse_mn": 0.14337582618813785,
+        "balance_n": 2.4253643256082202e-14
+      },
+      "step_ms": {
+        "reference": 27.454751980490983,
+        "legacy": 0.037519669390294656,
+        "projected": 0.5997223584760589
+      }
+    },
+    {
+      "name": "dura",
+      "arm": "fit_5",
+      "group": "fit",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.5,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 1056,
+        "tetrahedra": 2520,
+        "max_contacts": 13,
+        "digest": "9adb9a17ed76ef5f897db9885f6bfd55c5f8ab74a19aeb26281fff74cc54faf7",
+        "mean": {
+          "load_n": 0.003753582377685234,
+          "geometric_n": 0.00375327591163526,
+          "support_n": 0.003762010046218085,
+          "displacement_mm": 0.5004068918060511,
+          "side_n": 0.0001432896341228891,
+          "overlap_mm": 0.0024670670429797216
+        },
+        "sd": {
+          "load_n": 2.847620675224341e-05,
+          "geometric_n": 2.849485436642995e-05,
+          "support_n": 3.790421883650324e-05,
+          "displacement_mm": 2.9753376390489305e-06,
+          "side_n": 8.008850265361844e-07,
+          "overlap_mm": 1.709883828218854e-05
+        },
+        "max_geometry_gap_n": 6.746013339977742e-07,
+        "drift_n": 1.3952243607491185e-05,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9559545322249356,
+        "wall_s": {
+          "first": 0.02804864291101694,
+          "mean": 0.027525813864544033,
+          "median": 0.027487317915074527,
+          "p95": 0.027883594715967776
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "23d61e65378b29078107ce2ddfedea34aeeb47ce11169f57dd7ed8d8a23eb5d1",
+        "arm": "fit_5",
+        "structure": "dura",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.22452334023499443,
+          "drift_pct": 0.3717047397290713,
+          "geometry_pct": 0.017972200051029348,
+          "scatter_pct": 0.7586407833096278
+        }
+      },
+      "legacy": {
+        "load_n": 0.004827386442047436,
+        "displacement_mm": 0.44602828332423167,
+        "late_force_pct": 28.607446335689524,
+        "late_motion_mm": -0.05437860848181947,
+        "relative_field_pct": 84.82221153384924,
+        "field_rmse_mm": 0.1018326530511277,
+        "ramp_rmse_mn": 12.621821380641459
+      },
+      "projected": {
+        "load_n": 0.003989479792952642,
+        "displacement_mm": 0.5003554394150256,
+        "late_force_pct": 6.284594063255411,
+        "late_motion_mm": -5.145239102555266e-05,
+        "relative_field_pct": 4.13519807130737,
+        "field_rmse_mm": 0.004964480209586279,
+        "ramp_rmse_mn": 0.2928571920577333,
+        "balance_n": 4.2040589759428926e-14
+      },
+      "step_ms": {
+        "reference": 27.525813864544034,
+        "legacy": 0.03744450961777651,
+        "projected": 0.5769510438064654
+      }
+    },
+    {
+      "name": "dura",
+      "arm": "step_fit_1",
+      "group": "step",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.1,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 1.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 1056,
+        "tetrahedra": 2520,
+        "max_contacts": 8,
+        "digest": "d0f61880c8e479dc593428075574f2531e318a4b6e976fcdabb4e53284c60913",
+        "mean": {
+          "load_n": 0.0008736698480788618,
+          "geometric_n": 0.0008733344820813702,
+          "support_n": 0.0008738227739301104,
+          "displacement_mm": 0.10004544747062027,
+          "side_n": 2.4386935722303383e-05,
+          "overlap_mm": 0.0005414606063194254
+        },
+        "sd": {
+          "load_n": 2.9724342294149555e-07,
+          "geometric_n": 2.8294321451191053e-07,
+          "support_n": 1.2679566312870873e-06,
+          "displacement_mm": 8.923065450948135e-08,
+          "side_n": 1.2064151800915724e-08,
+          "overlap_mm": 1.4903112513787747e-07
+        },
+        "max_geometry_gap_n": 4.790029321810347e-07,
+        "drift_n": 4.1897292248961084e-08,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9907463890120872,
+        "wall_s": {
+          "first": 1.9022089820355177,
+          "mean": 0.027750108535401524,
+          "median": 0.027700953651219606,
+          "p95": 0.028136558679398148
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "23d61e65378b29078107ce2ddfedea34aeeb47ce11169f57dd7ed8d8a23eb5d1",
+        "arm": "step_fit_1",
+        "structure": "dura",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.01750384903231872,
+          "drift_pct": 0.004795552043038943,
+          "geometry_pct": 0.05482653810639433,
+          "scatter_pct": 0.034022396857933554
+        }
+      },
+      "legacy": {
+        "load_n": 0.00023384526341026346,
+        "displacement_mm": 0.08907625442694612,
+        "late_force_pct": -73.23413828181519,
+        "late_motion_mm": -0.01096919304367415,
+        "relative_field_pct": 96.58671882130153,
+        "field_rmse_mm": 0.024393147154988675,
+        "ramp_rmse_mn": 0.34556223012891985
+      },
+      "projected": {
+        "load_n": 0.0008299350508614116,
+        "displacement_mm": 0.10005914951454016,
+        "late_force_pct": -5.005872334225558,
+        "late_motion_mm": 1.3702043919885942e-05,
+        "relative_field_pct": 3.9217808134144625,
+        "field_rmse_mm": 0.00099045270052317,
+        "ramp_rmse_mn": 0.0229026208461741,
+        "balance_n": 4.150705387034881e-14
+      },
+      "step_ms": {
+        "reference": 27.750108535401523,
+        "legacy": 0.037532249565966826,
+        "projected": 0.6696900999742353
+      }
+    },
+    {
+      "name": "dura",
+      "arm": "step_fit_3",
+      "group": "step",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.3,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 1.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 1056,
+        "tetrahedra": 2520,
+        "max_contacts": 12,
+        "digest": "12818e1d55912dc231650735f0153a11637e7ee20fe8b5dc4c86600db3015dbb",
+        "mean": {
+          "load_n": 0.00243373933742987,
+          "geometric_n": 0.002433668966345264,
+          "support_n": 0.0024341636250485113,
+          "displacement_mm": 0.30020744365174323,
+          "side_n": 8.050230125389693e-05,
+          "overlap_mm": 0.0015540994823833748
+        },
+        "sd": {
+          "load_n": 7.748238471379189e-07,
+          "geometric_n": 7.717487348322633e-07,
+          "support_n": 3.4983799870262713e-06,
+          "displacement_mm": 1.0870816375467436e-07,
+          "side_n": 2.837149775936222e-08,
+          "overlap_mm": 5.107240936983374e-07
+        },
+        "max_geometry_gap_n": 3.0628754057885135e-07,
+        "drift_n": 9.855779353491051e-08,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9728937099701636,
+        "wall_s": {
+          "first": 0.028060181066393852,
+          "mean": 0.02776034443359822,
+          "median": 0.027713310439139605,
+          "p95": 0.028114683483727275
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "23d61e65378b29078107ce2ddfedea34aeeb47ce11169f57dd7ed8d8a23eb5d1",
+        "arm": "step_fit_3",
+        "structure": "dura",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.017433568670077726,
+          "drift_pct": 0.004049644595012038,
+          "geometry_pct": 0.012585059372147213,
+          "scatter_pct": 0.031836763913927
+        }
+      },
+      "legacy": {
+        "load_n": 0.001900468173915636,
+        "displacement_mm": 0.2698617341998908,
+        "late_force_pct": -21.91159732321172,
+        "late_motion_mm": -0.030345709451852443,
+        "relative_field_pct": 90.101513968767,
+        "field_rmse_mm": 0.06660504685970194,
+        "ramp_rmse_mn": 4.120603324910602
+      },
+      "projected": {
+        "load_n": 0.0024292102541242904,
+        "displacement_mm": 0.3002017526368021,
+        "late_force_pct": -0.18609566094134333,
+        "late_motion_mm": -5.691014941133776e-06,
+        "relative_field_pct": 0.17294826627187743,
+        "field_rmse_mm": 0.00012784721223813912,
+        "ramp_rmse_mn": 0.10152075622845731,
+        "balance_n": 4.88714971269566e-14
+      },
+      "step_ms": {
+        "reference": 27.76034443359822,
+        "legacy": 0.03726819359108122,
+        "projected": 0.5946747843406633
+      }
+    },
+    {
+      "name": "dura",
+      "arm": "step_fit_5",
+      "group": "step",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.5,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 1.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 1056,
+        "tetrahedra": 2520,
+        "max_contacts": 12,
+        "digest": "a2ee3eb431f6c2977907945f045c14493cb65d18887644141e7b826645f9dfce",
+        "mean": {
+          "load_n": 0.0037568787694908677,
+          "geometric_n": 0.003756554950614636,
+          "support_n": 0.0037574760683572223,
+          "displacement_mm": 0.5004066380206496,
+          "side_n": 0.00014337419362443163,
+          "overlap_mm": 0.0024690112432845723
+        },
+        "sd": {
+          "load_n": 1.2144581962823713e-06,
+          "geometric_n": 1.1549194524917232e-06,
+          "support_n": 5.383742100347328e-06,
+          "displacement_mm": 1.3754262123849627e-07,
+          "side_n": 5.137970621512864e-08,
+          "overlap_mm": 7.544611223901735e-07
+        },
+        "max_geometry_gap_n": 7.309701267350227e-07,
+        "drift_n": 1.4744233340019744e-07,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9560687523885082,
+        "wall_s": {
+          "first": 0.028183211805298924,
+          "mean": 0.027814060567412525,
+          "median": 0.027778546907939017,
+          "p95": 0.02814325310755521
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "23d61e65378b29078107ce2ddfedea34aeeb47ce11169f57dd7ed8d8a23eb5d1",
+        "arm": "step_fit_5",
+        "structure": "dura",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.015898805977054842,
+          "drift_pct": 0.003924596518726071,
+          "geometry_pct": 0.019456846270130876,
+          "scatter_pct": 0.03232625460647895
+        }
+      },
+      "legacy": {
+        "load_n": 0.0048430004923864295,
+        "displacement_mm": 0.44579446707972614,
+        "late_force_pct": 28.910214822895462,
+        "late_motion_mm": -0.05461217094092341,
+        "relative_field_pct": 84.89201221637609,
+        "field_rmse_mm": 0.10216401757526532,
+        "ramp_rmse_mn": 12.453472570981145
+      },
+      "projected": {
+        "load_n": 0.003989680762378774,
+        "displacement_mm": 0.500355337120914,
+        "late_force_pct": 6.19668632319097,
+        "late_motion_mm": -5.1300899735595706e-05,
+        "relative_field_pct": 3.9342900232784928,
+        "field_rmse_mm": 0.004734754950323562,
+        "ramp_rmse_mn": 0.2507256508412362,
+        "balance_n": 3.950268931407486e-14
+      },
+      "step_ms": {
+        "reference": 27.814060567412525,
+        "legacy": 0.037520401228122606,
+        "projected": 0.5766185685553534
+      }
+    },
+    {
+      "name": "dura",
+      "arm": "low",
+      "group": "check",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.2,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 1056,
+        "tetrahedra": 2520,
+        "max_contacts": 9,
+        "digest": "a6ea483c6a23ef8310d12f1553e5b614a88b5e622849940b58ea37fc1ffb830c",
+        "mean": {
+          "load_n": 0.0016829514113487676,
+          "geometric_n": 0.0016827422988635835,
+          "support_n": 0.0016870196457296931,
+          "displacement_mm": 0.20011758664622903,
+          "side_n": 5.133087882185461e-05,
+          "overlap_mm": 0.001058928619286337
+        },
+        "sd": {
+          "load_n": 1.2851243712435469e-05,
+          "geometric_n": 1.283748273698143e-05,
+          "support_n": 1.792793872521468e-05,
+          "displacement_mm": 1.6323885776417899e-06,
+          "side_n": 2.5261643727058916e-07,
+          "overlap_mm": 7.404668145480655e-06
+        },
+        "max_geometry_gap_n": 5.045614375777645e-07,
+        "drift_n": 7.232212228700571e-06,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9816809304762915,
+        "wall_s": {
+          "first": 1.8871133050415665,
+          "mean": 0.026880698751658202,
+          "median": 0.02681727206800133,
+          "p95": 0.027209322876296935
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "23d61e65378b29078107ce2ddfedea34aeeb47ce11169f57dd7ed8d8a23eb5d1",
+        "arm": "low",
+        "structure": "dura",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.24173213519367298,
+          "drift_pct": 0.42973386991038914,
+          "geometry_pct": 0.02998074894945386,
+          "scatter_pct": 0.7636134724849898
+        }
+      },
+      "legacy": {
+        "load_n": 0.0008981471786437886,
+        "displacement_mm": 0.1801295224600491,
+        "late_force_pct": -46.63261383618992,
+        "late_motion_mm": -0.019988064186179932,
+        "relative_field_pct": 93.0095464256507,
+        "field_rmse_mm": 0.04634182775727428,
+        "ramp_rmse_mn": 1.4088383268481308
+      },
+      "projected": {
+        "load_n": 0.0016375363101569212,
+        "displacement_mm": 0.20012749064894764,
+        "late_force_pct": -2.698539059749172,
+        "late_motion_mm": 9.90400271860814e-06,
+        "relative_field_pct": 1.8815589617317041,
+        "field_rmse_mm": 0.0009374831366307934,
+        "ramp_rmse_mn": 0.08976719873065485,
+        "balance_n": 3.7931328000437303e-14
+      },
+      "step_ms": {
+        "reference": 26.8806987516582,
+        "legacy": 0.03767603974922957,
+        "projected": 0.5882851987246023
+      }
+    },
+    {
+      "name": "dura",
+      "arm": "high",
+      "group": "check",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.4,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 1056,
+        "tetrahedra": 2520,
+        "max_contacts": 12,
+        "digest": "98ba0f785b4ea7630654387284a4b38a45cdc6b32cb41f32efe71da39af67780",
+        "mean": {
+          "load_n": 0.0031207543727941813,
+          "geometric_n": 0.0031205226785263104,
+          "support_n": 0.003127973595625234,
+          "displacement_mm": 0.40030712843872607,
+          "side_n": 0.00011128105562050555,
+          "overlap_mm": 0.0020221788602002135
+        },
+        "sd": {
+          "load_n": 2.366803231258824e-05,
+          "geometric_n": 2.367177885471574e-05,
+          "support_n": 3.210654010490886e-05,
+          "displacement_mm": 2.4554182687685698e-06,
+          "side_n": 6.014938198475194e-07,
+          "overlap_mm": 1.4013185253666934e-05
+        },
+        "max_geometry_gap_n": 4.60573628070695e-07,
+        "drift_n": 1.2280214577913093e-05,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9642577792504411,
+        "wall_s": {
+          "first": 0.027372549986466765,
+          "mean": 0.026817771388217806,
+          "median": 0.026778280036523938,
+          "p95": 0.02709122686646879
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "23d61e65378b29078107ce2ddfedea34aeeb47ce11169f57dd7ed8d8a23eb5d1",
+        "arm": "high",
+        "structure": "dura",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.23132941490005,
+          "drift_pct": 0.3935014778788229,
+          "geometry_pct": 0.01475840688026717,
+          "scatter_pct": 0.758407406841089
+        }
+      },
+      "legacy": {
+        "load_n": 0.0033584795288948716,
+        "displacement_mm": 0.3589215858189469,
+        "late_force_pct": 7.6175542097483895,
+        "late_motion_mm": -0.04138554261977917,
+        "relative_field_pct": 86.92249240426314,
+        "field_rmse_mm": 0.08447779430053526,
+        "ramp_rmse_mn": 8.002714431257596
+      },
+      "projected": {
+        "load_n": 0.003210875019950563,
+        "displacement_mm": 0.4002789161094787,
+        "late_force_pct": 2.887784054458975,
+        "late_motion_mm": -2.8212329247379042e-05,
+        "relative_field_pct": 2.1321583921799445,
+        "field_rmse_mm": 0.0020721913636924587,
+        "ramp_rmse_mn": 0.20939826402820882,
+        "balance_n": 4.9528523643482814e-14
+      },
+      "step_ms": {
+        "reference": 26.817771388217807,
+        "legacy": 0.0376655178448831,
+        "projected": 0.6647474267909608
+      }
+    },
+    {
+      "name": "dura",
+      "arm": "fast",
+      "group": "check",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.4,
+          "ramp_ms": 50.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 1056,
+        "tetrahedra": 2520,
+        "max_contacts": 12,
+        "digest": "cf237221650de73d6785e5f40d82bde495ce21d6c3672c35509546954fd9e244",
+        "mean": {
+          "load_n": 0.0031172017380595206,
+          "geometric_n": 0.0031170159673654823,
+          "support_n": 0.0031472616843053886,
+          "displacement_mm": 0.40030703763477504,
+          "side_n": 0.00011112921559436049,
+          "overlap_mm": 0.002019840715490142
+        },
+        "sd": {
+          "load_n": 4.690693760255581e-05,
+          "geometric_n": 4.6904831034662143e-05,
+          "support_n": 0.00020771315070985968,
+          "displacement_mm": 4.891684136876527e-06,
+          "side_n": 1.6589714875475601e-06,
+          "overlap_mm": 2.9187727577936552e-05
+        },
+        "max_geometry_gap_n": 4.625097535996929e-07,
+        "drift_n": 2.473212312906984e-05,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9642344548241524,
+        "wall_s": {
+          "first": 0.02745794504880905,
+          "mean": 0.02684964961786237,
+          "median": 0.02680183295160532,
+          "p95": 0.027195722330361605
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "23d61e65378b29078107ce2ddfedea34aeeb47ce11169f57dd7ed8d8a23eb5d1",
+        "arm": "fast",
+        "structure": "dura",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.9643246979767373,
+          "drift_pct": 0.7934078448341221,
+          "geometry_pct": 0.014837337858267987,
+          "scatter_pct": 1.504777089972871
+        }
+      },
+      "legacy": {
+        "load_n": 0.003472179329548668,
+        "displacement_mm": 0.3576071677321735,
+        "late_force_pct": 11.387700293986214,
+        "late_motion_mm": -0.04269986990260155,
+        "relative_field_pct": 86.8770529799535,
+        "field_rmse_mm": 0.08418741649197778,
+        "ramp_rmse_mn": 10.033473267253662
+      },
+      "projected": {
+        "load_n": 0.0032149726316102207,
+        "displacement_mm": 0.4002768299925324,
+        "late_force_pct": 3.1364955420422502,
+        "late_motion_mm": -3.0207642242652266e-05,
+        "relative_field_pct": 2.958150716647887,
+        "field_rmse_mm": 0.0028665689947602485,
+        "ramp_rmse_mn": 0.45481043876011895,
+        "balance_n": 4.9286963399453043e-14
+      },
+      "step_ms": {
+        "reference": 26.84964961786237,
+        "legacy": 0.03811175238538896,
+        "projected": 0.560512645705809
+      }
+    },
+    {
+      "name": "dura",
+      "arm": "slow",
+      "group": "check",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.4,
+          "ramp_ms": 200.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 1056,
+        "tetrahedra": 2520,
+        "max_contacts": 12,
+        "digest": "c39b294d305d7cc327a3ca8a584ccad61b037cf3bd45e31c3c54d9d4ba02a75a",
+        "mean": {
+          "load_n": 0.0031227427744306624,
+          "geometric_n": 0.0031225910336510287,
+          "support_n": 0.003125632752308852,
+          "displacement_mm": 0.40030691074207425,
+          "side_n": 0.0001113231095099425,
+          "overlap_mm": 0.0020233800183581383
+        },
+        "sd": {
+          "load_n": 6.833224841449225e-06,
+          "geometric_n": 6.8447793607093534e-06,
+          "support_n": 1.5294177869822505e-05,
+          "displacement_mm": 6.419500173306936e-07,
+          "side_n": 1.818940431662219e-07,
+          "overlap_mm": 4.058716319851677e-06
+        },
+        "max_geometry_gap_n": 4.5476361251262434e-07,
+        "drift_n": 3.573819994926765e-06,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9643164529920376,
+        "wall_s": {
+          "first": 0.027531628031283617,
+          "mean": 0.026839893634896726,
+          "median": 0.026803825981914997,
+          "p95": 0.02708055473631248
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "23d61e65378b29078107ce2ddfedea34aeeb47ce11169f57dd7ed8d8a23eb5d1",
+        "arm": "slow",
+        "structure": "dura",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.09254613930591571,
+          "drift_pct": 0.11444490478657317,
+          "geometry_pct": 0.014562954599920153,
+          "scatter_pct": 0.21882125218254828
+        }
+      },
+      "legacy": {
+        "load_n": 0.003191608686166581,
+        "displacement_mm": 0.36068225156037265,
+        "late_force_pct": 2.205302092115935,
+        "late_motion_mm": -0.039624659181701605,
+        "relative_field_pct": 86.9048032959305,
+        "field_rmse_mm": 0.0845904868575747,
+        "ramp_rmse_mn": 5.848223924410055
+      },
+      "projected": {
+        "load_n": 0.003205320419820368,
+        "displacement_mm": 0.40028174398719407,
+        "late_force_pct": 2.644394730999289,
+        "late_motion_mm": -2.5166754880179276e-05,
+        "relative_field_pct": 2.012210334576782,
+        "field_rmse_mm": 0.001958624211852556,
+        "ramp_rmse_mn": 0.1303401615261507,
+        "balance_n": 4.912129730749726e-14
+      },
+      "step_ms": {
+        "reference": 26.839893634896725,
+        "legacy": 0.037758611142635345,
+        "projected": 0.5747669297533475
+      }
+    },
+    {
+      "name": "dura",
+      "arm": "small",
+      "group": "check",
+      "reference": {
+        "protocol": {
+          "radius_mm": 0.88,
+          "depth_mm": 0.2,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 1056,
+        "tetrahedra": 2520,
+        "max_contacts": 7,
+        "digest": "949c017e11ea048037fe99df6e4dde1657e799628a6490cf8456ea537a50d8b9",
+        "mean": {
+          "load_n": 0.0016873130318708718,
+          "geometric_n": 0.001687338500713203,
+          "support_n": 0.0016913921007561217,
+          "displacement_mm": 0.20084572141058743,
+          "side_n": 9.208053454497278e-05,
+          "overlap_mm": 0.0010537646914788824
+        },
+        "sd": {
+          "load_n": 1.2896474393171787e-05,
+          "geometric_n": 1.2904410441986409e-05,
+          "support_n": 1.792510160852984e-05,
+          "displacement_mm": 1.2821439403296802e-06,
+          "side_n": 4.630452161043085e-07,
+          "overlap_mm": 7.443585194986325e-06
+        },
+        "max_geometry_gap_n": 1.7951622880395257e-07,
+        "drift_n": 7.228949107229623e-06,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9800718500191373,
+        "wall_s": {
+          "first": 0.027873157989233732,
+          "mean": 0.02680045017506927,
+          "median": 0.026759521919302642,
+          "p95": 0.02709434737917036
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "23d61e65378b29078107ce2ddfedea34aeeb47ce11169f57dd7ed8d8a23eb5d1",
+        "arm": "small",
+        "structure": "dura",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.24174938545500346,
+          "drift_pct": 0.42842963757674846,
+          "geometry_pct": 0.010639177521488541,
+          "scatter_pct": 0.7643202031618482
+        }
+      },
+      "legacy": {
+        "load_n": 0.0005046538727306122,
+        "displacement_mm": 0.17470161150057728,
+        "late_force_pct": -70.09127155433286,
+        "late_motion_mm": -0.02614410991001015,
+        "relative_field_pct": 96.18128788065677,
+        "field_rmse_mm": 0.047972451745362604,
+        "ramp_rmse_mn": 0.6656776519185538
+      },
+      "projected": {
+        "load_n": 0.0016439829145610473,
+        "displacement_mm": 0.2005332838437781,
+        "late_force_pct": -2.567995178806892,
+        "late_motion_mm": -0.00031243756680932044,
+        "relative_field_pct": 1.8762282545559081,
+        "field_rmse_mm": 0.0009358085277112485,
+        "ramp_rmse_mn": 0.09067335247040433,
+        "balance_n": 4.601852753027824e-14
+      },
+      "step_ms": {
+        "reference": 26.800450175069273,
+        "legacy": 0.0375087643821401,
+        "projected": 0.629304940682424
+      }
+    },
+    {
+      "name": "dura",
+      "arm": "deep",
+      "group": "check",
+      "reference": {
+        "protocol": {
+          "radius_mm": 0.88,
+          "depth_mm": 0.4,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 1056,
+        "tetrahedra": 2520,
+        "max_contacts": 8,
+        "digest": "99f2ae04aab2b9f051514a2ba998fef0df1b3e46c16ba1b45efdda8782a91b86",
+        "mean": {
+          "load_n": 0.003126344804186374,
+          "geometric_n": 0.0031263335030169937,
+          "support_n": 0.0031335606420839594,
+          "displacement_mm": 0.40181202930398285,
+          "side_n": 0.00020474441476959706,
+          "overlap_mm": 0.002004406074624017
+        },
+        "sd": {
+          "load_n": 2.3731913967468606e-05,
+          "geometric_n": 2.3724853719506203e-05,
+          "support_n": 3.2080849954746367e-05,
+          "displacement_mm": 4.3464054455769656e-06,
+          "side_n": 1.180392692786852e-06,
+          "overlap_mm": 1.4025048681176803e-05
+        },
+        "max_geometry_gap_n": 2.2672741777215663e-07,
+        "drift_n": 1.2277700006961892e-05,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9612427147589894,
+        "wall_s": {
+          "first": 0.027606494957581162,
+          "mean": 0.026888072341680527,
+          "median": 0.026815084856934845,
+          "p95": 0.02726370394229889
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "23d61e65378b29078107ce2ddfedea34aeeb47ce11169f57dd7ed8d8a23eb5d1",
+        "arm": "deep",
+        "structure": "dura",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.2308074876425481,
+          "drift_pct": 0.3927173992619519,
+          "geometry_pct": 0.0072521564949763135,
+          "scatter_pct": 0.75909458021681
+        }
+      },
+      "legacy": {
+        "load_n": 0.0024055032800812657,
+        "displacement_mm": 0.3366289792416282,
+        "late_force_pct": -23.057006480534568,
+        "late_motion_mm": -0.06518305006235464,
+        "relative_field_pct": 91.14589479723885,
+        "field_rmse_mm": 0.08864147096432613,
+        "ramp_rmse_mn": 3.129290617874974
+      },
+      "projected": {
+        "load_n": 0.0032231611122087826,
+        "displacement_mm": 0.4010841717350815,
+        "late_force_pct": 3.0967891926944713,
+        "late_motion_mm": -0.0007278575689013689,
+        "relative_field_pct": 2.3234333569888337,
+        "field_rmse_mm": 0.002259592172628619,
+        "ramp_rmse_mn": 0.21234899082664985,
+        "balance_n": 1.812742664308864e-14
+      },
+      "step_ms": {
+        "reference": 26.888072341680527,
+        "legacy": 0.03745489980120108,
+        "projected": 0.6091105853730583
+      }
+    },
+    {
+      "name": "nerve",
+      "arm": "fit_1",
+      "group": "fit",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.1,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 275,
+        "tetrahedra": 720,
+        "max_contacts": 8,
+        "digest": "4dd6d71bd69e6f1ecd9f38283dadf8e0c08b23f3381627ea7c7151f284b0df06",
+        "mean": {
+          "load_n": 0.00034190076190498075,
+          "geometric_n": 0.00034175061025529187,
+          "support_n": 0.0003420392362242522,
+          "displacement_mm": 0.10010991478338838,
+          "side_n": 3.978570545227579e-05,
+          "overlap_mm": 0.00018976745136177128
+        },
+        "sd": {
+          "load_n": 6.653469012325868e-07,
+          "geometric_n": 6.65751430893353e-07,
+          "support_n": 6.195249576154657e-07,
+          "displacement_mm": 1.0775818488292255e-05,
+          "side_n": 9.028676825354532e-08,
+          "overlap_mm": 3.879480871633319e-07
+        },
+        "max_geometry_gap_n": 6.106459480787808e-07,
+        "drift_n": 1.0078834748131899e-07,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9934551303735247,
+        "wall_s": {
+          "first": 1.9082062491215765,
+          "mean": 0.018034887425601484,
+          "median": 0.017992466571740806,
+          "p95": 0.01832715260097757
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "545eb8f75a547a50dafd955091be814b7b01dfc24417578b0e68511f0a4188b6",
+        "arm": "fit_1",
+        "structure": "nerve",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.040501319300934036,
+          "drift_pct": 0.02947883090980931,
+          "geometry_pct": 0.17860327209463436,
+          "scatter_pct": 0.19460234529032622
+        }
+      },
+      "legacy": {
+        "load_n": 0.00021482507708044975,
+        "displacement_mm": 0.06806977560445532,
+        "late_force_pct": -37.167417854379394,
+        "late_motion_mm": -0.03204013917893306,
+        "relative_field_pct": 93.14123408066598,
+        "field_rmse_mm": 0.05495117891156647,
+        "ramp_rmse_mn": 0.10358489095958816
+      },
+      "projected": {
+        "load_n": 0.0003397507967749887,
+        "displacement_mm": 0.10005458173085127,
+        "late_force_pct": -0.6288272415694518,
+        "late_motion_mm": -5.53330525371043e-05,
+        "relative_field_pct": 0.6538153233172689,
+        "field_rmse_mm": 0.00038573595423499707,
+        "ramp_rmse_mn": 0.051402882581695335,
+        "balance_n": 5.040417952809073e-14
+      },
+      "step_ms": {
+        "reference": 18.034887425601482,
+        "legacy": 0.024379641040269122,
+        "projected": 0.5763627327162313
+      }
+    },
+    {
+      "name": "nerve",
+      "arm": "fit_3",
+      "group": "fit",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.3,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 275,
+        "tetrahedra": 720,
+        "max_contacts": 8,
+        "digest": "c7055f1e5a6f9efb503ca5d357ba295a0ebab0bf55126b9085983c66ebf35f91",
+        "mean": {
+          "load_n": 0.001029603988645249,
+          "geometric_n": 0.0010291523794063008,
+          "support_n": 0.001030011428879483,
+          "displacement_mm": 0.3001244296319783,
+          "side_n": 0.00011611907344293623,
+          "overlap_mm": 0.0005577186560156486
+        },
+        "sd": {
+          "load_n": 1.9121921201815317e-06,
+          "geometric_n": 1.9313511442846624e-06,
+          "support_n": 1.8050518407995238e-06,
+          "displacement_mm": 3.428562891201705e-05,
+          "side_n": 3.013432647433237e-07,
+          "overlap_mm": 1.2503002760098233e-06
+        },
+        "max_geometry_gap_n": 8.234446058324584e-07,
+        "drift_n": 2.737621252889462e-07,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9806378029833595,
+        "wall_s": {
+          "first": 0.01854304689913988,
+          "mean": 0.01799351630639285,
+          "median": 0.01796508999541402,
+          "p95": 0.018259756651241334
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "545eb8f75a547a50dafd955091be814b7b01dfc24417578b0e68511f0a4188b6",
+        "arm": "fit_3",
+        "structure": "nerve",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.03957251901969272,
+          "drift_pct": 0.02658907000245423,
+          "geometry_pct": 0.07997682749033881,
+          "scatter_pct": 0.18572112591537163
+        }
+      },
+      "legacy": {
+        "load_n": 0.0009303145218293732,
+        "displacement_mm": 0.2160691278545732,
+        "late_force_pct": -9.643461749455795,
+        "late_motion_mm": -0.08405530177740508,
+        "relative_field_pct": 89.80762108463925,
+        "field_rmse_mm": 0.158618032651465,
+        "ramp_rmse_mn": 0.7695876483179322
+      },
+      "projected": {
+        "load_n": 0.0010205128553677442,
+        "displacement_mm": 0.3002150848492039,
+        "late_force_pct": -0.8829737819360028,
+        "late_motion_mm": 9.065521722562142e-05,
+        "relative_field_pct": 0.3041180637086779,
+        "field_rmse_mm": 0.0005371326884806456,
+        "ramp_rmse_mn": 0.1542116750371561,
+        "balance_n": 5.1694542743674354e-14
+      },
+      "step_ms": {
+        "reference": 17.99351630639285,
+        "legacy": 0.024459899896644502,
+        "projected": 0.4781595935889212
+      }
+    },
+    {
+      "name": "nerve",
+      "arm": "fit_5",
+      "group": "fit",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.5,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 275,
+        "tetrahedra": 720,
+        "max_contacts": 9,
+        "digest": "31e2da7c2b2159a133b9845ceff71ec471930858794f1fa232ea4e48177857c9",
+        "mean": {
+          "load_n": 0.0017447031277697533,
+          "geometric_n": 0.001744324810764381,
+          "support_n": 0.00174420012291498,
+          "displacement_mm": 0.500212759943679,
+          "side_n": 0.00020845299493795055,
+          "overlap_mm": 0.000840993058792193
+        },
+        "sd": {
+          "load_n": 2.3063715900700777e-06,
+          "geometric_n": 2.314641505904457e-06,
+          "support_n": 2.122414892224663e-06,
+          "displacement_mm": 7.528596935073322e-05,
+          "side_n": 4.5216172946184373e-07,
+          "overlap_mm": 2.528731901737753e-06
+        },
+        "max_geometry_gap_n": 7.47318260574956e-07,
+        "drift_n": -2.9376416932781063e-07,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9678753571040144,
+        "wall_s": {
+          "first": 0.018391988007351756,
+          "mean": 0.018028290170244873,
+          "median": 0.017992867506109178,
+          "p95": 0.01830393945565447
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "545eb8f75a547a50dafd955091be814b7b01dfc24417578b0e68511f0a4188b6",
+        "arm": "fit_5",
+        "structure": "nerve",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.028830397949497488,
+          "drift_pct": 0.016837487401270848,
+          "geometry_pct": 0.04283354850920969,
+          "scatter_pct": 0.13219278130247308
+        }
+      },
+      "legacy": {
+        "load_n": 0.002190344541949366,
+        "displacement_mm": 0.3770670757469962,
+        "late_force_pct": 25.542535408260214,
+        "late_motion_mm": -0.12314568419668276,
+        "relative_field_pct": 84.89765072878942,
+        "field_rmse_mm": 0.24984081585753712,
+        "ramp_rmse_mn": 2.3849149036794643
+      },
+      "projected": {
+        "load_n": 0.0017801047460379417,
+        "displacement_mm": 0.502998269647196,
+        "late_force_pct": 2.0290912364811398,
+        "late_motion_mm": 0.0027855097035169862,
+        "relative_field_pct": 1.0431813101764686,
+        "field_rmse_mm": 0.0030699232238406583,
+        "ramp_rmse_mn": 0.26010589918438426,
+        "balance_n": 6.677861388859618e-14
+      },
+      "step_ms": {
+        "reference": 18.028290170244873,
+        "legacy": 0.024309394829182984,
+        "projected": 0.4156890512625891
+      }
+    },
+    {
+      "name": "nerve",
+      "arm": "step_fit_1",
+      "group": "step",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.1,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 1.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 275,
+        "tetrahedra": 720,
+        "max_contacts": 8,
+        "digest": "9af6029e68c9feb413e851ab5a0789426afb3c8e7a086960e71efdd4cbc5b32d",
+        "mean": {
+          "load_n": 0.0003419708569708746,
+          "geometric_n": 0.0003418031557214066,
+          "support_n": 0.00034196843603119976,
+          "displacement_mm": 0.10010613652411848,
+          "side_n": 3.978562005307736e-05,
+          "overlap_mm": 0.00018979955592886213
+        },
+        "sd": {
+          "load_n": 8.173288057850259e-08,
+          "geometric_n": 1.817844588439178e-07,
+          "support_n": 1.0440060595989917e-08,
+          "displacement_mm": 3.198303658579762e-06,
+          "side_n": 1.2116126404534061e-08,
+          "overlap_mm": 1.0500380509461419e-07
+        },
+        "max_geometry_gap_n": 5.811127656800267e-07,
+        "drift_n": 8.772476576266505e-09,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9934561282191756,
+        "wall_s": {
+          "first": 1.768303215969354,
+          "mean": 0.017530654923059046,
+          "median": 0.017503319424577057,
+          "p95": 0.017698040639515966
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "545eb8f75a547a50dafd955091be814b7b01dfc24417578b0e68511f0a4188b6",
+        "arm": "step_fit_1",
+        "structure": "nerve",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.0007079374237606295,
+          "drift_pct": 0.002565270226232655,
+          "geometry_pct": 0.1699304937348856,
+          "scatter_pct": 0.023900539742620148
+        }
+      },
+      "legacy": {
+        "load_n": 0.00021494020953077616,
+        "displacement_mm": 0.06803264280624967,
+        "late_force_pct": -37.14662955940644,
+        "late_motion_mm": -0.032073493717868815,
+        "relative_field_pct": 93.14940460645013,
+        "field_rmse_mm": 0.05495572989593866,
+        "ramp_rmse_mn": 0.08888916102878647
+      },
+      "projected": {
+        "load_n": 0.0003397561062274605,
+        "displacement_mm": 0.10005457992055344,
+        "late_force_pct": -0.6476431246311587,
+        "late_motion_mm": -5.155660356503944e-05,
+        "relative_field_pct": 0.6646517086577233,
+        "field_rmse_mm": 0.0003921272490166693,
+        "ramp_rmse_mn": 0.018517481162067924,
+        "balance_n": 6.572073072384776e-14
+      },
+      "step_ms": {
+        "reference": 17.530654923059046,
+        "legacy": 0.024157574868755426,
+        "projected": 0.5621798559577166
+      }
+    },
+    {
+      "name": "nerve",
+      "arm": "step_fit_3",
+      "group": "step",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.3,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 1.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 275,
+        "tetrahedra": 720,
+        "max_contacts": 8,
+        "digest": "b07091e03f6588db56e4392f7a77217f309662a5a31637ec9a761d8f5e6e319c",
+        "mean": {
+          "load_n": 0.0010297893730239593,
+          "geometric_n": 0.0010293308880235635,
+          "support_n": 0.001029786162835103,
+          "displacement_mm": 0.300113529083319,
+          "side_n": 0.00011612441610621612,
+          "overlap_mm": 0.0005577381017433998
+        },
+        "sd": {
+          "load_n": 9.532310593250689e-08,
+          "geometric_n": 1.7433885256281348e-07,
+          "support_n": 3.014919072738695e-08,
+          "displacement_mm": 1.044437029162347e-05,
+          "side_n": 2.1766089028743193e-08,
+          "overlap_mm": 1.2308353190823003e-07
+        },
+        "max_geometry_gap_n": 9.068888569584762e-07,
+        "drift_n": 1.713706296877296e-09,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9806497771311765,
+        "wall_s": {
+          "first": 0.017819503089413047,
+          "mean": 0.01743542974581942,
+          "median": 0.01741233456414193,
+          "p95": 0.017616302787791936
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "545eb8f75a547a50dafd955091be814b7b01dfc24417578b0e68511f0a4188b6",
+        "arm": "step_fit_3",
+        "structure": "nerve",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.00031173256788141757,
+          "drift_pct": 0.00016641328234384727,
+          "geometry_pct": 0.08806547054330267,
+          "scatter_pct": 0.009256563373983184
+        }
+      },
+      "legacy": {
+        "load_n": 0.0009309483786705664,
+        "displacement_mm": 0.21595396889502028,
+        "late_force_pct": -9.59817579619685,
+        "late_motion_mm": -0.08415956018829873,
+        "relative_field_pct": 89.81986394661311,
+        "field_rmse_mm": 0.15863939480693623,
+        "ramp_rmse_mn": 0.7406566534059106
+      },
+      "projected": {
+        "load_n": 0.0010205292805428145,
+        "displacement_mm": 0.3002150792496276,
+        "late_force_pct": -0.8992219888570685,
+        "late_motion_mm": 0.00010155016630858382,
+        "relative_field_pct": 0.43316340595638725,
+        "field_rmse_mm": 0.0007650510427657316,
+        "ramp_rmse_mn": 0.05558708222595865,
+        "balance_n": 6.207331198528065e-14
+      },
+      "step_ms": {
+        "reference": 17.43542974581942,
+        "legacy": 0.02416894220916216,
+        "projected": 0.4805588342821943
+      }
+    },
+    {
+      "name": "nerve",
+      "arm": "step_fit_5",
+      "group": "step",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.5,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 1.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 275,
+        "tetrahedra": 720,
+        "max_contacts": 9,
+        "digest": "eceefc7847786720f3936bbcf9fc80032cce5d03254c6ce425ec950d8625a9d8",
+        "mean": {
+          "load_n": 0.0017444085639726837,
+          "geometric_n": 0.0017440612301982735,
+          "support_n": 0.0017444236949369896,
+          "displacement_mm": 0.500190852326341,
+          "side_n": 0.00020852533212793408,
+          "overlap_mm": 0.0008406539697315409
+        },
+        "sd": {
+          "load_n": 1.0816063275967784e-07,
+          "geometric_n": 1.919559103939269e-07,
+          "support_n": 5.5679843522000524e-08,
+          "displacement_mm": 4.294680941488477e-06,
+          "side_n": 2.00241853525131e-08,
+          "overlap_mm": 1.4551993398815935e-07
+        },
+        "max_geometry_gap_n": 7.723167198027403e-07,
+        "drift_n": -8.344068192032289e-09,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9678813441779224,
+        "wall_s": {
+          "first": 0.018157654907554388,
+          "mean": 0.017499834299087524,
+          "median": 0.017469487967900932,
+          "p95": 0.017716348532121628
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "545eb8f75a547a50dafd955091be814b7b01dfc24417578b0e68511f0a4188b6",
+        "arm": "step_fit_5",
+        "structure": "nerve",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.0008673979604578719,
+          "drift_pct": 0.000478332218974531,
+          "geometry_pct": 0.044273843625479606,
+          "scatter_pct": 0.006200418582751901
+        }
+      },
+      "legacy": {
+        "load_n": 0.002192715445213714,
+        "displacement_mm": 0.3768422092326888,
+        "late_force_pct": 25.699649181959106,
+        "late_motion_mm": -0.12334864309365218,
+        "relative_field_pct": 84.91409440175319,
+        "field_rmse_mm": 0.24989026458797636,
+        "ramp_rmse_mn": 2.3201991065195764
+      },
+      "projected": {
+        "load_n": 0.0017801359542456362,
+        "displacement_mm": 0.5029982353140565,
+        "late_force_pct": 2.0481090846967476,
+        "late_motion_mm": 0.0028073829877155454,
+        "relative_field_pct": 0.9963323803358893,
+        "field_rmse_mm": 0.0029320663889051994,
+        "ramp_rmse_mn": 0.09700370787078631,
+        "balance_n": 7.005247076863341e-14
+      },
+      "step_ms": {
+        "reference": 17.499834299087524,
+        "legacy": 0.024185996008163204,
+        "projected": 0.41209582607457024
+      }
+    },
+    {
+      "name": "nerve",
+      "arm": "low",
+      "group": "check",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.2,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 275,
+        "tetrahedra": 720,
+        "max_contacts": 8,
+        "digest": "e220227aeff22ce53e08eb102e1db91ceaf93fa65f9e2f6c2c74ba40ff1f7d08",
+        "mean": {
+          "load_n": 0.0006843494462373201,
+          "geometric_n": 0.0006840536976338801,
+          "support_n": 0.0006846197305817561,
+          "displacement_mm": 0.20015557878650725,
+          "side_n": 7.832299031737097e-05,
+          "overlap_mm": 0.0003751298658579305
+        },
+        "sd": {
+          "load_n": 1.298041511908902e-06,
+          "geometric_n": 1.3040505774154749e-06,
+          "support_n": 1.2240087207345412e-06,
+          "displacement_mm": 2.22613495998904e-05,
+          "side_n": 1.91503901492179e-07,
+          "overlap_mm": 8.127566497629264e-07
+        },
+        "max_geometry_gap_n": 5.897776465016132e-07,
+        "drift_n": 1.7090613255274674e-07,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9870000668556591,
+        "wall_s": {
+          "first": 1.8003870658576488,
+          "mean": 0.017359126249328255,
+          "median": 0.017300671548582613,
+          "p95": 0.017630664084572343
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "545eb8f75a547a50dafd955091be814b7b01dfc24417578b0e68511f0a4188b6",
+        "arm": "low",
+        "structure": "nerve",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.03949507753999715,
+          "drift_pct": 0.024973518060461695,
+          "geometry_pct": 0.08618077354256949,
+          "scatter_pct": 0.18967524837577854
+        }
+      },
+      "legacy": {
+        "load_n": 0.0005722747554864702,
+        "displacement_mm": 0.14103324442723988,
+        "late_force_pct": -16.376822012066693,
+        "late_motion_mm": -0.059122334359267364,
+        "relative_field_pct": 90.7292259567346,
+        "field_rmse_mm": 0.10695391074180098,
+        "ramp_rmse_mn": 0.38034285265047657
+      },
+      "projected": {
+        "load_n": 0.0006797254038427822,
+        "displacement_mm": 0.20013670808227008,
+        "late_force_pct": -0.6756843919377364,
+        "late_motion_mm": -1.8870704237172742e-05,
+        "relative_field_pct": 0.4195381438784363,
+        "field_rmse_mm": 0.0004945621955879198,
+        "ramp_rmse_mn": 0.10286861272613376,
+        "balance_n": 6.006076170260444e-14
+      },
+      "step_ms": {
+        "reference": 17.359126249328256,
+        "legacy": 0.024355163211485304,
+        "projected": 0.5503919799311228
+      }
+    },
+    {
+      "name": "nerve",
+      "arm": "high",
+      "group": "check",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.4,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 275,
+        "tetrahedra": 720,
+        "max_contacts": 8,
+        "digest": "6ce0780f5b53652efd228048b0eae86b398c814e2f501e3379f9974029445355",
+        "mean": {
+          "load_n": 0.0013828088367154124,
+          "geometric_n": 0.0013824058436146117,
+          "support_n": 0.0013824081160569504,
+          "displacement_mm": 0.400152635993436,
+          "side_n": 0.00015984937006864738,
+          "overlap_mm": 0.0007104634890215671
+        },
+        "sd": {
+          "load_n": 1.86229630817113e-06,
+          "geometric_n": 1.8889194353769327e-06,
+          "support_n": 1.6994564341164125e-06,
+          "displacement_mm": 5.568339543778066e-05,
+          "side_n": 3.785323307465143e-07,
+          "overlap_mm": 2.001800854222665e-06
+        },
+        "max_geometry_gap_n": 8.230923550422899e-07,
+        "drift_n": -2.1539890440172224e-07,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9742605714262917,
+        "wall_s": {
+          "first": 0.01766084088012576,
+          "mean": 0.017339085404761135,
+          "median": 0.017258047475479543,
+          "p95": 0.017347651172894985
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "545eb8f75a547a50dafd955091be814b7b01dfc24417578b0e68511f0a4188b6",
+        "arm": "high",
+        "structure": "nerve",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.02897874585570115,
+          "drift_pct": 0.015576911188487886,
+          "geometry_pct": 0.05952322064974522,
+          "scatter_pct": 0.13467489205482985
+        }
+      },
+      "legacy": {
+        "load_n": 0.0014755373093561803,
+        "displacement_mm": 0.2948362975707942,
+        "late_force_pct": 6.705805616705929,
+        "late_motion_mm": -0.10531633842264176,
+        "relative_field_pct": 87.39097489115632,
+        "field_rmse_mm": 0.2057545785675994,
+        "ramp_rmse_mn": 1.4250552980406326
+      },
+      "projected": {
+        "load_n": 0.0013817840346460786,
+        "displacement_mm": 0.40045701975182935,
+        "late_force_pct": -0.0741101764845542,
+        "late_motion_mm": 0.0003043837583933673,
+        "relative_field_pct": 0.3093000518523333,
+        "field_rmse_mm": 0.0007282205273379277,
+        "ramp_rmse_mn": 0.20524012028962063,
+        "balance_n": 9.297900990801189e-14
+      },
+      "step_ms": {
+        "reference": 17.339085404761136,
+        "legacy": 0.024337056222783617,
+        "projected": 0.6205518961887792
+      }
+    },
+    {
+      "name": "nerve",
+      "arm": "fast",
+      "group": "check",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.4,
+          "ramp_ms": 50.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 275,
+        "tetrahedra": 720,
+        "max_contacts": 8,
+        "digest": "4c83b215681448cb6ad4a5fd51fb1bc99092f7c911cc5f8f40b473471f213a41",
+        "mean": {
+          "load_n": 0.0013828675333570572,
+          "geometric_n": 0.0013824898263817048,
+          "support_n": 0.001382377420011266,
+          "displacement_mm": 0.4001454438548535,
+          "side_n": 0.00015983773403640406,
+          "overlap_mm": 0.0007102229921729805
+        },
+        "sd": {
+          "load_n": 2.4604401492276986e-06,
+          "geometric_n": 2.4888066922613947e-06,
+          "support_n": 2.2239280292230004e-06,
+          "displacement_mm": 0.00011166876459442467,
+          "side_n": 5.849429209502594e-07,
+          "overlap_mm": 3.733748776050155e-06
+        },
+        "max_geometry_gap_n": 7.690058203839618e-07,
+        "drift_n": -3.300789830973979e-07,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9742446058958735,
+        "wall_s": {
+          "first": 0.01765877683646977,
+          "mean": 0.017266797486485706,
+          "median": 0.01725940709002316,
+          "p95": 0.017351790610700846
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "545eb8f75a547a50dafd955091be814b7b01dfc24417578b0e68511f0a4188b6",
+        "arm": "fast",
+        "structure": "nerve",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.035441814488290646,
+          "drift_pct": 0.02386916860330767,
+          "geometry_pct": 0.05560950718953672,
+          "scatter_pct": 0.1779230540798597
+        }
+      },
+      "legacy": {
+        "load_n": 0.001506588376080742,
+        "displacement_mm": 0.29297901174239166,
+        "late_force_pct": 8.946687932092768,
+        "late_motion_mm": -0.10716643211246185,
+        "relative_field_pct": 87.54992115368009,
+        "field_rmse_mm": 0.2061205681905387,
+        "ramp_rmse_mn": 2.025885299881287
+      },
+      "projected": {
+        "load_n": 0.0013823249065758134,
+        "displacement_mm": 0.4004568789606445,
+        "late_force_pct": -0.0392392451304735,
+        "late_motion_mm": 0.00031143510579101363,
+        "relative_field_pct": 0.6101070066771522,
+        "field_rmse_mm": 0.001436387391515514,
+        "ramp_rmse_mn": 0.5548171321414828,
+        "balance_n": 9.3755949184815e-14
+      },
+      "step_ms": {
+        "reference": 17.266797486485707,
+        "legacy": 0.024141774685905042,
+        "projected": 0.5308865575713262
+      }
+    },
+    {
+      "name": "nerve",
+      "arm": "slow",
+      "group": "check",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.4,
+          "ramp_ms": 200.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 275,
+        "tetrahedra": 720,
+        "max_contacts": 8,
+        "digest": "a5e3321bd1855687c93208285145b98097f54066cb8f0739958d895e4a74355d",
+        "mean": {
+          "load_n": 0.0013827076957022655,
+          "geometric_n": 0.0013823058377512235,
+          "support_n": 0.0013824686109560735,
+          "displacement_mm": 0.4001416324172169,
+          "side_n": 0.00015987871534306448,
+          "overlap_mm": 0.0007102917907613046
+        },
+        "sd": {
+          "load_n": 1.1186681693848833e-06,
+          "geometric_n": 1.1484485920304798e-06,
+          "support_n": 1.0418755780482932e-06,
+          "displacement_mm": 2.1778032870176288e-05,
+          "side_n": 1.72477881272347e-07,
+          "overlap_mm": 1.0164223048169384e-06
+        },
+        "max_geometry_gap_n": 7.375850783397295e-07,
+        "drift_n": -1.7951060726772994e-07,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9742625671175932,
+        "wall_s": {
+          "first": 0.01763996109366417,
+          "mean": 0.017275749345620473,
+          "median": 0.017273033154197037,
+          "p95": 0.01734557079616934
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "545eb8f75a547a50dafd955091be814b7b01dfc24417578b0e68511f0a4188b6",
+        "arm": "slow",
+        "structure": "nerve",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.017291054858170618,
+          "drift_pct": 0.012982541995367865,
+          "geometry_pct": 0.05334352883348322,
+          "scatter_pct": 0.0809041688899201
+        }
+      },
+      "legacy": {
+        "load_n": 0.0014250100060500003,
+        "displacement_mm": 0.29768923021058685,
+        "late_force_pct": 3.059381999479638,
+        "late_motion_mm": -0.10245240220663004,
+        "relative_field_pct": 87.08604549484525,
+        "field_rmse_mm": 0.2050359607011041,
+        "ramp_rmse_mn": 0.9655722107938646
+      },
+      "projected": {
+        "load_n": 0.0013810448569743588,
+        "displacement_mm": 0.40045721216281116,
+        "late_force_pct": -0.12025959883460446,
+        "late_motion_mm": 0.00031557974559426327,
+        "relative_field_pct": 0.3082074340208105,
+        "field_rmse_mm": 0.0007256456183145848,
+        "ramp_rmse_mn": 0.07340444583555775,
+        "balance_n": 6.773704860907337e-14
+      },
+      "step_ms": {
+        "reference": 17.275749345620472,
+        "legacy": 0.024344854093964315,
+        "projected": 0.5369344919585806
+      }
+    },
+    {
+      "name": "nerve",
+      "arm": "small",
+      "group": "check",
+      "reference": {
+        "protocol": {
+          "radius_mm": 0.88,
+          "depth_mm": 0.2,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 275,
+        "tetrahedra": 720,
+        "max_contacts": 6,
+        "digest": "316f816cbf429680ecf87857437c48a450f7ab31fa42319b2e0ae89804fa1a93",
+        "mean": {
+          "load_n": 0.0006561637195409276,
+          "geometric_n": 0.000656119005635983,
+          "support_n": 0.0006567033178370563,
+          "displacement_mm": 0.19956075702793896,
+          "side_n": 4.590151199264585e-06,
+          "overlap_mm": 0.00034333020368108354
+        },
+        "sd": {
+          "load_n": 2.058813299621246e-06,
+          "geometric_n": 2.05950461288904e-06,
+          "support_n": 1.9146063263949703e-06,
+          "displacement_mm": 2.561593374378249e-05,
+          "side_n": 1.607009572423127e-07,
+          "overlap_mm": 1.0465531717173608e-06
+        },
+        "max_geometry_gap_n": 1.6812148120762347e-07,
+        "drift_n": 3.5318953450769186e-07,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9881735333415185,
+        "wall_s": {
+          "first": 0.017715852009132504,
+          "mean": 0.017271016192622484,
+          "median": 0.01726849703118205,
+          "p95": 0.0173415009630844
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "545eb8f75a547a50dafd955091be814b7b01dfc24417578b0e68511f0a4188b6",
+        "arm": "small",
+        "structure": "nerve",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.08223531415394447,
+          "drift_pct": 0.053826434468945375,
+          "geometry_pct": 0.025621880058416896,
+          "scatter_pct": 0.31376518364374906
+        }
+      },
+      "legacy": {
+        "load_n": 0.0003873279978173057,
+        "displacement_mm": 0.1423601506049204,
+        "late_force_pct": -40.970829949529616,
+        "late_motion_mm": -0.05720060642301855,
+        "relative_field_pct": 93.5912227126985,
+        "field_rmse_mm": 0.10768582356769307,
+        "ramp_rmse_mn": 0.14741093967126812
+      },
+      "projected": {
+        "load_n": 0.0006799728904332101,
+        "displacement_mm": 0.199798633371601,
+        "late_force_pct": 3.6285411983673965,
+        "late_motion_mm": 0.00023787634366204125,
+        "relative_field_pct": 4.386863250494279,
+        "field_rmse_mm": 0.005047513733830382,
+        "ramp_rmse_mn": 0.10998025040488195,
+        "balance_n": 3.6701141393558415e-14
+      },
+      "step_ms": {
+        "reference": 17.271016192622483,
+        "legacy": 0.024089211249256514,
+        "projected": 0.5414637577426861
+      }
+    },
+    {
+      "name": "nerve",
+      "arm": "deep",
+      "group": "check",
+      "reference": {
+        "protocol": {
+          "radius_mm": 0.88,
+          "depth_mm": 0.4,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 275,
+        "tetrahedra": 720,
+        "max_contacts": 6,
+        "digest": "4d1ad2e18f11908c9e8c4c2f073505557f66ed65141ffba9cda79a997c214d0d",
+        "mean": {
+          "load_n": 0.0013252188049955294,
+          "geometric_n": 0.001325178624052245,
+          "support_n": 0.0013262646387532623,
+          "displacement_mm": 0.39913267479278147,
+          "side_n": 1.1646417088682719e-05,
+          "overlap_mm": 0.0006925868750305665
+        },
+        "sd": {
+          "load_n": 4.037389596734714e-06,
+          "geometric_n": 4.047824370241321e-06,
+          "support_n": 3.799401111509106e-06,
+          "displacement_mm": 5.3470182742821494e-05,
+          "side_n": 2.2131535959146556e-07,
+          "overlap_mm": 2.1513571937519525e-06
+        },
+        "max_geometry_gap_n": 2.1776346529451228e-07,
+        "drift_n": 6.698851939290242e-07,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9766973105066195,
+        "wall_s": {
+          "first": 0.01766929100267589,
+          "mean": 0.017278246103785932,
+          "median": 0.017273849342018366,
+          "p95": 0.01734528865199536
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "545eb8f75a547a50dafd955091be814b7b01dfc24417578b0e68511f0a4188b6",
+        "arm": "deep",
+        "structure": "nerve",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.07891781747968452,
+          "drift_pct": 0.050549025670616254,
+          "geometry_pct": 0.016432264956823255,
+          "scatter_pct": 0.3046583387977455
+        }
+      },
+      "legacy": {
+        "load_n": 0.000935558723180807,
+        "displacement_mm": 0.2907148066799635,
+        "late_force_pct": -29.40345249749432,
+        "late_motion_mm": -0.10841786811281795,
+        "relative_field_pct": 92.0282932114942,
+        "field_rmse_mm": 0.21129887961935814,
+        "ramp_rmse_mn": 0.5686271778885955
+      },
+      "projected": {
+        "load_n": 0.0013632492984347855,
+        "displacement_mm": 0.39958699087291505,
+        "late_force_pct": 2.869752021016958,
+        "late_motion_mm": 0.0004543160801335766,
+        "relative_field_pct": 4.345863819147833,
+        "field_rmse_mm": 0.009978193921883483,
+        "ramp_rmse_mn": 0.2189684361536811,
+        "balance_n": 1.8009031765853223e-14
+      },
+      "step_ms": {
+        "reference": 17.278246103785932,
+        "legacy": 0.024143904187824146,
+        "projected": 0.5068865064828401
+      }
+    },
+    {
+      "name": "ligament",
+      "arm": "fit_1",
+      "group": "fit",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.1,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 924,
+        "tetrahedra": 2100,
+        "max_contacts": 16,
+        "digest": "88281e0a09659ce86d535cc03c4f42939ea124df55af11a88e90eea05e422980",
+        "mean": {
+          "load_n": 0.00040640290797455236,
+          "geometric_n": 0.00040631539681429505,
+          "support_n": 0.0004078986102820474,
+          "displacement_mm": 0.09952557506039739,
+          "side_n": 3.840212313662108e-05,
+          "overlap_mm": 0.00040812530179738966
+        },
+        "sd": {
+          "load_n": 3.60135939083833e-06,
+          "geometric_n": 3.602068956899462e-06,
+          "support_n": 7.348472327070336e-06,
+          "displacement_mm": 1.1980605915776177e-05,
+          "side_n": 3.551713334791991e-07,
+          "overlap_mm": 3.6195538072614756e-06
+        },
+        "max_geometry_gap_n": 2.885150980680212e-07,
+        "drift_n": 6.698246579617262e-08,
+        "unloaded_n": 1.448782516177971e-08,
+        "min_j_at_endpoints": 0.9968291291638967,
+        "wall_s": {
+          "first": 1.8634861949831247,
+          "mean": 0.0229896185612306,
+          "median": 0.02294051193166524,
+          "p95": 0.02332815360277891
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "08958293addc330ab24efd29a3f1309146163621d9413cf9502d2612ded0a042",
+        "arm": "fit_1",
+        "structure": "ligament",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.36803435166086196,
+          "drift_pct": 0.016481788019185838,
+          "geometry_pct": 0.07099238032176852,
+          "scatter_pct": 0.8861549265941364
+        }
+      },
+      "legacy": {
+        "load_n": 0.00019785489379598513,
+        "displacement_mm": 0.06359945977134869,
+        "late_force_pct": -51.31558118467643,
+        "late_motion_mm": -0.035926115289048696,
+        "relative_field_pct": 93.5262390741525,
+        "field_rmse_mm": 0.026462810884970735,
+        "ramp_rmse_mn": 0.06349860083886495
+      },
+      "projected": {
+        "load_n": 0.0004001785795032378,
+        "displacement_mm": 0.09962390850496827,
+        "late_force_pct": -1.5315659285844219,
+        "late_motion_mm": 9.833344457088611e-05,
+        "relative_field_pct": 5.473269002896338,
+        "field_rmse_mm": 0.0015486358050961816,
+        "ramp_rmse_mn": 0.039228621467792615,
+        "balance_n": 2.3277973109194286e-14
+      },
+      "step_ms": {
+        "reference": 22.9896185612306,
+        "legacy": 0.06332468571683088,
+        "projected": 0.88440293568628
+      }
+    },
+    {
+      "name": "ligament",
+      "arm": "fit_3",
+      "group": "fit",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.3,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 924,
+        "tetrahedra": 2100,
+        "max_contacts": 19,
+        "digest": "489c01ad3a1b4f16ff897ad1b03265902dea6dd81ebaa947080ad40478ffd71b",
+        "mean": {
+          "load_n": 0.0012769171642139554,
+          "geometric_n": 0.0012767399737825663,
+          "support_n": 0.0012814546812476865,
+          "displacement_mm": 0.2994974551256746,
+          "side_n": 1.0694470547634436e-05,
+          "overlap_mm": 0.0006979930747414699
+        },
+        "sd": {
+          "load_n": 1.776825910158923e-05,
+          "geometric_n": 1.7760126290097845e-05,
+          "support_n": 3.404244055520596e-05,
+          "displacement_mm": 6.903996650066972e-06,
+          "side_n": 6.429173042732353e-07,
+          "overlap_mm": 8.156790872388769e-06
+        },
+        "max_geometry_gap_n": 5.262926011256625e-07,
+        "drift_n": 3.8057612255213737e-06,
+        "unloaded_n": 1.448782516177971e-08,
+        "min_j_at_endpoints": 0.9849942287358708,
+        "wall_s": {
+          "first": 0.023567807162180543,
+          "mean": 0.02299538376182318,
+          "median": 0.022943177493289113,
+          "p95": 0.023317302379291506
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "08958293addc330ab24efd29a3f1309146163621d9413cf9502d2612ded0a042",
+        "arm": "fit_3",
+        "structure": "ligament",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.35534936493115676,
+          "drift_pct": 0.2980429218260312,
+          "geometry_pct": 0.04121587647775395,
+          "scatter_pct": 1.3914966138408058
+        }
+      },
+      "legacy": {
+        "load_n": 0.0012096749065695978,
+        "displacement_mm": 0.22090311198627918,
+        "late_force_pct": -5.265984319801243,
+        "late_motion_mm": -0.07859434313939542,
+        "relative_field_pct": 83.99377245076883,
+        "field_rmse_mm": 0.07527353831533251,
+        "ramp_rmse_mn": 1.092979228472884
+      },
+      "projected": {
+        "load_n": 0.001319350368995991,
+        "displacement_mm": 0.3044387585204761,
+        "late_force_pct": 3.323097689594978,
+        "late_motion_mm": 0.004941303394801477,
+        "relative_field_pct": 1.509460351937898,
+        "field_rmse_mm": 0.0013527481659865914,
+        "ramp_rmse_mn": 0.11556760566509304,
+        "balance_n": 2.2963835694111978e-14
+      },
+      "step_ms": {
+        "reference": 22.995383761823177,
+        "legacy": 0.06291396411291632,
+        "projected": 0.7568263064743395
+      }
+    },
+    {
+      "name": "ligament",
+      "arm": "fit_5",
+      "group": "fit",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.5,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 924,
+        "tetrahedra": 2100,
+        "max_contacts": 24,
+        "digest": "aeee34ae6558feab181d9cc6f64d231b658d2b59355e63d09810b84f133312a9",
+        "mean": {
+          "load_n": 0.0022945361435995435,
+          "geometric_n": 0.00229418712377671,
+          "support_n": 0.0022861387346387904,
+          "displacement_mm": 0.4997689524316229,
+          "side_n": 9.819002776497242e-07,
+          "overlap_mm": 0.0011502547868121047
+        },
+        "sd": {
+          "load_n": 2.0827064169999276e-05,
+          "geometric_n": 2.081006687146798e-05,
+          "support_n": 3.8354215851047606e-05,
+          "displacement_mm": 1.9349325511272035e-06,
+          "side_n": 7.232124727190677e-07,
+          "overlap_mm": 6.0787053258307255e-06
+        },
+        "max_geometry_gap_n": 7.957291836917756e-07,
+        "drift_n": -7.86503136623656e-06,
+        "unloaded_n": 1.448782516177971e-08,
+        "min_j_at_endpoints": 0.9736459039346059,
+        "wall_s": {
+          "first": 0.02337345201522112,
+          "mean": 0.02308109208662063,
+          "median": 0.023044564994052052,
+          "p95": 0.023402201547287404
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "08958293addc330ab24efd29a3f1309146163621d9413cf9502d2612ded0a042",
+        "arm": "fit_5",
+        "structure": "ligament",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.365974141840264,
+          "drift_pct": 0.3427721715421892,
+          "geometry_pct": 0.034679304830800305,
+          "scatter_pct": 0.9076808063405316
+        }
+      },
+      "legacy": {
+        "load_n": 0.00284849867611123,
+        "displacement_mm": 0.38660767281059427,
+        "late_force_pct": 24.142680604832844,
+        "late_motion_mm": -0.11316127962102862,
+        "relative_field_pct": 78.4198587529712,
+        "field_rmse_mm": 0.12011529944724005,
+        "ramp_rmse_mn": 3.4647404448442014
+      },
+      "projected": {
+        "load_n": 0.002267245844526865,
+        "displacement_mm": 0.5193223335204615,
+        "late_force_pct": -1.1893601741163717,
+        "late_motion_mm": 0.01955338108883864,
+        "relative_field_pct": 1.6621700370492984,
+        "field_rmse_mm": 0.0025459374054896786,
+        "ramp_rmse_mn": 0.21730258789731574,
+        "balance_n": 2.2605371350833958e-14
+      },
+      "step_ms": {
+        "reference": 23.08109208662063,
+        "legacy": 0.062917661574851,
+        "projected": 0.711752792850018
+      }
+    },
+    {
+      "name": "ligament",
+      "arm": "step_fit_1",
+      "group": "step",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.1,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 1.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 924,
+        "tetrahedra": 2100,
+        "max_contacts": 16,
+        "digest": "d8a10e691bd4989ed4dabf743cb350f88d4fd4637d5f0365cab544638863a4e7",
+        "mean": {
+          "load_n": 0.0004069141663785558,
+          "geometric_n": 0.00040679676078509655,
+          "support_n": 0.0004068638552890195,
+          "displacement_mm": 0.09952479449566454,
+          "side_n": 3.8450531646959e-05,
+          "overlap_mm": 0.00040860885204807026
+        },
+        "sd": {
+          "load_n": 2.6274048016966957e-07,
+          "geometric_n": 2.376648794263299e-07,
+          "support_n": 5.285549543764181e-07,
+          "displacement_mm": 6.423908324165458e-07,
+          "side_n": 2.564145280679899e-08,
+          "overlap_mm": 2.3879182205438087e-07
+        },
+        "max_geometry_gap_n": 2.9655899362135505e-07,
+        "drift_n": -1.2154632713615339e-08,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9968500682312846,
+        "wall_s": {
+          "first": 3.8334448859095573,
+          "mean": 0.05782786307903007,
+          "median": 0.057651118375360966,
+          "p95": 0.059145679930225015
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "08958293addc330ab24efd29a3f1309146163621d9413cf9502d2612ded0a042",
+        "arm": "step_fit_1",
+        "structure": "ligament",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.012364054558255955,
+          "drift_pct": 0.0029870261882963735,
+          "geometry_pct": 0.07287998750711068,
+          "scatter_pct": 0.06456901771398144
+        }
+      },
+      "legacy": {
+        "load_n": 0.00019804440644312395,
+        "displacement_mm": 0.06355032909092204,
+        "late_force_pct": -51.330176531902424,
+        "late_motion_mm": -0.0359744654047425,
+        "relative_field_pct": 93.56815585068293,
+        "field_rmse_mm": 0.026506072332487987,
+        "ramp_rmse_mn": 0.05818977959469795
+      },
+      "projected": {
+        "load_n": 0.0004001868972977725,
+        "displacement_mm": 0.099623900111261,
+        "late_force_pct": -1.6532403235440252,
+        "late_motion_mm": 9.91056155964648e-05,
+        "relative_field_pct": 5.230223960725746,
+        "field_rmse_mm": 0.0014816226028793388,
+        "ramp_rmse_mn": 0.01493564350135336,
+        "balance_n": 2.3900835398825947e-14
+      },
+      "step_ms": {
+        "reference": 57.82786307903007,
+        "legacy": 0.06306978656414026,
+        "projected": 0.8853338300966158
+      }
+    },
+    {
+      "name": "ligament",
+      "arm": "step_fit_3",
+      "group": "step",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.3,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 1.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 924,
+        "tetrahedra": 2100,
+        "max_contacts": 19,
+        "digest": "c37420630fba3937c04431bceec6c62d92405494a137101dd61fca2d53e70fa4",
+        "mean": {
+          "load_n": 0.0012784691082197242,
+          "geometric_n": 0.001278254040228654,
+          "support_n": 0.0012784837423680303,
+          "displacement_mm": 0.29949681847938336,
+          "side_n": 1.07046021912733e-05,
+          "overlap_mm": 0.0006988596045810494
+        },
+        "sd": {
+          "load_n": 4.669130745078636e-07,
+          "geometric_n": 4.793644584918457e-07,
+          "support_n": 8.952963526941912e-07,
+          "displacement_mm": 2.0745412662658453e-07,
+          "side_n": 3.192814841889851e-08,
+          "overlap_mm": 3.491855390014081e-07
+        },
+        "max_geometry_gap_n": 3.986498823993923e-07,
+        "drift_n": 1.6370904631912708e-08,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9849075731618472,
+        "wall_s": {
+          "first": 0.0581039369571954,
+          "mean": 0.05761254991032183,
+          "median": 0.05737247015349567,
+          "p95": 0.05900038967374712
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "08958293addc330ab24efd29a3f1309146163621d9413cf9502d2612ded0a042",
+        "arm": "step_fit_3",
+        "structure": "ligament",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.0011446618625399196,
+          "drift_pct": 0.0012805084242285126,
+          "geometry_pct": 0.03118181580112754,
+          "scatter_pct": 0.03652126371344575
+        }
+      },
+      "legacy": {
+        "load_n": 0.0012116129405989736,
+        "displacement_mm": 0.22070128109625176,
+        "late_force_pct": -5.229392496925334,
+        "late_motion_mm": -0.07879553738313161,
+        "relative_field_pct": 83.9727200225378,
+        "field_rmse_mm": 0.07513556009664721,
+        "ramp_rmse_mn": 1.0881836393255644
+      },
+      "projected": {
+        "load_n": 0.0013193779562620624,
+        "displacement_mm": 0.30443872848301073,
+        "late_force_pct": 3.1998307803701387,
+        "late_motion_mm": 0.00494191000362737,
+        "relative_field_pct": 1.6608134619134003,
+        "field_rmse_mm": 0.0014860320071021053,
+        "ramp_rmse_mn": 0.059575753865138754,
+        "balance_n": 2.479255949844328e-14
+      },
+      "step_ms": {
+        "reference": 57.61254991032183,
+        "legacy": 0.06240156912309919,
+        "projected": 0.747819153681219
+      }
+    },
+    {
+      "name": "ligament",
+      "arm": "step_fit_5",
+      "group": "step",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.5,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 1.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 924,
+        "tetrahedra": 2100,
+        "max_contacts": 24,
+        "digest": "04f4ff115571c39e8e0f5d4cb414934b8fffa582c856a707881c7df926006b37",
+        "mean": {
+          "load_n": 0.002291555793926818,
+          "geometric_n": 0.002291199073454227,
+          "support_n": 0.002291607332721085,
+          "displacement_mm": 0.49976858659647405,
+          "side_n": 5.627809756348537e-08,
+          "overlap_mm": 0.0011496110659119793
+        },
+        "sd": {
+          "load_n": 4.95418611674291e-07,
+          "geometric_n": 5.374056061883326e-07,
+          "support_n": 8.989094116515882e-07,
+          "displacement_mm": 6.136423771476117e-08,
+          "side_n": 2.9066854351567882e-08,
+          "overlap_mm": 7.261604774932875e-08
+        },
+        "max_geometry_gap_n": 6.850072731046965e-07,
+        "drift_n": 3.492779796941334e-08,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9735279238311504,
+        "wall_s": {
+          "first": 0.05831611808389425,
+          "mean": 0.05763380696764216,
+          "median": 0.057384307496249676,
+          "p95": 0.05897296788170934
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "08958293addc330ab24efd29a3f1309146163621d9413cf9502d2612ded0a042",
+        "arm": "step_fit_5",
+        "structure": "ligament",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.0022490743800895885,
+          "drift_pct": 0.0015241958350732947,
+          "geometry_pct": 0.02989267269512411,
+          "scatter_pct": 0.02161931265157371
+        }
+      },
+      "legacy": {
+        "load_n": 0.0028535378333588075,
+        "displacement_mm": 0.38625374756296027,
+        "late_force_pct": 24.52403912317469,
+        "late_motion_mm": -0.11351483903351378,
+        "relative_field_pct": 78.46051618100843,
+        "field_rmse_mm": 0.1202477381354715,
+        "ramp_rmse_mn": 3.444981106080052
+      },
+      "projected": {
+        "load_n": 0.002267299685479916,
+        "displacement_mm": 0.5193222749113591,
+        "late_force_pct": -1.0584995796823704,
+        "late_motion_mm": 0.01955368831488502,
+        "relative_field_pct": 1.6404533836406325,
+        "field_rmse_mm": 0.002514141105628036,
+        "ramp_rmse_mn": 0.10422692626300299,
+        "balance_n": 2.4437876310241802e-14
+      },
+      "step_ms": {
+        "reference": 57.63380696764216,
+        "legacy": 0.0625609679560283,
+        "projected": 0.7003076349435273
+      }
+    },
+    {
+      "name": "ligament",
+      "arm": "low",
+      "group": "check",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.2,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 924,
+        "tetrahedra": 2100,
+        "max_contacts": 17,
+        "digest": "427d70d4eb4575ce34399f5a56daab07f0cf3bcf61c8032e432b6b5e5f368b68",
+        "mean": {
+          "load_n": 0.0008355383080197498,
+          "geometric_n": 0.0008353547661322181,
+          "support_n": 0.0008388157654069348,
+          "displacement_mm": 0.19946418789913878,
+          "side_n": 3.124061217022515e-05,
+          "overlap_mm": 0.0005850847498846441
+        },
+        "sd": {
+          "load_n": 1.2805355476845585e-05,
+          "geometric_n": 1.278394978015997e-05,
+          "support_n": 2.4493907733263834e-05,
+          "displacement_mm": 4.790695055497581e-06,
+          "side_n": 4.6771080221504504e-07,
+          "overlap_mm": 5.256183688586195e-06
+        },
+        "max_geometry_gap_n": 4.990894319727287e-07,
+        "drift_n": 2.582933520898275e-06,
+        "unloaded_n": 1.448782516177971e-08,
+        "min_j_at_endpoints": 0.9913111959767302,
+        "wall_s": {
+          "first": 1.8084263850469142,
+          "mean": 0.022280902856960893,
+          "median": 0.022234590025618672,
+          "p95": 0.022518021555151792
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "08958293addc330ab24efd29a3f1309146163621d9413cf9502d2612ded0a042",
+        "arm": "low",
+        "structure": "ligament",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.39225698639151485,
+          "drift_pct": 0.3091340631670022,
+          "geometry_pct": 0.059732680977319305,
+          "scatter_pct": 1.532587477310843
+        }
+      },
+      "legacy": {
+        "load_n": 0.0006097964916771926,
+        "displacement_mm": 0.13990263032400438,
+        "late_force_pct": -27.01753039637069,
+        "late_motion_mm": -0.0595615575751344,
+        "relative_field_pct": 87.74611043808707,
+        "field_rmse_mm": 0.0515550245686745,
+        "ramp_rmse_mn": 0.3708542701119953
+      },
+      "projected": {
+        "load_n": 0.0007994771169119344,
+        "displacement_mm": 0.19924868413198943,
+        "late_force_pct": -4.315923131433852,
+        "late_motion_mm": -0.00021550376714934982,
+        "relative_field_pct": 0.8384466169790354,
+        "field_rmse_mm": 0.0004926273737042305,
+        "ramp_rmse_mn": 0.08514107467428947,
+        "balance_n": 7.75361762642146e-15
+      },
+      "step_ms": {
+        "reference": 22.280902856960893,
+        "legacy": 0.06289484046132442,
+        "projected": 0.7385303937937634
+      }
+    },
+    {
+      "name": "ligament",
+      "arm": "high",
+      "group": "check",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.4,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 924,
+        "tetrahedra": 2100,
+        "max_contacts": 21,
+        "digest": "9ccb0cd6e5e69a095a443b1a1670d142ff18e14693262a32fcf8bb81b290de5a",
+        "mean": {
+          "load_n": 0.0017365581257035956,
+          "geometric_n": 0.0017363851537486536,
+          "support_n": 0.0017394960717908067,
+          "displacement_mm": 0.3995075894636102,
+          "side_n": 1.1453978149826355e-05,
+          "overlap_mm": 0.0009314604241663797
+        },
+        "sd": {
+          "load_n": 2.1291340119962986e-05,
+          "geometric_n": 2.130294024543923e-05,
+          "support_n": 4.074484458262718e-05,
+          "displacement_mm": 8.41528953738561e-06,
+          "side_n": 6.921250803091076e-07,
+          "overlap_mm": 1.3444212460403188e-05
+        },
+        "max_geometry_gap_n": 4.3762845377019396e-07,
+        "drift_n": 6.447278428822669e-07,
+        "unloaded_n": 1.448782516177971e-08,
+        "min_j_at_endpoints": 0.9784588946921933,
+        "wall_s": {
+          "first": 0.02288463106378913,
+          "mean": 0.02223833089787513,
+          "median": 0.02220442204270512,
+          "p95": 0.022476723103318365
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "08958293addc330ab24efd29a3f1309146163621d9413cf9502d2612ded0a042",
+        "arm": "high",
+        "structure": "ligament",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.16918213353904754,
+          "drift_pct": 0.037126764335691016,
+          "geometry_pct": 0.025200910196592555,
+          "scatter_pct": 1.2260655030672494
+        }
+      },
+      "legacy": {
+        "load_n": 0.0019459767326294932,
+        "displacement_mm": 0.3032831525249568,
+        "late_force_pct": 12.05940669800778,
+        "late_motion_mm": -0.0962244369386534,
+        "relative_field_pct": 80.99942971324339,
+        "field_rmse_mm": 0.09743899310880949,
+        "ramp_rmse_mn": 2.1235998015326953
+      },
+      "projected": {
+        "load_n": 0.0017898100999099201,
+        "displacement_mm": 0.411884759803413,
+        "late_force_pct": 3.0665241444048252,
+        "late_motion_mm": 0.01237717033980279,
+        "relative_field_pct": 2.3885428646187736,
+        "field_rmse_mm": 0.0028733191400189834,
+        "ramp_rmse_mn": 0.15539798153904327,
+        "balance_n": 1.6683486189772445e-14
+      },
+      "step_ms": {
+        "reference": 22.23833089787513,
+        "legacy": 0.06281955453355711,
+        "projected": 0.746278797250345
+      }
+    },
+    {
+      "name": "ligament",
+      "arm": "fast",
+      "group": "check",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.4,
+          "ramp_ms": 50.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 924,
+        "tetrahedra": 2100,
+        "max_contacts": 24,
+        "digest": "efed9b8644c5017634f5abada2d3bceee6610b0ce790d63c653e44fbd6562fc7",
+        "mean": {
+          "load_n": 0.0017388863698147362,
+          "geometric_n": 0.0017386680419921175,
+          "support_n": 0.0017351611605710725,
+          "displacement_mm": 0.3995070183009375,
+          "side_n": 1.1511818310503098e-05,
+          "overlap_mm": 0.0009329412308260733
+        },
+        "sd": {
+          "load_n": 3.239254649833462e-05,
+          "geometric_n": 3.237270342136297e-05,
+          "support_n": 6.243545327555063e-05,
+          "displacement_mm": 1.2066794592228343e-05,
+          "side_n": 1.1231934021536212e-06,
+          "overlap_mm": 2.11194629508576e-05
+        },
+        "max_geometry_gap_n": 5.172328588509169e-07,
+        "drift_n": -1.0243803176308505e-05,
+        "unloaded_n": 1.448782516177971e-08,
+        "min_j_at_endpoints": 0.978407671599961,
+        "wall_s": {
+          "first": 0.022758404025807977,
+          "mean": 0.0222995162775947,
+          "median": 0.022262616083025932,
+          "p95": 0.022545574279502035
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "08958293addc330ab24efd29a3f1309146163621d9413cf9502d2612ded0a042",
+        "arm": "fast",
+        "structure": "ligament",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.21422959592584112,
+          "drift_pct": 0.5891013555647053,
+          "geometry_pct": 0.029745063727540964,
+          "scatter_pct": 1.8628328486918773
+        }
+      },
+      "legacy": {
+        "load_n": 0.002008676633060545,
+        "displacement_mm": 0.3004457172888235,
+        "late_force_pct": 15.515117487208375,
+        "late_motion_mm": -0.09906130101211397,
+        "relative_field_pct": 81.21501189039287,
+        "field_rmse_mm": 0.09764603839702515,
+        "ramp_rmse_mn": 2.83070401644743
+      },
+      "projected": {
+        "load_n": 0.0017906937549754297,
+        "displacement_mm": 0.4118837977790088,
+        "late_force_pct": 2.979342759826986,
+        "late_motion_mm": 0.01237677947807131,
+        "relative_field_pct": 2.382944020559964,
+        "field_rmse_mm": 0.0028650496738655837,
+        "ramp_rmse_mn": 0.4689848810849049,
+        "balance_n": 9.094287822808411e-15
+      },
+      "step_ms": {
+        "reference": 22.299516277594698,
+        "legacy": 0.06271414644192014,
+        "projected": 0.7328391858104584
+      }
+    },
+    {
+      "name": "ligament",
+      "arm": "slow",
+      "group": "check",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.4,
+          "ramp_ms": 200.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 924,
+        "tetrahedra": 2100,
+        "max_contacts": 21,
+        "digest": "721f032fad83ecd96017d501cf0b84feec1dde0095818815043928feea286c5b",
+        "mean": {
+          "load_n": 0.0017368924350012094,
+          "geometric_n": 0.0017367115884475168,
+          "support_n": 0.0017389442364541868,
+          "displacement_mm": 0.3995074678095989,
+          "side_n": 1.1438293076959514e-05,
+          "overlap_mm": 0.000931539975789317
+        },
+        "sd": {
+          "load_n": 7.412578705087808e-06,
+          "geometric_n": 7.396293943990666e-06,
+          "support_n": 1.4290362993900833e-05,
+          "displacement_mm": 2.9812076685275463e-06,
+          "side_n": 2.5699657238880495e-07,
+          "overlap_mm": 4.477399579048322e-06
+        },
+        "max_geometry_gap_n": 4.746530082716787e-07,
+        "drift_n": 1.8475949764250321e-06,
+        "unloaded_n": 1.448782516177971e-08,
+        "min_j_at_endpoints": 0.9782318379094621,
+        "wall_s": {
+          "first": 0.022994731087237597,
+          "mean": 0.022276451849223423,
+          "median": 0.022223712177947164,
+          "p95": 0.02256707292981446
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "08958293addc330ab24efd29a3f1309146163621d9413cf9502d2612ded0a042",
+        "arm": "slow",
+        "structure": "ligament",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.11813059989382868,
+          "drift_pct": 0.10637359799564937,
+          "geometry_pct": 0.027327714641773325,
+          "scatter_pct": 0.4267724676388867
+        }
+      },
+      "legacy": {
+        "load_n": 0.001846265907146545,
+        "displacement_mm": 0.30762314716491074,
+        "late_force_pct": 6.297078042444215,
+        "late_motion_mm": -0.09188432064468816,
+        "relative_field_pct": 80.53505352847694,
+        "field_rmse_mm": 0.09680607605913635,
+        "ramp_rmse_mn": 1.5866010106674178
+      },
+      "projected": {
+        "load_n": 0.0017885913157017269,
+        "displacement_mm": 0.4118860866787697,
+        "late_force_pct": 2.9765159694809418,
+        "late_motion_mm": 0.012378618869170799,
+        "relative_field_pct": 2.479146856393222,
+        "field_rmse_mm": 0.0029800250776130526,
+        "ramp_rmse_mn": 0.08268306910115636,
+        "balance_n": 1.5545290749097163e-14
+      },
+      "step_ms": {
+        "reference": 22.276451849223424,
+        "legacy": 0.06261064154266123,
+        "projected": 0.7410263317788757
+      }
+    },
+    {
+      "name": "ligament",
+      "arm": "small",
+      "group": "check",
+      "reference": {
+        "protocol": {
+          "radius_mm": 0.88,
+          "depth_mm": 0.2,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 924,
+        "tetrahedra": 2100,
+        "max_contacts": 8,
+        "digest": "0db1bf3326856ea8a17dc591193bc4cbfc51fe9793ea03c62fe3210899319c41",
+        "mean": {
+          "load_n": 0.0008373631446738727,
+          "geometric_n": 0.0008373689383882879,
+          "support_n": 0.0008405280673941724,
+          "displacement_mm": 0.1993193253292702,
+          "side_n": 5.920254174271423e-05,
+          "overlap_mm": 0.0005812149371506399
+        },
+        "sd": {
+          "load_n": 1.2592982941832989e-05,
+          "geometric_n": 1.2590324833249696e-05,
+          "support_n": 2.4083990216542493e-05,
+          "displacement_mm": 4.4509656584692935e-06,
+          "side_n": 9.284626561374519e-07,
+          "overlap_mm": 5.45324871690985e-06
+        },
+        "max_geometry_gap_n": 1.0253418442779123e-07,
+        "drift_n": 2.4325243430211706e-06,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9918760470695817,
+        "wall_s": {
+          "first": 0.022949354955926538,
+          "mean": 0.02224346889834851,
+          "median": 0.02221184060908854,
+          "p95": 0.022522470250260086
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "08958293addc330ab24efd29a3f1309146163621d9413cf9502d2612ded0a042",
+        "arm": "small",
+        "structure": "ligament",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.3779629830176434,
+          "drift_pct": 0.2904981379337592,
+          "geometry_pct": 0.012244888622095393,
+          "scatter_pct": 1.5038855031931897
+        }
+      },
+      "legacy": {
+        "load_n": 0.0004224550325177267,
+        "displacement_mm": 0.12332000404526243,
+        "late_force_pct": -49.549363952212154,
+        "late_motion_mm": -0.07599932128400778,
+        "relative_field_pct": 91.71805744101614,
+        "field_rmse_mm": 0.05393767630564948,
+        "ramp_rmse_mn": 0.10711655789648615
+      },
+      "projected": {
+        "load_n": 0.000799842749845586,
+        "displacement_mm": 0.19928309098854555,
+        "late_force_pct": -4.480779344892216,
+        "late_motion_mm": -3.62343407246668e-05,
+        "relative_field_pct": 0.8003801846405129,
+        "field_rmse_mm": 0.000470688635641449,
+        "ramp_rmse_mn": 0.08470897482540717,
+        "balance_n": 2.2989639705817133e-14
+      },
+      "step_ms": {
+        "reference": 22.24346889834851,
+        "legacy": 0.062652796774034,
+        "projected": 0.7400700675909856
+      }
+    },
+    {
+      "name": "ligament",
+      "arm": "deep",
+      "group": "check",
+      "reference": {
+        "protocol": {
+          "radius_mm": 0.88,
+          "depth_mm": 0.4,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 924,
+        "tetrahedra": 2100,
+        "max_contacts": 10,
+        "digest": "62b4476637073b1b96922721e8d8f0d2d1abe955a18178c743ac946fa3475ea6",
+        "mean": {
+          "load_n": 0.0017370354145532475,
+          "geometric_n": 0.001737024444777,
+          "support_n": 0.0017429140124573849,
+          "displacement_mm": 0.39971570135094225,
+          "side_n": 2.0872680033855632e-05,
+          "overlap_mm": 0.0009371629388705598
+        },
+        "sd": {
+          "load_n": 2.3214171097873843e-05,
+          "geometric_n": 2.3210638121671002e-05,
+          "support_n": 4.475381180224513e-05,
+          "displacement_mm": 9.269129028113722e-06,
+          "side_n": 1.7250934173110726e-06,
+          "overlap_mm": 1.4031708418748778e-05
+        },
+        "max_geometry_gap_n": 1.12160839550908e-07,
+        "drift_n": 4.848669050261378e-06,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9786585399408866,
+        "wall_s": {
+          "first": 0.023036300903186202,
+          "mean": 0.022231905989348887,
+          "median": 0.02220876095816493,
+          "p95": 0.0224978024372831
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "08958293addc330ab24efd29a3f1309146163621d9413cf9502d2612ded0a042",
+        "arm": "deep",
+        "structure": "ligament",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.33842706112294785,
+          "drift_pct": 0.27913472630656866,
+          "geometry_pct": 0.006457026645006828,
+          "scatter_pct": 1.336424744330521
+        }
+      },
+      "legacy": {
+        "load_n": 0.0011884889174282312,
+        "displacement_mm": 0.26365720615158333,
+        "late_force_pct": -31.579465365482974,
+        "late_motion_mm": -0.13605849519935892,
+        "relative_field_pct": 88.82281488191279,
+        "field_rmse_mm": 0.10695078328442405,
+        "ramp_rmse_mn": 0.47448258223793477
+      },
+      "projected": {
+        "load_n": 0.0017943618518778237,
+        "displacement_mm": 0.41237978253203983,
+        "late_force_pct": 3.300245743079455,
+        "late_motion_mm": 0.012664081181097575,
+        "relative_field_pct": 2.3961502956776046,
+        "field_rmse_mm": 0.0028851838497870974,
+        "ramp_rmse_mn": 0.15721370246076388,
+        "balance_n": 3.216654373416894e-14
+      },
+      "step_ms": {
+        "reference": 22.23190598934889,
+        "legacy": 0.06252122334245429,
+        "projected": 0.7414521002006602
+      }
+    },
+    {
+      "name": "muscle",
+      "arm": "fit_1",
+      "group": "fit",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.1,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 300,
+        "tetrahedra": 798,
+        "max_contacts": 8,
+        "digest": "f178ce17b1eb7d76745469ffb9659bd3be899a8f7deccda3ffd748c73a5b9429",
+        "mean": {
+          "load_n": 0.0030592255655210467,
+          "geometric_n": 0.003059078860232572,
+          "support_n": 0.0030591762951060965,
+          "displacement_mm": 0.09719986002892256,
+          "side_n": 0.00040326490760703507,
+          "overlap_mm": 0.0017091054980928598
+        },
+        "sd": {
+          "load_n": 3.0258611126070153e-07,
+          "geometric_n": 3.8074352111403607e-07,
+          "support_n": 1.1925182055563492e-07,
+          "displacement_mm": 4.534352724932486e-06,
+          "side_n": 3.7542007655046126e-08,
+          "overlap_mm": 4.714296911292773e-07
+        },
+        "max_geometry_gap_n": 7.627501381300694e-07,
+        "drift_n": -4.091998562216759e-08,
+        "unloaded_n": 1.719219540063932e-07,
+        "min_j_at_endpoints": 0.9932640010743491,
+        "wall_s": {
+          "first": 1.8879467421211302,
+          "mean": 0.018924892012961207,
+          "median": 0.01890639145858586,
+          "p95": 0.019177772244438528
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "808381b981e2b383a8e989a8df16fbf297c6d3c58483dcc454ceed9b600ccac8",
+        "arm": "fit_1",
+        "structure": "muscle",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.0016105518829800936,
+          "drift_pct": 0.0013375929543527497,
+          "geometry_pct": 0.024932785170424597,
+          "scatter_pct": 0.009890938238454643
+        }
+      },
+      "legacy": {
+        "load_n": 0.0021424000230341345,
+        "displacement_mm": 0.06308503097136114,
+        "late_force_pct": -29.9692037363959,
+        "late_motion_mm": -0.03411482905756141,
+        "relative_field_pct": 95.14810533573286,
+        "field_rmse_mm": 0.04681962808347655,
+        "ramp_rmse_mn": 0.6367985558601119
+      },
+      "projected": {
+        "load_n": 0.002918060870569296,
+        "displacement_mm": 0.09745371832444745,
+        "late_force_pct": -4.614393150434715,
+        "late_motion_mm": 0.0002538582955248919,
+        "relative_field_pct": 4.191694965311738,
+        "field_rmse_mm": 0.002062611742217989,
+        "ramp_rmse_mn": 0.07746399026090045,
+        "balance_n": 4.979567105878324e-14
+      },
+      "step_ms": {
+        "reference": 18.92489201296121,
+        "legacy": 0.024227732495660802,
+        "projected": 0.4400276538147869
+      }
+    },
+    {
+      "name": "muscle",
+      "arm": "fit_3",
+      "group": "fit",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.3,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 300,
+        "tetrahedra": 798,
+        "max_contacts": 8,
+        "digest": "8c3b5f32bbf2b6e5fff05d9c55288d47f3efe05a7c99ced1beb78322bf6e2e24",
+        "mean": {
+          "load_n": 0.009529046113602817,
+          "geometric_n": 0.00952871559391482,
+          "support_n": 0.00952901780849193,
+          "displacement_mm": 0.2932193875312805,
+          "side_n": 0.0008363208159172678,
+          "overlap_mm": 0.004377622318113152
+        },
+        "sd": {
+          "load_n": 4.93726003741483e-07,
+          "geometric_n": 5.773724730975704e-07,
+          "support_n": 3.7513672245068625e-07,
+          "displacement_mm": 1.7490862789129258e-05,
+          "side_n": 1.2708810833374027e-07,
+          "overlap_mm": 6.145222302785976e-07
+        },
+        "max_geometry_gap_n": 1.0691364956717797e-06,
+        "drift_n": -1.969863660626625e-07,
+        "unloaded_n": 1.719219540063932e-07,
+        "min_j_at_endpoints": 0.9792982774896609,
+        "wall_s": {
+          "first": 0.01967792003415525,
+          "mean": 0.018923282876610756,
+          "median": 0.01889365562237799,
+          "p95": 0.019189206801820548
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "808381b981e2b383a8e989a8df16fbf297c6d3c58483dcc454ceed9b600ccac8",
+        "arm": "fit_3",
+        "structure": "muscle",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.0002970403390811782,
+          "drift_pct": 0.0020672201993173515,
+          "geometry_pct": 0.011219764107821618,
+          "scatter_pct": 0.005181274157511777
+        }
+      },
+      "legacy": {
+        "load_n": 0.00961867477978571,
+        "displacement_mm": 0.19892987453933805,
+        "late_force_pct": 0.940583822497687,
+        "late_motion_mm": -0.09428951299194246,
+        "relative_field_pct": 93.02714181609313,
+        "field_rmse_mm": 0.14292049191277792,
+        "ramp_rmse_mn": 6.044999180017876
+      },
+      "projected": {
+        "load_n": 0.00914514872039545,
+        "displacement_mm": 0.29377215285169966,
+        "late_force_pct": -4.028707476389992,
+        "late_motion_mm": 0.0005527653204191463,
+        "relative_field_pct": 0.46683354842607655,
+        "field_rmse_mm": 0.0007172109029678938,
+        "ramp_rmse_mn": 0.2338451895405272,
+        "balance_n": 5.609228359571006e-14
+      },
+      "step_ms": {
+        "reference": 18.923282876610756,
+        "legacy": 0.023860936108753977,
+        "projected": 0.47716350235282423
+      }
+    },
+    {
+      "name": "muscle",
+      "arm": "fit_5",
+      "group": "fit",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.5,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 300,
+        "tetrahedra": 798,
+        "max_contacts": 8,
+        "digest": "e70518da478bf465f36b41a056fb5546c5fdb832dc025f293e52132fc442165c",
+        "mean": {
+          "load_n": 0.01629732216708362,
+          "geometric_n": 0.016296922775625472,
+          "support_n": 0.016297354422739763,
+          "displacement_mm": 0.4901765612885356,
+          "side_n": 0.0008808610013825723,
+          "overlap_mm": 0.006504169459981445
+        },
+        "sd": {
+          "load_n": 5.636611402313787e-07,
+          "geometric_n": 6.351994252064366e-07,
+          "support_n": 4.829678219178479e-07,
+          "displacement_mm": 2.5959301188731545e-05,
+          "side_n": 3.624615269550323e-07,
+          "overlap_mm": 1.0900378100295704e-06
+        },
+        "max_geometry_gap_n": 1.573382281384872e-06,
+        "drift_n": -3.1809322535714113e-07,
+        "unloaded_n": 1.719219540063932e-07,
+        "min_j_at_endpoints": 0.9649573223476066,
+        "wall_s": {
+          "first": 0.01942874793894589,
+          "mean": 0.018791658936068417,
+          "median": 0.0187655258923769,
+          "p95": 0.018980005220510066
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "808381b981e2b383a8e989a8df16fbf297c6d3c58483dcc454ceed9b600ccac8",
+        "arm": "fit_5",
+        "structure": "muscle",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.00019791997611928736,
+          "drift_pct": 0.0019518128321694913,
+          "geometry_pct": 0.009654238072084612,
+          "scatter_pct": 0.003458612000502932
+        }
+      },
+      "legacy": {
+        "load_n": 0.019085881439030734,
+        "displacement_mm": 0.3409879395127254,
+        "late_force_pct": 17.110536586061254,
+        "late_motion_mm": -0.14918862177581022,
+        "relative_field_pct": 91.81386027507588,
+        "field_rmse_mm": 0.24225473254071317,
+        "ramp_rmse_mn": 15.776032789511465
+      },
+      "projected": {
+        "load_n": 0.017785950918116616,
+        "displacement_mm": 0.5139994067880606,
+        "late_force_pct": 9.134192327863788,
+        "late_motion_mm": 0.02382284549952496,
+        "relative_field_pct": 2.5498727497023257,
+        "field_rmse_mm": 0.0067279465120113026,
+        "ramp_rmse_mn": 1.213785894900951,
+        "balance_n": 4.668054137679789e-14
+      },
+      "step_ms": {
+        "reference": 18.791658936068416,
+        "legacy": 0.023811402548831774,
+        "projected": 0.3931856773556229
+      }
+    },
+    {
+      "name": "muscle",
+      "arm": "step_fit_1",
+      "group": "step",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.1,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 1.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 300,
+        "tetrahedra": 798,
+        "max_contacts": 8,
+        "digest": "81143a6744691dc72cc88cd452f5ae8c1f911af40e57053003baaf29c8385241",
+        "mean": {
+          "load_n": 0.00305914418946486,
+          "geometric_n": 0.0030590407050019638,
+          "support_n": 0.003059170021166493,
+          "displacement_mm": 0.09720014873892069,
+          "side_n": 0.00040325555728970564,
+          "overlap_mm": 0.0017091053646590309
+        },
+        "sd": {
+          "load_n": 2.419670158360876e-07,
+          "geometric_n": 3.0876200144758695e-07,
+          "support_n": 2.0614755583525935e-08,
+          "displacement_mm": 4.649855882036123e-07,
+          "side_n": 3.123316679306136e-08,
+          "overlap_mm": 2.1338392499455257e-07
+        },
+        "max_geometry_gap_n": 4.960318385422227e-07,
+        "drift_n": -4.349392838769173e-08,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9932640010743491,
+        "wall_s": {
+          "first": 1.9150968031026423,
+          "mean": 0.018534539819229395,
+          "median": 0.018491685506887734,
+          "p95": 0.018806527380365878
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "808381b981e2b383a8e989a8df16fbf297c6d3c58483dcc454ceed9b600ccac8",
+        "arm": "step_fit_1",
+        "structure": "muscle",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.0008444094175885652,
+          "drift_pct": 0.0014217678440093461,
+          "geometry_pct": 0.016214725682119423,
+          "scatter_pct": 0.007909630957225825
+        }
+      },
+      "legacy": {
+        "load_n": 0.002143512201243802,
+        "displacement_mm": 0.0630363690603292,
+        "late_force_pct": -29.930984991630304,
+        "late_motion_mm": -0.034163779678591494,
+        "relative_field_pct": 95.15342462735902,
+        "field_rmse_mm": 0.04682087511526033,
+        "ramp_rmse_mn": 0.6212617610747669
+      },
+      "projected": {
+        "load_n": 0.00291818813394015,
+        "displacement_mm": 0.09745365321953647,
+        "late_force_pct": -4.607695708170178,
+        "late_motion_mm": 0.0002535044806157849,
+        "relative_field_pct": 4.196587570504247,
+        "field_rmse_mm": 0.0020649588106610066,
+        "ramp_rmse_mn": 0.038203371932852184,
+        "balance_n": 4.849706790668873e-14
+      },
+      "step_ms": {
+        "reference": 18.534539819229394,
+        "legacy": 0.02388789796246264,
+        "projected": 0.43859729123210717
+      }
+    },
+    {
+      "name": "muscle",
+      "arm": "step_fit_3",
+      "group": "step",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.3,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 1.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 300,
+        "tetrahedra": 798,
+        "max_contacts": 8,
+        "digest": "b001982d3e6c82ede6b37091e5818cb1a66b7ca760821bf29add2bb897ed9eb5",
+        "mean": {
+          "load_n": 0.009528990178951062,
+          "geometric_n": 0.00952867388346368,
+          "support_n": 0.009528960193686898,
+          "displacement_mm": 0.2932214387692511,
+          "side_n": 0.0008363396956986186,
+          "overlap_mm": 0.0043777207852602334
+        },
+        "sd": {
+          "load_n": 3.8418599467367233e-07,
+          "geometric_n": 5.262124175846561e-07,
+          "support_n": 2.6518938764333598e-08,
+          "displacement_mm": 1.2833151128988619e-06,
+          "side_n": 4.638454799477844e-08,
+          "overlap_mm": 2.3527309944362033e-07
+        },
+        "max_geometry_gap_n": 1.2525453644534473e-06,
+        "drift_n": -3.1468225643316305e-08,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9792927477614479,
+        "wall_s": {
+          "first": 0.0189720808994025,
+          "mean": 0.018527786345221103,
+          "median": 0.01849630253855139,
+          "p95": 0.018758763594087215
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "808381b981e2b383a8e989a8df16fbf297c6d3c58483dcc454ceed9b600ccac8",
+        "arm": "step_fit_3",
+        "structure": "muscle",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.00031467410083196867,
+          "drift_pct": 0.00033023673078001097,
+          "geometry_pct": 0.013144576087613574,
+          "scatter_pct": 0.004031759792578179
+        }
+      },
+      "legacy": {
+        "load_n": 0.009624965858094801,
+        "displacement_mm": 0.19878084614038938,
+        "late_force_pct": 1.0071967474134302,
+        "late_motion_mm": -0.09444059262886173,
+        "relative_field_pct": 93.03471736797493,
+        "field_rmse_mm": 0.14292748443558584,
+        "ramp_rmse_mn": 5.956321853304679
+      },
+      "projected": {
+        "load_n": 0.009145553705358075,
+        "displacement_mm": 0.29377204174275673,
+        "late_force_pct": -4.023894099922298,
+        "late_motion_mm": 0.0005506029735056206,
+        "relative_field_pct": 0.46432306913863375,
+        "field_rmse_mm": 0.0007133307878488807,
+        "ramp_rmse_mn": 0.11546183092947607,
+        "balance_n": 7.144805580505675e-14
+      },
+      "step_ms": {
+        "reference": 18.527786345221102,
+        "legacy": 0.023855866321516844,
+        "projected": 0.47586235717801517
+      }
+    },
+    {
+      "name": "muscle",
+      "arm": "step_fit_5",
+      "group": "step",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.5,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 1.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 300,
+        "tetrahedra": 798,
+        "max_contacts": 8,
+        "digest": "78de2bd55f369b6233e0da9b02eef4a24451fd76a9d7302b21acfdf47a99322b",
+        "mean": {
+          "load_n": 0.01629722693411168,
+          "geometric_n": 0.016296905034954304,
+          "support_n": 0.016297265423355908,
+          "displacement_mm": 0.49018088495358825,
+          "side_n": 0.000880928943999467,
+          "overlap_mm": 0.006504181212763982
+        },
+        "sd": {
+          "load_n": 3.7905998873232353e-07,
+          "geometric_n": 4.986780402983435e-07,
+          "support_n": 3.897708625646112e-08,
+          "displacement_mm": 2.70587976860232e-06,
+          "side_n": 5.806670503880382e-08,
+          "overlap_mm": 2.542524369174616e-07
+        },
+        "max_geometry_gap_n": 1.056353027280299e-06,
+        "drift_n": -8.743954820616961e-09,
+        "unloaded_n": 0.0,
+        "min_j_at_endpoints": 0.9649557424252613,
+        "wall_s": {
+          "first": 0.019366747932508588,
+          "mean": 0.01855527781229466,
+          "median": 0.018530849018134177,
+          "p95": 0.01875507168006152
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "808381b981e2b383a8e989a8df16fbf297c6d3c58483dcc454ceed9b600ccac8",
+        "arm": "step_fit_5",
+        "structure": "muscle",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.0002361705116138424,
+          "drift_pct": 5.3653022418893954e-05,
+          "geometry_pct": 0.006481796145755629,
+          "scatter_pct": 0.0023259171039639523
+        }
+      },
+      "legacy": {
+        "load_n": 0.01910032136544705,
+        "displacement_mm": 0.3407607672718768,
+        "late_force_pct": 17.199824501849605,
+        "late_motion_mm": -0.14942011768171143,
+        "relative_field_pct": 91.82298703557338,
+        "field_rmse_mm": 0.2422749307007447,
+        "ramp_rmse_mn": 15.54097752719456
+      },
+      "projected": {
+        "load_n": 0.017786721237695,
+        "displacement_mm": 0.5139989517099576,
+        "late_force_pct": 9.13955674548328,
+        "late_motion_mm": 0.023818066756369327,
+        "relative_field_pct": 2.551087325200208,
+        "field_rmse_mm": 0.006731043335423,
+        "ramp_rmse_mn": 1.1559233594950156,
+        "balance_n": 3.295107242617945e-14
+      },
+      "step_ms": {
+        "reference": 18.555277812294662,
+        "legacy": 0.023888185631461487,
+        "projected": 0.38457169437301375
+      }
+    },
+    {
+      "name": "muscle",
+      "arm": "low",
+      "group": "check",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.2,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 300,
+        "tetrahedra": 798,
+        "max_contacts": 8,
+        "digest": "698415468ebc7707ab107d5977f816ede04b95ca423c8c23b18a0c0ace7dedeb",
+        "mean": {
+          "load_n": 0.006142514311795822,
+          "geometric_n": 0.006142204007290407,
+          "support_n": 0.006142479549223285,
+          "displacement_mm": 0.19451433327049017,
+          "side_n": 0.0007889634331541743,
+          "overlap_mm": 0.0033644581393307785
+        },
+        "sd": {
+          "load_n": 4.005641448409811e-07,
+          "geometric_n": 4.858031665098514e-07,
+          "support_n": 1.343704116053214e-07,
+          "displacement_mm": 7.727276903695146e-06,
+          "side_n": 1.5820660230927483e-07,
+          "overlap_mm": 1.1275238072784514e-06
+        },
+        "max_geometry_gap_n": 9.328765832846211e-07,
+        "drift_n": -5.037436494586406e-08,
+        "unloaded_n": 1.719219540063932e-07,
+        "min_j_at_endpoints": 0.9864458461866601,
+        "wall_s": {
+          "first": 1.820115472888574,
+          "mean": 0.01799127131793648,
+          "median": 0.01781142910476774,
+          "p95": 0.018615187122486533
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "808381b981e2b383a8e989a8df16fbf297c6d3c58483dcc454ceed9b600ccac8",
+        "arm": "low",
+        "structure": "muscle",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.0005659339282315656,
+          "drift_pct": 0.0008200935706267267,
+          "geometry_pct": 0.015187210577485588,
+          "scatter_pct": 0.006521175605106118
+        }
+      },
+      "legacy": {
+        "load_n": 0.005517776348375456,
+        "displacement_mm": 0.12979010641707148,
+        "late_force_pct": -10.170720517828425,
+        "late_motion_mm": -0.06472422685341869,
+        "relative_field_pct": 93.79629339205333,
+        "field_rmse_mm": 0.09280425646490824,
+        "ramp_rmse_mn": 2.8096941374266122
+      },
+      "projected": {
+        "load_n": 0.005832763190691005,
+        "displacement_mm": 0.19505129311220162,
+        "late_force_pct": -5.042741544940055,
+        "late_motion_mm": 0.0005369598417114541,
+        "relative_field_pct": 3.636814347122161,
+        "field_rmse_mm": 0.0035983495635039412,
+        "ramp_rmse_mn": 0.1547013544122865,
+        "balance_n": 4.95744938155962e-14
+      },
+      "step_ms": {
+        "reference": 17.99127131793648,
+        "legacy": 0.023942592876603403,
+        "projected": 0.4272806213285581
+      }
+    },
+    {
+      "name": "muscle",
+      "arm": "high",
+      "group": "check",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.4,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 300,
+        "tetrahedra": 798,
+        "max_contacts": 8,
+        "digest": "8e083232776e3abd30dff351cfd13f5dfa6d73408993d231c37287d455b77dcb",
+        "mean": {
+          "load_n": 0.012920906483195722,
+          "geometric_n": 0.012920579489484045,
+          "support_n": 0.012920953991670585,
+          "displacement_mm": 0.3917675372213125,
+          "side_n": 0.000857777643526464,
+          "overlap_mm": 0.005430353194477484
+        },
+        "sd": {
+          "load_n": 5.663107372248458e-07,
+          "geometric_n": 6.857520294056779e-07,
+          "support_n": 4.5784492489623206e-07,
+          "displacement_mm": 2.2162031505800446e-05,
+          "side_n": 2.3945239428458046e-07,
+          "overlap_mm": 1.1608617640689832e-06
+        },
+        "max_geometry_gap_n": 1.3132170970635987e-06,
+        "drift_n": -1.245178282253956e-07,
+        "unloaded_n": 1.719219540063932e-07,
+        "min_j_at_endpoints": 0.9721214802292489,
+        "wall_s": {
+          "first": 0.018973963102325797,
+          "mean": 0.01853895378112793,
+          "median": 0.01853615988511592,
+          "p95": 0.018626069533638656
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "808381b981e2b383a8e989a8df16fbf297c6d3c58483dcc454ceed9b600ccac8",
+        "arm": "high",
+        "structure": "muscle",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.000367686856361793,
+          "drift_pct": 0.0009636926665117279,
+          "geometry_pct": 0.010163505933360809,
+          "scatter_pct": 0.004382902530572146
+        }
+      },
+      "legacy": {
+        "load_n": 0.014201607407535342,
+        "displacement_mm": 0.2694131585459332,
+        "late_force_pct": 9.911850426324452,
+        "late_motion_mm": -0.12235437867537935,
+        "relative_field_pct": 92.42226906616355,
+        "field_rmse_mm": 0.19294135991501102,
+        "ramp_rmse_mn": 10.423976425574015
+      },
+      "projected": {
+        "load_n": 0.013896235468693636,
+        "displacement_mm": 0.40171310894766044,
+        "late_force_pct": 7.548456346823484,
+        "late_motion_mm": 0.009945571726347913,
+        "relative_field_pct": 1.312687020545241,
+        "field_rmse_mm": 0.0027403743864530096,
+        "ramp_rmse_mn": 0.7121234154575805,
+        "balance_n": 5.2687021412367585e-14
+      },
+      "step_ms": {
+        "reference": 18.53895378112793,
+        "legacy": 0.023853473469199412,
+        "projected": 0.3934847766095661
+      }
+    },
+    {
+      "name": "muscle",
+      "arm": "fast",
+      "group": "check",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.4,
+          "ramp_ms": 50.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 300,
+        "tetrahedra": 798,
+        "max_contacts": 8,
+        "digest": "b21e160a79e0646e9c20d6f0bf35eaaaa29dc5c397135f7d3326bfcf968adbe5",
+        "mean": {
+          "load_n": 0.012920920146862046,
+          "geometric_n": 0.012920597410949974,
+          "support_n": 0.012920931219701982,
+          "displacement_mm": 0.3917654789984226,
+          "side_n": 0.0008577677892219933,
+          "overlap_mm": 0.005430644968650362
+        },
+        "sd": {
+          "load_n": 1.0107876191608687e-06,
+          "geometric_n": 1.05994678843737e-06,
+          "support_n": 8.553840076458659e-07,
+          "displacement_mm": 5.843074784916036e-05,
+          "side_n": 5.032009083039874e-07,
+          "overlap_mm": 1.400847402363697e-06
+        },
+        "max_geometry_gap_n": 1.0061446997916557e-06,
+        "drift_n": -2.3923115804840023e-07,
+        "unloaded_n": 1.719219540063932e-07,
+        "min_j_at_endpoints": 0.9718442038573811,
+        "wall_s": {
+          "first": 0.01902252482250333,
+          "mean": 0.018511883572985728,
+          "median": 0.018511296017095447,
+          "p95": 0.01860245643183589
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "808381b981e2b383a8e989a8df16fbf297c6d3c58483dcc454ceed9b600ccac8",
+        "arm": "fast",
+        "structure": "muscle",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 8.569699225802196e-05,
+          "drift_pct": 0.0018515024884392583,
+          "geometry_pct": 0.00778694309968324,
+          "scatter_pct": 0.00782287644898376
+        }
+      },
+      "legacy": {
+        "load_n": 0.014453495737159445,
+        "displacement_mm": 0.26700586181547675,
+        "late_force_pct": 11.861195432506388,
+        "late_motion_mm": -0.12475961718294587,
+        "relative_field_pct": 92.58233474207691,
+        "field_rmse_mm": 0.19328323221892282,
+        "ramp_rmse_mn": 13.001528253830715
+      },
+      "projected": {
+        "load_n": 0.013910328470582121,
+        "displacement_mm": 0.40170478109039287,
+        "late_force_pct": 7.657413810117553,
+        "late_motion_mm": 0.009939302091970248,
+        "relative_field_pct": 1.3165144120146735,
+        "field_rmse_mm": 0.002748474225951266,
+        "ramp_rmse_mn": 1.1179719687892813,
+        "balance_n": 5.285182014258538e-14
+      },
+      "step_ms": {
+        "reference": 18.511883572985727,
+        "legacy": 0.02377525186248585,
+        "projected": 0.39451718598241564
+      }
+    },
+    {
+      "name": "muscle",
+      "arm": "slow",
+      "group": "check",
+      "reference": {
+        "protocol": {
+          "radius_mm": 2.0,
+          "depth_mm": 0.4,
+          "ramp_ms": 200.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 300,
+        "tetrahedra": 798,
+        "max_contacts": 8,
+        "digest": "9c6dafa6443c42ec13a77c958ef0b2318e4c3e83c0064bb8f2cf65e5938b537c",
+        "mean": {
+          "load_n": 0.012920870196539909,
+          "geometric_n": 0.012920488990935704,
+          "support_n": 0.01292090876060021,
+          "displacement_mm": 0.3917695162817836,
+          "side_n": 0.0008578024572857845,
+          "overlap_mm": 0.005430367395786657
+        },
+        "sd": {
+          "load_n": 3.8072413099995854e-07,
+          "geometric_n": 4.802149556245031e-07,
+          "support_n": 2.2844790417344099e-07,
+          "displacement_mm": 1.0088346253800037e-05,
+          "side_n": 1.3296530878397783e-07,
+          "overlap_mm": 5.032423592099649e-07
+        },
+        "max_geometry_gap_n": 1.0598445946991691e-06,
+        "drift_n": -1.0462943464406571e-07,
+        "unloaded_n": 1.719219540063932e-07,
+        "min_j_at_endpoints": 0.972127799918635,
+        "wall_s": {
+          "first": 0.018924954114481807,
+          "mean": 0.018571750934546192,
+          "median": 0.018567105988040566,
+          "p95": 0.018662450334522872
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "808381b981e2b383a8e989a8df16fbf297c6d3c58483dcc454ceed9b600ccac8",
+        "arm": "slow",
+        "structure": "muscle",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.00029846333655658697,
+          "drift_pct": 0.0008097708053137515,
+          "geometry_pct": 0.008202579072290238,
+          "scatter_pct": 0.00294658273946528
+        }
+      },
+      "legacy": {
+        "load_n": 0.013799519156672005,
+        "displacement_mm": 0.2731594702352536,
+        "late_force_pct": 6.800230532208196,
+        "late_motion_mm": -0.11861004604652997,
+        "relative_field_pct": 92.11681489506257,
+        "field_rmse_mm": 0.1923013005467593,
+        "ramp_rmse_mn": 7.581303487371069
+      },
+      "projected": {
+        "load_n": 0.013877026364887905,
+        "displacement_mm": 0.40172446001384665,
+        "late_force_pct": 7.4000911223769394,
+        "late_motion_mm": 0.00995494373206307,
+        "relative_field_pct": 1.3134744607946969,
+        "field_rmse_mm": 0.002741984157110844,
+        "ramp_rmse_mn": 0.5541681308518132,
+        "balance_n": 4.95744938155962e-14
+      },
+      "step_ms": {
+        "reference": 18.57175093454619,
+        "legacy": 0.023794936734031998,
+        "projected": 0.39926150881768857
+      }
+    },
+    {
+      "name": "muscle",
+      "arm": "small",
+      "group": "check",
+      "reference": {
+        "protocol": {
+          "radius_mm": 0.88,
+          "depth_mm": 0.2,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 300,
+        "tetrahedra": 798,
+        "max_contacts": 4,
+        "digest": "2da802ef6d58208dac449aaf053b1fa7b71e5c3dab9829d23e70208a3d4b7182",
+        "mean": {
+          "load_n": 0.006084379739040742,
+          "geometric_n": 0.006084382619971727,
+          "support_n": 0.006084373542448014,
+          "displacement_mm": 0.19113990478217602,
+          "side_n": 0.0014061526568297231,
+          "overlap_mm": 0.003128169211945971
+        },
+        "sd": {
+          "load_n": 5.205233052265852e-07,
+          "geometric_n": 5.660689420929507e-07,
+          "support_n": 3.3584599994048823e-07,
+          "displacement_mm": 1.8595037102312522e-05,
+          "side_n": 9.1806678208035e-08,
+          "overlap_mm": 3.122675746711926e-07
+        },
+        "max_geometry_gap_n": 5.903554397999541e-07,
+        "drift_n": -2.011834294539383e-07,
+        "unloaded_n": 5.4766701396147255e-08,
+        "min_j_at_endpoints": 0.9862064879511181,
+        "wall_s": {
+          "first": 0.01831361115910113,
+          "mean": 0.01778137939143926,
+          "median": 0.017740093055181205,
+          "p95": 0.018040211219340564
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "808381b981e2b383a8e989a8df16fbf297c6d3c58483dcc454ceed9b600ccac8",
+        "arm": "small",
+        "structure": "muscle",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 0.00010184427983173094,
+          "drift_pct": 0.003306556100748187,
+          "geometry_pct": 0.009702803985292165,
+          "scatter_pct": 0.008555075908339843
+        }
+      },
+      "legacy": {
+        "load_n": 0.0045807091460486,
+        "displacement_mm": 0.12228345161291049,
+        "late_force_pct": -24.7136217245574,
+        "late_motion_mm": -0.06885645316926553,
+        "relative_field_pct": 94.82025852853147,
+        "field_rmse_mm": 0.09257937801596751,
+        "ramp_rmse_mn": 1.7410259071888234
+      },
+      "projected": {
+        "load_n": 0.005750898165985678,
+        "displacement_mm": 0.19328903709257148,
+        "late_force_pct": -5.480946084204142,
+        "late_motion_mm": 0.0021491323103954574,
+        "relative_field_pct": 5.408022714584376,
+        "field_rmse_mm": 0.005280215293462773,
+        "ramp_rmse_mn": 0.15704961202003867,
+        "balance_n": 2.621730957330648e-14
+      },
+      "step_ms": {
+        "reference": 17.78137939143926,
+        "legacy": 0.023755625231688716,
+        "projected": 0.4280416936839957
+      }
+    },
+    {
+      "name": "muscle",
+      "arm": "deep",
+      "group": "check",
+      "reference": {
+        "protocol": {
+          "radius_mm": 0.88,
+          "depth_mm": 0.4,
+          "ramp_ms": 100.0,
+          "hold_ms": 400.0,
+          "window_ms": 200.0,
+          "dt_ms": 2.0,
+          "iterations": 24,
+          "stiffness_n_m": 1000.0,
+          "damping": 0.001
+        },
+        "material": {
+          "kpa": 100.0,
+          "nu": 0.45
+        },
+        "device": "cpu",
+        "nodes": 300,
+        "tetrahedra": 798,
+        "max_contacts": 6,
+        "digest": "8304f5275c5bb0bbb795c1475027d6ac17a35a0d169fc615155729ee32afa008",
+        "mean": {
+          "load_n": 0.012865194256883115,
+          "geometric_n": 0.012865195146447485,
+          "support_n": 0.012865200198464379,
+          "displacement_mm": 0.3881502291187644,
+          "side_n": 0.0014997777980863256,
+          "overlap_mm": 0.005153411929080701
+        },
+        "sd": {
+          "load_n": 7.787254397486214e-07,
+          "geometric_n": 8.496178421941414e-07,
+          "support_n": 6.814006492041308e-07,
+          "displacement_mm": 3.9357214603874096e-05,
+          "side_n": 3.2919663377056787e-07,
+          "overlap_mm": 8.026999281928605e-07
+        },
+        "max_geometry_gap_n": 6.448316676038734e-07,
+        "drift_n": -3.52510251105595e-07,
+        "unloaded_n": 5.4766701396147255e-08,
+        "min_j_at_endpoints": 0.9719295196641092,
+        "wall_s": {
+          "first": 0.018126839073374867,
+          "mean": 0.01771701716352254,
+          "median": 0.01768204348627478,
+          "p95": 0.01797907737782225
+        },
+        "schema": "drillbench.tissue-indentation/1",
+        "mesh": "808381b981e2b383a8e989a8df16fbf297c6d3c58483dcc454ceed9b600ccac8",
+        "arm": "deep",
+        "structure": "muscle",
+        "diagnostic": {
+          "balanced": true,
+          "support_gap_pct": 4.618337776651771e-05,
+          "drift_pct": 0.0027400305356212987,
+          "geometry_pct": 0.005012218663226765,
+          "scatter_pct": 0.006052962933940846
+        }
+      },
+      "legacy": {
+        "load_n": 0.009715016540203228,
+        "displacement_mm": 0.24928169701330208,
+        "late_force_pct": -24.486048587991473,
+        "late_motion_mm": -0.13886853210546232,
+        "relative_field_pct": 94.7094549034528,
+        "field_rmse_mm": 0.1963098810374472,
+        "ramp_rmse_mn": 4.336564156970683
+      },
+      "projected": {
+        "load_n": 0.013991255053867478,
+        "displacement_mm": 0.40171195355600575,
+        "late_force_pct": 8.752769484082211,
+        "late_motion_mm": 0.013561724437241351,
+        "relative_field_pct": 2.8057370512111164,
+        "field_rmse_mm": 0.0058156169023155495,
+        "ramp_rmse_mn": 0.808992600297397,
+        "balance_n": 6.122533036112543e-14
+      },
+      "step_ms": {
+        "reference": 17.71701716352254,
+        "legacy": 0.02404305976314611,
+        "projected": 0.41692918704533244
+      }
+    }
+  ]
+}
