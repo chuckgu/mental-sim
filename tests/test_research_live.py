@@ -1,5 +1,6 @@
 """A cut commanded while the liquid runs must equal its recording exactly."""
 
+import math
 import unittest
 from dataclasses import replace
 
@@ -109,6 +110,27 @@ class Commands(unittest.TestCase):
         self.assertEqual(high.spindle, 0.0)
         s = high.run(20_000, live.Motion()(high.world)).samples
         self.assertEqual((s["rpm"].max(), s["load_n"].max()), (0.0, 0.0))
+
+    def test_still_burr_catches_under_the_wall_of_the_pass_before(self):
+        """Cutting pushes the burr aside, to the other side on the way back."""
+        a, b = (-1.2, -0.9), (1.2, 0.9)
+        m = live.Machine(start_mm=(*a, RADIUS + 0.2), rpm=80000.0)
+        w = m.world
+
+        def go(xy, z, speed, rpm, seconds=4.0):
+            goal = np.array((*xy, RADIUS + z))
+            command = live.Motion(tuple(goal), speed, rpm)(w)
+            end = m.elapsed_us + round(seconds * 1.0e6)
+            while m.elapsed_us < end and math.dist(w.drive.tip - TOP, goal) > 0.06:
+                m.run(m.elapsed_us + 20_000, command)
+            return w.drive.tip[2] - TOP[2] - RADIUS
+
+        for start, end, z in ((a, b, -0.75), (b, a, -1.5), (a, b, -2.85)):
+            go(start, z, 1.0, 80000.0)
+            go(end, z, 2.0, 80000.0)
+        self.assertLess(go(b, 2.0, 6.5, 0.0, 1.0), -2.7)
+        self.assertGreater(w.drive.last.load_n, 5.0)
+        self.assertGreater(go(b, 2.0, 6.5, 80000.0, 1.5), 1.9)
 
     def test_invalid_commands(self):
         for bad in (
