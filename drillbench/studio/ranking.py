@@ -7,14 +7,15 @@ the remaining output as opaque bytes and never executes files in the directory.
 
 from __future__ import annotations
 
-from concurrent.futures import ProcessPoolExecutor
 import csv
 from hashlib import file_digest, sha256
 from io import StringIO
 import json
 from pathlib import Path
 import tempfile
+from threading import local
 
+from .workers import worker_map
 from ..atlas import BASE
 from . import VERSION
 from .competition import (
@@ -33,7 +34,7 @@ from .references import references
 
 TEMPLATE = BASE / "web/studio/standings"
 FORMAT = "drillbench.ranking/1"
-ENGINE = None
+WORKER = local()
 
 
 def specs(key, entries):
@@ -54,12 +55,11 @@ def specs(key, entries):
 
 
 def init_worker():
-    global ENGINE
-    ENGINE = Runtime()
+    WORKER.engine = Runtime()
 
 
 def trial(task):
-    result = execute(ENGINE, task)
+    result = execute(WORKER.engine, task)
     result.pop("elapsed_ms")
     return result
 
@@ -69,8 +69,8 @@ def adjudicate(key, entries, workers):
     p = protocol(key)
     count = len(p["trials"])
     queue = [dict(t, slot=i) for s in pilots for i, t in enumerate(tasks(s))]
-    with ProcessPoolExecutor(max_workers=workers, initializer=init_worker) as pool:
-        results = list(pool.map(trial, queue))
+    with worker_map(workers, initializer=init_worker) as apply:
+        results = list(apply(trial, queue))
     studies = []
     for i, s in enumerate(pilots):
         rows = results[i * count : (i + 1) * count]

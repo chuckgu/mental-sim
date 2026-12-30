@@ -1,11 +1,11 @@
 """Paired comparisons using the already known precision inputs."""
 
 import argparse
-from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 from itertools import product
 import json
 
+from drillbench.studio.workers import worker_map
 from drillbench.studio.competition import protocol
 from drillbench.studio.core import Runtime, check
 from drillbench.studio.intervention import evaluate, RULES, LABELS
@@ -61,8 +61,8 @@ def report(workers):
     jobs = list(product(trials, policies, (False,))) + [
         (t, "rig_goal", True) for t in trials if t["variant"] != "nominal"
     ]
-    with ProcessPoolExecutor(workers) as pool:
-        rows = [r for batch in pool.map(trial, jobs) for r in batch]
+    with worker_map(workers) as apply:
+        rows = [r for batch in apply(trial, jobs) for r in batch]
     groups = []
     for policy, rule in product(policies, RULES):
         subset = [

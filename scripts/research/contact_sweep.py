@@ -1,10 +1,10 @@
 """Replay all feasible varied-tool requests with four stock stiffness densities."""
 
 import argparse
-from concurrent.futures import ProcessPoolExecutor
 import json
 from pathlib import Path
 
+from drillbench.studio.workers import worker_map
 from drillbench.studio.contact import compare, DENSITIES, FORMAT
 from drillbench.studio.core import check
 from drillbench.studio.instrument import sample_project
@@ -87,8 +87,8 @@ def report(workers):
     src = json.loads(SOURCE.read_bytes())
     jobs = [(j, r) for j in src["pairs"] if j["group"] == "tool" for r in j["runs"]]
     check(len(jobs) == src["groups"]["tool"]["completed"])
-    with ProcessPoolExecutor(workers) as pool:
-        items = list(pool.map(evaluate, jobs))
+    with worker_map(workers) as apply:
+        items = list(apply(evaluate, jobs))
     return dict(
         format=FORMAT,
         engine=src["engine"],

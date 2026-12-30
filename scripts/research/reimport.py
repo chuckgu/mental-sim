@@ -1,6 +1,5 @@
 """Compare custom import to the pinned public route without publishing any CT."""
 
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import argparse
 import json
@@ -8,6 +7,7 @@ import tempfile
 
 import numpy as np
 
+from drillbench.studio.workers import worker_map
 from drillbench.atlas.fetch import local
 from drillbench.navigation import ASSETS, CASES, DEVELOPMENT
 from drillbench.studio.cases import import_pair
@@ -62,8 +62,8 @@ def main():
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--out", type=Path, required=True)
     args = p.parse_args()
-    with ProcessPoolExecutor(max_workers=args.workers) as pool:
-        records = list(pool.map(evaluate, CASES))
+    with worker_map(args.workers) as apply:
+        records = list(apply(evaluate, CASES))
     trials = [value for item in records for value in item["digests_match"].values()]
     data = dict(
         engine=ENGINE,

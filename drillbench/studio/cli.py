@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-from concurrent.futures import ProcessPoolExecutor
 from contextlib import redirect_stdout
 import json
 import os
@@ -16,6 +15,7 @@ import sys
 import tempfile
 from zipfile import ZipFile
 
+from .workers import worker_map
 from ..atlas.env import MAX_STEPS
 from ..navigation import CASES
 from . import VERSION, serve
@@ -419,8 +419,8 @@ def run(args):
             items = references(key)
             check([i["spec"]["baseline"] for i in items] == list(baselines(key)))
             jobs.extend(items)
-        with ProcessPoolExecutor(max_workers=args.workers) as pool:
-            total = sum(pool.map(verify, jobs))
+        with worker_map(args.workers) as apply:
+            total = sum(apply(verify, jobs))
         print(
             f"Verified {total} simulated baseline trials across {len(keys)} protocol(s)"
         )

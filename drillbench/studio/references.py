@@ -1,10 +1,10 @@
 """Precomputed *simulation* baselines for the public tracks, with replay projects."""
 
-from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 import json
 from pathlib import Path
 
+from .workers import worker_map
 from ..atlas import BASE
 from .catalog import now
 from .competition import (
@@ -56,9 +56,9 @@ def wrap(spec, rows, *, reference=False):
 def build(folder=ROOT, protocols=PROTOCOLS):
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
-    with ProcessPoolExecutor(max_workers=8) as executor:
+    with worker_map(8) as apply:
         for key in protocols:
-            items = list(executor.map(run_one, [(key, p) for p in baselines(key)]))
+            items = list(apply(run_one, [(key, p) for p in baselines(key)]))
             if any(s["errors"] for s in items):
                 raise RuntimeError("Reference failure")
             data = dict(studies=items, checksum=evidence(items))

@@ -1,9 +1,9 @@
 """Matched nominal probe-heating controls for the synthetic circuit only."""
 
 import argparse
-from concurrent.futures import ProcessPoolExecutor
 import json
 
+from drillbench.studio.workers import worker_map
 from drillbench.navigation import CASES
 from drillbench.studio.core import Runtime
 from drillbench.studio.rig import ENGINE, Rig
@@ -65,8 +65,8 @@ def pair(arg):
 
 
 def report(workers):
-    with ProcessPoolExecutor(workers) as pool:
-        pairs = list(pool.map(pair, [(c, lag) for c in CASES for lag in [0, 1]]))
+    with worker_map(workers) as apply:
+        pairs = list(apply(pair, [(c, lag) for c in CASES for lag in [0, 1]]))
     return dict(
         engine=ENGINE,
         rig=Rig().data(),

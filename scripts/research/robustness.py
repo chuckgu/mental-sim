@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
-from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 import json
 from random import Random
 
 import numpy as np
 
+from drillbench.studio.workers import worker_map
 from drillbench.navigation import CASES
 from drillbench.studio.core import Runtime, check
 from drillbench.studio.instrument import sample_project
@@ -160,8 +160,8 @@ def summarize(data):
 
 
 def report(workers):
-    with ProcessPoolExecutor(workers) as pool:
-        data = list(pool.map(execute, design()))
+    with worker_map(workers) as apply:
+        data = list(apply(execute, design()))
     return dict(
         engine=ENGINE,
         sampling_hz=500,

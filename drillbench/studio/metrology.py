@@ -309,7 +309,7 @@ def replay_control(code):
 
 
 def validation(workers=4, controls=False):
-    from concurrent.futures import ProcessPoolExecutor
+    from .workers import worker_map
     from ..navigation import CASES
     from .rig import ENGINE
 
@@ -324,8 +324,8 @@ def validation(workers=4, controls=False):
         refinement=time_series(),
     )
     if controls:
-        with ProcessPoolExecutor(max_workers=workers) as pool:
-            rows = sum(pool.map(replay_control, CASES), [])
+        with worker_map(workers) as apply:
+            rows = sum(apply(replay_control, CASES), [])
 
         def group(records):
             return dict(

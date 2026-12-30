@@ -7,7 +7,6 @@ Independent acquisitions must be assigned to the validation split before fitting
 from __future__ import annotations
 
 from collections import Counter
-from concurrent.futures import ProcessPoolExecutor
 import csv
 from dataclasses import replace
 from hashlib import sha256
@@ -21,6 +20,7 @@ from tempfile import mkdtemp
 
 import numpy as np
 
+from .workers import worker_map
 from ..navigation import CASES
 from .cases import is_local
 from .core import Runtime, evidence
@@ -250,11 +250,8 @@ def report(raw, *, workspace, base=Rig(), grid=GRID, workers=4, commands=None):
     design = _design(engine, fit, base, commands)
     grid = sorted(set(grid) | {(base.resistance, base.stiffness)})
     jobs = [(workspace, design, base, fit, p) for p in grid]
-    if workers == 1:
-        predictions = dict(map(_candidate, jobs))
-    else:
-        with ProcessPoolExecutor(max_workers=workers) as pool:
-            predictions = dict(pool.map(_candidate, jobs))
+    with worker_map(workers) as apply:
+        predictions = dict(apply(_candidate, jobs))
     solution = optimize(rows, predictions, base)
     fitted = replace(base, **solution["parameters"])
     validation = [r for r in rows if r["split"] == "validation"]
