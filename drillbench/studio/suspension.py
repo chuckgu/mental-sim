@@ -19,8 +19,9 @@ def _solid_volume(
     weight: wp.array(dtype=wp.int64),
     total: wp.array(dtype=wp.int64),
     suspended: wp.array(dtype=wp.int64),
+    ids: wp.array(dtype=int),
 ):
-    i = wp.tid()
+    i = ids[wp.tid()]
     if status[i] < ASPIRATED and phase[i] == MINERAL:
         c = _id(_cell(position[i], origin, h), ny, nz)
         wp.atomic_add(total, c, weight[i])
@@ -59,9 +60,10 @@ class Concentration:
         self.total.zero_()
         self.suspended.zero_()
         f = p.water
+        p.roster.sync(p.end)
         wp.launch(
             _solid_volume,
-            p.end,
+            p.roster.count,
             inputs=[
                 p.position,
                 p.status,
@@ -72,6 +74,7 @@ class Concentration:
                 weight,
                 self.total,
                 self.suspended,
+                p.roster.ids,
             ],
             device=p.device,
             record_tape=False,

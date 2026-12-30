@@ -158,16 +158,18 @@ def _bins(
     order: wp.array(dtype=int),
     when: int,
     history: _History,
+    ids: wp.array(dtype=int),
 ):
-    a = wp.tid()
+    i = wp.tid()
+    a = ids[i]
     cell = int(0)
     if status[a] < ASPIRATED:
         cell = _id(_cell(position[a], origin, h), ny, nz)
         wp.atomic_add(amount, cell, weight[a])
         if when - history.released[a] <= 1000:
             wp.atomic_add(history.recent, cell, weight[a])
-    keys[a] = cell
-    order[a] = a
+    keys[i] = cell
+    order[i] = a
 
 
 @wp.kernel
@@ -453,8 +455,9 @@ def _deposits(
     nz: int,
     weight: wp.array(dtype=wp.int64),
     bed: wp.array(dtype=wp.int64),
+    ids: wp.array(dtype=int),
 ):
-    a = wp.tid()
+    a = ids[wp.tid()]
     if status[a] == DEPOSITED:
         cell = _id(_cell(position[a], origin, h), ny, nz)
         wp.atomic_add(bed, cell, weight[a])
@@ -506,9 +509,11 @@ class Packing:
 
     def enforce(self, kind):
         p = self.p
-        n = p.end
-        if not n:
+        if not p.end:
             return
+        # Finished packets are left out. They would all sort into cell zero.
+        p.roster.sync(p.end)
+        n, ids = p.roster.count, p.roster.ids
         f = p.water
         _, ny, nz = f.box.shape
         h = f.box.pitch
@@ -533,12 +538,16 @@ class Packing:
             self.order,
             p.time_us,
             self._history,
+            ids,
         )
-        wp.utils.radix_sort_pairs(self.keys, self.order, n)
         flat = kind.flatten()
-        launch(_overfull, n, self.keys, n, self.amount, flat, self.flags)
-        wp.utils.array_scan(self.flags[:n], self.prefix[:n])
-        launch(_compact, n, self.flags, self.prefix, n, self.pending, self.stats)
+        if n:
+            wp.utils.radix_sort_pairs(self.keys, self.order, n)
+            launch(_overfull, n, self.keys, n, self.amount, flat, self.flags)
+            wp.utils.array_scan(self.flags[:n], self.prefix[:n])
+            launch(_compact, n, self.flags, self.prefix, n, self.pending, self.stats)
+        else:
+            self.stats[:1].zero_()
         for color in range(7):
             launch(
                 _local,
@@ -588,7 +597,17 @@ class Packing:
         launch(_peak, self.amount.size, self.amount, self.stats)
         p.bed.zero_()
         launch(
-            _deposits, n, p.position, p.status, f.origin, h, ny, nz, self.weight, p.bed
+            _deposits,
+            n,
+            p.position,
+            p.status,
+            f.origin,
+            h,
+            ny,
+            nz,
+            self.weight,
+            p.bed,
+            ids,
         )
 
         if self.concentration is not None:

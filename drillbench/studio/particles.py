@@ -262,8 +262,9 @@ def _motion(
     final_step: wp.array(dtype=int),
     bed: wp.array(dtype=wp.int64),
     hindrance: wp.array(dtype=float),
+    ids: wp.array(dtype=int),
 ):
-    a = wp.tid()
+    a = ids[wp.tid()]
     state = status[a]
     if state >= ASPIRATED or release_us[a] > stop_us:
         return
@@ -400,6 +401,77 @@ def _read_history(
         out[i, j] = history[a, step % n]
 
 
+@wp.kernel
+def _append(first: int, start: int, ids: wp.array(dtype=int)):
+    i = wp.tid()
+    ids[start + i] = first + i
+
+
+@wp.kernel
+def _unfinished(
+    status: wp.array(dtype=int), ids: wp.array(dtype=int), flags: wp.array(dtype=int)
+):
+    i = wp.tid()
+    flags[i] = int(status[ids[i]] < ASPIRATED)
+
+
+@wp.kernel
+def _keep(
+    ids: wp.array(dtype=int),
+    flags: wp.array(dtype=int),
+    prefix: wp.array(dtype=int),
+    out: wp.array(dtype=int),
+):
+    i = wp.tid()
+    if flags[i] > 0:
+        out[prefix[i] - 1] = ids[i]
+
+
+class Roster:
+    """Released packets that can still move, in order of release.
+
+    What has left through the portal or the tube never comes back. It is
+    dropped now and then, so late intervals do not sort a million finished
+    packets. The order of the others decides which packet of a crowded cell
+    gives way and is kept.
+    """
+
+    EVERY = 64
+
+    def __init__(self, status):
+        self.status = status
+        n = max(1, status.size)
+        self.ids, self.spare, self.flags, self.prefix = (
+            wp.empty(n, dtype=int, device=status.device) for _ in range(4)
+        )
+        self.count = self.seen = self.age = 0
+
+    def _launch(self, kernel, n, *args):
+        wp.launch(
+            kernel, n, inputs=list(args), device=self.status.device, record_tape=False
+        )
+
+    def sync(self, end):
+        if end < self.seen:
+            self.count = self.seen = 0
+        if end > self.seen:
+            self._launch(_append, end - self.seen, self.seen, self.count, self.ids)
+            self.count += end - self.seen
+            self.seen = end
+
+    def drop_finished(self):
+        self.age += 1
+        n = self.count
+        if self.age < self.EVERY or not n:
+            return
+        self.age = 0
+        self._launch(_unfinished, n, self.status, self.ids, self.flags)
+        wp.utils.array_scan(self.flags[:n], self.prefix[:n])
+        self._launch(_keep, n, self.ids, self.flags, self.prefix, self.spare)
+        self.ids, self.spare = self.spare, self.ids
+        self.count = int(self.prefix[n - 1 : n].numpy()[0])
+
+
 class Particles:
     def __init__(self, water, source, *, parent_h=0.0):
         self.parent_h = float(parent_h)
@@ -426,6 +498,7 @@ class Particles:
             wp.vec3,
         )
         self.status = array(np.full(source.time_s.size, -1), int)
+        self.roster = Roster(self.status)
         self.changed = wp.zeros(source.time_s.size, dtype=int, device=self.device)
         self.shift = wp.zeros(source.time_s.size, dtype=float, device=self.device)
         self.counter = wp.zeros(2, dtype=int, device=self.device)
@@ -539,4 +612,13 @@ class Particles:
             self.bed,
             self.hindrance,
         ]
-        wp.launch(_motion, self.end, inputs=args, device=self.device, record_tape=False)
+        roster = self.roster
+        roster.sync(self.end)
+        roster.drop_finished()
+        wp.launch(
+            _motion,
+            roster.count,
+            inputs=[*args, roster.ids],
+            device=self.device,
+            record_tape=False,
+        )

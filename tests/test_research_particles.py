@@ -2,6 +2,7 @@
 
 import unittest
 import numpy as np
+import warp as wp
 from drillbench.studio.current import Chamber, Boundary, Fluid
 from drillbench.studio.cloud import (
     Source,
@@ -11,7 +12,7 @@ from drillbench.studio.cloud import (
     EXITED,
     account,
 )
-from drillbench.studio.particles import Particles
+from drillbench.studio.particles import Particles, Roster
 from drillbench.studio.saline import terminal_mm_s
 
 
@@ -101,3 +102,29 @@ class ParticleControls(unittest.TestCase):
         self.assertEqual(a.relative, 0.0)
         with self.assertRaises(ValueError):
             account(phase, state - 1, v)
+
+
+class RosterControls(unittest.TestCase):
+    def test_finished_packets_are_dropped_and_the_others_keep_their_order(self):
+        status = wp.array(np.full(10, SUSPENDED), dtype=int)
+        roster = Roster(status)
+
+        def listed():
+            return roster.ids.numpy()[: roster.count].tolist()
+
+        roster.sync(4)
+        roster.sync(7)
+        self.assertEqual(listed(), list(range(7)))
+        after = np.full(10, SUSPENDED)
+        after[[1, 6]], after[3], after[4] = EXITED, ASPIRATED, DEPOSITED
+        status.assign(after)
+        for _ in range(Roster.EVERY - 1):
+            roster.drop_finished()
+        self.assertEqual(roster.count, 7)
+        roster.drop_finished()
+        self.assertEqual(listed(), [0, 2, 4, 5])
+        roster.sync(9)
+        self.assertEqual(listed(), [0, 2, 4, 5, 7, 8])
+        # A new run on the same buffers starts over.
+        roster.sync(3)
+        self.assertEqual(listed(), [0, 1, 2])
