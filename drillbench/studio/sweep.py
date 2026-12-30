@@ -443,7 +443,7 @@ def simulate(case=Experiment(), *, h=1 / 3, dt=DT, capture=True, consume=None):
     return run_path(case, path(case), h=h, dt=dt, capture=capture, consume=consume)
 
 
-def run_path(case, segments, *, h, dt, capture, consume):
+def run_path(case, segments, *, h, dt, capture, consume, after_stop=()):
     """Share the M1 controller and recorder with tasks owning a distinct route."""
     start = perf_counter()
     world = Sweep(case, h=h, dt=dt)
@@ -473,6 +473,8 @@ def run_path(case, segments, *, h, dt, capture, consume):
         tick(Action((0.0, 0.0, 0.0), case.rpm), "dwell", i)
     for _ in range(round(0.14 / dt)):
         tick(Action((0.0, 0.0, 0.0), 0.0), "stop", i)
+    for phase, action in after_stop:
+        tick(action, phase, i)
     return log.finish(complete, start)
 
 

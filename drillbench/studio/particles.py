@@ -481,7 +481,7 @@ class Particles:
             self.graph = capture.graph
         wp.capture_launch(self.graph)
 
-    def advance(self, begin, stop, dt):
+    def advance(self, begin, stop, dt, *, moving=False):
         water = self.water
         start_us = round(begin * 1.0e6)
         end_us = round(stop * 1.0e6)
@@ -498,8 +498,11 @@ class Particles:
         if self.revision != water.revision:
             self._paths()
             self.revision = water.revision
-        still = water.bc.rpm == 0 and (
-            self.previous_tip is None or self.previous_tip == water.bc.tip
+        # A pose held for several liquid steps can still be travelling.
+        still = (
+            not moving
+            and water.bc.rpm == 0
+            and (self.previous_tip is None or self.previous_tip == water.bc.tip)
         )
         self.previous_tip = water.bc.tip
         args = [

@@ -125,13 +125,15 @@ class Lavage:
     """Observe, choose a command and advance by one policy interval."""
 
     def __init__(
-        self, tape, *, resolution=Resolution(), source=None, device=None, tail_s=4.0
+        self, tape, *, resolution=Resolution(), source=None, device=None, tail_s=None
     ):
         self.bath = b = Bath(tape, resolution=resolution, source=source, device=device)
         self.meter = Meter(b.cloud)
         self.action = Suction()
         self.tau = self.meter.observe()
         self.transmission = 1.0
+        if tail_s is None:
+            tail_s = 4.0 if tape.wash_tick is None else 0.0
         self.until = round(tail_s * 1.0e6) + b.total
         if not b.total <= self.until <= b.total + 60_000_000:
             raise ValueError("Invalid clearance period")
@@ -184,7 +186,7 @@ def evaluate(
     device=None,
     capture=False,
     verify=False,
-    tail_s=4.0,
+    tail_s=None,
 ):
     """One causal suction policy. Every decision sees only the preceding frame."""
     import hashlib
@@ -202,7 +204,10 @@ def evaluate(
     frames = []
     digest = hashlib.sha256()
 
+    floor_rays = 0
+
     def collect():
+        nonlocal floor_rays
         p = b.state()
         a, c = p.balance(b.source)
         if max(a.relative, c.relative) > 1.0e-6:
@@ -218,6 +223,14 @@ def evaluate(
                 transmission=sim.transmission,
             )
         )
+        if tape.wash_tick is not None:
+            geom = visible = None
+            if b.tick() >= tape.wash_tick:
+                bone = tape.trial.world.case.lamina
+                floor_rays, geom, visible = sim.meter.floor(
+                    sim.tau, bone.thickness - bone.shell
+                )
+            trace[-1].update(floor_open=geom, floor_transmission=visible)
         if verify:
             for data in (
                 p.position_mm,
@@ -275,6 +288,38 @@ def evaluate(
         device=str(b.fluid.device),
         wall_s=perf_counter() - start,
     )
+    if tape.wash_tick is not None:
+        summary.update(_floor_summary(tape, trace, floor_rays, off, rt))
     if verify:
         summary["trace_digest"] = digest.hexdigest()
     return Run(tape, b.source, summary, trace, frames)
+
+
+def _floor_summary(tape, trace, n, off, optical):
+    s = tape.trial.samples
+    k = tape.wash_tick
+    # Require that the entire sphere has left and remains outside the slot.
+    # Use the actual servo position at every accepted substep.
+    inside = np.flatnonzero(s["tip_mm"][k - 1 :, 2] - TOP[2] < RADIUS)
+    i = k - 1 + (int(inside[-1]) + 1 if len(inside) else 0)
+    cleared = float(s["time_s"][i]) if i < len(s) else None
+    elapsed = None
+    if n and cleared is not None:
+        elapsed = recovery(
+            (r["time_s"] for r in trace),
+            (r["floor_transmission"] for r in trace),
+            cleared,
+        )
+    rt = None if elapsed is None else cleared - off + elapsed
+    return dict(
+        withdraw=tape.withdraw,
+        wash_start_s=float(s["time_s"][k - 1]),
+        cleared_s=cleared,
+        floor_rays=n,
+        end_floor_open=trace[-1]["floor_open"],
+        end_floor_transmission=trace[-1]["floor_transmission"],
+        optical_recovery_s=optical,
+        recovery_s=rt,
+        after_clear_s=elapsed,
+        censored=rt is None,
+    )

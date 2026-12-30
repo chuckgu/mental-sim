@@ -6,12 +6,16 @@ import numpy as np
 
 from .cut import PHASE_INTERFACE
 from .lamina import Experiment
-from .sweep import DT, Trial, path, run_path
+from .sweep import Action, DT, Trial, path, run_path
 
 
 PROJECTED = "atlas-l4-saline/2"
 ENGINE = "atlas-l4-saline/3"
 TASK = "l4-lavage/1"
+WASH_TASK = "l4-lavage/2"
+WASH_S = 4.0
+LIFT_S = 1.6
+LIFT_MM_S = 5.0
 EXTRA_MM = 0.1
 
 
@@ -30,6 +34,12 @@ class Tape:
     cells: np.ndarray
     ends: np.ndarray
     unsealed: np.ndarray
+    wash_tick: int | None = None
+    withdraw: bool | None = None
+
+    @property
+    def task(self):
+        return TASK if self.wash_tick is None else WASH_TASK
 
     def solid(self, tick, *, fluid=False):
         if not 0 <= tick <= self.ends.size:
@@ -47,6 +57,18 @@ class Tape:
 
 
 def record(case=Experiment(), *, h=1 / 3, dt=DT, capture=True):
+    """Original wet cutting tape ending at the drive hold, for /1 comparisons."""
+    return _record(case, h, dt, capture, None)
+
+
+def wash(case=Experiment(), *, withdraw=True, h=1 / 3, dt=DT, capture=True):
+    """/2 starts both post-stop arms from the same driven cut. Time is paired."""
+    if type(withdraw) is not bool:
+        raise ValueError("Choose withdraw or hold")
+    return _record(case, h, dt, capture, withdraw)
+
+
+def _record(case, h, dt, capture, withdraw):
     ends = []
     opened = None
 
@@ -60,9 +82,34 @@ def record(case=Experiment(), *, h=1 / 3, dt=DT, capture=True):
             residual = np.sum(g.solid * (1 - g.wear), axis=2) * g.h
             opened[(opened > g.index) & (residual < 1.0e-8)] = g.index
 
-    r = run_path(case, route(case), h=h, dt=dt, capture=capture, consume=consume)
+    start = None
+
+    def tail():
+        nonlocal start
+        if withdraw is None:
+            return
+        start = len(ends)
+        for j in range(round(WASH_S / dt)):
+            up = withdraw and j < round(LIFT_S / dt)
+            v = LIFT_MM_S if up else 0.0
+            yield "withdraw" if up else "wash", Action((0.0, 0.0, v), 0.0)
+
+    r = run_path(
+        case,
+        route(case),
+        h=h,
+        dt=dt,
+        capture=capture,
+        consume=consume,
+        after_stop=tail(),
+    )
     if r.summary["emissions"] != PHASE_INTERFACE or len(r.samples) != len(ends):
         raise RuntimeError("Incompatible emission history")
     return Tape(
-        r, np.array(r.world.grid.removed, np.int32), np.array(ends, np.int32), opened
+        r,
+        np.array(r.world.grid.removed, np.int32),
+        np.array(ends, np.int32),
+        opened,
+        start,
+        withdraw,
     )

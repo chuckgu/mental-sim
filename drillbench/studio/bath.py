@@ -13,7 +13,7 @@ from .particles import Particles, DENSE
 from .capacity import Inlet, Packing, subdivide, PACKING
 from .outlet import outlets
 from .saline import IRRIGATION, NU, transmission, pump_ml_min
-from .wet import ENGINE, PROJECTED, TASK
+from .wet import ENGINE, PROJECTED
 from .momentum import Momentum
 
 
@@ -78,8 +78,9 @@ class State:
 def reference(tape, source, irrigation=IRRIGATION):
     """Homogeneous comparator for the actual /2 mineral size distribution."""
     r = tape.trial
-    duration = r.summary["elapsed_s"]
     s = r.samples
+    # Keep the mixing comparator on the same cut window for both post-stop arms.
+    duration = s["time_s"][(tape.wash_tick or len(s)) - 1]
     dominant = s["layer_mm3"].argmax(axis=1) == Layer.CORTEX
     t = s["dt_s"][dominant].sum()
     i = source.phase == MINERAL
@@ -229,13 +230,19 @@ class Bath:
             if j < len(self.events):
                 stop = min(stop, int(self.events[j]))
             shape, changed = self._geometry(mouth, suction)
+            moving = False
+            if self.tape.wash_tick is not None and self.tick() >= self.tape.wash_tick:
+                # Keep the accepted servo motion across all liquid substeps.
+                # Ignore numerical drift below 0.1 micrometre per second.
+                v = self.tape.trial.samples["velocity_mm_s"][self.tick() - 1]
+                moving = float(v @ v) > 1.0e-8
             while self.elapsed_us < stop:
                 t = self.elapsed_us
                 until_us = min(t + interval, stop)
                 self._carrier(shape, changed, (until_us - t) * 1.0e-6)
                 shape, changed = None, False
                 self.cloud.advance(
-                    t * 1.0e-6, until_us * 1.0e-6, self.resolution.step_s
+                    t * 1.0e-6, until_us * 1.0e-6, self.resolution.step_s, moving=moving
                 )
                 self.packing.enforce(self.cloud.kind)
                 self.flux_ml += self.fluid.flux * ((until_us - t) / 60.0e6)
@@ -311,7 +318,7 @@ class Bath:
         shift = p.shift.numpy()[:n]
         return dict(
             engine=self.resolution.engine,
-            task=TASK,
+            task=self.tape.task,
             time_s=self.time_s,
             inputs=self.tape.trial.summary["emissions"],
             resolution=asdict(self.resolution),
