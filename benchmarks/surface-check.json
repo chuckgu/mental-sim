@@ -1,0 +1,2982 @@
+{
+  "schema": "drillbench.surface-check/1",
+  "source": "0ec03fbc51cd1e380da14e36c9624dcac4b2dc1bcf8129a36d458e8ee21416cf",
+  "cases": [
+    {
+      "case": {
+        "name": "dura",
+        "clearance_mm": 0.05,
+        "vacuum_mmhg": null,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.050000000000000024,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 0.31371621696895524,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.04634844490705863,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 0.31374081954765487,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "dura",
+        "clearance_mm": 0.05,
+        "vacuum_mmhg": 0.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 4.952635523913784e-16,
+        "rim_mn": 1.5850244987088915,
+        "residual_n": 8.63316287184293e-18,
+        "complement_n_mm": 8.844269597200232e-19,
+        "opening": 0.1484494974606001,
+        "rate_ml_min": 38.378189089319264,
+        "load_rise_mm": 0.0640573818161337,
+        "central_mm": -0.07060746111429893
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 5.290906601729262e-16,
+        "rim_mn": 1.6078309114141158,
+        "residual_n": 7.721864493769245e-18,
+        "complement_n_mm": 9.784552660313037e-19,
+        "opening": 0.15561517204758846,
+        "rate_ml_min": 39.781843914503,
+        "load_rise_mm": 0.0612801626077973,
+        "central_mm": -0.06730080876404479
+      }
+    },
+    {
+      "case": {
+        "name": "dura",
+        "clearance_mm": 0.05,
+        "vacuum_mmhg": -20.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 1.2125717097077882e-15,
+        "rim_mn": 3.8936005004085987,
+        "residual_n": 2.4641455518412034e-17,
+        "complement_n_mm": 5.181655522329831e-18,
+        "opening": 0.10671896099773004,
+        "rate_ml_min": 41.5742745356676,
+        "load_rise_mm": 0.08214255699927149,
+        "central_mm": -0.09095312900939051
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 1.2368578383714635e-15,
+        "rim_mn": 3.891411951408708,
+        "residual_n": 2.0395812549999842e-17,
+        "complement_n_mm": 5.079014489976477e-18,
+        "opening": 0.1100157596142437,
+        "rate_ml_min": 42.68990125082458,
+        "load_rise_mm": 0.08065399592079692,
+        "central_mm": -0.08868185724931424
+      }
+    },
+    {
+      "case": {
+        "name": "dura",
+        "clearance_mm": 0.05,
+        "vacuum_mmhg": -40.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 1.979319486089537e-15,
+        "rim_mn": 6.3373061747996315,
+        "residual_n": 1.51020564485391e-17,
+        "complement_n_mm": 1.403355544369624e-17,
+        "opening": 0.06253639461696836,
+        "rate_ml_min": 31.34518080736187,
+        "load_rise_mm": 0.10128598939289214,
+        "central_mm": -0.11248316357012902
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 2.0365653607967715e-15,
+        "rim_mn": 6.308509543489629,
+        "residual_n": 2.5001304305428417e-17,
+        "complement_n_mm": 1.3381828716434986e-17,
+        "opening": 0.061739219940229795,
+        "rate_ml_min": 30.969327473997417,
+        "load_rise_mm": 0.1011604738958569,
+        "central_mm": -0.11130610570911598
+      }
+    },
+    {
+      "case": {
+        "name": "dura",
+        "clearance_mm": 0.05,
+        "vacuum_mmhg": -80.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 3.3029134982598407e-15,
+        "rim_mn": 11.784104805764049,
+        "residual_n": 6.629974996308447e-17,
+        "complement_n_mm": 5.177342082147555e-17,
+        "opening": 0.03887386181293184,
+        "rate_ml_min": 25.64571636886764,
+        "load_rise_mm": 0.11874799027662383,
+        "central_mm": -0.14031763226038824
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 3.316791286067655e-15,
+        "rim_mn": 11.762449763132015,
+        "residual_n": 5.288560716169637e-17,
+        "complement_n_mm": 5.0523002546196497e-17,
+        "opening": 0.04017515298499297,
+        "rate_ml_min": 26.47870855277585,
+        "load_rise_mm": 0.11774962976777853,
+        "central_mm": -0.1384689352015386
+      }
+    },
+    {
+      "case": {
+        "name": "dura",
+        "clearance_mm": 0.05,
+        "vacuum_mmhg": -120.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 4.85722573273506e-15,
+        "rim_mn": 17.521264848629613,
+        "residual_n": 7.660131349244154e-17,
+        "complement_n_mm": 1.144821549013253e-16,
+        "opening": 0.038004655696862955,
+        "rate_ml_min": 29.67939082425423,
+        "load_rise_mm": 0.12894084069813377,
+        "central_mm": -0.16392614019283275
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 4.8433479449272454e-15,
+        "rim_mn": 17.49530335594607,
+        "residual_n": 7.315839121528348e-17,
+        "complement_n_mm": 1.1212039313890857e-16,
+        "opening": 0.03949250737848731,
+        "rate_ml_min": 30.812052729787762,
+        "load_rise_mm": 0.1277668841515465,
+        "central_mm": -0.1617565740837165
+      }
+    },
+    {
+      "case": {
+        "name": "dura",
+        "clearance_mm": 0.15,
+        "vacuum_mmhg": null,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.14999999999999988,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 0.5994305026832406,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.1463484449070585,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 0.5994551052619402,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "dura",
+        "clearance_mm": 0.15,
+        "vacuum_mmhg": 0.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.09140646501779803,
+        "rim_mn": 0.0,
+        "residual_n": 3.452499195737755e-18,
+        "complement_n_mm": 0.0,
+        "opening": 0.4409186178187754,
+        "rate_ml_min": 71.67260337851924,
+        "load_rise_mm": 0.05998583535431603,
+        "central_mm": -0.06581433455049382
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.08738553258775342,
+        "rim_mn": 0.0,
+        "residual_n": 3.452499195737755e-18,
+        "complement_n_mm": 0.0,
+        "opening": 0.44094983132841514,
+        "rate_ml_min": 71.67454741320128,
+        "load_rise_mm": 0.05998583535431603,
+        "central_mm": -0.06581433455049382
+      }
+    },
+    {
+      "case": {
+        "name": "dura",
+        "clearance_mm": 0.15,
+        "vacuum_mmhg": -20.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 7.546047120499111e-16,
+        "rim_mn": 2.3828119004752,
+        "residual_n": 1.7032549824303928e-17,
+        "complement_n_mm": 2.027695359596291e-18,
+        "opening": 0.14666970358010245,
+        "rate_ml_min": 54.30385228109784,
+        "load_rise_mm": 0.17341236613709235,
+        "central_mm": -0.19067783713549757
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 7.754213937616328e-16,
+        "rim_mn": 2.4032300746228104,
+        "residual_n": 1.7483799831223606e-17,
+        "complement_n_mm": 2.044907201712845e-18,
+        "opening": 0.15370809610004277,
+        "rate_ml_min": 56.41587823280561,
+        "load_rise_mm": 0.17063323267929345,
+        "central_mm": -0.18723879780803573
+      }
+    },
+    {
+      "case": {
+        "name": "dura",
+        "clearance_mm": 0.15,
+        "vacuum_mmhg": -40.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 1.4849232954361469e-15,
+        "rim_mn": 4.62999792692441,
+        "residual_n": 1.4580181713465663e-17,
+        "complement_n_mm": 7.773887084493647e-18,
+        "opening": 0.10623025978246325,
+        "rate_ml_min": 50.88248191429278,
+        "load_rise_mm": 0.19087798972965353,
+        "central_mm": -0.2104114688563021
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 1.547373340571312e-15,
+        "rim_mn": 4.625721809391338,
+        "residual_n": 2.592739489872478e-17,
+        "complement_n_mm": 7.74148791210154e-18,
+        "opening": 0.10951240439038379,
+        "rate_ml_min": 52.277766591132675,
+        "load_rise_mm": 0.18934575953682992,
+        "central_mm": -0.20797309139512116
+      }
+    },
+    {
+      "case": {
+        "name": "dura",
+        "clearance_mm": 0.15,
+        "vacuum_mmhg": -80.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 2.949029909160572e-15,
+        "rim_mn": 9.465251026369721,
+        "residual_n": 5.0269862546177004e-17,
+        "complement_n_mm": 3.5876332143354374e-17,
+        "opening": 0.04588681213559487,
+        "rate_ml_min": 30.068190904505606,
+        "load_rise_mm": 0.2195239829233837,
+        "central_mm": -0.2455208950947125
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 2.751271432899216e-15,
+        "rim_mn": 9.43205628379529,
+        "residual_n": 4.8011554535921456e-17,
+        "complement_n_mm": 3.2029397953094504e-17,
+        "opening": 0.04517733596548601,
+        "rate_ml_min": 29.619075508429027,
+        "load_rise_mm": 0.21923018669170347,
+        "central_mm": -0.2440079151669416
+      }
+    },
+    {
+      "case": {
+        "name": "dura",
+        "clearance_mm": 0.15,
+        "vacuum_mmhg": -120.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 4.034966805122053e-15,
+        "rim_mn": 14.67548774031319,
+        "residual_n": 5.79201939027626e-17,
+        "complement_n_mm": 8.009702155333631e-17,
+        "opening": 0.041866629187133686,
+        "rate_ml_min": 32.572109386215025,
+        "load_rise_mm": 0.22977569130129372,
+        "central_mm": -0.2670672394006997
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 4.184153024056059e-15,
+        "rim_mn": 14.652178326093972,
+        "residual_n": 5.866151205418152e-17,
+        "complement_n_mm": 8.332545554567485e-17,
+        "opening": 0.043513555918750724,
+        "rate_ml_min": 33.8174178129012,
+        "load_rise_mm": 0.22856957008804335,
+        "central_mm": -0.2648651232253985
+      }
+    },
+    {
+      "case": {
+        "name": "dura",
+        "clearance_mm": 0.25,
+        "vacuum_mmhg": null,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.24999999999999997,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 0.8785733694490401,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.2463484449070586,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 0.8785279933669997,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "dura",
+        "clearance_mm": 0.25,
+        "vacuum_mmhg": 0.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.24454977636266964,
+        "rim_mn": 0.0,
+        "residual_n": 3.642747667615874e-19,
+        "complement_n_mm": 0.0,
+        "opening": 0.8666640033405795,
+        "rate_ml_min": 84.45720771895337,
+        "load_rise_mm": 0.005575367182445773,
+        "central_mm": -0.006084235811915482
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.2408603983406728,
+        "rim_mn": 0.0,
+        "residual_n": 3.642747667615874e-19,
+        "complement_n_mm": 0.0,
+        "opening": 0.866727511214527,
+        "rate_ml_min": 84.45815897497987,
+        "load_rise_mm": 0.005575367182445773,
+        "central_mm": -0.006084235811915482
+      }
+    },
+    {
+      "case": {
+        "name": "dura",
+        "clearance_mm": 0.25,
+        "vacuum_mmhg": -20.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.23225619861237734,
+        "rim_mn": 0.0,
+        "residual_n": 9.801066332188203e-19,
+        "complement_n_mm": 0.0,
+        "opening": 0.8377296404851775,
+        "rate_ml_min": 135.16774591704495,
+        "load_rise_mm": 0.018141578579814494,
+        "central_mm": -0.019822498488390634
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.22848325114958473,
+        "rim_mn": 0.0,
+        "residual_n": 9.801066332188203e-19,
+        "complement_n_mm": 0.0,
+        "opening": 0.83774770652403,
+        "rate_ml_min": 135.16832172564824,
+        "load_rise_mm": 0.018141578579814494,
+        "central_mm": -0.019822498488390634
+      }
+    },
+    {
+      "case": {
+        "name": "dura",
+        "clearance_mm": 0.25,
+        "vacuum_mmhg": -40.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.21681663765029818,
+        "rim_mn": 0.0,
+        "residual_n": 2.195826854382969e-18,
+        "complement_n_mm": 0.0,
+        "opening": 0.7962665393610995,
+        "rate_ml_min": 159.38404037093173,
+        "load_rise_mm": 0.03391323030433737,
+        "central_mm": -0.03711079956639953
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.2129424095538477,
+        "rim_mn": 0.0,
+        "residual_n": 2.195826854382969e-18,
+        "complement_n_mm": 0.0,
+        "opening": 0.7962940591037467,
+        "rate_ml_min": 159.38455616388134,
+        "load_rise_mm": 0.03391323030433737,
+        "central_mm": -0.03711079956639953
+      }
+    },
+    {
+      "case": {
+        "name": "dura",
+        "clearance_mm": 0.25,
+        "vacuum_mmhg": -80.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 2.4390212072233908e-15,
+        "rim_mn": 7.2665149045891875,
+        "residual_n": 4.4389356922165806e-17,
+        "complement_n_mm": 2.046701190891844e-17,
+        "opening": 0.07179420496813305,
+        "rate_ml_min": 46.038026186319286,
+        "load_rise_mm": 0.3140965390149305,
+        "central_mm": -0.3461707490598193
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 2.5847379792054426e-15,
+        "rim_mn": 7.239066248793256,
+        "residual_n": 5.878777852039523e-17,
+        "complement_n_mm": 1.9338551898612412e-17,
+        "opening": 0.07188483724936756,
+        "rate_ml_min": 46.092813537073276,
+        "load_rise_mm": 0.3135687269992592,
+        "central_mm": -0.3444099945872275
+      }
+    },
+    {
+      "case": {
+        "name": "dura",
+        "clearance_mm": 0.25,
+        "vacuum_mmhg": -120.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 3.112093915902392e-15,
+        "rim_mn": 11.421827696116873,
+        "residual_n": 5.533631146005855e-17,
+        "complement_n_mm": 4.902391007035933e-17,
+        "opening": 0.047448910608638206,
+        "rate_ml_min": 36.74327477944238,
+        "load_rise_mm": 0.32942426618835935,
+        "central_mm": -0.36881427188495625
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 3.011479954295737e-15,
+        "rim_mn": 11.399059106189757,
+        "residual_n": 5.689525111071577e-17,
+        "complement_n_mm": 4.584382300022615e-17,
+        "opening": 0.048908627758889045,
+        "rate_ml_min": 37.837367692477116,
+        "load_rise_mm": 0.32825457590615964,
+        "central_mm": -0.36647430121805236
+      }
+    },
+    {
+      "case": {
+        "name": "dura",
+        "clearance_mm": 0.35,
+        "vacuum_mmhg": null,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.35,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.3463484449070585,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 0.9998369841476366,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "dura",
+        "clearance_mm": 0.35,
+        "vacuum_mmhg": 0.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.35,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 86.00237562740344,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.3463484449070585,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 0.9998369841476366,
+        "rate_ml_min": 86.00067261177006,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "dura",
+        "clearance_mm": 0.35,
+        "vacuum_mmhg": -20.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.35,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 138.98979927177209,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.3463484449070585,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 0.9998369841476366,
+        "rate_ml_min": 138.98672472277252,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "dura",
+        "clearance_mm": 0.35,
+        "vacuum_mmhg": -40.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.35,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 162.09157795706656,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.3463484449070585,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 0.9998369841476366,
+        "rate_ml_min": 162.09000105759736,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "dura",
+        "clearance_mm": 0.35,
+        "vacuum_mmhg": -80.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.35,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 192.58788233734813,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.3463484449070585,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 0.9998369841476366,
+        "rate_ml_min": 192.58566964360267,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "dura",
+        "clearance_mm": 0.35,
+        "vacuum_mmhg": -120.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.35,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 227.92096039450664,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.3463484449070585,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 0.9998369841476366,
+        "rate_ml_min": 227.91753201910862,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "nerve",
+        "clearance_mm": 0.05,
+        "vacuum_mmhg": null,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.049999999999999926,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 0.7906561063909813,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.049999999999999926,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 0.7899367051361371,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "nerve",
+        "clearance_mm": 0.05,
+        "vacuum_mmhg": 0.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.009554609977758827,
+        "rim_mn": 0.0,
+        "residual_n": 6.745922811334952e-18,
+        "complement_n_mm": 0.0,
+        "opening": 0.7322454077231824,
+        "rate_ml_min": 82.17241086854337,
+        "load_rise_mm": 0.043020402234234506,
+        "central_mm": -0.043494711480517895
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.009554609977758827,
+        "rim_mn": 0.0,
+        "residual_n": 6.745922811334952e-18,
+        "complement_n_mm": 0.0,
+        "opening": 0.7319249304607094,
+        "rate_ml_min": 82.16522823839396,
+        "load_rise_mm": 0.043020402234234506,
+        "central_mm": -0.043494711480517895
+      }
+    },
+    {
+      "case": {
+        "name": "nerve",
+        "clearance_mm": 0.05,
+        "vacuum_mmhg": -20.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 3.350948692705619e-15,
+        "rim_mn": 0.22646419960277056,
+        "residual_n": 9.52498061010736e-18,
+        "complement_n_mm": 8.483660039786218e-19,
+        "opening": 0.7091352117864063,
+        "rate_ml_min": 130.33679537953174,
+        "load_rise_mm": 0.05949012823488342,
+        "central_mm": -0.05971952308784525
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 3.293398743640689e-15,
+        "rim_mn": 0.22640745832547482,
+        "residual_n": 1.0625427490697674e-17,
+        "complement_n_mm": 7.456500388000005e-19,
+        "opening": 0.7091159639993485,
+        "rate_ml_min": 130.33586660566309,
+        "load_rise_mm": 0.0595272789613168,
+        "central_mm": -0.059714635717336796
+      }
+    },
+    {
+      "case": {
+        "name": "nerve",
+        "clearance_mm": 0.05,
+        "vacuum_mmhg": -40.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 6.03278073198113e-15,
+        "rim_mn": 0.41242604941547917,
+        "residual_n": 1.5066340131612275e-17,
+        "complement_n_mm": 2.710057123674489e-18,
+        "opening": 0.7026896241970653,
+        "rate_ml_min": 157.31343800277546,
+        "load_rise_mm": 0.06429640748068167,
+        "central_mm": -0.06432057293688082
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 6.159796301106425e-15,
+        "rim_mn": 0.4123515467488363,
+        "residual_n": 1.1726766746786141e-17,
+        "complement_n_mm": 2.6614082496509223e-18,
+        "opening": 0.7027607166557545,
+        "rate_ml_min": 157.31535830691075,
+        "load_rise_mm": 0.0643330306192499,
+        "central_mm": -0.064317775319094
+      }
+    },
+    {
+      "case": {
+        "name": "nerve",
+        "clearance_mm": 0.05,
+        "vacuum_mmhg": -80.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 1.0393340863667115e-14,
+        "rim_mn": 0.6526450570523751,
+        "residual_n": 1.5580739156401323e-17,
+        "complement_n_mm": 6.783162540932806e-18,
+        "opening": 0.6943313423116573,
+        "rate_ml_min": 186.0935121836851,
+        "load_rise_mm": 0.07053514241292203,
+        "central_mm": -0.07025824906102227
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 1.0393340863667115e-14,
+        "rim_mn": 0.6526450570523751,
+        "residual_n": 1.5580739156401323e-17,
+        "complement_n_mm": 6.783162540932806e-18,
+        "opening": 0.6944813288238183,
+        "rate_ml_min": 186.098527182632,
+        "load_rise_mm": 0.07053514241292203,
+        "central_mm": -0.07025824906102227
+      }
+    },
+    {
+      "case": {
+        "name": "nerve",
+        "clearance_mm": 0.05,
+        "vacuum_mmhg": -120.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 1.5130531382700706e-14,
+        "rim_mn": 0.964257326759876,
+        "residual_n": 2.8852818693207427e-17,
+        "complement_n_mm": 1.4640213717617883e-17,
+        "opening": 0.6832621840606546,
+        "rate_ml_min": 217.1419866125551,
+        "load_rise_mm": 0.07862885898329415,
+        "central_mm": -0.0779549466290442
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 1.5013832980433594e-14,
+        "rim_mn": 0.9643005617731779,
+        "residual_n": 2.3188899008929185e-17,
+        "complement_n_mm": 1.472499466723955e-17,
+        "opening": 0.683430461588499,
+        "rate_ml_min": 217.1512364080416,
+        "load_rise_mm": 0.07860450945899276,
+        "central_mm": -0.07795395327779714
+      }
+    },
+    {
+      "case": {
+        "name": "nerve",
+        "clearance_mm": 0.15,
+        "vacuum_mmhg": null,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.1499999999999999,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 0.9038899814301591,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.1499999999999999,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 0.9037645691955244,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "nerve",
+        "clearance_mm": 0.15,
+        "vacuum_mmhg": 0.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.13810107705725974,
+        "rim_mn": 0.0,
+        "residual_n": 1.6049530332562838e-18,
+        "complement_n_mm": 0.0,
+        "opening": 0.8919333833730924,
+        "rate_ml_min": 84.79617711138194,
+        "load_rise_mm": 0.012571889463185786,
+        "central_mm": -0.012724501160194218
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.13810107705725974,
+        "rim_mn": 0.0,
+        "residual_n": 1.6049530332562838e-18,
+        "complement_n_mm": 0.0,
+        "opening": 0.8920898971998563,
+        "rate_ml_min": 84.79836027390546,
+        "load_rise_mm": 0.012571889463185786,
+        "central_mm": -0.012724501160194218
+      }
+    },
+    {
+      "case": {
+        "name": "nerve",
+        "clearance_mm": 0.15,
+        "vacuum_mmhg": -20.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.10750505331152646,
+        "rim_mn": 0.0,
+        "residual_n": 5.94587249736589e-18,
+        "complement_n_mm": 0.0,
+        "opening": 0.8589211978525517,
+        "rate_ml_min": 135.7940907535847,
+        "load_rise_mm": 0.04496193112544547,
+        "central_mm": -0.04552424493274198
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.10750505331152646,
+        "rim_mn": 0.0,
+        "residual_n": 5.94587249736589e-18,
+        "complement_n_mm": 0.0,
+        "opening": 0.8588137322931322,
+        "rate_ml_min": 135.79089372891391,
+        "load_rise_mm": 0.04496193112544547,
+        "central_mm": -0.04552424493274198
+      }
+    },
+    {
+      "case": {
+        "name": "nerve",
+        "clearance_mm": 0.15,
+        "vacuum_mmhg": -40.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 9.989703782043259e-16,
+        "rim_mn": 0.06216631044715984,
+        "residual_n": 2.5830616533089403e-17,
+        "complement_n_mm": 6.210230265896679e-20,
+        "opening": 0.7091187419953962,
+        "rate_ml_min": 157.48578506841554,
+        "load_rise_mm": 0.1615051527821065,
+        "central_mm": -0.16310190938551106
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 1.0491779712581846e-15,
+        "rim_mn": 0.06252268677547058,
+        "residual_n": 2.3675935303159137e-17,
+        "complement_n_mm": 6.559742566869917e-20,
+        "opening": 0.7093483872462162,
+        "rate_ml_min": 157.4918216741056,
+        "load_rise_mm": 0.16140659760477055,
+        "central_mm": -0.16302684933075293
+      }
+    },
+    {
+      "case": {
+        "name": "nerve",
+        "clearance_mm": 0.15,
+        "vacuum_mmhg": -80.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 4.5700284142610094e-15,
+        "rim_mn": 0.30742495530932196,
+        "residual_n": 3.028922863170873e-17,
+        "complement_n_mm": 1.5690942503634807e-18,
+        "opening": 0.7005532211762986,
+        "rate_ml_min": 186.3007903588735,
+        "load_rise_mm": 0.1678903547937159,
+        "central_mm": -0.16921040229832113
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 4.698381509976528e-15,
+        "rim_mn": 0.30736579209422515,
+        "residual_n": 2.970926194025274e-17,
+        "complement_n_mm": 1.5307253050495916e-18,
+        "opening": 0.7007313014703067,
+        "rate_ml_min": 186.30662151733702,
+        "load_rise_mm": 0.16791921058402354,
+        "central_mm": -0.16920835593504113
+      }
+    },
+    {
+      "case": {
+        "name": "nerve",
+        "clearance_mm": 0.15,
+        "vacuum_mmhg": -120.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 9.84966354297567e-15,
+        "rim_mn": 0.6252400592864297,
+        "residual_n": 3.195436833726447e-17,
+        "complement_n_mm": 6.158404217561493e-18,
+        "opening": 0.6894948718045579,
+        "rate_ml_min": 217.48379813154313,
+        "load_rise_mm": 0.17614351010589946,
+        "central_mm": -0.17706787543270752
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 9.84966354297567e-15,
+        "rim_mn": 0.6252400592864297,
+        "residual_n": 3.195436833726447e-17,
+        "complement_n_mm": 6.158404217561493e-18,
+        "opening": 0.6896684447156933,
+        "rate_ml_min": 217.49313926596483,
+        "load_rise_mm": 0.17614351010589946,
+        "central_mm": -0.17706787543270752
+      }
+    },
+    {
+      "case": {
+        "name": "nerve",
+        "clearance_mm": 0.25,
+        "vacuum_mmhg": null,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.2499999999999999,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 0.9699765748817295,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.2499999999999999,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 0.9696331557382877,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "nerve",
+        "clearance_mm": 0.25,
+        "vacuum_mmhg": 0.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.2469761445796471,
+        "rim_mn": 0.0,
+        "residual_n": 4.584281730441409e-19,
+        "complement_n_mm": 0.0,
+        "opening": 0.968735180601467,
+        "rate_ml_min": 85.68851012605886,
+        "load_rise_mm": 0.0031947486814735263,
+        "central_mm": -0.0032074343394253493
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.2469761445796471,
+        "rim_mn": 0.0,
+        "residual_n": 4.584281730441409e-19,
+        "complement_n_mm": 0.0,
+        "opening": 0.9683929860448488,
+        "rate_ml_min": 85.68463116919186,
+        "load_rise_mm": 0.0031947486814735263,
+        "central_mm": -0.0032074343394253493
+      }
+    },
+    {
+      "case": {
+        "name": "nerve",
+        "clearance_mm": 0.25,
+        "vacuum_mmhg": -20.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.24146115138591434,
+        "rim_mn": 0.0,
+        "residual_n": 1.2111343260405349e-18,
+        "complement_n_mm": 0.0,
+        "opening": 0.9662266156002274,
+        "rate_ml_min": 138.3498859394231,
+        "load_rise_mm": 0.00902228677999062,
+        "central_mm": -0.00905830287609367
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.24146115138591434,
+        "rim_mn": 0.0,
+        "residual_n": 1.2111343260405349e-18,
+        "complement_n_mm": 0.0,
+        "opening": 0.9660088568398084,
+        "rate_ml_min": 138.34531210971514,
+        "load_rise_mm": 0.00902228677999062,
+        "central_mm": -0.00905830287609367
+      }
+    },
+    {
+      "case": {
+        "name": "nerve",
+        "clearance_mm": 0.25,
+        "vacuum_mmhg": -40.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.2377150355094246,
+        "rim_mn": 0.0,
+        "residual_n": 1.491996912626718e-18,
+        "complement_n_mm": 0.0,
+        "opening": 0.9645163711599378,
+        "rate_ml_min": 161.73702660490636,
+        "load_rise_mm": 0.01298120103101472,
+        "central_mm": -0.013033236965769041
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.2377150355094246,
+        "rim_mn": 0.0,
+        "residual_n": 1.491996912626718e-18,
+        "complement_n_mm": 0.0,
+        "opening": 0.9643862608841354,
+        "rate_ml_min": 161.73562868788787,
+        "load_rise_mm": 0.01298120103101472,
+        "central_mm": -0.013033236965769041
+      }
+    },
+    {
+      "case": {
+        "name": "nerve",
+        "clearance_mm": 0.25,
+        "vacuum_mmhg": -80.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.23113817899913988,
+        "rim_mn": 0.0,
+        "residual_n": 3.3941892072588604e-18,
+        "complement_n_mm": 0.0,
+        "opening": 0.9615137018396834,
+        "rate_ml_min": 192.04938707086578,
+        "load_rise_mm": 0.01993248503120179,
+        "central_mm": -0.02001288592929654
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.23113817899913988,
+        "rim_mn": 0.0,
+        "residual_n": 3.3941892072588604e-18,
+        "complement_n_mm": 0.0,
+        "opening": 0.9615374875697591,
+        "rate_ml_min": 192.0497443460086,
+        "load_rise_mm": 0.01993248503120179,
+        "central_mm": -0.02001288592929654
+      }
+    },
+    {
+      "case": {
+        "name": "nerve",
+        "clearance_mm": 0.25,
+        "vacuum_mmhg": -120.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.2199265611675597,
+        "rim_mn": 0.0,
+        "residual_n": 5.458776728065253e-18,
+        "complement_n_mm": 0.0,
+        "opening": 0.9563948352672692,
+        "rate_ml_min": 226.96918903331164,
+        "load_rise_mm": 0.031784306893815444,
+        "central_mm": -0.03191357834943606
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.2199265611675597,
+        "rim_mn": 0.0,
+        "residual_n": 5.458776728065253e-18,
+        "complement_n_mm": 0.0,
+        "opening": 0.9563563627202998,
+        "rate_ml_min": 226.96827814459363,
+        "load_rise_mm": 0.031784306893815444,
+        "central_mm": -0.03191357834943606
+      }
+    },
+    {
+      "case": {
+        "name": "nerve",
+        "clearance_mm": 0.35,
+        "vacuum_mmhg": null,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.34999999999999987,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.34999999999999987,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "nerve",
+        "clearance_mm": 0.35,
+        "vacuum_mmhg": 0.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.34999999999999987,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 86.00237562740344,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.34999999999999987,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 86.00237562740344,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "nerve",
+        "clearance_mm": 0.35,
+        "vacuum_mmhg": -20.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.34999999999999987,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 138.98979927177209,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.34999999999999987,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 138.98979927177209,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "nerve",
+        "clearance_mm": 0.35,
+        "vacuum_mmhg": -40.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.34999999999999987,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 162.09157795706656,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.34999999999999987,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 162.09157795706656,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "nerve",
+        "clearance_mm": 0.35,
+        "vacuum_mmhg": -80.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.34999999999999987,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 192.58788233734813,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.34999999999999987,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 192.58788233734813,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "nerve",
+        "clearance_mm": 0.35,
+        "vacuum_mmhg": -120.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.34999999999999987,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 227.92096039450664,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.34999999999999987,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 227.92096039450664,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "ligament",
+        "clearance_mm": 0.05,
+        "vacuum_mmhg": null,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.04999999999999999,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 0.2403522250888035,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.04999999999999999,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 0.24035359858301708,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "ligament",
+        "clearance_mm": 0.05,
+        "vacuum_mmhg": 0.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 2.9513009826532017,
+        "residual_n": 4.19510467018364e-17,
+        "complement_n_mm": 2.8983222419610153e-17,
+        "opening": 0.004329950112220371,
+        "rate_ml_min": 1.4034854606587208,
+        "load_rise_mm": 0.09230857690573907,
+        "central_mm": -0.10366958392187627
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 2.9522619958235254,
+        "residual_n": 3.6076728558273184e-17,
+        "complement_n_mm": 2.9558616576800356e-17,
+        "opening": 0.004526205920643345,
+        "rate_ml_min": 1.466698775067571,
+        "load_rise_mm": 0.09213257227008943,
+        "central_mm": -0.10326829539499471
+      }
+    },
+    {
+      "case": {
+        "name": "ligament",
+        "clearance_mm": 0.05,
+        "vacuum_mmhg": -20.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 6.2511392277525095,
+        "residual_n": 9.317026328391071e-17,
+        "complement_n_mm": 1.3927962351742333e-16,
+        "opening": 0.00422423915392256,
+        "rate_ml_min": 1.8604981503238789,
+        "load_rise_mm": 0.09745630503697889,
+        "central_mm": -0.11747267791688562
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 6.251732652959679,
+        "residual_n": 6.685141389260168e-17,
+        "complement_n_mm": 1.409983998097982e-16,
+        "opening": 0.0044466489467388515,
+        "rate_ml_min": 1.9580080078176227,
+        "load_rise_mm": 0.09721671140362645,
+        "central_mm": -0.11699710663710988
+      }
+    },
+    {
+      "case": {
+        "name": "ligament",
+        "clearance_mm": 0.05,
+        "vacuum_mmhg": -40.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 9.651171397039427,
+        "residual_n": 9.041729401855816e-17,
+        "complement_n_mm": 3.3915187016778244e-16,
+        "opening": 0.004809252845043188,
+        "rate_ml_min": 2.55811277395488,
+        "load_rise_mm": 0.10264797624006478,
+        "central_mm": -0.13176700586949416
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 9.650634047842821,
+        "residual_n": 9.787129541772686e-17,
+        "complement_n_mm": 3.448603853127208e-16,
+        "opening": 0.005018631049767852,
+        "rate_ml_min": 2.669007650197496,
+        "load_rise_mm": 0.10234157736167888,
+        "central_mm": -0.13113604495891917
+      }
+    },
+    {
+      "case": {
+        "name": "ligament",
+        "clearance_mm": 0.05,
+        "vacuum_mmhg": -80.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 16.60155607444686,
+        "residual_n": 1.6161154682141462e-16,
+        "complement_n_mm": 1.0364957328541782e-15,
+        "opening": 0.006803344716439508,
+        "rate_ml_min": 4.617203181028568,
+        "load_rise_mm": 0.11310261685377895,
+        "central_mm": -0.1608596480539532
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 16.598419825723322,
+        "residual_n": 1.7370255841924684e-16,
+        "complement_n_mm": 1.0276356170619987e-15,
+        "opening": 0.006928996892426098,
+        "rate_ml_min": 4.702080949488436,
+        "load_rise_mm": 0.11268487416835106,
+        "central_mm": -0.15991036873232475
+      }
+    },
+    {
+      "case": {
+        "name": "ligament",
+        "clearance_mm": 0.05,
+        "vacuum_mmhg": -120.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 23.6569918664404,
+        "residual_n": 1.8426361996257915e-16,
+        "complement_n_mm": 2.098681412002519e-15,
+        "opening": 0.008863143121280892,
+        "rate_ml_min": 7.080131805888724,
+        "load_rise_mm": 0.12370683644658796,
+        "central_mm": -0.19038155661754017
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 23.654156743115834,
+        "residual_n": 3.0939275442497116e-16,
+        "complement_n_mm": 2.1326427649757115e-15,
+        "opening": 0.00912797264261489,
+        "rate_ml_min": 7.290568148271462,
+        "load_rise_mm": 0.12313956386023363,
+        "central_mm": -0.18907794926039284
+      }
+    },
+    {
+      "case": {
+        "name": "ligament",
+        "clearance_mm": 0.15,
+        "vacuum_mmhg": null,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.14999999999999997,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 0.5260665108030892,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.14999999999999997,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 0.5260678842973028,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "ligament",
+        "clearance_mm": 0.15,
+        "vacuum_mmhg": 0.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 2.40311313536817,
+        "residual_n": 3.7195380786000877e-17,
+        "complement_n_mm": 1.9062899657794392e-17,
+        "opening": 0.0075243098342751,
+        "rate_ml_min": 2.4276643044499533,
+        "load_rise_mm": 0.19499266418274253,
+        "central_mm": -0.21441110855390677
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 2.402300056530797,
+        "residual_n": 3.575525641913659e-17,
+        "complement_n_mm": 1.9037140270548523e-17,
+        "opening": 0.0077625012006509175,
+        "rate_ml_min": 2.5036826000627155,
+        "load_rise_mm": 0.194845075872418,
+        "central_mm": -0.21406639437762603
+      }
+    },
+    {
+      "case": {
+        "name": "ligament",
+        "clearance_mm": 0.15,
+        "vacuum_mmhg": -20.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 5.6920385415931625,
+        "residual_n": 6.041723734637155e-17,
+        "complement_n_mm": 1.1617142465679498e-16,
+        "opening": 0.006660652044340631,
+        "rate_ml_min": 2.925955334745979,
+        "load_rise_mm": 0.20054236035537762,
+        "central_mm": -0.22873339391821557
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 5.692817542582692,
+        "residual_n": 5.493583732111755e-17,
+        "complement_n_mm": 1.174267872234093e-16,
+        "opening": 0.006954880675501651,
+        "rate_ml_min": 3.0542801043827157,
+        "load_rise_mm": 0.2002741718840224,
+        "central_mm": -0.2281731461837659
+      }
+    },
+    {
+      "case": {
+        "name": "ligament",
+        "clearance_mm": 0.15,
+        "vacuum_mmhg": -40.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 9.084585600404349,
+        "residual_n": 1.0874684484698414e-16,
+        "complement_n_mm": 3.0379053637025583e-16,
+        "opening": 0.006576878808020714,
+        "rate_ml_min": 3.4928105912500427,
+        "load_rise_mm": 0.20583838153748454,
+        "central_mm": -0.24299785200063456
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 9.0844382278866,
+        "residual_n": 6.849711533630692e-17,
+        "complement_n_mm": 3.059557188455853e-16,
+        "opening": 0.006871189664348631,
+        "rate_ml_min": 3.6481920739966234,
+        "load_rise_mm": 0.20549949048421826,
+        "central_mm": -0.24228236636085404
+      }
+    },
+    {
+      "case": {
+        "name": "ligament",
+        "clearance_mm": 0.15,
+        "vacuum_mmhg": -80.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 16.01822826231167,
+        "residual_n": 1.790152526905559e-16,
+        "complement_n_mm": 9.631892960339431e-16,
+        "opening": 0.007753635409830983,
+        "rate_ml_min": 5.2585140700641055,
+        "load_rise_mm": 0.21642632796165523,
+        "central_mm": -0.2721395537062435
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 16.01579378717333,
+        "residual_n": 1.7464228131751838e-16,
+        "complement_n_mm": 9.514318858542845e-16,
+        "opening": 0.008024869444286153,
+        "rate_ml_min": 5.441467220500412,
+        "load_rise_mm": 0.21595012064242944,
+        "central_mm": -0.2711076210963018
+      }
+    },
+    {
+      "case": {
+        "name": "ligament",
+        "clearance_mm": 0.15,
+        "vacuum_mmhg": -120.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 23.065964321316564,
+        "residual_n": 2.840910902489064e-16,
+        "complement_n_mm": 2.004134932554747e-15,
+        "opening": 0.009771853577341338,
+        "rate_ml_min": 7.8016434320332735,
+        "load_rise_mm": 0.2270259034603008,
+        "central_mm": -0.3016288044420151
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 23.058833832865094,
+        "residual_n": 3.1556598336171374e-16,
+        "complement_n_mm": 2.0065953612308675e-15,
+        "opening": 0.009790432055751586,
+        "rate_ml_min": 7.816391864025332,
+        "load_rise_mm": 0.22646360483854255,
+        "central_mm": -0.30029526399706946
+      }
+    },
+    {
+      "case": {
+        "name": "ligament",
+        "clearance_mm": 0.25,
+        "vacuum_mmhg": null,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.24999999999999994,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 0.8117807965173749,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.24999999999999994,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 0.8117821700115885,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "ligament",
+        "clearance_mm": 0.25,
+        "vacuum_mmhg": 0.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.22144849415651308,
+        "rim_mn": 0.0,
+        "residual_n": 2.2663033440859098e-18,
+        "complement_n_mm": 0.0,
+        "opening": 0.7282143081922068,
+        "rate_ml_min": 82.08883288322909,
+        "load_rise_mm": 0.03108547310920812,
+        "central_mm": -0.0339419032050531
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.22144849415651308,
+        "rim_mn": 0.0,
+        "residual_n": 2.2663033440859098e-18,
+        "complement_n_mm": 0.0,
+        "opening": 0.7282193339266614,
+        "rate_ml_min": 82.08894690707956,
+        "load_rise_mm": 0.03108547310920812,
+        "central_mm": -0.0339419032050531
+      }
+    },
+    {
+      "case": {
+        "name": "ligament",
+        "clearance_mm": 0.25,
+        "vacuum_mmhg": -20.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 4.987282996255546,
+        "residual_n": 6.625518449742649e-17,
+        "complement_n_mm": 8.83056085868808e-17,
+        "opening": 0.009384828540768608,
+        "rate_ml_min": 4.107766501792364,
+        "load_rise_mm": 0.3031885804507403,
+        "central_mm": -0.33907922463761914
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 4.984278041372171,
+        "residual_n": 4.474373136999166e-17,
+        "complement_n_mm": 8.995749831672583e-17,
+        "opening": 0.00953624566808986,
+        "rate_ml_min": 4.173386773970823,
+        "load_rise_mm": 0.30302521202985516,
+        "central_mm": -0.33860803623461
+      }
+    },
+    {
+      "case": {
+        "name": "ligament",
+        "clearance_mm": 0.25,
+        "vacuum_mmhg": -40.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 8.321352704716059,
+        "residual_n": 9.115940203877697e-17,
+        "complement_n_mm": 2.568831306161917e-16,
+        "opening": 0.009025748952608437,
+        "rate_ml_min": 4.7802431999554535,
+        "load_rise_mm": 0.3085701979368809,
+        "central_mm": -0.3533314093739636
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 8.321495450065,
+        "residual_n": 9.13141157721604e-17,
+        "complement_n_mm": 2.543426426743732e-16,
+        "opening": 0.009391301159912713,
+        "rate_ml_min": 4.972281729375029,
+        "load_rise_mm": 0.3082070762264185,
+        "central_mm": -0.3525409389336213
+      }
+    },
+    {
+      "case": {
+        "name": "ligament",
+        "clearance_mm": 0.25,
+        "vacuum_mmhg": -80.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 15.15067972657637,
+        "residual_n": 1.789005115916422e-16,
+        "complement_n_mm": 8.421181792081125e-16,
+        "opening": 0.009451169466774823,
+        "rate_ml_min": 6.399344040646114,
+        "load_rise_mm": 0.31912805152674795,
+        "central_mm": -0.3820415219918863
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 15.148965172959352,
+        "residual_n": 1.5596369661862903e-16,
+        "complement_n_mm": 8.520357533210499e-16,
+        "opening": 0.00983115113203925,
+        "rate_ml_min": 6.654908914233427,
+        "load_rise_mm": 0.31862173380971087,
+        "central_mm": -0.3809392112034808
+      }
+    },
+    {
+      "case": {
+        "name": "ligament",
+        "clearance_mm": 0.25,
+        "vacuum_mmhg": -120.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 22.093554373067086,
+        "residual_n": 2.0890260510167429e-16,
+        "complement_n_mm": 1.8056817065995534e-15,
+        "opening": 0.010653469648918557,
+        "rate_ml_min": 8.497713966817612,
+        "load_rise_mm": 0.3297256884434375,
+        "central_mm": -0.4112167023773881
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 22.089097820414068,
+        "residual_n": 1.977488672157827e-16,
+        "complement_n_mm": 1.8185001514620853e-15,
+        "opening": 0.011048755277652589,
+        "rate_ml_min": 8.810983945827793,
+        "load_rise_mm": 0.3290764840159916,
+        "central_mm": -0.4097617515922682
+      }
+    },
+    {
+      "case": {
+        "name": "ligament",
+        "clearance_mm": 0.35,
+        "vacuum_mmhg": null,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.35000000000000003,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.35000000000000003,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "ligament",
+        "clearance_mm": 0.35,
+        "vacuum_mmhg": 0.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.35000000000000003,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 86.00237562740344,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.35000000000000003,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 86.00237562740344,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "ligament",
+        "clearance_mm": 0.35,
+        "vacuum_mmhg": -20.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.35000000000000003,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 138.98979927177209,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.35000000000000003,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 138.98979927177209,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "ligament",
+        "clearance_mm": 0.35,
+        "vacuum_mmhg": -40.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.35000000000000003,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 162.09157795706656,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.35000000000000003,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 162.09157795706656,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "ligament",
+        "clearance_mm": 0.35,
+        "vacuum_mmhg": -80.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.35000000000000003,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 192.58788233734813,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.35000000000000003,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 192.58788233734813,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "ligament",
+        "clearance_mm": 0.35,
+        "vacuum_mmhg": -120.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.35000000000000003,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 227.92096039450664,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.35000000000000003,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 227.92096039450664,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "muscle",
+        "clearance_mm": 0.05,
+        "vacuum_mmhg": null,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.0499999999999996,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 0.6392227929787319,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.0499999999999996,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 0.6393118005161846,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "muscle",
+        "clearance_mm": 0.05,
+        "vacuum_mmhg": 0.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.04256381703215827,
+        "rim_mn": 0.0,
+        "residual_n": 9.255966656176216e-19,
+        "complement_n_mm": 0.0,
+        "opening": 0.6182982168409241,
+        "rate_ml_min": 79.2913779730386,
+        "load_rise_mm": 0.008082596271395721,
+        "central_mm": -0.008538549019961142
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.04256381703215827,
+        "rim_mn": 0.0,
+        "residual_n": 9.255966656176216e-19,
+        "complement_n_mm": 0.0,
+        "opening": 0.6183883858599342,
+        "rate_ml_min": 79.29431622283049,
+        "load_rise_mm": 0.008082596271395721,
+        "central_mm": -0.008538549019961142
+      }
+    },
+    {
+      "case": {
+        "name": "muscle",
+        "clearance_mm": 0.05,
+        "vacuum_mmhg": -20.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.027155503998071203,
+        "rim_mn": 0.0,
+        "residual_n": 3.1487911388590686e-18,
+        "complement_n_mm": 0.0,
+        "opening": 0.572415976142979,
+        "rate_ml_min": 122.51228689688142,
+        "load_rise_mm": 0.024829388624336864,
+        "central_mm": -0.026214654047604546
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.027155503998071203,
+        "rim_mn": 0.0,
+        "residual_n": 3.1487911388590686e-18,
+        "complement_n_mm": 0.0,
+        "opening": 0.5725044326746391,
+        "rate_ml_min": 122.51889574083957,
+        "load_rise_mm": 0.024829388624336864,
+        "central_mm": -0.026214654047604546
+      }
+    },
+    {
+      "case": {
+        "name": "muscle",
+        "clearance_mm": 0.05,
+        "vacuum_mmhg": -40.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 0.1337967435906214,
+        "residual_n": 6.166069440295284e-18,
+        "complement_n_mm": 6.130547985197751e-21,
+        "opening": 0.4880618243559861,
+        "rate_ml_min": 147.06605722060493,
+        "load_rise_mm": 0.05573300301158035,
+        "central_mm": -0.05886113525652199
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 0.1348754224022838,
+        "residual_n": 6.421133140860318e-18,
+        "complement_n_mm": 1.922645539579174e-20,
+        "opening": 0.4882201715504174,
+        "rate_ml_min": 147.08021860569207,
+        "load_rise_mm": 0.05570708427745028,
+        "central_mm": -0.05883463495365929
+      }
+    },
+    {
+      "case": {
+        "name": "muscle",
+        "clearance_mm": 0.05,
+        "vacuum_mmhg": -80.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 0.8569426272077911,
+        "residual_n": 8.177327425396882e-18,
+        "complement_n_mm": 8.743295512446155e-20,
+        "opening": 0.47220336983138955,
+        "rate_ml_min": 174.69697138837722,
+        "load_rise_mm": 0.06221557287159208,
+        "central_mm": -0.06613504269193897
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 0.8567753570357526,
+        "residual_n": 9.498831690618878e-18,
+        "complement_n_mm": 1.0033437742163486e-19,
+        "opening": 0.4722879466379005,
+        "rate_ml_min": 174.70373596985644,
+        "load_rise_mm": 0.06221705155314508,
+        "central_mm": -0.06613664289930213
+      }
+    },
+    {
+      "case": {
+        "name": "muscle",
+        "clearance_mm": 0.05,
+        "vacuum_mmhg": -120.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 1.632970902145649,
+        "residual_n": 1.12006619362031e-17,
+        "complement_n_mm": 1.1313001250272097e-19,
+        "opening": 0.45561757115938306,
+        "rate_ml_min": 198.21754949779336,
+        "load_rise_mm": 0.06899572449228229,
+        "central_mm": -0.07375104944102487
+      },
+      "fine_surface": {
+        "contact": true,
+        "gap_mm": 0.0,
+        "rim_mn": 1.6325765375827963,
+        "residual_n": 1.1564058043711216e-17,
+        "complement_n_mm": 1.3164980952550588e-19,
+        "opening": 0.4556942078203631,
+        "rate_ml_min": 198.22701683915716,
+        "load_rise_mm": 0.06899905007748199,
+        "central_mm": -0.07375484500263745
+      }
+    },
+    {
+      "case": {
+        "name": "muscle",
+        "clearance_mm": 0.15,
+        "vacuum_mmhg": null,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.15000000000000013,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 0.8332636674446007,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.15000000000000013,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 0.8333982558169993,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "muscle",
+        "clearance_mm": 0.15,
+        "vacuum_mmhg": 0.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.14788870032805285,
+        "rim_mn": 0.0,
+        "residual_n": 3.002067583953434e-19,
+        "complement_n_mm": 0.0,
+        "opening": 0.8300178843487558,
+        "rate_ml_min": 83.92203777543304,
+        "load_rise_mm": 0.0022639165730487976,
+        "central_mm": -0.0023933008642800855
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.14788870032805285,
+        "rim_mn": 0.0,
+        "residual_n": 3.002067583953434e-19,
+        "complement_n_mm": 0.0,
+        "opening": 0.8301464484149066,
+        "rate_ml_min": 83.92417778308479,
+        "load_rise_mm": 0.0022639165730487976,
+        "central_mm": -0.0023933008642800855
+      }
+    },
+    {
+      "case": {
+        "name": "muscle",
+        "clearance_mm": 0.15,
+        "vacuum_mmhg": -20.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.14432447797706993,
+        "rim_mn": 0.0,
+        "residual_n": 6.532233231765539e-19,
+        "complement_n_mm": 0.0,
+        "opening": 0.8244769002341077,
+        "rate_ml_min": 134.76306494933365,
+        "load_rise_mm": 0.006088080390109716,
+        "central_mm": -0.00643663584238279
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.14432447797706993,
+        "rim_mn": 0.0,
+        "residual_n": 6.532233231765539e-19,
+        "complement_n_mm": 0.0,
+        "opening": 0.8245523315747934,
+        "rate_ml_min": 134.76557484812847,
+        "load_rise_mm": 0.006088080390109716,
+        "central_mm": -0.00643663584238279
+      }
+    },
+    {
+      "case": {
+        "name": "muscle",
+        "clearance_mm": 0.15,
+        "vacuum_mmhg": -40.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.14177885453163308,
+        "rim_mn": 0.0,
+        "residual_n": 1.160547237051357e-18,
+        "complement_n_mm": 0.0,
+        "opening": 0.8203984911765898,
+        "rate_ml_min": 159.812101048272,
+        "load_rise_mm": 0.008821168495866066,
+        "central_mm": -0.009326926360728934
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.14177885453163308,
+        "rim_mn": 0.0,
+        "residual_n": 1.160547237051357e-18,
+        "complement_n_mm": 0.0,
+        "opening": 0.8204852210989714,
+        "rate_ml_min": 159.81359129616436,
+        "load_rise_mm": 0.008821168495866066,
+        "central_mm": -0.009326926360728934
+      }
+    },
+    {
+      "case": {
+        "name": "muscle",
+        "clearance_mm": 0.15,
+        "vacuum_mmhg": -80.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.13791500740811038,
+        "rim_mn": 0.0,
+        "residual_n": 1.6303590668553912e-18,
+        "complement_n_mm": 0.0,
+        "opening": 0.8140742138474621,
+        "rate_ml_min": 189.36333007715615,
+        "load_rise_mm": 0.012973027478170859,
+        "central_mm": -0.013717759410768552
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.13791082042369016,
+        "rim_mn": 0.0,
+        "residual_n": 1.6303590668553912e-18,
+        "complement_n_mm": 0.0,
+        "opening": 0.8141654723652856,
+        "rate_ml_min": 189.36541366690304,
+        "load_rise_mm": 0.012973027478170859,
+        "central_mm": -0.013717759410768552
+      }
+    },
+    {
+      "case": {
+        "name": "muscle",
+        "clearance_mm": 0.15,
+        "vacuum_mmhg": -120.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.13213847071226895,
+        "rim_mn": 0.0,
+        "residual_n": 2.088200186686639e-18,
+        "complement_n_mm": 0.0,
+        "opening": 0.8045089466496052,
+        "rate_ml_min": 222.5524774461975,
+        "load_rise_mm": 0.01918591809977003,
+        "central_mm": -0.02028909459043824
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.1321217731503965,
+        "rim_mn": 0.0,
+        "residual_n": 2.088200186686639e-18,
+        "complement_n_mm": 0.0,
+        "opening": 0.8046356862889119,
+        "rate_ml_min": 222.5571662151727,
+        "load_rise_mm": 0.01918591809977003,
+        "central_mm": -0.02028909459043824
+      }
+    },
+    {
+      "case": {
+        "name": "muscle",
+        "clearance_mm": 0.25,
+        "vacuum_mmhg": null,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.24999999999999978,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 0.9542266467826545,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.24999999999999978,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 0.9543947240347107,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "muscle",
+        "clearance_mm": 0.25,
+        "vacuum_mmhg": 0.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.24952473523954186,
+        "rim_mn": 0.0,
+        "residual_n": 1.909221167395204e-19,
+        "complement_n_mm": 0.0,
+        "opening": 0.953944652325968,
+        "rate_ml_min": 85.53070399953893,
+        "load_rise_mm": 0.0005141709312183943,
+        "central_mm": -0.0005248642723994678
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.24952473523954186,
+        "rim_mn": 0.0,
+        "residual_n": 1.909221167395204e-19,
+        "complement_n_mm": 0.0,
+        "opening": 0.9541129570019664,
+        "rate_ml_min": 85.53268668308021,
+        "load_rise_mm": 0.0005141709312183943,
+        "central_mm": -0.0005248642723994678
+      }
+    },
+    {
+      "case": {
+        "name": "muscle",
+        "clearance_mm": 0.25,
+        "vacuum_mmhg": -20.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.24874888180352397,
+        "rim_mn": 0.0,
+        "residual_n": 1.791576162725584e-19,
+        "complement_n_mm": 0.0,
+        "opening": 0.953484297736425,
+        "rate_ml_min": 138.09004554209037,
+        "load_rise_mm": 0.0013535769072938993,
+        "central_mm": -0.0013817583574711164
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.24874888180352397,
+        "rim_mn": 0.0,
+        "residual_n": 1.791576162725584e-19,
+        "complement_n_mm": 0.0,
+        "opening": 0.953652973861415,
+        "rate_ml_min": 138.0937342061315,
+        "load_rise_mm": 0.0013535769072938993,
+        "central_mm": -0.0013817583574711164
+      }
+    },
+    {
+      "case": {
+        "name": "muscle",
+        "clearance_mm": 0.25,
+        "vacuum_mmhg": -40.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.24827609130265782,
+        "rim_mn": 0.0,
+        "residual_n": 2.492880467595987e-19,
+        "complement_n_mm": 0.0,
+        "opening": 0.9532037613896247,
+        "rate_ml_min": 161.61587047125485,
+        "load_rise_mm": 0.0018651185801270309,
+        "central_mm": -0.0019039756067657512
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.24827609130265782,
+        "rim_mn": 0.0,
+        "residual_n": 2.492880467595987e-19,
+        "complement_n_mm": 0.0,
+        "opening": 0.9533726639797416,
+        "rate_ml_min": 161.61774761046672,
+        "load_rise_mm": 0.0018651185801270309,
+        "central_mm": -0.0019039756067657512
+      }
+    },
+    {
+      "case": {
+        "name": "muscle",
+        "clearance_mm": 0.25,
+        "vacuum_mmhg": -80.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.24754462811740532,
+        "rim_mn": 0.0,
+        "residual_n": 5.9432199198025605e-19,
+        "complement_n_mm": 0.0,
+        "opening": 0.9527263801339634,
+        "rate_ml_min": 191.91852941857272,
+        "load_rise_mm": 0.0026562738756457827,
+        "central_mm": -0.002712115390532761
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.24754462811740532,
+        "rim_mn": 0.0,
+        "residual_n": 5.9432199198025605e-19,
+        "complement_n_mm": 0.0,
+        "opening": 0.9529087161006962,
+        "rate_ml_min": 191.92133303388425,
+        "load_rise_mm": 0.0026562738756457827,
+        "central_mm": -0.002712115390532761
+      }
+    },
+    {
+      "case": {
+        "name": "muscle",
+        "clearance_mm": 0.25,
+        "vacuum_mmhg": -120.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.24651944068177828,
+        "rim_mn": 0.0,
+        "residual_n": 4.3310490093422804e-19,
+        "complement_n_mm": 0.0,
+        "opening": 0.9520367030823205,
+        "rate_ml_min": 226.86770120569832,
+        "load_rise_mm": 0.0037646836466962335,
+        "central_mm": -0.003845145234615299
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.24651944068177828,
+        "rim_mn": 0.0,
+        "residual_n": 4.3310490093422804e-19,
+        "complement_n_mm": 0.0,
+        "opening": 0.9522207086689606,
+        "rate_ml_min": 226.87210937641007,
+        "load_rise_mm": 0.0037646836466962335,
+        "central_mm": -0.003845145234615299
+      }
+    },
+    {
+      "case": {
+        "name": "muscle",
+        "clearance_mm": 0.35,
+        "vacuum_mmhg": null,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.3499999999999994,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.3499999999999994,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 0.0,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "muscle",
+        "clearance_mm": 0.35,
+        "vacuum_mmhg": 0.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.3499999999999994,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 86.00237562740344,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.3499999999999994,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 86.00237562740344,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "muscle",
+        "clearance_mm": 0.35,
+        "vacuum_mmhg": -20.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.3499999999999994,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 138.98979927177209,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.3499999999999994,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 138.98979927177209,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "muscle",
+        "clearance_mm": 0.35,
+        "vacuum_mmhg": -40.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.3499999999999994,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 162.09157795706656,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.3499999999999994,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 162.09157795706656,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "muscle",
+        "clearance_mm": 0.35,
+        "vacuum_mmhg": -80.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.3499999999999994,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 192.58788233734813,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.3499999999999994,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 192.58788233734813,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    },
+    {
+      "case": {
+        "name": "muscle",
+        "clearance_mm": 0.35,
+        "vacuum_mmhg": -120.0,
+        "dt_us": 250,
+        "quadrature": 1
+      },
+      "surface": {
+        "contact": false,
+        "gap_mm": 0.3499999999999994,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 227.92096039450664,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      },
+      "fine_surface": {
+        "contact": false,
+        "gap_mm": 0.3499999999999994,
+        "rim_mn": 0.0,
+        "residual_n": 0.0,
+        "complement_n_mm": 0.0,
+        "opening": 1.0,
+        "rate_ml_min": 227.92096039450664,
+        "load_rise_mm": 0.0,
+        "central_mm": 0.0
+      }
+    }
+  ]
+}
