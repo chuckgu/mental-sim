@@ -86,6 +86,8 @@
   font: 14px/1.5 var(--face);
   font-synthesis: none;
   letter-spacing: -0.008em;
+  /* Without this, Linux rounds every glyph to whole pixels and closes the spaces. */
+  text-rendering: geometricPrecision;
   font-variant-numeric: tabular-nums;
   scrollbar-color: var(--ctl) transparent;
   scrollbar-width: thin;
@@ -198,6 +200,7 @@ select,
 textarea {
   font: inherit;
   letter-spacing: inherit;
+  text-rendering: inherit;
   border-radius: var(--ctl-r);
   border: 1px solid var(--ctl);
   background: var(--raised);
