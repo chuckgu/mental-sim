@@ -142,3 +142,26 @@ class Exchange(TestCase):
             self.assertRaises(ValueError, f.connect, a.stock, 0.75, gates)
             self.assertIs(f.map, installed)
             self.assertEqual(f.pose, original)
+
+    def test_replay_does_not_confuse_throughput_and_tracer_removal(self):
+        from copy import deepcopy
+        from scripts.research.suction_window_study import run, Case, audit, SEED_ML
+
+        c = Case("dura", "free", 3, 250)
+        row = run(c, aperture(), "sim")
+        audit(c, row)
+        self.assertEqual(row["summary"]["pressure_steps"], 176)
+        self.assertEqual(len(row["field_digest"]), 64)
+        self.assertGreater(row["summary"]["aspirated_ml"], SEED_ML)
+        self.assertGreater(row["diagnostics"]["impulse_mn_s"], 0.0)
+        self.assertGreater(row["diagnostics"]["blood_fraction"], 0.0)
+        for name in ["impulse_mn_s", "blood_fraction", "uptake_ml"]:
+            bad = deepcopy(row)
+            bad["diagnostics"][name] = 2.0
+            self.assertRaises(ValueError, audit, c, bad)
+        wrong = deepcopy(row)
+        wrong["summary"]["blood"]["storage_ml"] += 1e-8
+        self.assertRaises(ValueError, audit, c, wrong)
+        wrong = deepcopy(row)
+        wrong["summary"]["no_bottom_ml"] = wrong["summary"]["side_ml"] + 0.01
+        self.assertRaises(ValueError, audit, c, wrong)
