@@ -27,7 +27,7 @@ cd mental-sim
 ./studio serve
 ```
 
-Open [Studio](http://127.0.0.1:8780/) or the [local leaderboard](http://127.0.0.1:8780/#leaderboard). Setup creates an isolated `.studio-env`, checks binary dependencies, builds public fixtures, compiles the numerical kernel and renders a frame. Select a CPython 3.12 interpreter with `STUDIO_PYTHON`. The [dependency lock](release/research/linux-cp312.lock) also lists x86-64 wheels. Only Linux ARM64 has been exercised here.
+Open [Studio](http://127.0.0.1:8780/) or the [local leaderboard](http://127.0.0.1:8780/#leaderboard). Setup creates an isolated `.studio-env`, checks binary dependencies, builds public fixtures, compiles the numerical kernel and renders a frame. Select a CPython 3.12 interpreter with `STUDIO_PYTHON`. The [dependency lock](release/research/linux-cp312.lock) includes x86-64 wheels. [Cross-host measurements](docs/product/research/PORTABILITY.md) use x86-64 emulation. Run strict reference checks and publish rankings on the validated ARM64 configuration.
 
 The quick setup provisions two public fixtures for the simulator, four-trial benchmark and local standings. To enable all twelve fixtures and both 24-trial tracks, stop the server, run `./studio prepare` and restart it. Use `./studio setup` without options for a full installation.
 
