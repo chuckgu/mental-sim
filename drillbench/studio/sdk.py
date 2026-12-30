@@ -129,6 +129,12 @@ class Bench:
             obs["rgb"] = w.observe()
         return obs
 
+    def image(self):
+        """Obtain a detached RGB image on demand at the current step."""
+        if self._w is None:
+            raise RuntimeError("Call reset before requesting an image")
+        return self._w.observe()
+
     def fork(self):
         if self._w is None:
             raise RuntimeError("Call reset first")

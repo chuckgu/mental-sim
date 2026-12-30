@@ -50,6 +50,18 @@ Path("submission.json").write_text(json.dumps(entry))
 
 Start with [examples/policy.py](examples/policy.py). Use **Leaderboard → Submit actions** to recompute the entry. The quick protocol contains four trials on two CTs. The stress protocol contains 24 trials on four other CTs. Precision uses the same 24 inputs and additionally checks the tool envelope and guarded contact at 500 Hz. Each entry is a fixed sequence of 105 requests per trial. Server-side scoring never runs arbitrary participant code. An action replay cannot establish whether a participant used privileged information.
 
+### Use a separate model environment
+
+The [standard-library client](examples/research/client.py) launches the local simulator as a separate process. Replace `decide(obs)` with your own controller. [JSON Lines reference](docs/product/research/STREAM.md) covers timing, optional RGB frames, output hashes and single-case projects.
+
+```bash
+python3 examples/research/client.py --track quick --agent lab-v1 --out lab.json --receipt log.json
+./studio score lab.json
+python3 examples/research/client.py --case 005 --lag-ms 100 --rgb-every 5 --out local-run.json
+```
+
+Use the quick track to test integration. The same demonstration policy passed 4/4 quick trials and 2/24 precision trials. Evaluate the conditions and failure traces alongside the overall score.
+
 ## Run an evaluation event
 
 ```bash

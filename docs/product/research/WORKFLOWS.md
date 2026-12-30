@@ -53,6 +53,8 @@ CSV를 바꾸면 새 실험이 된다. 명령은 `drill`, `fine`, `lower`, `lift
 
 ## 3. 자신의 정책을 리더보드에서 확인하기
 
+모델이 다른 환경이나 언어에서 실행되면 [외부 모델 연결](STREAM.md)을 사용한다. `./studio stream`은 매 시점에 한 번씩 관측과 명령을 교환한다. 아래 SDK 방식과 같은 형식으로 제출 파일이 만들어진다. 빠른 평가는 연결 확인에 쓰고, 정책 비교 시 정밀 조건 결과를 함께 제시한다.
+
 ```bash
 .studio-env/bin/python -m examples.policy --track quick --agent Lab-v1 --out lab.json
 ./studio score lab.json --out lab-results.json

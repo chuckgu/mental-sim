@@ -274,6 +274,32 @@ def run(args):
             write(out, dict(public=CASES, prepared=available, local=info))
     elif action == "challenge":
         write(out, make_entry(args.track, args.agent, example_policy))
+    elif action == "stream":
+        from .stream import session
+
+        if args.track and (args.rig or args.lag_ms is not None or args.workspace):
+            raise ValueError(
+                "Only a single case accepts rig, latency and workspace options"
+            )
+        if args.case and args.agent:
+            raise ValueError("Agent names apply to benchmark submissions")
+        if args.case and args.case not in CASES + case_ids(path):
+            raise ValueError("Unknown CT fixture")
+        channel = sys.stdout.buffer
+        with redirect_stdout(sys.stderr):
+            session(
+                fd=sys.stdin.fileno(),
+                output=channel,
+                publish=lambda raw: write(out, raw),
+                runtime=Runtime(path),
+                track=args.track,
+                agent=args.agent if args.agent is not None else "stream-v1",
+                case=args.case,
+                rig=Rig.from_json(read_json(args.rig)) if args.rig else None,
+                lag=(args.lag_ms or 0) // 100,
+                rgb_every=args.rgb_every,
+                timeout=args.timeout,
+            )
     elif action in ("leaders", "score"):
         study = None
         if action == "score":
@@ -449,6 +475,35 @@ def parser():
         track=True,
     )
     cmd.add_argument("--agent", default="sdk-example-v1")
+    cmd = sub(
+        "stream",
+        "Exchange live observations and actions over JSON Lines",
+        out="required",
+        store=True,
+    )
+    task = cmd.add_mutually_exclusive_group(required=True)
+    task.add_argument(
+        "--track", choices=PROTOCOLS, help="Return a leaderboard submission"
+    )
+    task.add_argument("--case", help="Return a replayable, single-case Studio project")
+    cmd.add_argument("--agent", help="Submission display name (track only)")
+    cmd.add_argument("--rig", type=Path, help="Rig JSON (single-case only)")
+    cmd.add_argument(
+        "--lag-ms", type=int, choices=(0, 100), help="Command delay (single-case only)"
+    )
+    cmd.add_argument(
+        "--rgb-every",
+        type=int,
+        default=0,
+        metavar="N",
+        help="Send an RGB PNG at steps divisible by N (0 disables images)",
+    )
+    cmd.add_argument(
+        "--timeout",
+        type=float,
+        default=60.0,
+        help="Seconds to receive each complete action line",
+    )
     cmd = sub(
         "score",
         "Resimulate all actions and persist their local rank",
