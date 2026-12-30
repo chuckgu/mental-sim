@@ -149,11 +149,13 @@ def check(browser, port, folder=None, axe=None, theme="light"):
     })""")
     assert not faded, faded
     assert get("#scopeZoom").is_disabled(), "Playback ended too early"
-    page.evaluate("""() => new Promise(done => (function wait() {
-        if (document.body.getAttribute('aria-busy') !== 'true') return requestAnimationFrame(wait);
+    # Click as soon as a frame is requested, however fast the server answers it.
+    page.evaluate("""() => new Promise(done => new MutationObserver((_, seen) => {
+        if (document.body.getAttribute('aria-busy') !== 'true') return;
+        seen.disconnect();
         document.querySelector('[data-page=library]').click();
         done();
-    })())""")
+    }).observe(document.body, {attributes: true, attributeFilter: ['aria-busy']}))""")
     get("#nav [data-page=library][aria-pressed=true]").wait_for()
     goto("sim")
     assert not get("#scopeZoom").is_disabled()
