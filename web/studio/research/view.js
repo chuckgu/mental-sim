@@ -1,0 +1,681 @@
+// Fixture, CT and robot transforms are expressed in millimetres.
+import { L, tissues } from "./locales.js";
+import { $, show, select, api } from "./ui.js";
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const unpack = (str, T) => {
+  const chars = atob(str),
+    bytes = new Uint8Array(chars.length);
+  for (let i = 0; i < bytes.length; i++) bytes[i] = chars.charCodeAt(i);
+  return new T(bytes.buffer);
+};
+
+const scene = new THREE.Scene();
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({
+    canvas: $("gl"),
+    antialias: true,
+    alpha: true,
+    preserveDrawingBuffer: true,
+  });
+} catch (e) {
+  throw new Error(
+    L(
+      "WebGL을 사용할 수 없습니다. 그래픽 가속을 확인하세요.",
+      "WebGL unavailable. Check graphics acceleration.",
+    ),
+  );
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.localClippingEnabled = true;
+renderer.setClearColor(0x101a28, 0);
+const material = (color, opts = {}) =>
+  new THREE.MeshStandardMaterial({ color, roughness: 0.68, metalness: 0.05, ...opts });
+function object(geo, mat, parent = scene) {
+  const o = new THREE.Mesh(geo, mat);
+  parent.add(o);
+  return o;
+}
+function geometry(pos, idx) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(new THREE.BufferAttribute(idx, 1));
+  g.computeVertexNormals();
+  return g;
+}
+function decode(m, unit = 0.01) {
+  const geo = geometry(
+    Float32Array.from(unpack(m.v, Int16Array), (x) => x * unit),
+    unpack(m.f, Uint16Array),
+  );
+  if (m.ao) {
+    const shade = unpack(m.ao, Uint8Array);
+    geo.setAttribute(
+      "color",
+      new THREE.Float32BufferAttribute(
+        Float32Array.from({ length: shade.length * 3 }, (_, i) => shade[Math.floor(i / 3)] / 255),
+        3,
+      ),
+    );
+    geo.setAttribute(
+      "normal",
+      new THREE.Float32BufferAttribute(
+        Float32Array.from(unpack(m.normal, Int8Array), (x) => x / 127),
+        3,
+      ),
+    );
+  }
+  return geo;
+}
+function light(pos, power, color) {
+  const l = new THREE.DirectionalLight(color, power);
+  l.position.set(...pos);
+  scene.add(l);
+}
+scene.add(new THREE.HemisphereLight(0xefedff, 0x8ba5c6, 1.26));
+light([-340, 350, 600], 2.15, 0xfff4e4);
+light([490, -50, 50], 1.12, 0xb9ddff);
+light([0, -300, -80], 0.67, 0xffe7d9);
+
+const armLinks = Array.from({ length: 8 }, () => {
+  const g = new THREE.Group();
+  scene.add(g);
+  return g;
+});
+const mats = [
+  material(0x152331),
+  material(0x465664),
+  material(0xcdd9de, { metalness: 0.42, roughness: 0.32 }),
+  material(0x65b8dc),
+];
+world.arm.forEach((g) => object(decode(g, 0.02), mats[g.mat], armLinks[g.link]));
+const tool = armLinks[7],
+  steel = material(0xc5d5df, { metalness: 0.42, roughness: 0.26 });
+function part(r1, r2, z1, z2, mat) {
+  const o = object(new THREE.CylinderGeometry(r2, r1, z2 - z1, 40), mat, tool);
+  o.rotation.x = Math.PI / 2;
+  o.position.z = (z1 + z2) * 0.5;
+  return o;
+}
+part(32, 32, 0, 12, mats[0]);
+part(31, 18, 12, 32, steel);
+part(18, 18, 32, 120, mats[1]);
+part(18, 12, 120, 141, steel);
+part(12, 8, 141, 152, mats[0]);
+part(8, 4, 152, 164, steel);
+for (let z of [36, 108, 142]) part(z === 142 ? 12 : 18.4, z === 142 ? 12 : 18.4, z, z + 5, mats[3]);
+part(3.9, 2.3, 164, 178, steel);
+const shaft = part(1, 1, 178, world.tcp, steel);
+const ball = object(new THREE.SphereGeometry(1, 40, 30), steel, tool);
+const blade = object(new THREE.BoxGeometry(0.42, 1.7, 1.6), steel, tool);
+blade.position.z = ball.position.z = world.tcp;
+const stand = new THREE.Group();
+scene.add(stand);
+function block(x, y, z, w, h, d, color) {
+  const piece = object(new THREE.BoxGeometry(w, h, d), material(color), stand);
+  piece.position.set(x, y, z);
+  return piece;
+}
+block(55, -197, -79, 474, 886, 42, 0x224559);
+block(55, -197, -104, 461, 870, 8, 0x152837);
+const mount = block(134, -492, -56.5, 170, 170, 3, 0x839daa);
+const support = block(134, -492, -56.5, 130, 130, 1, 0x273d4d);
+for (const x of [-163, 273]) for (const y of [-611, 211]) block(x, y, -192, 23, 26, 170, 0x172734);
+for (const x of [-177, 287]) block(x, -197, -58, 7, 853, 4, 0x708a99);
+block(0, 38, -52, 160, 236, 12, 0x398592);
+for (let y of [-32, 1, 34, 68, 100]) block(0, y, -37, 29, 12, 18, 0x556e7a);
+
+const pigments = {
+  22: 0xb1b6bd,
+  23: 0xefd9b8,
+  24: 0xb1b6bd,
+  25: 0xbf754f,
+  50: 0x599dc6,
+  53: 0xffc94c,
+  63: 0xab9243,
+  71: 0xb75445,
+};
+let fixed = [],
+  moving = [],
+  loaded = null;
+const plane = new THREE.Plane(V(0, 1, 0), 8);
+function meshPiece(a) {
+  const pos = Float32Array.from(unpack(a.v, Int16Array), (x) => x * 0.01);
+  const g = geometry(pos, unpack(a.f, a.large ? Uint32Array : Uint16Array));
+  if (a.ao) {
+    const weights = unpack(a.ao, Uint8Array);
+    g.setAttribute(
+      "color",
+      new THREE.Float32BufferAttribute(
+        Float32Array.from({ length: pos.length }, (_, i) => weights[Math.floor(i / 3)] / 255),
+        3,
+      ),
+    );
+    g.setAttribute(
+      "normal",
+      new THREE.Float32BufferAttribute(
+        Float32Array.from(unpack(a.normal, Int8Array), (x) => x / 127),
+        3,
+      ),
+    );
+  }
+  const mesh = object(
+    g,
+    material(pigments[a.tag], {
+      side: THREE.DoubleSide,
+      vertexColors: !!a.ao,
+      metalness: 0,
+      roughness: 0.82,
+    }),
+  );
+  mesh.userData.tag = a.tag;
+  return mesh;
+}
+function removeParts(items) {
+  for (const item of items) {
+    scene.remove(item);
+    item.geometry.dispose();
+    item.material.dispose();
+  }
+}
+const views = {
+  interface: [[-3.8, -8, 19], [-0.12, -1, 0.08], 13],
+  cut: [[-5, -8, 27], [-0.27, -1, 0.13], 34],
+  detail: [[-5, -8, 31], [-0.64, -0.42, 1], 32],
+  spine: [[0, 0, 15], [-0.95, 0.42, 1.16], 135],
+  arm: [[60, -197, 195], [-1.6, -1, 0.91], 913],
+};
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.05, 4600),
+  pan = V(0, 0, 0);
+const box = $("box"),
+  gl = $("gl");
+let mode,
+  yaw,
+  pitch,
+  zoom,
+  drag = null,
+  dirty = true,
+  heightMM = 1;
+
+let hasPose = true;
+const hiddenLayers = new Set();
+for (const btn of document.querySelectorAll("[data-layer]")) {
+  const tag = Number(btn.dataset.layer);
+  btn.style.setProperty("--color", "#" + (pigments[tag] ?? 0xc9dce6).toString(16));
+  btn.setAttribute("aria-pressed", "true");
+  btn.onclick = () => {
+    if (hiddenLayers.has(tag)) hiddenLayers.delete(tag);
+    else hiddenLayers.add(tag);
+    btn.classList.toggle("off", hiddenLayers.has(tag));
+    btn.setAttribute("aria-pressed", !hiddenLayers.has(tag));
+    configure();
+    draw();
+  };
+}
+function configure() {
+  stand.visible = mode === "arm";
+  armLinks.forEach(
+    (g, i) => (g.visible = hasPose && (mode === "arm" || i === 7) && !hiddenLayers.has(91)),
+  );
+  for (const obj of fixed.concat(moving)) {
+    const tag = obj.userData.tag;
+    obj.visible = !hiddenLayers.has(tag < 50 ? 23 : tag);
+    obj.material.clippingPlanes = mode === "cut" || mode === "interface" ? [plane] : [];
+  }
+  if (overlay) overlay.visible = !!(visiblePlan || currentFrame?.preview) && mode !== "arm";
+  dirty = true;
+}
+export function changeView(name) {
+  mode = name;
+  yaw = pitch = 0;
+  zoom = 1;
+  pan.set(0, 0, 0);
+  select(document, "data-cam", mode);
+  configure();
+  draw();
+}
+let overlay = null,
+  visiblePlan = false,
+  showLabels = true,
+  currentFrame;
+export const viewName = () => mode;
+export function refreshScene() {
+  dirty = true;
+  draw();
+}
+export async function displayScene(frame) {
+  if (loaded !== frame.case) {
+    const geo = await (await fetch("/" + frame.case + ".json")).json();
+
+    removeParts(fixed);
+    fixed = geo.map(meshPiece);
+    loaded = frame.case;
+  }
+  removeParts(moving);
+  moving = frame.geo.map(meshPiece);
+  currentFrame = frame;
+  const cfg = frame.project?.rig || world.defaults;
+  hasPose = !!frame.pose;
+  frame.pose?.forEach((v, i) => {
+    armLinks[i].position.fromArray(v);
+    armLinks[i].quaternion.fromArray(v, 3).normalize();
+  });
+  if (frame.pose) {
+    const [baseX, baseY, baseZ] = frame.pose[0];
+    mount.position.set(baseX, baseY, baseZ - 1.5);
+    support.visible = baseZ > -55;
+    support.position.set(baseX, baseY, (baseZ - 58) * 0.5);
+    support.scale.z = Math.max(0.01, baseZ + 55);
+    const mid = V(0, 0, 0),
+      bounds = new THREE.Box3();
+    for (const v of frame.pose) bounds.expandByPoint(V(...v));
+    bounds.expandByPoint(V(-170, -610, -110)).expandByPoint(V(274, 205, 0));
+    const center = bounds.getCenter(mid),
+      ext = bounds.getSize(V(0, 0, 0));
+    views.arm[0] = center.toArray();
+    views.arm[2] = Math.max(897, 0.88 * ext.y, 1.15 * ext.z);
+  }
+  const toolName = frame.stats.tool,
+    r = frame.stats.tool_radius ?? { drill: 1.65, probe: 0.73, blade: 0.45 }[toolName];
+  ball.scale.set(r, r, r * (frame.stats.tool_aspect || 1));
+  blade.visible = toolName === "blade";
+  ball.visible = !blade.visible;
+  shaft.scale.x = shaft.scale.z = Math.min(r * 0.75, 1.08);
+  blade.position.z = ball.position.z = cfg.tcp;
+  shaft.scale.y = (cfg.tcp - 178) / (world.tcp - 178);
+  shaft.position.z = (cfg.tcp + 178) / 2;
+  if (frame.layer_center != null) views.interface[0] = [-3.8, -8, frame.layer_center - 1.3];
+  plane.constant = -frame.stats.y;
+  tipPoint = hasPose ? V(frame.stats.x, frame.stats.y, frame.stats.z) : null;
+  updateOverlay(frame);
+  configure();
+  draw();
+}
+let tipPoint;
+function draw() {
+  if (!dirty || !box.clientWidth || !box.clientHeight) return;
+  const w = box.clientWidth,
+    h = box.clientHeight,
+    aspect = w / h;
+  if (
+    gl.width !== Math.floor(w * renderer.getPixelRatio()) ||
+    gl.height !== Math.floor(h * renderer.getPixelRatio())
+  )
+    renderer.setSize(w, h, false);
+  const [aim, eye, height] = views[mode],
+    center = V(...aim).add(pan);
+  const alongZ = mode === "cut" || mode === "arm" || mode === "interface",
+    up = alongZ ? V(0, 0, 1) : V(0, 1, 0);
+  const v = V(...eye)
+    .normalize()
+    .applyAxisAngle(up, yaw);
+  v.applyAxisAngle(v.clone().cross(up).normalize(), pitch);
+  heightMM = height * zoom * Math.max(1, (mode === "arm" ? 1.2 : 0.92) / aspect);
+  cam.left = (-heightMM * aspect) / 2;
+  cam.right = -cam.left;
+  cam.top = heightMM / 2;
+  cam.bottom = -cam.top;
+  cam.up.copy(up);
+  cam.position.copy(center).addScaledVector(v, 1400);
+  cam.lookAt(center);
+  cam.updateProjectionMatrix();
+  renderer.render(scene, cam);
+  const mm =
+    [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find((x) => (h * x) / heightMM >= 48) ||
+    1000;
+  $("scale").style.width = (h * mm) / heightMM + "px";
+  $("scale").textContent = mm + " mm";
+  const projected = tipPoint?.clone().project(cam);
+  $("tipOffscreen").hidden =
+    mode !== "interface" ||
+    !projected ||
+    (Math.abs(projected.y) <= 0.95 && Math.abs(projected.x) <= 0.95);
+  markWorld(w, h);
+  axes(w, h);
+  dirty = false;
+}
+function markWorld(w, h) {
+  if (!showLabels) {
+    $("marks").innerHTML = "";
+    return;
+  }
+  let out = "";
+  if (mode === "interface" && tipPoint) {
+    // Anchor leaders on currently visible vertices of the deformed mesh.
+    const labels = [
+      [63, tissues[63], "#f9dc95", 0.34],
+      [53, tissues[53], "#ffd459", 0.59],
+      [50, tissues[50], "#86d1fc", 0.79],
+    ];
+    if (tipPoint) labels.push([0, L("공구 끝", "Tool tip"), "#77edcf", 0.24]);
+    for (const [tag, label, color, ty] of labels) {
+      let point = tipPoint;
+      if (tag) {
+        const m = moving.find((o) => o.userData.tag === tag);
+        if (!m?.visible) continue;
+        const pos = m.geometry.attributes.position;
+        let distance = Infinity;
+        for (let i = 0; i < pos.count; i++) {
+          const y = pos.getY(i) + plane.constant;
+          if (y < 0) continue;
+          const d = y * 4 + Math.abs(pos.getX(i) - (tag === 63 ? -2.6 : tag === 53 ? -4 : -1.3));
+          if (d < distance) {
+            distance = d;
+            point = V(pos.getX(i), pos.getY(i), pos.getZ(i));
+          }
+        }
+        if (!isFinite(distance)) continue;
+      }
+      const v = point.clone().project(cam);
+      if (Math.abs(v.x) > 0.92 || Math.abs(v.y) > 0.95) continue;
+      const x = ((v.x + 1) * w) / 2,
+        y = ((1 - v.y) * h) / 2;
+      const end = tag === 53 || !tag ? Math.min(98, w * 0.19) : w - Math.min(140, w * 0.215),
+        dir = end < x ? -1 : 1;
+      if (Math.abs(x - end) < 30) continue;
+      out +=
+        '<g stroke="' +
+        color +
+        '" fill="' +
+        color +
+        '"><path d="M' +
+        x +
+        " " +
+        y +
+        " L" +
+        (end - 18 * dir) +
+        " " +
+        ty * h +
+        " H" +
+        end +
+        '" fill="none" opacity=".86"/><circle cx="' +
+        x +
+        '" cy="' +
+        y +
+        '" r="2.8"/><text x="' +
+        (end + dir * 5) +
+        '" y="' +
+        (ty * h + 4) +
+        '" text-anchor="' +
+        (dir < 0 ? "end" : "start") +
+        '">' +
+        label +
+        "</text></g>";
+    }
+    $("marks").innerHTML = out;
+    return;
+  }
+  if (tipPoint && mode !== "detail" && zoom > 0.46 && zoom < 1.7) {
+    const labels =
+      mode === "spine" && !hiddenLayers.has(23)
+        ? [
+            ...fixed.map((m) => {
+              const tag = m.userData.tag;
+              if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+              const pt = m.geometry.boundingBox.getCenter(V(0, 0, 0));
+              return [pt, "L" + (tag - 19), -1, tag === 23 ? "#ffdaaf" : "#e0e6ed"];
+            }),
+            [tipPoint, L("공구 끝", "Tool tip"), 1, "#7ef5d8"],
+          ]
+        : [
+            [
+              tipPoint,
+              mode === "arm" ? L("L4 작업점", "L4 fixture") : L("공구 끝", "Tool tip"),
+              1,
+              "#7ef5d8",
+            ],
+          ];
+    for (const [point, label, side, color] of labels) {
+      const ndc = point.clone().project(cam);
+      const x = ((ndc.x + 1) * w) / 2,
+        y = ((1 - ndc.y) * h) / 2;
+      const tx = side < 0 ? Math.max(26, x - w * 0.236) : Math.min(w - 55, x + w * 0.215);
+      const ty = y + (side < 0 ? 4 : -0.148 * h);
+      if ((tx - x) * side < 28 || ty < 22 || ty > h - 34 || y < 0 || y > h || x < 0 || x > w) continue;
+      out +=
+        '<g stroke="' +
+        color +
+        '" fill="' +
+        color +
+        '"><path d="M' +
+        x +
+        " " +
+        y +
+        " L" +
+        (x + side * 20) +
+        " " +
+        ty +
+        " H" +
+        tx +
+        '" fill="none" opacity=".74"/><circle cx="' +
+        x +
+        '" cy="' +
+        y +
+        '" r="3"/><text x="' +
+        (tx + side * 6) +
+        '" y="' +
+        (ty + 4) +
+        '" text-anchor="' +
+        (side < 0 ? "end" : "start") +
+        '">' +
+        label +
+        "</text></g>";
+    }
+  }
+  $("marks").innerHTML = out;
+}
+document.querySelectorAll("[data-cam]").forEach((b) => (b.onclick = () => changeView(b.dataset.cam)));
+$("tipOffscreen").onclick = () => changeView("cut");
+$("reset").onclick = () => changeView(mode);
+gl.oncontextmenu = (e) => e.preventDefault();
+gl.onpointerdown = (e) => {
+  gl.setPointerCapture(e.pointerId);
+  drag = e;
+};
+gl.onlostpointercapture = () => {
+  drag = null;
+};
+gl.onpointermove = (e) => {
+  if (!drag) return;
+  const dx = e.clientX - drag.clientX,
+    dy = e.clientY - drag.clientY;
+  if (e.buttons === 2 || e.shiftKey) {
+    pan.addScaledVector(V(-dx, dy, 0).applyQuaternion(cam.quaternion), heightMM / box.clientHeight);
+  } else {
+    yaw -= dx * 0.007;
+    pitch = Math.max(-1.25, Math.min(1.25, pitch + dy * 0.007));
+  }
+  drag = e;
+  dirty = true;
+};
+gl.addEventListener(
+  "wheel",
+  (e) => {
+    e.preventDefault();
+    zoom = Math.min(3, Math.max(0.23, zoom * Math.exp(e.deltaY * 0.0012)));
+    dirty = true;
+  },
+  { passive: false },
+);
+
+new ResizeObserver(() => {
+  dirty = true;
+  draw();
+}).observe(box);
+
+function refresh() {
+  if (dirty && box.offsetWidth) draw();
+  requestAnimationFrame(refresh);
+}
+requestAnimationFrame(refresh);
+
+function axes() {
+  $("compass").style.opacity = mode === "interface" ? "0" : "1";
+  const origin = V(0, 0, 0).project(cam);
+  const vectors = [
+    ["R", V(1, 0, 0), "#ff938c"],
+    ["S", V(0, 1, 0), "#82e2c2"],
+    ["P", V(0, 0, 1), "#8cbbff"],
+  ];
+  $("compass").innerHTML = vectors
+    .map(([label, v, color]) => {
+      v.project(cam).sub(origin);
+      const x = (((v.x * heightMM) / 2) * cam.right) / cam.top,
+        y = (-v.y * heightMM) / 2;
+      if (Math.hypot(x, y) < 0.28) return "";
+      return `<g stroke="${color}" fill="${color}"><path d="M32 32 l${x * 19} ${y * 19}" stroke-width="1.6"/><text stroke="none" text-anchor="middle" x="${32 + x * 27}" y="${35 + y * 27}">${label}</text></g>`;
+    })
+    .join("");
+}
+function plotLine(points, color, dashed = false) {
+  const g = new THREE.BufferGeometry().setFromPoints(points);
+  const attrs = { color, depthTest: false, transparent: true, opacity: 0.9 };
+  const mat = dashed
+    ? new THREE.LineDashedMaterial({ ...attrs, dashSize: 0.58, gapSize: 0.43 })
+    : new THREE.LineBasicMaterial(attrs);
+  const obj = new THREE.Line(g, mat);
+  obj.computeLineDistances();
+  obj.renderOrder = 8;
+  overlay.add(obj);
+}
+function updateOverlay(f) {
+  if (overlay) {
+    overlay.traverse((o) => {
+      o.geometry?.dispose();
+      o.material?.dispose();
+    });
+    scene.remove(overlay);
+  }
+  overlay = new THREE.Group();
+  scene.add(overlay);
+  const offset = f.project?.rig?.bias || 0;
+  const z = f.limit;
+  const border = (h) =>
+    [
+      [-8, -10],
+      [-2, -10],
+      [-2, -6],
+      [-8, -6],
+      [-8, -10],
+    ].map(([x, y]) => V(x, y, h));
+  plotLine(border(z), 0xffb15e, true);
+  if (offset) plotLine(border(z + offset), 0x6ef2d4, true);
+  if (f.plan) {
+    plotLine(
+      f.plan.map((p) => V(...p)),
+      f.pose ? 0x68f8da : 0xff817b,
+      true,
+    );
+  } else if (f.trace) {
+    plotLine(
+      f.trace.map((p) => V(p.x, p.y, p.z)),
+      0x68f8da,
+      true,
+    );
+  }
+  if (f.other) {
+    const r = f.other[f.tick];
+    const proxy = object(
+      new THREE.SphereGeometry(r.tool_radius ?? (r.tool === "probe" ? 0.73 : 1.65), 24, 16),
+      new THREE.MeshBasicMaterial({
+        color: 0xffae57,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.38,
+        depthTest: false,
+      }),
+      overlay,
+    );
+    proxy.position.set(r.x, r.y, r.z);
+    proxy.renderOrder = 9;
+    proxy.scale.z = r.tool_aspect ?? 1;
+    if (f.pose) proxy.quaternion.copy(tool.quaternion);
+    plotLine(
+      f.other.map((p) => V(p.x, p.y, p.z)),
+      0xffb661,
+      true,
+    );
+  }
+}
+export function overlayOn(on) {
+  visiblePlan = !!on;
+  $("overlayToggle").setAttribute("aria-pressed", visiblePlan);
+  $("overlayToggle").classList.toggle("on", visiblePlan);
+  configure();
+  draw();
+}
+$("overlayToggle").onclick = () => overlayOn(!visiblePlan);
+$("labels").onclick = () => {
+  showLabels = !showLabels;
+  $("labels").setAttribute("aria-pressed", showLabels);
+  $("labels").classList.toggle("on", showLabels);
+  refreshScene();
+};
+$("full").onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await $("scenePanel").requestFullscreen();
+  } catch {
+    $("scenePanel").classList.toggle("expanded");
+  }
+};
+$("zoomin").onclick = () => {
+  zoom = Math.max(0.23, zoom / 1.25);
+  refreshScene();
+};
+$("zoomout").onclick = () => {
+  zoom = Math.min(3, zoom * 1.25);
+  refreshScene();
+};
+gl.onkeydown = (e) => {
+  const key = e.key;
+  if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "-", "+", "=", "Home"].includes(key)) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (key === "Home") return changeView(mode);
+  if (key.startsWith("Arrow")) {
+    const dx = (key === "ArrowLeft") - (key === "ArrowRight"),
+      dy = (key === "ArrowDown") - (key === "ArrowUp");
+    if (e.shiftKey) pan.addScaledVector(V(-dx, -dy, 0).applyQuaternion(cam.quaternion), heightMM * 0.06);
+    else {
+      yaw += dx * 0.105;
+      pitch = Math.max(-1.25, Math.min(1.25, pitch + dy * 0.09));
+    }
+  } else zoom = Math.max(0.23, Math.min(3, zoom * (key === "-" ? 1.25 : 0.8)));
+  refreshScene();
+};
+gl.addEventListener("webglcontextlost", (event) => {
+  event.preventDefault();
+  show("lost", true);
+});
+gl.addEventListener("webglcontextrestored", () => {
+  show("lost", false);
+  refreshScene();
+});
+const pointers = new Map();
+let pinch;
+gl.addEventListener("pointerdown", (e) => {
+  pointers.set(e.pointerId, e);
+  if (pointers.size === 2) {
+    pinch = distance();
+    drag = null;
+  }
+});
+function distance() {
+  const [a, b] = [...pointers.values()];
+  return Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY));
+}
+gl.addEventListener("pointermove", (e) => {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, e);
+  if (pointers.size === 2) {
+    const d = distance();
+    zoom = Math.max(0.23, Math.min(3, (zoom * pinch) / d));
+    pinch = d;
+    dirty = true;
+  }
+});
+for (const t of ["pointercancel", "pointerup", "lostpointercapture"])
+  gl.addEventListener(t, (e) => pointers.delete(e.pointerId));
+changeView("spine");

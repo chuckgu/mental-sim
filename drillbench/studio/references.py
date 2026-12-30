@@ -1,0 +1,101 @@
+"""Precomputed *simulation* baselines for the public tracks, with replay projects."""
+
+from concurrent.futures import ProcessPoolExecutor
+from functools import lru_cache
+import json
+from pathlib import Path
+
+from ..atlas import BASE
+from .catalog import now
+from .competition import PROTOCOLS, BASELINES, baseline_spec, tasks, leaderboard
+from .core import Runtime, check, evidence, score
+from .jobs import execute
+
+ROOT = BASE / "assets/studio/references"
+
+
+def run_one(entry):
+    key, policy = entry
+    spec = baseline_spec(key, policy)
+    e = Runtime()
+    rows = [
+        execute(e, dict(slot=i, **settings)) for i, settings in enumerate(tasks(spec))
+    ]
+    return wrap(spec, rows, reference=True)
+
+
+def wrap(spec, rows, *, reference=False):
+    ts = now()
+    key = evidence(
+        [
+            spec,
+            [row.get("error") or row["project"]["paths"][0]["digest"] for row in rows],
+        ]
+    )
+    return dict(
+        spec=spec,
+        id=("ref-" if reference else "run-") + key[:24],
+        created=ts,
+        updated=ts,
+        title=spec["agent"],
+        done=len(rows),
+        total=len(rows),
+        state="done",
+        errors=sum(bool(row.get("error")) for row in rows),
+        results=rows,
+    )
+
+
+def build(folder=ROOT):
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    with ProcessPoolExecutor(max_workers=8) as executor:
+        for key in PROTOCOLS:
+            items = list(executor.map(run_one, [(key, p) for p in BASELINES]))
+            if any(s["errors"] for s in items):
+                raise RuntimeError("Reference failure")
+            data = dict(studies=items, checksum=evidence(items))
+            file = folder / (key + ".json")
+            tmp = file.with_suffix(".tmp")
+            tmp.write_text(
+                json.dumps(data, separators=(",", ":"), allow_nan=False) + "\n"
+            )
+            tmp.replace(file)
+            for r in leaderboard(items, key):
+                print(
+                    key,
+                    r["rank"],
+                    r["agent"],
+                    r["success"],
+                    r["total"],
+                    r["adverse"],
+                    r["abandoned"],
+                    flush=True,
+                )
+
+
+@lru_cache(maxsize=2)
+def references(key):
+    check(type(key) is str and key in PROTOCOLS)
+    path = ROOT / (key + ".json")
+    if not path.is_file():
+        return []
+    data = json.loads(path.read_text())
+    check(evidence(data["studies"]) == data["checksum"])
+    check(len(leaderboard(data["studies"], key)) == len(BASELINES))
+    return data["studies"]
+
+
+def verify(item):
+    e = Runtime()
+    spec = item["spec"]
+    for row, task in zip(item["results"], tasks(spec), strict=True):
+        project = row["project"]
+        check(project["case"] == task["case"] and project["rig"] == task["rig"])
+        check(project["policy"] == task["policy"] and project["lag"] == task["lag"])
+        check(score(e.trace(project, 0)) == row["score"])
+    return len(item["results"])
+
+
+if __name__ == "__main__":
+    build()

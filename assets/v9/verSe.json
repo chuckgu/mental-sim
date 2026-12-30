@@ -1,0 +1,18 @@
+{
+  "VERSE20/01_training/verse004/verse004.nii.gz": "14fcd8fce9c008412439e0099a393f08119a0016db4a89aa715745f6f126ecdd",
+  "VERSE20/01_training/verse004/verse004_seg.nii.gz": "ee61b28b3c88ecc7f6eb93f39cdd010c2a0812b02ee2ebdf7a78cc7d1fd48d4a",
+  "VERSE20/01_training/verse005/verse005.nii.gz": "bbf7e9ee9576d8b85784112e15f5df3a0877d7a574e733497c2ac7fd143c7cfa",
+  "VERSE20/01_training/verse005/verse005_seg.nii.gz": "d56af4e19b21f1335b156e66ef3f7d487be11fb3e2b545496f0675050a30f2b5",
+  "VERSE20/01_training/verse008/verse008.nii.gz": "107b238f3e3fc85eec71c687cc56df825c4cde81d22b4b905a6f497193b44b31",
+  "VERSE20/01_training/verse008/verse008_seg.nii.gz": "00cb18b24858f9984c98a0379e4e0e9e063b26848ac9ce96c7fa637856fcc8f3",
+  "VERSE20/01_training/verse015/verse015.nii.gz": "7281722bf488936a5b2a6cdbef7da24e8fecdc8a069c7528b61490311411936c",
+  "VERSE20/01_training/verse015/verse015_seg.nii.gz": "e7261b075d476ecb4212cdd20b75221f06ac2cce92270e34761c18ab28d09293",
+  "VERSE20/01_training/verse031/verse031.nii.gz": "190136e13fbc187cb1975db55da0ace5f7f81470d07182f1df39c9d2dd3cc2b1",
+  "VERSE20/01_training/verse031/verse031_seg.nii.gz": "134311d4c7cf11ef104cd04417131e482b38827674390361a8bb44f503bed282",
+  "VERSE20/01_training/verse033/verse033.nii.gz": "b5c06c82157a21b69381078cd2421b88c30e846b34d12ef4fe8a8dba619a8d91",
+  "VERSE20/01_training/verse033/verse033_seg.nii.gz": "408cd5f8f9e10b462b7c58067ac6500e6260dd55af5d3ec2fbb7d699881317fb",
+  "VERSE20/01_training/verse034/verse034.nii.gz": "00bba9f3070ad398518faf960d4203254706d8295342d717d9f080e675eb8134",
+  "VERSE20/01_training/verse034/verse034_seg.nii.gz": "beded781e6ecc5fc8b0796f6b87ad9421fa26ee89c8f1a6036efd3dc26e2b180",
+  "VERSE20/01_training/verse056/verse056.nii.gz": "695da3dd4e6f40d01a3dfe6ab7e55bf5a88f8fdd0bf54c8e10cfa885d9f570ee",
+  "VERSE20/01_training/verse056/verse056_seg.nii.gz": "a982d940c245ae46c133b8ff883a694fb27f41cde184135d7cbce80ccd067f19"
+}

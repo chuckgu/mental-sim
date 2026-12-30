@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DrillBench Studio · L4 시뮬레이터</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script defer src="three.min.js"></script>
+<script defer src="world.js"></script>
+<script defer src="scene.js"></script>
+<script defer src="studio.js"></script>
+</head>
+<body aria-busy="true">
+<main>
+<header class="line">
+  <div class="brand row">
+    <svg viewBox="0 0 32 34" aria-hidden="true"><path d="M2 9 16 2l14 7-14 7Z" fill="#77e5ce"/><path d="m2 16 14 7 14-7M2 23l14 7 14-7" fill="none" stroke="#77e5ce" stroke-width="3.6" stroke-linejoin="round"/></svg>
+    <h1>DrillBench <span>Studio</span></h1><small>0.15</small>
+  </div>
+  <div class="row files">
+    <span id="status" role="status">시뮬레이터 준비 중</span>
+    <button id="help">사용 안내</button>
+    <button id="open"><svg viewBox="0 0 24 24"><path d="M3 19V5h7l2 3h8v3M3 19l3-8h16l-3 8Z"/></svg>열기</button>
+    <input hidden type="file" id="file" accept=".json,application/json">
+    <button id="save" data-lock><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>프로젝트 저장</button>
+  </div>
+</header>
+<section class="line setup">
+  <div><h2 id="title">L4 다층 조직 접촉</h2><small id="active">UR5e · 연구용 시뮬레이션</small></div>
+  <div class="row settings">
+    <label>VerSe CT<select id="case" data-lock></select></label>
+    <label>기준 동작<select id="policy" data-lock></select></label>
+    <label>명령 지연<select id="lag" data-lock><option value="0">0 ms</option><option value="1">100 ms</option></select></label>
+    <button id="create" data-lock>새 실험</button>
+  </div>
+</section>
+<div id="error" role="alert" hidden></div>
+<div id="recovery" class="row" hidden>
+  <button id="retry">다시 불러오기</button>
+  <button id="recover">자동 저장 원본 받기</button>
+</div>
+<div class="workspace">
+  <section class="stage panel">
+    <div class="line tools">
+      <div class="row cameras">
+        <button data-cam="spine">L3–L5</button><button data-cam="arm">로봇</button><button data-cam="detail">작업 부위</button><button data-cam="cut">절단면</button><button data-cam="interface" id="interface" hidden>조직 접촉</button>
+      </div>
+      <button id="reset" title="시점 초기화" aria-label="시점 초기화"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+    </div>
+    <div id="box">
+      <canvas id="gl" aria-label="3차원 L3–L5 및 UR5e"></canvas>
+      <svg id="marks" aria-hidden="true"></svg>
+      <span id="overlay">L4</span>
+      <button id="tipOffscreen" title="전체 절단면 보기" hidden>시야 밖 공구 보기 ↗</button>
+      <span id="scale"></span>
+      <div id="guide">드래그 회전 · 휠 확대 · Shift 이동</div>
+      <div id="loading">CT와 로봇을 불러오고 있습니다</div>
+    </div>
+    <div class="row layers" aria-label="조직 표시">
+      <button data-layer="23">뼈</button><button data-layer="71">근육</button><button data-layer="63">인대</button><button data-layer="50">경막낭</button><button data-layer="53">신경근</button>
+    </div>
+  </section>
+  <div class="feeds">
+    <button class="panel sensor" id="scopeZoom"><span class="line">가상 내시경 <b>⤢</b></span><img id="scope" alt="합성 내시경 영상"><small id="optics"></small></button>
+    <button class="panel sensor" id="sectionZoom"><span class="line">CT 축상 단면 <b>⤢</b></span><img id="section" alt="공구를 지나는 CT 축상 단면"><small id="limit"></small></button>
+  </div>
+  <section class="panel inspect">
+    <div class="row tabs"><button id="monitor" class="on">현재 상태</button><button id="evaluate">최종 평가</button></div>
+    <div class="row paths">
+      <label>현재 경로<select id="path" data-lock></select></label>
+      <label>비교 경로<select id="compare" data-lock></select></label>
+    </div>
+    <div id="curves">
+      <div class="line chartHead"><select id="metric" aria-label="그래프 지표"></select><span id="reading"></span></div>
+      <svg id="plot" viewBox="0 0 360 132" role="img" aria-label="가상 시간별 측정값"></svg>
+      <div class="line captions"><small>0 s</small><small id="along"></small><small>10.5 s</small></div>
+      <div class="grid" id="measures"></div>
+    </div>
+    <div id="scores" hidden>
+      <div id="report"></div>
+      <p id="criterion">10.5초에서 목표 제거율 95% 이상, 경계 초과와 보호 조직 접촉력이 모두 0일 때 골 과제를 충족합니다.</p>
+      <button id="export" data-lock>결과와 시계열 저장 ↓</button>
+    </div>
+  </section>
+</div>
+<section id="contactbar" class="line panel" hidden>
+  <div class="row findings"><strong id="probe"></strong><span id="burr"></span><span id="depth"></span></div>
+  <div class="row"><button id="jump" data-lock>탐침 시점</button><button id="control" data-lock>무절삭 비교</button></div>
+</section>
+<section class="panel timeline">
+  <div class="line transport">
+    <div class="row player">
+      <button id="home" data-lock aria-label="처음"><svg viewBox="0 0 24 24"><path d="M5 5v14m14-14L9 12l10 7z"/></svg></button>
+      <button id="prev" data-lock aria-label="0.1초 전"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+      <button class="accent" id="play" aria-label="재생 또는 일시정지">▶ 재생</button>
+      <button id="next" data-lock aria-label="0.1초 후"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+      <button id="end" data-lock aria-label="끝"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7z"/></svg></button>
+      <output id="clock"></output>
+    </div>
+    <div id="now"></div>
+  </div>
+  <div id="track">
+    <div id="events"></div>
+    <input id="timeline" data-lock type="range" min="0" max="105" value="30" aria-label="시뮬레이션 시점">
+  </div>
+  <div class="line forkbar">
+    <div><h3 id="forkTitle">현재 시점에서 분기</h3><p id="forkNote"></p></div>
+    <div class="row actions"><select id="action" aria-label="바꿀 명령" data-lock></select><select id="count" aria-label="적용 시간" data-lock></select>
+    <button id="fork" class="accent" data-lock><svg viewBox="0 0 24 24"><path d="M6 20V4m0 10c0-6 12 0 12-8V4M15 7l3-3 3 3"/></svg>분기 실행</button></div>
+  </div>
+</section>
+<footer class="line"><span>연구용 · CT 기반 골격과 가상 연부조직 · 열과 색소는 가상 단위</span><span>UR5e　/　MuJoCo　/　Atlas L4</span></footer>
+</main>
+<dialog id="viewer"><form method="dialog" class="line"><h3 id="magnified"></h3><button aria-label="닫기">닫기</button></form><img id="large" alt=""><p id="detailNote"></p></dialog>
+<dialog id="manual">
+  <form method="dialog" class="line"><h2>실험 방법</h2><button>닫기</button></form>
+  <h3>1. CT와 동작 고르기</h3>
+  <p>첫 실험은 CT 005의 인대 모형에 탐침이 닿는 구간입니다. 처음으로 이동하면 로봇의 전체 동작을 볼 수 있습니다. 설정을 바꾼 뒤 새 실험을 누르면 현재 프로젝트가 교체됩니다. 필요한 기록은 먼저 저장하세요.</p>
+  <h3>2. 작업 위치와 관측 확인</h3>
+  <p>3D에서 공구 끝을 확인하고 층 이름을 눌러 숨겨 보세요. 내시경과 CT를 누르면 확대됩니다. 재생은 계산 속도에 따라 느려질 수 있습니다. 화살표 키로 0.1초씩 이동하고 스페이스로 재생합니다.</p>
+  <h3>3. 같은 시점에서 행동 바꾸기</h3>
+  <p>무절삭 비교를 누르면 첫 드릴 명령만 대기로 바꾼 대조 경로를 만듭니다. 직접 3.0초에서 1.0초 동안 회수하면 새 경로에 10개 명령이 들어갑니다. 이후에는 원래 요청을 이어갑니다. 주황 선은 비교 경로입니다. 공구 교체는 후퇴와 회전 정지 후에만 적용됩니다.</p>
+  <h3>4. 접촉과 경계 초과 구분</h3>
+  <p>다층 실험은 합성 조직의 반응을 검산하는 조건입니다. 탐침이 인대에 닿아도 드릴이 먼저 닿거나 기존 골 과제의 깊이 경계를 넘을 수 있습니다. 각 결과를 별도로 확인하세요. 절삭·열 탐침·세척 등 기존 과제는 v0.14 엔진으로 재현합니다.</p>
+  <h3>5. 결과 보관</h3>
+  <p>브라우저에 마지막 프로젝트가 자동 저장됩니다. 프로젝트 저장은 다시 열 수 있는 JSON을, 최종 평가는 각 경로의 시계열과 과제 결과를 제공합니다. 골 과제 충족은 임상 안전성이나 지혈 성공을 뜻하지 않습니다.</p>
+  <p>VerSe 공개 CT · <a href="UR5e-LICENSE">UR5e</a> · <a href="THREE-LICENSE">Three.js</a></p>
+</dialog>
+</body></html>

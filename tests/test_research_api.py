@@ -1,0 +1,171 @@
+"""Contracts of the local research client, including error and replay paths."""
+
+import base64
+import http.client
+import json
+from pathlib import Path
+import tempfile
+from threading import Thread
+import unittest
+
+import cv2
+import numpy as np
+
+from drillbench.studio.rig import Rig
+from drillbench.studio.serve import Service, Server, StudioHTTP
+
+
+class ResearchAPI(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.server = StudioHTTP(("127.0.0.1", 0), Server)
+        cls.service = Service(Path(cls.tmp.name))
+        cls.server.service = cls.service
+        cls.thread = Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+        cls.host = f"127.0.0.1:{cls.server.server_port}"
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.thread.join()
+        cls.server.server_close()
+        cls.service.close()
+        cls.tmp.cleanup()
+
+    def request(self, body=None, path="/api", headers=None):
+        h = {
+            "Host": self.host,
+            "Origin": "http://" + self.host,
+            "Content-Type": "application/json",
+        }
+        h.update(headers or {})
+        http = http_client(self.host)
+        try:
+            http.request(
+                "GET" if body is None else "POST",
+                path,
+                None
+                if body is None
+                else body
+                if type(body) is bytes
+                else json.dumps(body),
+                h,
+            )
+            res = http.getresponse()
+            return res.status, res.read(), dict(res.getheaders())
+        finally:
+            http.close()
+
+    def api(self, op, status=200, **params):
+        code, body, _ = self.request(dict(op=op, **params))
+        self.assertEqual(code, status, body[:240])
+        return json.loads(body)
+
+    def test_loopback_rules(self):
+        self.assertEqual(self.request(path="/status.json")[0], 200)
+        self.assertEqual(
+            self.request(path="/status.json", headers={"Host": "invalid"})[0], 403
+        )
+        for path in (
+            "/.env",
+            "/assets/v9/005.npz",
+            "/../README.md",
+            "/workspace.db",
+            "/data/",
+            "//localhost/005.json",
+        ):
+            self.assertEqual(self.request(path=path)[0], 404)
+        for header in (
+            {"Origin": "null"},
+            {"Origin": "https://127.0.0.1"},
+            {"Host": "bad:8780"},
+            {"Sec-Fetch-Site": "cross-site"},
+        ):
+            self.assertEqual(self.request({"op": "status"}, headers=header)[0], 403)
+        for body in (
+            b'{"op":"status","op":"status"}',
+            b'{"op":"status","x":NaN}',
+            b'{"op":""}',
+            b'""',
+            b"[]",
+        ):
+            self.assertEqual(self.request(body)[0], 400)
+        self.assertEqual(self.request(b"x" * 65537)[0], 413)
+        status, body, headers = self.request(path="/classic")
+        self.assertEqual(status, 200)
+        self.assertIn("frame-ancestors 'none'", headers["Content-Security-Policy"])
+        self.assertEqual(headers["X-Content-Type-Options"], "nosniff")
+        self.assertNotIn(b"/home/", body)
+
+    def test_inspect_frame_sensor_and_storage(self):
+        rig = Rig(tilt_x=2, shape="oval", tcp=225)
+        header = dict(case="005", rig=rig.data())
+        preview = self.api("inspect", **header)
+        self.assertEqual(preview["status"], "ok")
+        self.assertEqual(len(preview["pose"]), 8)
+        bad = dict(case="005", rig=Rig(base_y=-400).data())
+        self.assertEqual(self.api("inspect", **bad)["reason"], "unreachable")
+        self.assertEqual(
+            self.api("open", status=422, tick=0, lag=0, policy="rig_access", **bad)[
+                "error"
+            ],
+            "unreachable",
+        )
+        frame = self.api("open", tick=29, policy="rig_goal", lag=0, **header)
+        self.assertEqual(frame["tick"], 29)
+        doc = {k: frame[k] for k in ("project", "tick", "index", "compare")}
+        m = self.api("frame", **doc)
+        self.assertNotIn("trace", m)
+        self.assertEqual(m["scope"], frame["scope"])
+        self.assertEqual(m["stats"]["tool_aspect"], 1.3)
+        self.assertEqual(m["pose"], frame["pose"])
+        channels = self.api("sensor", **doc)
+
+        def decode(k):
+            return cv2.imdecode(
+                np.frombuffer(base64.b64decode(channels[k]), dtype=np.uint8), -1
+            )
+
+        tags = decode("tags")
+        depth = decode("depth")
+        self.assertEqual(depth.shape, tags.shape)
+        self.assertEqual(depth.dtype, np.uint16)
+        self.assertGreater(np.count_nonzero(depth), 100)
+        # At 2.9 s the rotating head is inside the stock. Only its shaft is visible.
+        self.assertIn(92, np.unique(tags))
+        self.assertNotIn(91, np.unique(tags))
+        self.assertEqual(frame["stats"]["tip_px"], 0)
+        channels = self.api("sensor", **dict(doc, tick=5))
+        self.assertIn(91, np.unique(decode("tags")))
+        self.assertEqual(self.api("report", **doc)["scores"], frame["scores"])
+        d = self.api("save", document=doc, title="Pilot", notes="테스트")
+        self.assertEqual(self.api("project", id=d["id"])["document"], doc)
+        self.api("save", document=doc, title="New", notes="", id=d["id"], revision=1)
+        self.api(
+            "save",
+            status=409,
+            document=doc,
+            title="Old",
+            notes="",
+            id=d["id"],
+            revision=1,
+        )
+        self.api("archive", id=d["id"], revision=2, archived=True)
+        self.assertEqual(len(self.api("projects", archived=True)["items"]), 1)
+        doc["project"]["paths"][0]["digest"] = "bad"
+        self.api("save", status=400, document=doc, title="bad", notes="")
+
+    def test_control_cannot_change_original(self):
+        a = self.api("open", case="005", policy="rig_access", lag=0, tick=0, focus=True)
+        self.assertEqual(a["tick"], 85)
+        doc = {k: a[k] for k in ("project", "tick", "index", "compare")}
+        b = self.api("control", **doc)
+        self.assertEqual(b["scores"][0], a["scores"][0])
+        self.assertEqual(b["scores"][1]["cut"], 0)
+        self.assertEqual(b["index"], 0)
+        self.assertEqual(b["compare"], 1)
+
+
+http_client = http.client.HTTPConnection
