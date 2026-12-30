@@ -1,0 +1,775 @@
+{
+  "engine": "atlas-l4-rig/1",
+  "rig": {
+    "base_x": 0.0,
+    "base_y": 0.0,
+    "base_z": 0.0,
+    "yaw": 0.0,
+    "tcp": 215.0,
+    "shape": "ball",
+    "diameter": 3.3,
+    "probe": 1.46,
+    "tilt_x": 0.0,
+    "tilt_y": 0.0,
+    "offset_x": 0.0,
+    "offset_y": 0.0,
+    "feed": 4.0,
+    "margin": 0.0,
+    "probe_depth": 0.1,
+    "bias": 0.0,
+    "uncertainty": 0.5,
+    "flow": 1.0,
+    "load_limit": 1.0,
+    "resistance": 1.0,
+    "stiffness": 1.0
+  },
+  "policy": "rig_heat",
+  "cases": 12,
+  "note": "Synthetic transport model. Rate and heat are arbitrary units. The control changes only heat requests to hold.",
+  "pairs": [
+    {
+      "case": "005",
+      "lag_ms": 0,
+      "asset": "0cc0c1e497efbccf83a321258df5a3cb68e17901fa7f19ee96be30139706bc70",
+      "digests": [
+        "de0d5e008bad89fdb2ae0b7c8f277d591dcdb8ea183040a1bf66a56e147d329f",
+        "f7fae5d790ddfece236ddc894d2d86114d9f6d97b6c78472def3509bbdd9ccf2"
+      ],
+      "replaced_requests": 8,
+      "first_request": 80,
+      "matched_samples": 106,
+      "opened_nodes": 13,
+      "heated": {
+        "heat_s": 0.8000000000000007,
+        "peak_au": 2.212964526397827,
+        "nerve_peak_au": 0.00038753776404591017,
+        "final_rate_au_s": 1.8595419749842856,
+        "total_issued_au": 94.96919510571914,
+        "max_mass_residual_au": 3.126388037344441e-13,
+        "max_pressure_residual": 3.6637359812630166e-15
+      },
+      "control": {
+        "heat_s": 0.0,
+        "peak_au": 0.0,
+        "nerve_peak_au": 0.0,
+        "final_rate_au_s": 18.718928035306906,
+        "total_issued_au": 129.16543145871017,
+        "max_mass_residual_au": 6.394884621840902e-13,
+        "max_pressure_residual": 1.27675647831893e-15
+      }
+    },
+    {
+      "case": "005",
+      "lag_ms": 100,
+      "asset": "0cc0c1e497efbccf83a321258df5a3cb68e17901fa7f19ee96be30139706bc70",
+      "digests": [
+        "4066cad08727f0bc25e1d5971f92f8f785d4d511749b18920bbf3f2097a61282",
+        "3f88307768a3ffd51d2432f7024ae4bbc07360ea48f19ee70e3c7e2dfc849eed"
+      ],
+      "replaced_requests": 8,
+      "first_request": 80,
+      "matched_samples": 106,
+      "opened_nodes": 13,
+      "heated": {
+        "heat_s": 0.8000000000000007,
+        "peak_au": 2.2129645263978266,
+        "nerve_peak_au": 0.0003855233347000947,
+        "final_rate_au_s": 1.8595419749842816,
+        "total_issued_au": 94.78324090822072,
+        "max_mass_residual_au": 3.268496584496461e-13,
+        "max_pressure_residual": 3.7192471324942744e-15
+      },
+      "control": {
+        "heat_s": 0.0,
+        "peak_au": 0.0,
+        "nerve_peak_au": 0.0,
+        "final_rate_au_s": 18.718928035306906,
+        "total_issued_au": 127.29353865517949,
+        "max_mass_residual_au": 6.679101716144942e-13,
+        "max_pressure_residual": 1.27675647831893e-15
+      }
+    },
+    {
+      "case": "004",
+      "lag_ms": 0,
+      "asset": "ed6a50fbeee318ca6d19839fdb094a0e6d67a0a9366f11e909d2e6001f6d994b",
+      "digests": [
+        "d7369fe9709d303bb84de06247be65660406ce81f77c2c47c133ab721b84c9d2",
+        "cca18184c108f65de5b1810ddde89c5b901c67c47bbfe2613064e176bbfd6a2c"
+      ],
+      "replaced_requests": 8,
+      "first_request": 64,
+      "matched_samples": 106,
+      "opened_nodes": 13,
+      "heated": {
+        "heat_s": 0.8000000000000007,
+        "peak_au": 2.2137745349994447,
+        "nerve_peak_au": 4.963354256654725e-05,
+        "final_rate_au_s": 3.1305966288659937,
+        "total_issued_au": 86.80860978315583,
+        "max_mass_residual_au": 2.5579538487363607e-13,
+        "max_pressure_residual": 3.4139358007223564e-15
+      },
+      "control": {
+        "heat_s": 0.0,
+        "peak_au": 0.0,
+        "nerve_peak_au": 0.0,
+        "final_rate_au_s": 18.718928035306906,
+        "total_issued_au": 143.00520675936443,
+        "max_mass_residual_au": 7.105427357601002e-13,
+        "max_pressure_residual": 1.27675647831893e-15
+      }
+    },
+    {
+      "case": "004",
+      "lag_ms": 100,
+      "asset": "ed6a50fbeee318ca6d19839fdb094a0e6d67a0a9366f11e909d2e6001f6d994b",
+      "digests": [
+        "7ac58b991643d8437cba97bdf3290c1a4f02fbba89b506ae1b205a4afa8fc18b",
+        "771d4ce1ea63d64b9fbf53e896cdf0612c5d5ebb99cb8128646b3fcc5a1b7e60"
+      ],
+      "replaced_requests": 8,
+      "first_request": 64,
+      "matched_samples": 106,
+      "opened_nodes": 13,
+      "heated": {
+        "heat_s": 0.7999999999999998,
+        "peak_au": 2.2137745349994433,
+        "nerve_peak_au": 4.9633542566547196e-05,
+        "final_rate_au_s": 3.130596628866014,
+        "total_issued_au": 86.49555012026926,
+        "max_mass_residual_au": 2.7711166694643907e-13,
+        "max_pressure_residual": 3.164135620181696e-15
+      },
+      "control": {
+        "heat_s": 0.0,
+        "peak_au": 0.0,
+        "nerve_peak_au": 0.0,
+        "final_rate_au_s": 18.718928035306906,
+        "total_issued_au": 141.13331395583373,
+        "max_mass_residual_au": 7.673861546209082e-13,
+        "max_pressure_residual": 1.27675647831893e-15
+      }
+    },
+    {
+      "case": "008",
+      "lag_ms": 0,
+      "asset": "ef4c5dd85b6df4f2f9ef4b266a347f023f9466aef6a85d36a52a19b8066b204e",
+      "digests": [
+        "819ded9ceb227abe5d76ec724f2cf097fa0fc10e0369504922ba57ea81ff7ff3",
+        "9981e00bec6fd51316c0deabfbef64b5fe0d2a8db9d19c1a1575f1996712b4d2"
+      ],
+      "replaced_requests": 8,
+      "first_request": 71,
+      "matched_samples": 106,
+      "opened_nodes": 13,
+      "heated": {
+        "heat_s": 0.7999999999999998,
+        "peak_au": 2.1775184897462645,
+        "nerve_peak_au": 0.0003926200796251158,
+        "final_rate_au_s": 1.7977331595037573,
+        "total_issued_au": 88.74734990505686,
+        "max_mass_residual_au": 2.984279490192421e-13,
+        "max_pressure_residual": 2.831068712794149e-15
+      },
+      "control": {
+        "heat_s": 0.0,
+        "peak_au": 0.0,
+        "nerve_peak_au": 0.0,
+        "final_rate_au_s": 18.718928035306906,
+        "total_issued_au": 138.27828266986347,
+        "max_mass_residual_au": 6.394884621840902e-13,
+        "max_pressure_residual": 1.27675647831893e-15
+      }
+    },
+    {
+      "case": "008",
+      "lag_ms": 100,
+      "asset": "ef4c5dd85b6df4f2f9ef4b266a347f023f9466aef6a85d36a52a19b8066b204e",
+      "digests": [
+        "954f69c470664c8ff855e1186dcb7ab2f7fbfb2b9059fd949db1dbdffbaf5c3c",
+        "daadb42fd01f7a53a2901253f7a567dd0106316ea3cf137aa8f752f05ec93fc6"
+      ],
+      "replaced_requests": 8,
+      "first_request": 71,
+      "matched_samples": 106,
+      "opened_nodes": 13,
+      "heated": {
+        "heat_s": 0.7999999999999998,
+        "peak_au": 2.177518489746265,
+        "nerve_peak_au": 0.0003926200796251159,
+        "final_rate_au_s": 1.7977331595037591,
+        "total_issued_au": 88.56757658910648,
+        "max_mass_residual_au": 2.8421709430404007e-13,
+        "max_pressure_residual": 2.581268532253489e-15
+      },
+      "control": {
+        "heat_s": 0.0,
+        "peak_au": 0.0,
+        "nerve_peak_au": 0.0,
+        "final_rate_au_s": 18.718928035306906,
+        "total_issued_au": 136.40638986633277,
+        "max_mass_residual_au": 6.110667527536862e-13,
+        "max_pressure_residual": 1.27675647831893e-15
+      }
+    },
+    {
+      "case": "015",
+      "lag_ms": 0,
+      "asset": "4ae4af87e73a8a88fcc2077a7d521970f7c1f0fb348dfc54ec39e209d8cd3f11",
+      "digests": [
+        "d78fee5872eabf90bf2683d312c4c65ffd99d16f2c9f9df56427e0d0b0b21ccb",
+        "07aeccffd1974e1c10e419ea222b1f258ccdc9bb9c954aa0d9bb7aaf4fe5ecdb"
+      ],
+      "replaced_requests": 8,
+      "first_request": 53,
+      "matched_samples": 106,
+      "opened_nodes": 7,
+      "heated": {
+        "heat_s": 0.7999999999999998,
+        "peak_au": 2.2153278180396834,
+        "nerve_peak_au": 0.00014623956920801728,
+        "final_rate_au_s": 0.0,
+        "total_issued_au": 59.44308406869702,
+        "max_mass_residual_au": 7.105427357601002e-14,
+        "max_pressure_residual": 3.2404634531246757e-15
+      },
+      "control": {
+        "heat_s": 0.0,
+        "peak_au": 0.0,
+        "nerve_peak_au": 0.0,
+        "final_rate_au_s": 16.560537469444192,
+        "total_issued_au": 139.0085345188243,
+        "max_mass_residual_au": 6.963318810448982e-13,
+        "max_pressure_residual": 9.992007221626409e-16
+      }
+    },
+    {
+      "case": "015",
+      "lag_ms": 100,
+      "asset": "4ae4af87e73a8a88fcc2077a7d521970f7c1f0fb348dfc54ec39e209d8cd3f11",
+      "digests": [
+        "417474b4e649e1c059650dce607a5ea797f38917b2fcaf56841c70009c38a472",
+        "82907fb468640f18df14f2e24271a43be7670b6a3f80ce56d2ff2cc5b3b2e2c8"
+      ],
+      "replaced_requests": 8,
+      "first_request": 53,
+      "matched_samples": 106,
+      "opened_nodes": 7,
+      "heated": {
+        "heat_s": 0.8000000000000007,
+        "peak_au": 2.2153278180396843,
+        "nerve_peak_au": 0.00014623956920801744,
+        "final_rate_au_s": 0.0,
+        "total_issued_au": 59.443084068697004,
+        "max_mass_residual_au": 1.0658141036401503e-13,
+        "max_pressure_residual": 3.309852392163748e-15
+      },
+      "control": {
+        "heat_s": 0.0,
+        "peak_au": 0.0,
+        "nerve_peak_au": 0.0,
+        "final_rate_au_s": 16.560537469444192,
+        "total_issued_au": 137.35248077187978,
+        "max_mass_residual_au": 6.252776074688882e-13,
+        "max_pressure_residual": 9.992007221626409e-16
+      }
+    },
+    {
+      "case": "031",
+      "lag_ms": 0,
+      "asset": "04ade22fffa8fa632331496f7e4d9cb41653078cbe2bf918753e475148aeb4cb",
+      "digests": [
+        "5ea363b30ff1e1a871c921fd6be02a8ea84ba2b51002c3d0678a492a2ab54d0e",
+        "d1d9560300789b42cf16384387a545c33bb795092e5c2403a7b6cb334e3e2c37"
+      ],
+      "replaced_requests": 8,
+      "first_request": 80,
+      "matched_samples": 106,
+      "opened_nodes": 13,
+      "heated": {
+        "heat_s": 0.8000000000000007,
+        "peak_au": 2.2127720222157072,
+        "nerve_peak_au": 0.0009010495422985496,
+        "final_rate_au_s": 1.8165948705420014,
+        "total_issued_au": 94.83995374272132,
+        "max_mass_residual_au": 3.268496584496461e-13,
+        "max_pressure_residual": 3.497202527569243e-15
+      },
+      "control": {
+        "heat_s": 0.0,
+        "peak_au": 0.0,
+        "nerve_peak_au": 0.0,
+        "final_rate_au_s": 18.718928035306906,
+        "total_issued_au": 129.09714674596046,
+        "max_mass_residual_au": 5.968558980384842e-13,
+        "max_pressure_residual": 1.27675647831893e-15
+      }
+    },
+    {
+      "case": "031",
+      "lag_ms": 100,
+      "asset": "04ade22fffa8fa632331496f7e4d9cb41653078cbe2bf918753e475148aeb4cb",
+      "digests": [
+        "e6ef008c2334d8cf34abb396a9317dcc926695575dbe7671e16dd4a27dce074e",
+        "1ddc1bcf4b28b11a6df06bfc1fbe3c795700e3755a56b157c8883c66e68e01ef"
+      ],
+      "replaced_requests": 8,
+      "first_request": 80,
+      "matched_samples": 106,
+      "opened_nodes": 13,
+      "heated": {
+        "heat_s": 0.8000000000000007,
+        "peak_au": 2.2127720222157072,
+        "nerve_peak_au": 0.0009010495422985497,
+        "final_rate_au_s": 1.8165948705419974,
+        "total_issued_au": 94.65829425566713,
+        "max_mass_residual_au": 3.410605131648481e-13,
+        "max_pressure_residual": 3.0531133177191805e-15
+      },
+      "control": {
+        "heat_s": 0.0,
+        "peak_au": 0.0,
+        "nerve_peak_au": 0.0,
+        "final_rate_au_s": 18.718928035306906,
+        "total_issued_au": 127.22525394242979,
+        "max_mass_residual_au": 5.684341886080801e-13,
+        "max_pressure_residual": 1.27675647831893e-15
+      }
+    },
+    {
+      "case": "033",
+      "lag_ms": 0,
+      "asset": "76c34435cfac2bf5bfbba9eca5313a5e4b811c7cf7bb30d7d8505726e862277d",
+      "digests": [
+        "8920bb2e736091417cb812941e7b54efbda6dd51913e635d5da62594f5a76e26",
+        "5641456d2e5cf101d803cb616df6773ad04a95956cc652ee5038b3ec81ea2085"
+      ],
+      "replaced_requests": 8,
+      "first_request": 62,
+      "matched_samples": 106,
+      "opened_nodes": 13,
+      "heated": {
+        "heat_s": 0.7999999999999998,
+        "peak_au": 2.1784343779123705,
+        "nerve_peak_au": 0.00021950225845446082,
+        "final_rate_au_s": 2.094555446536808,
+        "total_issued_au": 84.0302448550271,
+        "max_mass_residual_au": 8.668621376273222e-13,
+        "max_pressure_residual": 3.191891195797325e-15
+      },
+      "control": {
+        "heat_s": 0.0,
+        "peak_au": 0.0,
+        "nerve_peak_au": 0.0,
+        "final_rate_au_s": 18.718928035306906,
+        "total_issued_au": 147.62401908749348,
+        "max_mass_residual_au": 7.105427357601002e-13,
+        "max_pressure_residual": 1.27675647831893e-15
+      }
+    },
+    {
+      "case": "033",
+      "lag_ms": 100,
+      "asset": "76c34435cfac2bf5bfbba9eca5313a5e4b811c7cf7bb30d7d8505726e862277d",
+      "digests": [
+        "4373ba81f9c1e8df407938526ac403c219107b432f638a8cfde49fd504c4d0ef",
+        "42cc9f26c746f76c89f1ee408c0944fa4f99c609992c70a12993c3c77b63b101"
+      ],
+      "replaced_requests": 8,
+      "first_request": 62,
+      "matched_samples": 106,
+      "opened_nodes": 13,
+      "heated": {
+        "heat_s": 0.7999999999999998,
+        "peak_au": 2.1784343779123705,
+        "nerve_peak_au": 0.00021950225845446082,
+        "final_rate_au_s": 2.0945554465368077,
+        "total_issued_au": 83.82078931037341,
+        "max_mass_residual_au": 8.100187187665142e-13,
+        "max_pressure_residual": 3.191891195797325e-15
+      },
+      "control": {
+        "heat_s": 0.0,
+        "peak_au": 0.0,
+        "nerve_peak_au": 0.0,
+        "final_rate_au_s": 18.718928035306906,
+        "total_issued_au": 145.75212628396278,
+        "max_mass_residual_au": 7.673861546209082e-13,
+        "max_pressure_residual": 1.27675647831893e-15
+      }
+    },
+    {
+      "case": "034",
+      "lag_ms": 0,
+      "asset": "4f033ba30cd302e706b92fd3cb19b1cd44524e3b9444b791c1f362546f4ca937",
+      "digests": [
+        "6d011ba0cffb61e3002950db656abfa1482d8e0ae3515c1cee504e4a59da1fbe",
+        "6657158f0da0b885f631843af58a4afcecf93e3479f18cf37c061fc321290d1c"
+      ],
+      "replaced_requests": 8,
+      "first_request": 38,
+      "matched_samples": 106,
+      "opened_nodes": 13,
+      "heated": {
+        "heat_s": 0.7999999999999998,
+        "peak_au": 2.1780376066346974,
+        "nerve_peak_au": 8.203809010909892e-05,
+        "final_rate_au_s": 1.6288451902738708,
+        "total_issued_au": 65.07729825460636,
+        "max_mass_residual_au": 1.9184653865522705e-13,
+        "max_pressure_residual": 2.275957200481571e-15
+      },
+      "control": {
+        "heat_s": 0.0,
+        "peak_au": 0.0,
+        "nerve_peak_au": 0.0,
+        "final_rate_au_s": 18.718928035306906,
+        "total_issued_au": 171.52870849342773,
+        "max_mass_residual_au": 8.810729923425242e-13,
+        "max_pressure_residual": 1.27675647831893e-15
+      }
+    },
+    {
+      "case": "034",
+      "lag_ms": 100,
+      "asset": "4f033ba30cd302e706b92fd3cb19b1cd44524e3b9444b791c1f362546f4ca937",
+      "digests": [
+        "e9a72e995b30409fb3d9c8f6663294c3004fa3d9a67dce2cf95150ea31210839",
+        "151c43654f88da0115dccbcdfa37e3773a838ca863bd3bbe0deb5e0646418229"
+      ],
+      "replaced_requests": 8,
+      "first_request": 38,
+      "matched_samples": 106,
+      "opened_nodes": 13,
+      "heated": {
+        "heat_s": 0.8000000000000003,
+        "peak_au": 2.178037606634698,
+        "nerve_peak_au": 8.203809010909896e-05,
+        "final_rate_au_s": 1.6288451902738685,
+        "total_issued_au": 64.91441373557903,
+        "max_mass_residual_au": 2.6290081223123707e-13,
+        "max_pressure_residual": 2.9976021664879227e-15
+      },
+      "control": {
+        "heat_s": 0.0,
+        "peak_au": 0.0,
+        "nerve_peak_au": 0.0,
+        "final_rate_au_s": 18.718928035306906,
+        "total_issued_au": 169.65681568989703,
+        "max_mass_residual_au": 1.1084466677857563e-12,
+        "max_pressure_residual": 1.27675647831893e-15
+      }
+    },
+    {
+      "case": "056",
+      "lag_ms": 0,
+      "asset": "27b5b1ab8d403150cb1f62b6b59313738e2b383f31d8c84ba783e5b6bb38a028",
+      "digests": [
+        "aad7dfe1f65acd4925fadfbe6f47166fe3303ef800f547d344a289ec6c54be42",
+        "4cddbab86de85e813e1ff96663f25e18439d7dd1100882284481edda632a1afa"
+      ],
+      "replaced_requests": 8,
+      "first_request": 84,
+      "matched_samples": 106,
+      "opened_nodes": 13,
+      "heated": {
+        "heat_s": 0.7999999999999989,
+        "peak_au": 2.2137937506721066,
+        "nerve_peak_au": 0.0004959518442202641,
+        "final_rate_au_s": 2.150218699040569,
+        "total_issued_au": 97.76745815635432,
+        "max_mass_residual_au": 4.689582056016661e-13,
+        "max_pressure_residual": 3.4139358007223564e-15
+      },
+      "control": {
+        "heat_s": 0.0,
+        "peak_au": 0.0,
+        "nerve_peak_au": 0.0,
+        "final_rate_au_s": 18.718928035306906,
+        "total_issued_au": 124.58867636593126,
+        "max_mass_residual_au": 6.394884621840902e-13,
+        "max_pressure_residual": 1.27675647831893e-15
+      }
+    },
+    {
+      "case": "056",
+      "lag_ms": 100,
+      "asset": "27b5b1ab8d403150cb1f62b6b59313738e2b383f31d8c84ba783e5b6bb38a028",
+      "digests": [
+        "ea50f20606860f765da6350f80522de352a692ec2caef56a143b6d0e2292c5ea",
+        "934157545d2caf657bb5363cbce654f9037c78b98642bcf10864b930f8af0440"
+      ],
+      "replaced_requests": 8,
+      "first_request": 84,
+      "matched_samples": 106,
+      "opened_nodes": 13,
+      "heated": {
+        "heat_s": 0.8000000000000007,
+        "peak_au": 2.213793750672109,
+        "nerve_peak_au": 0.00048529711198657847,
+        "final_rate_au_s": 2.150218699040556,
+        "total_issued_au": 97.55243628645013,
+        "max_mass_residual_au": 4.547473508864641e-13,
+        "max_pressure_residual": 3.039235529911366e-15
+      },
+      "control": {
+        "heat_s": 0.0,
+        "peak_au": 0.0,
+        "nerve_peak_au": 0.0,
+        "final_rate_au_s": 18.718928035306906,
+        "total_issued_au": 122.71678356240056,
+        "max_mass_residual_au": 6.252776074688882e-13,
+        "max_pressure_residual": 1.27675647831893e-15
+      }
+    },
+    {
+      "case": "113",
+      "lag_ms": 0,
+      "asset": "8a2eb170e57d7e6630cfc93a2f5766bd625b2f742c8f37e64a903a9a609b9ee4",
+      "digests": [
+        "0676ae37d4c1ce2a19720c41b5eb89457cb4a5842c4b629dd57e89df168e5be2",
+        "8baad34354231b4c2a09e24d7006f289a3c5dc070ad5ba6f2f4d22b92e3fa18b"
+      ],
+      "replaced_requests": 8,
+      "first_request": 53,
+      "matched_samples": 106,
+      "opened_nodes": 13,
+      "heated": {
+        "heat_s": 0.7999999999999998,
+        "peak_au": 2.213839172030925,
+        "nerve_peak_au": 0.00019683030149161352,
+        "final_rate_au_s": 2.2373716957243652,
+        "total_issued_au": 79.09316400486894,
+        "max_mass_residual_au": 7.105427357601002e-13,
+        "max_pressure_residual": 3.2751579226442118e-15
+      },
+      "control": {
+        "heat_s": 0.0,
+        "peak_au": 0.0,
+        "nerve_peak_au": 0.0,
+        "final_rate_au_s": 18.718928035306906,
+        "total_issued_au": 156.86823295941042,
+        "max_mass_residual_au": 9.379164112033322e-13,
+        "max_pressure_residual": 1.27675647831893e-15
+      }
+    },
+    {
+      "case": "113",
+      "lag_ms": 100,
+      "asset": "8a2eb170e57d7e6630cfc93a2f5766bd625b2f742c8f37e64a903a9a609b9ee4",
+      "digests": [
+        "f660b7575a0e506ea700147e5845a14e4c4cd2013fbf05176eab0de204cecfab",
+        "e04272b8cfa3a54452e2a2f4e9a2b21de7460de802691ff28bf75fdd25739e1a"
+      ],
+      "replaced_requests": 8,
+      "first_request": 53,
+      "matched_samples": 106,
+      "opened_nodes": 13,
+      "heated": {
+        "heat_s": 0.8000000000000007,
+        "peak_au": 2.2138391720309265,
+        "nerve_peak_au": 0.00019683030149161374,
+        "final_rate_au_s": 2.237371695724357,
+        "total_issued_au": 78.86942683529651,
+        "max_mass_residual_au": 7.247535904753022e-13,
+        "max_pressure_residual": 3.497202527569243e-15
+      },
+      "control": {
+        "heat_s": 0.0,
+        "peak_au": 0.0,
+        "nerve_peak_au": 0.0,
+        "final_rate_au_s": 18.718928035306906,
+        "total_issued_au": 154.9963401558797,
+        "max_mass_residual_au": 8.810729923425242e-13,
+        "max_pressure_residual": 1.27675647831893e-15
+      }
+    },
+    {
+      "case": "254",
+      "lag_ms": 0,
+      "asset": "3a08010c1434a6e82d1c1ddfe0b66da7bd5975655366925fa935e3d1560f5b3d",
+      "digests": [
+        "767f8d67ecece8a4a134c484f6a4157c55d4756ff41c1ad351a20d1336205440",
+        "939a2e3578690a685d66cb374281a3a42127180e67ce02c72dbce5d475c7f83d"
+      ],
+      "replaced_requests": 8,
+      "first_request": 64,
+      "matched_samples": 106,
+      "opened_nodes": 13,
+      "heated": {
+        "heat_s": 0.8000000000000007,
+        "peak_au": 2.2137732166147592,
+        "nerve_peak_au": 9.363096784809107e-06,
+        "final_rate_au_s": 3.1554327041945496,
+        "total_issued_au": 87.017735645614,
+        "max_mass_residual_au": 5.968558980384842e-13,
+        "max_pressure_residual": 3.4416913763379853e-15
+      },
+      "control": {
+        "heat_s": 0.0,
+        "peak_au": 0.0,
+        "nerve_peak_au": 0.0,
+        "final_rate_au_s": 18.718928035306906,
+        "total_issued_au": 143.13157386294128,
+        "max_mass_residual_au": 6.963318810448982e-13,
+        "max_pressure_residual": 1.27675647831893e-15
+      }
+    },
+    {
+      "case": "254",
+      "lag_ms": 100,
+      "asset": "3a08010c1434a6e82d1c1ddfe0b66da7bd5975655366925fa935e3d1560f5b3d",
+      "digests": [
+        "9baeaf22e6ff6faf2d72d011b789a0e57a5e241b766aad6f284211acfe97ee1f",
+        "11a620f7f61c7b4d313647c1a40d14b3329d6de2a109748020a20c8d36b7fd74"
+      ],
+      "replaced_requests": 8,
+      "first_request": 64,
+      "matched_samples": 106,
+      "opened_nodes": 13,
+      "heated": {
+        "heat_s": 0.7999999999999998,
+        "peak_au": 2.213773216614758,
+        "nerve_peak_au": 9.338361566630071e-06,
+        "final_rate_au_s": 3.155432704194574,
+        "total_issued_au": 86.70219237519461,
+        "max_mass_residual_au": 6.821210263296962e-13,
+        "max_pressure_residual": 3.4416913763379853e-15
+      },
+      "control": {
+        "heat_s": 0.0,
+        "peak_au": 0.0,
+        "nerve_peak_au": 0.0,
+        "final_rate_au_s": 18.718928035306906,
+        "total_issued_au": 141.2596810594106,
+        "max_mass_residual_au": 8.242295734817162e-13,
+        "max_pressure_residual": 1.27675647831893e-15
+      }
+    },
+    {
+      "case": "111",
+      "lag_ms": 0,
+      "asset": "2b109db893af57767d1633b28e82443010b023aeb9161f3d4f44f23c559320af",
+      "digests": [
+        "ecbf489f0806f58c26dba9d23885de45a4b5fa6867222b774f4b56ff98a7334c",
+        "a0848d22d7a6786cd8fd0a1c28999c2c631b1f975fd98d5fabda2a3d985e1f93"
+      ],
+      "replaced_requests": 8,
+      "first_request": 64,
+      "matched_samples": 106,
+      "opened_nodes": 13,
+      "heated": {
+        "heat_s": 0.8000000000000007,
+        "peak_au": 2.2139409587088767,
+        "nerve_peak_au": 9.235406422979844e-05,
+        "final_rate_au_s": 3.083906071056725,
+        "total_issued_au": 87.14550453842483,
+        "max_mass_residual_au": 1.7763568394002505e-13,
+        "max_pressure_residual": 2.9837243786801082e-15
+      },
+      "control": {
+        "heat_s": 0.0,
+        "peak_au": 0.0,
+        "nerve_peak_au": 0.0,
+        "final_rate_au_s": 18.718928035306906,
+        "total_issued_au": 143.50399221499046,
+        "max_mass_residual_au": 6.963318810448982e-13,
+        "max_pressure_residual": 1.27675647831893e-15
+      }
+    },
+    {
+      "case": "111",
+      "lag_ms": 100,
+      "asset": "2b109db893af57767d1633b28e82443010b023aeb9161f3d4f44f23c559320af",
+      "digests": [
+        "cb3aa05034e004fe36a190ec9235a024d5762723f8b029f0ec3e646ab7cfb164",
+        "a4bac8ed0e13f84fe56b4ead30872d7713a13ec28f2591180ae5e4e8860b58e6"
+      ],
+      "replaced_requests": 8,
+      "first_request": 64,
+      "matched_samples": 106,
+      "opened_nodes": 13,
+      "heated": {
+        "heat_s": 0.7999999999999998,
+        "peak_au": 2.2139409587088745,
+        "nerve_peak_au": 9.235406422979835e-05,
+        "final_rate_au_s": 3.0839060710567496,
+        "total_issued_au": 86.83711393131921,
+        "max_mass_residual_au": 1.7053025658242404e-13,
+        "max_pressure_residual": 3.469446951953614e-15
+      },
+      "control": {
+        "heat_s": 0.0,
+        "peak_au": 0.0,
+        "nerve_peak_au": 0.0,
+        "final_rate_au_s": 18.718928035306906,
+        "total_issued_au": 141.63209941145976,
+        "max_mass_residual_au": 5.968558980384842e-13,
+        "max_pressure_residual": 1.27675647831893e-15
+      }
+    },
+    {
+      "case": "122",
+      "lag_ms": 0,
+      "asset": "8e30bc4a63eb80bf1f82fd449ecd87e7f5acdb5953c94c94cb6537ee4f90f09e",
+      "digests": [
+        "5da565e588eece05b34330d2bc6423e11cd6be6777b6c998e2785e367d45a948",
+        "619e091025072b82a0442dd91e8e1fb3c03642677197b56d0129687778f38d36"
+      ],
+      "replaced_requests": 8,
+      "first_request": 74,
+      "matched_samples": 106,
+      "opened_nodes": 13,
+      "heated": {
+        "heat_s": 0.7999999999999998,
+        "peak_au": 2.2257558723271775,
+        "nerve_peak_au": 8.109910577404735e-05,
+        "final_rate_au_s": 2.4557856437490586,
+        "total_issued_au": 91.71842285817777,
+        "max_mass_residual_au": 7.673861546209082e-13,
+        "max_pressure_residual": 2.4424906541753444e-15
+      },
+      "control": {
+        "heat_s": 0.0,
+        "peak_au": 0.0,
+        "nerve_peak_au": 0.0,
+        "final_rate_au_s": 18.718928035306906,
+        "total_issued_au": 134.13240590141712,
+        "max_mass_residual_au": 7.247535904753022e-13,
+        "max_pressure_residual": 1.27675647831893e-15
+      }
+    },
+    {
+      "case": "122",
+      "lag_ms": 100,
+      "asset": "8e30bc4a63eb80bf1f82fd449ecd87e7f5acdb5953c94c94cb6537ee4f90f09e",
+      "digests": [
+        "8873af03f78c465b86f38823ea36eab8cb2c24d47cdb1c9215d477804bf42615",
+        "b74210877fdb96bf2a5bf262cf0636e8da5b67520cfaa32142e2e1b76661f651"
+      ],
+      "replaced_requests": 8,
+      "first_request": 74,
+      "matched_samples": 106,
+      "opened_nodes": 13,
+      "heated": {
+        "heat_s": 0.7999999999999989,
+        "peak_au": 2.2257558723271766,
+        "nerve_peak_au": 8.01707522275634e-05,
+        "final_rate_au_s": 2.4557856437490684,
+        "total_issued_au": 91.47284429380285,
+        "max_mass_residual_au": 5.968558980384842e-13,
+        "max_pressure_residual": 2.6645352591003757e-15
+      },
+      "control": {
+        "heat_s": 0.0,
+        "peak_au": 0.0,
+        "nerve_peak_au": 0.0,
+        "final_rate_au_s": 18.718928035306906,
+        "total_issued_au": 132.26051309788642,
+        "max_mass_residual_au": 7.105427357601002e-13,
+        "max_pressure_residual": 1.27675647831893e-15
+      }
+    }
+  ]
+}

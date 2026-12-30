@@ -349,24 +349,7 @@ class Service:
         else:
             project, index, compare = d["project"], d["index"], d["compare"]
             if op == "control":
-                base = e.trace(project, 0)
-                check(project["policy"] in ("contact", "rig_access", "rig_partial"))
-                count = next(
-                    (i for i, row in enumerate(base[1:]) if row["request"] != "drill"),
-                    MAX_STEPS,
-                )
-                edit = dict(parent=0, start=0, count=count, action="hold")
-                compare = next(
-                    (
-                        i
-                        for i, node in enumerate(project["paths"])
-                        if edit.items() <= node.items()
-                    ),
-                    None,
-                )
-                if compare is None:
-                    project = e.fork(project, **edit)
-                    compare = len(project["paths"]) - 1
+                project, compare = e.control(project)
                 index = 0
             elif op == "fork":
                 project = e.fork(project, index, tick, d["count"], d["action"])

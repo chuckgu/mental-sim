@@ -87,6 +87,7 @@ export function findings(f) {
     (r) => tools[r.tool],
   );
   first((r) => r.heating_s > 0, L("가열 시작", "Heat applied"), "info");
+  first((r) => r.command === "rinse", L("세척 시작", "Rinse applied"), "info");
   first(
     (r) => r.first_touch != null,
     L("탐침 · 인대 접촉", "Probe touched ligament"),
@@ -179,7 +180,10 @@ export function paintInspector(f, tab, currentKey, reset) {
       : ref
         ? `<span class="warn">${L("경보", "Alert")} ${fmt(ref, 1)} N</span>`
         : time(f.tick);
-    const list = ["coverage", "cut", "spill", layer ? "ligament_load" : "leak", "nerve", "heat"];
+    const list =
+      f.project.policy === "rig_heat"
+        ? ["coverage", "spill", "issued", "leak", "nerve_heat", "heat"]
+        : ["coverage", "cut", "spill", layer ? "ligament_load" : "leak", "nerve", "heat"];
     if (key === "ligament_load") list[3] = "force";
     $("measures").innerHTML = list
       .map(

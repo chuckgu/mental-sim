@@ -325,6 +325,26 @@ class Runtime:
         edit["digest"] = evidence(self._run(*self._parse(result))[-1])
         return result
 
+    def control(self, project):
+        """Pair the original with a matched no-cut or no-heat request interval."""
+        rows = self.trace(project, 0)
+        policy = project["policy"]
+        if policy == "rig_heat":
+            target = "heat"
+        elif policy in ("contact", "rig_access", "rig_partial"):
+            target = "drill"
+        else:
+            raise ValueError("No matched control for this policy")
+        steps = [i for i, row in enumerate(rows[1:]) if row["request"] == target]
+        if not steps:
+            raise ValueError("The requested action is outside the trial horizon")
+        check(steps[-1] - steps[0] + 1 == len(steps))
+        edit = dict(parent=0, start=steps[0], count=len(steps), action="hold")
+        for i, node in enumerate(project["paths"]):
+            if edit.items() <= node.items():
+                return project, i
+        return self.fork(project, **edit), len(project["paths"])
+
     def trace(self, project, index):
         paths = self.validate(project)
         check(integer(index, 0, len(paths) - 1))

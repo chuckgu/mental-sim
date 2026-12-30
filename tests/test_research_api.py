@@ -167,5 +167,37 @@ class ResearchAPI(unittest.TestCase):
         self.assertEqual(b["index"], 0)
         self.assertEqual(b["compare"], 1)
 
+    def test_heat_control_preserves_path_and_rinse_with_latency(self):
+        a = self.api("open", case="005", policy="rig_heat", lag=1, tick=0, focus=True)
+        doc = {k: a[k] for k in ("project", "tick", "index", "compare")}
+        b = self.api("control", **doc)
+        self.assertEqual(b["project"]["paths"][0], a["project"]["paths"][0])
+        self.assertEqual(b["trace"], a["trace"])
+        self.assertEqual(b["fields"]["y_mm"], b["stats"]["y"])
+        self.assertEqual(len(b["fields"]["edges"]), 24)
+        self.assertGreater(b["trace"][-1]["peak_heat"], 0)
+        self.assertEqual(b["other"][-1]["peak_heat"], 0)
+        self.assertLess(b["trace"][-1]["leak"], b["other"][-1]["leak"])
+        self.assertEqual(sum(row["request"] == "heat" for row in b["trace"]), 8)
+        for first, second in zip(b["trace"], b["other"], strict=True):
+            self.assertEqual(
+                second["request"],
+                "hold" if first["request"] == "heat" else first["request"],
+            )
+            for field in [
+                "x",
+                "y",
+                "z",
+                "cut",
+                "spill",
+                "ligament_load",
+                "openings",
+                "tool",
+            ]:
+                self.assertEqual(first[field], second[field])
+        repeat = self.api("control", **{k: b[k] for k in doc})
+        self.assertEqual(repeat["project"], b["project"])
+        self.assertEqual(repeat["compare"], 1)
+
 
 http_client = http.client.HTTPConnection

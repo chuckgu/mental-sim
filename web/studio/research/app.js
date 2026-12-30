@@ -304,7 +304,14 @@ function readout(f, reset = false) {
     );
     show("interface", f.focus !== null);
     show("jump", f.focus != null);
-    show("control", ["rig_access", "contact", "rig_partial"].includes(f.project.policy));
+    const heat = f.project.policy === "rig_heat";
+    const eligible = heat
+      ? f.trace.some((r) => r.request === "heat") || f.other?.some((r) => r.request === "heat")
+      : ["rig_access", "contact", "rig_partial"].includes(f.project.policy);
+    show("control", !!eligible);
+    $("control").querySelector("span").textContent = heat
+      ? L("비가열 비교", "No-heat control")
+      : L("무절삭 비교", "No-cut control");
     if (typeof r[s.metric] !== "number") s.metric = "force";
   }
   paintInspector(f, s.panel, s.metric, reset);
@@ -379,9 +386,17 @@ async function load(op, args, opts = {}) {
     }
     if (op === "fork" || op === "control") {
       s.dirty = true;
-      if (op === "control") s.view?.changeView("interface");
+      if (op === "control") {
+        const heat = f.project.policy === "rig_heat";
+        s.view?.changeView(heat ? "response" : "interface");
+        s.panel = "signals";
+        s.metric = heat ? "leak" : "ligament_load";
+      }
     }
-    if (op === "open" || op === "record") s.panel = "signals";
+    if (op === "open" || op === "record") {
+      s.panel = "signals";
+      s.metric = f.project.policy === "rig_heat" ? "leak" : "force";
+    }
     if (f.other && op !== "frame") s.view?.overlayOn(true);
     if (!f.other && op !== "frame") s.view?.overlayOn(false);
     s.packet = f;

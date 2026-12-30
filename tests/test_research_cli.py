@@ -88,6 +88,19 @@ class Participant(unittest.TestCase):
                 ]
             )
 
+    def test_paired_heat_control_project_is_portable(self):
+        original = self.root / "heat.json"
+        pair = self.root / "pair.json"
+        report = self.root / "report.json"
+        self.invoke("run", "--policy", "rig_heat", "--out", original)
+        self.invoke("control", original, "--tick", "87", "--out", pair)
+        doc = json.loads(pair.read_text())
+        self.assertEqual((doc["index"], doc["compare"], doc["tick"]), (0, 1, 87))
+        self.invoke("replay", pair, "--out", report)
+        first, control = json.loads(report.read_text())["scores"]
+        self.assertEqual(first["cut"], control["cut"])
+        self.assertLess(first["leak"], control["leak"])
+
     def test_bad_submission_does_not_touch_store(self):
         path = self.root / "bad.json"
         path.write_text('{"agent":"a", "agent":"b"}')

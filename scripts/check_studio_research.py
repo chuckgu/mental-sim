@@ -212,6 +212,27 @@ def check(browser, port, folder=None, axe=None):
     assert branched["index"] == 1 and len(branched["project"]["paths"]) == 2
     save("L4 branch")
     goto("setup")
+    click("preset-heat")
+    click("create")
+    wait_scene(87, "rig_heat")
+    click("control")
+    until("document.getElementById('compare').value==='1'")
+    wait_scene(87, "rig_heat", "A")
+    assert get("#metric").input_value() == "leak"
+    assert int(get("#flowSeal").inner_text()) > 0
+    assert get("#gl").get_attribute("data-flow") == "on"
+    shot("heat", True)
+    get("#path").select_option("1")
+    wait_scene(87, "rig_heat", "B")
+    assert int(get("#flowSeal").inner_text()) == 0
+    shot("unheated")
+    click("start")
+    wait_scene(0)
+    click("cut")
+    get("#goalKey").wait_for()
+    shot("target")
+    save("L4 heat")
+    goto("setup")
     get("#rigFile").set_input_files("benchmarks/synthetic-fit.json")
     click("applyRig")
     get("#create:enabled").wait_for()

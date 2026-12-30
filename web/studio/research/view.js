@@ -618,22 +618,32 @@ function updateOverlay(f) {
     );
   }
   if (f.other) {
-    const r = f.other[f.tick];
-    const proxy = object(
-      new THREE.SphereGeometry(r.tool_radius ?? (r.tool === "probe" ? 0.73 : 1.65), 24, 16),
-      new THREE.MeshBasicMaterial({
-        color: 0xffae57,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.38,
-        depthTest: false,
-      }),
-      overlay,
-    );
-    proxy.position.set(r.x, r.y, r.z);
-    proxy.renderOrder = 9;
-    proxy.scale.z = r.tool_aspect ?? 1;
-    if (f.pose) proxy.quaternion.copy(tool.quaternion);
+    const r = f.other[f.tick],
+      self = f.trace[f.tick];
+    const samePose = r.tool === self.tool && Math.hypot(r.x - self.x, r.y - self.y, r.z - self.z) < 0.01;
+    if (!samePose) {
+      const proxy = object(
+        new THREE.SphereGeometry(r.tool_radius ?? (r.tool === "probe" ? 0.73 : 1.65), 24, 16),
+        new THREE.MeshBasicMaterial({
+          color: 0xffae57,
+          wireframe: true,
+          transparent: true,
+          opacity: 0.38,
+          depthTest: false,
+        }),
+        overlay,
+      );
+      proxy.position.set(r.x, r.y, r.z);
+      proxy.renderOrder = 9;
+      proxy.scale.z = r.tool_aspect ?? 1;
+      if (f.pose) proxy.quaternion.copy(tool.quaternion);
+    }
+    if (
+      f.other.every(
+        (r, i) => Math.hypot(r.x - f.trace[i].x, r.y - f.trace[i].y, r.z - f.trace[i].z) < 0.01,
+      )
+    )
+      return;
     plotLine(
       f.other.map((p) => V(p.x, p.y, p.z)),
       0xffb661,
