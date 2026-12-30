@@ -9,7 +9,8 @@ from dataclasses import dataclass
 
 import numpy as np
 from scipy import sparse
-from scipy.sparse.linalg import splu
+
+from drillbench.studio.tetra_solid import descent as _descent
 
 
 @dataclass(frozen=True, slots=True)
@@ -21,34 +22,6 @@ class Equilibrium:
     residual_n: float
     constraint_mm: float
     iterations: int
-
-
-def _descent(a, rhs):
-    """Apply a positive shift only to a trial step, never to the residual."""
-    scale = np.max(np.abs(a.diagonal()))
-    for shift in (0.0, 1e-6, 1e-4, 1e-3, 0.01, 0.1, 1.0, 10.0):
-        h = (
-            a
-            if shift == 0
-            else a + sparse.eye(a.shape[0], format="csc") * (shift * scale)
-        )
-        try:
-            factor = splu(
-                h,
-                permc_spec="MMD_AT_PLUS_A",
-                diag_pivot_thresh=0.0,
-                options={"SymmetricMode": True},
-            )
-        except RuntimeError:
-            continue
-        if (factor.U.diagonal() <= 0).any() or not np.array_equal(
-            factor.perm_r, factor.perm_c
-        ):
-            continue
-        dx = factor.solve(rhs)
-        if np.isfinite(dx).all() and dx @ rhs > 0:
-            return dx
-    raise ArithmeticError("No descending constrained direction")
 
 
 class Constraint:

@@ -1,27 +1,16 @@
 """Independent checks of a synthetic indentation experiment in physical units."""
 
-from dataclasses import dataclass
 import math
 
 import numpy as np
 
-
-@dataclass(frozen=True, slots=True)
-class Elastic:
-    """Isotropic reference coupon. No tissue stiffness is inferred from video."""
-
-    kpa: float = 100.0
-    nu: float = 0.45
-
-    def __post_init__(self):
-        if not math.isfinite(self.kpa) or self.kpa <= 0 or not 0.0 <= self.nu < 0.5:
-            raise ValueError("Expected finite stiffness and compressible elasticity")
-
-    @property
-    def lame_pa(self):
-        u = self.nu
-        mu = 1000 * self.kpa / (2 * (1 + u))
-        return mu, 2 * mu * u / (1 - 2 * u)
+from drillbench.studio.tetra_mesh import (
+    Elastic as Elastic,
+    Fixture as Fixture,
+    bricks as bricks,
+    orient as orient,
+    _edges,
+)
 
 
 def hertz_n(material, radius_mm, depth_mm):
@@ -62,11 +51,6 @@ def reaction(points_m, centre_m, radius_m, stiffness_n_m):
         raise ValueError("Degenerate sphere contact")
     hit = d < radius_m
     return (stiffness_n_m * (radius_m / d[hit] - 1)) @ v[hit]
-
-
-def _edges(x, cells):
-    points = x[cells]
-    return (points[:, 1:] - points[:, :1]).transpose((0, 2, 1))
 
 
 class Support:
@@ -129,57 +113,6 @@ class Support:
         cof = j[:, None, None] * np.linalg.inv(f).transpose((0, 2, 1))
         stress = mu * f + ((lam + mu) * (j - 1) - mu)[:, None, None] * cof
         return np.einsum("nij,nj->i", stress, self.gradient)
-
-
-@dataclass(frozen=True, slots=True)
-class Fixture:
-    """Millimetre geometry. The sphere centre moves down the line x=y=0."""
-
-    points_mm: np.ndarray
-    cells: np.ndarray
-    fixed: np.ndarray
-    density_kg_m3: float = 1142.0
-    node_radius_mm: float = 0.0
-
-    def touch_z(self, radius_mm):
-        radial2 = (self.points_mm[:, :2] ** 2).sum(axis=1)
-        z2 = (radius_mm + self.node_radius_mm) ** 2 - radial2
-        inside = z2 >= 0
-        if not inside.any():
-            raise ValueError("No point under the tip")
-        return float(np.max(self.points_mm[inside, 2] + np.sqrt(z2[inside])))
-
-
-def orient(p, cells):
-    """Force a positive reference volume without changing cell connectivity."""
-    e = np.asarray(cells, np.int32).reshape((-1, 4)).copy()
-    det = np.linalg.det(_edges(np.asarray(p, float), e))
-    if np.any(abs(det) < 1e-10):
-        raise ValueError("Degenerate tetrahedron")
-    flip = det < 0
-    e[flip, :2] = e[flip, 1::-1]
-    return e
-
-
-def bricks(nodes):
-    """Split each brick into a central tetrahedron and four corner pyramids.
-
-    Alternating parity gives every shared quad a matching diagonal.
-    """
-    points = np.asarray(nodes, np.int32)
-    ijk = np.indices(np.subtract(points.shape, 1), dtype=np.int32).reshape(3, -1).T
-    parity = ijk.sum(axis=1) % 2
-    corners = np.indices((2, 2, 2), dtype=np.int32).reshape(3, -1).T
-    grid = points[tuple((ijk[:, None, :] + corners).transpose(2, 0, 1))]
-    group = np.arange(8)[corners.sum(axis=1) % 2 == 0]
-    ids = np.empty((5, 4), np.int32)
-    ids[0] = group
-    ids[1:, 0] = 7 - group
-    ids[1:, 1:] = ids[1:, :1] ^ [1, 2, 4]
-    # Reflect one axis in odd bricks.
-    return np.take_along_axis(
-        grid, ids.reshape(1, -1) ^ parity[:, None], axis=1
-    ).reshape(-1, 4)
 
 
 def block(pitch_mm=0.5, width_mm=10.0, thickness_mm=10.0):

@@ -6,51 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .indentation import Fixture, bricks, orient
-
-
-def _spokes(n, m):
-    """Consistent triangulation of extruded fans, including the ring seam."""
-    result = []
-    for j in range(n - 1):
-        base = j * (m + 1)
-        for i in range(m):
-            a, b = sorted((base + i, base + (i + 1) % m))
-            c = base + m
-            d, e, f = (v + m + 1 for v in (a, b, c))
-            result.extend(((a, b, c, f), (a, b, e, f), (a, d, e, f)))
-    return result
-
-
-def volume(tissue):
-    p = tissue.rest.copy()
-    fixed = tissue.fixed.copy()
-    radius = float(tissue.props[0, 1])
-    if not np.all(tissue.props[:, 1] == radius):
-        raise ValueError("Reference assumes one contact radius per structure")
-    if tissue.name == "ligament":
-        cells = bricks(np.arange(len(p)).reshape(2, 21, 22))
-        density = 1142.0
-    elif tissue.name == "dura":
-        # Hollow legacy surface. An inward 0.32 mm wall is a modelling assumption.
-        outer = p.reshape(22, 24, 3)
-        radial = outer - outer.mean(axis=1, keepdims=True)
-        inner = outer - 0.32 * radial / np.linalg.norm(radial, axis=-1, keepdims=True)
-        p = np.concatenate((p, inner.reshape(-1, 3)))
-        fixed = np.tile(fixed, 2)
-        ring = np.arange(len(p)).reshape(2, 22, 24)
-        cells = bricks(np.concatenate((ring, ring[:, :, :1]), axis=2))
-        density = 1174.0
-    elif tissue.name == "nerve":
-        cells = _spokes(25, 10)
-        density = 1075.0
-    elif tissue.name == "muscle":
-        cells = _spokes(20, 14)
-        # Use the same reference density as the block for this artificial flank.
-        density = 1142.0
-    else:
-        raise ValueError("Unknown reference")
-    return Fixture(p, orient(p, cells), fixed, density, radius)
+from drillbench.studio.tetra_mesh import Fixture, volume as volume
 
 
 def _digest(arrays):
