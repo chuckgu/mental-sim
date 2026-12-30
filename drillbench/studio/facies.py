@@ -15,7 +15,7 @@ from ..spine.export import b64
 from .cloud import DEPOSITED, MINERAL
 from .lamina import TOP
 from .struts import STRUT_MM, _gap, _ramp, piece, struts
-from .veil import _at, _splat
+from .veil import _at, splat
 
 # No gradients are needed here. Without them, and with loops kept as loops, the
 # first picture after an installation waits seconds for its kernel, not a minute.
@@ -304,24 +304,9 @@ def powder(source, snap, device):
     here &= source.phase[snap.ids] == MINERAL
     ids = snap.ids[here]
     area = 1.5 * source.volume_mm3[ids] / source.diameter_mm[ids]
+    every = np.ones(len(ids), dtype=int)
     with wp.ScopedDevice(device):
-        dust, unused = (wp.zeros((COUNT,) * 3, dtype=float) for _ in range(2))
-        if len(ids):
-            wp.launch(
-                _splat,
-                dim=len(ids),
-                inputs=[
-                    wp.array(snap.xyz[here], dtype=wp.vec3),
-                    wp.array(area / CELL**3, dtype=float),
-                    wp.ones(len(ids), dtype=int),
-                    LOW,
-                    CELL,
-                    dust,
-                    unused,
-                ],
-                record_tape=False,
-            )
-    return dust
+        return splat(snap.xyz[here], area / CELL**3, every, COUNT, CELL)[0]
 
 
 def dress(rgb, tags, buffers, device, *, tip, axis, radius, lamina, turning, dust=None):

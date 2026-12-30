@@ -144,6 +144,9 @@ class Picture(unittest.TestCase):
         uv, z = project(TOP + np.array([[-3.0, 2.0, 0.0]]))
         miss = np.linalg.norm(moved[:, ::-1] - uv[0], axis=1) * z[0] / FOCAL
         self.assertLess(np.quantile(miss, 0.99), 3.0)
+        for _ in range(3):
+            again = powder(source, snap, self.scope.device)
+            np.testing.assert_array_equal(again.numpy(), dust.numpy())
         source.phase[:] = MARROW
         self.assertEqual(
             float(powder(source, snap, self.scope.device).numpy().sum()), 0.0

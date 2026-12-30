@@ -1,9 +1,9 @@
 """Does the code at hand still compute the published episodes of l4-laminotomy/1?
 
-The table keeps a digest of every command, measurement and observation, so an
-episode can be run again and compared bit for bit without the old record. With
-`--note` the table then lists this state of the code. The evaluation page treats
-results computed with it like the published ones.
+The table keeps a digest of every command, measurement and signal, so an episode
+can be run again and compared bit for bit without the old record. With `--note`
+the table then lists this state of the code. The evaluation page treats results
+computed with it like the published ones.
 """
 
 from argparse import ArgumentParser

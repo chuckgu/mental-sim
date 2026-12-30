@@ -44,9 +44,14 @@ FACTS = (
 
 
 def steps(body):
-    """Digest of every command, measurement and observation, without the clock on
-    the wall. The same code on the same device gives it again."""
-    return digest({k: body[k] for k in ("trace", "seen")})[:16]
+    """Digest of every command, measurement and signal, without the clock on the
+    wall. The same code on the same device gives it again.
+
+    Pictures do not count. The first main runs added powder in decimals, so that a
+    few pixels ended in another digit every time.
+    """
+    signals = [x.split(":")[0] for x in body["seen"]]
+    return digest(dict(trace=body["trace"], seen=signals))[:16]
 
 
 def episode(record):

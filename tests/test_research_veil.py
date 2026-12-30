@@ -93,6 +93,16 @@ class VeilTests(unittest.TestCase):
         self.assertLess(abs(drawn - measured), 0.02)
         self.assertGreater(ROI.sum(), 5000)
 
+    def test_a_picture_repeats_bit_for_bit(self):
+        # Tens of thousands of packets reach each sum in another order every time.
+        s = cloud(60000, volume=4.0e-6)
+        wall = np.full((SIZE, SIZE), 25.0, np.float32)
+        grey = np.full((SIZE, SIZE, 3), 0.5, np.float32)
+        first = underwater(s, frame(s), grey, wall, 0.0, self.device)
+        for _ in range(4):
+            again = underwater(s, frame(s), grey, wall, 0.0, self.device)
+            np.testing.assert_array_equal(again, first)
+
     def test_haze_ends_at_the_surface_of_its_own_pixel(self):
         # Constant extinction inside the box and a step in depth at one column.
         n = 45

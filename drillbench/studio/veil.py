@@ -23,6 +23,7 @@ FINE_MM = 0.09  # below this a single particle is smaller than a pixel
 COUNT, CELL = 49, 1.0 / 3.0  # display lattice over the liquid chamber
 LOW = -0.5 * COUNT * CELL
 STEP_MM = 0.2
+WHOLE = 2.0**32  # parts of one unit of density. Sums of whole numbers repeat.
 PALE = (0.83, 0.80, 0.72)
 OCHRE = (0.77, 0.46, 0.19)
 STAIN = tuple(a + REDUCED_MM for a in ABSORPTION_MM)  # RGB, per mm of whole blood
@@ -44,8 +45,8 @@ def _splat(
     mineral: wp.array(dtype=int),
     low: float,
     h: float,
-    dust: wp.array3d(dtype=float),
-    fat: wp.array3d(dtype=float),
+    dust: wp.array3d(dtype=wp.int64),
+    fat: wp.array3d(dtype=wp.int64),
 ):
     # Quadratic B-spline. Shares beyond a wall fold back, so area is kept.
     i = wp.tid()
@@ -66,10 +67,41 @@ def _splat(
                     else:
                         w *= 0.5 * (1.5 - r) * (1.5 - r)
                     q[m] = wp.clamp(q[m], 0, end)
+                part = wp.int64(wp.round(wp.float64(w) * wp.float64(WHOLE)))
                 if mineral[i] == 1:
-                    wp.atomic_add(dust, q[0], q[1], q[2], w)
+                    wp.atomic_add(dust, q[0], q[1], q[2], part)
                 else:
-                    wp.atomic_add(fat, q[0], q[1], q[2], w)
+                    wp.atomic_add(fat, q[0], q[1], q[2], part)
+
+
+@wp.kernel
+def _level(parts: wp.array3d(dtype=wp.int64), field: wp.array3d(dtype=float)):
+    i, j, k = wp.tid()
+    field[i, j, k] = float(wp.float64(parts[i, j, k]) / wp.float64(WHOLE))
+
+
+def splat(xyz, density, mineral, count, h):
+    """Density of mineral and of the rest on a lattice of `count` cells a side.
+
+    The device adds in any order. Decimals would then end in other digits on
+    every run, and a picture of the same state would not repeat.
+    """
+    shape = (count,) * 3
+    parts = [wp.zeros(shape, dtype=wp.int64) for _ in range(2)]
+    fields = [wp.zeros(shape, dtype=float) for _ in range(2)]
+    if len(xyz):
+        inputs = [
+            wp.array(xyz, dtype=wp.vec3),
+            wp.array(density, dtype=float),
+            wp.array(mineral, dtype=int),
+            -0.5 * count * h,
+            h,
+            *parts,
+        ]
+        wp.launch(_splat, len(xyz), inputs=inputs, record_tape=False)
+        for a, b in zip(parts, fields, strict=True):
+            wp.launch(_level, shape, inputs=[a, b], record_tape=False)
+    return fields
 
 
 @wp.func
@@ -171,23 +203,7 @@ def _spread(source, ids, xyz):
     mineral = source.phase[ids] == MINERAL
     area = np.where(mineral, *QEXT) * 1.5
     area = area * source.volume_mm3[ids] / source.diameter_mm[ids]
-    dust, fat = (wp.zeros((COUNT,) * 3, dtype=float) for _ in range(2))
-    if len(ids):
-        wp.launch(
-            _splat,
-            len(ids),
-            inputs=[
-                wp.array(xyz, dtype=wp.vec3),
-                wp.array(area / CELL**3, dtype=float),
-                wp.array(mineral, dtype=int),
-                LOW,
-                CELL,
-                dust,
-                fat,
-            ],
-            record_tape=False,
-        )
-    return dust, fat
+    return splat(xyz, area / CELL**3, mineral, COUNT, CELL)
 
 
 def volume(source, snap, device):

@@ -216,6 +216,12 @@ class Sharing(unittest.TestCase):
             a, b = alone[name]["summary"], done[name]["summary"]
             self.assertEqual(a["verdict"], b["verdict"])
             self.assertEqual(a["time_s"], b["time_s"])
+        # A pixel that ends in another digit is no other episode. A signal is.
+        for half, same in ((0, False), (1, True)):
+            seen = [x.split(":") for x in done["long"]["seen"]]
+            seen[-1][half] = "?"
+            other = dict(done["long"], seen=[":".join(x) for x in seen])
+            self.assertEqual(report.steps(other) == report.steps(done["long"]), same)
         self.assertAlmostEqual(done["short"]["summary"]["time_s"], 0.2)
         self.assertAlmostEqual(done["long"]["summary"]["time_s"], 0.4)
 
