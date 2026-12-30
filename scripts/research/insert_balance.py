@@ -4,45 +4,18 @@ from argparse import ArgumentParser
 from dataclasses import asdict
 import hashlib
 import json
-import math
 from pathlib import Path
 
 import numpy as np
 
 from drillbench.studio.hydraulics import Supply
-from drillbench.studio.ligament import Contact, SITE_Z
+from drillbench.studio.ligament import Contact
 from drillbench.studio.window import ChamberInsert, prepare, SPAN, PARK_Z
-
-PROBE_Y = -1.38
-PROBE_Z = SITE_Z + 0.82
-
-
-def programme(incise, dt, *, hold_s=1.0):
-    """Straight segments in the certified through corridor, with exchange above the block."""
-    local = "blade" if incise else "sham"
-    here = (0.0, -SPAN, PARK_Z)
-    for mode, label, y, z, duration in (
-        (local, "approach", -SPAN, SITE_Z, 0.85),
-        (local, "traverse", SPAN, SITE_Z, 0.55),
-        (local, "withdraw", SPAN, PARK_Z, 0.85),
-        ("probe", "exchange", PROBE_Y, PARK_Z, 0.5),
-        ("probe", "lower", PROBE_Y, PROBE_Z, 0.75),
-        ("probe", "contact", PROBE_Y, PROBE_Z, hold_s),
-        ("probe", "lift", PROBE_Y, PARK_Z, 0.75),
-        ("probe", "inspect", PROBE_Y, PARK_Z, 0.5),
-    ):
-        end = (0.0, y, z)
-        n = round(duration / dt)
-        if n <= 0 or not math.isclose(n * dt, duration, abs_tol=1e-12):
-            raise ValueError("Segment does not fit the clock")
-        for j in range(1, n + 1):
-            pos = (
-                end
-                if j == n
-                else tuple(u + (v - u) * (j / n) for u, v in zip(here, end))
-            )
-            yield label, Contact(pos, mode), j == n
-        here = end
+from drillbench.studio.probe_path import (
+    programme,
+    PROBE_Y as PROBE_Y,
+    PROBE_Z as PROBE_Z,
+)
 
 
 def control(fixture, incise):
