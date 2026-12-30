@@ -155,3 +155,20 @@ class ThermalBench(TestCase):
         self.assertNotEqual(a.unload()["gap_mm"], b.unload()["gap_mm"])
         np.testing.assert_array_equal(a.water.kind.numpy(), b.water.kind.numpy())
         self.assertEqual(a.unload()["patency"], [1.0, 1.0])
+
+    def test_air_crossing_books_only_the_accepted_last_interval(self):
+        from drillbench.studio.occult import Rig, Feed
+
+        w = bench(cut=False)
+        w.water.circuit = Rig()
+        w.water.pressure = 0.001
+        w.mount()
+        q = w.move(TIP, Feed(50.0, -80.0, irrigation=False), power_w=10.0)
+        self.assertTrue(q.air)
+        self.assertGreater(q.dt_s, 0.0)
+        self.assertLess(q.dt_s, w.dt)
+        self.assertEqual(w.unload()["thermal_s"], q.dt_s)
+        self.assertAlmostEqual(w.unload()["electrical_j"], 10.0 * q.dt_s)
+        self.assertAlmostEqual(w.report()["time_s"], q.dt_s)
+        self.assertEqual(w.report()["pressure_mmhg"], 0.0)
+        self.assertRaises(ValueError, w.move, TIP)

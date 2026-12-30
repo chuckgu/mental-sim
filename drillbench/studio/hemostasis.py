@@ -54,6 +54,7 @@ class ThermalWindow(ChamberInsert):
 
     insert_type = Mounted
     carrier_type = Carrier
+    stop_at_air = True
 
     def __init__(self, access, *, backed=True, **kwargs):
         self.backing = support(access.box) if backed else None
@@ -135,14 +136,14 @@ class ThermalWindow(ChamberInsert):
                 raise ValueError("Electrical output requires a stationary tip")
             self.engage()
         q = super().move(contact, feed)
-        if t is not None:
+        if t is not None and q.dt_s > 0.0:
             if self._loaded is not None and self._loaded != contact:
                 self._loaded = None
                 t.cover(None)
-            t.advance(self.dt, power_w)
-            self.clock_s += self.dt
+            t.advance(q.dt_s, power_w)
+            self.clock_s += q.dt_s
             if power_w > 0:
-                self.heating_s += self.dt
+                self.heating_s += q.dt_s
             if self.heating_s > 0:
                 # Explicit feedback. Use this dose in the next hydraulic interval.
                 self.insert.attenuate(self.reader.sample(t.field.omega))

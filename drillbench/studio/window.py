@@ -221,6 +221,7 @@ class ChamberInsert:
 
     insert_type = Insert
     carrier_type = Blood
+    stop_at_air = False
 
     def __init__(
         self, access, *, initial=Contact((0.0, -SPAN, PARK_Z), "sham"), device=None
@@ -236,6 +237,7 @@ class ChamberInsert:
         self.vents = Vents(f, self.insert)
         self.pose = Boundary((0.0, 0.0, 18.0), mouth=PORTAL, irrigation=0.0)
         self.step_count = 0
+        self.last_interval = self.dt
         self.flux = np.zeros(6)
         self.requested = np.zeros(2)
         self.unavailable_s = np.zeros(2)
@@ -258,6 +260,8 @@ class ChamberInsert:
         return stock
 
     def move(self, contact, feed=Supply()):
+        if self.water.air:
+            raise ValueError("Terminated on air ingress")
         check_position(contact)
         a = self.current
         if a.mode != contact.mode and min(a.tip_mm[2], contact.tip_mm[2]) < PARK_Z:
@@ -276,12 +280,15 @@ class ChamberInsert:
             self.refresh()
         f = self.water
         flow = f.drive(feed, self.insert.outlets(), dt=self.dt)
-        if flow.air:
+        if flow.air and not self.stop_at_air:
             raise RuntimeError("Air ingress in cold fixture")
-        self.blood.advance(self.dt)
-        self.flux += f.outward * (self.dt / 60.0)
-        self.requested += np.array([flow.wall, flow.vein]) * (self.dt / 60.0)
-        self.unavailable_s += self.dt * (self.insert.cut & (f.areas[5:] == 0))
+        self.last_interval = dt = flow.dt_s
+        if dt == 0.0:
+            return flow
+        self.blood.advance(dt)
+        self.flux += f.outward * (dt / 60.0)
+        self.requested += np.array([flow.wall, flow.vein]) * (dt / 60.0)
+        self.unavailable_s += dt * (self.insert.cut & (f.areas[5:] == 0))
         self.max_flux_error = max(self.max_flux_error, f.flux_error)
         return flow
 
@@ -309,7 +316,11 @@ class ChamberInsert:
         ):
             raise RuntimeError("Inconsistent insert balance")
         return dict(
-            time_s=self.step_count * self.dt,
+            time_s=(
+                self.step_count * self.dt
+                if not self.water.air
+                else (self.step_count - 1) * self.dt + self.last_interval
+            ),
             gaps=self.insert.released_paths,
             occluded_s=self.unavailable_s.tolist(),
             network_balance=float(w.circuit.balance),
