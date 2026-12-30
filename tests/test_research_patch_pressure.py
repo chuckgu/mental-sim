@@ -78,3 +78,10 @@ class PressureGeometry(unittest.TestCase):
             Patch(f).integrate(p * np.nan)
         with self.assertRaises(ValueError):
             Patch(f).integrate(p).load_n(np.inf)
+
+    def test_extrema_use_intersections_at_the_patch_edge_including_partial_faces(self):
+        p, f = grid()
+        patch = Patch(f, (0.31, -0.22))
+        low, high = patch.heights(p)
+        self.assertAlmostEqual(low, 0.17 * (0.31 - 1.5) - 0.31 * (-0.22 + 1.5) - 6.0)
+        self.assertAlmostEqual(high, 0.17 * (0.31 + 1.5) - 0.31 * (-0.22 - 1.5) - 6.0)

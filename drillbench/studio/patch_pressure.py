@@ -181,3 +181,17 @@ class Patch:
             ).tocsr()
             hess.eliminate_zeros()
         return Integral(height, grad, hess)
+
+    def heights(self, points):
+        """Exact extrema on the clipped triangles, after checking coverage."""
+        x = np.asarray(points, float)
+        self.integrate(x)
+        tri = x[self.f]
+        xy = tri[:, :, :2]
+        keep = ((xy.min(1) < self.right) & (xy.max(1) > self.left)).all(1)
+        heights = []
+        for p in tri[keep]:
+            polygon = _clip(p[:, :2], self.walls)
+            if len(polygon) >= 3:
+                heights.extend(np.array(polygon)[:, 2:] @ p[:, 2])
+        return float(min(heights)), float(max(heights))

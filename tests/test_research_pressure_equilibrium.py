@@ -83,3 +83,21 @@ class Equilibrium(unittest.TestCase):
         self.assertEqual(raster(w.body.rest), [0, 0])
         self.assertEqual(raster(w.body.rest - [0.0, 0.0, 1.0 / 3]), [81, 648])
         self.assertEqual(raster(w.body.rest + [0.0, 0.0, 1.0 / 3]), [-81, -648])
+
+    def test_counter_excludes_ghost_layers_if_the_tissue_leaves_the_box(self):
+        from scripts.research.pressure_patch import sampler
+        from drillbench.studio.flex_window import Window, Deep
+
+        w = Window(6.0, "ligament")
+        patch = Patch(w.body.skin.faces)
+        raw = w.body.rest
+        raster = sampler(w, patch)
+        expected = []
+        # A complete translation beyond the end wall must not convert the
+        # bottom ghost condition into an additional layer of liquid.
+        for n in (3, 6):
+            box = Deep(1.0 / n)
+            x, y, z = box.xyz
+            inner = (abs(x) < 1.5) & (abs(y) < 1.5) & (abs(z) < (-box.lower[2]))
+            expected.append(int(np.count_nonzero(w.masks(box, raw)[0] & inner)))
+        self.assertEqual(raster(raw - [0.0, 0.0, 5.0]), expected)

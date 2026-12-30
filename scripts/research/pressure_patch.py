@@ -1,6 +1,7 @@
 """Preserve all 182 differential pressure trials and unmatched finite grid changes."""
 
 from argparse import ArgumentParser
+from collections import Counter
 from dataclasses import asdict
 import json
 from pathlib import Path
@@ -9,9 +10,20 @@ import numpy as np
 from drillbench.studio.dura_fibers import Reinforced, reinforce, tube_axes
 from drillbench.studio.flex_window import Window, Deep
 from drillbench.studio.tetra_mesh import Elastic
-from drillbench.studio.patch_pressure import Patch
+from drillbench.studio.patch_pressure import Patch, ProjectionError
 from drillbench.studio.pressure_equilibrium import solve
 from .pressure_patch_plan import design, STAGES
+
+
+class Instrumented(Patch):
+    """Count rejected candidates without changing their acceptance."""
+
+    def integrate(self, *args, **kwargs):
+        try:
+            return super().integrate(*args, **kwargs)
+        except ProjectionError as exc:
+            self.rejected[str(exc)] += 1
+            raise
 
 
 def sampler(window, patch):
@@ -35,7 +47,7 @@ def sampler(window, patch):
         result = []
         for box, initial, rays in samples:
             occupied = window.masks(box, points)[0]
-            result.append(int(np.sum((initial - occupied) * rays)))
+            result.append(int(np.sum((initial - occupied)[:, :, 1:-1] * rays)))
         return result
 
     return count
@@ -54,7 +66,8 @@ def series(c):
             if c.slack is not None
             else Reinforced(a, tube_axes(a.points, a.cells), 0.0)
         )
-    field = Patch(body.skin.faces, c.centre)
+    field = Instrumented(body.skin.faces, c.centre)
+    field.rejected = Counter()
     grid = sampler(w, field)
     zero = solve(body, field, 0.0)
     if not (
@@ -65,7 +78,8 @@ def series(c):
     for stages in STAGES:
         start = zero
         for pressure in stages:
-            row = dict(pressure_mmhg=pressure)
+            field.rejected = Counter()
+            row = dict(pressure_mmhg=pressure, rejected=field.rejected)
             rows.append(row)
             try:
                 state = solve(body, field, pressure, initial=start.x)
@@ -73,6 +87,13 @@ def series(c):
                 row["issue"] = str(exc)
                 continue
 
+            low, high = field.heights(state.x)
+            bottom = float(Deep().lower[2])
+            row.update(
+                min_height_mm=low,
+                max_height_mm=high,
+                inside_box=bool(bottom <= low and high <= -bottom),
+            )
             issue = None
             if state.residual_n >= 1.0e-8 or state.min_j <= 0.0:
                 issue = "Unresolved equilibrium"
