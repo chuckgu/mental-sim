@@ -415,3 +415,39 @@ python -m scripts.research.pressure_hold .build/pressure-hold
 python -m scripts.research.pressure_hold .build/pressure-hold --original .build/bleed --out .build/pressure_hold.json
 python -m unittest discover -s tests -p 'test_research_pressure_hold.py'
 ```
+
+### 압력이 가린 출혈의 사후 검산
+
+압력을 유지하면 식염수 안에서 출혈이 줄고 시야가 좋아질 수 있다.
+이 과제에서는 그동안 혈관이 닫히거나 응고되지 않는다. 시야의 회복과
+공급원의 지혈 여부를 따로 판단해야 한다.
+
+[Ahn 등](https://pmc.ncbi.nlm.nih.gov/articles/PMC10545396/)의 후향 비교에서
+증상성 수술 후 경막외 혈종으로 재수술한 사례는 양방향 내시경군 8/95,
+일반 수술군 2/142였다(P = .016). 저자들은 50 mmHg의 펌프 설정이
+정맥 출혈을 가렸을 가능성을 제시하고 관류 중 골왁스 사용의 어려움을
+언급했다. [별도 연구의 서론](https://pmc.ncbi.nlm.nih.gov/articles/PMC10060781/)도
+이 가능성을 언급한다. 관류의 인과 효과는 확인되지 않았다. 펌프 설정과
+모형의 공간 압력은 구분한다. 발생률을 이 모형의 예측값이나 보정 목표로
+쓰지 않는다.
+
+[사후 검산](../../../scripts/research/unloading.py)은 `l4-bleed/1`의 기존
+35회와 보충 3회에서 매 표본의 유량을 노출 면적, 열린 정맥로, 공간 압력으로
+다시 구한다. 마지막 표본의 `G = k A + I(정맥로 열림)/R`를 고정하면
+`latent_bleed_ml_min = G P_src`다. 인계로 일찍 끝난 경우에도 그때까지
+드러난 면적만 쓴다. 61 mm², k = 0.0001, R = 10인 완전 노출 예에서
+원천압 8.3, 28.0, 49.1 mmHg에 대한 계산은 각각 0.88063, 2.9708,
+5.20951 mL/min이다. 원천압 8.3, 정맥로 없음, k = 0.00003인 대조는
+같은 면적에서 0.015189 mL/min이다. 이 값은 상류 변화나 수술 후
+배액을 예측하지 않는다. `/1` 정책에는 제공하지 않는다.
+
+실제로 관류와 흡입을 잠근 경우에는 압력이 즉시 0이 되지 않는다. 포털이
+열려 있고 출혈이 없을 때 시정수는 `60 C R_out` 초다. 출혈이 시작되면
+전도가 일정한 구간에서 `P∞ = G P_src / (1/R_out + G)`,
+`τ = 60 C / (1/R_out + G)`다. 혈액 유입이 있으면 이 평형은 0보다
+높다. 이때의 유량과 P = 0으로 놓은 사후 계산을 서로 대체할 수 없다.
+
+```sh
+python -m scripts.research.unloading .build/bleed .build/pressure-hold --out .build/unloading.json
+python -m unittest discover -s tests -p 'test_research_unloading.py'
+```
