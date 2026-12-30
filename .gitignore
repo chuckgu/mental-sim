@@ -21,6 +21,7 @@
 !/benchmarks/*.md
 !/benchmarks/*.json
 !/benchmarks/*.csv
+!/benchmarks/precision.html
 /assets/*
 !/assets/v3/
 !/assets/v9/

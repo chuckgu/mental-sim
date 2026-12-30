@@ -13,6 +13,8 @@ def markdown():
         "두 변동 평가의 CT와 동작 조건은 같다. 정밀 평가는 2 ms마다 계산한 공구의 기준면 통과와 골 간섭도 검사한다. 각 평가에서 같은 CT를 반복하며, 반복을 독립 환자 표본으로 해석할 수 없다.",
         "",
         "[Reproduce and submit](../docs/product/research/WORKFLOWS.md) · [Numerical validation](../docs/product/research/NUMERICS.md) · [Local interactive leaderboard](http://127.0.0.1:8780/#leaderboard)",
+        "",
+        "[Download the offline precision report](precision.html) to inspect individual trials in a local browser. [Run an evaluation event](../docs/product/research/RANKING.md) with your own submissions.",
     ]
     for key in ("precision", "stress", "quick"):
         p = protocol(key)

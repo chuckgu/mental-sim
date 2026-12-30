@@ -6,6 +6,8 @@ A local research workbench for testing robot actions on an L4 spine fixture. A t
 
 [View the public baseline leaderboard](benchmarks/README.md) · [Inputs and outputs](docs/product/research/WORKFLOWS.md) · [Validation](docs/product/research/NUMERICS.md)
 
+For an interactive preview, download [the single-file precision leaderboard](benchmarks/precision.html) and open it locally. It contains only the public reference results. No Python, CT download or server is needed to inspect it.
+
 **Research use only.** Model forces, thermal response, flow and tissue deformation have no clinical calibration. No hardware interface, patient-specific planning or medical use is provided. The public tracks measure replay on known cases.
 
 ## Local setup
@@ -41,6 +43,15 @@ Path("submission.json").write_text(json.dumps(entry))
 ```
 
 Start with [examples/policy.py](examples/policy.py). Use **Leaderboard → Submit actions** to recompute the entry. The quick protocol contains four trials on two CTs. The stress protocol contains 24 trials on four other CTs. Precision uses the same 24 inputs and additionally checks the tool envelope and guarded contact at 500 Hz. Each entry is a fixed sequence of 105 requests per trial. Server-side scoring never runs arbitrary participant code. An action replay cannot establish whether a participant used privileged information.
+
+## Run an evaluation event
+
+```bash
+./studio rank --track quick --out event submission.json
+./studio verify-ranking event
+```
+
+Pass multiple action files after the output path to compare teams. The command recomputes all reference and submitted actions. Share `event/index.html` for offline browsing or keep the whole folder to reproduce the ranking. The folder includes entrant names and submitted actions. [운영자용 안내](docs/product/research/RANKING.md)
 
 ## What is included
 

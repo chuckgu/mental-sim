@@ -265,6 +265,18 @@ def run(args):
             raise ValueError(
                 "Some trials failed. Their errors are counted in the result."
             )
+    elif action in ("rank", "verify-ranking"):
+        from . import ranking
+
+        if action == "rank":
+            entries = [read_json(file, 250000) for file in args.submissions]
+            board = ranking.build(args.track, entries, out, workers=args.workers)
+            print(out / "index.html")
+        else:
+            board = ranking.verify(args.folder, workers=args.workers)
+            print("Ranking reproduced")
+        print(f"{len(board['trials'])} trials · {board['result_id']}")
+        show(board["standings"])
     elif action in ("run", "replay", "export", "audit", "control"):
         play(args)
     elif action == "calibrate":
@@ -374,6 +386,17 @@ def parser():
         store=True,
     )
     cmd.add_argument("submission", type=Path)
+    cmd = sub(
+        "rank",
+        "Recompute references and submitted action files into one portable leaderboard",
+        out="required",
+        track=True,
+    )
+    cmd.add_argument("submissions", type=Path, nargs="*")
+    cmd.add_argument("--workers", type=int, choices=range(1, 17), default=4)
+    cmd = sub("verify-ranking", "Reproduce an event from its included submissions")
+    cmd.add_argument("folder", type=Path)
+    cmd.add_argument("--workers", type=int, choices=range(1, 17), default=4)
     sub(
         "leaders",
         "Print the local leaderboard with baseline entries",

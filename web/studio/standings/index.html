@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>DrillBench Studio · L4</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<header><div class="wrap row">
+<div class="brand">
+<svg width="26" height="28" aria-hidden="true" viewBox="0 0 32 34"><path d="M2 9 16 2l14 7-14 7Z" fill="#77e5ce"/><path d="m2 16 14 7 14-7M2 23l14 7 14-7" fill="none" stroke="#77e5ce" stroke-width="3.6" stroke-linejoin="round"/></svg>
+<span><b>DrillBench</b> Studio</span></div>
+<div class="actions"><button id="language"></button><button id="print"></button></div>
+</div></header>
+<main class="wrap">
+<div id="hero" class="row"><div><div id="kicker"></div><h1 id="title"></h1><p id="scope"></p></div>
+<div class="actions"><button id="json">JSON</button><button id="csv" class="primary">CSV</button></div></div>
+<div id="summary"></div>
+<section><div class="row toolbar"><h2 id="ranking"></h2>
+<div class="actions"><input type="search" id="search" maxlength="120">
+<select id="source"></select></div></div>
+<div id="leaders" class="table" role="region" aria-labelledby="ranking" tabindex="0"></div>
+<p id="rules"></p></section>
+<section id="review"><div class="row toolbar">
+<div><div id="detail"></div><h2 id="name"></h2></div>
+<div class="actions"><select id="case"></select><select id="condition"></select><button id="trialsCSV"></button></div>
+</div>
+<div id="summaryLine" class="row"></div>
+<div id="trials" class="table" role="region" aria-labelledby="name" tabindex="0"></div></section>
+<aside><h2 id="limits"></h2><p id="note"></p>
+<details><summary id="reproduce"></summary><p id="how"></p>
+<div id="ids"></div></details></aside>
+</main>
+<footer class="wrap row"><span id="edition"></span><span id="stamp"></span></footer>
+<noscript>This offline report uses JavaScript. See standings.csv and trials.csv in the same report folder.</noscript>
+<script id="payload" type="application/json">{{BOARD}}</script>
+<script>/*SCRIPT*/</script>
+</body></html>

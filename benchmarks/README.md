@@ -6,6 +6,8 @@ Known CT fixtures · 105 actions per trial · synthetic L4 research task. Scores
 
 [Reproduce and submit](../docs/product/research/WORKFLOWS.md) · [Numerical validation](../docs/product/research/NUMERICS.md) · [Local interactive leaderboard](http://127.0.0.1:8780/#leaderboard)
 
+[Download the offline precision report](precision.html) to inspect individual trials in a local browser. [Run an evaluation event](../docs/product/research/RANKING.md) with your own submissions.
+
 ## Precision · measured-clearance/1
 
 24 trials on CT 113, 254, 111, 122 · 0/100 ms lag · [replay records](../assets/studio/references/precision.json)
