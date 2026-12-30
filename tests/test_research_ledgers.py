@@ -126,3 +126,67 @@ class CommandReplay(TestCase):
         ):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 replay(c, trace[:-1] + [{**trace[-1], key: value}])
+
+
+class PressurePorts(TestCase):
+    def test_recover_boundary_forces_at_partially_and_fully_covered_tube(self):
+        from drillbench.studio.hydraulics import Circuit, Supply
+        from scripts.research.ledgers import verify_ports
+
+        c = Circuit()
+        rows = []
+        for vacuum, opening in ((None, 1.0), (0.0, 1.0), (-20.0, 0.5), (-80.0, 0.0)):
+            r = c.step(24.0, 0.001, Supply(50.0, vacuum), open_fraction=opening)
+            rows.append(
+                dict(
+                    action=dict(valve=vacuum is not None, vacuum_mmhg=vacuum or 0.0),
+                    pressure_mmhg=r.pressure_mmhg,
+                    height_cm=50.0,
+                    open_fraction=opening,
+                    inlet_ml_min=r.inlet,
+                    portal_ml_min=r.outlet,
+                    suction_ml_min=r.suction,
+                    storage_ml_min=r.storage,
+                    blood_ml_min=r.blood,
+                    seal_mn=r.seal_mn,
+                )
+            )
+        self.assertLess(max(verify_ports(rows, c).values()), 1e-7)
+        for key in (
+            "seal_mn",
+            "height_cm",
+            "pressure_mmhg",
+            "storage_ml_min",
+            "open_fraction",
+        ):
+            broken = deepcopy(rows)
+            broken[2][key] += 0.05
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                verify_ports(broken, c)
+        # Equal errors in inflow and outflow preserve the volume balance.
+        rows[0]["inlet_ml_min"] += 1
+        rows[0]["portal_ml_min"] += 1
+        with self.assertRaises(ValueError):
+            verify_ports(rows, c)
+
+    def test_shut_supply_requires_zero_inlet_even_with_signed_storage(self):
+        from drillbench.studio.hydraulics import Circuit
+        from scripts.research.ledgers import verify_ports
+
+        c = Circuit(r_out=0.143)
+        r = dict(
+            action=dict(valve=False, vacuum_mmhg=0.0, irrigation=False),
+            pressure_mmhg=1.43,
+            height_cm=50.0,
+            open_fraction=1.0,
+            inlet_ml_min=0.0,
+            portal_ml_min=10.0,
+            suction_ml_min=0.0,
+            storage_ml_min=-10.0,
+            blood_ml_min=0.0,
+            seal_mn=0.0,
+        )
+        self.assertLess(max(verify_ports([r], c).values()), 1e-7)
+        r["action"]["irrigation"] = True
+        with self.assertRaises(ValueError):
+            verify_ports([r], c)

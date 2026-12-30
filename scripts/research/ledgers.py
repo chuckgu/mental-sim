@@ -117,3 +117,50 @@ def verify_fluid(trace, compliance=None):
     if compliance is not None:
         result.update(max_blood_relative=blood, max_compliance_error_ml=storage)
     return result
+
+
+def verify_ports(trace, circuit):
+    """Check each gauge reading against its signed ports, including a shut feed.
+
+    The input is the instantaneous flow at a retained tick. No inverse inference
+    about the samples between ticks or the local pressure in the MAC grid.
+    """
+    from drillbench.studio.hydraulics import head_mmhg
+
+    if not trace:
+        raise ValueError("Missing port readings")
+    peak = dict(rate_ml_min=0.0, tube_mmhg=0.0, load_mn=0.0)
+
+    def residual(key, value):
+        error = abs(value)
+        if not error <= 1.0e-6:
+            raise ValueError("Inconsistent hydraulic reading " + key)
+        peak[key] = max(peak[key], error)
+
+    for row in trace:
+        p = row["pressure_mmhg"]
+        f = row["open_fraction"]
+        a = row["action"]
+        if not 0.0 <= f <= 1.0 or not p >= 0:
+            raise ValueError("Invalid opening or pressure")
+        feed = a.get("irrigation", True)
+        q = row["suction_ml_min"]
+        dp = p - a["vacuum_mmhg"]
+        if a["valve"] and f > 0:
+            residual("tube_mmhg", circuit.tube.drop(q, f) - dp)
+        else:
+            residual("rate_ml_min", q)
+        load = circuit.tube.load_mn(dp, q, f) if a["valve"] else 0.0
+        residual("load_mn", load - row["seal_mn"])
+        inlet = (head_mmhg(row["height_cm"]) - p) / circuit.r_in if feed else 0.0
+        residual("rate_ml_min", inlet - row["inlet_ml_min"])
+        residual("rate_ml_min", p / circuit.r_out - row["portal_ml_min"])
+        residual(
+            "rate_ml_min",
+            row["inlet_ml_min"]
+            + row["blood_ml_min"]
+            - row["portal_ml_min"]
+            - q
+            - row["storage_ml_min"],
+        )
+    return peak

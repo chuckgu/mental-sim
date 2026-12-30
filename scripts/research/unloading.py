@@ -9,7 +9,8 @@ import math
 
 from drillbench.studio.bleed import Observation, indicated, reference
 from drillbench.studio.wound import Lesion
-from .ledgers import verify_fluid
+from drillbench.studio.hydraulics import Circuit
+from .ledgers import verify_fluid, verify_ports
 
 from . import pressure_hold
 from .bleed_study import audit, design, fingerprint
@@ -89,6 +90,9 @@ def collect(folder, cases, version):
             time_s=s["time_s"],
             commands=replay(case, record["trace"]),
             audit=verify_fluid(record["trace"], case.compliance),
+            port_errors=verify_ports(
+                record["trace"], Circuit(compliance=case.compliance)
+            ),
             **at_release(s["lesion"], record["trace"]),
         )
 
