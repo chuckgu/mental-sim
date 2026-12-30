@@ -130,6 +130,13 @@ class Inlet:
 # Upper-rounded units of one fluid cell. Sums are integer and order independent.
 
 
+@wp.struct
+class _History:
+    released: wp.array(dtype=int)
+    recent: wp.array(dtype=wp.int64)
+    hits: wp.array2d(dtype=int)
+
+
 @wp.kernel
 def _bins(
     position: wp.array(dtype=wp.vec3),
@@ -142,12 +149,16 @@ def _bins(
     amount: wp.array(dtype=wp.int64),
     keys: wp.array(dtype=int),
     order: wp.array(dtype=int),
+    when: int,
+    history: _History,
 ):
     a = wp.tid()
     cell = int(0)
     if status[a] < ASPIRATED:
         cell = _id(_cell(position[a], origin, h), ny, nz)
         wp.atomic_add(amount, cell, weight[a])
+        if when - history.released[a] <= 1000:
+            wp.atomic_add(history.recent, cell, weight[a])
     keys[a] = cell
     order[a] = a
 
@@ -208,7 +219,20 @@ def _move(
     h: float,
     stats: wp.array(dtype=int),
     moved: wp.array(dtype=wp.int64),
+    history: _History,
 ):
+    # Each source packet is moved only by its own cell group, at most once
+    # in this projection. Keep the unmodified pre-redistribution recent bins.
+    history.hits[a, 0] += 1
+    age = when - history.released[a]
+    if age <= 1000:
+        history.hits[a, 1] += 1
+        if history.recent[cell] > wp.int64(CAP):
+            history.hits[a, 2] += 1
+        if age == 0:
+            history.hits[a, 3] += 1
+        if kind[cell] != FREE:
+            history.hits[a, 4] += 1
     centre = _centre(_decode(dest, ny, nz), origin, h)
     # Reproducible within-cell quadrature to avoid co-locating a whole group.
     u = wp.rand_init(7, a)
@@ -249,6 +273,7 @@ def _local(
     stats: wp.array(dtype=int),
     pending: wp.array(dtype=int),
     moved: wp.array(dtype=wp.int64),
+    history: _History,
     color: int,
 ):
     # The six neighbours have residues +/-1, +/-2, +/-3 modulo 7.
@@ -300,6 +325,7 @@ def _local(
             h,
             stats,
             moved,
+            history,
         )
         t -= 1
     if amount[cell] <= limit:
@@ -327,6 +353,7 @@ def _spill(
     queue: wp.array(dtype=int),
     distance: wp.array(dtype=int),
     moved: wp.array(dtype=wp.int64),
+    history: _History,
 ):
     # Sparse correction. Cell groups are processed in ascending ID, newest
     # release first. No race for free volume shared by several source cells.
@@ -402,6 +429,7 @@ def _spill(
                 h,
                 stats,
                 moved,
+                history,
             )
             t -= 1
         for q in range(end):
@@ -459,6 +487,10 @@ class Packing:
         self.flags, self.prefix, self.pending = alloc(n), alloc(n), alloc(n)
         self.queue, self.distance = alloc(cells), alloc(cells)
         self.stats, self.moved = alloc(5), alloc(2, wp.int64)
+        self._history = _History()
+        self._history.released = particles.release_us
+        self._history.recent = alloc(cells, wp.int64)
+        self._history.hits = alloc((n, 5))
 
     def enforce(self, kind):
         p = self.p
@@ -469,6 +501,7 @@ class Packing:
         _, ny, nz = f.box.shape
         h = f.box.pitch
         self.amount.zero_()
+        self._history.recent.zero_()
 
         def launch(fn, m, *args):
             wp.launch(fn, m, inputs=list(args), device=self.device, record_tape=False)
@@ -486,6 +519,8 @@ class Packing:
             self.amount,
             self.keys,
             self.order,
+            p.time_us,
+            self._history,
         )
         wp.utils.radix_sort_pairs(self.keys, self.order, n)
         flat = kind.flatten()
@@ -512,6 +547,7 @@ class Packing:
                 self.stats,
                 self.pending,
                 self.moved,
+                self._history,
                 color,
             )
         launch(
@@ -535,11 +571,38 @@ class Packing:
             self.queue,
             self.distance,
             self.moved,
+            self._history,
         )
         launch(_peak, self.amount.size, self.amount, self.stats)
         p.bed.zero_()
         launch(
             _deposits, n, p.position, p.status, f.origin, h, ny, nz, self.weight, p.bed
+        )
+
+    def history(self):
+        """Volume-weighted concentration of corrections. Counters never steer motion."""
+        h = self._history.hits.numpy()[: self.p.end]
+        v = self.p.source.volume_mm3[: self.p.end]
+        total, recent, overload, newborn, solid = v @ h
+        half = 0.0
+        if total:
+            # Minimum share of released volume generating half of all moves
+            # by volume. Interpolate within the last equal-frequency group.
+            counts = np.bincount(h[:, 0], weights=v)[::-1]
+            k = np.arange(len(counts) - 1, -1, -1)
+            cumulative = np.cumsum(counts * k)
+            i = np.searchsorted(cumulative, total * 0.5)
+            half = (
+                counts[:i].sum() + counts[i] - (cumulative[i] - total * 0.5) / k[i]
+            ) / v.sum()
+        return dict(
+            total_mm3=float(total),
+            first_ms_mm3=float(recent),
+            young_overload_mm3=float(overload),
+            release_mm3=float(newborn),
+            young_in_solid_mm3=float(solid),
+            max_moves=int(h[:, 0].max(initial=0)),
+            half_share=float(half),
         )
 
     def report(self):
