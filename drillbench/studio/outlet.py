@@ -26,7 +26,7 @@ def opening_ticks(tape):
     return when
 
 
-def outlets(tape, source):
+def outlets(tape, source, *, clear_shaft=False):
     """Follow the contact meridian to the first open radial discharge.
 
     A conservative box around the radial segment cannot intersect even one
@@ -71,6 +71,14 @@ def outlets(tape, source):
         r = np.where(on_shaft, SHAFT, radius * nr)
         base = tip[i] + np.column_stack((direction[i] * r[:, None], height))
         v = base + gap * np.column_stack((direction[i] * nr[:, None], nz))
+        if clear_shaft:
+            # The rasterized union must clear both the sphere and its stem.
+            rho = np.maximum(r + gap * nr, np.where(height > 0, SHAFT + gap, 0))
+            v[:, :2] = tip[i, :2] + direction[i] * rho[:, None]
+            # A normal to the stem near the join is oblique to the sphere.
+            # Clear the spherical offset surface along z as well.
+            join = np.sqrt((radius + gap) ** 2 - (SHAFT + gap) ** 2)
+            v[on_shaft, 2] = tip[i[on_shaft], 2] + np.maximum(height[on_shaft], join)
         lo = np.floor((np.minimum(base, v) - origin) / g.h + 0.5).astype(int)
         hi = np.floor((np.maximum(base, v) - origin) / g.h + 0.5).astype(int)
         # Padded mechanical bounds contain only free space at the edges.
@@ -85,3 +93,44 @@ def outlets(tape, source):
     if len(which):
         raise RuntimeError("No exposed flute outlet")
     return replace(source, position_mm=points)
+
+
+def discharge(tape, source, width_mm):
+    """Spread the quadrature over an assumed finite flute opening.
+
+    Source coordinates are the first free normal on the original flute.
+    Travel around that meridian and up toward the stem *inside* the flute,
+    then recheck the complete segment from the burr surface to the fluid.
+    No carrier-grid or packet-occupancy information enters placement.
+    """
+    if not 0.0 <= width_mm <= 1.3:
+        raise ValueError("Invalid discharge width")
+    if not width_mm or not len(source.time_s):
+        return source
+    g = tape.trial.world.grid
+    samples = tape.trial.samples
+    tick = np.searchsorted(samples["time_s"], source.time_s)
+    tip = samples["tip_mm"][tick] - TOP
+    relative = source.position_mm - tip
+    r = np.linalg.norm(relative[:, :2], axis=1)
+    z = relative[:, 2]
+    radius = g.mill.radius
+    gap = 0.5 * np.sqrt(3.0) * g.h
+    shoulder = np.arccos(SHAFT / radius)
+    height = np.sqrt(radius**2 - SHAFT**2)
+    # A deterministic low-discrepancy sequence on the outlet patch.
+    # Do not draw another sample when the carrier is refined.
+    order = np.arange(1, len(r) + 1, dtype=float)
+    across = ((order * np.sqrt(2)) % 1.0 - 0.5) * width_mm
+    up = ((order * np.sqrt(3)) % 1.0) * width_mm
+    stem = (z >= height) & np.isclose(r, SHAFT + gap, atol=1.0e-9, rtol=0)
+    angle = np.minimum(np.arctan2(z, r), shoulder)
+    to_shoulder = np.where(stem, height - z, (shoulder - angle) * radius)
+    lat = np.minimum(shoulder, angle + up / radius)
+    new_r = np.where(up >= to_shoulder, SHAFT, radius * np.cos(lat))
+    new_z = np.where(up >= to_shoulder, height + up - to_shoulder, radius * np.sin(lat))
+    azimuth = np.arctan2(relative[:, 1], relative[:, 0]) + across / new_r
+    start = tip + np.column_stack(
+        (new_r * np.cos(azimuth), new_r * np.sin(azimuth), new_z)
+    )
+    return outlets(tape, replace(source, position_mm=start), clear_shaft=True)

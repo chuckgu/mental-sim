@@ -11,7 +11,7 @@ from .cut import Layer
 from .lamina import TOP, RADIUS
 from .particles import Particles, DENSE
 from .capacity import Inlet, Packing, subdivide, PACKING
-from .outlet import outlets
+from .outlet import discharge, outlets
 from .saline import IRRIGATION, NU, transmission, pump_ml_min
 from .wet import ENGINE, PROJECTED, SUSPENSION, REFLECTED
 from .momentum import Momentum
@@ -30,6 +30,7 @@ class Resolution:
     offset_s: float | None = 0.0
     hindered_n: float = 0.0
     reflected: bool = False
+    outlet_mm: float = 0.0
 
     @property
     def engine(self):
@@ -51,6 +52,9 @@ class Resolution:
             and type(self.hindered_n) in (float, int)
             and 0.0 <= self.hindered_n <= 6.0
             and type(self.reflected) is bool
+            and type(self.outlet_mm) in (float, int)
+            and 0.0 <= self.outlet_mm <= 1.3
+            and (self.reflected or not self.outlet_mm)
             and (self.convection or not (self.hindered_n or self.reflected))
             and 0.0001 <= self.step_s <= self.flow_s <= 0.02
             and 0.1 <= self.pitch <= 2 / 3
@@ -135,7 +139,12 @@ class Bath:
             if self.raw_count
             else []
         )
-        self.source = subdivide(positions, resolution.pitch)
+        sites = subdivide(positions, resolution.pitch)
+        self.source = discharge(tape, sites, resolution.outlet_mm)
+        if resolution.outlet_mm and self.raw_count:
+            origin = subdivide(raw, resolution.pitch).position_mm
+            shift = np.linalg.norm(self.source.position_mm - origin, axis=1)
+            self.travel = np.percentile(shift, [50, 95, 100]).tolist()
         box = Chamber(resolution.pitch)
         if resolution.reflected:
             self.fluid = Reflected(box, device=device)
