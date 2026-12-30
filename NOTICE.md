@@ -9,6 +9,10 @@ The repository does not grant a blanket license to the original project code or 
 - The VerSe data and adapted anatomy are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Preserve attribution, identify changes and retain the applicable share-alike license on distributed adaptations. DrillBench translates, resamples, crops, smooths and extracts surfaces, adds synthetic materials and instruments and simulates material removal. The original creators do not endorse these experiments.
 - CTs 005, 004, 008, 015, 031, 033, 034, 056 are development fixtures. CTs 113, 254, 111, 122 are previously used evaluation fixtures. All are known cases. No clinical data is required from users.
 
+## Grinding measurements
+
+- [Zhang et al., Sensors 20 (2020) 3325, table 2](https://doi.org/10.3390/s20113325), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The nine measurements in benchmarks/grinding.csv and the accompanying comparison have renamed columns, an added fit/check designation and computed model estimates.
+
 ## Included software and model assets
 
 - [MuJoCo Menagerie UR5e](https://github.com/google-deepmind/mujoco_menagerie/tree/main/universal_robots_ur5e). Copyright 2018 ROS Industrial Consortium. [BSD 3-Clause notice](assets/v3/ur5e/LICENSE). The runtime adds a handpiece and a tip site and replaces servo inputs with torque inputs.

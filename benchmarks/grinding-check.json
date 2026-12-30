@@ -1,0 +1,965 @@
+{
+  "source": "https://doi.org/10.3390/s20113325",
+  "table": 2,
+  "condition": "dry bovine femur, transverse 4 mm diamond bur",
+  "coefficients": {
+    "log_energy": [
+      2.212545855863338,
+      -0.7190541623092562,
+      -0.6446975628203354,
+      0.2045797895862771
+    ],
+    "log_ratio": [
+      0.23618311176943577,
+      -0.12324616931507197,
+      -0.1265652972651794,
+      0.46612744374352666
+    ],
+    "temperature": [
+      91.97744273834573,
+      47.30228412209847,
+      16.721549756781503,
+      10.603481416209638
+    ]
+  },
+  "metrics": {
+    "fit": {
+      "ids": [
+        2,
+        3,
+        4,
+        6,
+        7,
+        8
+      ],
+      "ft_n": {
+        "mae": 0.004861278233875045,
+        "rmse": 0.004893087628119148,
+        "max_abs": 0.005608396198640231
+      },
+      "fn_n": {
+        "mae": 0.006053467591340261,
+        "rmse": 0.00783305371246695,
+        "max_abs": 0.01331718867854198
+      },
+      "tmax_c": {
+        "mae": 2.557328617307064,
+        "rmse": 2.7567174392102647,
+        "max_abs": 3.902641268237673
+      }
+    },
+    "check": {
+      "ids": [
+        1,
+        5,
+        9
+      ],
+      "ft_n": {
+        "mae": 0.03137219444016709,
+        "rmse": 0.03190157401596869,
+        "max_abs": 0.03637124979164763
+      },
+      "fn_n": {
+        "mae": 0.02260551381011892,
+        "rmse": 0.022612314525680518,
+        "max_abs": 0.0233896334942027
+      },
+      "tmax_c": {
+        "mae": 5.918446327053469,
+        "rmse": 7.188850317919496,
+        "max_abs": 11.627669490580246
+      }
+    }
+  },
+  "coupons": [
+    {
+      "id": 1,
+      "split": "check",
+      "observed": {
+        "ft_n": 0.202,
+        "fn_n": 0.282,
+        "tmax_c": 65.0
+      },
+      "predicted": {
+        "ft_n": 0.17873989461623013,
+        "fn_n": 0.25977481470583297,
+        "tmax_c": 61.20752192451003,
+        "specific_j_mm3": 19.124448209441493,
+        "torque_nm": 0.00035747978923246027,
+        "rate_mm3_s": 0.07830120917013568
+      },
+      "inferred_j_mm3": 21.613185722200807,
+      "error": {
+        "ft_n": -0.02326010538376988,
+        "fn_n": -0.022225185294167005,
+        "tmax_c": -3.792478075489967
+      }
+    },
+    {
+      "id": 2,
+      "split": "fit",
+      "observed": {
+        "ft_n": 0.17,
+        "fn_n": 0.268,
+        "tmax_c": 81.0
+      },
+      "predicted": {
+        "ft_n": 0.1656173695494866,
+        "fn_n": 0.2663559767415638,
+        "tmax_c": 77.09735873176233,
+        "specific_j_mm3": 13.290469454893511,
+        "torque_nm": 0.00033123473909897323,
+        "rate_mm3_s": 0.15660241834027136
+      },
+      "inferred_j_mm3": 13.642166962788238,
+      "error": {
+        "ft_n": -0.004382630450513403,
+        "fn_n": -0.0016440232584362113,
+        "tmax_c": -3.902641268237673
+      }
+    },
+    {
+      "id": 3,
+      "split": "fit",
+      "observed": {
+        "ft_n": 0.454,
+        "fn_n": 0.423,
+        "tmax_c": 71.0
+      },
+      "predicted": {
+        "ft_n": 0.45825034073206716,
+        "fn_n": 0.4195396455238332,
+        "tmax_c": 72.22824872511994,
+        "specific_j_mm3": 8.173448870448711,
+        "torque_nm": 0.0009165006814641344,
+        "rate_mm3_s": 0.23490362751040703
+      },
+      "inferred_j_mm3": 8.097638904655694,
+      "error": {
+        "ft_n": 0.004250340732067148,
+        "fn_n": -0.0034603544761667715,
+        "tmax_c": 1.2282487251199399
+      }
+    },
+    {
+      "id": 4,
+      "split": "fit",
+      "observed": {
+        "ft_n": 0.172,
+        "fn_n": 0.293,
+        "tmax_c": 81.0
+      },
+      "predicted": {
+        "ft_n": 0.17631174725394677,
+        "fn_n": 0.29446602295391294,
+        "tmax_c": 84.68628940858615,
+        "specific_j_mm3": 15.523672553250147,
+        "torque_nm": 0.00035262349450789355,
+        "rate_mm3_s": 0.14272766464510683
+      },
+      "inferred_j_mm3": 15.144037313141961,
+      "error": {
+        "ft_n": 0.004311747253946785,
+        "fn_n": 0.00146602295391296,
+        "tmax_c": 3.6862894085861484
+      }
+    },
+    {
+      "id": 5,
+      "split": "check",
+      "observed": {
+        "ft_n": 0.504,
+        "fn_n": 0.472,
+        "tmax_c": 73.0
+      },
+      "predicted": {
+        "ft_n": 0.5403712497916476,
+        "fn_n": 0.4953896334942027,
+        "tmax_c": 84.62766949058025,
+        "specific_j_mm3": 7.930705134160225,
+        "torque_nm": 0.0010807424995832953,
+        "rate_mm3_s": 0.28545532929021367
+      },
+      "inferred_j_mm3": 7.396906088467728,
+      "error": {
+        "ft_n": 0.03637124979164763,
+        "fn_n": 0.0233896334942027,
+        "tmax_c": 11.627669490580246
+      }
+    },
+    {
+      "id": 6,
+      "split": "fit",
+      "observed": {
+        "ft_n": 0.354,
+        "fn_n": 0.42,
+        "tmax_c": 96.0
+      },
+      "predicted": {
+        "ft_n": 0.3596083961986402,
+        "fn_n": 0.43262917438305837,
+        "tmax_c": 98.75744771821519,
+        "specific_j_mm3": 7.036729403510467,
+        "torque_nm": 0.0007192167923972804,
+        "rate_mm3_s": 0.42818299393532055
+      },
+      "inferred_j_mm3": 6.926985674346511,
+      "error": {
+        "ft_n": 0.005608396198640231,
+        "fn_n": 0.012629174383058384,
+        "tmax_c": 2.7574477182151895
+      }
+    },
+    {
+      "id": 7,
+      "split": "fit",
+      "observed": {
+        "ft_n": 0.53,
+        "fn_n": 0.503,
+        "tmax_c": 88.0
+      },
+      "predicted": {
+        "ft_n": 0.5246668919256265,
+        "fn_n": 0.5068040417979253,
+        "tmax_c": 86.64519355002257,
+        "specific_j_mm3": 10.082016153556683,
+        "torque_nm": 0.0010493337838512532,
+        "rate_mm3_s": 0.21800147839104556
+      },
+      "inferred_j_mm3": 10.184497332723826,
+      "error": {
+        "ft_n": -0.005333108074373483,
+        "fn_n": 0.0038040417979252616,
+        "tmax_c": -1.3548064499774313
+      }
+    },
+    {
+      "id": 8,
+      "split": "fit",
+      "observed": {
+        "ft_n": 0.392,
+        "fn_n": 0.486,
+        "tmax_c": 108.0
+      },
+      "predicted": {
+        "ft_n": 0.3867185533062908,
+        "fn_n": 0.472682811321458,
+        "tmax_c": 105.585461866294,
+        "specific_j_mm3": 7.4311963672881785,
+        "torque_nm": 0.0007734371066125816,
+        "rate_mm3_s": 0.4360029567820911
+      },
+      "inferred_j_mm3": 7.532684819674979,
+      "error": {
+        "ft_n": -0.005281446693709224,
+        "fn_n": -0.01331718867854198,
+        "tmax_c": -2.414538133706003
+      }
+    },
+    {
+      "id": 9,
+      "split": "check",
+      "observed": {
+        "ft_n": 0.358,
+        "fn_n": 0.476,
+        "tmax_c": 119.0
+      },
+      "predicted": {
+        "ft_n": 0.3235147718549162,
+        "fn_n": 0.4537982773580129,
+        "tmax_c": 116.6648085849098,
+        "specific_j_mm3": 6.21667043594934,
+        "torque_nm": 0.0006470295437098325,
+        "rate_mm3_s": 0.6540044351731367
+      },
+      "inferred_j_mm3": 6.879339707764394,
+      "error": {
+        "ft_n": -0.03448522814508376,
+        "fn_n": -0.022201722641987054,
+        "tmax_c": -2.3351914150901933
+      }
+    }
+  ],
+  "fragment_assumptions": {
+    "thickness_mm": 0.2607,
+    "spacing_mm": 0.9844,
+    "strut_limit": 0.6,
+    "overload_limit": 0.3
+  },
+  "coarse_threshold_mm": 0.3989422804014327,
+  "strut_equivalent_mm": 0.46470959773892234,
+  "assumed_spectra": [
+    {
+      "strut_limit": 0.0,
+      "overload_limit": 0.0,
+      "values": [
+        {
+          "feed_mm_s": 2,
+          "rpm": 60000,
+          "edges": 8,
+          "chip_um": 0.25,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0,
+            "TRANSITION": 0,
+            "CORTEX": 0
+          },
+          "cortex_impact_150um": 0
+        },
+        {
+          "feed_mm_s": 4,
+          "rpm": 40000,
+          "edges": 4,
+          "chip_um": 1.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0,
+            "TRANSITION": 0,
+            "CORTEX": 0
+          },
+          "cortex_impact_150um": 0
+        },
+        {
+          "feed_mm_s": 7,
+          "rpm": 20000,
+          "edges": 2,
+          "chip_um": 10.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0,
+            "TRANSITION": 0,
+            "CORTEX": 0
+          },
+          "cortex_impact_150um": 0
+        }
+      ]
+    },
+    {
+      "strut_limit": 0.0,
+      "overload_limit": 0.15,
+      "values": [
+        {
+          "feed_mm_s": 2,
+          "rpm": 60000,
+          "edges": 8,
+          "chip_um": 0.25,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 1.4704440741103814e-05,
+            "TRANSITION": 1.4704440741103814e-05,
+            "CORTEX": 1.4704440741103814e-05
+          },
+          "cortex_impact_150um": 0.11025649113453168
+        },
+        {
+          "feed_mm_s": 4,
+          "rpm": 40000,
+          "edges": 4,
+          "chip_um": 1.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.0004805980776076896,
+            "TRANSITION": 0.0004805980776076896,
+            "CORTEX": 0.0004805980776076896
+          },
+          "cortex_impact_150um": 0.11051649559823128
+        },
+        {
+          "feed_mm_s": 7,
+          "rpm": 20000,
+          "edges": 2,
+          "chip_um": 10.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.013122396349930567,
+            "TRANSITION": 0.013122396349930567,
+            "CORTEX": 0.013122396349930567
+          },
+          "cortex_impact_150um": 0.11229321205164158
+        }
+      ]
+    },
+    {
+      "strut_limit": 0.0,
+      "overload_limit": 0.3,
+      "values": [
+        {
+          "feed_mm_s": 2,
+          "rpm": 60000,
+          "edges": 8,
+          "chip_um": 0.25,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 2.9408881482207627e-05,
+            "TRANSITION": 2.9408881482207627e-05,
+            "CORTEX": 2.9408881482207627e-05
+          },
+          "cortex_impact_150um": 0.22051298226906335
+        },
+        {
+          "feed_mm_s": 4,
+          "rpm": 40000,
+          "edges": 4,
+          "chip_um": 1.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.0009611961552153792,
+            "TRANSITION": 0.0009611961552153792,
+            "CORTEX": 0.0009611961552153792
+          },
+          "cortex_impact_150um": 0.22103299119646255
+        },
+        {
+          "feed_mm_s": 7,
+          "rpm": 20000,
+          "edges": 2,
+          "chip_um": 10.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.026244792699861134,
+            "TRANSITION": 0.026244792699861134,
+            "CORTEX": 0.026244792699861134
+          },
+          "cortex_impact_150um": 0.22458642410328317
+        }
+      ]
+    },
+    {
+      "strut_limit": 0.0,
+      "overload_limit": 0.45,
+      "values": [
+        {
+          "feed_mm_s": 2,
+          "rpm": 60000,
+          "edges": 8,
+          "chip_um": 0.25,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 4.4113322223311444e-05,
+            "TRANSITION": 4.4113322223311444e-05,
+            "CORTEX": 4.4113322223311444e-05
+          },
+          "cortex_impact_150um": 0.330769473403595
+        },
+        {
+          "feed_mm_s": 4,
+          "rpm": 40000,
+          "edges": 4,
+          "chip_um": 1.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.001441794232823069,
+            "TRANSITION": 0.001441794232823069,
+            "CORTEX": 0.001441794232823069
+          },
+          "cortex_impact_150um": 0.33154948679469387
+        },
+        {
+          "feed_mm_s": 7,
+          "rpm": 20000,
+          "edges": 2,
+          "chip_um": 10.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.0393671890497917,
+            "TRANSITION": 0.0393671890497917,
+            "CORTEX": 0.0393671890497917
+          },
+          "cortex_impact_150um": 0.3368796361549248
+        }
+      ]
+    },
+    {
+      "strut_limit": 0.3,
+      "overload_limit": 0.0,
+      "values": [
+        {
+          "feed_mm_s": 2,
+          "rpm": 60000,
+          "edges": 8,
+          "chip_um": 0.25,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.15365853658536585,
+            "TRANSITION": 0.07682926829268293,
+            "CORTEX": 0
+          },
+          "cortex_impact_150um": 0
+        },
+        {
+          "feed_mm_s": 4,
+          "rpm": 40000,
+          "edges": 4,
+          "chip_um": 1.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.16956521739130434,
+            "TRANSITION": 0.08478260869565217,
+            "CORTEX": 0
+          },
+          "cortex_impact_150um": 0
+        },
+        {
+          "feed_mm_s": 7,
+          "rpm": 20000,
+          "edges": 2,
+          "chip_um": 10.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.2268292682926829,
+            "TRANSITION": 0.11341463414634145,
+            "CORTEX": 0
+          },
+          "cortex_impact_150um": 0
+        }
+      ]
+    },
+    {
+      "strut_limit": 0.3,
+      "overload_limit": 0.15,
+      "values": [
+        {
+          "feed_mm_s": 2,
+          "rpm": 60000,
+          "edges": 8,
+          "chip_um": 0.25,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.15367098156326137,
+            "TRANSITION": 0.07684284300200124,
+            "CORTEX": 1.4704440741103814e-05
+          },
+          "cortex_impact_150um": 0.11025649113453168
+        },
+        {
+          "feed_mm_s": 4,
+          "rpm": 40000,
+          "edges": 4,
+          "chip_um": 1.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.16996432275140463,
+            "TRANSITION": 0.08522246041450617,
+            "CORTEX": 0.0004805980776076896
+          },
+          "cortex_impact_150um": 0.11051649559823128
+        },
+        {
+          "feed_mm_s": 7,
+          "rpm": 20000,
+          "edges": 2,
+          "chip_um": 10.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.23697512108031216,
+            "TRANSITION": 0.12504875871512136,
+            "CORTEX": 0.013122396349930567
+          },
+          "cortex_impact_150um": 0.11229321205164158
+        }
+      ]
+    },
+    {
+      "strut_limit": 0.3,
+      "overload_limit": 0.3,
+      "values": [
+        {
+          "feed_mm_s": 2,
+          "rpm": 60000,
+          "edges": 8,
+          "chip_um": 0.25,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.15368342654115688,
+            "TRANSITION": 0.07685641771131956,
+            "CORTEX": 2.9408881482207627e-05
+          },
+          "cortex_impact_150um": 0.22051298226906335
+        },
+        {
+          "feed_mm_s": 4,
+          "rpm": 40000,
+          "edges": 4,
+          "chip_um": 1.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.17036342811150493,
+            "TRANSITION": 0.08566231213336016,
+            "CORTEX": 0.0009611961552153792
+          },
+          "cortex_impact_150um": 0.22103299119646255
+        },
+        {
+          "feed_mm_s": 7,
+          "rpm": 20000,
+          "edges": 2,
+          "chip_um": 10.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.2471209738679414,
+            "TRANSITION": 0.13668288328390127,
+            "CORTEX": 0.026244792699861134
+          },
+          "cortex_impact_150um": 0.22458642410328317
+        }
+      ]
+    },
+    {
+      "strut_limit": 0.3,
+      "overload_limit": 0.45,
+      "values": [
+        {
+          "feed_mm_s": 2,
+          "rpm": 60000,
+          "edges": 8,
+          "chip_um": 0.25,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.15369587151905242,
+            "TRANSITION": 0.07686999242063786,
+            "CORTEX": 4.4113322223311444e-05
+          },
+          "cortex_impact_150um": 0.330769473403595
+        },
+        {
+          "feed_mm_s": 4,
+          "rpm": 40000,
+          "edges": 4,
+          "chip_um": 1.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.17076253347160525,
+            "TRANSITION": 0.08610216385221416,
+            "CORTEX": 0.001441794232823069
+          },
+          "cortex_impact_150um": 0.33154948679469387
+        },
+        {
+          "feed_mm_s": 7,
+          "rpm": 20000,
+          "edges": 2,
+          "chip_um": 10.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.25726682665557066,
+            "TRANSITION": 0.14831700785268118,
+            "CORTEX": 0.0393671890497917
+          },
+          "cortex_impact_150um": 0.3368796361549248
+        }
+      ]
+    },
+    {
+      "strut_limit": 0.6,
+      "overload_limit": 0.0,
+      "values": [
+        {
+          "feed_mm_s": 2,
+          "rpm": 60000,
+          "edges": 8,
+          "chip_um": 0.25,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.3073170731707317,
+            "TRANSITION": 0.15365853658536585,
+            "CORTEX": 0
+          },
+          "cortex_impact_150um": 0
+        },
+        {
+          "feed_mm_s": 4,
+          "rpm": 40000,
+          "edges": 4,
+          "chip_um": 1.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.3391304347826087,
+            "TRANSITION": 0.16956521739130434,
+            "CORTEX": 0
+          },
+          "cortex_impact_150um": 0
+        },
+        {
+          "feed_mm_s": 7,
+          "rpm": 20000,
+          "edges": 2,
+          "chip_um": 10.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.4536585365853658,
+            "TRANSITION": 0.2268292682926829,
+            "CORTEX": 0
+          },
+          "cortex_impact_150um": 0
+        }
+      ]
+    },
+    {
+      "strut_limit": 0.6,
+      "overload_limit": 0.15,
+      "values": [
+        {
+          "feed_mm_s": 2,
+          "rpm": 60000,
+          "edges": 8,
+          "chip_um": 0.25,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.30732725868578165,
+            "TRANSITION": 0.15367098156326137,
+            "CORTEX": 1.4704440741103814e-05
+          },
+          "cortex_impact_150um": 0.11025649113453168
+        },
+        {
+          "feed_mm_s": 4,
+          "rpm": 40000,
+          "edges": 4,
+          "chip_um": 1.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.33944804742520157,
+            "TRANSITION": 0.16996432275140463,
+            "CORTEX": 0.0004805980776076896
+          },
+          "cortex_impact_150um": 0.11051649559823128
+        },
+        {
+          "feed_mm_s": 7,
+          "rpm": 20000,
+          "edges": 2,
+          "chip_um": 10.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.46082784581069375,
+            "TRANSITION": 0.23697512108031216,
+            "CORTEX": 0.013122396349930567
+          },
+          "cortex_impact_150um": 0.11229321205164158
+        }
+      ]
+    },
+    {
+      "strut_limit": 0.6,
+      "overload_limit": 0.3,
+      "values": [
+        {
+          "feed_mm_s": 2,
+          "rpm": 60000,
+          "edges": 8,
+          "chip_um": 0.25,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.3073374442008316,
+            "TRANSITION": 0.15368342654115688,
+            "CORTEX": 2.9408881482207627e-05
+          },
+          "cortex_impact_150um": 0.22051298226906335
+        },
+        {
+          "feed_mm_s": 4,
+          "rpm": 40000,
+          "edges": 4,
+          "chip_um": 1.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.3397656600677945,
+            "TRANSITION": 0.17036342811150493,
+            "CORTEX": 0.0009611961552153792
+          },
+          "cortex_impact_150um": 0.22103299119646255
+        },
+        {
+          "feed_mm_s": 7,
+          "rpm": 20000,
+          "edges": 2,
+          "chip_um": 10.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.46799715503602163,
+            "TRANSITION": 0.2471209738679414,
+            "CORTEX": 0.026244792699861134
+          },
+          "cortex_impact_150um": 0.22458642410328317
+        }
+      ]
+    },
+    {
+      "strut_limit": 0.6,
+      "overload_limit": 0.45,
+      "values": [
+        {
+          "feed_mm_s": 2,
+          "rpm": 60000,
+          "edges": 8,
+          "chip_um": 0.25,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.30734762971588153,
+            "TRANSITION": 0.15369587151905242,
+            "CORTEX": 4.4113322223311444e-05
+          },
+          "cortex_impact_150um": 0.330769473403595
+        },
+        {
+          "feed_mm_s": 4,
+          "rpm": 40000,
+          "edges": 4,
+          "chip_um": 1.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.3400832727103874,
+            "TRANSITION": 0.17076253347160525,
+            "CORTEX": 0.001441794232823069
+          },
+          "cortex_impact_150um": 0.33154948679469387
+        },
+        {
+          "feed_mm_s": 7,
+          "rpm": 20000,
+          "edges": 2,
+          "chip_um": 10.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.47516646426134956,
+            "TRANSITION": 0.25726682665557066,
+            "CORTEX": 0.0393671890497917
+          },
+          "cortex_impact_150um": 0.3368796361549248
+        }
+      ]
+    },
+    {
+      "strut_limit": 0.9,
+      "overload_limit": 0.0,
+      "values": [
+        {
+          "feed_mm_s": 2,
+          "rpm": 60000,
+          "edges": 8,
+          "chip_um": 0.25,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.4609756097560976,
+            "TRANSITION": 0.2304878048780488,
+            "CORTEX": 0
+          },
+          "cortex_impact_150um": 0
+        },
+        {
+          "feed_mm_s": 4,
+          "rpm": 40000,
+          "edges": 4,
+          "chip_um": 1.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.508695652173913,
+            "TRANSITION": 0.2543478260869565,
+            "CORTEX": 0
+          },
+          "cortex_impact_150um": 0
+        },
+        {
+          "feed_mm_s": 7,
+          "rpm": 20000,
+          "edges": 2,
+          "chip_um": 10.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.6804878048780488,
+            "TRANSITION": 0.3402439024390244,
+            "CORTEX": 0
+          },
+          "cortex_impact_150um": 0
+        }
+      ]
+    },
+    {
+      "strut_limit": 0.9,
+      "overload_limit": 0.15,
+      "values": [
+        {
+          "feed_mm_s": 2,
+          "rpm": 60000,
+          "edges": 8,
+          "chip_um": 0.25,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.4609835358083019,
+            "TRANSITION": 0.2304991201245215,
+            "CORTEX": 1.4704440741103814e-05
+          },
+          "cortex_impact_150um": 0.11025649113453168
+        },
+        {
+          "feed_mm_s": 4,
+          "rpm": 40000,
+          "edges": 4,
+          "chip_um": 1.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.5089317720989985,
+            "TRANSITION": 0.2547061850883031,
+            "CORTEX": 0.0004805980776076896
+          },
+          "cortex_impact_150um": 0.11051649559823128
+        },
+        {
+          "feed_mm_s": 7,
+          "rpm": 20000,
+          "edges": 2,
+          "chip_um": 10.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.6846805705410755,
+            "TRANSITION": 0.348901483445503,
+            "CORTEX": 0.013122396349930567
+          },
+          "cortex_impact_150um": 0.11229321205164158
+        }
+      ]
+    },
+    {
+      "strut_limit": 0.9,
+      "overload_limit": 0.3,
+      "values": [
+        {
+          "feed_mm_s": 2,
+          "rpm": 60000,
+          "edges": 8,
+          "chip_um": 0.25,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.46099146186050627,
+            "TRANSITION": 0.23051043537099425,
+            "CORTEX": 2.9408881482207627e-05
+          },
+          "cortex_impact_150um": 0.22051298226906335
+        },
+        {
+          "feed_mm_s": 4,
+          "rpm": 40000,
+          "edges": 4,
+          "chip_um": 1.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.5091678920240841,
+            "TRANSITION": 0.2550645440896497,
+            "CORTEX": 0.0009611961552153792
+          },
+          "cortex_impact_150um": 0.22103299119646255
+        },
+        {
+          "feed_mm_s": 7,
+          "rpm": 20000,
+          "edges": 2,
+          "chip_um": 10.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.6888733362041021,
+            "TRANSITION": 0.3575590644519816,
+            "CORTEX": 0.026244792699861134
+          },
+          "cortex_impact_150um": 0.22458642410328317
+        }
+      ]
+    },
+    {
+      "strut_limit": 0.9,
+      "overload_limit": 0.45,
+      "values": [
+        {
+          "feed_mm_s": 2,
+          "rpm": 60000,
+          "edges": 8,
+          "chip_um": 0.25,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.4609993879127106,
+            "TRANSITION": 0.23052175061746696,
+            "CORTEX": 4.4113322223311444e-05
+          },
+          "cortex_impact_150um": 0.330769473403595
+        },
+        {
+          "feed_mm_s": 4,
+          "rpm": 40000,
+          "edges": 4,
+          "chip_um": 1.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.5094040119491695,
+            "TRANSITION": 0.2554229030909963,
+            "CORTEX": 0.001441794232823069
+          },
+          "cortex_impact_150um": 0.33154948679469387
+        },
+        {
+          "feed_mm_s": 7,
+          "rpm": 20000,
+          "edges": 2,
+          "chip_um": 10.5,
+          "coarse_volume_fraction": {
+            "TRABECULAR": 0.6930661018671286,
+            "TRANSITION": 0.36621664545846017,
+            "CORTEX": 0.0393671890497917
+          },
+          "cortex_impact_150um": 0.3368796361549248
+        }
+      ]
+    }
+  ]
+}

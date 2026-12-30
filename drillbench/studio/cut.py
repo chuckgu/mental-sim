@@ -29,6 +29,8 @@ class Mechanism(IntEnum):
     MIXED = 2
     CRACK = 3
     PLATE = 4
+    STRUT = 5
+    OVERLOAD = 6
 
 
 PARCEL = np.dtype(
