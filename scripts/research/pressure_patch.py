@@ -53,7 +53,7 @@ def sampler(window, patch):
     return count
 
 
-def series(c):
+def series(c, *, on_success=None):
     w = Window(6.0, c.tissue, material=Elastic(c.kpa))
     body = w.body
     if c.slack is not None:
@@ -122,6 +122,8 @@ def series(c):
             )
             if not issue:
                 start = state
+                if on_success is not None:
+                    on_success(w, field, state, pressure)
     return dict(case=asdict(c), rest_n=zero.residual_n, rows=rows)
 
 
