@@ -1,6 +1,6 @@
 # 절개와 무가열 대조
 
-[관류 회로](PERFUSION.md) · [후궁 시편](LAMINA.md) · [혈관 회로](../../../drillbench/studio/ligament.py) · [3차원 수조](../../../drillbench/studio/window.py)
+[온도와 응고 검산](BIOHEAT.md) · [관류 회로](PERFUSION.md) · [후궁 시편](LAMINA.md) · [혈관 회로](../../../drillbench/studio/ligament.py) · [3차원 수조](../../../drillbench/studio/window.py)
 
 `unpowered-insert/1`은 합성 후궁 아래의 인대를 절개했을 때 혈관이 열리고
 식염수 안으로 나온 혈액이 운반되는지를 시험한다. 임상 동작과 장비 설정을
