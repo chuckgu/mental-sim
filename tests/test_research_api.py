@@ -99,6 +99,26 @@ class ResearchAPI(unittest.TestCase):
         self.assertEqual(headers["X-Content-Type-Options"], "nosniff")
         self.assertNotIn(b"/home/", body)
 
+    def test_contact_response_never_overwrites_the_parent(self):
+        from scripts.research.robustness import handpiece
+
+        frame = self.api(
+            "open",
+            case="111",
+            policy="rig_access",
+            lag=0,
+            tick=24,
+            rig=handpiece("111", 3).data(),
+        )
+        doc = {k: frame[k] for k in ("project", "tick", "index", "compare")}
+        self.api("contact", status=400, document=doc, density=True)
+        self.api("contact", status=400, document=doc, density=82)
+        pair = self.api("contact", document=doc, density=27)
+        self.assertEqual(pair["report"]["first_contact_sample"], 1151)
+        self.assertEqual(len(pair["series"]["tip_delta_mm"]), 5251)
+        self.assertGreater(max(pair["series"]["moment_nm"]), 0.0)
+        self.assertEqual(self.api("seek", **doc)["project"], doc["project"])
+
     def test_local_intervention_preserves_queued_motion(self):
         frame = self.api(
             "open", case="005", policy="rig_access", lag=1, tick=30, rig=Rig().data()

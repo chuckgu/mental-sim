@@ -1,0 +1,43 @@
+{
+  "project": {
+    "format": "drillbench.project/2",
+    "engine": "atlas-l4-rig/1",
+    "task": "l4-fixture/1",
+    "case": "005",
+    "asset": "0cc0c1e497efbccf83a321258df5a3cb68e17901fa7f19ee96be30139706bc70",
+    "policy": "rig_access",
+    "lag": 0,
+    "paths": [
+      {
+        "digest": "2a06aa3b38c2da47a083358298617656e0aedc590e475ff9ec1cd2268bbaeb15"
+      }
+    ],
+    "rig": {
+      "base_x": 0.0,
+      "base_y": 0.0,
+      "base_z": 0.0,
+      "yaw": -15.0,
+      "tcp": 201.0,
+      "shape": "oval",
+      "diameter": 3.0,
+      "probe": 2.1,
+      "tilt_x": -3.0,
+      "tilt_y": 3.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "feed": 6.0,
+      "margin": -1.0,
+      "probe_depth": 0.1,
+      "bias": 0.0,
+      "uncertainty": 0.5,
+      "flow": 1.0,
+      "load_limit": 1.0,
+      "resistance": 0.6,
+      "stiffness": 1.0
+    },
+    "setup": "d9a51a85c4de220de49feabf783287030fd9cfcde334d929439ea193596a1c4b"
+  },
+  "index": 0,
+  "compare": 0,
+  "tick": 32
+}

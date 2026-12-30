@@ -39,6 +39,9 @@ class Arm:
         self.site = model.site("burr").id
         self.tool = model.body("handpiece").id
         self.jac = np.zeros((6,6))
+        # A moment about the TCP in world coordinates. Default fixtures apply
+        # a force at the TCP alone. Off-axis contact studies also set this.
+        self.contact_moment_nm = np.zeros(3)
         self.ik.qpos[:] = model.key_qpos[0]
         self.ref = self.setpoint(start, 40)
         self.data.qpos[:] = self.ref
@@ -76,7 +79,7 @@ class Arm:
         mj.mj_mulM(m,d,tau,acc)
         d.ctrl[:] = np.clip(d.qfrc_bias+tau,*m.actuator_forcerange.T)
         d.qfrc_applied.fill(0.)
-        mj.mj_applyFT(m,d,force,np.zeros(3),d.site_xpos[self.site],self.tool,d.qfrc_applied)
+        mj.mj_applyFT(m,d,force,self.contact_moment_nm,d.site_xpos[self.site],self.tool,d.qfrc_applied)
         mj.mj_step(m,d)
         mj.mj_forward(m,d)
         if d.ncon or not np.isfinite(d.qpos).all() or np.any(np.abs(d.qpos)>m.jnt_range[:,1]):

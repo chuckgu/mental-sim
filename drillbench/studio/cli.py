@@ -182,6 +182,12 @@ def play(args):
         result = evaluate(e, doc, rule=args.rule, at=args.at)
         save(result, args.out)
         print(json.dumps(result["report"], indent=2))
+    elif args.action == "contact":
+        from .contact import compare, save
+
+        result = compare(e, doc, args.density)
+        save(result, args.out)
+        print(json.dumps(result["report"], indent=2))
     elif args.action == "instant":
         from .instant import instant, save, select
         from .instrument import sample_project
@@ -310,6 +316,7 @@ def run(args):
         "control",
         "intervene",
         "instant",
+        "contact",
     ):
         play(args)
     elif action == "cloud":
@@ -540,6 +547,7 @@ def parser():
             "Compare a retraction request with its original trajectory at 500 Hz",
         ),
         ("audit", "Record a branch at the 500 Hz mechanical integration rate"),
+        ("contact", "Compare experimental off-axis shaft and probe loads at 500 Hz"),
         (
             "instant",
             "Capture one 2 ms state with RGB-D, labels and overlap coordinates",
@@ -550,7 +558,15 @@ def parser():
         cmd = sub(
             action, help, out=True if action == "replay" else "required", store=True
         )
-        if action == "instant":
+        if action == "contact":
+            cmd.set_defaults(tick=None)
+            cmd.add_argument(
+                "--density",
+                type=float,
+                default=27.0,
+                help="Experimental stiffness density [0, 81] N/mm^4",
+            )
+        elif action == "instant":
             from .instant import EVENTS
 
             cmd.set_defaults(tick=None)

@@ -342,6 +342,43 @@ def check(browser, port, folder=None, axe=None):
         flush=True,
     )
     goto("sim")
+    upload("shaft-005.json", Path("examples/research/shaft-005.json").read_bytes())
+    until(
+        "document.getElementById('confirm').open || document.getElementById('sim').dataset.tick==='32'"
+    )
+    if get("#confirm[open]").count():
+        get("#confirm .primary").click()
+    wait_scene(32, "rig_access")
+    click("mechanics")
+    click("toOverlap")
+    click("waveInspect")
+    get(".instantAlert").wait_for()
+    assert get("#instantTime").inner_text() == "3.138 s"
+    assert get(".instantChannel svg").count() == 1
+    click("instantNext")
+    until("document.getElementById('instantTime')?.textContent==='3.140 s'")
+    click("instantBack")
+    click("waveContact")
+    get("#contactSummary").wait_for()
+    shot("contact", True)
+    contact = json.loads(download("contactData", "contact.json"))
+    assert contact["first_contact_sample"] == 1569
+    assert contact["reference"]["guard_samples"] == 42
+    assert contact["alternative"]["guard_samples"] == 41
+    assert 0.034 < contact["peak_tip_delta_mm"] < 0.035
+    get("#contactDensity").select_option("0")
+    click("runContact")
+    get('#contactSummary[data-density="0"]').wait_for()
+    zero = json.loads(download("contactData"))
+    assert zero["reference"] == zero["alternative"]
+    page.set_viewport_size({"width": 320, "height": 760})
+    shot("contact-mobile", True)
+    click("contactBack")
+    get("#wavePlot").wait_for()
+    page.keyboard.press("Escape")
+    page.set_viewport_size({"width": 1500, "height": 960})
+    wait_scene(32, "rig_access")
+    print("OK isolated stock feedback and zero-density control", flush=True)
     for language in ["ko", "en"]:
         if language == "en":
             click("language")

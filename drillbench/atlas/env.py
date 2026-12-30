@@ -189,6 +189,9 @@ class Episode:
     def _radius(self):
         return TOOLS[self.tool]
 
+    def _tool_force(self, reaction):
+        return reaction + self.tissue.force
+
     def _resistance(self, ix):
         return float(np.clip(0.84 + 0.00045 * self.bone.intensity[ix], 0.72, 1.4))
 
@@ -269,7 +272,7 @@ class Episode:
                     reaction = self.stock.contact(tip, self.rotor, resistance, DT)
                 else:
                     reaction = np.zeros(3)
-                self.force = reaction + self.tissue.force
+                self.force = self._tool_force(reaction)
                 self.peak_force = max(self.peak_force, float(np.linalg.norm(self.force)))
                 if sample is not None:
                     sample(self, request)

@@ -3391,3 +3391,72 @@ td.title > small {
     padding: 6px 8px;
   }
 }
+
+.contactToolbar,
+.contactRead {
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 13px;
+}
+.contactToolbar {
+  margin-bottom: 14px;
+}
+.contactToolbar label {
+  margin-left: auto;
+  color: var(--muted);
+}
+.contactToolbar select {
+  width: auto;
+}
+#contactPlot {
+  height: clamp(114px, 19vh, 190px);
+  cursor: crosshair;
+  touch-action: none;
+}
+.contactRead strong {
+  font: 600 13px var(--mono);
+}
+#contactIndex {
+  width: 100%;
+  margin: 0;
+  display: block;
+}
+#contactSummary strong {
+  font-size: clamp(15px, 1.45vw, 19px);
+  font-variant-numeric: tabular-nums;
+}
+.contactTable {
+  font-variant-numeric: tabular-nums;
+}
+.contactTable th:first-child {
+  width: 34%;
+}
+@media (max-width: 560px) {
+  .contactToolbar {
+    gap: 5px;
+  }
+  .contactToolbar label {
+    font-size: 11px;
+  }
+  .contactRead {
+    gap: 4px;
+    justify-content: space-between;
+  }
+  .contactRead strong {
+    font-size: 11px;
+  }
+  #contactSummary strong {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .contactTable {
+    font-size: 11px;
+  }
+  .contactTable th:first-child {
+    width: 29%;
+  }
+  .contactTable th,
+  .contactTable td {
+    padding: 6px 3px;
+  }
+}

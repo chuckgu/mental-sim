@@ -173,7 +173,7 @@ export async function mechanics(s) {
     "large",
   );
   const root = $("waveWait").parentElement;
-  const { summary: m, series: a } = await api("mechanics", { document: doc });
+  const { summary: m, series: a, contact } = await api("mechanics", { document: doc });
   if (!d.open || !root.isConnected) return;
   const signals = {
     force_n: [L("공구 반력", "Reaction"), "N"],
@@ -211,9 +211,10 @@ export async function mechanics(s) {
   </div><div id="waveValues"></div>
   <p class="note">${L("조직 반력은 4 ms마다 갱신합니다. 힘은 벡터의 크기입니다. 선택 시점 직후의 100 ms 단위 영상으로 이동할 수 있습니다.", "Tissue reactions update every 4 ms. Force channels show vector magnitudes. Frame review uses the next available 100 ms sample.")}</p>
   <div class="row dialogFoot waveActions">${btn("waveCSV", "download", "CSV", "ghost")}
+${contact ? btn("waveContact", "activity", L("축·탐침 반력 비교", "Stock reaction")) : ""}
 ${btn("waveJump", "arrow-up-right", L("100 ms 화면", "100 ms frame"))}
 ${btn("waveInspect", "scan-line", L("선택 시점 보기 · 2 ms", "Inspect at 2 ms"), "primary")}</div></div>
-<div id="instantView" hidden></div>`;
+<div id="instantView" hidden></div><div id="contactView" hidden></div>`;
   const plot = $("wavePlot"),
     cursor = $("waveIndex");
   const t = (i) => fmt(i / 500, 3) + " s";
@@ -432,6 +433,11 @@ ${btn("waveInspect", "scan-line", L("선택 시점 보기 · 2 ms", "Inspect at 
     });
   };
   $("waveInspect").onclick = busyButton($("waveInspect"), () => inspect(index, true));
+  if (contact)
+    bind("waveContact", async () => {
+      const { explore } = await import("./contact.js");
+      if (d.open && root.isConnected) await explore(doc, d);
+    });
   bind("waveCSV", async () => {
     const rows = a.time_s.map((_, i) => Object.fromEntries(Object.keys(a).map((k) => [k, a[k][i]])));
     (await import("./export.js")).csv(

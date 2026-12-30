@@ -70,6 +70,7 @@ STATIC = {
             "setup",
             "review",
             "retraction",
+            "contact",
             "export",
             "board",
         )
@@ -327,6 +328,28 @@ class Service:
                         for k in ("original", "alternative")
                     },
                 )
+            if op == "contact":
+                from .contact import compare
+
+                pair = compare(e, d["document"], d["density"])
+                a, b, c = pair["reference"], pair["alternative"], pair["reaction"]
+
+                def magnitude(v):
+                    return np.linalg.norm(v, axis=1).tolist()
+
+                return dict(
+                    report=pair["report"],
+                    series=dict(
+                        time_s=a["time_s"].tolist(),
+                        contact_n=magnitude(c["contact_n"]),
+                        moment_nm=magnitude(c["contact_moment_nm"]),
+                        tip_delta_mm=magnitude(a["tip_mm"] - b["tip_mm"]),
+                        a_force_n=magnitude(a["force_n"]),
+                        b_force_n=magnitude(b["force_n"]),
+                        a_guard=a["guard_overlap"].tolist(),
+                        b_guard=b["guard_overlap"].tolist(),
+                    ),
+                )
             if op == "instant":
                 from .instant import instant
 
@@ -352,7 +375,12 @@ class Service:
                     "guard_overlap",
                 ):
                     series[key] = raw[key].tolist()
-                return dict(summary=audit["summary"], series=series)
+                eligible = (
+                    bool(audit["overlaps"])
+                    and not np.any(raw["tool"] == "blade")
+                    and all(item["source"] == "stock" for item in audit["overlaps"])
+                )
+                return dict(summary=audit["summary"], series=series, contact=eligible)
             if op == "preview":
                 code = d["case"]
                 e.asset(code)
