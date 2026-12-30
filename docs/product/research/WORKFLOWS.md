@@ -1,0 +1,79 @@
+# 설치부터 정책 비교까지
+
+## 1. 설치와 첫 실행
+
+Ubuntu 24.04 ARM64에서 Python 3.12와 venv, curl, g++, WebGL이 가능한 Chromium을 사용한다. 다운로드 전 [데이터와 의존성 고지](../../../NOTICE.md)를 확인한다. 저장소 루트에서 실행한다.
+
+```bash
+./studio setup
+./studio doctor
+./studio serve
+```
+
+처음에 공개 학습 데이터 12쌍과 의존성을 내려받는다. 원본과 재가공 파일을 해시로 검증하고 720×720 영상을 한 장 렌더링한다. 재설치 시 검증된 파일은 재사용한다. 의존성만 설치할 때는 `./studio setup --dependencies-only`를 쓴다. `./studio setup --track quick`은 CLI 빠른 평가 전용으로 2건만 준비한다. 웹 전체와 모든 시험을 실행하려면 `./studio setup`을 마쳐야 한다.
+
+서버는 [127.0.0.1:8780](http://127.0.0.1:8780/)에서 동작한다. 이전 프로젝트를 확인할 때는 [기존 화면](http://127.0.0.1:8780/classic)도 이용할 수 있다. 서버 종료는 Ctrl+C다. 동일한 작업공간에는 서버 한 개만 실행한다.
+
+## 2. 동작과 상태의 입출력
+
+```bash
+./studio rig --out rig.json
+./studio run --case 005 --rig rig.json --policy rig_access --lag-ms 100 --out run.json
+./studio replay run.json --out report.json
+./studio export run.json --tick 31 --out sample.zip
+./studio replay sample.zip
+./studio export run.json --sequence --start 20 --stop 40 --stride 2 --out frames
+```
+
+로봇 베이스 위치와 TCP, 공구 크기의 단위는 mm다. 각도는 도, 이송은 mm/s, 모형 힘은 N이다. 기준값·허용 범위는 [rig.py](../../../drillbench/studio/rig.py)에 정의한다. `rig.json`을 편집할 때 키를 삭제하지 않는다. 도달성 검사를 통과해야 실행한다. 모든 출력은 새 경로를 사용한다.
+
+| 입출력 | 의미 |
+|---|---|
+| `run.json` | 장면 해시와 설정, 기본 동작 또는 명령열, 분기, 결과 해시, 재생 위치. 웹에서 열 수 있다. |
+| `report.json` | 모든 경로의 채점 결과, 초기 상태와 결정 105회의 기록, 좌표 변환 |
+| `commands.csv` | 첫 줄은 `step,request`다. 순서대로 1부터 105까지 한 줄에 명령 하나를 기록한다. |
+| `trace.csv` | 선택 경로의 요청·적용 명령, 지연, 공구, 위치, 회전, 하중, 관절, 재료와 이상 사건 |
+| `state.npz` | 절삭 전후 격자, 마모·제거 인덱스, 삼각형 표면, 관절별 표시 자세, 연부조직 변위, 열 격자, 혈관 연결, 유체 표지자. `np.load(..., allow_pickle=False)`를 사용한다. |
+| PNG | `rgb`는 광학과 유체를 적용한 컬러 영상이다. `depth`는 첫 교점의 축 방향 깊이이며 uint16 한 단위가 0.005 mm이고 0은 미검출이다. `tags`는 같은 교점의 조직·도구 ID다. `section`은 별도로 계산한 단면이다. |
+| `frame.json` 또는 `index.json` | 결정 시각·카메라·왜곡·좌표계와 라벨 사전. 시퀀스는 채널별 파일에 검증 해시를 남긴다. |
+
+단일 ZIP에는 프로젝트와 전체 기록, 선택한 순간의 상태와 PNG가 함께 들어간다. 시퀀스는 같은 시각의 채널을 각각 폴더로 묶으며 NPZ를 생략한다. 기구 자세와 표면의 기준축은 오른쪽·머리 쪽·등 쪽 순서의 mm 좌표다. `fixture_to_ras` 4×4 행렬로 원본 RAS 위치를 구한다.
+
+```bash
+./studio run --case 005 --rig rig.json --commands frames/commands.csv --lag-ms 100 --out recorded.json
+```
+
+CSV를 바꾸면 새 실험이 된다. 명령은 `drill`, `fine`, `lower`, `lift`, `left`, `right`, `cranial`, `caudal`, `hold`, `rinse`, `heat`, `slice`, `mount_drill`, `mount_probe`, `mount_blade` 중 하나다. 10 Hz에서 한 번에 하나를 요청한다. 물리 적분은 500 Hz다. 장착 지점과 접촉 제약에 따라 거절될 수 있어 적용 결과까지 기록한다.
+
+## 3. 자신의 정책을 리더보드에서 확인하기
+
+```bash
+.studio-env/bin/python -m examples.policy --track quick --agent Lab-v1 --out lab.json
+./studio score lab.json --out lab-results.json
+./studio leaders --track quick
+./studio protocol --track stress --out stress-protocol.json
+./studio verify --workers 4
+```
+
+[정책 예시](../../../examples/policy.py)의 `Agent.__call__`을 바꿔 실행한다. [SDK](../../../drillbench/studio/sdk.py)의 `Bench.reset`과 `step`은 관측을 반환한다. `Bench(rgb=True)`로 RGB 사본을 추가한다. `fork()`는 같은 요청을 재생하여 별도 분기를 만든다. `done`은 105회 후 참이 된다. 명령을 선택하기 직전에는 그 시점까지의 관측만 사용한다. 일반 Python 프로세스에서 실행하는 SDK는 참가자의 내부 상태 접근을 차단하지 않는다.
+
+[리더보드](http://127.0.0.1:8780/#leaderboard)는 같은 작업공간에서 완료한 제출과 기준 정책 5개를 함께 표시한다. `score`로 등록하거나 웹에서 명령열 JSON을 열 수 있다. 참가자 코드는 참가자의 컴퓨터에서만 실행하며 Studio 서버는 명령열을 규격에 맞춰 재계산한다. 인터넷에 점수나 파일을 전송하지 않는다.
+
+| 규격 | 독립 CT | 조건 | 실행 수 |
+|---|---|---|---:|
+| quick | 005, 034 | 기본 시험대 × 명령 지연 0, 100 ms | 4 |
+| stress | 113, 254, 111, 122 | 기본과 두 가지 편향·물성 변동 × 명령 지연 0, 100 ms | 24 |
+
+점수는 전체 실행 중 성공 비율에 100을 곱한다. 성공하려면 목표 골 제거율이 95% 이상이고 경계 초과량과 보호 조직 하중이 0이어야 한다. 추가로 드릴의 인대 접촉, 명령 차단, 토크 포화가 없어야 하고 정지한 상태로 복귀해야 한다. 통합 오류가 난 조건도 분모에 포함한다. 동점은 오류, 위반, 무작업이 적고 평균 목표 제거율이 높은 순서로 가른다. 모두 같으면 공동 순위다. 세부 수치와 우선순위는 [채점 코드](../../../drillbench/studio/competition.py)가 정한다.
+
+이미 공개된 두 규격의 성적만으로 새 CT나 임상 환경의 정확도를 판단할 수 없다. 동일한 CT의 반복은 별도 표본으로 집계하지 않는다. 행동을 미리 계산한 제출에는 관측 제한 준수 여부를 인증할 수 없다.
+
+## 4. 기록과 복구
+
+```bash
+./studio backup --out snapshot
+./studio restore snapshot --workspace restore-test
+./studio serve --workspace restore-test --port 8790
+```
+
+기본 작업공간은 저장소 안의 `runs/studio/workspace`다. 환경변수 `DRILLBENCH_WORKSPACE`로 변경한다. 백업은 카탈로그의 일관된 사본을 만들고 해시를 검사한다. 신뢰하는 자체 백업만 복구한다. 복구 대상은 새 디렉터리여야 한다. 대기·실행 중인 작업은 복구 후 일시정지된다. 브라우저의 미저장 임시본은 백업되지 않는다. 실험을 저장한 뒤 백업한다. 공개 CT 자산은 별도로 설치한다.

@@ -31,8 +31,8 @@ from ..spine.arm import TCP
 from ..spine.export import arm_meshes
 from . import VERSION, coupled, rig
 from .bench import report
-from .competition import PROTOCOLS, leaderboard, protocol, baseline_spec, entry_spec
-from .references import references
+from .competition import PROTOCOLS, protocol, baseline_spec, entry_spec
+from .references import references, rankings
 from .catalog import Catalog, Conflict, Missing, clean_document
 from .core import MAX_PATHS, PROGRAMS, Runtime, asset_id, check, integer, score
 from .jobs import Worker, groups
@@ -209,12 +209,7 @@ class Service:
         if op == "leaders":
             key = d["protocol"]
             p = protocol(key)
-            studies = [
-                s.study(x["id"])
-                for x in s.studies()
-                if x["spec"].get("protocol") == key and x["state"] == "done"
-            ]
-            items = leaderboard([*references(key), *studies], key)
+            items = rankings(s, key)
             return dict(items=items, protocol=p)
         if op == "study":
             if isinstance(d["id"], str) and d["id"].startswith("ref-"):
@@ -540,13 +535,13 @@ class Server(BaseHTTPRequestHandler):
         self.send("application/json", body)
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=8780)
     parser.add_argument(
         "--workspace", type=Path, default=os.environ.get("DRILLBENCH_WORKSPACE")
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     def stop(*_):
         raise KeyboardInterrupt

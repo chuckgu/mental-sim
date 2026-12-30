@@ -97,5 +97,14 @@ def verify(item):
     return len(item["results"])
 
 
+def rankings(store, key):
+    local = [
+        store.study(row["id"])
+        for row in store.studies()
+        if row["spec"].get("protocol") == key and row["state"] == "done"
+    ]
+    return leaderboard([*references(key), *local], key)
+
+
 if __name__ == "__main__":
     build()

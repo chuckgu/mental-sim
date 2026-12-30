@@ -43,14 +43,8 @@
 !/web/v3/three.min.js
 /docs/*
 !/docs/product/
-!/docs/survey/
-/docs/survey/*
-!/docs/survey/cosmos-h.md
 /docs/product/*
 !/docs/product/research/
-!/docs/product/README.md
-!/docs/product/contact.md
-!/docs/product/studio.md
 /release/*
 !/release/research/
 /examples/*

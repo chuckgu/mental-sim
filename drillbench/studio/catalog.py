@@ -279,6 +279,44 @@ class Catalog:
                 _study(r) for r in db.execute(JOB + " ORDER BY created DESC,rowid DESC")
             ]
 
+    def record_evaluation(self, spec, results):
+        """Publish an entire locally computed CLI evaluation in one transaction.
+
+        The HTTP service never accepts results. Repeating a CLI run with the
+        same agent, actions and engine trajectories is idempotent.
+        """
+        from .competition import aggregate, entry_spec
+        from .references import wrap
+
+        spec = entry_spec(spec)
+        item = wrap(spec, results)
+        summary = aggregate(item, spec["protocol"])
+        check(summary is not None)
+        identity = evidence([spec, summary["digest"]])[:32]
+        with self.connection(write=True) as db:
+            row = db.execute(
+                "SELECT id FROM studies WHERE id=?", (identity,)
+            ).fetchone()
+            if not row:
+                db.execute(
+                    "INSERT INTO studies VALUES(?,?,?,?,?,?,?,?,'done',NULL)",
+                    (
+                        identity,
+                        spec["agent"],
+                        dump(spec),
+                        item["created"],
+                        item["updated"],
+                        item["total"],
+                        item["done"],
+                        item["errors"],
+                    ),
+                )
+                db.executemany(
+                    "INSERT INTO results VALUES(?,?,?,?)",
+                    [(identity, r["slot"], dump(r), evidence(r)) for r in results],
+                )
+        return self.study(identity)
+
     def study(self, id):
         with self.connection() as db:
             db.execute("BEGIN")

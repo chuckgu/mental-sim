@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Keep input/output paths relative to the caller. Use only this checkout's code.
+set -euo pipefail
+umask 077
+root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+export PYTHONPATH="$root" PYTHONNOUSERSITE=1 PYTHONSAFEPATH=1
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4 MKL_NUM_THREADS=1
+envdir="$root/.studio-env"
+if [[ "${1:-}" == setup ]]; then
+    shift
+    for command in g++ curl; do
+        command -v "$command" >/dev/null || { echo "Install $command and try again." >&2; exit 1; }
+    done
+    bootstrap="${STUDIO_PYTHON:-python3.12}"
+    if ! "$bootstrap" -c 'import sys; sys.exit(sys.version_info[:2] != (3, 12))'; then
+        echo "Set STUDIO_PYTHON to a Python 3.12 executable with venv support." >&2
+        exit 1
+    fi
+    if [[ ! -x "$envdir/bin/python" ]]; then
+        "$bootstrap" -m venv "$envdir"
+    fi
+    options=()
+    if [[ -d "$root/wheelhouse" ]]; then
+        options+=(--no-index --find-links "$root/wheelhouse")
+    fi
+    "$envdir/bin/python" -m pip install --disable-pip-version-check --require-hashes --only-binary=:all: \
+        "${options[@]}" -r "$root/release/research/linux-cp312.lock"
+    "$envdir/bin/python" -m pip check
+    if [[ "${1:-}" == --dependencies-only ]]; then exit 0; fi
+    "$envdir/bin/python" -m drillbench.studio.cli prepare "$@"
+    exec "$envdir/bin/python" -m drillbench.studio.cli doctor "$@"
+fi
+if [[ -x "$envdir/bin/python" ]]; then
+    python="$envdir/bin/python"
+elif [[ -x "$root/.venv/bin/python" ]]; then
+    python="$root/.venv/bin/python"
+else
+    python="${STUDIO_PYTHON:-python3.12}"
+    if ! "$python" -c 'import mujoco, warp, nibabel' &>/dev/null; then
+        echo "Start with ./studio setup  (Python 3.12, venv, g++ and curl)." >&2
+        exit 1
+    fi
+fi
+if [[ $# == 0 ]]; then set -- serve; fi
+exec "$python" -m drillbench.studio.cli "$@"

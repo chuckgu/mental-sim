@@ -1,0 +1,366 @@
+"""Local Studio commands. Only a user-run Python process may execute a policy."""
+
+from __future__ import annotations
+
+import argparse
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import redirect_stdout
+import json
+import os
+from pathlib import Path
+import platform
+import shutil
+import sqlite3
+import subprocess
+import sys
+import tempfile
+from zipfile import ZipFile
+
+from ..atlas.env import MAX_STEPS
+from ..navigation import CASES
+from . import VERSION, serve
+from .catalog import Catalog, clean_document
+from .competition import PROTOCOLS, BASELINES, tasks, entry_spec, protocol
+from .core import Runtime, check, score
+from .exchange import bundle, data, save_sequence, verify_bundle
+from .fixtures import ensure, digest, pair, PINS, ASSETS, EXTRA, DEVELOPMENT
+from .jobs import execute
+from .references import rankings, references, verify
+from .rig import Rig, PROGRAMS, inspect_rig
+from .sdk import make_entry, example_policy, read_tape
+from .workspace import DATABASE, workspace, copy_workspace
+
+
+def read_json(path, maximum=65536):
+    with Path(path).open("rb") as stream:
+        raw = stream.read(maximum + 1)
+    check(0 < len(raw) <= maximum)
+    return json.loads(
+        raw.decode("utf-8-sig"),
+        object_pairs_hook=serve.unique_keys,
+        parse_constant=serve.invalid_number,
+    )
+
+
+def write(path, obj):
+    """Publish atomically without truncating another experiment."""
+    payload = obj if isinstance(obj, bytes) else data(obj)
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent) as stream:
+        stream.write(payload)
+        stream.flush()
+        os.fsync(stream.fileno())
+        os.link(stream.name, path)
+    print(path)
+
+
+def doctor(codes):
+    import mujoco
+    import numpy
+    from ..layers.physics import library
+
+    print(
+        f"Studio {VERSION}  {platform.system()} {platform.machine()}  Python {platform.python_version()}"
+    )
+    print(f"MuJoCo {mujoco.__version__}  NumPy {numpy.__version__}")
+    for tool in ("g++", "curl"):
+        if not shutil.which(tool):
+            raise ValueError("Missing executable " + tool)
+    library()
+    pins = json.loads(PINS.read_text())
+    missing = []
+    for code in codes:
+        root = ASSETS if code in DEVELOPMENT else EXTRA
+        for filename in pair(code):
+            path = root / filename
+            if not path.is_file() or digest(path) != pins[filename]:
+                missing.append(filename)
+    if missing:
+        raise ValueError(
+            f"Run ./studio prepare first. Missing or changed: {', '.join(missing)}"
+        )
+    print(f"Verified {len(codes)} CT fixtures and native kernel")
+    e = Runtime()
+    p = e.open(codes[0], "rig_goal")
+    w = e.seek(p, 0, 27)
+    with redirect_stdout(sys.stderr):
+        first = w.observe()
+    check(first.ndim == 3 and first.shape[2] == 3 and first.std() > 0)
+    print(
+        f"Replay {p['paths'][0]['digest'][:16]}  renderer {e.lab.scope.device}  RGB {first.shape[1]}×{first.shape[0]}"
+    )
+
+
+def show(items):
+    print("Rank  Score  Success  Adverse  Idle  Errors  Agent")
+    for r in items:
+        success = f"{r['success']}/{r['total']}"
+        print(
+            f"{r['rank']:>4} {r['score']:>6.1f}  {success:>7}  {r['adverse']:>7} {r['abandoned']:>5} {r['errors']:>7}  {r['agent']}"
+        )
+
+
+def play(args):
+    e = Runtime()
+    if args.action == "run":
+        rig = Rig.from_json(read_json(args.rig)) if args.rig else Rig()
+        proof = inspect_rig(e.lab, args.case, rig)
+        if proof["status"] != "ok":
+            raise ValueError("Rig rejected: " + proof["reason"])
+        lag = args.lag_ms // 100
+        if args.commands:
+            if args.commands.stat().st_size > 16384:
+                raise ValueError("Command CSV too large")
+            p = e.record(
+                args.case,
+                lag,
+                rig,
+                read_tape(args.commands.read_text(encoding="utf-8")),
+            )
+        else:
+            p = e.open(args.case, args.policy or "rig_goal", lag, rig=rig)
+        doc = clean_document(
+            dict(
+                project=p,
+                index=0,
+                compare=0,
+                tick=args.tick if args.tick is not None else MAX_STEPS,
+            )
+        )
+    else:
+        if args.project.suffix.lower() == ".zip":
+            if args.project.stat().st_size > 128 * 1024 * 1024:
+                raise ValueError("Frame ZIP too large")
+            verify_bundle(args.project.read_bytes())
+            with ZipFile(args.project) as z:
+                doc = clean_document(json.loads(z.read("project.json")))
+        else:
+            doc = clean_document(read_json(args.project))
+        p = doc["project"]
+        if args.tick is not None:
+            doc["tick"] = args.tick
+        if args.index is not None:
+            doc["index"] = args.index
+        clean_document(doc)
+    rows = e.trace(p, doc["index"])
+    summary = score(rows)
+    print(
+        f"CT {p['case']}  {p['policy']}  lag {p['lag'] * 100} ms  {p['paths'][doc['index']]['digest']}"
+    )
+    print(
+        f"Coverage {summary['coverage']:.2f}%  spill {summary['spill']:.4f} mm³  peak {summary['peak_n']:.3f} N"
+    )
+    if args.action == "run":
+        write(args.out, doc)
+    elif args.action == "replay" and args.out:
+        from .bench import report
+
+        write(args.out, report(e, **doc))
+    elif args.action == "export":
+        if args.sequence:
+            ticks = list(range(args.start, args.stop + 1, args.stride))
+            save_sequence(e, doc, args.out, ticks)
+            print(f"{len(ticks)} frames in {args.out}")
+        else:
+            blob = bundle(e, doc)
+            verify_bundle(blob)
+            write(args.out, blob)
+
+
+def run(args):
+    action = args.action
+    path = workspace(getattr(args, "workspace", None))
+    out = getattr(args, "out", None)
+    if out and out.exists():
+        raise FileExistsError(f"Choose a new path: {out}")
+    if action in ("doctor", "prepare"):
+        codes = PROTOCOLS[args.track] if args.track else CASES
+        if action == "prepare":
+            ensure(codes)
+        else:
+            doctor(codes)
+    elif action == "serve":
+        serve.main(["--workspace", str(path), "--port", str(args.port)])
+    elif action == "protocol":
+        write(out, protocol(args.track))
+    elif action == "rig":
+        write(out, Rig().data())
+    elif action == "challenge":
+        write(out, make_entry(args.track, args.agent, example_policy))
+    elif action in ("leaders", "score"):
+        study = None
+        if action == "score":
+            spec = entry_spec(read_json(args.submission))
+            key = spec["protocol"]
+            e = Runtime()
+            results = [
+                execute(e, dict(slot=i, **task)) for i, task in enumerate(tasks(spec))
+            ]
+            store = Catalog(path / DATABASE)
+            study = store.record_evaluation(spec, results)
+        else:
+            key = args.track
+            store = Catalog(path / DATABASE)
+        items = rankings(store, key)
+        show(items)
+        if out:
+            write(out, dict(protocol=protocol(key), study=study, leaders=items))
+        if study and study["errors"]:
+            raise ValueError(
+                "Some trials failed. Their errors are counted in the result."
+            )
+    elif action in ("run", "replay", "export"):
+        play(args)
+    elif action == "verify":
+        keys = [args.track] if args.track else list(PROTOCOLS)
+        jobs = []
+        for key in keys:
+            items = references(key)
+            check([i["spec"]["baseline"] for i in items] == list(BASELINES))
+            jobs.extend(items)
+        with ProcessPoolExecutor(max_workers=args.workers) as pool:
+            total = sum(pool.map(verify, jobs))
+        print(
+            f"Verified {total} simulated baseline trials across {len(keys)} protocol(s)"
+        )
+    elif action == "backup":
+        copy_workspace(path, out)
+        print(out)
+    elif action == "restore":
+        copy_workspace(args.snapshot, path, restore=True)
+        print(path)
+    else:
+        raise ValueError(action)
+
+
+def parser():
+    root = argparse.ArgumentParser(
+        prog="./studio", description="DrillBench Studio · local L4 research simulator"
+    )
+    root.add_argument("--version", action="version", version=VERSION)
+    actions = root.add_subparsers(dest="action", required=True)
+
+    def sub(name, help, *, out=False, track=False, store=False):
+        cmd = actions.add_parser(name, help=help, description=help)
+        if out:
+            cmd.add_argument(
+                "--out", type=Path, required=out == "required", help="New output path"
+            )
+        if track:
+            cmd.add_argument(
+                "--track",
+                choices=PROTOCOLS,
+                default=None if track == "all" else "quick",
+            )
+        if store:
+            cmd.add_argument("--workspace", type=Path, required=store == "required")
+        return cmd
+
+    sub("prepare", "Download and checksum public VerSe training pairs", track="all")
+    sub(
+        "doctor",
+        "Check fixtures, native kernel, physics and first RGB frame",
+        track="all",
+    )
+    sub("serve", "Start the loopback web app", store=True).add_argument(
+        "--port", type=int, default=8780
+    )
+    sub("rig", "Write the default editable rig configuration", out="required")
+    sub("protocol", "Write a benchmark protocol", out="required", track=True)
+    cmd = sub(
+        "challenge",
+        "Run the example policy and produce a submission",
+        out="required",
+        track=True,
+    )
+    cmd.add_argument("--agent", default="sdk-example-v1")
+    cmd = sub(
+        "score",
+        "Resimulate all actions and persist their local rank",
+        out=True,
+        store=True,
+    )
+    cmd.add_argument("submission", type=Path)
+    sub(
+        "leaders",
+        "Print the local leaderboard with baseline entries",
+        out=True,
+        store=True,
+        track=True,
+    )
+    cmd = sub(
+        "verify", "Recompute fixed baseline trials and compare digests", track="all"
+    )
+    cmd.add_argument("--workers", type=int, choices=range(1, 17), default=4)
+    for action, help in (
+        ("run", "Run one case and save its Studio project"),
+        ("replay", "Check a project or frame ZIP and optionally write a full report"),
+        ("export", "Export an observation and state ZIP, or an aligned PNG sequence"),
+    ):
+        cmd = sub(action, help, out=True if action == "replay" else "required")
+        cmd.add_argument("--tick", type=int, metavar="0..105")
+        if action == "run":
+            cmd.add_argument("--case", default="005")
+            cmd.add_argument("--rig", type=Path)
+            cmd.add_argument("--lag-ms", type=int, choices=(0, 100), default=0)
+            one = cmd.add_mutually_exclusive_group()
+            one.add_argument("--policy", choices=PROGRAMS)
+            one.add_argument("--commands", type=Path)
+        else:
+            cmd.add_argument("project", type=Path)
+            cmd.add_argument("--index", type=int, help="Zero-based path index")
+        if action == "export":
+            cmd.add_argument("--sequence", action="store_true")
+            cmd.add_argument("--start", type=int, default=0)
+            cmd.add_argument("--stop", type=int, default=MAX_STEPS)
+            cmd.add_argument("--stride", type=int, default=1)
+    sub(
+        "backup",
+        "Snapshot the local workspace into a new folder",
+        store=True,
+        out="required",
+    )
+    sub(
+        "restore",
+        "Validate and restore a snapshot to a new workspace",
+        store="required",
+    ).add_argument("snapshot", type=Path)
+    return root
+
+
+def main(argv=None):
+    root = parser()
+    args = root.parse_args(argv)
+    try:
+        if args.action == "run" and args.case not in CASES:
+            raise ValueError("Unknown CT fixture")
+        if args.action == "export":
+            check(
+                0 <= args.start <= args.stop <= MAX_STEPS
+                and 1 <= args.stride <= MAX_STEPS
+            )
+            if not args.sequence and (args.start, args.stop, args.stride) != (
+                0,
+                MAX_STEPS,
+                1,
+            ):
+                raise ValueError("Specify --sequence to export a range")
+        run(args)
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+        TypeError,
+        RuntimeError,
+        OverflowError,
+        RecursionError,
+        sqlite3.Error,
+        subprocess.CalledProcessError,
+    ) as exc:
+        root.error(str(exc))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

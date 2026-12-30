@@ -11,15 +11,19 @@ A local research workbench for testing robot actions on an L4 spine fixture. A t
 The initial test platform is Ubuntu 24.04 on ARM64, CPython 3.12, a C++17 compiler, curl and a Chromium browser with WebGL. GPU rendering uses Warp when CUDA is available. Public CT files are provisioned separately. Consult [data and dependency notices](NOTICE.md) first.
 
 ```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements-studio.txt
-export OPENBLAS_NUM_THREADS=1
-python -m drillbench.studio.fixtures
-./scripts/studio.sh serve
+git clone https://github.com/chuckgu/mental-sim.git
+cd mental-sim
+./studio setup
+./studio challenge --track quick --out submission.json
+./studio score submission.json --out results.json
+./studio serve
 ```
 
-Open [Studio](http://127.0.0.1:8780/) on the same machine. The service binds to the loopback address. Keep a separate local workspace for tests with `--workspace /path/to/workspace`.
+Open [Studio](http://127.0.0.1:8780/) or the [local leaderboard](http://127.0.0.1:8780/#leaderboard). Setup creates an isolated `.studio-env`, checks binary dependencies, builds public fixtures, compiles the numerical kernel and renders a frame. Select a CPython 3.12 interpreter with `STUDIO_PYTHON`. The [dependency lock](release/research/linux-cp312.lock) also lists x86-64 wheels. Only Linux ARM64 has been exercised here.
+
+설치 후 **리더보드 → 보기**에서 예제 정책의 실행을 열어 보세요. **시험대**에서 공구·배치를 바꾸고, 재생 시점의 센서와 절삭 결과를 내보낼 수 있습니다. [입출력과 벤치마크 안내](docs/product/research/WORKFLOWS.md)에서 실제 파일 형식, 점수, 기록 복구 방법을 확인하세요.
+
+The server is loopback-only. `DRILLBENCH_WORKSPACE` or `--workspace` selects a separate local catalogue. No user files are published by the CLI.
 
 ## Policy example
 
@@ -32,7 +36,7 @@ entry = make_entry("quick", "example-v1", example_policy)
 Path("submission.json").write_text(json.dumps(entry))
 ```
 
-Use **Leaderboard → Submit actions** to recompute the entry. The quick protocol contains four trials on two CTs. The stress protocol contains 24 trials on four other CTs. Each entry is a fixed sequence of 105 requests per trial. Server-side scoring never runs arbitrary participant code. An action replay cannot establish whether a participant used privileged information.
+Start with [examples/policy.py](examples/policy.py). Use **Leaderboard → Submit actions** to recompute the entry. The quick protocol contains four trials on two CTs. The stress protocol contains 24 trials on four other CTs. Each entry is a fixed sequence of 105 requests per trial. Server-side scoring never runs arbitrary participant code. An action replay cannot establish whether a participant used privileged information.
 
 ## What is included
 
@@ -43,7 +47,8 @@ Use **Leaderboard → Submit actions** to recompute the entry. The quick protoco
 ## Developer checks
 
 ```bash
-python -m unittest discover -s tests -v
+.studio-env/bin/python -m unittest discover -s tests -v
+./studio verify --workers 4
 ```
 
 Do not commit recordings, credentials, patient information or exported workspaces. See [NOTICE.md](NOTICE.md) for attribution and reuse boundaries.
