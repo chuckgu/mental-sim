@@ -70,8 +70,13 @@ struct Plate {
                 for (int d : {-1, 1}) {
                     int j = neighbor(i, a, d);
                     if (j < 0 && !(a == 2 && d > 0)) continue;
-                    double drop = left[i] - (j < 0 ? 0. : left[j]);
-                    if (drop > 0) square += drop * drop;
+                    if (j >= 0 && left[j] > 0) continue;
+                    // A partially retained outer slice covers the full cell
+                    // behind it. Assign this face to the outer material only.
+                    const int back = neighbor(i, a, -d);
+                    const double area =
+                        back >= 0 ? std::max(left[i], left[back]) : left[i];
+                    square += area * area;
                 }
             }
         }
