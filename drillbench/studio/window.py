@@ -219,6 +219,9 @@ def clear_camera(blood):
 class ChamberInsert:
     """One-way contact geometry to fluid, back pressure to the two open ends."""
 
+    insert_type = Insert
+    carrier_type = Blood
+
     def __init__(
         self, access, *, initial=Contact((0.0, -SPAN, PARK_Z), "sham"), device=None
     ):
@@ -226,7 +229,7 @@ class ChamberInsert:
 
         check_position(initial)
         self.current = initial
-        self.insert = Insert()
+        self.insert = self.insert_type()
         self.access = access
         self.water = f = PressureFlow(access.box, device=device)
         self.dt = carrier_interval(f.box)
@@ -238,7 +241,7 @@ class ChamberInsert:
         self.unavailable_s = np.zeros(2)
         self.max_flux_error = 0.0
         self.refresh()
-        self.blood = Blood(f)
+        self.blood = self.carrier_type(f)
         self.camera = clear_camera(self.blood)
 
     def refresh(self):
@@ -248,8 +251,11 @@ class ChamberInsert:
         v.instrument = tool_mask(a.box, self.current)
         if np.any(v.instrument & a.stock) or np.any(v.sheet & a.stock):
             raise RuntimeError("Intersecting window geometry")
-        stock = a.stock | v.sheet | v.instrument
+        stock = self.occupied(a.stock | v.sheet | v.instrument)
         self.water.geometry(stock, self.pose, sources=v)
+
+    def occupied(self, stock):
+        return stock
 
     def move(self, contact, feed=Supply()):
         check_position(contact)
