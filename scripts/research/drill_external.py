@@ -9,8 +9,7 @@ from pathlib import Path
 import numpy as np
 
 from drillbench.studio.drill_heat import AIR, Bath, Domain, Spec
-from drillbench.studio.drill_source import Tape, drill
-from drillbench.studio.sweep import Script, Sweep, path
+from drillbench.studio.drill_source import Tape
 from . import drill_series as study
 from . import drill_work as work
 
@@ -29,34 +28,6 @@ def design(h):
             )
             arms.append((site, tool, q, cfg))
     return arms
-
-
-def endpoints(tape, tool):
-    """Locate actual tick boundaries. A drive limit may delay a pass."""
-    case = drill(tool)
-    world = Sweep(case, h=1 / 3, dt=0.002)
-    script = Script(path(case))
-    first = 0
-    done = 0
-    for action, phase, k in script(world):
-        if phase == "dwell":
-            break
-        for row in world.intervals(action):
-            i, j = tape.offsets[done : done + 2]
-            cut = row.sample.cut
-            if not (
-                tape.dt[done] == cut.dt_s
-                and math.isclose(tape.heat[i:j].sum(), cut.heat_j, abs_tol=1e-12)
-            ):
-                raise ValueError("Different drive clock or heat stream")
-            done += 1
-            if phase == "sweep" and k == 1:
-                first = done
-            if world.through is not None:
-                return first, done, True
-    if not script.complete or not first or k != case.passes:
-        raise ValueError("Incomplete mechanical path")
-    return first, done, False
 
 
 def cadence(dt, curve):
@@ -149,7 +120,8 @@ def compare(folder, archive, wall):
         tape = Tape.load(folder / (work.label(*key) + ".npz"))
         if study.digest(work.check(tape, key)) != study.digest(records[key]):
             raise ValueError("Different mechanical tape")
-        first, last, opened = endpoints(tape, tool)
+        info = work.replay(tape, key)
+        first, last, opened = info["first_pass"], info["endpoint"], info["opened"]
         for site, burr, q, cfg in plan:
             if burr != tool:
                 continue

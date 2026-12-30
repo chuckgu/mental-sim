@@ -111,33 +111,139 @@ def check(tape, c):
     return dict(**s, stream=tape.digest(), stops=[asdict(r) for r in tape.stops])
 
 
+def compare_drive(tape, n, ticks):
+    """Reintegrate sparse updates against every dense, uninstrumented workpiece."""
+    tape.verify()
+    f = np.ones(tape.layers.shape)
+    done = first = last = opened = 0
+    onset = stage = first_empty = None
+    height = np.full(f.shape[0] * f.shape[1], f.shape[2] / n)
+    residual = None
+    errors = np.zeros(3)
+    for phase, k, through, cut, wear in ticks:
+        if done >= len(tape.dt) or tape.dt[done] != cut.dt_s:
+            raise ValueError("Different mechanical clock")
+        a, b = tape.offsets[done : done + 2]
+        ids = tape.cells[a:b]
+        old = f.ravel()[ids]
+        if np.any(old < 1.0e-13):
+            raise ValueError("Updated an empty cell")
+        f.ravel()[ids] = tape.left[a:b]
+        np.add.at(height, ids // f.shape[2], (tape.left[a:b] - old) / n)
+        depth = max(0.0, float(height.min()))
+        if first_empty is None and depth < 1.0e-8:
+            first_empty = done + 1
+        delta = [
+            np.max(np.abs(f - (1.0 - wear))),
+            abs(tape.heat[a:b].sum() - cut.heat_j),
+            abs((old - f.ravel()[ids]).sum() / n**3 - cut.removed_mm3),
+        ]
+        errors = np.maximum(errors, delta)
+        done += 1
+        if phase == "sweep" and k == 1:
+            first = done
+        if through and onset is None:
+            onset, stage = done, phase
+        if phase in ("sweep", "layer"):
+            last = done
+            residual = depth
+            if through and not opened:
+                opened = done
+    if done != len(tape.dt) or not first or not np.all(errors < 1.0e-11):
+        raise ValueError("Ordinary drive and recorded cuts differ")
+    return dict(
+        steps=done,
+        first_pass=first,
+        endpoint=opened or last,
+        opened=bool(opened),
+        last_sweep_s=float(tape.dt[:last].sum()),
+        last_sweep_mm=residual,
+        opening_phase=stage,
+        opening_s=float(tape.dt[:onset].sum()) if onset else None,
+        opening_step=onset,
+        first_empty_step=first_empty,
+        fill_max=float(errors[0]),
+        heat_max_j=float(errors[1]),
+        volume_max_mm3=float(errors[2]),
+    )
+
+
+def replay(tape, c):
+    from drillbench.studio.sweep import Sweep, Script, path
+
+    tool, n, ms = c
+    case = drill(tool)
+    world = Sweep(case, h=1 / n, dt=0.001 * ms)
+    grid = world.grid
+    region = tuple(
+        slice(int(v.min()), int(v.max()) + 1) for v in np.nonzero(grid.solid)
+    )
+    if not np.array_equal(grid.layers[region], tape.layers):
+        raise ValueError("Different initial workpiece")
+    script = Script(path(case))
+
+    def ticks():
+        for action, phase, k in script(world):
+            for row in world.intervals(action):
+                yield (
+                    phase,
+                    k,
+                    world.through is not None,
+                    row.sample.cut,
+                    grid.wear[region],
+                )
+
+    result = compare_drive(tape, n, ticks())
+    if not (
+        script.complete
+        and result["opening_step"] == result["first_empty_step"]
+        and grid.elapsed == tape.summary["duration_s"]
+        and grid.heat_j == tape.summary["heat_j"]
+    ):
+        raise ValueError("Incomplete path or different work")
+    return result
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--only", choices=[label(*c) for c in streams()])
     parser.add_argument("--out", type=Path)
+    parser.add_argument(
+        "--replay",
+        type=Path,
+        help="Repeat all paths without WorkMeter and save the independent checks",
+    )
     args = parser.parse_args()
-    if args.only and args.out:
+    if args.replay and args.out and args.replay.resolve() == args.out.resolve():
+        parser.error("Use different paths for the source and audit")
+    if args.only and (args.out or args.replay):
         parser.error("Export the complete design")
     args.folder.mkdir(exist_ok=True, parents=True)
     rows = []
+    audit = []
     for c in streams():
         key = label(*c)
         if args.only and args.only != key:
             continue
         p = args.folder / (key + ".npz")
-        if not args.out and not p.exists():
+        if not (args.out or args.replay) and not p.exists():
             print("start", key, flush=True)
             temp = p.with_suffix(".tmp")
             record = cut_tape(*c)
             check(record, c)
             record.save(temp)
             os.replace(temp, p)
-        saved = check(Tape.load(p), c)
+        tape = Tape.load(p)
+        saved = check(tape, c)
+        if args.replay:
+            audit.append(dict(label=key, stream=saved["stream"], **replay(tape, c)))
         rows.append(saved)
         print(
             "checked", key, saved["stream"][:16], round(saved["heat_j"], 4), flush=True
         )
+    if args.replay:
+        args.replay.write_text(json.dumps(audit, allow_nan=False, indent=2) + "\n")
     if args.out:
         args.out.write_text(json.dumps(rows, allow_nan=False, indent=2) + "\n")
 

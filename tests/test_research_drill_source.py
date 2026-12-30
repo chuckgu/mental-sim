@@ -147,3 +147,57 @@ class Recorder(TestCase):
         wrong = replace(record.stops[0], fraction=0.5, time_s=0.001, heat_j=4.5)
         with self.assertRaises(ValueError):
             check(replace(record, stops=(wrong, *record.stops[1:])), case)
+
+
+class OrdinaryDrive(TestCase):
+    def test_replay_rejects_wrong_cell_even_when_every_step_total_matches(self):
+        from dataclasses import replace
+        from scripts.research.drill_work import compare_drive
+
+        p = Passage((2, 1, 2), 1.0, ())
+        for j in [1, 1, 0, 3]:
+            p.add(0.002, np.array([j]), np.array([0.5]), np.array([1.0]))
+        t = p.finish(np.ones(p.shape, dtype=np.uint8), {})
+
+        def drive():
+            wear = np.zeros(p.shape)
+            for j, phase in enumerate(["layer", "sweep", "layer", "sweep"]):
+                wear.flat[[1, 1, 0, 3][j]] += 0.5
+                m = SimpleNamespace(dt_s=0.002, removed_mm3=0.5, heat_j=1.0)
+                yield phase, 1 + j // 2, False, m, wear
+
+        out = compare_drive(t, 1, drive())
+        self.assertEqual(
+            (out["first_pass"], out["endpoint"], out["opened"]), (2, 4, False)
+        )
+        for change in (
+            dict(cells=np.array([3, 3, 0, 1], np.int32)),
+            dict(heat=np.array([1.0, 0.75, 1.25, 1.0])),
+            dict(dt=np.array([0.001, 0.003, 0.002, 0.002])),
+        ):
+            with self.assertRaises(ValueError):
+                compare_drive(replace(t, **change), 1, drive())
+
+    def test_perforation_and_dwell_define_distinct_endpoints(self):
+        from scripts.research.drill_work import compare_drive
+
+        p = Passage((1, 1, 2), 1.0, ())
+        for k in range(5):
+            p.add(0.002, np.array([], dtype=int), np.array([]), np.array([]))
+        tape = p.finish(np.ones(p.shape, dtype=np.uint8), {})
+        m = SimpleNamespace(dt_s=0.002, removed_mm3=0.0, heat_j=0.0)
+
+        def drive(when):
+            for j, phase in enumerate(["sweep", "layer", "sweep", "dwell", "stop"]):
+                yield phase, 1 if j == 0 else 2, j >= when, m, np.zeros(p.shape)
+
+        self.assertEqual(compare_drive(tape, 1, drive(1))["endpoint"], 2)
+        self.assertEqual(compare_drive(tape, 1, drive(3))["endpoint"], 3)
+        self.assertFalse(compare_drive(tape, 1, drive(3))["opened"])
+        self.assertEqual(compare_drive(tape, 1, drive(3))["opening_phase"], "dwell")
+        self.assertEqual(compare_drive(tape, 1, drive(3))["opening_s"], 0.008)
+        self.assertIsNone(compare_drive(tape, 1, drive(5))["opening_s"])
+        with self.assertRaises(ValueError):
+            compare_drive(tape, 1, list(drive(1))[:-1])
+        with self.assertRaises(ValueError):
+            compare_drive(tape, 1, list(drive(1)) * 2)
