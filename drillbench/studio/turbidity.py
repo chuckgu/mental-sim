@@ -176,7 +176,7 @@ class Meter:
             record_tape=False,
         )
 
-    def _cast(self, kind, tau, ledge):
+    def _cast(self, kind, tau, ledge, *, fields=None):
         p = self.cloud
         water = p.water
         wp.launch(
@@ -188,7 +188,7 @@ class Meter:
                 wp.vec3(*(CAM.origin - TOP)),
                 *(wp.vec3(*a) for a in CAM.axes),
                 kind,
-                *self.bins,
+                *(self.bins if fields is None else fields),
                 WIDTH,
                 FOCAL * WIDTH / SIZE,
                 K,
