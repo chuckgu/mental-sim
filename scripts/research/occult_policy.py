@@ -77,6 +77,10 @@ class Policy:
             raise ValueError("Unknown strategy or ending")
         if rule is not None and ending != "area":
             raise ValueError("Spatial rule is only valid for the area procedure")
+        if ending == "area" and rule is None:
+            from .occult_fit import frozen
+
+            rule = frozen()
         self.occlusion = Occlusion(rule) if ending == "area" else None
         self.strategy = strategy
         self.ending = ending
