@@ -10,7 +10,7 @@ from statistics import mean
 from drillbench.studio import occult as oc
 from .occult_policy import POLICIES, ALL_ENDINGS, PRIMARY_S, FINAL_S, classify
 from .occult_area import Occlusion, Bounds
-from . import occult_dust
+from . import occult_dust, occult_drain
 from .occult_runs import Arm, design, profile, public_digest, read, observe
 from .ledgers import verify_fluid, verify_ports
 from .unloading import at_release, sight
@@ -215,12 +215,18 @@ def extract(arm, body, rule):
         updated, area = spatial(s, trace, rule)
         results["area"] = compact(updated)
     components = None
+    drain = None
     if s["stop_reason"] == "finish":
+        if not arm.wait:
+            drain = occult_drain.inspect(
+                trace, oc.Rig(r_out=arm.fixture.r_out), s["lesion"]
+            )
         components = occult_dust.attribution(
             trace, rule, None if arm.wait else results["area"]["finish"]
         )
     return dict(
         components=components,
+        drain=drain,
         area=area,
         fixture=asdict(arm.fixture),
         offset_ms=arm.fixture.scenario().offset_ms,
