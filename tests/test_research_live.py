@@ -1,0 +1,161 @@
+"""A cut commanded while the liquid runs must equal its recording exactly."""
+
+import unittest
+from dataclasses import replace
+
+import numpy as np
+
+from drillbench.studio import bleed, live
+from drillbench.studio.lamina import Experiment, Lamina, TOP
+from drillbench.studio.occult import Control as Valves, Rig
+from drillbench.studio.sweep import Script
+from drillbench.studio.wet import irrigate, leave, route
+
+THIN = Experiment(lamina=Lamina(thickness=4.0), feed=7.0, increment=1.0, width=0.0)
+LIGHT = replace(bleed.DEFAULT_ACCESS, max_extinction_mm2=0.0)
+PARKED = bleed.Control(mouth_mm=(3.0, 0.0, 0.8), valve=True, vacuum_mmhg=-80.0)
+
+
+def begin(case=THIN, **settings):
+    machine = live.Machine(case)
+    return live.Entry(machine, resolution=LIGHT, **settings)
+
+
+class Recording(unittest.TestCase):
+    """Cut through, spin down, lift out and reach in with the tube."""
+
+    @classmethod
+    def setUpClass(cls):
+        tape = irrigate(THIN, capture=False)
+        cls.old = a = bleed.Entry(tape, resolution=LIGHT)
+        cls.new = b = begin()
+        arm = Script(route(THIN), leave(b.machine.world.dt))(b.machine.world)
+        cls.seen = []
+        while a.bath.time_s < 6.2 - 1.0e-9:
+            inside = a.bath.time_s > 5.5
+            command = replace(PARKED, mouth_mm=(0.0, 0.2, 0.7)) if inside else PARKED
+            cls.seen.append((a.step(command), b.step(command, arm)))
+
+    def test_public_observations(self):
+        self.assertEqual(len(self.seen), 62)
+        for old, new in self.seen:
+            self.assertEqual(old, new)
+
+    def test_every_packet(self):
+        a, b = self.old.bath, self.new.bath
+        n = a.cloud.end
+        self.assertGreater(n, 1000)
+        self.assertEqual(n, b.cloud.end)
+        for key in (
+            "position",
+            "velocity",
+            "status",
+            "changed",
+            "shift",
+            "release_us",
+            "material",
+        ):
+            x, y = (getattr(r.cloud, key).numpy()[:n] for r in (a, b))
+            np.testing.assert_array_equal(x, y, err_msg=key)
+
+    def test_liquid_and_blood(self):
+        a, b = self.old.bath, self.new.bath
+        for key in ("face", "phi", "kind", "ports"):
+            x, y = (getattr(r.fluid, key).numpy() for r in (a, b))
+            np.testing.assert_array_equal(x, y, err_msg=key)
+        x, y = (r.blood.concentration.numpy() for r in (a, b))
+        np.testing.assert_array_equal(x, y)
+        np.testing.assert_array_equal(self.old.tau, self.new.tau)
+        self.assertGreater(a.wound.area_mm2, 0.0)
+
+    def test_stages_and_ledgers(self):
+        a, b = (dict(e.bath.report()) for e in (self.old, self.new))
+        for key in ("through_s", "off_s", "cut_complete"):
+            self.assertTrue(a[key], key)
+        # The recording knows its future. The live run knows only its past.
+        for r in (a, b):
+            r.pop("planned_mm3")
+        self.assertEqual(a, b)
+
+
+class Commands(unittest.TestCase):
+    def test_arm_reaches_its_target_and_stays(self):
+        m = live.Machine(THIN)
+        w = m.world
+        start = w.drive.target - TOP
+        goal = tuple(start + (1.0, -0.5, 0.6))
+        part = m.run(400_000, live.Motion(goal, 5.0)(w))
+        s = part.samples
+        np.testing.assert_allclose(w.drive.target - TOP, goal, atol=1.0e-9)
+        speed = np.linalg.norm(s["requested_mm_s"], axis=1)
+        self.assertLessEqual(speed.max(), 5.0 + 1.0e-9)
+        length = float(np.linalg.norm(np.subtract(goal, start)))
+        self.assertAlmostEqual(float((speed * s["dt_s"]).sum()), length, places=9)
+        off = np.cross(s["target_mm"] - TOP - start, np.subtract(goal, start))
+        self.assertLess(np.abs(off).max(), 1.0e-9)
+        self.assertEqual(s["set_rpm"].max(), 0.0)
+        self.assertEqual(len(part.parcels), 0)
+
+    def test_invalid_commands(self):
+        for bad in (
+            dict(speed_mm_s=7.1),
+            dict(speed_mm_s=-1.0),
+            dict(rpm=-1.0),
+            dict(rpm=1.0e6),
+            dict(target_mm=(0.0, np.nan, 0.0)),
+            dict(target_mm=(0.0, 0.0)),
+        ):
+            with self.assertRaises(ValueError):
+                live.Motion(**bad)
+        e = begin()
+        with self.assertRaises(ValueError):
+            e.step(replace(PARKED, drill_stop=True), live.Motion())
+        with self.assertRaises(ValueError):
+            e.step(PARKED, iter(()))
+
+    def test_liquid_cannot_pass_the_cut(self):
+        e = begin()
+        with self.assertRaisesRegex(ValueError, "not reached"):
+            e.bath.advance(0.1, PARKED)
+
+
+class Stages(unittest.TestCase):
+    def test_restarted_spindle_takes_back_the_end(self):
+        e = begin()
+        b = e.bath
+        up = tuple(e.machine.world.drive.target - TOP + (0.0, 0.0, 1.0))
+        for _ in range(3):
+            e.step(PARKED, live.Motion(up, 3.0, 0.0))
+        self.assertIsNotNone(b.off_s)
+        self.assertEqual(b.cloud.end, 0)
+        self.assertIsNotNone(b.clear_tick)
+        e.step(PARKED, live.Motion(rpm=80000.0))
+        self.assertIsNone(b.off_s)
+        self.assertIsNone(b.cleared_s)
+        for _ in range(3):
+            e.step(PARKED, live.Motion())
+        self.assertGreater(b.off_s, 0.4)
+        self.assertEqual(b.report()["packets"], 0)
+
+    def test_both_valves_close_on_command(self):
+        e = begin(circuit=Rig(r_out=0.143))
+        shut = Valves(mouth_mm=(3.0, 0.0, 0.8), irrigation=False)
+        for _ in range(3):
+            e.step(shut, live.Motion(rpm=80000.0))
+        r = e.bath.last_flow
+        self.assertEqual((r.inlet, r.suction), (0.0, 0.0))
+        self.assertLess(e.bath.fluid.pressure, 20.0)
+
+    def test_budget_is_checked_before_anything_changes(self):
+        machine = live.Machine(THIN)
+        e = live.Entry(machine, resolution=LIGHT, packets=100)
+        down = tuple(e.bath.tip0 - (0.0, 0.0, 1.0))
+        with self.assertRaisesRegex(ValueError, "budget"):
+            for _ in range(20):
+                e.step(PARKED, live.Motion(down, 2.5, 80000.0))
+        self.assertLessEqual(e.bath.issued, 100)
+        self.assertTrue((e.bath.source.time_s[e.bath.issued :] > 1000.0).all())
+
+
+if __name__ == "__main__":
+    unittest.main()

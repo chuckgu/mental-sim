@@ -443,39 +443,48 @@ def simulate(case=Experiment(), *, h=1 / 3, dt=DT, capture=True, consume=None):
     return run_path(case, path(case), h=h, dt=dt, capture=capture, consume=consume)
 
 
+class Script:
+    """One command per tick, chosen from the state the previous tick reached."""
+
+    def __init__(self, segments, after_stop=()):
+        self.segments, self.after_stop = segments, after_stop
+        self.complete = True
+
+    def __call__(self, world):
+        rpm, dt = world.case.rpm, world.dt
+        for i, phase, k, displacement, rate in self.segments:
+            goal = world.drive.target[k] + displacement
+            budget = math.ceil((3.0 * abs(displacement) / rate + 1.0) / dt)
+            for _ in range(budget):
+                remaining = goal - world.drive.target[k]
+                if abs(remaining) < 1.0e-9:
+                    break
+                v = np.zeros(3)
+                v[k] = np.clip(remaining / dt, -rate, rate)
+                yield Action(tuple(v), rpm), phase, i
+            else:
+                self.complete = False
+                break
+        for _ in range(round(0.16 / dt)):
+            yield Action((0.0, 0.0, 0.0), rpm), "dwell", i
+        for _ in range(round(0.14 / dt)):
+            yield Action((0.0, 0.0, 0.0), 0.0), "stop", i
+        for phase, action in self.after_stop:
+            yield action, phase, i
+
+
 def run_path(case, segments, *, h, dt, capture, consume, after_stop=()):
     """Share the M1 controller and recorder with tasks owning a distinct route."""
     start = perf_counter()
     world = Sweep(case, h=h, dt=dt)
     log = Recorder(world, capture)
-
-    def tick(action, phase, i):
+    script = Script(segments, after_stop)
+    for action, phase, i in script(world):
         for row in world.intervals(action):
             if consume is not None:
                 consume(world, row)
             log.add(row, phase, i)
-
-    complete = True
-    for i, phase, k, displacement, rate in segments:
-        goal = world.drive.target[k] + displacement
-        budget = math.ceil((3.0 * abs(displacement) / rate + 1.0) / dt)
-        for _ in range(budget):
-            remaining = goal - world.drive.target[k]
-            if abs(remaining) < 1.0e-9:
-                break
-            v = np.zeros(3)
-            v[k] = np.clip(remaining / dt, -rate, rate)
-            tick(Action(tuple(v), case.rpm), phase, i)
-        else:
-            complete = False
-            break
-    for _ in range(round(0.16 / dt)):
-        tick(Action((0.0, 0.0, 0.0), case.rpm), "dwell", i)
-    for _ in range(round(0.14 / dt)):
-        tick(Action((0.0, 0.0, 0.0), 0.0), "stop", i)
-    for phase, action in after_stop:
-        tick(action, phase, i)
-    return log.finish(complete, start)
+    return log.finish(script.complete, start)
 
 
 def archive(trial, *, summary=None, fluid=None):

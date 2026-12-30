@@ -88,19 +88,42 @@ def irrigate(case=Experiment(), *, withdraw=True, h=1 / 3, dt=DT, capture=True):
     return _record(case, h, dt, capture, withdraw, access=True)
 
 
-def _record(case, h, dt, capture, withdraw, *, access=False):
-    ends = []
-    opened = None
+class Openings:
+    """Removed cells and freed columns after every accepted interval."""
 
-    def consume(world, row):
-        nonlocal opened
+    def __init__(self, world):
+        self.ends = []
+        self.unsealed = world.columns.astype(np.int32) * np.iinfo(np.int32).max
+
+    def add(self, world, row):
         g = world.grid
-        if opened is None:
-            opened = world.columns.astype(np.int32) * np.iinfo(np.int32).max
-        ends.append(len(g.removed))
+        self.ends.append(len(g.removed))
         if world.through is not None and row.sample.cut.removed_mm3 > 0:
             residual = np.sum(g.solid * (1 - g.wear), axis=2) * g.h
-            opened[(opened > g.index) & (residual < 1.0e-8)] = g.index
+            self.unsealed[(self.unsealed > g.index) & (residual < 1.0e-8)] = g.index
+
+
+def leave(dt, *, withdraw=True, access=True):
+    """Lift the stopped tool. For tube access move its shaft aside as well."""
+    for j in range(round(WASH_S / dt)):
+        up = withdraw and j < round(LIFT_S / dt)
+        v = LIFT_MM_S if up else 0.0
+        shift = access and withdraw and round(SHIFT_S / dt) <= j < round(PARK_S / dt)
+        if shift:
+            vy = -DIAGONAL_MM_S if up else -SIDE_MM_S
+            yield "park", Action((0.0, vy, v), 0.0)
+        else:
+            yield "withdraw" if up else "wash", Action((0.0, 0.0, v), 0.0)
+
+
+def _record(case, h, dt, capture, withdraw, *, access=False):
+    history = None
+
+    def consume(world, row):
+        nonlocal history
+        if history is None:
+            history = Openings(world)
+        history.add(world, row)
 
     start = None
 
@@ -108,18 +131,8 @@ def _record(case, h, dt, capture, withdraw, *, access=False):
         nonlocal start
         if withdraw is None:
             return
-        start = len(ends)
-        for j in range(round(WASH_S / dt)):
-            up = withdraw and j < round(LIFT_S / dt)
-            v = LIFT_MM_S if up else 0.0
-            shift = (
-                access and withdraw and round(SHIFT_S / dt) <= j < round(PARK_S / dt)
-            )
-            if shift:
-                vy = -DIAGONAL_MM_S if up else -SIDE_MM_S
-                yield "park", Action((0.0, vy, v), 0.0)
-            else:
-                yield "withdraw" if up else "wash", Action((0.0, 0.0, v), 0.0)
+        start = len(history.ends)
+        yield from leave(dt, withdraw=withdraw, access=access)
 
     r = run_path(
         case,
@@ -130,13 +143,13 @@ def _record(case, h, dt, capture, withdraw, *, access=False):
         consume=consume,
         after_stop=tail(),
     )
-    if r.summary["emissions"] != PHASE_INTERFACE or len(r.samples) != len(ends):
+    if r.summary["emissions"] != PHASE_INTERFACE or len(r.samples) != len(history.ends):
         raise RuntimeError("Incompatible emission history")
     return Tape(
         r,
         np.array(r.world.grid.removed, np.int32),
-        np.array(ends, np.int32),
-        opened,
+        np.array(history.ends, np.int32),
+        history.unsealed,
         start,
         withdraw,
         access,

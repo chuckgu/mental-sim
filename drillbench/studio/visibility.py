@@ -231,18 +231,10 @@ class Aperture(Meter):
         super().__init__(cloud)
         self.width = float(width)
         d = cloud.device
-        src = cloud.source
-        unit = (
-            np.where(src.phase == MINERAL, 1.0, -1.0)
-            * 1.5
-            * src.volume_mm3
-            / src.diameter_mm
-        )
-        if np.abs(unit).sum() * self.scale > 2.0**60:
+        unit = self.sections(cloud.source)
+        if np.abs(unit).sum() > 2.0**60:
             raise ValueError("Optical accumulator would overflow")
-        self.area = wp.array(
-            np.rint(unit * self.scale).astype(np.int64), dtype=wp.int64, device=d
-        )
+        self.area = wp.array(unit, dtype=wp.int64, device=d)
         self.selected = half_mask(len(unit), prefix, seed)
         self.mask = wp.array(self.selected, dtype=int, device=d)
         self.weight = wp.zeros((6, *cloud.water.box.shape), dtype=wp.int64, device=d)
@@ -254,6 +246,12 @@ class Aperture(Meter):
         self.coat = wp.empty_like(self.tau)
         self.half_tau = np.zeros((WIDTH, WIDTH, 2), np.float32)
         self.cover_tau = np.zeros_like(self.half_tau)
+
+    def sections(self, source):
+        """Fixed-point cross section of every packet. The sign tells the phase."""
+        sign = np.where(source.phase == MINERAL, 1.0, -1.0)
+        area = sign * 1.5 * source.volume_mm3 / source.diameter_mm
+        return np.rint(area * self.scale).astype(np.int64)
 
     def observe(self):
         p = self.cloud

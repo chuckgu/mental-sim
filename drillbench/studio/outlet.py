@@ -95,13 +95,14 @@ def outlets(tape, source, *, clear_shaft=False):
     return replace(source, position_mm=points)
 
 
-def discharge(tape, source, width_mm):
+def discharge(tape, source, width_mm, *, first=0):
     """Spread the quadrature over an assumed finite flute opening.
 
     Source coordinates are the first free normal on the original flute.
     Travel around that meridian and up toward the stem *inside* the flute,
     then recheck the complete segment from the burr surface to the fluid.
     No carrier-grid or packet-occupancy information enters placement.
+    A source given in parts continues the sequence from packet `first`.
     """
     if not 0.0 <= width_mm <= 1.3:
         raise ValueError("Invalid discharge width")
@@ -120,7 +121,7 @@ def discharge(tape, source, width_mm):
     height = np.sqrt(radius**2 - SHAFT**2)
     # A deterministic low-discrepancy sequence on the outlet patch.
     # Do not draw another sample when the carrier is refined.
-    order = np.arange(1, len(r) + 1, dtype=float)
+    order = np.arange(first + 1, first + len(r) + 1, dtype=float)
     across = ((order * np.sqrt(2)) % 1.0 - 0.5) * width_mm
     up = ((order * np.sqrt(3)) % 1.0) * width_mm
     stem = (z >= height) & np.isclose(r, SHAFT + gap, atol=1.0e-9, rtol=0)

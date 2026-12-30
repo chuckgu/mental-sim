@@ -145,27 +145,7 @@ class Bath:
         self.tape = tape
         self.resolution = resolution
         self.irrigation = irrigation
-        raw = release(tape.trial) if source is None else source
-        self.raw_count = len(raw.time_s)
-        positions = outlets(tape, raw)
-        displacement = np.linalg.norm(positions.position_mm - raw.position_mm, axis=1)
-        self.travel = (
-            np.percentile(displacement, [50, 95, 100]).tolist()
-            if self.raw_count
-            else []
-        )
-        sites = subdivide(
-            positions,
-            resolution.pitch,
-            max_extinction_mm2=resolution.max_extinction_mm2,
-        )
-        self.source = discharge(tape, sites, resolution.outlet_mm)
-        if resolution.outlet_mm and self.raw_count:
-            origin = subdivide(
-                raw, resolution.pitch, max_extinction_mm2=resolution.max_extinction_mm2
-            ).position_mm
-            shift = np.linalg.norm(self.source.position_mm - origin, axis=1)
-            self.travel = np.percentile(shift, [50, 95, 100]).tolist()
+        self.source = self._discharge(source)
         box = Chamber(resolution.pitch)
         if resolution.feedback:
             self.fluid = Mixture(box, device=device)
@@ -185,18 +165,8 @@ class Bath:
         )
         if resolution.feedback:
             self.fluid.bind(self.packing.concentration)
-        g = tape.trial.world.grid
-        self.mapping = self.fluid.box.index_map(g)
-        self.seconds = np.r_[0.0, tape.trial.samples["time_s"]]
-        self.times = np.rint(self.seconds * 1.0e6).astype(np.int64)
-        self.total = int(self.times[-1])
-        gate = tape.unsealed[(tape.unsealed > 0) & (tape.unsealed < len(self.times))]
-        changes = np.flatnonzero(np.diff(tape.trial.samples["rpm"])) + 1
-        self.events = np.unique(
-            np.r_[self.times[gate], self.times[changes], self.total]
-        )
-        self.tip0 = tape.trial.samples["target_mm"][0].copy() - TOP
-        self.tip0[2] = RADIUS
+        self.mapping = self.fluid.box.index_map(tape.trial.world.grid)
+        self._timeline()
         self.elapsed_us = 0
         self.flux_ml = np.zeros(3, float)
         self.max_relative = 0.0
@@ -208,7 +178,52 @@ class Bath:
         self.last = None
         self.stamp = None
         self.wall = 0.0
-        self.baseline = reference(tape, self.source, irrigation)
+
+    def _discharge(self, source):
+        """Every packet the finished cut will release, in order of release."""
+        tape, resolution = self.tape, self.resolution
+        raw = release(tape.trial) if source is None else source
+        self.raw_count = len(raw.time_s)
+        positions = outlets(tape, raw)
+        displacement = np.linalg.norm(positions.position_mm - raw.position_mm, axis=1)
+        self.travel = (
+            np.percentile(displacement, [50, 95, 100]).tolist()
+            if self.raw_count
+            else []
+        )
+        sites = subdivide(
+            positions,
+            resolution.pitch,
+            max_extinction_mm2=resolution.max_extinction_mm2,
+        )
+        result = discharge(tape, sites, resolution.outlet_mm)
+        if resolution.outlet_mm and self.raw_count:
+            origin = subdivide(
+                raw, resolution.pitch, max_extinction_mm2=resolution.max_extinction_mm2
+            ).position_mm
+            shift = np.linalg.norm(result.position_mm - origin, axis=1)
+            self.travel = np.percentile(shift, [50, 95, 100]).tolist()
+        return result
+
+    def _timeline(self):
+        """Clock and boundary changes of the finished cut."""
+        s = self.tape.trial.samples
+        self._clock()
+        self.total = int(self.times[-1])
+        self.events = np.unique(np.r_[self.events, self.total])
+        self.tip0 = s["target_mm"][0].copy() - TOP
+        self.tip0[2] = RADIUS
+        self.baseline = reference(self.tape, self.source, self.irrigation)
+
+    def _clock(self):
+        """Accepted samples, and the instants at which a boundary opens or turns."""
+        s = self.tape.trial.samples
+        self.seconds = np.r_[0.0, s["time_s"]]
+        self.times = np.rint(self.seconds * 1.0e6).astype(np.int64)
+        gate = self.tape.unsealed
+        gate = gate[(gate > 0) & (gate < len(self.times))]
+        changes = np.flatnonzero(np.diff(s["rpm"])) + 1
+        self.events = np.unique(np.r_[self.times[gate], self.times[changes]])
 
     @property
     def time_s(self):

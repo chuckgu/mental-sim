@@ -137,6 +137,12 @@ class ChamberRun(Bath):
         self.cutting_s = self.blind_s = 0.0
         self.through_s = self.off_s = self.cleared_s = None
         self.times = np.asarray(self.times, dtype=np.int64)
+        self._milestones()
+        self._refresh()
+
+    def _milestones(self):
+        """Ticks of the finished cut at which the stages end."""
+        tape = self.tape
         s = tape.trial.samples
         self.off_tick = int(
             np.flatnonzero((s["next_rpm"] == 0.0) & (s["phase"] == "stop"))[0] + 1
@@ -149,12 +155,22 @@ class ChamberRun(Bath):
         k = tape.wash_tick - 1
         inside = np.flatnonzero(s["tip_mm"][k:, 2] - TOP[2] < RADIUS)
         self.clear_tick = k + (int(inside[-1]) + 1 if inside.size else 0) + 1
+        self._progress()
+
+    def _progress(self):
+        s = self.tape.trial.samples
         removed = s["layer_mm3"].sum(axis=1)
         self.progress = np.r_[0.0, np.cumsum(removed)]
         self.cutting = np.r_[
             0.0, np.cumsum(s["dt_s"] * ((removed > 0.0) & (s["rpm"] > 0.0)))
         ]
-        self._refresh()
+
+    def _moving(self):
+        """An unpowered tool travels between two samples of its pose."""
+        if self.tick() < self.tape.wash_tick:
+            return False
+        v = self.tape.trial.samples["velocity_mm_s"][self.tick() - 1]
+        return float(v @ v) > 1.0e-8
 
     @property
     def time_s(self):
@@ -304,10 +320,7 @@ class ChamberRun(Bath):
             stop = self._step_tube(stop)
             if stop > now:
                 self._refresh()
-                moving = False
-                if self.tick() >= self.tape.wash_tick:
-                    v = self.tape.trial.samples["velocity_mm_s"][self.tick() - 1]
-                    moving = float(v @ v) > 1.0e-8
+                moving = self._moving()
                 while self.elapsed_us < stop and self.failure is None:
                     self._interval(
                         min(stop, self.elapsed_us + step), command, blind, moving
