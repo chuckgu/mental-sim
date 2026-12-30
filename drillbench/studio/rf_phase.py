@@ -157,6 +157,7 @@ class Energy:
     liquid_vapor_j: float
     liquid_condensed_j: float
     liquid_latent_j: float
+    csf_j: float
 
     @property
     def residual_j(self):
@@ -165,6 +166,7 @@ class Energy:
                 self.fluid.residual_j,
                 self.tissue_j,
                 self.saline_j,
+                self.csf_j,
                 -self.solid_delta_j,
                 -self.solid_vapor_j,
                 -self.backing_vapor_j,
@@ -177,7 +179,8 @@ class Energy:
             self.fluid.initial_j
             + self.fluid.released_j
             + self.tissue_j
-            + self.saline_j,
+            + self.saline_j
+            + self.csf_j,
             abs(self.solid_delta_j),
             self.fluid.liquid_j + self.fluid.storage_j + self.fluid.exported_j,
             1.0e-15,
@@ -192,6 +195,7 @@ class PhaseExchange(Exchange):
             raise TypeError("RF requires transport of total enthalpy")
         super().__init__(carrier, labels, **kwargs)
         q = self.field
+        self.csf_j = 0.0
         self.limit = wp.array(
             reserve(self.labels, q.dx), dtype=wp.float64, device=q.device
         )
@@ -295,13 +299,14 @@ class PhaseExchange(Exchange):
         r = Energy(
             self.carrier.energy(),
             self.tissue_j,
-            a.input_j - self.tissue_j,
+            a.input_j - self.tissue_j - self.csf_j,
             a.stored_j,
             float(spent[self.labels >= Tissue.VESSEL].sum()),
             float(spent[self.labels == Tissue.WATER].sum()),
             float(self.vaporized.numpy().sum()),
             float(self.condensed.numpy().sum()),
             float(latent.sum()),
+            self.csf_j,
         )
         if not r.relative <= 1e-6:
             raise RuntimeError(f"RF heat ledger failed {r}")
