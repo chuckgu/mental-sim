@@ -269,3 +269,16 @@ python -m scripts.research.drill_limit --out limits.json
 ```sh
 python -m scripts.research.drill_film --device cpu --out film.json
 ```
+
+[계산과 재검산](../../../scripts/research/drill_series.py)은 먼저 벽 칸 수와
+유속에서 환산한 막 계수를 확인한다. 절삭 기록이 가진 지문과 분기
+시각이 맞아야 같은 열원으로 본다. 각 조건을 별개로 저장하며 재개할 때
+열원, 온도 계산 코드, 경계 기록 중 하나라도 달라지면 중단한다.
+집계에서는 두께마다 절삭 종료와 냉각 종료의 열 수지 세 개를 각각
+다시 합한다. 정밀 격자는 두께별 최고 온도를 비교해 선택한 조건만
+계산한다. `--out`은 실행이 빠지거나 조건이 섞인 결과를 내보내지 않는다.
+
+```sh
+python -m scripts.research.drill_series .build/thermal .build/drill work.json film.json --workers 2
+python -m scripts.research.drill_series .build/thermal .build/drill work.json film.json --out series.json
+```
