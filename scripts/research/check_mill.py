@@ -56,6 +56,15 @@ def check(browser, port, folder=None, *, theme="light", axe=None, bleed=False):
         assert not get("#lost").is_visible()
         assert not get("#problem").is_visible()
 
+    def stored(name):
+        # A run the server has solved before comes at once, without progress.
+        r = p.request.post(
+            base + "api",
+            data=dict(op="mill-progress", preset=name),
+            headers={"Origin": base[:-1]},
+        ).json()
+        return 0 < r["total"] == r["done"]
+
     def seek(i):
         get("#timeline").evaluate(
             "(el,i)=>{el.value=i;el.dispatchEvent(new Event('change'))}", i
@@ -202,7 +211,7 @@ def check(browser, port, folder=None, *, theme="light", axe=None, bleed=False):
             (True, "wet-sweep-bleed"),
             (False, "wet-sweep-closed"),
         ]:
-            start = time.monotonic()
+            known = stored(name)
             if open_valve:
                 p.goto(base + "?lab=milling&preset=" + name)
                 check_waiting(name)
@@ -214,8 +223,7 @@ def check(browser, port, folder=None, *, theme="light", axe=None, bleed=False):
                 get("#path").select_option(name)
             wait_run(name)
             counts = p.evaluate("window.wetCounts")
-            if time.monotonic() - start > 10:
-                assert any(0 < d < n for d, n, _ in counts), counts
+            assert known or any(0 < d < n for d, n, _ in counts), counts
             assert all(
                 0 <= d <= n == 201 and pct == (100 * d) // n for d, n, pct in counts
             )
@@ -334,7 +342,7 @@ def check(browser, port, folder=None, *, theme="light", axe=None, bleed=False):
     for path, final in (("sweep", 200), ("narrow", 104)):
         name = f"wet-{path}-inside"
         p.evaluate("window.wetCounts = []")
-        start = time.monotonic()
+        known = stored(name)
         if path == "sweep":
             p.goto(base + "?lab=milling&preset=" + name)
         else:
@@ -342,8 +350,7 @@ def check(browser, port, folder=None, *, theme="light", axe=None, bleed=False):
         check_waiting(name)
         wait_run(name)
         counts = p.evaluate("window.wetCounts")
-        if time.monotonic() - start > 10:
-            assert any(0 < d < n for d, n, _ in counts), (name, counts)
+        assert known or any(0 < d < n for d, n, _ in counts), (name, counts)
         assert all(
             0 <= d <= n == final + 1 and percent == (100 * d) // n
             for d, n, percent in counts
