@@ -243,6 +243,35 @@ def run(args):
             )
     elif action in ("run", "replay", "export", "audit"):
         play(args)
+    elif action == "calibrate":
+        from .calibrate import report, save
+
+        if args.measurements.stat().st_size > 4 * 1024**2:
+            raise ValueError("Measurement CSV too large")
+        cfg = Rig.from_json(read_json(args.rig)) if args.rig else Rig()
+        result = report(
+            args.measurements.read_bytes().decode("utf-8"),
+            workspace=path,
+            base=cfg,
+            workers=args.workers,
+            commands=args.commands_dir,
+        )
+        save(result, out)
+        card = result["card"]
+        print("Source:", card["source"])
+        print("Material factors:", card["selection"]["parameters"])
+        print(
+            "Ambiguous:",
+            card["selection"]["ambiguous"],
+            "At search bounds:",
+            card["selection"]["at_limit"],
+        )
+        print("Held-out RMSE")
+        for name, item in card["metrics"]["validation"].items():
+            print(
+                f"{name:<16} {item['baseline']['rmse']:.5f} -> {item['fitted']['rmse']:.5f}"
+            )
+        print("Report:", out / "fit.json")
     elif action == "validate":
         from .metrology import validation
 
@@ -353,6 +382,16 @@ def parser():
         help="Both inputs use millimetres even if units are unset",
     )
     sub("cases", "List available CT fixtures", store=True, out=True)
+    cmd = sub(
+        "calibrate",
+        "Fit bounded material factors with a disjoint validation cohort",
+        out="required",
+        store=True,
+    )
+    cmd.add_argument("measurements", type=Path)
+    cmd.add_argument("--rig", type=Path)
+    cmd.add_argument("--workers", type=int, choices=range(1, 17), default=4)
+    cmd.add_argument("--commands-dir", type=Path)
     cmd = sub("validate", "Run geometric and time refinement checks", out="required")
     cmd.add_argument(
         "--controls",

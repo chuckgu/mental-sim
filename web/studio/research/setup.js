@@ -17,6 +17,9 @@ import {
   warn,
   local,
   toast,
+  modal,
+  file,
+  Failure,
 } from "./ui.js";
 
 const panels = [
@@ -131,7 +134,7 @@ export async function editSetup(s) {
   show("interface", true);
   show("loading", false);
   $("editor").innerHTML =
-    `<div class="row line editorHead"><h1>${L("시험대 설정", "Rig design")}</h1>${tool("cancelSetup", "x", L("돌아가기", "Return"), "ghost")}</div>
+    `<div class="row line editorHead"><h1>${L("시험대 설정", "Rig design")}</h1><div class="row"><input type="file" accept=".json,application/json" id="rigFile" hidden>${tool("loadRig", "upload", L("시험대 또는 물성 보정 열기", "Load rig or material fit"), "ghost")}${tool("saveRig", "download", L("시험대 저장", "Save rig JSON"), "ghost")}${tool("cancelSetup", "x", L("돌아가기", "Return"), "ghost")}</div></div>
  <div id="editorScroll">
  <div class="row presetRow">${Object.entries(presets)
    .map(([key, item]) => btn("preset-" + key, "", item[0], "small"))
@@ -195,6 +198,7 @@ export async function editSetup(s) {
     const id = ++seq;
     clearTimeout(timer);
     $("create").disabled = true;
+    $("saveRig").disabled = true;
     $("policyNote").textContent = policyNotes[$("policy").value];
     const invalid = all("[data-param]", $("editor")).find((el) => !el.validity.valid);
     if (invalid) {
@@ -203,6 +207,7 @@ export async function editSetup(s) {
         names[invalid.dataset.param] + " · " + invalid.min + " – " + invalid.max;
       return;
     }
+    $("saveRig").disabled = false;
     $("editorStatus").className = "";
     $("editorStatus").textContent = L("도달성 확인 중", "Checking reach");
     const settings = read();
@@ -285,6 +290,67 @@ export async function editSetup(s) {
     };
   }
   for (const id of ["lag", "case", "shape", "policy"]) $(id).onchange = schedule;
+  bind("saveRig", () => file("rig.json", read().rig));
+  bind("loadRig", () => $("rigFile").click());
+  $("rigFile").onchange = safe(async () => {
+    const input = $("rigFile"),
+      source = input.files[0];
+    input.value = "";
+    if (!source) return;
+    if (source.size > 1024 * 1024) throw new Failure("size");
+    let data;
+    try {
+      data = JSON.parse(await source.text());
+    } catch {
+      throw new Failure("invalid");
+    }
+    if (!active) return;
+    const before = read();
+    const fit = data?.format === "drillbench.material-fit/1";
+    let next = data;
+    if (fit) {
+      if (data?.engine !== "atlas-l4-rig/1" || !["synthetic", "phantom"].includes(data.source))
+        throw new Failure("invalid");
+      const pars = data.selection?.parameters;
+      if (!pars || !["stiffness", "resistance", "flow"].every((k) => Number.isFinite(pars[k])))
+        throw new Failure("invalid");
+      next = { ...before.rig, stiffness: pars.stiffness, resistance: pars.resistance, flow: pars.flow };
+    }
+    await api("inspect", { case: before.case, rig: next });
+    if (!active) return;
+    const changed = Object.keys(world.defaults).filter((k) => before.rig[k] !== next[k]);
+    const display = (v) => (typeof v === "number" ? html(Number(fmt(v, 5))) : html(v));
+    const changes = definition(
+      changed.map((k) => [
+        names[k] || L("형상", "Shape"),
+        display(before.rig[k]) + " → " + display(next[k]),
+      ]),
+    );
+    const body = fit
+      ? fitReview(data, before.rig)
+      : `<p>${L("현재 CT와 제어 정책은 유지합니다.", "The CT and controller stay unchanged.")}</p>`;
+    const dialog = modal(
+      fit ? L("물성 보정 검토", "Review material fit") : L("시험대 불러오기", "Load rig"),
+      body +
+        (changed.length
+          ? changes
+          : `<p class="note">${L("같은 설정입니다.", "Settings already match.")}</p>`) +
+        `<div class="row dialogFoot">${btn("applyRig", "sliders-horizontal", L("설정에 적용", "Apply settings"), "primary")}</div>`,
+      "large",
+    );
+    bind("applyRig", () => {
+      dialog.close();
+      if (!active) return;
+      for (const k of Object.keys(world.bounds)) {
+        $("f-" + k).value = next[k];
+        $("r-" + k).value = next[k];
+      }
+      $("shape").value = next.shape;
+      if (fit) $("panel-material").open = true;
+      schedule();
+      if (fit) $("panel-material").scrollIntoView({ block: "nearest" });
+    });
+  });
   for (const [key, [label, policy, patch]] of Object.entries(presets)) {
     bind("preset-" + key, () => {
       const next = { ...world.defaults, ...patch };
@@ -318,4 +384,41 @@ export async function editSetup(s) {
     return s.page("sim");
   });
   schedule();
+}
+
+function fitReview(data, config) {
+  const synthetic = data.source === "synthetic";
+  const m = data.metrics?.validation,
+    counts = data.counts?.validation;
+  if (!m || !counts || !Number.isInteger(counts.cases) || !Number.isInteger(counts.points))
+    throw new Failure("invalid");
+  const match = Object.keys(world.defaults).every(
+    (k) => ["resistance", "stiffness", "flow"].includes(k) || data.base?.[k] === config[k],
+  );
+  const cautions = [...(data.selection.ambiguous || []), ...(data.selection.at_limit || [])];
+  const labels = {
+    force_n: L("공구 반력 · N", "Reaction · N"),
+    cut_mm3: L("골 제거량 · mm³", "Removal · mm³"),
+    flow_au_s: L("색소 유량 · a.u./s", "Tracer · a.u./s"),
+    ligament_n: L("인대 접촉력 · N", "Ligament · N"),
+    tracking_mm: L("추종 오차 · mm", "Tracking error · mm"),
+    nerve_mm: L("신경근 변위 · mm", "Nerve displacement · mm"),
+  };
+  return `<p class="${synthetic ? "warn" : "note"}">${synthetic ? L("합성 데이터로 연습한 보정입니다. 실측 정확도를 나타내지 않습니다.", "Synthetic exercise. No physical accuracy claim.") : L("입력자가 모사체로 분류한 데이터입니다. 실측 출처와 단위를 확인하세요.", "User-declared phantom input. Verify its provenance and units.")}</p>
+  <h3>${L("별도 검증군", "Held-out validation")} · ${counts.cases} CT · ${counts.points} ${L("관측", "samples")}</h3>
+  <div class="tableWrap"><table><thead><tr><th>${L("신호", "Signal")}</th><th>${L("보정 전", "Before")} RMSE</th><th>${L("보정 후", "After")} RMSE</th></tr></thead>
+  <tbody>${Object.entries(m)
+    .map(([k, item]) => {
+      if (
+        !Object.hasOwn(labels, k) ||
+        !Number.isFinite(item?.baseline?.rmse) ||
+        !Number.isFinite(item?.fitted?.rmse)
+      )
+        throw new Failure("invalid");
+      return `<tr><th>${labels[k]}</th><td>${fmt(item.baseline.rmse, 4)}</td><td class="${item.fitted.rmse > item.baseline.rmse ? "warn" : "ok"}">${fmt(item.fitted.rmse, 4)}</td></tr>`;
+    })
+    .join("")}</tbody></table></div>
+  ${match ? "" : `<p class="warn">${L("현재 설정이 보정에 사용한 설정과 다릅니다.", "This setup differs from the one used for fitting.")}</p>`}
+  ${cautions.length ? `<p class="warn">${L("구분 불가 또는 탐색 한계", "Unresolved or at search limits")} · ${html(cautions.join(", "))}</p>` : ""}
+  <p class="note">${L("물성 배수 3개만 현재 시험대에 적용합니다. 공개 평가 조건은 고정됩니다.", "Only three material multipliers will change. Public tracks stay fixed.")}</p>`;
 }

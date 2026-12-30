@@ -1,0 +1,432 @@
+{
+  "format": "drillbench.material-fit/1",
+  "engine": "atlas-l4-rig/1",
+  "source": "synthetic",
+  "input_sha256": "e17469831456ecf5cd4d94dfc7f054e40385e0df7a812e948180844fab23b0b6",
+  "counts": {
+    "fit": {
+      "cases": 2,
+      "series": 2,
+      "points": 268
+    },
+    "validation": {
+      "cases": 2,
+      "series": 2,
+      "points": 264
+    }
+  },
+  "metrics": {
+    "fit": {
+      "cut_mm3": {
+        "baseline": {
+          "n": 67,
+          "mae": 0.29892923825316786,
+          "rmse": 0.3589476103225366,
+          "bias": 0.26730670867881434,
+          "max_abs": 0.9912532592592562
+        },
+        "fitted": {
+          "n": 67,
+          "mae": 0.12541868325041167,
+          "rmse": 0.16154489382224552,
+          "bias": -0.0007972161415315048,
+          "max_abs": 0.3917607777777903
+        }
+      },
+      "flow_au_s": {
+        "baseline": {
+          "n": 67,
+          "mae": 3.6697540965753808,
+          "rmse": 4.110858614496245,
+          "bias": -3.6697540965753808,
+          "max_abs": 4.969455964693093
+        },
+        "fitted": {
+          "n": 67,
+          "mae": 0.11753455538751865,
+          "rmse": 0.15791645638397953,
+          "bias": -0.013365184080221271,
+          "max_abs": 0.4817352276242026
+        }
+      },
+      "force_n": {
+        "baseline": {
+          "n": 67,
+          "mae": 0.12275269360150022,
+          "rmse": 0.32039844149665586,
+          "bias": -0.05268591764833557,
+          "max_abs": 2.3472369944310167
+        },
+        "fitted": {
+          "n": 67,
+          "mae": 0.00725828338192915,
+          "rmse": 0.010802706348436792,
+          "bias": -0.002558553966978587,
+          "max_abs": 0.04274930766810059
+        }
+      },
+      "ligament_n": {
+        "baseline": {
+          "n": 67,
+          "mae": 0.0842747828801011,
+          "rmse": 0.4037163942077607,
+          "bias": 0.01296251742224292,
+          "max_abs": 3.2574495601285247
+        },
+        "fitted": {
+          "n": 67,
+          "mae": 0.019216623574769005,
+          "rmse": 0.03075637800121896,
+          "bias": -0.014638722068385823,
+          "max_abs": 0.086577
+        }
+      }
+    },
+    "validation": {
+      "cut_mm3": {
+        "baseline": {
+          "n": 66,
+          "mae": 0.4220216907968441,
+          "rmse": 0.49799249460929773,
+          "bias": 0.38905701739616805,
+          "max_abs": 0.9492988148148029
+        },
+        "fitted": {
+          "n": 66,
+          "mae": 0.2805985774410911,
+          "rmse": 0.3494136507028804,
+          "bias": -0.25572412738497824,
+          "max_abs": 0.8265443703703994
+        }
+      },
+      "flow_au_s": {
+        "baseline": {
+          "n": 66,
+          "mae": 4.122195763035028,
+          "rmse": 4.635338011183512,
+          "bias": -4.122195763035028,
+          "max_abs": 5.538129964693095
+        },
+        "fitted": {
+          "n": 66,
+          "mae": 0.46211580226307236,
+          "rmse": 0.5315134534882245,
+          "bias": -0.46211580226307236,
+          "max_abs": 0.8780377723757979
+        }
+      },
+      "force_n": {
+        "baseline": {
+          "n": 66,
+          "mae": 0.08173318791876905,
+          "rmse": 0.14204850584393872,
+          "bias": -0.08173318791876905,
+          "max_abs": 0.4522711560681574
+        },
+        "fitted": {
+          "n": 66,
+          "mae": 0.028403432888690277,
+          "rmse": 0.04760662329183815,
+          "bias": 0.0211716753129327,
+          "max_abs": 0.16814125094578714
+        }
+      },
+      "ligament_n": {
+        "baseline": {
+          "n": 66,
+          "mae": 0.03009156683652972,
+          "rmse": 0.06752193382646497,
+          "bias": -0.03009156683652972,
+          "max_abs": 0.3045013880235219
+        },
+        "fitted": {
+          "n": 66,
+          "mae": 0.018494765076423024,
+          "rmse": 0.03483088832144383,
+          "bias": -0.0017273254204372716,
+          "max_abs": 0.13236047599669076
+        }
+      }
+    }
+  },
+  "base": {
+    "base_x": 0.0,
+    "base_y": 0.0,
+    "base_z": 0.0,
+    "yaw": 0.0,
+    "tcp": 215.0,
+    "shape": "ball",
+    "diameter": 3.3,
+    "probe": 1.46,
+    "tilt_x": 0.0,
+    "tilt_y": 0.0,
+    "offset_x": 0.0,
+    "offset_y": 0.0,
+    "feed": 4.0,
+    "margin": 0.0,
+    "probe_depth": 0.1,
+    "bias": 0.0,
+    "uncertainty": 0.5,
+    "flow": 1.0,
+    "load_limit": 1.0,
+    "resistance": 1.0,
+    "stiffness": 1.0
+  },
+  "selection": {
+    "parameters": {
+      "resistance": 1.2,
+      "stiffness": 1.2,
+      "flow": 1.2489508044225404
+    },
+    "loss": 0.7613190933468867,
+    "candidates": [
+      {
+        "resistance": 0.6,
+        "stiffness": 0.65,
+        "flow": 1.243260611443979,
+        "loss": 237.37956026938838,
+        "flow_observed": true
+      },
+      {
+        "resistance": 0.6,
+        "stiffness": 0.8,
+        "flow": 1.243260611443979,
+        "loss": 238.19088850371304,
+        "flow_observed": true
+      },
+      {
+        "resistance": 0.6,
+        "stiffness": 1.0,
+        "flow": 1.243260611443979,
+        "loss": 249.52704064096469,
+        "flow_observed": true
+      },
+      {
+        "resistance": 0.6,
+        "stiffness": 1.2,
+        "flow": 1.243260611443979,
+        "loss": 268.85783346288486,
+        "flow_observed": true
+      },
+      {
+        "resistance": 0.6,
+        "stiffness": 1.35,
+        "flow": 1.243260611443979,
+        "loss": 286.66537974848893,
+        "flow_observed": true
+      },
+      {
+        "resistance": 0.8,
+        "stiffness": 0.65,
+        "flow": 1.2438274958756144,
+        "loss": 193.07013215973979,
+        "flow_observed": true
+      },
+      {
+        "resistance": 0.8,
+        "stiffness": 0.8,
+        "flow": 1.2438274958756144,
+        "loss": 194.2764235065715,
+        "flow_observed": true
+      },
+      {
+        "resistance": 0.8,
+        "stiffness": 1.0,
+        "flow": 1.2438274958756144,
+        "loss": 206.25995454522305,
+        "flow_observed": true
+      },
+      {
+        "resistance": 0.8,
+        "stiffness": 1.2,
+        "flow": 1.2438274958756144,
+        "loss": 225.7908971487615,
+        "flow_observed": true
+      },
+      {
+        "resistance": 0.8,
+        "stiffness": 1.35,
+        "flow": 1.2438274958756144,
+        "loss": 243.93660730041898,
+        "flow_observed": true
+      },
+      {
+        "resistance": 1.0,
+        "stiffness": 0.65,
+        "flow": 1.2453365176401552,
+        "loss": 145.68156454764858,
+        "flow_observed": true
+      },
+      {
+        "resistance": 1.0,
+        "stiffness": 0.8,
+        "flow": 1.2453365176401552,
+        "loss": 147.6071818498711,
+        "flow_observed": true
+      },
+      {
+        "resistance": 1.0,
+        "stiffness": 1.0,
+        "flow": 1.2453365176401552,
+        "loss": 160.49726390843225,
+        "flow_observed": true
+      },
+      {
+        "resistance": 1.0,
+        "stiffness": 1.2,
+        "flow": 1.2453365176401552,
+        "loss": 180.83728298335248,
+        "flow_observed": true
+      },
+      {
+        "resistance": 1.0,
+        "stiffness": 1.35,
+        "flow": 1.2453365176401552,
+        "loss": 199.51356429611693,
+        "flow_observed": true
+      },
+      {
+        "resistance": 1.2,
+        "stiffness": 0.65,
+        "flow": 1.2489508044225404,
+        "loss": 35.357717754723076,
+        "flow_observed": true
+      },
+      {
+        "resistance": 1.2,
+        "stiffness": 0.8,
+        "flow": 1.2489508044225404,
+        "loss": 16.88644529223355,
+        "flow_observed": true
+      },
+      {
+        "resistance": 1.2,
+        "stiffness": 1.0,
+        "flow": 1.2489508044225404,
+        "loss": 4.292133266231416,
+        "flow_observed": true
+      },
+      {
+        "resistance": 1.2,
+        "stiffness": 1.2,
+        "flow": 1.2489508044225404,
+        "loss": 0.7613190933468867,
+        "flow_observed": true
+      },
+      {
+        "resistance": 1.2,
+        "stiffness": 1.35,
+        "flow": 1.2489508044225404,
+        "loss": 2.353522698122895,
+        "flow_observed": true
+      },
+      {
+        "resistance": 1.4,
+        "stiffness": 0.65,
+        "flow": 1.2492623518828618,
+        "loss": 57.673776721181596,
+        "flow_observed": true
+      },
+      {
+        "resistance": 1.4,
+        "stiffness": 0.8,
+        "flow": 1.2492623518828618,
+        "loss": 40.56313457466549,
+        "flow_observed": true
+      },
+      {
+        "resistance": 1.4,
+        "stiffness": 1.0,
+        "flow": 1.2492623518828618,
+        "loss": 29.500306695464328,
+        "flow_observed": true
+      },
+      {
+        "resistance": 1.4,
+        "stiffness": 1.2,
+        "flow": 1.2492623518828618,
+        "loss": 27.20208167337196,
+        "flow_observed": true
+      },
+      {
+        "resistance": 1.4,
+        "stiffness": 1.35,
+        "flow": 1.2492623518828618,
+        "loss": 29.588385523287094,
+        "flow_observed": true
+      },
+      {
+        "resistance": 1.6,
+        "stiffness": 0.65,
+        "flow": 1.2514596161456846,
+        "loss": 163.10493628711424,
+        "flow_observed": true
+      },
+      {
+        "resistance": 1.6,
+        "stiffness": 0.8,
+        "flow": 1.2514596161456846,
+        "loss": 147.43396882825306,
+        "flow_observed": true
+      },
+      {
+        "resistance": 1.6,
+        "stiffness": 1.0,
+        "flow": 1.2514596161456846,
+        "loss": 138.347394391926,
+        "flow_observed": true
+      },
+      {
+        "resistance": 1.6,
+        "stiffness": 1.2,
+        "flow": 1.2514596161456846,
+        "loss": 137.79927542583124,
+        "flow_observed": true
+      },
+      {
+        "resistance": 1.6,
+        "stiffness": 1.35,
+        "flow": 1.2514596161456846,
+        "loss": 141.50957419271305,
+        "flow_observed": true
+      }
+    ],
+    "ambiguous": [],
+    "at_limit": []
+  },
+  "design": {
+    "demo1": {
+      "case": "005",
+      "lag_ms": 0,
+      "asset": "0cc0c1e497efbccf83a321258df5a3cb68e17901fa7f19ee96be30139706bc70",
+      "tape_hash": "bc41d07ec6f2d4355506d923212a0dfa3cdbdcee99fc79378bc282e64dedc67b"
+    },
+    "demo2": {
+      "case": "034",
+      "lag_ms": 100,
+      "asset": "4f033ba30cd302e706b92fd3cb19b1cd44524e3b9444b791c1f362546f4ca937",
+      "tape_hash": "6f24d143efdbd02f40ddc477736bab264c8d55a9b26df9cbbcf499b2daf162d8"
+    },
+    "demo3": {
+      "case": "113",
+      "lag_ms": 100,
+      "asset": "8a2eb170e57d7e6630cfc93a2f5766bd625b2f742c8f37e64a903a9a609b9ee4",
+      "tape_hash": "7ee4a242b292dfb1bd107a357d7436408821629dd7df1b8abf3bbda38acd5ccc"
+    },
+    "demo4": {
+      "case": "111",
+      "lag_ms": 0,
+      "asset": "2b109db893af57767d1633b28e82443010b023aeb9161f3d4f44f23c559320af",
+      "tape_hash": "40c6ea75ba2a9d82a874e142d6bbd46332ccb330878df958f9cfe9ea5586d571"
+    }
+  },
+  "interpretation": "Synthetic material factors. A matched dataset cannot establish clinical accuracy.",
+  "sha256": {
+    "commands/demo1.csv": "d03c019c7ab01e5b8bdccb23d13e88ddfabea86e43b143b1a8f3afaa602398a4",
+    "commands/demo2.csv": "6b46500ed86cf9498d1ec90c2cc376abe6a9bd99bdec3165425ebb568283d0a2",
+    "commands/demo3.csv": "ab59d26e308cb4aaa0cc040a9504016138124795be53bfce6526888eb47abfc1",
+    "commands/demo4.csv": "b38068fb6f150af2151ab594d545c44a2345117754ce741c6b6895e57b7483da",
+    "residuals.csv": "681ba1f47741079ec84bbb1eb81a1728aec0244169d3d3f3d965268e7eb3a14f",
+    "rig.json": "7b1639f98e766db142df6ed9a07b58508ecdd9111c2511ae269c20da87bb4978"
+  }
+}
