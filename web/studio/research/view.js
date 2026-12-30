@@ -140,6 +140,8 @@ const pigments = {
   23: 0xefd9b8,
   24: 0xb1b6bd,
   25: 0xbf754f,
+  26: 0xd79c62,
+  93: 0xfff7dc,
   50: 0x599dc6,
   53: 0xffc94c,
   63: 0xab9243,
@@ -155,10 +157,14 @@ function meshPiece(a) {
   const g = geometry(pos, unpack(a.f, a.large ? Uint32Array : Uint16Array));
   if (a.ao) {
     const weights = unpack(a.ao, Uint8Array);
+    const pigment = a.pigment && unpack(a.pigment, Uint8Array);
     g.setAttribute(
       "color",
       new THREE.Float32BufferAttribute(
-        Float32Array.from({ length: pos.length }, (_, i) => weights[Math.floor(i / 3)] / 255),
+        Float32Array.from(
+          { length: pos.length },
+          (_, i) => (weights[Math.floor(i / 3)] / 255) * (pigment ? pigment[i] / 255 : 1),
+        ),
         3,
       ),
     );
@@ -172,7 +178,7 @@ function meshPiece(a) {
   }
   const mesh = object(
     g,
-    material(pigments[a.tag], {
+    material(a.pigment ? 0xffffff : pigments[a.tag], {
       side: THREE.DoubleSide,
       vertexColors: !!a.ao,
       metalness: 0,
@@ -181,6 +187,31 @@ function meshPiece(a) {
   );
   mesh.userData.tag = a.tag;
   return mesh;
+}
+let cloud;
+function setCloud(grains) {
+  if (!cloud || cloud.instanceMatrix.count < grains.length) {
+    if (cloud) {
+      cloud.removeFromParent();
+      cloud.dispose();
+      cloud.geometry.dispose();
+      cloud.material.dispose();
+    }
+    cloud = new THREE.InstancedMesh(
+      new THREE.SphereGeometry(0.5, 8, 6),
+      material(pigments[93], { roughness: 0.96, metalness: 0 }),
+      Math.max(256, grains.length),
+    );
+    cloud.frustumCulled = false;
+    scene.add(cloud);
+  }
+  const matrix = new THREE.Matrix4();
+  grains.forEach(([x, y, z, d], i) =>
+    cloud.setMatrixAt(i, matrix.makeScale(d, d, d).setPosition(x, y, z)),
+  );
+  cloud.count = grains.length;
+  cloud.instanceMatrix.needsUpdate = true;
+  gl.dataset.grains = String(grains.length);
 }
 function removeParts(items) {
   for (const item of items) {
@@ -234,6 +265,10 @@ function configure() {
     obj.visible = !hiddenLayers.has(tag < 50 ? 23 : tag);
     obj.material.clippingPlanes = ["cut", "interface", "response"].includes(mode) ? [plane] : [];
   }
+  if (cloud) {
+    cloud.visible = !!currentFrame?.milling && !hiddenLayers.has(93);
+    cloud.material.clippingPlanes = mode === "cut" ? [plane] : [];
+  }
   slices.showMode(mode, hiddenLayers, visiblePlan || currentFrame?.preview);
   if (overlay) overlay.visible = !!(visiblePlan || currentFrame?.preview) && mode !== "arm";
   dirty = true;
@@ -259,7 +294,14 @@ export function refreshScene() {
 let seq = 0;
 export async function displayScene(frame) {
   const request = ++seq;
-  if (loaded !== frame.case) {
+  if (frame.milling) {
+    if (loaded !== frame.case) {
+      removeParts(fixed);
+      fixed = [];
+      loaded = frame.case;
+    }
+    setCloud(frame.grains);
+  } else if (loaded !== frame.case) {
     const response = await fetch("/" + frame.case + ".json");
     if (!response.ok) throw new Error(L("척추 형상을 불러올 수 없습니다.", "Could not load anatomy."));
     const geo = await response.json();
@@ -335,6 +377,11 @@ export async function displayScene(frame) {
   draw();
 }
 let tipPoint;
+const laboratory = {
+  cut: [[-5, -8, 32.5], [-0.23, -1, 0.16], 11.5],
+  detail: [[-5, -8, 32.5], [-0.68, -0.53, 1.64], 15.6],
+  spine: [[-5, -8, 32.5], [0, 0, 1], 14],
+};
 function draw() {
   if (!dirty || !box.clientWidth || !box.clientHeight) return;
   const w = box.clientWidth,
@@ -345,7 +392,7 @@ function draw() {
     gl.height !== Math.floor(h * renderer.getPixelRatio())
   )
     renderer.setSize(w, h, false);
-  const [aim, eye, height] = views[mode],
+  const [aim, eye, height] = (currentFrame?.milling && laboratory[mode]) || views[mode],
     center = V(...aim).add(pan);
   const alongZ = ["cut", "arm", "interface", "response"].includes(mode),
     up = alongZ ? V(0, 0, 1) : V(0, 1, 0);
@@ -383,6 +430,24 @@ function markWorld(w, h) {
     return;
   }
   let out = "";
+  if (currentFrame?.milling) {
+    if (mode === "cut" && !hiddenLayers.has(23)) {
+      for (const [z, name] of [
+        [34.85, L("피질골", "Cortex")],
+        [32.5, L("해면골", "Trabeculae")],
+        [30.15, L("피질골", "Cortex")],
+      ]) {
+        const p = V(-8.0, currentFrame.stats.y, z).project(cam);
+        const x = ((p.x + 1) * w) / 2,
+          y = ((1 - p.y) * h) / 2;
+        if (x < 62 || x > w - 40 || y < 32 || y > h - 38) continue;
+        const tx = Math.max(10, x - 135);
+        out += `<g fill="white"><path d="M${tx + name.length * 6 + 10} ${y} H${x}" stroke="white"/><circle cx="${x}" cy="${y}" r="2.6"/><text x="${tx}" y="${y + 4}">${name}</text></g>`;
+      }
+    }
+    $("marks").innerHTML = out;
+    return;
+  }
   if (mode === "interface" && tipPoint) {
     // Anchor leaders on currently visible vertices of the deformed mesh.
     const labels = [
@@ -602,7 +667,7 @@ function updateOverlay(f) {
       [-8, -6],
       [-8, -10],
     ].map(([x, y]) => V(x, y, h));
-  plotLine(border(z), 0xffb15e, true);
+  if (!f.milling) plotLine(border(z), 0xffb15e, true);
   if (offset) plotLine(border(z + offset), 0x6ef2d4, true);
   if (f.plan) {
     plotLine(

@@ -60,6 +60,7 @@ STATIC = {
         for n in (
             "app",
             "view",
+            "milling",
             "planes",
             "locales",
             "ui",
@@ -146,6 +147,7 @@ class Service:
         self.assets_lock = Lock()
         self.frames = OrderedDict()
         self.previews = {}
+        self.milling = None
         self.scene = (
             b"const world="
             + pack(
@@ -309,6 +311,12 @@ class Service:
                     self.worker.start()
                 return item
         with self.lock:
+            if op in ("mill", "mill-frame", "mill-data"):
+                from .mill_replay import Trials
+
+                if self.milling is None:
+                    self.milling = Trials()
+                return self.milling.request(d)
             e = self.engine
             if op == "bundle":
                 from .exchange import bundle

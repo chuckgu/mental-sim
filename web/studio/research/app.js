@@ -691,6 +691,21 @@ function events() {
   );
 }
 async function boot() {
+  const params = new URLSearchParams(location.search);
+  if (params.get("lab") === "milling") {
+    const grainButton = document.querySelector('[data-layer="71"]');
+    grainButton.dataset.layer = "93";
+    grainButton.title = L("방출 입자", "Emitted grains");
+    grainButton.lastChild.nodeValue = grainButton.title;
+    let view;
+    try {
+      view = await import("./view.js");
+    } catch (e) {
+      $("lost").textContent = e.message;
+      show("lost", true);
+    }
+    return (await import("./milling.js")).start(view, params);
+  }
   events();
   lock();
   try {
@@ -745,5 +760,6 @@ async function boot() {
       ? "CPU · Local"
       : "Local";
   if (location.hash === "#leaderboard") await page("board");
+  else if (["setup", "library", "studies"].includes(params.get("page"))) await page(params.get("page"));
 }
 safe(boot)();

@@ -146,7 +146,7 @@ export async function editSetup(s) {
   show("interface", true);
   show("loading", false);
   $("editor").innerHTML =
-    `<div class="row line editorHead"><h1>${L("시험대 설정", "Rig design")}</h1><div class="row"><input type="file" accept=".json,application/json" id="rigFile" hidden>${tool("loadRig", "upload", L("시험대 또는 물성 보정 열기", "Load rig or material fit"), "ghost")}${tool("saveRig", "download", L("시험대 저장", "Save rig JSON"), "ghost")}${tool("cancelSetup", "x", L("돌아가기", "Return"), "ghost")}</div></div>
+    `<div class="row line editorHead"><h1>${L("시험대 설정", "Rig design")}</h1><div class="row"><button id="milling" class="small ghost">${L("후궁 쓸기", "Lamina")}</button><input type="file" accept=".json,application/json" id="rigFile" hidden>${tool("loadRig", "upload", L("시험대 또는 물성 보정 열기", "Load rig or material fit"), "ghost")}${tool("saveRig", "download", L("시험대 저장", "Save rig JSON"), "ghost")}${tool("cancelSetup", "x", L("돌아가기", "Return"), "ghost")}</div></div>
  <div id="editorScroll">
  <div class="row presetRow">${Object.entries(presets)
    .map(([key, item]) => btn("preset-" + key, "", item[0], "small"))
@@ -303,6 +303,7 @@ export async function editSetup(s) {
     };
   }
   for (const id of ["lag", "case", "shape", "policy"]) $(id).onchange = schedule;
+  bind("milling", () => location.assign("/?lab=milling"));
   bind("saveRig", () => file("rig.json", read().rig));
   bind("loadRig", () => $("rigFile").click());
   $("rigFile").onchange = safe(async () => {
