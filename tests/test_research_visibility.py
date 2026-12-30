@@ -148,6 +148,27 @@ class AreaTests(unittest.TestCase):
 
 
 class FloorCoverTests(unittest.TestCase):
+    def test_optical_bracket_only_halves_suspension_along_each_open_ray(self):
+        ref = np.full(ROI.shape, -1.0)
+        ref[73, 70:74] = 5.0
+        current = ref.copy()
+        current[73, 73] = -1.0
+        tau = np.zeros((*ROI.shape, 2))
+        # First ray has two species and a coating, the next is clear,
+        # the third has a coating only, and the last is tool-occluded.
+        tau[73, 70] = np.log(2)
+        bed = np.zeros(ROI.shape)
+        bed[73, [70, 72]] = np.log(2)
+        v = sight(ref, current, tau, bed, 4.78)
+        self.assertAlmostEqual(v.visible, (0.125 + 1 + 0.5) / 4)
+        self.assertAlmostEqual(v.visible_q1, (0.25 + 1 + 0.5) / 4)
+        self.assertIsNone(sight(ref, current, tau, bed, 6).visible_q1)
+        self.assertEqual(
+            sight(ref, current, tau * 0, bed, 4.78).visible_q1,
+            sight(ref, current, tau * 0, bed, 4.78).visible,
+        )
+        self.assertLess(clarity(tau), clarity(tau * 0.5))
+
     def test_uniform_coating(self):
         for n in (3, 6, 9):
             for amount in (0.25, 1.0, 5.0, 7.0):

@@ -15,6 +15,7 @@ from drillbench.studio.lavage import (
     DEFAULT_ACCESS,
     _floor_summary,
     evaluate,
+    recovery,
 )
 from drillbench.studio.bath import Bath
 from drillbench.studio.wet import irrigate, ACCESS_TASK, MIXED
@@ -290,6 +291,31 @@ class Tail(unittest.TestCase):
         self.assertEqual(r["end_floor_open"], 1.0)
         self.assertAlmostEqual(r["end_floor_visible"], run.trace[-1]["floor_visible"])
         self.assertGreater(r["end_floor_visible"], 0.0)
+        self.assertAlmostEqual(
+            r["end_floor_visible_q1"], run.trace[-1]["floor_visible_q1"]
+        )
+        self.assertIsNone(run.trace[0]["floor_visible_q1"])
+        self.assertGreater(r["mean_transmission_q1"], r["mean_transmission"])
+        for prefix in ("", "half_"):
+            for row in run.trace:
+                self.assertGreaterEqual(
+                    row[prefix + "transmission_q1"], row[prefix + "transmission"]
+                )
+                if row[prefix + "floor_visible"] is not None:
+                    self.assertGreaterEqual(
+                        row[prefix + "floor_visible_q1"], row[prefix + "floor_visible"]
+                    )
+            off, clear = r["off_s"], r["cleared_s"]
+            delay = recovery(
+                [v["time_s"] for v in run.trace],
+                [v[prefix + "floor_visible_q1"] for v in run.trace],
+                clear,
+            )
+            self.assertEqual(r[prefix + "after_clear_s_q1"], delay)
+            self.assertEqual(
+                r[prefix + "recovery_s_q1"],
+                None if delay is None else clear - off + delay,
+            )
         self.assertLessEqual(r["max_flow_relative"], 1.0e-6)
         self.assertLessEqual(r["max_material_relative"], 1.0e-6)
         path = [x["mouth_mm"] for x in run.trace if x["mouth_mm"] is not None]
@@ -320,6 +346,9 @@ class Tail(unittest.TestCase):
         self.assertIsNone(r["wash_start_s"])
         self.assertIsNone(r["recovery_s"])
         self.assertTrue(run.trace[-1]["failed"])
+        for key in ("recovery_s_q1", "after_clear_s_q1", "half_recovery_s_q1"):
+            self.assertIsNone(r[key])
+        self.assertTrue(r["censored_q1"])
 
     def test_half_diagnostic_has_a_distinct_seed_per_clock_shared_by_pairs(self):
         from drillbench.studio.visibility import SEED
@@ -331,6 +360,8 @@ class Tail(unittest.TestCase):
         self.assertEqual(seed(0, 0.001), SEED)
         self.assertEqual(seed(3, 0.001), SEED + 3)
         self.assertEqual(seed(3, 0.0005), SEED + 3)
+        self.assertEqual(seed(0.5, 0.001), SEED + 10)
+        self.assertEqual(seed(9.5, 0.001), SEED + 19)
 
 
 class PacketBudget(unittest.TestCase):

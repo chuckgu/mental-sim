@@ -185,6 +185,7 @@ class Sight:
     haze: float | None
     cover: float | None
     visible: float | None
+    visible_q1: float | None
 
 
 def sight(reference, current, tau, coating, depth):
@@ -195,7 +196,7 @@ def sight(reference, current, tau, coating, depth):
     selected = ROI & (reference >= depth - 1.0e-5)
     n = int(selected.sum())
     if not n:
-        return Sight(0, None, None, None, None)
+        return Sight(0, None, None, None, None, None)
     ok = selected & (abs(current - reference) <= 1.0e-5)
     haze = tau[ok].sum(axis=1)
     bed = coating[ok]
@@ -205,6 +206,9 @@ def sight(reference, current, tau, coating, depth):
         float(-np.expm1(-haze).sum(dtype=float) / n),
         float(-np.expm1(-bed).sum(dtype=float) / n),
         float(np.exp(-(haze + bed)).sum(dtype=float) / n),
+        # Change suspended extinction on the same open rays, never the
+        # projected area of settled matter or the geometric mask.
+        float(np.exp(-(0.5 * haze + bed)).sum(dtype=float) / n),
     )
 
 

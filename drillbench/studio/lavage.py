@@ -199,9 +199,15 @@ class Lavage:
             prefix = b.source.end(b.seconds[tape.wash_tick])
             # Paired controls use the same subset. Between clock phases
             # redraw the diagnostic half without changing physical transport.
-            self.half_seed = SEED + round(
-                (resolution.offset_s or 0.0) / resolution.coupling_s
-            )
+            k = (resolution.offset_s or 0.0) / resolution.coupling_s
+            # Interleave an optional second set of observation clocks.
+            # Preserve the original seeds at all integer phases.
+            key = round(k)
+            if math.isclose(k % 1, 0.5, abs_tol=1.0e-9):
+                key = math.ceil(resolution.flow_s / resolution.coupling_s) + math.floor(
+                    k
+                )
+            self.half_seed = SEED + key
             self.meter = Aperture(b.cloud, prefix=prefix, seed=self.half_seed)
         else:
             self.meter = Meter(b.cloud)
@@ -372,8 +378,11 @@ def _measurement(sim, p):
             failed=access.failed,
             suction_ml_min=b.last.suction if b.last else 0.0,
             half_transmission=clarity(sim.meter.half_tau),
+            # Diagnostics only. Neither bracket is passed into the controller.
+            transmission_q1=clarity(0.5 * sim.tau),
+            half_transmission_q1=clarity(0.5 * sim.meter.half_tau),
         )
-        for key in ("floor_haze", "floor_cover", "floor_visible"):
+        for key in ("floor_haze", "floor_cover", "floor_visible", "floor_visible_q1"):
             row[key] = row["half_" + key] = None
     geom = visible = None
     if b.tick() >= tape.wash_tick:
@@ -383,7 +392,7 @@ def _measurement(sim, p):
         if access is not None:
             for prefix, half in (("", False), ("half_", True)):
                 detail = sim.meter.floor_detail(sim.tau, depth, half=half)
-                for name in ("haze", "cover", "visible"):
+                for name in ("haze", "cover", "visible", "visible_q1"):
                     row[prefix + "floor_" + name] = getattr(detail, name)
         row["floor_rays"] = rays
     row.update(floor_open=geom, floor_transmission=visible)
@@ -454,7 +463,7 @@ def _access_summary(sim, trace, base, t):
         half_recovery_s=None,
         half_after_clear_s=None,
     )
-    for key in ("floor_haze", "floor_cover", "floor_visible"):
+    for key in ("floor_haze", "floor_cover", "floor_visible", "floor_visible_q1"):
         out["end_" + key] = trace[-1][key]
         out["half_end_" + key] = trace[-1]["half_" + key]
     d = abs(base["mean_transmission"] - mean_half)
@@ -475,6 +484,19 @@ def _access_summary(sim, trace, base, t):
         out["half_after_clear_s"] = delay
         if delay is not None:
             out["half_recovery_s"] = cleared - base["off_s"] + delay
+    for prefix in ("", "half_"):
+        v = [r[prefix + "transmission_q1"] for r in trace]
+        out[prefix + "mean_transmission_q1"] = float(np.trapezoid(v, t) / t[-1])
+        out[prefix + "end_transmission_q1"] = v[-1]
+        clear = base["cleared_s"]
+        delay = None
+        if not motion.failed and base["floor_rays"] and clear is not None:
+            delay = recovery(t, (r[prefix + "floor_visible_q1"] for r in trace), clear)
+        out[prefix + "after_clear_s_q1"] = delay
+        out[prefix + "recovery_s_q1"] = (
+            None if delay is None else clear - base["off_s"] + delay
+        )
+    out["censored_q1"] = out["recovery_s_q1"] is None
     return out
 
 
