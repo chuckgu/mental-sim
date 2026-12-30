@@ -185,10 +185,13 @@ class SpringState:
         if stiffness <= 0:
             raise ValueError("Nonpositive tangent at rest")
         self.damping = 2.0 * damping_ratio * math.sqrt(self.inertia * stiffness)
-        self.x = self.velocity = self.residual_n = 0.0
+        self.x = self.velocity = self.residual_n = self.boundary_n = 0.0
         self.memory = mode.extension(0.0)
 
-    def step(self, dt_s, load=None):
+    def step(self, dt_s, load=None, *, minimum=None):
+        """One implicit update, with an optional unilateral lower stop in mm."""
+        if minimum is not None and not math.isfinite(minimum):
+            raise ValueError("Invalid stop")
         if not 0 < dt_s <= 0.005:
             raise ValueError("Invalid integration step")
         # Exact decay of the overstress with the end-of-step extension held.
@@ -216,7 +219,15 @@ class SpringState:
         else:
             raise RuntimeError("No local root of the spring balance")
         x = brentq(residual, lo, hi, xtol=1.0e-13)
-        self.residual_n = residual(x)
+        # Active set for x >= minimum. Recompute force and spring history
+        # at the supported coordinate. Never pull a separating point back.
+        self.boundary_n = 0.0
+        if minimum is not None and x < minimum:
+            x = minimum
+            self.boundary_n = max(0.0, residual(x))
+        self.residual_n = residual(x) - self.boundary_n
+        if abs(self.residual_n) > 1.0e-8:
+            raise RuntimeError("Unbalanced unilateral stop")
         self.velocity = (x - self.x) / dt_s
         self.memory += (1 - keep) * (self.mode.extension(x) - self.memory)
         self.x = x
