@@ -16,8 +16,9 @@ from ..spine.anatomy import mesh
 from ..spine.export import b64
 from ..transfer.scene import combine, part
 from .core import integer, check
+from .burr import fluted, STILL_RPM
 from .lamina import PRESETS
-from .rig import instruments
+from .rig import instruments, shaft_radius
 from .sweep import archive, simulate
 
 # Indexed by cut.Layer. This code never reads a CT or a patient image.
@@ -233,7 +234,14 @@ class Replay:
     def __init__(self, r):
         self.trial = r
         self.frames = OrderedDict()
-        self.tool = instruments("drill", r.world.grid.mill.radius, 1.0, 37.0)
+        mill = r.world.grid.mill
+        self.tool = self.still = instruments("drill", mill.radius, 1.0, 37.0)
+        burr = None
+        if mill.burr == "fluted":
+            # The flutes can be seen only while the burr is not turning.
+            head = fluted(mill.radius, mill.edges, shaft_radius(mill.radius))
+            self.still = [head, *self.tool[1:]]
+            burr = encode(head, np.full(len(head[0]), 255))[0]
         s = r.samples
         self.removed = np.cumsum(s["removed_mm3"])
         self.layers = np.cumsum(s["layer_mm3"], axis=0)
@@ -243,6 +251,7 @@ class Replay:
             summary=r.summary,
             trace=trace,
             events=self.events(),
+            burr=burr,
             signals={
                 **{k: s[k].tolist() for k in SIGNALS},
                 "removed_mm3": self.removed.tolist(),
@@ -343,12 +352,14 @@ class Replay:
             tool="drill",
             tool_radius=ball,
             tool_aspect=1.0,
+            rpm=row["rpm"],
         )
         bone = surface(g, f)
         fields, profile = self.profile(g, f, tip, row)
         rot = Rotation.from_quat(f.pose[-1, 3:]).as_matrix()
+        tool = self.still if row["rpm"] < STILL_RPM else self.tool
         parts = [bone] + [
-            (v @ rot.T + tip, faces, n @ rot.T, tags) for v, faces, n, tags in self.tool
+            (v @ rot.T + tip, faces, n @ rot.T, tags) for v, faces, n, tags in tool
         ]
 
         packet = dict(

@@ -120,7 +120,16 @@ part(8, 4, 152, 164, steel);
 for (let z of [36, 108, 142]) part(z === 142 ? 12 : 18.4, z === 142 ? 12 : 18.4, z, z + 5, mats[3]);
 part(3.9, 2.3, 164, 178, steel);
 const shaft = part(1, 1, 178, world.tcp, steel);
-const ball = object(new THREE.SphereGeometry(1, 40, 30), steel, tool);
+// Turning, a burr is seen as the sphere its edges sweep. Its highlights are
+// drawn out along the motion, around the tool axis.
+const swept = new THREE.SphereGeometry(1, 56, 40).rotateX(Math.PI / 2);
+swept.computeTangents();
+const blurred = paint(
+  "steel",
+  new THREE.MeshPhysicalMaterial({ metalness: 0.55, roughness: 0.36, anisotropy: 1 }),
+);
+const ball = object(swept, steel, tool);
+let fluted = null;
 const blade = object(new THREE.BoxGeometry(0.42, 1.7, 1.6), steel, tool);
 blade.position.z = ball.position.z = world.tcp;
 const stand = new THREE.Group();
@@ -164,7 +173,14 @@ let fixed = [],
   loaded = null;
 const plane = new THREE.Plane(V(0, 1, 0), 8);
 const slices = cutaway(scene, plane, renderer);
-function meshPiece(a) {
+// The server sends the shape of a fluted burr once with the trial. Its flutes
+// are there to be seen when it is at rest.
+export function fitBurr(part) {
+  ball.geometry = swept;
+  fluted?.dispose();
+  fluted = part ? pieceGeometry(part) : null;
+}
+function pieceGeometry(a) {
   const pos = Float32Array.from(unpack(a.v, Int16Array), (x) => x * 0.01);
   const g = geometry(pos, unpack(a.f, a.large ? Uint32Array : Uint16Array));
   if (a.ao) {
@@ -188,8 +204,11 @@ function meshPiece(a) {
       ),
     );
   }
+  return g;
+}
+function meshPiece(a) {
   const mesh = object(
-    g,
+    pieceGeometry(a),
     material(a.pigment ? 0xffffff : a.tag === 94 ? look().collar : pigments[a.tag], {
       side: THREE.DoubleSide,
       vertexColors: !!a.ao,
@@ -400,7 +419,11 @@ export async function displayScene(frame) {
   }
   const toolName = frame.stats.tool,
     r = frame.stats.tool_radius ?? { drill: 1.65, probe: 0.73, blade: 0.45 }[toolName];
-  ball.scale.set(r, r, r * (frame.stats.tool_aspect || 1));
+  const still = fluted && frame.stats.rpm < 1000;
+  ball.geometry = still ? fluted : swept;
+  ball.material = !still && frame.stats.rpm ? blurred : steel;
+  if (still) ball.scale.setScalar(1);
+  else ball.scale.set(r, r, r * (frame.stats.tool_aspect || 1));
   blade.visible = toolName === "blade";
   ball.visible = !blade.visible;
   shaft.scale.x = shaft.scale.z = Math.min(r * 0.75, 1.08);

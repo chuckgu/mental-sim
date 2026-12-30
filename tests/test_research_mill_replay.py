@@ -3,9 +3,11 @@
 import json
 import unittest
 from io import BytesIO
+from types import SimpleNamespace
 
 import numpy as np
 
+from drillbench.studio.burr import FLUTED, STILL_RPM
 from drillbench.studio.lamina import Experiment
 from drillbench.studio.sweep import simulate
 from drillbench.studio.serve import pack
@@ -64,6 +66,30 @@ class ReplayTest(unittest.TestCase):
                 self.assertGreater(image.std(), 5.0)
             self.assertEqual(f["fields"]["y_mm"], f["stats"]["y"])
         np.testing.assert_array_equal(last["pose"], self.trial.frames[-1].pose)
+
+    def test_flutes_are_drawn_at_rest_and_change_no_measurement(self):
+        seen = []
+
+        def render(buffers, *_):
+            seen.append(set(np.unique(buffers[3]).tolist()))
+            empty = np.zeros((720, 720), np.float32)
+            return np.zeros((720, 720, 3), np.float32), empty, empty.astype("u1")
+
+        scope = SimpleNamespace(device="none", render=render)
+        replay = Replay(self.trial)
+        row = replay.overview["trace"][6]
+        self.assertGreater(row["rpm"], STILL_RPM)
+        turning = json.loads(pack(replay.frame(6, scope)))
+        replay.frames.clear()
+        row["rpm"] = 0.0
+        still = json.loads(pack(replay.frame(6, scope)))
+        self.assertTrue(91 in seen[0] and FLUTED not in seen[0])
+        self.assertTrue(FLUTED in seen[1] and 91 not in seen[1])
+        self.assertEqual(replay.overview["burr"]["tag"], FLUTED)
+        self.assertEqual(still["stats"].pop("rpm"), 0.0)
+        self.assertEqual(turning["stats"].pop("rpm"), 80000.0)
+        for key in ("stats", "fields", "section", "geo", "grains", "pose"):
+            self.assertEqual(turning[key], still[key], key)
 
     def test_contact_before_open_endpoint_in_any_direction(self):
         from drillbench.studio.mill_replay import stop_at_bone
