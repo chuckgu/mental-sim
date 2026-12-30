@@ -17,9 +17,16 @@ from .particles import _cell, _centre, _id, _decode, _neighbor, CAP
 PACKING = 0.60
 
 
-def subdivide(source, h):
+def subdivide(source, h, *, max_extinction_mm2=0.0):
     """Split quadrature weights, never the represented grains or the cut."""
     limit = min(h, 1 / 9) ** 3 * 0.50
+    if max_extinction_mm2:
+        if not 1.0e-5 <= max_extinction_mm2 <= 1.0:
+            raise ValueError("Invalid optical quadrature limit")
+        # A packet of volume V has suspended extinction area 3V/d. Refine
+        # before the physical discharge, so the extra samples travel and
+        # settle independently and are not replicas in the image.
+        limit = np.minimum(limit, max_extinction_mm2 * source.diameter_mm / 3.0)
     count = np.maximum(1, np.ceil(source.volume_mm3 / limit).astype(np.int64))
     if count.max(initial=0) <= 1:
         return source

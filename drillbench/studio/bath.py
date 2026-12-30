@@ -1,6 +1,6 @@
 """One-way coupling from accepted cut history to the saline and packet state."""
 
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, replace
 from time import perf_counter
 
 import numpy as np
@@ -33,6 +33,7 @@ class Resolution:
     reflected: bool = False
     outlet_mm: float = 0.0
     feedback: bool = False
+    max_extinction_mm2: float = 0.0
 
     @property
     def engine(self):
@@ -57,6 +58,11 @@ class Resolution:
             and 0.0 <= self.hindered_n <= 6.0
             and type(self.reflected) is bool
             and type(self.feedback) is bool
+            and type(self.max_extinction_mm2) in (float, int)
+            and (
+                self.max_extinction_mm2 == 0.0
+                or 1.0e-5 <= self.max_extinction_mm2 <= 1.0
+            )
             and (
                 not self.feedback
                 or (self.reflected and self.hindered_n > 0.0 and self.fill < JAM)
@@ -148,10 +154,16 @@ class Bath:
             if self.raw_count
             else []
         )
-        sites = subdivide(positions, resolution.pitch)
+        sites = subdivide(
+            positions,
+            resolution.pitch,
+            max_extinction_mm2=resolution.max_extinction_mm2,
+        )
         self.source = discharge(tape, sites, resolution.outlet_mm)
         if resolution.outlet_mm and self.raw_count:
-            origin = subdivide(raw, resolution.pitch).position_mm
+            origin = subdivide(
+                raw, resolution.pitch, max_extinction_mm2=resolution.max_extinction_mm2
+            ).position_mm
             shift = np.linalg.norm(self.source.position_mm - origin, axis=1)
             self.travel = np.percentile(shift, [50, 95, 100]).tolist()
         box = Chamber(resolution.pitch)
@@ -248,7 +260,7 @@ class Bath:
         a, b, c = f.flux
         self.max_relative = max(self.max_relative, abs(a - b - c) / max(1.0e-15, a))
 
-    def advance(self, until, *, mouth=None, suction=0.0):
+    def advance(self, until, *, mouth=None, suction=0.0, motion=None):
         end = round(until * 1.0e6)
         if end <= self.elapsed_us or end > self.total + 60_000_000:
             raise ValueError("Invalid time horizon")
@@ -256,6 +268,8 @@ class Bath:
         step = round(self.resolution.flow_s * 1.0e6)
         offset = self.resolution.offset_s
         interval = round(self.resolution.coupling_s * 1.0e6)
+        if motion is not None:
+            motion.command(mouth, self.elapsed_us)
         while self.elapsed_us < end:
             now = self.elapsed_us
             span = (
@@ -265,7 +279,32 @@ class Bath:
             j = np.searchsorted(self.events, now, side="right")
             if j < len(self.events):
                 stop = min(stop, int(self.events[j]))
+            if motion is not None:
+                # A moving mouth is a boundary update at every liquid
+                # interval, even between slower stock samples. During a
+                # hold, test all mechanical segments without resampling
+                # the static controls on a different clock.
+                if motion.moving:
+                    stop = min(stop, now + interval)
+                motion.step(now, stop)
+                if motion.failed:
+                    # Advance through the part of this interval before impact.
+                    # The command path keeps the exact (sub-microsecond) event.
+                    stop = min(stop, int(motion.tool.failure_s * 1.0e6))
+                    if stop <= now:
+                        break
+                mouth = motion.mouth
             shape, changed = self._geometry(mouth, suction)
+            if motion is not None:
+                if shape is not None:
+                    motion.stock = shape
+                if suction:
+                    span_s = (stop - now) * 1.0e-6
+                    if motion.open_bore(self.last.tip):
+                        motion.active_s += span_s
+                    else:
+                        self.last = replace(self.last, suction=0.0)
+                        motion.occluded_s += span_s
             moving = False
             if self.tape.wash_tick is not None and self.tick() >= self.tape.wash_tick:
                 # Keep the accepted servo motion across all liquid substeps.
@@ -283,6 +322,8 @@ class Bath:
                 self.packing.enforce(self.cloud.kind)
                 self.flux_ml += self.fluid.flux * ((until_us - t) / 60.0e6)
                 self.elapsed_us = until_us
+            if motion is not None and motion.failed:
+                break
         self.wall += perf_counter() - start
 
     def state(self):
@@ -352,12 +393,15 @@ class Bath:
             ):
                 raise RuntimeError("Missing /2 release")
         shift = p.shift.numpy()[:n]
+        settings = asdict(self.resolution)
+        if not self.tape.access and not self.resolution.max_extinction_mm2:
+            settings.pop("max_extinction_mm2")
         return dict(
             engine=self.resolution.engine,
             task=self.tape.task,
             time_s=self.time_s,
             inputs=self.tape.trial.summary["emissions"],
-            resolution=asdict(self.resolution),
+            resolution=settings,
             mineral_mm3=asdict(a),
             marrow_mm3=asdict(b),
             max_material_relative=max(a.relative, b.relative),

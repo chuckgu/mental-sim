@@ -16,6 +16,13 @@ REFLECTED = "atlas-l4-saline/5"
 MIXED = "atlas-l4-saline/6"
 TASK = "l4-lavage/1"
 WASH_TASK = "l4-lavage/2"
+ACCESS_TASK = "l4-lavage/3"
+# Synthetic clearance manoeuvre after the vertical exit. Keep the
+# combined robot speed within the same 7 mm/s mechanical limit.
+SHIFT_S = 1.25
+PARK_S = 1.80
+DIAGONAL_MM_S = 4.8
+SIDE_MM_S = 6.9
 WASH_S = 4.0
 LIFT_S = 1.6
 LIFT_MM_S = 5.0
@@ -39,9 +46,12 @@ class Tape:
     unsealed: np.ndarray
     wash_tick: int | None = None
     withdraw: bool | None = None
+    access: bool = False
 
     @property
     def task(self):
+        if self.access:
+            return ACCESS_TASK
         return TASK if self.wash_tick is None else WASH_TASK
 
     def solid(self, tick, *, fluid=False):
@@ -71,7 +81,14 @@ def wash(case=Experiment(), *, withdraw=True, h=1 / 3, dt=DT, capture=True):
     return _record(case, h, dt, capture, withdraw)
 
 
-def _record(case, h, dt, capture, withdraw):
+def irrigate(case=Experiment(), *, withdraw=True, h=1 / 3, dt=DT, capture=True):
+    """The /3 task moves the unpowered shaft aside to allow physical tube access."""
+    if type(withdraw) is not bool:
+        raise ValueError("Choose withdraw or hold")
+    return _record(case, h, dt, capture, withdraw, access=True)
+
+
+def _record(case, h, dt, capture, withdraw, *, access=False):
     ends = []
     opened = None
 
@@ -95,7 +112,14 @@ def _record(case, h, dt, capture, withdraw):
         for j in range(round(WASH_S / dt)):
             up = withdraw and j < round(LIFT_S / dt)
             v = LIFT_MM_S if up else 0.0
-            yield "withdraw" if up else "wash", Action((0.0, 0.0, v), 0.0)
+            shift = (
+                access and withdraw and round(SHIFT_S / dt) <= j < round(PARK_S / dt)
+            )
+            if shift:
+                vy = -DIAGONAL_MM_S if up else -SIDE_MM_S
+                yield "park", Action((0.0, vy, v), 0.0)
+            else:
+                yield "withdraw" if up else "wash", Action((0.0, 0.0, v), 0.0)
 
     r = run_path(
         case,
@@ -115,4 +139,5 @@ def _record(case, h, dt, capture, withdraw):
         opened,
         start,
         withdraw,
+        access,
     )

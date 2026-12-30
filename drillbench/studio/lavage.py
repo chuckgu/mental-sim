@@ -1,11 +1,15 @@
 """Suction is an independent policy input. The M1 cutting tape stays fixed."""
 
 from dataclasses import dataclass, asdict
+from functools import partial
+import math
 import numpy as np
 
 from .bath import Bath, Resolution
 from .cloud import Source
 from .wet import Tape
+from .cannula import PORTAL, Path
+from .visibility import Aperture, SEED
 from .current import OUTER, SHAFT
 from .lamina import RADIUS, TOP
 from .saline import IRRIGATION
@@ -48,16 +52,78 @@ class Observation:
     transmission: float
     aspirated_ml: float
     previous: Suction
+    mouth_mm: tuple | None = None
 
 
 CHOICES = ("none", "beside", "portal", "late")
+ACCESS_CHOICES = (*CHOICES, "inside")
+DEFAULT_ACCESS = Resolution(
+    reflected=True,
+    feedback=True,
+    hindered_n=4.48,
+    outlet_mm=0.65,
+    max_extinction_mm2=0.0172,
+)
+
+
+class Inside:
+    """Use only observed tip, time, rpm and the actual tube position."""
+
+    def __init__(self):
+        self.entry_y = None
+        self.aborted = False
+        self.start = None
+        self.swing = 0.0
+        self.last_y = 0.0
+
+    def __call__(self, obs):
+        _, y, z = obs.tip_mm
+        if self.entry_y is None and not obs.rpm:
+            self.entry_y = y
+        if self.aborted or obs.rpm or z < RADIUS or self.entry_y - y < 2.9:
+            self.start = None
+            return policy("portal", obs)
+        if self.start is None:
+            self.start = obs.time_s
+            # Narrow entry ends on the centre line, sweep near an edge.
+            self.swing = 1.45 if abs(self.entry_y) > 0.75 else 0.2
+            self.last_y = self.swing
+        t = obs.time_s - self.start
+        if t < 0.2 - 1.0e-8:
+            point = (0.0, self.swing, 0.7)
+        elif t < 1.8 - 1.0e-8:
+            if t < 0.4 - 1.0e-8:
+                # Never enter diagonally if access to the top was blocked.
+                if (
+                    obs.mouth_mm is None
+                    or math.dist(obs.mouth_mm[:2], (0.0, self.swing)) > 1.0e-5
+                ):
+                    self.aborted = True
+                    return policy("portal", obs)
+            phase = max(0.0, t - 0.3)
+            self.last_y = self.swing * math.cos(math.tau * phase / 1.4)
+            point = (0.0, self.last_y, -5.0)
+        elif t < 2.0 - 1.0e-8:
+            point = (0.0, self.last_y, 0.7)
+        else:
+            return policy("portal", obs)
+        return Suction(point, True, 120.0)
+
+
+def controller(name):
+    """Create a fresh controller, with no clock shared between attempts."""
+    if name == "inside":
+        return Inside()
+    if name not in CHOICES:
+        raise ValueError("Unknown suction policy")
+    return partial(policy, name)
 
 
 def policy(name, obs):
     if name == "none":
         return Suction()
     if name == "portal":
-        return Suction((5.6, 1.5, 3.4), True, 120.0)
+        return Suction(PORTAL, True, 120.0)
     if name in ("beside", "late"):
         return Suction(
             (3.0, float(obs.tip_mm[1]), 0.8), name == "beside" or obs.rpm == 0.0, 120.0
@@ -124,11 +190,21 @@ def check_clearance(tape, first, last, mouth):
 class Lavage:
     """Observe, choose a command and advance by one policy interval."""
 
-    def __init__(
-        self, tape, *, resolution=Resolution(), source=None, device=None, tail_s=None
-    ):
+    def __init__(self, tape, *, resolution=None, source=None, device=None, tail_s=None):
+        if resolution is None:
+            resolution = DEFAULT_ACCESS if tape.access else Resolution()
         self.bath = b = Bath(tape, resolution=resolution, source=source, device=device)
-        self.meter = Meter(b.cloud)
+        self.motion = Path(b) if tape.access else None
+        if tape.access:
+            prefix = b.source.end(b.seconds[tape.wash_tick])
+            # Paired controls use the same subset. Between clock phases
+            # redraw the diagnostic half without changing physical transport.
+            self.half_seed = SEED + round(
+                (resolution.offset_s or 0.0) / resolution.coupling_s
+            )
+            self.meter = Aperture(b.cloud, prefix=prefix, seed=self.half_seed)
+        else:
+            self.meter = Meter(b.cloud)
         self.action = Suction()
         self.tau = self.meter.observe()
         self.transmission = 1.0
@@ -141,11 +217,15 @@ class Lavage:
 
     @property
     def done(self):
-        return self.bath.elapsed_us == self.until
+        return self.bath.elapsed_us == self.until or (
+            self.motion is not None and self.motion.failed
+        )
 
     def observe(self):
         b = self.bath
         p, rpm = b.rotor()
+        if self.motion is not None and self.motion.failed:
+            p = self.motion.tool.impact_tip
         load = float(b.tape.trial.samples["load_n"][b.tick() - 1]) if b.tick() else 0.0
         return Observation(
             b.time_s,
@@ -155,6 +235,7 @@ class Lavage:
             self.transmission,
             float(b.flux_ml[2]),
             self.action,
+            self.motion.mouth if self.motion is not None else self.action.mouth_mm,
         )
 
     def step(self, action):
@@ -165,11 +246,19 @@ class Lavage:
         # Cut exactly at the transition to the post-drive hold for replay.
         if b.elapsed_us < b.total < stop:
             stop = b.total
-        last = int(np.searchsorted(b.times, stop, side="right") - 1)
-        check_clearance(b.tape, b.tick(), last, action.mouth_mm)
+        if self.motion is None:
+            last = int(np.searchsorted(b.times, stop, side="right") - 1)
+            check_clearance(b.tape, b.tick(), last, action.mouth_mm)
         dt = (stop - b.elapsed_us) * 1.0e-6
-        b.advance(stop * 1.0e-6, mouth=action.mouth_mm, suction=action.flow)
-        if action.flow:
+        b.advance(
+            stop * 1.0e-6,
+            mouth=action.mouth_mm,
+            suction=action.flow,
+            motion=self.motion,
+        )
+        if self.motion is not None:
+            self.on_s = self.motion.active_s
+        elif action.flow:
             self.on_s += dt
         self.action = action
         self.tau = self.meter.observe()
@@ -181,7 +270,7 @@ def evaluate(
     tape,
     decide,
     *,
-    resolution=Resolution(),
+    resolution=None,
     source=None,
     device=None,
     capture=False,
@@ -204,33 +293,9 @@ def evaluate(
     frames = []
     digest = hashlib.sha256()
 
-    floor_rays = 0
-
     def collect():
-        nonlocal floor_rays
         p = b.state()
-        a, c = p.balance(b.source)
-        if max(a.relative, c.relative) > 1.0e-6:
-            raise RuntimeError("Packet budget exceeded")
-        trace.append(
-            dict(
-                time_s=b.time_s,
-                tick=b.tick(),
-                action=asdict(sim.action),
-                water_ml=b.flux_ml.tolist(),
-                mineral_mm3=asdict(a),
-                marrow_mm3=asdict(c),
-                transmission=sim.transmission,
-            )
-        )
-        if tape.wash_tick is not None:
-            geom = visible = None
-            if b.tick() >= tape.wash_tick:
-                bone = tape.trial.world.case.lamina
-                floor_rays, geom, visible = sim.meter.floor(
-                    sim.tau, bone.thickness - bone.shell
-                )
-            trace[-1].update(floor_open=geom, floor_transmission=visible)
+        trace.append(_measurement(sim, p))
         if verify:
             for data in (
                 p.position_mm,
@@ -242,6 +307,10 @@ def evaluate(
                 b.flux_ml,
             ):
                 digest.update(np.ascontiguousarray(data))
+            if sim.motion is not None:
+                digest.update(sim.meter.cover_tau.tobytes())
+                digest.update(sim.meter.half_tau.tobytes())
+                digest.update(repr(sim.motion.mouth).encode())
         if capture:
             # Includes all active material and the last policy interval's sink arrivals.
             select = (p.status < ASPIRATED) | (
@@ -265,6 +334,61 @@ def evaluate(
         obs = sim.step(action)
         collect()
     trace[0]["action"] = trace[1]["action"]
+    summary = _summary(sim, trace, perf_counter() - start)
+    if verify:
+        summary["trace_digest"] = digest.hexdigest()
+    return Run(tape, b.source, summary, trace, frames)
+
+
+def _measurement(sim, p):
+    b = sim.bath
+    tape = b.tape
+    a, c = p.balance(b.source)
+    if max(a.relative, c.relative) > 1.0e-6:
+        raise RuntimeError("Packet budget exceeded")
+    row = dict(
+        time_s=b.time_s,
+        tick=b.tick(),
+        action=asdict(sim.action),
+        water_ml=b.flux_ml.tolist(),
+        mineral_mm3=asdict(a),
+        marrow_mm3=asdict(c),
+        transmission=sim.transmission,
+    )
+    if tape.wash_tick is None:
+        return row
+    access = sim.motion
+    if access is not None:
+        tube = access.tool
+        row.update(
+            mouth_mm=access.mouth,
+            contacts=tube.contacts if tube else 0,
+            contact_s=tube.contact_s if tube else 0.0,
+            blocked=bool(tube and tube.blocked is not None),
+            failed=access.failed,
+            suction_ml_min=b.last.suction if b.last else 0.0,
+            half_transmission=clarity(sim.meter.half_tau),
+        )
+        for key in ("floor_haze", "floor_cover", "floor_visible"):
+            row[key] = row["half_" + key] = None
+    geom = visible = None
+    if b.tick() >= tape.wash_tick:
+        bone = tape.trial.world.case.lamina
+        depth = bone.thickness - bone.shell
+        rays, geom, visible = sim.meter.floor(sim.tau, depth)
+        if access is not None:
+            for prefix, half in (("", False), ("half_", True)):
+                detail = sim.meter.floor_detail(sim.tau, depth, half=half)
+                for name in ("haze", "cover", "visible"):
+                    row[prefix + "floor_" + name] = getattr(detail, name)
+        row["floor_rays"] = rays
+    row.update(floor_open=geom, floor_transmission=visible)
+    return row
+
+
+def _summary(sim, trace, wall_s):
+    b = sim.bath
+    tape = b.tape
     summary = b.report()
     samples = tape.trial.samples
     ended = np.flatnonzero((samples["next_rpm"] == 0.0) & (samples["phase"] == "stop"))
@@ -286,13 +410,62 @@ def evaluate(
         grid_mm=tape.trial.world.grid.h,
         through_s=tape.trial.summary["through_s"],
         device=str(b.fluid.device),
-        wall_s=perf_counter() - start,
+        wall_s=wall_s,
     )
     if tape.wash_tick is not None:
-        summary.update(_floor_summary(tape, trace, floor_rays, off, rt))
-    if verify:
-        summary["trace_digest"] = digest.hexdigest()
-    return Run(tape, b.source, summary, trace, frames)
+        summary.update(
+            _floor_summary(tape, trace, trace[-1].get("floor_rays", 0), off, rt)
+        )
+    if sim.motion is not None:
+        summary.update(_access_summary(sim, trace, summary, t))
+    return summary
+
+
+def _access_summary(sim, trace, base, t):
+    half = np.array([r["half_transmission"] for r in trace])
+    mean_half = float(np.trapezoid(half, t) / t[-1])
+    motion = sim.motion
+    tube = motion.tool
+    out = dict(
+        tool_collision=motion.failed,
+        failure="tool_collision" if motion.failed else None,
+        failure_s=tube.failure_s if tube else None,
+        impact_tip_mm=tube.impact_tip if tube else None,
+        contacts=trace[-1]["contacts"],
+        first_contact_s=tube.first_contact_s if tube else None,
+        last_contact=tube.cause if tube else None,
+        contact_s=trace[-1]["contact_s"],
+        mouth_mm=motion.mouth,
+        travel_mm=tube.distance_mm if tube else 0.0,
+        occluded_s=motion.occluded_s,
+        optical_width_mm=sim.meter.width,
+        half_mean_transmission=mean_half,
+        half_end_transmission=float(half[-1]),
+        half_recovery_s=None,
+        half_after_clear_s=None,
+    )
+    for key in ("floor_haze", "floor_cover", "floor_visible"):
+        out["end_" + key] = trace[-1][key]
+        out["half_end_" + key] = trace[-1]["half_" + key]
+    d = abs(base["mean_transmission"] - mean_half)
+    if base["floor_rays"]:
+        d = max(d, abs(out["end_floor_visible"] - out["half_end_floor_visible"]))
+    out["half_difference_pp"] = d * 100
+    out["half_seed"] = sim.half_seed
+    if motion.failed:
+        # No future state, successful restoration or credited task completion
+        # may be inferred from the mechanically precomputed tape.
+        for key in ("through_s", "cleared_s", "off_s", "wash_start_s"):
+            if base[key] is not None and base[key] > t[-1]:
+                out[key] = None
+        out.update(censored=True, recovery_s=None, after_clear_s=None)
+    elif base["floor_rays"] and base["cleared_s"] is not None:
+        cleared = base["cleared_s"]
+        delay = recovery(t, (r["half_floor_visible"] for r in trace), cleared)
+        out["half_after_clear_s"] = delay
+        if delay is not None:
+            out["half_recovery_s"] = cleared - base["off_s"] + delay
+    return out
 
 
 def _floor_summary(tape, trace, n, off, optical):
@@ -307,7 +480,10 @@ def _floor_summary(tape, trace, n, off, optical):
     if n and cleared is not None:
         elapsed = recovery(
             (r["time_s"] for r in trace),
-            (r["floor_transmission"] for r in trace),
+            (
+                r["floor_visible"] if "floor_visible" in r else r["floor_transmission"]
+                for r in trace
+            ),
             cleared,
         )
     rt = None if elapsed is None else cleared - off + elapsed
