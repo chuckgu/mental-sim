@@ -194,3 +194,26 @@ class Transfer(TestCase):
         self.assertEqual(a[0], b[0])
         for x, y in zip(a[1:], b[1:], strict=True):
             np.testing.assert_array_equal(x, y)
+
+    def test_disks_cover_only_the_specified_fraction_of_the_wet_upper_face(self):
+        for blocked in (0.0, 0.25, 1.0):
+            t, (x, y, z) = sample()
+            area = np.zeros(t.labels.shape)
+            area[x, y, z] = blocked
+            t.cover(area)
+            t.advance(0.001, 0.0)
+            g = t.field.faces.numpy()
+            self.assertAlmostEqual(
+                g[x, y, z, 2], (1.0 - blocked) * g[x + 1, y, z, 2], places=12
+            )
+            self.assertAlmostEqual(g[x, y, z, 0], g[x + 1, y, z, 0], places=12)
+            self.assertLess(t.report().relative, 1e-6)
+            t.cover(None)
+            t.advance(0.001, 0.0)
+            self.assertAlmostEqual(
+                t.field.faces.numpy()[x, y, z, 2], g[x + 1, y, z, 2], places=12
+            )
+            area[x, y, z] = -0.01
+            self.assertRaises(ValueError, t.cover, area)
+            area[x, y, z] = 1.1
+            self.assertRaises(ValueError, t.cover, area)

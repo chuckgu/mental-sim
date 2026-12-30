@@ -110,6 +110,7 @@ def _join(
     length: wp.float64,
     coeff: wp.float64,
     shift: int,
+    cover: wp.array3d(dtype=wp.float64),
     face: wp.array3d(dtype=wp.vec3d),
 ):
     i, j, k = wp.tid()
@@ -132,6 +133,8 @@ def _join(
                             speed, wp.vec3i(q[0], q[1], q[2] - shift), d, length, coeff
                         )
                     link[d] = wp.float64(2.0) * length * a * b / (a + b)
+                    if d == 2 and not here_liquid and there_liquid:
+                        link[d] *= wp.float64(1.0) - cover[i, j, k]
     face[i, j, k] = link
 
 
@@ -216,6 +219,7 @@ class Exchange:
         self.carrier = carrier
         self.field = q = Field(self.labels, f.box.pitch, initial_c, device=f.device)
         self.conductivity = wp.zeros_like(q.capacity)
+        self.contact = wp.zeros_like(q.capacity)
         conduct = [0.0] + [
             PROPERTIES[Tissue(i)].conductivity for i in range(1, len(Tissue))
         ]
@@ -232,6 +236,22 @@ class Exchange:
         )
         worst = 12 * max(conduct) * length
         q.maximum_dt = min(q.maximum_dt, minimum * q.dx**3 / worst)
+
+    def cover(self, mask):
+        """Fraction of each upward solid face insulated by direct contact."""
+        if mask is None:
+            self.contact.zero_()
+            return
+        f = np.asarray(mask, float)
+        if (
+            f.shape != self.labels.shape
+            or not np.all((0 <= f) & (f <= 1))
+            or np.any((f > 0) & (self.labels == 0))
+            or np.any(f[:, :, -1])
+            or np.any((f[:, :, :-1] > 0) & (self.labels[:, :, 1:] != 0))
+        ):
+            raise ValueError("Invalid contact mask")
+        self.contact.assign(np.ascontiguousarray(f))
 
     def source(self, tissue, liquid, fraction):
         f = self.carrier.water
@@ -299,6 +319,7 @@ class Exchange:
             wp.float64(0.001 * q.dx),
             wp.float64(self.coefficient),
             self.pad,
+            self.contact,
             q.faces,
             shape=q.shape,
         )
