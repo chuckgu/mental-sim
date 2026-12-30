@@ -440,6 +440,11 @@ def path(case):
 
 def simulate(case=Experiment(), *, h=1 / 3, dt=DT, capture=True, consume=None):
     """Run one physical experiment with optional synchronous /2 emission sink."""
+    return run_path(case, path(case), h=h, dt=dt, capture=capture, consume=consume)
+
+
+def run_path(case, segments, *, h, dt, capture, consume):
+    """Share the M1 controller and recorder with tasks owning a distinct route."""
     start = perf_counter()
     world = Sweep(case, h=h, dt=dt)
     log = Recorder(world, capture)
@@ -451,7 +456,7 @@ def simulate(case=Experiment(), *, h=1 / 3, dt=DT, capture=True, consume=None):
             log.add(row, phase, i)
 
     complete = True
-    for i, phase, k, displacement, rate in path(case):
+    for i, phase, k, displacement, rate in segments:
         goal = world.drive.target[k] + displacement
         budget = math.ceil((3.0 * abs(displacement) / rate + 1.0) / dt)
         for _ in range(budget):
