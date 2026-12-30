@@ -93,3 +93,7 @@
 ```sh
 python -m scripts.research.thermal_bound --out thermal-bound.json
 ```
+
+후속 검산에서는 [동일한 조직 전력을 양극 사이 전류로 분배](POLES.md)했다.
+전력 분포를 바꾸면 깊은 조직에 직접 들어간 에너지와 D 하한이 달라진다.
+두 열원 모두 증발에 따른 전기 저항 변화를 다루지 않는다.

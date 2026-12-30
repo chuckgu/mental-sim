@@ -168,3 +168,71 @@ class Poles(TestCase):
         self.assertEqual(len(set(config())), 20)
         self.assertEqual(sum(t[0] == 4 / 3 for t in config()), 12)
         self.assertEqual(sum(t[-1] == 1 for t in config()), 12)
+
+
+class Archive(TestCase):
+    def test_all_fields_close_and_each_comparison_uses_the_same_patch(self):
+        import json
+        from pathlib import Path
+        from scripts.research.pole_study import config, WIDTH, LENGTH, WATTS
+
+        root = Path(__file__).resolve().parents[1] / "benchmarks"
+        saved = json.loads((root / "poles.json").read_text())
+        reference = json.loads((root / "thermal-bound.json").read_text())["rows"]
+        self.assertEqual(saved["schema"], "drillbench.pole-study/1")
+        self.assertEqual((saved["width_mm"], saved["length_mm"]), (WIDTH, LENGTH))
+        self.assertEqual(saved["duration_s"], 1)
+        self.assertEqual(saved["tissue_j"], WATTS)
+        self.assertEqual(saved["saline_not_modelled_j"], 20 - WATTS)
+        self.assertCountEqual(
+            [
+                (r["n"], r["gap_mm"], r["axis"], r["spacing_mm"], r["fat_relative"])
+                for r in saved["rows"]
+            ],
+            [(n, *c) for c in config() for n in (3, 6)],
+        )
+        for r in saved["rows"]:
+            self.assertTrue(
+                all(0 < area <= WIDTH * LENGTH + 1e-11 for area in r["areas_mm2"])
+            )
+            self.assertAlmostEqual(sum(r["tissue_j"].values()), 7, places=9)
+            self.assertTrue(all(v >= 0 for v in r["tissue_j"].values()))
+            self.assertEqual(r["tissue_j"]["void"] + r["tissue_j"]["water"], 0)
+            for k in ("node_error", "current_error", "energy_error"):
+                self.assertTrue(0 <= r[k] <= 1.0e-8)
+            self.assertCountEqual([c["covered"] for c in r["cases"]], [True, False])
+            for case in r["cases"]:
+                arms = [
+                    b
+                    for b in reference
+                    if b["n"] == r["n"]
+                    and b["gap_mm"] == r["gap_mm"]
+                    and b["depth_mm"] == 0.6
+                    and b["share"] == 0.35
+                    and b["covered"] == case["covered"]
+                ]
+                self.assertEqual(len(arms), 1)
+                self.assertEqual(arms[0]["position_mm"], r["position_mm"])
+                self.assertEqual(arms[0]["grid_gap_mm"], r["grid_gap_mm"])
+                parts = case["parts"]
+                whole = parts["all"]["neighbourhood_j"]
+                self.assertAlmostEqual(whole + r["exterior_j"], 7, places=9)
+                self.assertAlmostEqual(
+                    parts["deep"]["neighbourhood_j"]
+                    + parts["remainder"]["neighbourhood_j"],
+                    whole,
+                )
+                self.assertLessEqual(
+                    parts["deep"]["neighbourhood_j"],
+                    r["tissue_j"]["nerve"] + r["tissue_j"]["fat"] + 1.0e-11,
+                )
+                for p in parts.values():
+                    self.assertLessEqual(p["heat_error"], 1.0e-6)
+                    self.assertAlmostEqual(
+                        p["neighbourhood_j"],
+                        sum(p[k] for k in ("stored_j", "removed_j", "solid_vapor_j")),
+                    )
+                    self.assertGreaterEqual(p["nerve_floor_dose"], 0)
+                    self.assertLessEqual(
+                        p["nerve_floor_dose"], parts["all"]["nerve_floor_dose"] + 1e-10
+                    )

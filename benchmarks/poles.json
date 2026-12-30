@@ -1,0 +1,4010 @@
+{
+  "schema": "drillbench.pole-study/1",
+  "width_mm": 0.3,
+  "length_mm": 1.0,
+  "duration_s": 1.0,
+  "tissue_j": 7.0,
+  "saline_not_modelled_j": 13.0,
+  "rows": [
+    {
+      "n": 3,
+      "gap_mm": 0.6666666666666666,
+      "grid_gap_mm": 0.6666666666666655,
+      "axis": "x",
+      "spacing_mm": 0.4,
+      "fat_relative": 1.0,
+      "areas_mm2": [
+        0.3000000000000005,
+        0.30000000000000016
+      ],
+      "current_error": 1.0537089495404395e-12,
+      "node_error": 2.055860748766648e-10,
+      "energy_error": 5.098434345594928e-13,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 2.219399026357413,
+        "ligament": 3.4585915682627038,
+        "nerve": 0.13465098659978808,
+        "dura": 0.0017208500981088174,
+        "fat": 1.1856375686819858,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.025695883346901205,
+      "sensor_direct_w": 0.1247237470439074,
+      "position_mm": [
+        -0.33333333333333304,
+        -1.333333333333333,
+        -7.166666666666667
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 63.0,
+              "nerve_floor_dose": 16.809869674609093,
+              "neighbourhood_j": 6.9743041166531,
+              "removed_j": 1.9440285953160927,
+              "stored_j": -0.6075637607097356,
+              "solid_vapor_j": 5.637839282046741,
+              "heat_error": 2.0694393417207682e-16
+            },
+            "deep": {
+              "sensor_floor_rise_c": 63.0,
+              "nerve_floor_dose": 15.028049910042153,
+              "neighbourhood_j": 1.3013230606793558,
+              "removed_j": 1.5712588776709417,
+              "stored_j": -0.9133602380815551,
+              "solid_vapor_j": 0.6434244210899669,
+              "heat_error": 1.4131637254719309e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 24.265207319236346,
+              "nerve_floor_dose": 0.00023421736259076476,
+              "neighbourhood_j": 5.672981055973743,
+              "removed_j": 1.8827411571535018,
+              "stored_j": -1.0517067716256037,
+              "solid_vapor_j": 4.841946670445831,
+              "heat_error": 2.387584369978478e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 63.0,
+              "nerve_floor_dose": 16.747171557885455,
+              "neighbourhood_j": 6.9743041166531,
+              "removed_j": 2.3133030935433996,
+              "stored_j": -0.6162165475588623,
+              "solid_vapor_j": 5.27721757066855,
+              "heat_error": 1.7829015867132773e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 63.0,
+              "nerve_floor_dose": 14.84185957349745,
+              "neighbourhood_j": 1.3013230606793558,
+              "removed_j": 1.6068995084111053,
+              "stored_j": -0.942848553722188,
+              "solid_vapor_j": 0.6372721059904373,
+              "heat_error": 7.600010583706219e-16
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 24.17048950283055,
+              "nerve_floor_dose": 0.00022957930975615602,
+              "neighbourhood_j": 5.672981055973743,
+              "removed_j": 2.2485174270876187,
+              "stored_j": -1.06156054976328,
+              "solid_vapor_j": 4.486024178649398,
+              "heat_error": 1.1350810939241944e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "gap_mm": 0.6666666666666666,
+      "grid_gap_mm": 0.6666666666666655,
+      "axis": "x",
+      "spacing_mm": 0.8,
+      "fat_relative": 1.0,
+      "areas_mm2": [
+        0.30000000000000093,
+        0.3000000000000001
+      ],
+      "current_error": 9.049124522408486e-13,
+      "node_error": 1.2037661266943847e-10,
+      "energy_error": 4.240802670735886e-13,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 1.7850263117072172,
+        "ligament": 3.9025955684487945,
+        "nerve": 0.17178511432942017,
+        "dura": 0.003060741345996967,
+        "fat": 1.137532264168574,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.04811533800411638,
+      "sensor_direct_w": 0.06326621503404029,
+      "position_mm": [
+        -0.33333333333333304,
+        -1.333333333333333,
+        -7.166666666666667
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 63.0,
+              "nerve_floor_dose": 11.078998291114027,
+              "neighbourhood_j": 6.951884661995884,
+              "removed_j": 2.0834218217506493,
+              "stored_j": -0.36403806637899216,
+              "solid_vapor_j": 5.232500906624211,
+              "heat_error": 2.203873983062959e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 63.0,
+              "nerve_floor_dose": 10.4767102956456,
+              "neighbourhood_j": 1.2740764791006656,
+              "removed_j": 1.5924459854549329,
+              "stored_j": -0.7605929686368657,
+              "solid_vapor_j": 0.4422234622825918,
+              "heat_error": 4.113367677847558e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 24.687082910834846,
+              "nerve_floor_dose": 0.00027864956218952514,
+              "neighbourhood_j": 5.6778081828952205,
+              "removed_j": 2.002731847490289,
+              "stored_j": -0.9389128116079938,
+              "solid_vapor_j": 4.6139891470129095,
+              "heat_error": 2.7961827417783906e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 63.0,
+              "nerve_floor_dose": 11.05857044627127,
+              "neighbourhood_j": 6.951884661995884,
+              "removed_j": 2.4426533207568744,
+              "stored_j": -0.3782123659550831,
+              "solid_vapor_j": 4.887443707194065,
+              "heat_error": 3.896704723676536e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 63.0,
+              "nerve_floor_dose": 10.451845253011282,
+              "neighbourhood_j": 1.2740764791006656,
+              "removed_j": 1.6313887640194464,
+              "stored_j": -0.7910126260501678,
+              "solid_vapor_j": 0.43370034113138095,
+              "heat_error": 3.640881507060438e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 24.5595159018171,
+              "nerve_floor_dose": 0.000276749067140234,
+              "neighbourhood_j": 5.6778081828952205,
+              "removed_j": 2.3590254825129096,
+              "stored_j": -0.9556640434115743,
+              "solid_vapor_j": 4.274446743793866,
+              "heat_error": 3.4219019567218064e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "gap_mm": 0.6666666666666666,
+      "grid_gap_mm": 0.6666666666666655,
+      "axis": "y",
+      "spacing_mm": 0.4,
+      "fat_relative": 1.0,
+      "areas_mm2": [
+        0.20000000000000023,
+        0.2155555555555552
+      ],
+      "current_error": 9.944230864733288e-13,
+      "node_error": 1.3474477546347195e-10,
+      "energy_error": 4.624672744662887e-13,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 2.687640385007376,
+        "ligament": 3.79283401344969,
+        "nerve": 0.04073850232303558,
+        "dura": 0.000582343327613173,
+        "fat": 0.4782047558922859,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.009363028345187985,
+      "sensor_direct_w": 0.015081257108904367,
+      "position_mm": [
+        -0.33333333333333304,
+        -1.333333333333333,
+        -7.166666666666667
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 63.0,
+              "nerve_floor_dose": 0.047252826923708725,
+              "neighbourhood_j": 6.990636971654812,
+              "removed_j": 1.8468531587283805,
+              "stored_j": -0.8705451693752347,
+              "solid_vapor_j": 6.014328982301652,
+              "heat_error": 1.9851964655131176e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 63.0,
+              "nerve_floor_dose": 0.03552469912753206,
+              "neighbourhood_j": 0.5122999576640718,
+              "removed_j": 1.5257590417614229,
+              "stored_j": -1.1697908706223814,
+              "solid_vapor_j": 0.15633178652502572,
+              "heat_error": 3.019759625265157e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 23.873858391387763,
+              "nerve_floor_dose": 0.00022360760033568838,
+              "neighbourhood_j": 6.478337013990742,
+              "removed_j": 1.8202663813856481,
+              "stored_j": -1.1017436119543074,
+              "solid_vapor_j": 5.759814244559398,
+              "heat_error": 4.455742048910844e-16
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 63.0,
+              "nerve_floor_dose": 0.0460675722598866,
+              "neighbourhood_j": 6.990636971654812,
+              "removed_j": 2.185535353103928,
+              "stored_j": -0.8912143655329048,
+              "solid_vapor_j": 5.696315984083778,
+              "heat_error": 1.4928677420658644e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 63.0,
+              "nerve_floor_dose": 0.03484081532320879,
+              "neighbourhood_j": 0.5122999576640718,
+              "removed_j": 1.5547209246544353,
+              "stored_j": -1.1958082944895145,
+              "solid_vapor_j": 0.15338732749914777,
+              "heat_error": 2.0530316053389328e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 23.012352646636437,
+              "nerve_floor_dose": 0.0002177604732319554,
+              "neighbourhood_j": 6.478337013990742,
+              "removed_j": 2.154410439816077,
+              "stored_j": -1.1257270716637757,
+              "solid_vapor_j": 5.449653645838433,
+              "heat_error": 1.1653479204843747e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "gap_mm": 0.6666666666666666,
+      "grid_gap_mm": 0.6666666666666655,
+      "axis": "y",
+      "spacing_mm": 0.8,
+      "fat_relative": 1.0,
+      "areas_mm2": [
+        0.19999999999999962,
+        0.28222222222222176
+      ],
+      "current_error": 9.103896431455952e-13,
+      "node_error": 1.276327835622638e-10,
+      "energy_error": 4.003535305694792e-13,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 1.191404279006569,
+        "ligament": 5.042619702963235,
+        "nerve": 0.06056779082321393,
+        "dura": 0.0015106936257047096,
+        "fat": 0.7038975335812748,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.024400523092591442,
+      "sensor_direct_w": 0.01291020102399693,
+      "position_mm": [
+        -0.33333333333333304,
+        -1.333333333333333,
+        -7.166666666666667
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 63.0,
+              "nerve_floor_dose": 0.10098685416858959,
+              "neighbourhood_j": 6.9755994769074094,
+              "removed_j": 2.0233616359759554,
+              "stored_j": -0.6125480977502966,
+              "solid_vapor_j": 5.564785938681737,
+              "heat_error": 1.9098969686557186e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 61.71398001171835,
+              "nerve_floor_dose": 0.07817748909768381,
+              "neighbourhood_j": 0.7472735606419711,
+              "removed_j": 1.554262554014289,
+              "stored_j": -1.0036410077779052,
+              "solid_vapor_j": 0.1966520144055778,
+              "heat_error": 6.196626634121875e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 23.793773787728348,
+              "nerve_floor_dose": 0.00022081492274822522,
+              "neighbourhood_j": 6.228325916265438,
+              "removed_j": 1.9781114296936397,
+              "stored_j": -0.981066255959233,
+              "solid_vapor_j": 5.231280742531019,
+              "heat_error": 1.942966879239733e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 63.0,
+              "nerve_floor_dose": 0.09871835332673769,
+              "neighbourhood_j": 6.9755994769074094,
+              "removed_j": 2.369785803238736,
+              "stored_j": -0.6365002908140039,
+              "solid_vapor_j": 5.242313964482662,
+              "heat_error": 2.1804657058819454e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 59.99834298620068,
+              "nerve_floor_dose": 0.07674296940897804,
+              "neighbourhood_j": 0.7472735606419711,
+              "removed_j": 1.5863939366866464,
+              "stored_j": -1.0311925031502005,
+              "solid_vapor_j": 0.19207212710552193,
+              "heat_error": 2.0820260478039453e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 22.591859477418453,
+              "nerve_floor_dose": 0.00021255583150727153,
+              "neighbourhood_j": 6.228325916265438,
+              "removed_j": 2.318109630603558,
+              "stored_j": -1.0114128328113434,
+              "solid_vapor_j": 4.921629118473212,
+              "heat_error": 1.7825384213208555e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "gap_mm": 1.3333333333333333,
+      "grid_gap_mm": 1.3333333333333315,
+      "axis": "x",
+      "spacing_mm": 0.4,
+      "fat_relative": 1.0,
+      "areas_mm2": [
+        0.3000000000000005,
+        0.30000000000000016
+      ],
+      "current_error": 1.0537089495404395e-12,
+      "node_error": 2.055860748766648e-10,
+      "energy_error": 5.098434345594928e-13,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 2.219399026357413,
+        "ligament": 3.4585915682627038,
+        "nerve": 0.011520772456288813,
+        "dura": 0.0017208500981088174,
+        "fat": 1.308767782825485,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.025038293714386484,
+      "sensor_direct_w": 0.001899821579559349,
+      "position_mm": [
+        -0.33333333333333304,
+        -1.333333333333333,
+        -7.833333333333333
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 28.615173851608773,
+              "nerve_floor_dose": 0.00030180185800579535,
+              "neighbourhood_j": 6.9749617062856135,
+              "removed_j": 1.9428483749330403,
+              "stored_j": -0.6413040365719038,
+              "solid_vapor_j": 5.6734173679244675,
+              "heat_error": 1.3688846496708456e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 28.475940077782724,
+              "nerve_floor_dose": 0.0002999859691454233,
+              "neighbourhood_j": 1.3018768782069599,
+              "removed_j": 1.5703381922170374,
+              "stored_j": -0.942412178674904,
+              "solid_vapor_j": 0.6739508646648221,
+              "heat_error": 2.7572849068423322e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.6529967681734732,
+              "nerve_floor_dose": 9.843268179629784e-05,
+              "neighbourhood_j": 5.673084828078655,
+              "removed_j": 1.8815943863028333,
+              "stored_j": -1.0515917177381433,
+              "solid_vapor_j": 4.843082159513963,
+              "heat_error": 3.5226010272828847e-16
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 28.609383359220587,
+              "nerve_floor_dose": 0.00030171085358135144,
+              "neighbourhood_j": 6.9749617062856135,
+              "removed_j": 2.312141762065129,
+              "stored_j": -0.6499066582771204,
+              "solid_vapor_j": 5.312726602497581,
+              "heat_error": 3.422211624177114e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 28.464380163347016,
+              "nerve_floor_dose": 0.00029987155980977655,
+              "neighbourhood_j": 1.3018768782069599,
+              "removed_j": 1.6063682525719463,
+              "stored_j": -0.971756573019594,
+              "solid_vapor_j": 0.6672651986546071,
+              "heat_error": 2.7645541994435843e-16
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.6293729198462543,
+              "nerve_floor_dose": 9.83925949386916e-05,
+              "neighbourhood_j": 5.673084828078655,
+              "removed_j": 2.247373160489694,
+              "stored_j": -1.0614198692471357,
+              "solid_vapor_j": 4.48713153683608,
+              "heat_error": 2.8572208332405623e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "gap_mm": 1.3333333333333333,
+      "grid_gap_mm": 1.3333333333333315,
+      "axis": "x",
+      "spacing_mm": 0.4,
+      "fat_relative": 0.25,
+      "areas_mm2": [
+        0.3000000000000005,
+        0.30000000000000016
+      ],
+      "current_error": 2.643626244731002e-13,
+      "node_error": 2.2380681708852266e-10,
+      "energy_error": 5.37824392751052e-14,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 1.728313322756021,
+        "ligament": 3.8058328984857215,
+        "nerve": 0.02217225096581495,
+        "dura": 0.008737638603867292,
+        "fat": 1.4349438891885762,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.09984966051226074,
+      "sensor_direct_w": 0.0021711167129580427,
+      "position_mm": [
+        -0.33333333333333304,
+        -1.333333333333333,
+        -7.833333333333333
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 30.95660258810601,
+              "nerve_floor_dose": 0.0004281721832430412,
+              "neighbourhood_j": 6.90015033948774,
+              "removed_j": 2.189290456991015,
+              "stored_j": -0.34871723816101835,
+              "solid_vapor_j": 5.059577120657723,
+              "heat_error": 2.984664984607506e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 30.81999685471024,
+              "nerve_floor_dose": 0.00042531898511234494,
+              "neighbourhood_j": 1.4084273368331628,
+              "removed_j": 1.5969067656056257,
+              "stored_j": -0.8181747166664134,
+              "solid_vapor_j": 0.6296952878939439,
+              "heat_error": 4.101877446053791e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.7200458659895048,
+              "nerve_floor_dose": 9.855348040387222e-05,
+              "neighbourhood_j": 5.4917230026545765,
+              "removed_j": 2.1035863735466167,
+              "stored_j": -0.8740920195295103,
+              "solid_vapor_j": 4.262228648637456,
+              "heat_error": 2.5472534036248903e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 30.95295431074328,
+              "nerve_floor_dose": 0.00042808543805116596,
+              "neighbourhood_j": 6.90015033948774,
+              "removed_j": 2.5725041707596343,
+              "stored_j": -0.3598471836541057,
+              "solid_vapor_j": 4.687493352382192,
+              "heat_error": 2.8559462790718725e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 30.810787068028475,
+              "nerve_floor_dose": 0.000425162396487364,
+              "neighbourhood_j": 1.4084273368331628,
+              "removed_j": 1.6339278666426493,
+              "stored_j": -0.847159596586799,
+              "solid_vapor_j": 0.6216590667773065,
+              "heat_error": 3.601249572053623e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.705811879743095,
+              "nerve_floor_dose": 9.853034341739217e-05,
+              "neighbourhood_j": 5.4917230026545765,
+              "removed_j": 2.4855396250838724,
+              "stored_j": -0.8862855793439813,
+              "solid_vapor_j": 3.892468956914674,
+              "heat_error": 2.0418459822707454e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "gap_mm": 1.3333333333333333,
+      "grid_gap_mm": 1.3333333333333315,
+      "axis": "x",
+      "spacing_mm": 0.4,
+      "fat_relative": 4.0,
+      "areas_mm2": [
+        0.3000000000000005,
+        0.30000000000000016
+      ],
+      "current_error": 1.0320325050088604e-12,
+      "node_error": 1.747125759972314e-10,
+      "energy_error": 5.31720219611471e-13,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 2.7461698256776237,
+        "ligament": 3.6304787715993334,
+        "nerve": 0.002650372408694467,
+        "dura": 0.00019375141610467427,
+        "fat": 0.6205072788982419,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.006360736821092061,
+      "sensor_direct_w": 0.0008759937248437579,
+      "position_mm": [
+        -0.33333333333333304,
+        -1.333333333333333,
+        -7.833333333333333
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 17.648172205002368,
+              "nerve_floor_dose": 0.00015494678177675888,
+              "neighbourhood_j": 6.993639263178909,
+              "removed_j": 1.8290070146604256,
+              "stored_j": -0.8855541040055981,
+              "solid_vapor_j": 6.050186352524071,
+              "heat_error": 1.4287278547856661e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 17.243055774036293,
+              "nerve_floor_dose": 0.0001537975919048214,
+              "neighbourhood_j": 0.6174391320652186,
+              "removed_j": 1.5362192341844692,
+              "stored_j": -1.1652436733274087,
+              "solid_vapor_j": 0.2464635712081511,
+              "heat_error": 4.6252691018889965e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.5972438798020718,
+              "nerve_floor_dose": 9.833989729232152e-05,
+              "neighbourhood_j": 6.37620013111369,
+              "removed_j": 1.7911988211845153,
+              "stored_j": -1.1224206590981114,
+              "solid_vapor_j": 5.707421969027264,
+              "heat_error": 3.5520449855135452e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 17.625308016494422,
+              "nerve_floor_dose": 0.00015487288935539889,
+              "neighbourhood_j": 6.993639263178909,
+              "removed_j": 2.1656272618023933,
+              "stored_j": -0.9022813986095078,
+              "solid_vapor_j": 5.730293399986007,
+              "heat_error": 2.3970878452515063e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 17.215415192983805,
+              "nerve_floor_dose": 0.00015373629706152205,
+              "neighbourhood_j": 0.6174391320652186,
+              "removed_j": 1.5656915428469782,
+              "stored_j": -1.1911523953924015,
+              "solid_vapor_j": 0.24289998461063558,
+              "heat_error": 4.024110428093141e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.5590248446065047,
+              "nerve_floor_dose": 9.829226057411197e-05,
+              "neighbourhood_j": 6.37620013111369,
+              "removed_j": 2.124162416559706,
+              "stored_j": -1.1410006020452028,
+              "solid_vapor_j": 5.393038316599174,
+              "heat_error": 2.0546142563264622e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "gap_mm": 1.3333333333333333,
+      "grid_gap_mm": 1.3333333333333315,
+      "axis": "x",
+      "spacing_mm": 0.8,
+      "fat_relative": 1.0,
+      "areas_mm2": [
+        0.30000000000000093,
+        0.3000000000000001
+      ],
+      "current_error": 9.049124522408486e-13,
+      "node_error": 1.2037661266943847e-10,
+      "energy_error": 4.240802670735886e-13,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 1.7850263117072172,
+        "ligament": 3.9025955684487945,
+        "nerve": 0.01905226607477748,
+        "dura": 0.003060741345996967,
+        "fat": 1.2902651124232167,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.046922067844668014,
+      "sensor_direct_w": 0.0020673914928391744,
+      "position_mm": [
+        -0.33333333333333304,
+        -1.333333333333333,
+        -7.833333333333333
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 30.98478720879109,
+              "nerve_floor_dose": 0.0003878959563256147,
+              "neighbourhood_j": 6.953077932155331,
+              "removed_j": 2.0821418167621637,
+              "stored_j": -0.40006773758534564,
+              "solid_vapor_j": 5.271003852978509,
+              "heat_error": 6.386944230789066e-16
+            },
+            "deep": {
+              "sensor_floor_rise_c": 30.890399947045893,
+              "nerve_floor_dose": 0.0003861000008302767,
+              "neighbourhood_j": 1.2750830834183307,
+              "removed_j": 1.5913520676029091,
+              "stored_j": -0.7927959516198791,
+              "solid_vapor_j": 0.4765269674352961,
+              "heat_error": 2.860406878925163e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.735311497213921,
+              "nerve_floor_dose": 9.865050990681129e-05,
+              "neighbourhood_j": 5.677994848737001,
+              "removed_j": 2.0016231091116667,
+              "stored_j": -0.9390100039695507,
+              "solid_vapor_j": 4.615381743594863,
+              "heat_error": 3.773744948013075e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 30.981282335415642,
+              "nerve_floor_dose": 0.00038784054341470795,
+              "neighbourhood_j": 6.953077932155331,
+              "removed_j": 2.441417653037366,
+              "stored_j": -0.41401908514168406,
+              "solid_vapor_j": 4.92567936425963,
+              "heat_error": 2.7463860192392982e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 30.88666579886322,
+              "nerve_floor_dose": 0.0003860449350859591,
+              "neighbourhood_j": 1.2750830834183307,
+              "removed_j": 1.6303971871243534,
+              "stored_j": -0.8232041712102939,
+              "solid_vapor_j": 0.46789006750426565,
+              "heat_error": 3.336667202093462e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.7178830188341152,
+              "nerve_floor_dose": 9.86360341431284e-05,
+              "neighbourhood_j": 5.677994848737001,
+              "removed_j": 2.357926492623708,
+              "stored_j": -0.9557481826481485,
+              "solid_vapor_j": 4.275816538761419,
+              "heat_error": 3.8519572785418435e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "gap_mm": 1.3333333333333333,
+      "grid_gap_mm": 1.3333333333333315,
+      "axis": "x",
+      "spacing_mm": 0.8,
+      "fat_relative": 0.25,
+      "areas_mm2": [
+        0.30000000000000093,
+        0.3000000000000001
+      ],
+      "current_error": 4.661704112881765e-13,
+      "node_error": 1.522632978622725e-10,
+      "energy_error": 4.062123548079604e-14,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 1.3376211464082637,
+        "ligament": 4.111782532608306,
+        "nerve": 0.03347621244894684,
+        "dura": 0.013386844933141068,
+        "fat": 1.5037332636013425,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.15602028631706766,
+      "sensor_direct_w": 0.0022938231918183823,
+      "position_mm": [
+        -0.33333333333333304,
+        -1.333333333333333,
+        -7.833333333333333
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 33.35774761027281,
+              "nerve_floor_dose": 0.0006106475994295456,
+              "neighbourhood_j": 6.843979713682932,
+              "removed_j": 2.3630875413804278,
+              "stored_j": -0.10153617874476274,
+              "solid_vapor_j": 4.582428351047234,
+              "heat_error": 4.85237356237414e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 33.26316950179282,
+              "nerve_floor_dose": 0.000607429956799721,
+              "neighbourhood_j": 1.4613796803401082,
+              "removed_j": 1.622120618394188,
+              "stored_j": -0.6600345606797433,
+              "solid_vapor_j": 0.4992936226256536,
+              "heat_error": 6.091399620421282e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.7878027170900737,
+              "nerve_floor_dose": 9.877111559434163e-05,
+              "neighbourhood_j": 5.3826000333428246,
+              "removed_j": 2.264166019635214,
+              "stored_j": -0.7484004530743306,
+              "solid_vapor_j": 3.866834466781915,
+              "heat_error": 4.9296492632134676e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 33.356398945200255,
+              "nerve_floor_dose": 0.0006105948543003348,
+              "neighbourhood_j": 6.843979713682932,
+              "removed_j": 2.7465812732879065,
+              "stored_j": -0.1086718956450724,
+              "solid_vapor_j": 4.206070336040061,
+              "heat_error": 5.434333952011155e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 33.260160141969834,
+              "nerve_floor_dose": 0.0006073416716981887,
+              "neighbourhood_j": 1.4613796803401082,
+              "removed_j": 1.6616460046772892,
+              "stored_j": -0.6905925162662258,
+              "solid_vapor_j": 0.4903261919290319,
+              "heat_error": 7.783907162220768e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.7723803234240876,
+              "nerve_floor_dose": 9.87610199928319e-05,
+              "neighbourhood_j": 5.3826000333428246,
+              "removed_j": 2.6436718658931118,
+              "stored_j": -0.758780933427602,
+              "solid_vapor_j": 3.4977091008772945,
+              "heat_error": 3.774585000703199e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "gap_mm": 1.3333333333333333,
+      "grid_gap_mm": 1.3333333333333315,
+      "axis": "x",
+      "spacing_mm": 0.8,
+      "fat_relative": 4.0,
+      "areas_mm2": [
+        0.30000000000000093,
+        0.3000000000000001
+      ],
+      "current_error": 8.899486523548889e-13,
+      "node_error": 1.1323654006754441e-10,
+      "energy_error": 4.573131527516881e-13,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 2.226174481655354,
+        "ligament": 4.17363340160569,
+        "nerve": 0.004729236836920413,
+        "dura": 0.00038615569084847874,
+        "fat": 0.5950767242111868,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.013555194926197167,
+      "sensor_direct_w": 0.0010115706675745478,
+      "position_mm": [
+        -0.33333333333333304,
+        -1.333333333333333,
+        -7.833333333333333
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 18.388928901081513,
+              "nerve_floor_dose": 0.00016594684553853845,
+              "neighbourhood_j": 6.986444805073803,
+              "removed_j": 1.914884417941165,
+              "stored_j": -0.7381160523909407,
+              "solid_vapor_j": 5.809676439523549,
+              "heat_error": 4.258815161374467e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 18.070339896151324,
+              "nerve_floor_dose": 0.00016421287432404134,
+              "neighbourhood_j": 0.5877149940826789,
+              "removed_j": 1.5443337131749582,
+              "stored_j": -1.0657355499528298,
+              "solid_vapor_j": 0.10911683086054569,
+              "heat_error": 3.163164325609246e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.6889795083501298,
+              "nerve_floor_dose": 9.857150232313353e-05,
+              "neighbourhood_j": 6.3987298109911235,
+              "removed_j": 1.8708461456922472,
+              "stored_j": -1.0438069913400225,
+              "solid_vapor_j": 5.571690656638887,
+              "heat_error": 1.9085746127144393e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 18.380787559290688,
+              "nerve_floor_dose": 0.00016592329327720068,
+              "neighbourhood_j": 6.986444805073803,
+              "removed_j": 2.2628927286956237,
+              "stored_j": -0.7518007831135511,
+              "solid_vapor_j": 5.47535285949171,
+              "heat_error": 2.923962648107843e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 18.055319939521368,
+              "nerve_floor_dose": 0.00016414378434898453,
+              "neighbourhood_j": 0.5877149940826789,
+              "removed_j": 1.578336238361112,
+              "stored_j": -1.0931414962309898,
+              "solid_vapor_j": 0.10252025195255156,
+              "heat_error": 3.29725080210681e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.6752057654011168,
+              "nerve_floor_dose": 9.85592884773689e-05,
+              "neighbourhood_j": 6.3987298109911235,
+              "removed_j": 2.217682372811394,
+              "stored_j": -1.0570426701453768,
+              "solid_vapor_j": 5.238090108325089,
+              "heat_error": 2.6720044578002152e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "gap_mm": 1.3333333333333333,
+      "grid_gap_mm": 1.3333333333333315,
+      "axis": "y",
+      "spacing_mm": 0.4,
+      "fat_relative": 1.0,
+      "areas_mm2": [
+        0.20000000000000023,
+        0.2155555555555552
+      ],
+      "current_error": 9.944230864733288e-13,
+      "node_error": 1.3474477546347195e-10,
+      "energy_error": 4.624672744662887e-13,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 2.687640385007376,
+        "ligament": 3.79283401344969,
+        "nerve": 0.0038130019841465307,
+        "dura": 0.000582343327613173,
+        "fat": 0.5151302562311749,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.009247106004419692,
+      "sensor_direct_w": 0.00040738265691810663,
+      "position_mm": [
+        -0.33333333333333304,
+        -1.333333333333333,
+        -7.833333333333333
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 12.117218839836866,
+              "nerve_floor_dose": 0.00014081498940885583,
+              "neighbourhood_j": 6.990752893995581,
+              "removed_j": 1.8461299071795254,
+              "stored_j": -0.8809766035323395,
+              "solid_vapor_j": 6.025599590348374,
+              "heat_error": 3.0015672823220693e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 11.561147688267312,
+              "nerve_floor_dose": 0.00013951647838178087,
+              "neighbourhood_j": 0.5124035462178156,
+              "removed_j": 1.525347684546716,
+              "stored_j": -1.1776936016553665,
+              "solid_vapor_j": 0.16474946332645768,
+              "heat_error": 5.531653584709508e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.561057264176597,
+              "nerve_floor_dose": 9.835124344257564e-05,
+              "neighbourhood_j": 6.4783493477777645,
+              "removed_j": 1.8190836939483452,
+              "stored_j": -1.101586667849008,
+              "solid_vapor_j": 5.760852321678423,
+              "heat_error": 6.169477245035522e-16
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 12.066193136538075,
+              "nerve_floor_dose": 0.00014071000207721318,
+              "neighbourhood_j": 6.990752893995581,
+              "removed_j": 2.184947678105405,
+              "stored_j": -0.9014105347376421,
+              "solid_vapor_j": 5.707215750627797,
+              "heat_error": 3.065092515810367e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 11.514392192792933,
+              "nerve_floor_dose": 0.00013944944806480465,
+              "neighbourhood_j": 0.5124035462178156,
+              "removed_j": 1.5546595589815904,
+              "stored_j": -1.2037995562043309,
+              "solid_vapor_j": 0.16154354344054622,
+              "heat_error": 6.355722615976852e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.4788188586692215,
+              "nerve_floor_dose": 9.82913235090078e-05,
+              "neighbourhood_j": 6.4783493477777645,
+              "removed_j": 2.1532732313261844,
+              "stored_j": -1.1254221837285656,
+              "solid_vapor_j": 5.45049830018013,
+              "heat_error": 2.3992411508471476e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "gap_mm": 1.3333333333333333,
+      "grid_gap_mm": 1.3333333333333315,
+      "axis": "y",
+      "spacing_mm": 0.4,
+      "fat_relative": 0.25,
+      "areas_mm2": [
+        0.20000000000000023,
+        0.2155555555555552
+      ],
+      "current_error": 1.5841102538537634e-13,
+      "node_error": 1.6221587550528239e-10,
+      "energy_error": 3.2959947536645674e-14,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 2.680585838567902,
+        "ligament": 3.897574517255503,
+        "nerve": 0.003043289937145442,
+        "dura": 0.0011267289257056068,
+        "fat": 0.4176696253137434,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.02580440047735877,
+      "sensor_direct_w": 0.00024725029401425437,
+      "position_mm": [
+        -0.33333333333333304,
+        -1.333333333333333,
+        -7.833333333333333
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 10.507907774380413,
+              "nerve_floor_dose": 0.00013811622497066433,
+              "neighbourhood_j": 6.974195599522641,
+              "removed_j": 1.9182063025042635,
+              "stored_j": -0.8336289648011233,
+              "solid_vapor_j": 5.889618261819486,
+              "heat_error": 2.1968236366751507e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 9.624650985215936,
+              "nerve_floor_dose": 0.00013653801578688185,
+              "neighbourhood_j": 0.4086040135619067,
+              "removed_j": 1.5217935701375132,
+              "stored_j": -1.1970286756309867,
+              "solid_vapor_j": 0.08383911905537514,
+              "heat_error": 3.3376868172738535e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.633944941437349,
+              "nerve_floor_dose": 9.843574552753283e-05,
+              "neighbourhood_j": 6.565591585960734,
+              "removed_j": 1.8923392979301443,
+              "stored_j": -1.0429251385513285,
+              "solid_vapor_j": 5.716177426581911,
+              "heat_error": 1.0145830822000779e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 10.483405423969955,
+              "nerve_floor_dose": 0.0001380339335019522,
+              "neighbourhood_j": 6.974195599522641,
+              "removed_j": 2.2778321958016297,
+              "stored_j": -0.8462033486816047,
+              "solid_vapor_j": 5.542566752402597,
+              "heat_error": 2.7699080636338854e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 9.553695576064769,
+              "nerve_floor_dose": 0.00013647011141467734,
+              "neighbourhood_j": 0.4086040135619067,
+              "removed_j": 1.5493903332748256,
+              "stored_j": -1.2221503290047633,
+              "solid_vapor_j": 0.08136400929183665,
+              "heat_error": 4.9979694789969345e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.5962417153977668,
+              "nerve_floor_dose": 9.839776028685793e-05,
+              "neighbourhood_j": 6.565591585960734,
+              "removed_j": 2.2489374417370382,
+              "stored_j": -1.0571323623930142,
+              "solid_vapor_j": 5.373786506616691,
+              "heat_error": 2.8746520662335543e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "gap_mm": 1.3333333333333333,
+      "grid_gap_mm": 1.3333333333333315,
+      "axis": "y",
+      "spacing_mm": 0.4,
+      "fat_relative": 4.0,
+      "areas_mm2": [
+        0.20000000000000023,
+        0.2155555555555552
+      ],
+      "current_error": 1.1890078757443416e-12,
+      "node_error": 1.4463264037088625e-10,
+      "energy_error": 5.514678656974928e-13,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 2.81990149139919,
+        "ligament": 3.890805377981539,
+        "nerve": 0.0013187222205868763,
+        "dura": 0.0001532013540328709,
+        "fat": 0.2878212070446525,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.002940895781472719,
+      "sensor_direct_w": 0.00028277290130806994,
+      "position_mm": [
+        -0.33333333333333304,
+        -1.333333333333333,
+        -7.833333333333333
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 8.529600589292116,
+              "nerve_floor_dose": 0.00011725735883284348,
+              "neighbourhood_j": 6.997059104218529,
+              "removed_j": 1.7960921577247058,
+              "stored_j": -0.9969014413196738,
+              "solid_vapor_j": 6.197868387813492,
+              "heat_error": 7.140147791235767e-16
+            },
+            "deep": {
+              "sensor_floor_rise_c": 7.551305903380658,
+              "nerve_floor_dose": 0.00011584447777766519,
+              "neighbourhood_j": 0.28656147870108883,
+              "removed_j": 1.5086551859882982,
+              "stored_j": -1.2788340064169592,
+              "solid_vapor_j": 0.05674029912974773,
+              "heat_error": 1.421211577185381e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.4807566232362674,
+              "nerve_floor_dose": 9.827828535219211e-05,
+              "neighbourhood_j": 6.710497625517441,
+              "removed_j": 1.7790788295840498,
+              "stored_j": -1.137075770260823,
+              "solid_vapor_j": 6.068494566194202,
+              "heat_error": 1.7537244952261213e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 8.460007544124466,
+              "nerve_floor_dose": 0.00011717812885002179,
+              "neighbourhood_j": 6.997059104218529,
+              "removed_j": 2.110444995744376,
+              "stored_j": -1.028106794317909,
+              "solid_vapor_j": 5.9147209027920535,
+              "heat_error": 1.205891626964263e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 7.481742734382301,
+              "nerve_floor_dose": 0.00011579014989024652,
+              "neighbourhood_j": 0.28656147870108883,
+              "removed_j": 1.5339176375799997,
+              "stored_j": -1.3017641258487112,
+              "solid_vapor_j": 0.05440796696979699,
+              "heat_error": 2.1758716935056482e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.386816674025873,
+              "nerve_floor_dose": 9.820571842817514e-05,
+              "neighbourhood_j": 6.710497625517441,
+              "removed_j": 2.0900318666313544,
+              "stored_j": -1.1710689640369099,
+              "solid_vapor_j": 5.791534722922985,
+              "heat_error": 1.654457070968039e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "gap_mm": 1.3333333333333333,
+      "grid_gap_mm": 1.3333333333333315,
+      "axis": "y",
+      "spacing_mm": 0.8,
+      "fat_relative": 1.0,
+      "areas_mm2": [
+        0.19999999999999962,
+        0.28222222222222176
+      ],
+      "current_error": 9.103896431455952e-13,
+      "node_error": 1.276327835622638e-10,
+      "energy_error": 4.003535305694792e-13,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 1.191404279006569,
+        "ligament": 5.042619702963235,
+        "nerve": 0.00845501146248614,
+        "dura": 0.0015106936257047096,
+        "fat": 0.7560103129420028,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.02410770694380382,
+      "sensor_direct_w": 0.0007126526296496184,
+      "position_mm": [
+        -0.33333333333333304,
+        -1.333333333333333,
+        -7.833333333333333
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 15.700842934925177,
+              "nerve_floor_dose": 0.0001918848389186297,
+              "neighbourhood_j": 6.975892293056196,
+              "removed_j": 2.0227198236980355,
+              "stored_j": -0.6233603062290395,
+              "solid_vapor_j": 5.5765327755871725,
+              "heat_error": 3.962869859771744e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 15.102379318803273,
+              "nerve_floor_dose": 0.00018984749127363618,
+              "neighbourhood_j": 0.7475362934387918,
+              "removed_j": 1.5541185486299531,
+              "stored_j": -1.011226519208118,
+              "solid_vapor_j": 0.20464426401695499,
+              "heat_error": 1.0894214691961062e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.524551214318933,
+              "nerve_floor_dose": 9.830245441887907e-05,
+              "neighbourhood_j": 6.2283559996174045,
+              "removed_j": 1.97689867273245,
+              "stored_j": -0.9807842534703632,
+              "solid_vapor_j": 5.2322415803552955,
+              "heat_error": 3.565059623095903e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 15.63372003182161,
+              "nerve_floor_dose": 0.00019179301778096965,
+              "neighbourhood_j": 6.975892293056196,
+              "removed_j": 2.3694150050104144,
+              "stored_j": -0.6467315174706654,
+              "solid_vapor_j": 5.253208805516428,
+              "heat_error": 2.8010646398386623e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 15.039802946554154,
+              "nerve_floor_dose": 0.0001897381103228197,
+              "neighbourhood_j": 0.7475362934387918,
+              "removed_j": 1.586658361770365,
+              "stored_j": -1.0386123605430493,
+              "solid_vapor_j": 0.19949029221146616,
+              "heat_error": 6.315009606770147e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.420776685719055,
+              "nerve_floor_dose": 9.82207640165278e-05,
+              "neighbourhood_j": 6.2283559996174045,
+              "removed_j": 2.3169848576347003,
+              "stored_j": -1.0108319716804504,
+              "solid_vapor_j": 4.92220311366314,
+              "heat_error": 2.352939351243296e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "gap_mm": 1.3333333333333333,
+      "grid_gap_mm": 1.3333333333333315,
+      "axis": "y",
+      "spacing_mm": 0.8,
+      "fat_relative": 0.25,
+      "areas_mm2": [
+        0.19999999999999962,
+        0.28222222222222176
+      ],
+      "current_error": 2.7303608479944036e-13,
+      "node_error": 1.3827010876911787e-10,
+      "energy_error": 3.537536934162415e-14,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 1.3121623710412686,
+        "ligament": 5.029916840950798,
+        "nerve": 0.006567820904008824,
+        "dura": 0.0027911365685539843,
+        "fat": 0.6485618305353683,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.06353082479529881,
+      "sensor_direct_w": 0.0004224826050857905,
+      "position_mm": [
+        -0.33333333333333304,
+        -1.333333333333333,
+        -7.833333333333333
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 13.46395290758663,
+              "nerve_floor_dose": 0.0001732435149490356,
+              "neighbourhood_j": 6.9364691752047,
+              "removed_j": 2.153718074601404,
+              "stored_j": -0.5454190237457376,
+              "solid_vapor_j": 5.328170124349026,
+              "heat_error": 1.072374730875818e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 12.44631426357482,
+              "nerve_floor_dose": 0.00017079339346439968,
+              "neighbourhood_j": 0.6254128445004453,
+              "removed_j": 1.5502276186891786,
+              "stored_j": -1.0324235063044345,
+              "solid_vapor_j": 0.10760873211569302,
+              "heat_error": 5.281737151305525e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.6705032169343497,
+              "nerve_floor_dose": 9.84891430399419e-05,
+              "neighbourhood_j": 6.3110563307042575,
+              "removed_j": 2.1114012629980508,
+              "stored_j": -0.8842220897571709,
+              "solid_vapor_j": 5.08387715746335,
+              "heat_error": 4.3627452470593595e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 13.433100696397602,
+              "nerve_floor_dose": 0.00017316401521163987,
+              "neighbourhood_j": 6.9364691752047,
+              "removed_j": 2.540653386622592,
+              "stored_j": -0.548138294508843,
+              "solid_vapor_j": 4.943954083090932,
+              "heat_error": 2.7689675886793515e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 12.36445581146414,
+              "nerve_floor_dose": 0.00017069194751995003,
+              "neighbourhood_j": 0.6254128445004453,
+              "removed_j": 1.58107388933693,
+              "stored_j": -1.059084292414687,
+              "solid_vapor_j": 0.10342324757819288,
+              "heat_error": 5.968662042272718e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.6251366327993964,
+              "nerve_floor_dose": 9.843236190244483e-05,
+              "neighbourhood_j": 6.3110563307042575,
+              "removed_j": 2.497007853079734,
+              "stored_j": -0.8874754600234077,
+              "solid_vapor_j": 4.701523937647906,
+              "heat_error": 4.028502667647554e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "gap_mm": 1.3333333333333333,
+      "grid_gap_mm": 1.3333333333333315,
+      "axis": "y",
+      "spacing_mm": 0.8,
+      "fat_relative": 4.0,
+      "areas_mm2": [
+        0.19999999999999962,
+        0.28222222222222176
+      ],
+      "current_error": 9.867382343304435e-13,
+      "node_error": 1.145155379097127e-10,
+      "energy_error": 4.375707794426787e-13,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 1.1793198431028586,
+        "ligament": 5.406371922272844,
+        "nerve": 0.003049309057102169,
+        "dura": 0.00040684947639214284,
+        "fat": 0.41085207609080504,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.00787215788436324,
+      "sensor_direct_w": 0.0005030477018024626,
+      "position_mm": [
+        -0.33333333333333304,
+        -1.333333333333333,
+        -7.833333333333333
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 10.35780104235485,
+              "nerve_floor_dose": 0.00013459924633013574,
+              "neighbourhood_j": 6.992127842115638,
+              "removed_j": 1.9190280507208914,
+              "stored_j": -0.8328311331619834,
+              "solid_vapor_j": 5.905930924556724,
+              "heat_error": 7.780310863162415e-16
+            },
+            "deep": {
+              "sensor_floor_rise_c": 9.231239630014272,
+              "nerve_floor_dose": 0.00013281706382098346,
+              "neighbourhood_j": 0.40705291697230167,
+              "removed_j": 1.5261667896200277,
+              "stored_j": -1.171522127458878,
+              "solid_vapor_j": 0.05240825481114717,
+              "heat_error": 3.1780843822703915e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.3640918874716377,
+              "nerve_floor_dose": 9.813677418003297e-05,
+              "neighbourhood_j": 6.585074925143335,
+              "removed_j": 1.890434687764135,
+              "stored_j": -1.061101832100005,
+              "solid_vapor_j": 5.755742069479182,
+              "heat_error": 3.4730955330444335e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 10.208695299858647,
+              "nerve_floor_dose": 0.0001345009941211887,
+              "neighbourhood_j": 6.992127842115638,
+              "removed_j": 2.219878646879323,
+              "stored_j": -0.8761761481798412,
+              "solid_vapor_j": 5.648425343416133,
+              "heat_error": 3.2232716433101433e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 9.14786947827956,
+              "nerve_floor_dose": 0.00013272854498337,
+              "neighbourhood_j": 0.40705291697230167,
+              "removed_j": 1.5540251656052622,
+              "stored_j": -1.1961450082402074,
+              "solid_vapor_j": 0.0491727596072474,
+              "heat_error": 3.036275061105058e-16
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.1839557612376126,
+              "nerve_floor_dose": 9.803685696381754e-05,
+              "neighbourhood_j": 6.585074925143335,
+              "removed_j": 2.1847879465859954,
+              "stored_j": -1.1080470181673354,
+              "solid_vapor_j": 5.508333996724671,
+              "heat_error": 5.732293598228677e-16
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "gap_mm": 2.0,
+      "grid_gap_mm": 1.9999999999999993,
+      "axis": "x",
+      "spacing_mm": 0.4,
+      "fat_relative": 1.0,
+      "areas_mm2": [
+        0.3000000000000005,
+        0.30000000000000016
+      ],
+      "current_error": 1.0537089495404395e-12,
+      "node_error": 2.055860748766648e-10,
+      "energy_error": 5.098434345594928e-13,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 2.219399026357413,
+        "ligament": 3.4585915682627038,
+        "nerve": 0.0027678550633421077,
+        "dura": 0.0017208500981088174,
+        "fat": 1.3175207002184317,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.02466409521244195,
+      "sensor_direct_w": 0.00012763140565723847,
+      "position_mm": [
+        -0.33333333333333304,
+        -1.333333333333333,
+        -8.5
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 3.024355709321739,
+              "nerve_floor_dose": 0.00010570700576882714,
+              "neighbourhood_j": 6.975335904787558,
+              "removed_j": 1.9338571937231486,
+              "stored_j": -0.6324859816662001,
+              "solid_vapor_j": 5.673964692730588,
+              "heat_error": 3.0559506185461926e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 3.012683090573212,
+              "nerve_floor_dose": 0.00010570097749171825,
+              "neighbourhood_j": 1.3022094857938273,
+              "removed_j": 1.5613608235409027,
+              "stored_j": -0.9336046710608948,
+              "solid_vapor_j": 0.6744533333138131,
+              "heat_error": 4.124154676958448e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 0.04738044989520063,
+              "nerve_floor_dose": 9.66360092996938e-05,
+              "neighbourhood_j": 5.673126418993731,
+              "removed_j": 1.8726650244846847,
+              "stored_j": -1.0426212044531489,
+              "solid_vapor_j": 4.843082598962189,
+              "heat_error": 1.0959122851705565e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 3.023782036258133,
+              "nerve_floor_dose": 0.00010570666287456441,
+              "neighbourhood_j": 6.975335904787558,
+              "removed_j": 2.30315067125452,
+              "stored_j": -0.6410869428830475,
+              "solid_vapor_j": 5.3132721764160635,
+              "heat_error": 3.1514490753757614e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 3.011948535249701,
+              "nerve_floor_dose": 0.00010570071102166672,
+              "neighbourhood_j": 1.3022094857938273,
+              "removed_j": 1.597392023552491,
+              "stored_j": -0.9629414722384658,
+              "solid_vapor_j": 0.6677589344797965,
+              "heat_error": 3.54461355891592e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 0.04633006935267758,
+              "nerve_floor_dose": 9.663542801543019e-05,
+              "neighbourhood_j": 5.673126418993731,
+              "removed_j": 2.238443813463904,
+              "stored_j": -1.052449353029417,
+              "solid_vapor_j": 4.4871319585592255,
+              "heat_error": 3.28773685551167e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "gap_mm": 2.0,
+      "grid_gap_mm": 1.9999999999999993,
+      "axis": "x",
+      "spacing_mm": 0.8,
+      "fat_relative": 1.0,
+      "areas_mm2": [
+        0.30000000000000093,
+        0.3000000000000001
+      ],
+      "current_error": 9.049124522408486e-13,
+      "node_error": 1.2037661266943847e-10,
+      "energy_error": 4.240802670735886e-13,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 1.7850263117072172,
+        "ligament": 3.9025955684487945,
+        "nerve": 0.004892016835199856,
+        "dura": 0.003060741345996967,
+        "fat": 1.304425361662794,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.0462398082342812,
+      "sensor_direct_w": 0.00019544946699581514,
+      "position_mm": [
+        -0.33333333333333304,
+        -1.333333333333333,
+        -8.5
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 3.9671105246631555,
+              "nerve_floor_dose": 0.00011089537502019428,
+              "neighbourhood_j": 6.953760191765719,
+              "removed_j": 2.0730850323027115,
+              "stored_j": -0.39115002341934474,
+              "solid_vapor_j": 5.271825182882341,
+              "heat_error": 1.5885964989274807e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 3.958378670361654,
+              "nerve_floor_dose": 0.00011088663800215115,
+              "neighbourhood_j": 1.2756899492407445,
+              "removed_j": 1.582319967374582,
+              "stored_j": -0.7838560863263785,
+              "solid_vapor_j": 0.477226068192535,
+              "heat_error": 3.788869796620978e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 0.05086305138723901,
+              "nerve_floor_dose": 9.663800456214098e-05,
+              "neighbourhood_j": 5.678070242524974,
+              "removed_j": 1.9926833540744082,
+              "stored_j": -0.9299954669127202,
+              "solid_vapor_j": 4.615382355363267,
+              "heat_error": 3.3630855568741588e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 3.966821219025107,
+              "nerve_floor_dose": 0.0001108951620100411,
+              "neighbourhood_j": 6.953760191765719,
+              "removed_j": 2.432361062226438,
+              "stored_j": -0.40510030293636257,
+              "solid_vapor_j": 4.926499432475616,
+              "heat_error": 3.943551107890329e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 3.9581014066226032,
+              "nerve_floor_dose": 0.00011088642328698266,
+              "neighbourhood_j": 1.2756899492407445,
+              "removed_j": 1.6213656109806693,
+              "stored_j": -0.8142593555117896,
+              "solid_vapor_j": 0.4685836937718585,
+              "heat_error": 3.9030501186809995e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 0.050294144160481835,
+              "nerve_floor_dose": 9.663774109066495e-05,
+              "neighbourhood_j": 5.678070242524974,
+              "removed_j": 2.3489867465298735,
+              "stored_j": -0.9467336473477422,
+              "solid_vapor_j": 4.2758171433428185,
+              "heat_error": 4.321173884123192e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "gap_mm": 2.0,
+      "grid_gap_mm": 1.9999999999999993,
+      "axis": "y",
+      "spacing_mm": 0.4,
+      "fat_relative": 1.0,
+      "areas_mm2": [
+        0.20000000000000023,
+        0.2155555555555552
+      ],
+      "current_error": 9.944230864733288e-13,
+      "node_error": 1.3474477546347195e-10,
+      "energy_error": 4.624672744662887e-13,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 2.687640385007376,
+        "ligament": 3.79283401344969,
+        "nerve": 0.000919987593022792,
+        "dura": 0.000582343327613173,
+        "fat": 0.5180232706222987,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.009206320813155422,
+      "sensor_direct_w": 4.160667829897501e-05,
+      "position_mm": [
+        -0.33333333333333304,
+        -1.333333333333333,
+        -8.5
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 1.089083272933408,
+              "nerve_floor_dose": 9.987701231947738e-05,
+              "neighbourhood_j": 6.990793679186843,
+              "removed_j": 1.8371879578238384,
+              "stored_j": -0.8720240372576115,
+              "solid_vapor_j": 6.025629758620604,
+              "heat_error": 1.6992900818767926e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 1.0639855813451646,
+              "nerve_floor_dose": 9.986135936046615e-05,
+              "neighbourhood_j": 0.5124432615239647,
+              "removed_j": 1.5164093346639296,
+              "stored_j": -1.1687387276652208,
+              "solid_vapor_j": 0.16477265452524018,
+              "heat_error": 1.037807603416617e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 0.04349493513321079,
+              "nerve_floor_dose": 9.66336676538428e-05,
+              "neighbourhood_j": 6.478350417662879,
+              "removed_j": 1.8101642426550113,
+              "stored_j": -1.0926665391049593,
+              "solid_vapor_j": 5.760852714112811,
+              "heat_error": 2.4335156225409373e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 1.0873060146908813,
+              "nerve_floor_dose": 9.98765918830234e-05,
+              "neighbourhood_j": 6.990793679186843,
+              "removed_j": 2.1760060159260517,
+              "stored_j": -0.8924574287267258,
+              "solid_vapor_j": 5.707245091987499,
+              "heat_error": 2.5886381621113757e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 1.062369120502737,
+              "nerve_floor_dose": 9.986073062984166e-05,
+              "neighbourhood_j": 0.5124432615239647,
+              "removed_j": 1.5457219153851292,
+              "stored_j": -1.1948451630288428,
+              "solid_vapor_j": 0.16156650916766827,
+              "heat_error": 6.5181672383566864e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 0.04119440683876974,
+              "nerve_floor_dose": 9.663269544528951e-05,
+              "neighbourhood_j": 6.478350417662879,
+              "removed_j": 2.144353813268604,
+              "stored_j": -1.1165020122194067,
+              "solid_vapor_j": 5.450498616613663,
+              "heat_error": 2.9133637734645025e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "gap_mm": 2.0,
+      "grid_gap_mm": 1.9999999999999993,
+      "axis": "y",
+      "spacing_mm": 0.8,
+      "fat_relative": 1.0,
+      "areas_mm2": [
+        0.19999999999999962,
+        0.28222222222222176
+      ],
+      "current_error": 9.103896431455952e-13,
+      "node_error": 1.276327835622638e-10,
+      "energy_error": 4.003535305694792e-13,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 1.191404279006569,
+        "ligament": 5.042619702963235,
+        "nerve": 0.002233142609998702,
+        "dura": 0.0015106936257047096,
+        "fat": 0.76223218179449,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.024003750184657058,
+      "sensor_direct_w": 9.222369035681562e-05,
+      "position_mm": [
+        -0.33333333333333304,
+        -1.333333333333333,
+        -8.5
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 1.9051450263218896,
+              "nerve_floor_dose": 0.00010410842023460623,
+              "neighbourhood_j": 6.975996249815343,
+              "removed_j": 2.0137423073260132,
+              "stored_j": -0.6143281364137522,
+              "solid_vapor_j": 5.576582078903054,
+              "heat_error": 3.9946406104832795e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 1.8784266101278106,
+              "nerve_floor_dose": 0.00010409284382873538,
+              "neighbourhood_j": 0.7476376885308899,
+              "removed_j": 1.5451494208722036,
+              "stored_j": -1.0021953323937245,
+              "solid_vapor_j": 0.2046836000524035,
+              "heat_error": 4.670389518697801e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 0.04157790779996162,
+              "nerve_floor_dose": 9.663203036865672e-05,
+              "neighbourhood_j": 6.228358561284454,
+              "removed_j": 1.9679748564721982,
+              "stored_j": -0.9718582476022246,
+              "solid_vapor_j": 5.232241952414469,
+              "heat_error": 1.7468784968415096e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 1.9029218618564698,
+              "nerve_floor_dose": 0.00010410781290684538,
+              "neighbourhood_j": 6.975996249815343,
+              "removed_j": 2.36043817247521,
+              "stored_j": -0.6376948289855424,
+              "solid_vapor_j": 5.253252906325657,
+              "heat_error": 2.641873869881372e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 1.8765734070322466,
+              "nerve_floor_dose": 0.00010409215719548264,
+              "neighbourhood_j": 0.7476376885308899,
+              "removed_j": 1.57769040936707,
+              "stored_j": -1.029581338378942,
+              "solid_vapor_j": 0.19952861754275403,
+              "heat_error": 4.961095204189889e-15
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 0.03881261939239522,
+              "nerve_floor_dose": 9.6630827045524e-05,
+              "neighbourhood_j": 6.228358561284454,
+              "removed_j": 2.3080610928016965,
+              "stored_j": -1.0019058439582338,
+              "solid_vapor_j": 4.9222033124409625,
+              "heat_error": 4.563274440728842e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "gap_mm": 0.6666666666666666,
+      "grid_gap_mm": 0.6666666666666657,
+      "axis": "x",
+      "spacing_mm": 0.4,
+      "fat_relative": 1.0,
+      "areas_mm2": [
+        0.19511111111111107,
+        0.19511111111111137
+      ],
+      "current_error": 5.5350518464273045e-12,
+      "node_error": 5.351448779102781e-10,
+      "energy_error": 2.719299119342478e-12,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 1.1004231514809242,
+        "ligament": 5.244873376677266,
+        "nerve": 0.08229829387463336,
+        "dura": 0.0020286928794427312,
+        "fat": 0.5703764850877351,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.03591558211889101,
+      "sensor_direct_w": 0.0037986106578948,
+      "position_mm": [
+        -0.4166666666666661,
+        -1.416666666666666,
+        -7.25
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 63.0,
+              "nerve_floor_dose": 8.060796566500478,
+              "neighbourhood_j": 6.96408441788111,
+              "removed_j": 2.237744393197978,
+              "stored_j": -0.5361741834939895,
+              "solid_vapor_j": 5.262514208177175,
+              "heat_error": 7.747872621739342e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 63.0,
+              "nerve_floor_dose": 4.6098174697495375,
+              "neighbourhood_j": 0.6278973597069258,
+              "removed_j": 1.5217144516973817,
+              "stored_j": -0.9367479357530745,
+              "solid_vapor_j": 0.04293084376264743,
+              "heat_error": 1.8960141188291706e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 29.99486632847396,
+              "nerve_floor_dose": 0.0020397924316181587,
+              "neighbourhood_j": 6.336187058174184,
+              "removed_j": 2.135021309949346,
+              "stored_j": -0.8728502083979692,
+              "solid_vapor_j": 5.074015956622855,
+              "heat_error": 7.429303429951321e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 63.0,
+              "nerve_floor_dose": 8.047498220600295,
+              "neighbourhood_j": 6.96408441788111,
+              "removed_j": 2.8060483198483497,
+              "stored_j": -0.5494245522713838,
+              "solid_vapor_j": 4.707460650304186,
+              "heat_error": 6.01018102550562e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 63.0,
+              "nerve_floor_dose": 4.546456552769298,
+              "neighbourhood_j": 0.6278973597069258,
+              "removed_j": 1.5375520062119106,
+              "stored_j": -0.951490478484992,
+              "solid_vapor_j": 0.04183583198002914,
+              "heat_error": 1.4211276636578588e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 29.92700124156299,
+              "nerve_floor_dose": 0.002012108982672262,
+              "neighbourhood_j": 6.336187058174184,
+              "removed_j": 2.701844059402221,
+              "stored_j": -0.8873128331975151,
+              "solid_vapor_j": 4.521655831969517,
+              "heat_error": 6.09763583401665e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "gap_mm": 0.6666666666666666,
+      "grid_gap_mm": 0.6666666666666657,
+      "axis": "x",
+      "spacing_mm": 0.8,
+      "fat_relative": 1.0,
+      "areas_mm2": [
+        0.29999999999999927,
+        0.29999999999999927
+      ],
+      "current_error": 4.196337940988899e-12,
+      "node_error": 4.0414743036038494e-10,
+      "energy_error": 2.0250404551535766e-12,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 0.5380144556968441,
+        "ligament": 5.424506793609666,
+        "nerve": 0.14112422322852833,
+        "dura": 0.004012671930899587,
+        "fat": 0.892341855534062,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.0728200585836225,
+      "sensor_direct_w": 0.004792564084963111,
+      "position_mm": [
+        -0.4166666666666661,
+        -1.416666666666666,
+        -7.25
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 63.0,
+              "nerve_floor_dose": 46.66819739180251,
+              "neighbourhood_j": 6.9271799414163775,
+              "removed_j": 2.477643886712706,
+              "stored_j": -0.24946524225044445,
+              "solid_vapor_j": 4.699001296954157,
+              "heat_error": 5.958058154903557e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 63.0,
+              "nerve_floor_dose": 37.15910560547438,
+              "neighbourhood_j": 0.9839595117661915,
+              "removed_j": 1.5774873600922157,
+              "stored_j": -0.7149917509328166,
+              "solid_vapor_j": 0.12146390260682072,
+              "heat_error": 1.7946696654537075e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 30.517886238712066,
+              "nerve_floor_dose": 0.002507688111169363,
+              "neighbourhood_j": 5.943220429650187,
+              "removed_j": 2.336443502981568,
+              "stored_j": -0.7535754027448489,
+              "solid_vapor_j": 4.360352329413509,
+              "heat_error": 6.911783333190054e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 63.0,
+              "nerve_floor_dose": 46.60953356530632,
+              "neighbourhood_j": 6.9271799414163775,
+              "removed_j": 3.038167878724157,
+              "stored_j": -0.2606901903467639,
+              "solid_vapor_j": 4.149702253039031,
+              "heat_error": 6.747390674416671e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 63.0,
+              "nerve_floor_dose": 36.98599514622658,
+              "neighbourhood_j": 0.9839595117661915,
+              "removed_j": 1.5962647139127406,
+              "stored_j": -0.7312470341382272,
+              "solid_vapor_j": 0.1189418319916996,
+              "heat_error": 1.3484260287355353e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 30.491878040362877,
+              "nerve_floor_dose": 0.0024915601565852754,
+              "neighbourhood_j": 5.943220429650187,
+              "removed_j": 2.89535719725201,
+              "stored_j": -0.7665270529485103,
+              "solid_vapor_j": 3.814390285346733,
+              "heat_error": 7.715044639479708e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "gap_mm": 0.6666666666666666,
+      "grid_gap_mm": 0.6666666666666657,
+      "axis": "y",
+      "spacing_mm": 0.4,
+      "fat_relative": 1.0,
+      "areas_mm2": [
+        0.09999999999999983,
+        0.18666666666666704
+      ],
+      "current_error": 4.579778108718426e-12,
+      "node_error": 4.036311055699647e-10,
+      "energy_error": 1.7391327338853692e-12,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 1.3993944416833133,
+        "ligament": 5.326027341188778,
+        "nerve": 0.027988888271198147,
+        "dura": 0.0007053547954006969,
+        "fat": 0.2458839740613068,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.012077862496536973,
+      "sensor_direct_w": 0.0008560185614972655,
+      "position_mm": [
+        -0.4166666666666661,
+        -1.416666666666666,
+        -7.25
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 49.17864033745812,
+              "nerve_floor_dose": 0.053752408304890635,
+              "neighbourhood_j": 6.987922137503464,
+              "removed_j": 2.0957962393792617,
+              "stored_j": -0.7809042009065968,
+              "solid_vapor_j": 5.673030099030831,
+              "heat_error": 4.623332856443986e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 27.121919346327047,
+              "nerve_floor_dose": 0.010118541414131,
+              "neighbourhood_j": 0.26544862968716154,
+              "removed_j": 1.4358241080842487,
+              "stored_j": -1.1809017229756724,
+              "solid_vapor_j": 0.01052624457860135,
+              "heat_error": 1.1171972870521208e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 25.710975221504704,
+              "nerve_floor_dose": 0.0011310235251712668,
+              "neighbourhood_j": 6.722473507816302,
+              "removed_j": 2.0569668880610292,
+              "stored_j": -0.9401741483012432,
+              "solid_vapor_j": 5.605680768056561,
+              "heat_error": 6.721644503277769e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 49.03207129828361,
+              "nerve_floor_dose": 0.052504832063585985,
+              "neighbourhood_j": 6.987922137503464,
+              "removed_j": 2.613775039824827,
+              "stored_j": -0.807743909904158,
+              "solid_vapor_j": 5.181891007582811,
+              "heat_error": 2.303722557334632e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 26.529860369440208,
+              "nerve_floor_dose": 0.009649701920485839,
+              "neighbourhood_j": 0.26544862968716154,
+              "removed_j": 1.447492372184545,
+              "stored_j": -1.1923652006294607,
+              "solid_vapor_j": 0.010321458132098059,
+              "heat_error": 1.4341654737485393e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 25.36173519677113,
+              "nerve_floor_dose": 0.0010856397904896139,
+              "neighbourhood_j": 6.722473507816302,
+              "removed_j": 2.573172870428328,
+              "stored_j": -0.9686187438457027,
+              "solid_vapor_j": 5.117919381233712,
+              "heat_error": 5.268315962028522e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "gap_mm": 0.6666666666666666,
+      "grid_gap_mm": 0.6666666666666657,
+      "axis": "y",
+      "spacing_mm": 0.8,
+      "fat_relative": 1.0,
+      "areas_mm2": [
+        0.10000000000000026,
+        0.28222222222222243
+      ],
+      "current_error": 4.104292961141581e-12,
+      "node_error": 4.043471199095736e-10,
+      "energy_error": 1.311850724982163e-12,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 0.1929658789826567,
+        "ligament": 6.369363982410141,
+        "nerve": 0.04534403485080755,
+        "dura": 0.0015311308587822195,
+        "fat": 0.3907949728976156,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.02560306971851478,
+      "sensor_direct_w": 0.0008545979119019312,
+      "position_mm": [
+        -0.4166666666666661,
+        -1.416666666666666,
+        -7.25
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 49.59166656466749,
+              "nerve_floor_dose": 0.18910878282566257,
+              "neighbourhood_j": 6.974396930281486,
+              "removed_j": 2.3048159399296377,
+              "stored_j": -0.5905971198604282,
+              "solid_vapor_j": 5.260178110212321,
+              "heat_error": 6.351502377246528e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 28.421807466427765,
+              "nerve_floor_dose": 0.025216928489054925,
+              "neighbourhood_j": 0.41820979850220896,
+              "removed_j": 1.4645037050950287,
+              "stored_j": -1.0637060319818095,
+              "solid_vapor_j": 0.017412125389015404,
+              "heat_error": 1.7530790366140328e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 21.46887686681724,
+              "nerve_floor_dose": 0.0008472376033351216,
+              "neighbourhood_j": 6.556187131779276,
+              "removed_j": 2.244653447948648,
+              "stored_j": -0.8471847881786052,
+              "solid_vapor_j": 5.158718472009267,
+              "heat_error": 5.114060149558361e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 48.24666710746858,
+              "nerve_floor_dose": 0.1766693173859735,
+              "neighbourhood_j": 6.974396930281486,
+              "removed_j": 2.784644129625666,
+              "stored_j": -0.6189898986688727,
+              "solid_vapor_j": 4.8087426993247195,
+              "heat_error": 3.8204525577422725e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 27.813829044312342,
+              "nerve_floor_dose": 0.02400161225944686,
+              "neighbourhood_j": 0.41820979850220896,
+              "removed_j": 1.4771211980103056,
+              "stored_j": -1.0760489769769974,
+              "solid_vapor_j": 0.017137577468931357,
+              "heat_error": 2.0709278166598754e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 19.45776968447059,
+              "nerve_floor_dose": 0.000740336787976759,
+              "neighbourhood_j": 6.556187131779276,
+              "removed_j": 2.7209338485658954,
+              "stored_j": -0.8785557325158423,
+              "solid_vapor_j": 4.713809015729259,
+              "heat_error": 5.5374094996873644e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "gap_mm": 1.3333333333333333,
+      "grid_gap_mm": 1.3333333333333328,
+      "axis": "x",
+      "spacing_mm": 0.4,
+      "fat_relative": 1.0,
+      "areas_mm2": [
+        0.19511111111111107,
+        0.19511111111111137
+      ],
+      "current_error": 5.5350518464273045e-12,
+      "node_error": 5.351448779102781e-10,
+      "energy_error": 2.719299119342478e-12,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 1.1004231514809242,
+        "ligament": 5.244873376677266,
+        "nerve": 0.010202779030771684,
+        "dura": 0.0020286928794427312,
+        "fat": 0.6424719999315965,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.03521130319534116,
+      "sensor_direct_w": 0.00010010925370583877,
+      "position_mm": [
+        -0.4166666666666661,
+        -1.416666666666666,
+        -7.916666666666667
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 15.560560961307083,
+              "nerve_floor_dose": 0.00031814534189025367,
+              "neighbourhood_j": 6.96478869680466,
+              "removed_j": 2.2448556065607206,
+              "stored_j": -0.5616152940468164,
+              "solid_vapor_j": 5.281548384290812,
+              "heat_error": 8.161542486836237e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 14.934940544607954,
+              "nerve_floor_dose": 0.0003020621292359203,
+              "neighbourhood_j": 0.628504473363736,
+              "removed_j": 1.5300284207123014,
+              "stored_j": -0.9552286574995599,
+              "solid_vapor_j": 0.053704710151022794,
+              "heat_error": 1.8467092241042226e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.5417891784768756,
+              "nerve_floor_dose": 0.00010110102256120406,
+              "neighbourhood_j": 6.3362842234409245,
+              "removed_j": 2.141868147344055,
+              "stored_j": -0.8812379630706184,
+              "solid_vapor_j": 5.0756540391675244,
+              "heat_error": 5.747108861213579e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 15.554538881561882,
+              "nerve_floor_dose": 0.00031807697179023865,
+              "neighbourhood_j": 6.96478869680466,
+              "removed_j": 2.813194530313901,
+              "stored_j": -0.5747758697465886,
+              "solid_vapor_j": 4.726370036237394,
+              "heat_error": 6.663134295893647e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 14.921730464579383,
+              "nerve_floor_dose": 0.0003018971376301296,
+              "neighbourhood_j": 0.628504473363736,
+              "removed_j": 1.5461246936232063,
+              "stored_j": -0.9700319461412774,
+              "solid_vapor_j": 0.05241172588183544,
+              "heat_error": 1.8261372715569137e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.528558436392828,
+              "nerve_floor_dose": 0.00010107994234097303,
+              "neighbourhood_j": 6.3362842234409245,
+              "removed_j": 2.708702829278681,
+              "stored_j": -0.8956602174780873,
+              "solid_vapor_j": 4.523241611640364,
+              "heat_error": 5.203936987135466e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "gap_mm": 1.3333333333333333,
+      "grid_gap_mm": 1.3333333333333328,
+      "axis": "x",
+      "spacing_mm": 0.4,
+      "fat_relative": 0.25,
+      "areas_mm2": [
+        0.19511111111111107,
+        0.19511111111111137
+      ],
+      "current_error": 1.6031103999141938e-12,
+      "node_error": 5.554592826741782e-10,
+      "energy_error": 3.9744807450500317e-13,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 0.908951849289034,
+        "ligament": 5.216874915300985,
+        "nerve": 0.020842499693621598,
+        "dura": 0.009855503817547557,
+        "fat": 0.8434752318988126,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.12190629195180858,
+      "sensor_direct_w": 0.00014752272838237018,
+      "position_mm": [
+        -0.4166666666666661,
+        -1.416666666666666,
+        -7.916666666666667
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 18.746707644200995,
+              "nerve_floor_dose": 0.00048515575074130004,
+              "neighbourhood_j": 6.87809370804819,
+              "removed_j": 2.4463244778260247,
+              "stored_j": -0.36111031501763574,
+              "solid_vapor_j": 4.792879545239856,
+              "heat_error": 8.046505343886818e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 18.256369919975015,
+              "nerve_floor_dose": 0.00046600160998692914,
+              "neighbourhood_j": 0.8062477461745806,
+              "removed_j": 1.5793762780863363,
+              "stored_j": -0.8532850183495715,
+              "solid_vapor_j": 0.08015648643783618,
+              "heat_error": 1.2899137960053595e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.5981500735885135,
+              "nerve_floor_dose": 0.00010115590587750428,
+              "neighbourhood_j": 6.071845961873611,
+              "removed_j": 2.306597790277666,
+              "stored_j": -0.7653681504629649,
+              "solid_vapor_j": 4.53061632205895,
+              "heat_error": 6.7105103224934846e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 18.742252456098356,
+              "nerve_floor_dose": 0.00048505177581375467,
+              "neighbourhood_j": 6.87809370804819,
+              "removed_j": 3.025076325635527,
+              "stored_j": -0.37231920071363866,
+              "solid_vapor_j": 4.225336583126348,
+              "heat_error": 6.7148369569847865e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 18.24609661257037,
+              "nerve_floor_dose": 0.00046580440741289097,
+              "neighbourhood_j": 0.8062477461745806,
+              "removed_j": 1.5961436958509914,
+              "stored_j": -0.8684924723472048,
+              "solid_vapor_j": 0.07859652267081266,
+              "heat_error": 1.1633338611756927e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.5881848000645462,
+              "nerve_floor_dose": 0.00010113793134048591,
+              "neighbourhood_j": 6.071845961873611,
+              "removed_j": 2.883689504007027,
+              "stored_j": -0.7778266162912048,
+              "solid_vapor_j": 3.965983074157818,
+              "heat_error": 4.918602933925742e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "gap_mm": 1.3333333333333333,
+      "grid_gap_mm": 1.3333333333333328,
+      "axis": "x",
+      "spacing_mm": 0.4,
+      "fat_relative": 4.0,
+      "areas_mm2": [
+        0.19511111111111107,
+        0.19511111111111137
+      ],
+      "current_error": 1.2951176800410539e-11,
+      "node_error": 5.339783119403499e-10,
+      "energy_error": 6.326024112534728e-12,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 1.2417383613439854,
+        "ligament": 5.476832126961896,
+        "nerve": 0.0022563888009551553,
+        "dura": 0.00022209816679155542,
+        "fat": 0.27895102472637073,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.009603244486015683,
+      "sensor_direct_w": 4.34354194313771e-05,
+      "position_mm": [
+        -0.4166666666666661,
+        -1.416666666666666,
+        -7.916666666666667
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 8.110991666433044,
+              "nerve_floor_dose": 0.00015514710884598123,
+              "neighbourhood_j": 6.990396755513984,
+              "removed_j": 2.113694511608559,
+              "stored_j": -0.7711279073997038,
+              "solid_vapor_j": 5.647830151305172,
+              "heat_error": 6.0828509926282436e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 6.820889125973764,
+              "nerve_floor_dose": 0.0001485149451930237,
+              "neighbourhood_j": 0.2732780727542839,
+              "removed_j": 1.4488779879096405,
+              "stored_j": -1.1810070360842306,
+              "solid_vapor_j": 0.005407120928893952,
+              "heat_error": 1.3756234509429604e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.4993696713081448,
+              "nerve_floor_dose": 0.00010112796584997397,
+              "neighbourhood_j": 6.717118682759701,
+              "removed_j": 2.070694893056238,
+              "stored_j": -0.926826354307023,
+              "solid_vapor_j": 5.573250144010522,
+              "heat_error": 5.355157128633082e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 8.100145345275976,
+              "nerve_floor_dose": 0.00015511358002390333,
+              "neighbourhood_j": 6.990396755513984,
+              "removed_j": 2.6735925800519915,
+              "stored_j": -0.7862851183830731,
+              "solid_vapor_j": 5.103089293845094,
+              "heat_error": 3.98641148603052e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 6.79816953402419,
+              "nerve_floor_dose": 0.00014847453995321024,
+              "neighbourhood_j": 0.2732780727542839,
+              "removed_j": 1.4610197888257663,
+              "stored_j": -1.192903100347639,
+              "solid_vapor_j": 0.005161384276182853,
+              "heat_error": 1.8052871899625436e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.4853477326165319,
+              "nerve_floor_dose": 0.00010110504547920297,
+              "neighbourhood_j": 6.717118682759701,
+              "removed_j": 2.629681139265824,
+              "stored_j": -0.9426170693827619,
+              "solid_vapor_j": 5.030054612876665,
+              "heat_error": 3.784972168077085e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "gap_mm": 1.3333333333333333,
+      "grid_gap_mm": 1.3333333333333328,
+      "axis": "x",
+      "spacing_mm": 0.8,
+      "fat_relative": 1.0,
+      "areas_mm2": [
+        0.29999999999999927,
+        0.29999999999999927
+      ],
+      "current_error": 4.196337940988899e-12,
+      "node_error": 4.0414743036038494e-10,
+      "energy_error": 2.0250404551535766e-12,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 0.5380144556968441,
+        "ligament": 5.424506793609666,
+        "nerve": 0.01912967926113264,
+        "dura": 0.004012671930899587,
+        "fat": 1.0143363995014578,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.07144858831645884,
+      "sensor_direct_w": 0.00016790727169280372,
+      "position_mm": [
+        -0.4166666666666661,
+        -1.416666666666666,
+        -7.916666666666667
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 22.216611965725292,
+              "nerve_floor_dose": 0.0006910492097706183,
+              "neighbourhood_j": 6.928551411683541,
+              "removed_j": 2.4840633709188293,
+              "stored_j": -0.2914373019544563,
+              "solid_vapor_j": 4.735925342719219,
+              "heat_error": 7.370986530696441e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 21.878033398699664,
+              "nerve_floor_dose": 0.0006641446398270189,
+              "neighbourhood_j": 0.9851404658975451,
+              "removed_j": 1.5848982445304773,
+              "stored_j": -0.7493762513520373,
+              "solid_vapor_j": 0.14961847271913278,
+              "heat_error": 1.7459990875931526e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.6403990594682227,
+              "nerve_floor_dose": 0.00010112562722222375,
+              "neighbourhood_j": 5.943410945785997,
+              "removed_j": 2.343243701020582,
+              "stored_j": -0.7622541325112314,
+              "solid_vapor_j": 4.362421377276686,
+              "heat_error": 6.631363325488647e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 22.214357053944667,
+              "nerve_floor_dose": 0.0006909238288458465,
+              "neighbourhood_j": 6.928551411683541,
+              "removed_j": 3.0446093355412147,
+              "stored_j": -0.30258608103243323,
+              "solid_vapor_j": 4.186528157174807,
+              "heat_error": 6.890270017824935e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 21.87284809914088,
+              "nerve_floor_dose": 0.0006638922523193916,
+              "neighbourhood_j": 0.9851404658975451,
+              "removed_j": 1.603863752141163,
+              "stored_j": -0.7655996755836886,
+              "solid_vapor_j": 0.14687638934009659,
+              "heat_error": 1.6111369100806383e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.6337182388097204,
+              "nerve_floor_dose": 0.00010109573813877591,
+              "neighbourhood_j": 5.943410945785997,
+              "removed_j": 2.9021618461425063,
+              "stored_j": -0.7751893852211179,
+              "solid_vapor_j": 3.8164384848646558,
+              "heat_error": 7.901596300511825e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "gap_mm": 1.3333333333333333,
+      "grid_gap_mm": 1.3333333333333328,
+      "axis": "x",
+      "spacing_mm": 0.8,
+      "fat_relative": 0.25,
+      "areas_mm2": [
+        0.29999999999999927,
+        0.29999999999999927
+      ],
+      "current_error": 1.4303370367365531e-12,
+      "node_error": 4.823437623213723e-10,
+      "energy_error": 3.2143718648570086e-13,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 0.3963660059230389,
+        "ligament": 5.3070717919937795,
+        "nerve": 0.035443388215316854,
+        "dura": 0.01722069590966261,
+        "fat": 1.2438981179581996,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.21544647836327613,
+      "sensor_direct_w": 0.0002150721810547062,
+      "position_mm": [
+        -0.4166666666666661,
+        -1.416666666666666,
+        -7.916666666666667
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 25.03151043662762,
+              "nerve_floor_dose": 0.0011423700294889948,
+              "neighbourhood_j": 6.784553521636723,
+              "removed_j": 2.759194364391201,
+              "stored_j": -0.050127839007519714,
+              "solid_vapor_j": 4.075486996253098,
+              "heat_error": 8.378358086427913e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 24.706974631247455,
+              "nerve_floor_dose": 0.0011048589010983331,
+              "neighbourhood_j": 1.1772887340282592,
+              "removed_j": 1.6401449618346153,
+              "stored_j": -0.6406150870785104,
+              "solid_vapor_j": 0.17775885927217766,
+              "heat_error": 1.424885922413734e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.7214669668711622,
+              "nerve_floor_dose": 0.00010139994565557279,
+              "neighbourhood_j": 5.6072647876084645,
+              "removed_j": 2.573964584922573,
+              "stored_j": -0.613359666761164,
+              "solid_vapor_j": 3.646659869447094,
+              "heat_error": 6.890304403376295e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 25.030822475942628,
+              "nerve_floor_dose": 0.001142291234489849,
+              "neighbourhood_j": 6.784553521636723,
+              "removed_j": 3.3543215507817443,
+              "stored_j": -0.05574068891439679,
+              "solid_vapor_j": 3.4859726597694367,
+              "heat_error": 9.028826316770705e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 24.702415546768535,
+              "nerve_floor_dose": 0.0011045030675193577,
+              "neighbourhood_j": 1.1772887340282592,
+              "removed_j": 1.6594243166684908,
+              "stored_j": -0.6570395931196055,
+              "solid_vapor_j": 0.17490401047940063,
+              "heat_error": 1.612388984824759e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.718771204039264,
+              "nerve_floor_dose": 0.00010139125769017693,
+              "neighbourhood_j": 5.6072647876084645,
+              "removed_j": 3.168079636272209,
+              "stored_j": -0.6194567524006735,
+              "solid_vapor_j": 3.0586419037369836,
+              "heat_error": 9.701865395558577e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "gap_mm": 1.3333333333333333,
+      "grid_gap_mm": 1.3333333333333328,
+      "axis": "x",
+      "spacing_mm": 0.8,
+      "fat_relative": 4.0,
+      "areas_mm2": [
+        0.29999999999999927,
+        0.29999999999999927
+      ],
+      "current_error": 8.754691854019122e-12,
+      "node_error": 3.924591614586713e-10,
+      "energy_error": 4.2059719830895126e-12,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 0.6634551059433719,
+        "ligament": 5.861277916036528,
+        "nerve": 0.004585810663570877,
+        "dura": 0.00048226496804626103,
+        "fat": 0.47019890238848816,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.021697748924529137,
+      "sensor_direct_w": 8.218486775490507e-05,
+      "position_mm": [
+        -0.4166666666666661,
+        -1.416666666666666,
+        -7.916666666666667
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 12.372982800294523,
+              "nerve_floor_dose": 0.00021911387251493186,
+              "neighbourhood_j": 6.978302251075472,
+              "removed_j": 2.2909818853871626,
+              "stored_j": -0.5815276827026157,
+              "solid_vapor_j": 5.268848048390977,
+              "heat_error": 7.445713252739901e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 11.403255087151933,
+              "nerve_floor_dose": 0.00021154134631066345,
+              "neighbourhood_j": 0.4573723687844887,
+              "removed_j": 1.4805085018894184,
+              "stored_j": -1.0449345013625737,
+              "solid_vapor_j": 0.021798368257672122,
+              "heat_error": 1.8974637385815336e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.5537487531072713,
+              "nerve_floor_dose": 0.00010101976107593267,
+              "neighbourhood_j": 6.520929882290983,
+              "removed_j": 2.2280709655582447,
+              "stored_j": -0.8332732384982334,
+              "solid_vapor_j": 5.126132155231022,
+              "heat_error": 7.678515075982263e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 12.365706265562999,
+              "nerve_floor_dose": 0.00021907755157008724,
+              "neighbourhood_j": 6.978302251075472,
+              "removed_j": 2.8323098501958106,
+              "stored_j": -0.5972262453266032,
+              "solid_vapor_j": 4.743218646206306,
+              "heat_error": 5.966116388413382e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 11.387489764309116,
+              "nerve_floor_dose": 0.00021148281208529263,
+              "neighbourhood_j": 0.4573723687844887,
+              "removed_j": 1.4954708283250464,
+              "stored_j": -1.058658416154275,
+              "solid_vapor_j": 0.020559956613743522,
+              "heat_error": 1.7578410128130387e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.5446013171327522,
+              "nerve_floor_dose": 0.00010098458046033253,
+              "neighbourhood_j": 6.520929882290983,
+              "removed_j": 2.768321897776156,
+              "stored_j": -0.8495660657302488,
+              "solid_vapor_j": 4.6021740502451225,
+              "heat_error": 7.116672509446975e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "gap_mm": 1.3333333333333333,
+      "grid_gap_mm": 1.3333333333333328,
+      "axis": "y",
+      "spacing_mm": 0.4,
+      "fat_relative": 1.0,
+      "areas_mm2": [
+        0.09999999999999983,
+        0.18666666666666704
+      ],
+      "current_error": 4.579778108718426e-12,
+      "node_error": 4.036311055699647e-10,
+      "energy_error": 1.7391327338853692e-12,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 1.3993944416833133,
+        "ligament": 5.326027341188778,
+        "nerve": 0.0035252320029374668,
+        "dura": 0.0007053547954006969,
+        "fat": 0.27034763032956755,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.011945863419528635,
+      "sensor_direct_w": 3.2196942273995716e-05,
+      "position_mm": [
+        -0.4166666666666661,
+        -1.416666666666666,
+        -7.916666666666667
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 6.6707972558794,
+              "nerve_floor_dose": 0.0001490328901942464,
+              "neighbourhood_j": 6.9880541365804705,
+              "removed_j": 2.1032163126250443,
+              "stored_j": -0.7917707281288165,
+              "solid_vapor_j": 5.676608552084284,
+              "heat_error": 5.894240858550194e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 5.500056342365916,
+              "nerve_floor_dose": 0.00014274257758831798,
+              "neighbourhood_j": 0.2655666543977773,
+              "removed_j": 1.4434680169168845,
+              "stored_j": -1.1886680401389176,
+              "solid_vapor_j": 0.010766677619835538,
+              "heat_error": 1.7434146909432068e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.1886767693001374,
+              "nerve_floor_dose": 9.976306798210984e-05,
+              "neighbourhood_j": 6.722487482182694,
+              "removed_j": 2.063791169569831,
+              "stored_j": -0.9478561346693579,
+              "solid_vapor_j": 5.606552447282253,
+              "heat_error": 4.789368191382011e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 6.649645520006217,
+              "nerve_floor_dose": 0.00014897137904817018,
+              "neighbourhood_j": 6.9880541365804705,
+              "removed_j": 2.621258266592222,
+              "stored_j": -0.8184586650597295,
+              "solid_vapor_j": 5.185254535048006,
+              "heat_error": 4.0830725084835575e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 5.476541241052473,
+              "nerve_floor_dose": 0.00014268030863171248,
+              "neighbourhood_j": 0.2655666543977773,
+              "removed_j": 1.4552579304506843,
+              "stored_j": -1.200250576278479,
+              "solid_vapor_j": 0.010559300225605243,
+              "heat_error": 2.2844225754072335e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.1629285289597249,
+              "nerve_floor_dose": 9.97220197882629e-05,
+              "neighbourhood_j": 6.722487482182694,
+              "removed_j": 2.5800161528796397,
+              "stored_j": -0.9762462642714135,
+              "solid_vapor_j": 5.118717593574494,
+              "heat_error": 3.8810397412923195e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "gap_mm": 1.3333333333333333,
+      "grid_gap_mm": 1.3333333333333328,
+      "axis": "y",
+      "spacing_mm": 0.4,
+      "fat_relative": 0.25,
+      "areas_mm2": [
+        0.09999999999999983,
+        0.18666666666666704
+      ],
+      "current_error": 8.388910433323047e-13,
+      "node_error": 3.8254502159998344e-10,
+      "energy_error": 2.346230814083494e-13,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 1.3833750043894426,
+        "ligament": 5.334504836002523,
+        "nerve": 0.0030697768027799915,
+        "dura": 0.0015675671496938209,
+        "fat": 0.277482815655563,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.03129082618892998,
+      "sensor_direct_w": 1.6887071191756472e-05,
+      "position_mm": [
+        -0.4166666666666661,
+        -1.416666666666666,
+        -7.916666666666667
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 6.389722471187142,
+              "nerve_floor_dose": 0.0001474548422015706,
+              "neighbourhood_j": 6.968709173811068,
+              "removed_j": 2.1736014140534845,
+              "stored_j": -0.7373527525692605,
+              "solid_vapor_j": 5.532460512326881,
+              "heat_error": 5.257409786925262e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 5.214460419132571,
+              "nerve_floor_dose": 0.00014176698416105559,
+              "neighbourhood_j": 0.2668917355267803,
+              "removed_j": 1.4454647169412174,
+              "stored_j": -1.1843792364593615,
+              "solid_vapor_j": 0.0058062550449552155,
+              "heat_error": 2.1294235435320008e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.2445638020526104,
+              "nerve_floor_dose": 9.994226020015754e-05,
+              "neighbourhood_j": 6.701817438284288,
+              "removed_j": 2.1327832726836427,
+              "stored_j": -0.8965631235571383,
+              "solid_vapor_j": 5.465597289157826,
+              "heat_error": 6.361343700899176e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 6.373055917314588,
+              "nerve_floor_dose": 0.00014739469231170958,
+              "neighbourhood_j": 6.968709173811068,
+              "removed_j": 2.7037730189789433,
+              "stored_j": -0.7606553380315683,
+              "solid_vapor_j": 5.025591492863726,
+              "heat_error": 4.7316688082327355e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 5.190871674421061,
+              "nerve_floor_dose": 0.0001417062070846676,
+              "neighbourhood_j": 0.2668917355267803,
+              "removed_j": 1.4572213997751458,
+              "stored_j": -1.1958871403606033,
+              "solid_vapor_j": 0.005557476112259236,
+              "heat_error": 1.4685768521303652e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.223712692352521,
+              "nerve_floor_dose": 9.9904561936364e-05,
+              "neighbourhood_j": 6.701817438284288,
+              "removed_j": 2.6613800429301118,
+              "stored_j": -0.9217362787299038,
+              "solid_vapor_j": 4.9621736740841,
+              "heat_error": 2.899049863691031e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "gap_mm": 1.3333333333333333,
+      "grid_gap_mm": 1.3333333333333328,
+      "axis": "y",
+      "spacing_mm": 0.4,
+      "fat_relative": 4.0,
+      "areas_mm2": [
+        0.09999999999999983,
+        0.18666666666666704
+      ],
+      "current_error": 1.1574193130848984e-11,
+      "node_error": 4.668260210456663e-10,
+      "energy_error": 4.313692994901093e-12,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 1.4234791030840006,
+        "ligament": 5.444358004025168,
+        "nerve": 0.0010880905974228754,
+        "dura": 0.00014795653128066936,
+        "fat": 0.1309268457621264,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.003957560952982497,
+      "sensor_direct_w": 2.4760739651518846e-05,
+      "position_mm": [
+        -0.4166666666666661,
+        -1.416666666666666,
+        -7.916666666666667
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 4.068878297395948,
+              "nerve_floor_dose": 0.00012008881875373467,
+              "neighbourhood_j": 6.9960424390470175,
+              "removed_j": 2.0515731983760417,
+              "stored_j": -0.8912604784065034,
+              "solid_vapor_j": 5.8357297190775,
+              "heat_error": 3.031036468845237e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 2.8055553500659087,
+              "nerve_floor_dose": 0.000114943126367002,
+              "neighbourhood_j": 0.12858160260657134,
+              "removed_j": 1.4142103293960733,
+              "stored_j": -1.2856287267894786,
+              "solid_vapor_j": 0.0,
+              "heat_error": 1.6505634704784054e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.1328197642666424,
+              "nerve_floor_dose": 9.981580454267726e-05,
+              "neighbourhood_j": 6.867460836440445,
+              "removed_j": 2.031253125424267,
+              "stored_j": -0.9701200953477405,
+              "solid_vapor_j": 5.80632780636396,
+              "heat_error": 6.013910745133956e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 4.04224947842696,
+              "nerve_floor_dose": 0.00012003467222929452,
+              "neighbourhood_j": 6.9960424390470175,
+              "removed_j": 2.5623827630495404,
+              "stored_j": -0.9185281088465855,
+              "solid_vapor_j": 5.352187784844091,
+              "heat_error": 4.030802424537645e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 2.7818360101565744,
+              "nerve_floor_dose": 0.00011489220978299059,
+              "neighbourhood_j": 0.12858160260657134,
+              "removed_j": 1.42386018540289,
+              "stored_j": -1.2952785827962998,
+              "solid_vapor_j": 0.0,
+              "heat_error": 1.3274861666909368e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.104963482094476,
+              "nerve_floor_dose": 9.97756851364752e-05,
+              "neighbourhood_j": 6.867460836440445,
+              "removed_j": 2.5412471467338946,
+              "stored_j": -0.9976793700377008,
+              "solid_vapor_j": 5.323893059744283,
+              "heat_error": 4.6397644727243164e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "gap_mm": 1.3333333333333333,
+      "grid_gap_mm": 1.3333333333333328,
+      "axis": "y",
+      "spacing_mm": 0.8,
+      "fat_relative": 1.0,
+      "areas_mm2": [
+        0.10000000000000026,
+        0.28222222222222243
+      ],
+      "current_error": 4.104292961141581e-12,
+      "node_error": 4.043471199095736e-10,
+      "energy_error": 1.311850724982163e-12,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 0.1929658789826567,
+        "ligament": 6.369363982410141,
+        "nerve": 0.00685234155707541,
+        "dura": 0.0015311308587822195,
+        "fat": 0.42928666619134775,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.02532794820428297,
+      "sensor_direct_w": 5.545376030749295e-05,
+      "position_mm": [
+        -0.4166666666666661,
+        -1.416666666666666,
+        -7.916666666666667
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 9.197660856802159,
+              "nerve_floor_dose": 0.00020192509023063486,
+              "neighbourhood_j": 6.974672051795716,
+              "removed_j": 2.312456003870328,
+              "stored_j": -0.6029784239312923,
+              "solid_vapor_j": 5.265194471856708,
+              "heat_error": 3.915809403360717e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 8.09143928908918,
+              "nerve_floor_dose": 0.00019248217453162763,
+              "neighbourhood_j": 0.418456272782173,
+              "removed_j": 1.4723980996541683,
+              "stored_j": -1.0716802297748922,
+              "solid_vapor_j": 0.017738402902925946,
+              "heat_error": 1.9757776581594284e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.082638581091473,
+              "nerve_floor_dose": 9.961427239338278e-05,
+              "neighbourhood_j": 6.556215779013544,
+              "removed_j": 2.2514565083670095,
+              "stored_j": -0.8546654883515178,
+              "solid_vapor_j": 5.159424758998088,
+              "heat_error": 5.401914104003338e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 9.145039049338024,
+              "nerve_floor_dose": 0.0002017642713755361,
+              "neighbourhood_j": 6.974672051795716,
+              "removed_j": 2.7924909687643495,
+              "stored_j": -0.6307534986515868,
+              "solid_vapor_j": 4.812934581682992,
+              "heat_error": 5.507601843751252e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 8.067290017990928,
+              "nerve_floor_dose": 0.00019238322622023267,
+              "neighbourhood_j": 0.418456272782173,
+              "removed_j": 1.4851770238422988,
+              "stored_j": -1.0841424567781262,
+              "solid_vapor_j": 0.017421705718030315,
+              "heat_error": 2.01484264031931e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.019907754733488,
+              "nerve_floor_dose": 9.953914863513409e-05,
+              "neighbourhood_j": 6.556215779013544,
+              "removed_j": 2.727773092409475,
+              "stored_j": -0.8859251901800332,
+              "solid_vapor_j": 4.71436787678413,
+              "heat_error": 4.216541103124862e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "gap_mm": 1.3333333333333333,
+      "grid_gap_mm": 1.3333333333333328,
+      "axis": "y",
+      "spacing_mm": 0.8,
+      "fat_relative": 0.25,
+      "areas_mm2": [
+        0.10000000000000026,
+        0.28222222222222243
+      ],
+      "current_error": 9.360302184899253e-13,
+      "node_error": 4.042485933885171e-10,
+      "energy_error": 1.8649762990972354e-13,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 0.23027583039532137,
+        "ligament": 6.320217226518021,
+        "nerve": 0.005827353523497721,
+        "dura": 0.003291886428780136,
+        "fat": 0.4403877031343761,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.0637861871472758,
+      "sensor_direct_w": 2.866085936617545e-05,
+      "position_mm": [
+        -0.4166666666666661,
+        -1.416666666666666,
+        -7.916666666666667
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 8.859510442516438,
+              "nerve_floor_dose": 0.00019703823235625811,
+              "neighbourhood_j": 6.936213812852725,
+              "removed_j": 2.4509822949974036,
+              "stored_j": -0.5072940186153106,
+              "solid_vapor_j": 4.992525536470688,
+              "heat_error": 8.051109675305377e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 7.593470959743129,
+              "nerve_floor_dose": 0.0001876112249212997,
+              "neighbourhood_j": 0.4181884949661464,
+              "removed_j": 1.475153187315593,
+              "stored_j": -1.0666693576285575,
+              "solid_vapor_j": 0.009704665279134408,
+              "heat_error": 1.589664866665648e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.3073954222010542,
+              "nerve_floor_dose": 0.00010018248319267046,
+              "neighbourhood_j": 6.518025317886578,
+              "removed_j": 2.3894753555414128,
+              "stored_j": -0.7587961092922376,
+              "solid_vapor_j": 4.887346071637438,
+              "heat_error": 5.399498799742141e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 8.842264443036797,
+              "nerve_floor_dose": 0.00019696306930312967,
+              "neighbourhood_j": 6.936213812852725,
+              "removed_j": 2.99802149249829,
+              "stored_j": -0.5233562176272757,
+              "solid_vapor_j": 4.4615485379817565,
+              "heat_error": 6.626559454426294e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 7.56897912418512,
+              "nerve_floor_dose": 0.00018751660988122564,
+              "neighbourhood_j": 0.4181884949661464,
+              "removed_j": 1.4878685452676523,
+              "stored_j": -1.0791975937171554,
+              "solid_vapor_j": 0.009517543415674736,
+              "heat_error": 1.6976841545604688e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 1.2819165240600512,
+              "nerve_floor_dose": 0.00010014001457918557,
+              "neighbourhood_j": 6.518025317886578,
+              "removed_j": 2.9349715816353967,
+              "stored_j": -0.7763805813456051,
+              "solid_vapor_j": 4.359434317596819,
+              "heat_error": 5.041803295658276e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "gap_mm": 1.3333333333333333,
+      "grid_gap_mm": 1.3333333333333328,
+      "axis": "y",
+      "spacing_mm": 0.8,
+      "fat_relative": 4.0,
+      "areas_mm2": [
+        0.10000000000000026,
+        0.28222222222222243
+      ],
+      "current_error": 9.369285950809233e-12,
+      "node_error": 4.574829030055625e-10,
+      "energy_error": 2.9444745002958326e-12,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 0.17320859288829296,
+        "ligament": 6.61668931258295,
+        "nerve": 0.002156221177689969,
+        "dura": 0.0003247010451417463,
+        "fat": 0.2076211723059238,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.00854979774954856,
+      "sensor_direct_w": 4.314550425601871e-05,
+      "position_mm": [
+        -0.4166666666666661,
+        -1.416666666666666,
+        -7.916666666666667
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 5.228520760279963,
+              "nerve_floor_dose": 0.00013675363490482135,
+              "neighbourhood_j": 6.9914502022504506,
+              "removed_j": 2.212498587394414,
+              "stored_j": -0.7747493823911883,
+              "solid_vapor_j": 5.553700997247265,
+              "heat_error": 5.7960994109311365e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 4.151788370827205,
+              "nerve_floor_dose": 0.0001309878461231385,
+              "neighbourhood_j": 0.20232638698578065,
+              "removed_j": 1.429455542870051,
+              "stored_j": -1.2278664516862061,
+              "solid_vapor_j": 0.0007372958019668022,
+              "heat_error": 2.1750249830532673e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 0.9374357444487771,
+              "nerve_floor_dose": 9.949510891308203e-05,
+              "neighbourhood_j": 6.789123815264671,
+              "removed_j": 2.1818363970298225,
+              "stored_j": -0.9022866351325376,
+              "solid_vapor_j": 5.509574053367427,
+              "heat_error": 5.985185100015241e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 5.166084673574446,
+              "nerve_floor_dose": 0.00013662958451848937,
+              "neighbourhood_j": 6.9914502022504506,
+              "removed_j": 2.656228710977658,
+              "stored_j": -0.8096886091764487,
+              "solid_vapor_j": 5.144910100449278,
+              "heat_error": 5.2244293320447784e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 4.128437221275249,
+              "nerve_floor_dose": 0.00013092465538618302,
+              "neighbourhood_j": 0.20232638698578065,
+              "removed_j": 1.4396282440135115,
+              "stored_j": -1.2379285674956908,
+              "solid_vapor_j": 0.000626710467989759,
+              "heat_error": 2.0724529132857395e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 0.8730306681973872,
+              "nerve_floor_dose": 9.942201235565388e-05,
+              "neighbourhood_j": 6.789123815264671,
+              "removed_j": 2.6241504543242633,
+              "stored_j": -0.93765215824346,
+              "solid_vapor_j": 5.102625519183902,
+              "heat_error": 5.0367131442751204e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "gap_mm": 2.0,
+      "grid_gap_mm": 1.999999999999999,
+      "axis": "x",
+      "spacing_mm": 0.4,
+      "fat_relative": 1.0,
+      "areas_mm2": [
+        0.19511111111111107,
+        0.19511111111111137
+      ],
+      "current_error": 5.5350518464273045e-12,
+      "node_error": 5.351448779102781e-10,
+      "energy_error": 2.719299119342478e-12,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 1.1004231514809242,
+        "ligament": 5.244873376677266,
+        "nerve": 0.002782138893755175,
+        "dura": 0.0020286928794427312,
+        "fat": 0.6498926400686131,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.034807078224714516,
+      "sensor_direct_w": 1.1425229327489947e-05,
+      "position_mm": [
+        -0.4166666666666661,
+        -1.416666666666666,
+        -8.583333333333334
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 1.5739909305977733,
+              "nerve_floor_dose": 0.00010758182379529047,
+              "neighbourhood_j": 6.965192921775285,
+              "removed_j": 2.2399112466715976,
+              "stored_j": -0.5563430790635098,
+              "solid_vapor_j": 5.281624754167248,
+              "heat_error": 7.300331103373373e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 1.5581227663561208,
+              "nerve_floor_dose": 0.00010755292841775433,
+              "neighbourhood_j": 0.6288562839263105,
+              "removed_j": 1.525093293362433,
+              "stored_j": -0.9499876329244032,
+              "solid_vapor_j": 0.053750623488310535,
+              "heat_error": 1.953236019010842e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 0.02173840529962945,
+              "nerve_floor_dose": 9.664325346665365e-05,
+              "neighbourhood_j": 6.336336637848974,
+              "removed_j": 2.137002306432296,
+              "stored_j": -0.8763199439199003,
+              "solid_vapor_j": 5.075654275336628,
+              "heat_error": 7.884687787846483e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 1.5738659112261573,
+              "nerve_floor_dose": 0.00010758171793028635,
+              "neighbourhood_j": 6.965192921775285,
+              "removed_j": 2.8082502142479,
+              "stored_j": -0.569503425516966,
+              "solid_vapor_j": 4.7264461330444085,
+              "heat_error": 8.320464707338211e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 1.5579394881088007,
+              "nerve_floor_dose": 0.00010755274425852589,
+              "neighbourhood_j": 0.6288562839263105,
+              "removed_j": 1.5411898313177115,
+              "stored_j": -0.964790041364569,
+              "solid_vapor_j": 0.05245649397319967,
+              "heat_error": 2.0485450021289057e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 0.021550589564363065,
+              "nerve_floor_dose": 9.664310308289945e-05,
+              "neighbourhood_j": 6.336336637848974,
+              "removed_j": 2.7038369999656493,
+              "stored_j": -0.8907421948803234,
+              "solid_vapor_j": 4.523241832763688,
+              "heat_error": 6.307750230277186e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "gap_mm": 2.0,
+      "grid_gap_mm": 1.999999999999999,
+      "axis": "x",
+      "spacing_mm": 0.8,
+      "fat_relative": 1.0,
+      "areas_mm2": [
+        0.29999999999999927,
+        0.29999999999999927
+      ],
+      "current_error": 4.196337940988899e-12,
+      "node_error": 4.0414743036038494e-10,
+      "energy_error": 2.0250404551535766e-12,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 0.5380144556968441,
+        "ligament": 5.424506793609666,
+        "nerve": 0.0053723778409869825,
+        "dura": 0.004012671930899587,
+        "fat": 1.0280937009216033,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.07065968676801582,
+      "sensor_direct_w": 2.0895214988548156e-05,
+      "position_mm": [
+        -0.4166666666666661,
+        -1.416666666666666,
+        -8.583333333333334
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 2.721653922843821,
+              "nerve_floor_dose": 0.00011775352880313901,
+              "neighbourhood_j": 6.929340313231985,
+              "removed_j": 2.4790356409466536,
+              "stored_j": -0.28584534078230545,
+              "solid_vapor_j": 4.7361500130676895,
+              "heat_error": 7.586445150574786e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 2.7097919530567225,
+              "nerve_floor_dose": 0.00011772474339359421,
+              "neighbourhood_j": 0.9858266624880425,
+              "removed_j": 1.5798876850464174,
+              "stored_j": -0.7438725765699583,
+              "solid_vapor_j": 0.1498115540116066,
+              "heat_error": 1.4669337484182763e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 0.02329717716714441,
+              "nerve_floor_dose": 9.664416425175574e-05,
+              "neighbourhood_j": 5.943513650743942,
+              "removed_j": 2.338369816754263,
+              "stored_j": -0.7572779339226497,
+              "solid_vapor_j": 4.362421767912387,
+              "heat_error": 9.918853740702146e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 2.7215935461427776,
+              "nerve_floor_dose": 0.00011775343707665683,
+              "neighbourhood_j": 6.929340313231985,
+              "removed_j": 3.0395816361035854,
+              "stored_j": -0.29699365523496557,
+              "solid_vapor_j": 4.186752332363415,
+              "heat_error": 7.225948812902278e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 2.7096853704932826,
+              "nerve_floor_dose": 0.00011772457334772464,
+              "neighbourhood_j": 0.9858266624880425,
+              "removed_j": 1.5988534188077765,
+              "stored_j": -0.7600955927106078,
+              "solid_vapor_j": 0.14706883639090015,
+              "heat_error": 1.650905086105115e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 0.023196228225316418,
+              "nerve_floor_dose": 9.6644055240412e-05,
+              "neighbourhood_j": 5.943513650743942,
+              "removed_j": 2.897287964826904,
+              "stored_j": -0.770213186387961,
+              "solid_vapor_j": 3.816438872305054,
+              "heat_error": 9.358466523713324e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "gap_mm": 2.0,
+      "grid_gap_mm": 1.999999999999999,
+      "axis": "y",
+      "spacing_mm": 0.4,
+      "fat_relative": 1.0,
+      "areas_mm2": [
+        0.09999999999999983,
+        0.18666666666666704
+      ],
+      "current_error": 4.579778108718426e-12,
+      "node_error": 4.036311055699647e-10,
+      "energy_error": 1.7391327338853692e-12,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 1.3993944416833133,
+        "ligament": 5.326027341188778,
+        "nerve": 0.0009301790300127292,
+        "dura": 0.0007053547954006969,
+        "fat": 0.27294268330249233,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.011899419663886412,
+      "sensor_direct_w": 4.078830370091932e-06,
+      "position_mm": [
+        -0.4166666666666661,
+        -1.416666666666666,
+        -8.583333333333334
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 0.5864754945664288,
+              "nerve_floor_dose": 0.00010063838420710779,
+              "neighbourhood_j": 6.988100580336114,
+              "removed_j": 2.0983259291337686,
+              "stored_j": -0.7868385499220518,
+              "solid_vapor_j": 5.676613201124443,
+              "heat_error": 6.6091318082008905e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 0.5701761297643415,
+              "nerve_floor_dose": 0.00010061793484136873,
+              "neighbourhood_j": 0.2656119130793012,
+              "removed_j": 1.4385816253515322,
+              "stored_j": -1.1837366697691778,
+              "solid_vapor_j": 0.01076695749698011,
+              "heat_error": 2.3166921385029158e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 0.014391611834383866,
+              "nerve_floor_dose": 9.66346158943219e-05,
+              "neighbourhood_j": 6.722488667256811,
+              "removed_j": 2.0589302095419355,
+              "stored_j": -0.9429940968210898,
+              "solid_vapor_j": 5.606552554535994,
+              "heat_error": 4.244370373109105e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 0.5862219691633612,
+              "nerve_floor_dose": 0.00010063820918514614,
+              "neighbourhood_j": 6.988100580336114,
+              "removed_j": 2.616367940949773,
+              "stored_j": -0.8135259513794628,
+              "solid_vapor_j": 5.185258590765836,
+              "heat_error": 4.734426151066984e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 0.5699428660723314,
+              "nerve_floor_dose": 0.0001006177673669171,
+              "neighbourhood_j": 0.2656119130793012,
+              "removed_j": 1.4503716711570456,
+              "stored_j": -1.195319337814735,
+              "solid_vapor_j": 0.010559579737019925,
+              "heat_error": 2.0128400159611646e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 0.01411420940380026,
+              "nerve_floor_dose": 9.663439726722935e-05,
+              "neighbourhood_j": 6.722488667256811,
+              "removed_j": 2.5751552066767736,
+              "stored_j": -0.9713842272837098,
+              "solid_vapor_j": 5.118717687863792,
+              "heat_error": 6.655569106470698e-15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "gap_mm": 2.0,
+      "grid_gap_mm": 1.999999999999999,
+      "axis": "y",
+      "spacing_mm": 0.8,
+      "fat_relative": 1.0,
+      "areas_mm2": [
+        0.10000000000000026,
+        0.28222222222222243
+      ],
+      "current_error": 4.104292961141581e-12,
+      "node_error": 4.043471199095736e-10,
+      "energy_error": 1.311850724982163e-12,
+      "tissue_j": {
+        "void": 0.0,
+        "water": 0.0,
+        "blood": 0.0,
+        "vessel": 0.1929658789826567,
+        "ligament": 6.369363982410141,
+        "nerve": 0.001899570917421703,
+        "dura": 0.0015311308587822195,
+        "fat": 0.43423943683100136,
+        "cortical": 0.0,
+        "cancellous": 0.0
+      },
+      "exterior_j": 0.025230416066035488,
+      "sensor_direct_w": 7.958391009816485e-06,
+      "position_mm": [
+        -0.4166666666666661,
+        -1.416666666666666,
+        -8.583333333333334
+      ],
+      "cases": [
+        {
+          "covered": true,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 1.0506255690128157,
+              "nerve_floor_dose": 0.0001046069777156867,
+              "neighbourhood_j": 6.974769583933965,
+              "removed_j": 2.3075342928563436,
+              "stored_j": -0.5979705958715897,
+              "solid_vapor_j": 5.265205886949274,
+              "heat_error": 8.945748419798196e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 1.0352601648076671,
+              "nerve_floor_dose": 0.00010458484411953726,
+              "neighbourhood_j": 0.41855141580728633,
+              "removed_j": 1.4674840697595295,
+              "stored_j": -1.0666717689781622,
+              "solid_vapor_j": 0.01773911502594681,
+              "heat_error": 1.8939721462635602e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 0.013143596651779887,
+              "nerve_floor_dose": 9.663421057568194e-05,
+              "neighbourhood_j": 6.556218168126678,
+              "removed_j": 2.2465920823152246,
+              "stored_j": -0.8497987653408313,
+              "solid_vapor_j": 5.159424851152333,
+              "heat_error": 7.33237603348474e-15
+            }
+          }
+        },
+        {
+          "covered": false,
+          "parts": {
+            "all": {
+              "sensor_floor_rise_c": 1.0501170686752062,
+              "nerve_floor_dose": 0.00010460670722508346,
+              "neighbourhood_j": 6.974769583933965,
+              "removed_j": 2.7875694710025702,
+              "stored_j": -0.6257444728609683,
+              "solid_vapor_j": 4.812944585792412,
+              "heat_error": 6.924200289345579e-15
+            },
+            "deep": {
+              "sensor_floor_rise_c": 1.035020813111501,
+              "nerve_floor_dose": 0.00010458466248533752,
+              "neighbourhood_j": 0.41855141580728633,
+              "removed_j": 1.4802632208344453,
+              "stored_j": -1.079134187474315,
+              "solid_vapor_j": 0.017422382447188793,
+              "heat_error": 2.2120822750753472e-14
+            },
+            "remainder": {
+              "sensor_floor_rise_c": 0.012596808089071487,
+              "nerve_floor_dose": 9.663385170408926e-05,
+              "neighbourhood_j": 6.556218168126678,
+              "removed_j": 2.722908683063126,
+              "stored_j": -0.8810584643645744,
+              "solid_vapor_j": 4.714367949428168,
+              "heat_error": 6.3502101906623034e-15
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
