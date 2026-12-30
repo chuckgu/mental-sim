@@ -102,6 +102,13 @@
   text-align: center;
   text-wrap: balance;
 }
+.view .mode {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  color: var(--screen-muted);
+  font-size: 11.5px;
+}
 .eyeFoot {
   height: 44px;
   padding: 0 16px;

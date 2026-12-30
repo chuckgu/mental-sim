@@ -1,6 +1,21 @@
 // Finished closed-loop episodes: what a policy saw, what it did, which instructions it kept.
 import { L, lang, openers as policies, directives } from "./locales.js";
-import { $, all, html, icon, btn, tool, options, fmt, modal, safe, warn, api, local, file } from "./ui.js";
+import {
+  $,
+  all,
+  html,
+  icon,
+  btn,
+  tool,
+  options,
+  fmt,
+  modal,
+  safe,
+  warn,
+  api,
+  local,
+  file,
+} from "./ui.js";
 import { bindTheme, onLook } from "./appearance.js";
 
 const nav = [
@@ -73,6 +88,7 @@ let board,
   k = 0,
   playing = false,
   sequence = 0,
+  look = "seen",
   timer;
 const chosen = { case: null, a: "careful", b: null };
 const shown = { a: null, b: null };
@@ -111,7 +127,10 @@ function verdict(e) {
   return verdicts[e.verdict] || e.verdict;
 }
 // Policies of this computer first, then the published ones in a fixed order.
-const listed = () => [...board.mine, ...Object.keys(policies).filter((p) => !board.mine.includes(p) && board.policies[p])];
+const listed = () => [
+  ...board.mine,
+  ...Object.keys(policies).filter((p) => !board.mine.includes(p) && board.policies[p]),
+];
 const named = (p) => policies[p] || html(p);
 const line = (c, p) => board.episodes.find((e) => e.case === c && e.policy === p);
 const bleed = (c) => {
@@ -121,7 +140,9 @@ const bleed = (c) => {
 const order = () =>
   Object.keys(board.cases).sort((x, y) => {
     const [a, b] = [board.cases[x], board.cases[y]];
-    return (a.below < b.below ? 1 : a.below > b.below ? -1 : 0) || bleed(x) - bleed(y) || (x < y ? -1 : 1);
+    return (
+      (a.below < b.below ? 1 : a.below > b.below ? -1 : 0) || bleed(x) - bleed(y) || (x < y ? -1 : 1)
+    );
   });
 
 function layout() {
@@ -144,9 +165,11 @@ function layout() {
   <div class="stage panel" id="stage">
    ${["a", "b"]
      .map(
-       (x) => `<section class="eye" id="eye-${x}" aria-label="${L("정책 ", "Policy ") + x.toUpperCase()}">
+       (
+         x,
+       ) => `<section class="eye" id="eye-${x}" aria-label="${L("정책 ", "Policy ") + x.toUpperCase()}">
     <div class="eyeHead row"><i class="key ${x}"></i><b>${x.toUpperCase()}</b><select id="policy-${x}" aria-label="${L("정책 ", "Policy ") + x.toUpperCase()}"></select><span class="verdict" id="verdict-${x}"></span></div>
-    <div class="view"><img id="image-${x}" alt="${L("정책이 받은 내시경 화면", "Endoscope picture the policy received")}"><p class="blank" id="blank-${x}"></p></div>
+    <div class="view"><img id="image-${x}" alt="${L("정책이 받은 내시경 화면", "Endoscope picture the policy received")}"><p class="blank" id="blank-${x}"></p><p class="mode" id="mode-${x}" hidden>${L("정책이 보지 못한 그림", "Not shown to the policy")}</p></div>
     <div class="eyeFoot row"><strong id="note-${x}"></strong><span id="read-${x}"></span></div>
    </section>`,
      )
@@ -162,7 +185,12 @@ function layout() {
     <div class="row transport">${tool("start", "skip-back", L("처음", "Start"), "ghost")}${tool("prev", "step-back", L("0.1초 전", "Previous step"), "ghost")}${tool("play", "play", L("재생", "Play"), "primary")}${tool("next", "step-forward", L("0.1초 후", "Next step"), "ghost")}${tool("end", "skip-forward", L("끝", "End"), "ghost")}
      <output id="clock"></output>
      <select id="speed" aria-label="${L("재생 속도", "Playback speed")}"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
-    <div class="row pathControls"><label>${L("숨은 조건", "Hidden case")}<select id="case"></select></label></div>
+    <div class="row pathControls"><div class="chips" id="looks" role="group" aria-label="${L("내시경 화면", "Endoscope picture")}" hidden>${[
+      ["seen", L("정책이 본 화면", "As the policy saw it")],
+      ["lit", L("조명까지 계산", "Fully lit")],
+    ]
+      .map(([key, text]) => `<button data-look="${key}">${text}</button>`)
+      .join("")}</div><label>${L("숨은 조건", "Hidden case")}<select id="case"></select></label></div>
    </div>
    <div id="chart" tabindex="0" role="slider" aria-label="${L("시각", "Time")}" aria-valuemin="0"></div>
    <div id="tip" hidden></div>
@@ -191,9 +219,7 @@ function drawMatrix() {
       outcomes,
     )
       .map(([key, t], i) => `<th class="${i ? "" : "group"}">${t}</th>`)
-      .join(
-        "",
-      )}${Object.entries(rules)
+      .join("")}${Object.entries(rules)
       .map(([key, r], i) => `<th class="ruleName ${i ? "" : "group"}">${r[0]}</th>`)
       .join("")}</tr>
    </thead>
@@ -223,7 +249,9 @@ function drawMatrix() {
     const [c, p] = el.dataset.cell.split("/"),
       e = line(c, p);
     const label = `${named(p)} · ${outcomes[outcome(e)]} · ${verdict(e)} · ${fmt(e.time_s, 1)} s`;
-    el.title = label + (e.here ? "" : L("\n이 컴퓨터에 영상 기록이 없습니다.", "\nNo recording on this computer."));
+    el.title =
+      label +
+      (e.here ? "" : L("\n이 컴퓨터에 영상 기록이 없습니다.", "\nNo recording on this computer."));
     el.setAttribute("aria-label", label);
     // The first choice replaces A. With Shift or Alt it replaces B.
     el.onclick = safe((event) => choose(c, event.shiftKey || event.altKey ? { b: p } : { a: p }));
@@ -286,6 +314,7 @@ async function choose(c, picks = {}, at = null) {
     $("image-" + x).hidden = !shown[x]?.frames;
   }
   $("case").value = c;
+  drawLooks();
   truth();
   mark();
   drawChart();
@@ -412,26 +441,41 @@ function drawChart() {
       const v = e.series[lane.key];
       out += `<polyline class="curve ${pick(e)}" points="${v.map((p, j) => fmt(x(e.series.time_s[j]), 1) + "," + fmt(y(p), 1)).join(" ")}"/>`;
     }
-    for (const e of sides())
-      out += `<circle class="dot ${pick(e)}" data-dot="${pick(e)}-${i}" r="4"/>`;
+    for (const e of sides()) out += `<circle class="dot ${pick(e)}" data-dot="${pick(e)}-${i}" r="4"/>`;
   });
   const step = scale.span > 60 ? 20 : scale.span > 25 ? 10 : 5;
   for (let t = 0; t <= scale.span; t += step)
     out += `<text class="tick" x="${x(t)}" y="${h - 3}" text-anchor="${t ? "middle" : "start"}">${t}${t ? "" : " s"}</text>`;
   out += `<path id="hover" d="M0 ${TOP - 4}V${h - 16}" hidden/><g id="needleLine"><path d="M0 0V${h - 16}"/><path class="head" d="M-5 0h10v5l-5 5l-5-5z"/></g>`;
-  $("chart").innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${out}</svg>`;
+  $("chart").innerHTML =
+    `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${out}</svg>`;
   $("chart").setAttribute("aria-valuemax", fmt(scale.span, 1));
+}
+
+const isLit = (side) => look === "lit" && !!shown[side]?.lit;
+function drawLooks() {
+  $("looks").hidden = !sides().some((e) => e.lit);
+  all("[data-look]").forEach((el) => {
+    const on = el.dataset.look === look;
+    el.classList.toggle("on", on);
+    el.setAttribute("aria-pressed", on);
+  });
+  for (const side of ["a", "b"]) $("mode-" + side).hidden = !isLit(side);
 }
 
 function source(side, i) {
   const e = shown[side];
   if (!e?.frames) return null;
   const n = Math.min(i, e.frames - 1),
-    key = side + n;
+    kind = isLit(side) ? "lit.jpg" : "jpg",
+    key = side + n + kind;
   if (!pictures.has(key)) {
     const image = new Image();
-    image.src = `/evaluation/${e.case}/${e.policy}/${String(n).padStart(4, "0")}.jpg`;
-    pictures.set(key, image.decode().then(() => image));
+    image.src = `/evaluation/${e.case}/${e.policy}/${String(n).padStart(4, "0")}.${kind}`;
+    pictures.set(
+      key,
+      image.decode().then(() => image),
+    );
     pictures.get(key).catch(() => pictures.delete(key));
     if (pictures.size > 90) pictures.delete(pictures.keys().next().value);
   }
@@ -481,6 +525,7 @@ async function display(i, token = sequence) {
     a: chosen.a,
     ...(chosen.b ? { b: chosen.b } : {}),
     t: fmt(t, 1),
+    ...(sides().some((e) => e.lit) && look === "lit" ? { look } : {}),
   });
   if (!playing) history.replaceState(null, "", "/evaluation?" + q);
 }
@@ -670,6 +715,15 @@ async function start() {
     $("policy-" + side).onchange = safe(() =>
       choose(chosen.case, { [side]: $("policy-" + side).value || null }),
     );
+  if (query.get("look") === "lit") look = "lit";
+  all("[data-look]").forEach(
+    (el) =>
+      (el.onclick = safe(() => {
+        look = el.dataset.look;
+        drawLooks();
+        return playing ? null : display(k);
+      })),
+  );
   $("play").onclick = play;
   $("start").onclick = safe(() => seek(0));
   $("end").onclick = safe(() => seek(last()));

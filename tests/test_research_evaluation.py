@@ -7,7 +7,7 @@ import unittest
 from zipfile import ZipFile
 
 from drillbench.studio.catalog import Missing
-from drillbench.studio.evaluation import Evaluation, moments
+from drillbench.studio.evaluation import Evaluation, lit, moments
 from drillbench.studio.directives import check
 
 
@@ -93,6 +93,8 @@ def results(folder):
     (folder / "c01-careful.json").write_text(json.dumps(body))
     with ZipFile(folder / "c01-careful.zip", "w") as z:
         z.writestr("0003.jpg", b"picture")
+    with ZipFile(lit(folder, "c01", "careful"), "w") as z:
+        z.writestr("0003.jpg", b"lit")
     line = dict(case="c01", record="a" * 16)
     lines = [dict(line, policy=p) for p in ("careful", "force")]
     write(folder / "table.json", lines)
@@ -123,12 +125,19 @@ class Folder(unittest.TestCase):
             self.assertAlmostEqual(r["series"]["left_mm"][3], 6.0 - 1.65 - 4.0)
             json.dumps(r, allow_nan=False)
             self.assertEqual(e.frame("c01", "careful", 3), b"picture")
+            # Beside it the same moment as laminotomy_film.py drew it.
+            self.assertTrue(r["lit"])
+            self.assertEqual(e.frame("c01", "careful", 3, True), b"lit")
             for case, policy in (("c01", "force"), ("c02", "careful"), ("..", "table")):
                 with self.assertRaises(Missing):
                     e.episode(case, policy)
             for k in (-1, 9):
                 with self.assertRaises(Missing):
                     e.frame("c01", "careful", k)
+            lit(folder, "c01", "careful").unlink()
+            self.assertFalse(e.episode("c01", "careful")["lit"])
+            with self.assertRaises(Missing):
+                e.frame("c01", "careful", 3, True)
 
             # A record that was changed or run again is not the published one.
             body["checksum"] = "b" * 64
@@ -212,7 +221,8 @@ class Folder(unittest.TestCase):
                     self.assertEqual(ask(path)[0], 200)
                 film = "/evaluation/c01/careful/"
                 self.assertEqual(ask(film + "3.jpg"), (200, "image/jpeg", b"picture"))
-                for bad in ("9.jpg", "-1.jpg", "3.png", "../3.jpg", "3.jpg/x"):
+                self.assertEqual(ask(film + "3.lit.jpg"), (200, "image/jpeg", b"lit"))
+                for bad in ("9.jpg", "-1.jpg", "3.png", "3.lit", ".lit.jpg", "../3.jpg", "3.jpg/x"):
                     self.assertEqual(ask(film + bad)[0], 404)
                 self.assertEqual(ask("/evaluation/c01/force/3.jpg")[0], 404)
                 board = json.loads(ask("/api", op="evaluation")[2])

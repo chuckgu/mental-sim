@@ -615,10 +615,12 @@ class Server(BaseHTTPRequestHandler):
         ) not in ("cross-site", "same-site")
 
     def picture(self, path):
-        """/evaluation/<case>/<policy>/<decision>.jpg"""
+        """/evaluation/<case>/<policy>/<decision>.jpg, or .lit.jpg"""
         _, _, case, policy, name = path.split("/")
-        check(name.endswith(".jpg") and name[:-4].isdecimal())
-        return self.server.service.evaluation.frame(case, policy, int(name[:-4]))
+        k, _, kind = name.partition(".")
+        check(k.isdecimal() and kind in ("jpg", "lit.jpg"))
+        full = kind == "lit.jpg"
+        return self.server.service.evaluation.frame(case, policy, int(k), full)
 
     def do_GET(self):
         if not self.local():

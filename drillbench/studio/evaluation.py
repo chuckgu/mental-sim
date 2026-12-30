@@ -103,6 +103,11 @@ def load(path):
     return _parse(path, path.stat().st_mtime_ns)
 
 
+def lit(folder, case, policy):
+    """Where laminotomy_film.py leaves the same moments drawn with full lighting."""
+    return folder / f"{case}-{policy}.lit.zip"
+
+
 class Evaluation:
     def __init__(self, folder=None, table=TABLE):
         self.folder = Path(folder or FOLDER)
@@ -175,12 +180,20 @@ class Evaluation:
             directives=moments(rows, hidden["below"]),
             series=series(rows, hidden["thickness_mm"]),
             frames=len(r["seen"]) if r.get("film") else 0,
+            lit=lit(self.folder, case, policy).is_file(),
         )
 
-    def frame(self, case, policy, k):
-        """What the endoscope showed when the policy took decision k."""
+    def frame(self, case, policy, k, full=False):
+        """What the endoscope showed when the policy took decision k.
+
+        With `full` the same moment with the lighting of the replays, which the
+        policy never saw.
+        """
         r = self._record(case, policy)
-        if not r.get("film") or not 0 <= k < len(r["seen"]):
+        path = self.folder / Path(r.get("film") or "none").name
+        if full:
+            path = lit(self.folder, case, policy)
+        if not path.is_file() or not 0 <= k < len(r["seen"]):
             raise Missing()
-        with ZipFile(self.folder / Path(r["film"]).name) as z:
+        with ZipFile(path) as z:
             return z.read(f"{k:04d}.jpg")
