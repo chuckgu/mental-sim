@@ -44,8 +44,12 @@ def poses(c):
             yield tick, Tool.tube((x, 0.4, z))
 
 
-def run(case):
-    b = Body(case.tissue, 6.0, subdivisions=case.n, penalty=case.penalty)
+def run(case, *, body=None, inspect=None):
+    b = (
+        body
+        if body is not None
+        else Body(case.tissue, 6.0, subdivisions=case.n, penalty=case.penalty)
+    )
     dense = Skin(b.rest, b.skin.faces, subdivisions=32)
     forces, positions = [], []
     work = damping = loss = residual = balance = overlap = checked = 0.0
@@ -56,6 +60,8 @@ def run(case):
         trial = b.solve([tool], dt=case.us * 1.0e-6)
         c = trial.loads[0]
         b.accept(trial)
+        if inspect is not None:
+            inspect(tick, b)
         work += trial.external_n_mm
         damping += trial.viscous_n_mm
         loss += trial.backward_n_mm
