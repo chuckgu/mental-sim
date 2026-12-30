@@ -143,6 +143,7 @@ class CuttingGrid:
         self.field = np.array(initial, dtype="f", order="C", copy=True)
         self.solid = initial >= 0.5
         self.wear = np.zeros(self.shape)
+        self.compacted = np.zeros(self.shape)
         z = np.arange(self.shape[2])
         self.base = np.maximum.accumulate(np.where(self.solid, 0, z + 1), axis=2)
         self.roof = np.minimum.accumulate(
@@ -201,7 +202,10 @@ class CuttingGrid:
         )
         self.demand_nm = self.demand_w = self.utilization = 0.0
         step = self._contact(p0, p1, a, v, feed, args)
-        self.elapsed += dt
+        return self._account(step)
+
+    def _account(self, step):
+        self.elapsed += step.dt_s
         self.index += 1
         self.last = step
         if step.removed_mm3 or step.normal_n:
@@ -228,7 +232,7 @@ class CuttingGrid:
                 )
         return step
 
-    def _apply(self, ix, fraction):
+    def _apply(self, ix, fraction, *, crushing=False):
         h = self.h
         old = self.wear[ix]
         new = np.minimum(1.0, old + fraction)
@@ -242,6 +246,10 @@ class CuttingGrid:
             self.removed.extend(
                 np.ravel_multi_index(tuple(k[crossed] for k in ix), self.shape).tolist()
             )
+        if crushing:
+            # Keep (1-wear)*phi/(1-compacted) unchanged under pore collapse.
+            self.compacted[ix] += (1 - self.compacted[ix]) * fraction / (1 - old)
+            return
         self.layer_mm3 += h**3 * np.bincount(
             self.layers[ix], weights=fraction, minlength=len(Layer)
         )
@@ -271,6 +279,9 @@ class CuttingGrid:
                 cdf = np.cumsum(weight)
                 volume = total * self.h**3
                 phi = self.fractions[material]
+                compacted = self.compacted[jx][which]
+                if compacted.any():
+                    phi = min(1.0, float(weight @ (phi / (1 - compacted))) / total)
                 spec = m.population.spectrum(
                     material,
                     float(h[which] @ weight) / total,
@@ -447,6 +458,55 @@ class CuttingGrid:
             * (-np.expm1(-1.0 / (m.turns * m.edges * price)))
             * 1000.0
         )
+        return self._finish(
+            args,
+            ix,
+            take,
+            nominal,
+            impact,
+            split,
+            p1,
+            a,
+            v,
+            omega,
+            force,
+            moment,
+            normal_sum + float(ft @ ratio),
+            float(ft.sum()),
+            torque,
+            work,
+            stored=stored,
+            potential=potential,
+            old=old,
+            k=k,
+        )
+
+    def _finish(
+        self,
+        args,
+        ix,
+        take,
+        nominal,
+        impact,
+        split,
+        p1,
+        a,
+        v,
+        omega,
+        force,
+        moment,
+        normal_n,
+        tangential_n,
+        torque,
+        work,
+        *,
+        stored=0.0,
+        potential=None,
+        old=None,
+        k=None,
+    ):
+        """Commit only a completed contact. Trial positions never emit debris."""
+        h, m = self.h, self.mill
         parcels, marrow = self._emission(
             ix, take, nominal, impact, split, p1, a, v, omega
         )
@@ -465,15 +525,20 @@ class CuttingGrid:
                 )
                 grain = kinetic_j(parcels)
         loss = take if split is None else take + split.detached
-        remaining = np.maximum(0.0, 1.0 - old - loss)
+        remaining = np.maximum(0.0, 1.0 - old - loss) if k is not None else None
         volume = float(take.sum())
         if split is not None:
             volume += float(split.fraction.sum())
-        released = 0.5e-3 * float(
-            k
-            @ (
-                (1.0 - old) * potential**2
-                - remaining * np.maximum(0.0, potential - loss * h) ** 2
+        released = (
+            0.0
+            if k is None
+            else 0.5e-3
+            * float(
+                k
+                @ (
+                    (1.0 - old) * potential**2
+                    - remaining * np.maximum(0.0, potential - loss * h) ** 2
+                )
             )
         )
         surface = 6 * float(np.sum(parcels["volume_mm3"] / parcels["diameter_mm"]))
@@ -484,8 +549,8 @@ class CuttingGrid:
             marrow=marrow,
             force_n=tuple(force),
             moment_nm=tuple(moment),
-            normal_n=normal_sum + float(ft @ ratio),
-            tangential_n=float(ft.sum()),
+            normal_n=normal_n,
+            tangential_n=tangential_n,
             torque_nm=torque,
             removed_mm3=h**3 * volume,
             elastic_delta_j=stored - released,
