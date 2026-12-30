@@ -69,6 +69,7 @@
 !/drillbench/**/
 !/drillbench/studio/*.py
 !/drillbench/studio/rf_stencil.cpp
+!/drillbench/studio/wet_cells.cpp
 !/drillbench/__init__.py
 !/drillbench/atlas/__init__.py
 !/drillbench/atlas/env.py
