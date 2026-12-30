@@ -14,8 +14,8 @@ from ..transfer.scene import part
 
 FLUTED = 95  # an ordinary bright metal for the endoscope, not the stone of 91
 STILL_RPM = 1000.0  # above this one exposure smears a flute into the next
-DEPTH = 0.20  # gullet depth over radius
-TWIST = 0.42  # radians of twist per radian from tip to neck
+DEPTH = 0.23  # gullet depth over radius
+TWIST = 1.05  # radians of twist per radian from tip to neck, 46 degrees at the belt
 LAND = 0.15  # share of a pitch on the narrow flat behind an edge
 RAKE = 0.94  # from here a nearly radial face climbs to the next edge
 
@@ -44,7 +44,7 @@ def fluted(radius, edges, neck, *, rows=44):
 
     Land, flute and rake have their own vertices, so that their borders stay
     sharp when shaded. The tool turns from +x to +y, clockwise seen from the
-    hand piece.
+    hand piece, and its right-hand flutes carry chips towards the shank.
     """
     if not 0.0 < neck < radius < math.inf or not 2 <= edges <= 64:
         raise ValueError("Invalid burr")
@@ -62,7 +62,7 @@ def fluted(radius, edges, neck, *, rows=44):
         k = np.arange(rows * w).reshape(rows, w)[:, :-1].ravel()
         strip = np.r_[np.c_[k, k + 1, k + w], np.c_[k + 1, k + w + 1, k + w]]
         for i in range(edges):
-            phi = TWIST * (theta - math.pi / 2) + pitch * (i - behind)
+            phi = TWIST * (math.pi / 2 - theta) + pitch * (i - behind)
             ring = r * np.sin(theta)
             xyz = (ring * np.cos(phi), ring * np.sin(phi), r * np.cos(theta))
             points.append(np.stack(xyz, axis=-1).reshape(-1, 3))

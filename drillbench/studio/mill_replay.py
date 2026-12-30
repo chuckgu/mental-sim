@@ -1,6 +1,7 @@
 """Three.js and Warp observations from one immutable M1 trial."""
 
 from collections import OrderedDict
+from functools import partial
 from threading import Lock
 import math
 import cv2 as cv
@@ -17,6 +18,7 @@ from ..spine.export import b64
 from ..transfer.scene import combine, part
 from .core import integer, check
 from .burr import fluted, STILL_RPM
+from .facies import dress
 from .lamina import PRESETS
 from .rig import instruments, shaft_radius
 from .sweep import archive, simulate
@@ -221,11 +223,12 @@ def grain_image(rgb, depth, particles):
             cv.circle(rgb, (int(x), int(y)), radius, (1.0, 0.94, 0.82), -1)
 
 
-def render(scope, parts, tip, rpm, t, particles):
+def render(scope, parts, tip, rpm, t, particles, paint):
+    scene = combine(parts)
     rgb, depth, tags = scope.render(
-        combine(parts), tip, math.tau * (t * rpm / 60 % 1), min(1.0, rpm / 20000)
+        scene, tip, math.tau * (t * rpm / 60 % 1), min(1.0, rpm / 20000)
     )
-    rgb[tags == 26] *= np.array([0.95, 0.88, 0.80], "f")
+    rgb = paint(rgb, tags, scene, scope.device)
     grain_image(rgb, depth, particles)
     return jpeg(develop(rgb))
 
@@ -326,11 +329,32 @@ class Replay:
     def profile(self, g, f, tip, row):
         return section(g, f, tip, g.mill.radius)
 
+    def painter(self, f, tip, row, dust=None):
+        """How bone and burr surfaces of one frame look through the endoscope."""
+        world = self.trial.world
+        return partial(
+            dress,
+            tip=tip,
+            axis=Rotation.from_quat(f.pose[-1, 3:]).apply([0.0, 0.0, 1.0]),
+            radius=world.grid.mill.radius,
+            lamina=world.case.lamina,
+            turning=row["rpm"] >= STILL_RPM,
+            dust=dust,
+        )
+
     def draw(self, i, scope, f, bone, parts, tip, row):
         markers = grains(self.trial, f, tip)
         return dict(
             geo=shaded(self.trial.world.grid, f, bone),
-            scope=render(scope, parts, tip, row["rpm"], row["time_s"], markers),
+            scope=render(
+                scope,
+                parts,
+                tip,
+                row["rpm"],
+                row["time_s"],
+                markers,
+                self.painter(f, tip, row),
+            ),
             grains=markers.tolist(),
         )
 

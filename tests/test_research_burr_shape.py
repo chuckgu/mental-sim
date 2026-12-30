@@ -39,10 +39,23 @@ class FlutedShape(unittest.TestCase):
         side = np.einsum("ij,ij->i", self.face, push)
         side /= np.linalg.norm(self.face, axis=1) * np.linalg.norm(push, axis=1)
         middle = np.abs(self.mid[:, 2]) < 0.5 * R
-        # Only the steep faces are close to radial. All must face forward.
-        steep = middle & (np.abs(side) > 0.75)
+        # Only the steep faces are close to radial, and the helix turns them
+        # by 46 degrees from the motion. All must face forward.
+        steep = middle & (np.abs(side) > 0.5)
         self.assertGreater(steep.sum(), 8 * EDGES)
         self.assertTrue(np.all(side[steep] > 0))
+
+    def test_turning_flutes_carry_chips_towards_the_shank(self):
+        # Hold a point beside the tool and let it turn from +x to +y. The edge
+        # that passes there must move from the tip (+z) to the shank (-z).
+        edge = self.v[np.linalg.norm(self.v, axis=1) > R - 1e-9]
+        turn = np.arctan2(edge[:, 1], edge[:, 0])
+        near = (np.abs(turn) < 0.3) & (np.abs(edge[:, 2]) < 0.35 * R)
+        z = edge[near, 2]
+        self.assertGreater(near.sum(), 6)
+        # One edge crosses this window. Its angle grows towards the tip.
+        slope = np.polyfit(z, turn[near], 1)[0]
+        self.assertGreater(slope * R, 0.8)
 
     def test_shank_joins_a_round_neck(self):
         ring = np.hypot(self.v[:, 0], self.v[:, 1])

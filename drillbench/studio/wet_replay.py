@@ -16,13 +16,13 @@ from ..scope.sim import develop
 from ..transfer.scene import combine, part
 from .cloud import SUSPENDED, DEPOSITED, MINERAL
 from .current import BORE, OUTER
+from .facies import powder
 from .lamina import TOP
 from .mill_replay import Replay, shaded, section
 from .sweep import archive
 from .veil import underwater
 
 CANNULA = 94
-DEPOSIT = 27
 
 
 @lru_cache(maxsize=1)
@@ -120,16 +120,16 @@ def _visible(points, depth):
     return xy, z, (APERTURE[y, x] & (z > 0.0) & ((z0 == 0.0) | (z < z0)))
 
 
-def scope_image(scope, parts, tip, row, run, snap, lines):
+def scope_image(scope, parts, tip, row, run, snap, lines, paint):
     rpm = row["rpm"]
+    scene = combine(parts)
     rgb, depth, tags = scope.render(
-        combine(parts),
+        scene,
         tip,
         math.tau * (row["time_s"] * rpm / 60 % 1),
         min(1.0, rpm / 20000),
     )
-    rgb[tags == 26] *= np.array([0.95, 0.88, 0.8], np.float32)
-    rgb[tags == DEPOSIT] *= np.array([1.12, 1.19, 1.26], np.float32)
+    rgb = paint(rgb, tags, scene, scope.device)
     rgb[tags == CANNULA] *= np.array([0.80, 1.02, 1.12], np.float32)
     rgb = underwater(run.source, snap, rgb, depth, row["time_s"], scope.device)
     if len(lines):
@@ -338,19 +338,17 @@ class WetReplay(Replay):
         snap = self.run.frames[i]
         layer, coverage = settlement(src, snap, bone)
         opaque = shaded(g, f, layer, coverage)
-        v, faces, n, tags = layer
-        shade = tags.copy()
-        shade[coverage[faces].mean(axis=1) > 0.5] = DEPOSIT
-        parts[0] = (v, faces, n, shade)
+        parts[0] = layer
         if row["mouth_mm"] is not None:
             mouth = cannula(row["mouth_mm"])
             parts.append(mouth)
             opaque.extend(encode(mouth, np.full(len(mouth[0]), 255)))
         grains = markers(src, snap, g, f, tip, row["mouth_mm"])
         lines = paths(snap)
+        paint = self.painter(f, tip, row, powder(src, snap, scope.device))
         return dict(
             geo=opaque,
-            scope=scope_image(scope, parts, tip, row, self.run, snap, lines),
+            scope=scope_image(scope, parts, tip, row, self.run, snap, lines, paint),
             grains=grains.round(4).tolist(),
             trails=np.round(lines, 4).tolist(),
             wet=True,

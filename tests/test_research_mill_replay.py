@@ -68,14 +68,16 @@ class ReplayTest(unittest.TestCase):
         np.testing.assert_array_equal(last["pose"], self.trial.frames[-1].pose)
 
     def test_flutes_are_drawn_at_rest_and_change_no_measurement(self):
-        seen = []
+        seen, shank = [], []
 
-        def render(buffers, *_):
-            seen.append(set(np.unique(buffers[3]).tolist()))
+        def render(buffers, tip, *_):
+            v, faces, _, tags = buffers
+            seen.append(set(np.unique(tags).tolist()))
+            shank.append(v[faces[tags == 92]].mean(axis=(0, 1)) - tip)
             empty = np.zeros((720, 720), np.float32)
             return np.zeros((720, 720, 3), np.float32), empty, empty.astype("u1")
 
-        scope = SimpleNamespace(device="none", render=render)
+        scope = SimpleNamespace(device=None, render=render)
         replay = Replay(self.trial)
         row = replay.overview["trace"][6]
         self.assertGreater(row["rpm"], STILL_RPM)
@@ -86,6 +88,10 @@ class ReplayTest(unittest.TestCase):
         self.assertTrue(91 in seen[0] and FLUTED not in seen[0])
         self.assertTrue(FLUTED in seen[1] and 91 not in seen[1])
         self.assertEqual(replay.overview["burr"]["tag"], FLUTED)
+        # The painted highlight turns about the real axis, from shank to tip.
+        axis = replay.painter(self.trial.frames[6], None, row).keywords["axis"]
+        away = shank[0] / np.linalg.norm(shank[0])
+        np.testing.assert_allclose(axis, -away, atol=1e-3)
         self.assertEqual(still["stats"].pop("rpm"), 0.0)
         self.assertEqual(turning["stats"].pop("rpm"), 80000.0)
         for key in ("stats", "fields", "section", "geo", "grains", "pose"):
