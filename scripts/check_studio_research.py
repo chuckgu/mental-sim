@@ -159,6 +159,14 @@ def check(browser, port, folder=None, axe=None):
     click("toPlane")
     click("waveZoom")
     shot("audit", True)
+    click("waveInspect")
+    get("#instantImages img").first.wait_for()
+    shot("instant", True)
+    sample = json.loads(download("instantData", "instant.json"))
+    assert sample["format"] == "drillbench.instant/1"
+    assert abs(sample["time_s"] - sample["sample"] * 0.002) < 1e-9
+    click("instantBack")
+    get("#waveMetric").wait_for()
     rows = list(
         csv.DictReader(
             io.StringIO(download("waveCSV", "mechanics.csv").decode("utf-8-sig"))

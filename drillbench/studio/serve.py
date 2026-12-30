@@ -327,6 +327,11 @@ class Service:
                         for k in ("original", "alternative")
                     },
                 )
+            if op == "instant":
+                from .instant import instant
+
+                frame = instant(e, d["document"], d["sample"])
+                return {key: frame[key] for key in ("meta", "rgb", "section")}
             if op == "mechanics":
                 from .instrument import sample_project
 

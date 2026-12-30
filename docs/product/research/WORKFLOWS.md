@@ -47,6 +47,8 @@ Ubuntu 24.04 ARM64에서 Python 3.12와 venv, curl, g++, WebGL이 가능한 Chro
 
 CSV를 바꾸면 새 실험이 된다. 명령은 `drill`, `fine`, `lower`, `lift`, `left`, `right`, `cranial`, `caudal`, `hold`, `rinse`, `heat`, `slice`, `mount_drill`, `mount_probe`, `mount_blade` 중 하나다. 10 Hz에서 한 번에 하나를 요청한다. 물리 적분은 500 Hz다. 장착 지점과 접촉 제약에 따라 거절될 수 있어 적용 결과까지 기록한다.
 
+명령 사이의 한 시점을 추출하려면 [2 ms 검토 안내](ROBUSTNESS.md)를 참고한다. `./studio instant run.json --event force --out peak`는 최대 반력 시점의 RGB·깊이·조직 라벨·단면과 상태 배열을 함께 저장한다.
+
 [시퀀스 판독과 카메라 검산](RGBD.md)에서 동기화 검사, 깊이 좌표 복원과 PLY 출력을 다룬다. 지연에 따른 차이는 [후퇴 검산](INTERVENTION.md)에서 같은 경로로 대조할 수 있다.
 
 ## 3. 자신의 정책을 리더보드에서 확인하기

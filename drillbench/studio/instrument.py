@@ -47,6 +47,18 @@ SCALARS = (
 NAMES = ("request", "applied", "tool")
 
 
+def tip_clearance(w):
+    axis = w.measured_axis()
+    extent = w._radius() * np.sqrt(1 + (w.rig.aspect(w.tool) ** 2 - 1) * axis[2] ** 2)
+    if w.tool == "blade":
+        extent = np.abs(w.arm.data.xmat[w.arm.tool].reshape(3, 3)[2]) @ [
+            0.21,
+            0.85,
+            0.80,
+        ]
+    return float(w.arm.tip[2] - w.bone.limit - extent)
+
+
 class Sampler:
     def __init__(self):
         self.a = {
@@ -58,6 +70,7 @@ class Sampler:
             guard_overlap=np.empty(COUNT, dtype=bool), step=np.empty(COUNT, dtype="i")
         )
         self.count = 0
+        self.overlaps = []
 
     def sample(self, w, request):
         a = self.a
@@ -87,21 +100,42 @@ class Sampler:
         a["torque_nm"][i] = state.ctrl
         a["cut_mm3"][i] = len(w.stock.removed) * VOL
         a["overrun_mm3"][i] = w.stock.spill * VOL
-        radius = w._radius()
-        extent = radius * np.sqrt(1 + (w.rig.aspect(w.tool) ** 2 - 1) * axis[2] ** 2)
-        if w.tool == "blade":
-            extent = np.abs(state.xmat[w.arm.tool].reshape(3, 3)[2]) @ [
-                0.21,
-                0.85,
-                0.80,
-            ]
-        a["clearance_mm"][i] = tip[2] - w.bone.limit - extent
+        a["clearance_mm"][i] = tip_clearance(w)
         a["tracking_mm"][i] = np.linalg.norm(tip - w.target)
         # Use measured pose after integrating and the actual stock after wear.
         # Exempt the drill head (it engages the solid even during rundown).
         a["guard_overlap"][i] = intersects(
             w.bone, w.stock.field, tip, axis, w.rig, w.tool, spin=w.tool == "drill"
         )
+        if a["guard_overlap"][i]:
+            # Skip the stock to distinguish a fixed-CT hit from a stock-only hit.
+            fixed = intersects(
+                w.bone,
+                np.zeros_like(w.stock.field),
+                tip,
+                axis,
+                w.rig,
+                w.tool,
+                spin=w.tool == "drill",
+            )
+            commanded = intersects(
+                w.bone,
+                w.stock.field,
+                w.target,
+                w.axis,
+                w.rig,
+                w.tool,
+                spin=w.tool == "drill",
+            )
+            self.overlaps.append(
+                dict(
+                    sample=i,
+                    tool=w.tool,
+                    applied=w.last,
+                    source="fixed" if fixed else "stock",
+                    commanded=commanded,
+                )
+            )
 
 
 def summarize(a):
@@ -163,6 +197,7 @@ def sample_project(engine, doc, *, observations=None):
         summary=summary,
         score=score(expected),
         signals=sampler.a,
+        overlaps=sampler.overlaps,
     )
 
 

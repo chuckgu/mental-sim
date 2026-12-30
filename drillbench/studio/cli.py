@@ -182,6 +182,24 @@ def play(args):
         result = evaluate(e, doc, rule=args.rule, at=args.at)
         save(result, args.out)
         print(json.dumps(result["report"], indent=2))
+    elif args.action == "instant":
+        from .instant import instant, save, select
+        from .instrument import sample_project
+
+        i = (
+            args.sample
+            if args.event is None
+            else select(sample_project(e, doc), args.event)
+        )
+        result = instant(e, doc, i, arrays=True)
+        save(result, args.out)
+        meta = result["meta"]
+        print(
+            f"Sample {i}  {meta['time_s']:.3f} s  {meta['request']} -> {meta['applied']}"
+        )
+        print(
+            f"Clearance {meta['clearance_mm']:.4f} mm  tracking {meta['tracking_mm']:.4f} mm  guard centres {meta['witness_count']}"
+        )
     elif args.action == "audit":
         from .instrument import sample_project, save_audit
 
@@ -284,7 +302,15 @@ def run(args):
             print("Ranking reproduced")
         print(f"{len(board['trials'])} trials · {board['result_id']}")
         show(board["standings"])
-    elif action in ("run", "replay", "export", "audit", "control", "intervene"):
+    elif action in (
+        "run",
+        "replay",
+        "export",
+        "audit",
+        "control",
+        "intervene",
+        "instant",
+    ):
         play(args)
     elif action == "cloud":
         from .recording import Recording, pointcloud_ply
@@ -514,13 +540,28 @@ def parser():
             "Compare a retraction request with its original trajectory at 500 Hz",
         ),
         ("audit", "Record a branch at the 500 Hz mechanical integration rate"),
+        (
+            "instant",
+            "Capture one 2 ms state with RGB-D, labels and overlap coordinates",
+        ),
         ("replay", "Check a project or frame ZIP and optionally write a full report"),
         ("export", "Export an observation and state ZIP, or an aligned PNG sequence"),
     ):
         cmd = sub(
             action, help, out=True if action == "replay" else "required", store=True
         )
-        if action == "intervene":
+        if action == "instant":
+            from .instant import EVENTS
+
+            cmd.set_defaults(tick=None)
+            source = cmd.add_mutually_exclusive_group(required=True)
+            source.add_argument("--sample", type=int, metavar="0..5250")
+            source.add_argument(
+                "--event",
+                choices=EVENTS,
+                help="First guard overlap, crossing or protected load, or peak force or tracking error",
+            )
+        elif action == "intervene":
             from .intervention import RULES
 
             cmd.set_defaults(tick=None)

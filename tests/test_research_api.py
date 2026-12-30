@@ -138,6 +138,13 @@ class ResearchAPI(unittest.TestCase):
         self.assertEqual(m["stats"]["tool_aspect"], 1.3)
         self.assertEqual(m["pose"], frame["pose"])
         channels = self.api("sensor", **doc)
+        sample = self.api("instant", document=doc, sample=1450)
+        self.assertEqual(sample["meta"]["step"], 29)
+        self.assertEqual(sample["rgb"], channels["rgb"])
+        self.assertEqual(sample["section"], channels["section"])
+        self.assertEqual(set(sample), {"meta", "rgb", "section"})
+        self.api("instant", status=400, document=doc, sample=False)
+        self.api("instant", status=400, document=doc, sample=5251)
 
         def decode(k):
             return cv2.imdecode(

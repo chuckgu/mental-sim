@@ -1,4 +1,4 @@
-import { L, lang, research, criterion } from "./locales.js";
+import { L, lang, research, criterion, actions, tools } from "./locales.js";
 import {
   $,
   all,
@@ -182,6 +182,7 @@ export async function mechanics(s) {
     ligament_n: [L("인대 접촉", "Ligament load"), "N"],
     protected_n: [L("보호 조직", "Protected load"), "N"],
     tracking_mm: [L("위치 오차", "Position error"), "mm"],
+    guard_overlap: [L("기구 간섭", "Tool overlap"), ""],
     clearance_mm: [L("기준면 간격", "Clearance"), "mm"],
     cut_mm3: [L("골 제거량", "Bone removed"), "mm³"],
     overrun_mm3: [L("경계 초과", "Overrun"), "mm³"],
@@ -192,7 +193,7 @@ export async function mechanics(s) {
     end = 5250,
     key = "force_n",
     zoom = false;
-  root.innerHTML = `<div class="waveStats">
+  root.innerHTML = `<div id="waveTrace"><div class="waveStats">
     <div><span>${L("최대 반력", "Peak load")} · 500 Hz</span><strong class="ok">${fmt(m.peak_n, 3)} N</strong></div>
     <div><span>${L("명령 시점 최대", "Sampled peak")} · 10 Hz</span><strong>${fmt(m.observed_10hz_peak_n, 3)} N</strong></div>
     <div><span>${L("두 최대값 차이", "Peak difference")}</span><strong class="warn">${fmt(m.peak_missed_n, 3)} N</strong></div>
@@ -201,7 +202,7 @@ export async function mechanics(s) {
   ${Object.entries(signals)
     .map(([k, [v]]) => `<option value="${k}">${v}</option>`)
     .join("")}</select>
-  <div class="row">${btn("toPlane", "crosshair", L("최소 간격", "Min gap") + " " + fmt(m.min_tool_clearance_mm, 3) + " mm", "small ghost " + (m.min_tool_clearance_mm < 0 ? "risk" : "ok"))} ${btn("toPeak", "activity", L("최대 반력", "Peak"), "small ghost")} ${btn("waveZoom", "zoom-in", L("0.6초 확대", "Zoom 0.6 s"), "small")}</div></div>
+  <div class="row quickWaves">${m.guard_overlap_samples ? btn("toOverlap", "triangle-alert", L("첫 간섭", "First overlap"), "small ghost risk") : ""}${btn("toPlane", "crosshair", L("최소 간격", "Min gap") + " " + fmt(m.min_tool_clearance_mm, 3) + " mm", "small ghost " + (m.min_tool_clearance_mm < 0 ? "risk" : "ok"))} ${btn("toPeak", "activity", L("최대 반력", "Peak"), "small ghost")} ${btn("waveZoom", "zoom-in", L("0.6초 확대", "Zoom 0.6 s"), "small")}</div></div>
   <div class="wavePanel">
     <div class="row line waveHead"><span id="waveRead"></span><span id="waveTime"></span></div>
     <svg id="wavePlot" role="img" aria-label="${L("500 Hz 파형과 10 Hz 표본", "500 Hz trace and 10 Hz samples")}" viewBox="0 0 640 182" preserveAspectRatio="none"></svg>
@@ -209,7 +210,10 @@ export async function mechanics(s) {
     <div class="row line waveLegend"><span id="waveMin"></span><span><i>━</i> 500 Hz　<b>●</b> 10 Hz</span><span id="waveMax"></span></div>
   </div><div id="waveValues"></div>
   <p class="note">${L("조직 반력은 4 ms마다 갱신합니다. 힘은 벡터의 크기입니다. 선택 시점 직후의 100 ms 단위 영상으로 이동할 수 있습니다.", "Tissue reactions update every 4 ms. Force channels show vector magnitudes. Frame review uses the next available 100 ms sample.")}</p>
-  <div class="row dialogFoot">${btn("waveCSV", "download", "CSV", "ghost")}${btn("waveJump", "arrow-up-right", L("연결 시점 열기", "Review frame"), "primary")}</div>`;
+  <div class="row dialogFoot waveActions">${btn("waveCSV", "download", "CSV", "ghost")}
+${btn("waveJump", "arrow-up-right", L("100 ms 화면", "100 ms frame"))}
+${btn("waveInspect", "scan-line", L("선택 시점 보기 · 2 ms", "Inspect at 2 ms"), "primary")}</div></div>
+<div id="instantView" hidden></div>`;
   const plot = $("wavePlot"),
     cursor = $("waveIndex");
   const t = (i) => fmt(i / 500, 3) + " s";
@@ -217,7 +221,12 @@ export async function mechanics(s) {
     index = Math.max(start, Math.min(end, Math.round(i)));
     cursor.value = index;
     $("waveTime").textContent = t(index);
-    $("waveRead").textContent = fmt(a[key][index], 3) + " " + signals[key][1];
+    $("waveRead").textContent =
+      key === "guard_overlap"
+        ? a[key][index]
+          ? L("간섭 감지", "Overlap detected")
+          : L("간섭 없음", "No overlap")
+        : fmt(a[key][index], 3) + " " + signals[key][1];
     const x = ((index - start) / (end - start)) * 640;
     $("waveMark").setAttribute("transform", "translate(" + x + " 0)");
     $("waveValues").innerHTML = definition([
@@ -273,6 +282,15 @@ export async function mechanics(s) {
     key = $("waveMetric").value;
     draw();
   };
+  if (m.guard_overlap_samples)
+    bind("toOverlap", () => {
+      key = "guard_overlap";
+      index = a.guard_overlap.indexOf(true);
+      $("waveMetric").value = key;
+      zoom = true;
+      draw();
+      $("waveZoom").textContent = L("전체 구간", "Full trace");
+    });
   bind("toPlane", () => {
     key = "clearance_mm";
     index = a.clearance_mm.indexOf(m.min_tool_clearance_mm);
@@ -290,6 +308,130 @@ export async function mechanics(s) {
     $("waveZoom").textContent = zoom ? L("전체 구간", "Full trace") : L("0.6초 확대", "Zoom 0.6 s");
     draw();
   });
+  const inspect = async (sample, fromPlot = false) => {
+    const viewAtStart = $("instantView");
+    const snap = await api("instant", { document: doc, sample });
+    if (!d.open || !root.isConnected || (fromPlot ? index !== sample : viewAtStart.hidden)) return;
+    index = sample;
+    const c = snap.meta,
+      overlap = c.witnesses[0],
+      view = $("instantView");
+    const yes = L("감지", "Detected"),
+      no = L("없음", "None");
+    const oname = tools[c.tool],
+      coords = (v) => v.map((x) => fmt(x, 3)).join("  ");
+    const witness = overlap
+      ? [
+          overlap.component === "shaft" ? L("기구 축", "Shaft") : L("기구 끝", "Head"),
+          overlap.source === "stock"
+            ? L("절삭 영역 잔여골", "Remaining stock")
+            : L("고정 골", "Fixed bone"),
+          L(
+            c.witness_count + "개 표본",
+            c.witness_count + " centre" + (c.witness_count === 1 ? "" : "s"),
+          ),
+        ].join(" · ")
+      : "";
+    const n = c.section_size;
+    const within = overlap?.section_px.every((x) => x >= 0 && x < n);
+    const marker = within
+      ? `<svg viewBox="0 0 ${n} ${n}" aria-hidden="true">
+      <g transform="translate(${overlap.section_px[0] + 0.5} ${overlap.section_px[1] + 0.5})">
+        <circle r="15" fill="none" stroke="#310814" stroke-width="8"/><circle r="15" fill="none" stroke="#ff6263" stroke-width="5"/>
+        <circle r="3.8" fill="#ffe0de" stroke="#71141d" stroke-width="2"/>
+      </g></svg>`
+      : "";
+    const name = "ct-" + f.case + "-s" + sample;
+    show("waveTrace", false);
+    show("instantView", true);
+    view.innerHTML = `<div class="row line instantTop">
+      ${btn("instantBack", "arrow-left", L("파형", "Trace"), "small ghost")}
+      <div class="row">
+      ${btn("instantPrev", "chevron-left", "2 ms", "small", sample === 0 ? "disabled" : "")}
+      <strong id="instantTime">${t(sample)}</strong>
+      ${btn("instantNext", "chevron-right", "2 ms", "small", sample === 5250 ? "disabled" : "")}
+      </div></div>
+      <div id="instantImages">${[
+        ["rgb", L("가상 내시경", "Endoscope")],
+        ["section", L("CT 축상 단면", "Axial CT")],
+      ]
+        .map(
+          ([channel, label]) => `
+      <figure><div class="instantChannel"><img src="data:image/png;base64,${snap[channel]}" alt="${label} · ${t(sample)}">${channel === "section" ? marker : ""}</div>
+      <figcaption class="row line"><span>${label}</span>${btn("save-" + channel, "download", "PNG", "small ghost", 'aria-label="' + label + ' PNG"')}</figcaption></figure>`,
+        )
+        .join("")}
+      </div>
+      ${
+        c.guard_overlap
+          ? `<div class="instantAlert" role="status">
+      <strong>${icon("triangle-alert")} ${L("기구 간섭", "Tool overlap")}　${html(witness)}</strong>
+      <span>${overlap ? L("첫 표본 좌표", "First centre") + "　" + coords(overlap.xyz_mm) + " mm" + (within ? L("　·　단면 투영 ΔY ", "　·　Projection ΔY ") + fmt(overlap.offset_y_mm, 3) + " mm" : L(" · 화면 밖", " · Outside frame")) : L("축 각도 범위 초과", "Axis outside guard domain")}</span></div>`
+          : ""
+      }
+      ${definition([
+        [
+          L("기구 · 요청 → 적용", "Tool · Requested → applied"),
+          oname + " · " + actions[c.request] + " → " + actions[c.applied],
+        ],
+        [
+          L("목표 / 실제 자세의 간섭", "Target / actual overlap"),
+          (c.commanded_overlap ? yes : no) + " / " + (c.guard_overlap ? yes : no),
+        ],
+        [L("끝 위치 XYZ", "Tip XYZ"), coords(c.tip_mm) + " mm"],
+        [
+          L("추종 오차 / 기준면 간격", "Tracking error / gap"),
+          fmt(c.tracking_mm, 3) + " / " + fmt(c.clearance_mm, 3) + " mm",
+        ],
+        [
+          L("반력 / 보호 조직 하중", "Reaction / protected load"),
+          fmt(Math.hypot(...c.force_n), 3) + " / " + fmt(c.protected_n, 3) + " N",
+        ],
+        [
+          L("조직 / 유체 갱신 시각", "Tissue / flow update"),
+          t(c.tissue_sample) + " / " + fmt(c.flow_time_s, 3) + " s",
+        ],
+      ])}
+      <p class="note">${L("실제 자세는 시뮬레이터에서 측정한 값입니다. 간섭은 골 표본과 기구의 겹침을 뜻합니다.", "Actual pose is measured in simulation. Overlap tests discrete bone centres against tool geometry.")}</p>
+      <div class="row dialogFoot">${btn("instantData", "file-json", "JSON")} ${btn("instantJump", "arrow-up-right", L("연결 화면", "Review frame") + " · " + time(c.step), "primary")}</div>`;
+    d.scrollTop = 0;
+    $("instantBack").focus({ preventScroll: true });
+    bind("instantBack", () => {
+      show("instantView", false);
+      view.replaceChildren();
+      show("waveTrace", true);
+      draw();
+      $("waveInspect").focus();
+    });
+    for (const [id, change] of [
+      ["instantPrev", -1],
+      ["instantNext", 1],
+    ]) {
+      const button = $(id);
+      button.setAttribute(
+        "aria-label",
+        L(change < 0 ? "2 ms 이전" : "2 ms 다음", change < 0 ? "Back 2 ms" : "Forward 2 ms"),
+      );
+      button.onclick = busyButton(button, async () => {
+        const other = $(change < 0 ? "instantNext" : "instantPrev"),
+          was = other.disabled;
+        other.disabled = true;
+        try {
+          await inspect(sample + change);
+        } finally {
+          other.disabled = was;
+        }
+      });
+    }
+    bind("instantData", () => file(name + ".json", c));
+    for (const channel of ["rgb", "section"])
+      bind("save-" + channel, () => png(name + "-" + channel, snap[channel]));
+    bind("instantJump", async () => {
+      d.close();
+      await s.seek(c.step);
+    });
+  };
+  $("waveInspect").onclick = busyButton($("waveInspect"), () => inspect(index, true));
   bind("waveCSV", async () => {
     const rows = a.time_s.map((_, i) => Object.fromEntries(Object.keys(a).map((k) => [k, a[k][i]])));
     (await import("./export.js")).csv(

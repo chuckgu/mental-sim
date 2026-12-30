@@ -243,9 +243,11 @@ class Episode:
         spin = float(move in ("drill", "fine"))
         wash = 1.0 if move == "rinse" else 0.08
         sample = getattr(self, "_sample_mechanics", None)
+        snapshot = getattr(self, "_snapshot", None)
         for i in range(self.k * 6 + 1, self.k * 6 + 7):
             start = len(self.stock.removed)
-            while self.tick < i * 500 // 60:
+            boundary = i * 500 // 60
+            while self.tick < boundary:
                 target = self._next_target(v)
                 tip = self.arm.tip
                 ix = tuple(np.rint((tip - LO) / STEP).astype(int))
@@ -271,7 +273,11 @@ class Episode:
                 self.peak_force = max(self.peak_force, float(np.linalg.norm(self.force)))
                 if sample is not None:
                     sample(self, request)
+                if snapshot is not None and self.tick != boundary:
+                    snapshot(self, request)
             self.network.step(self, self.stock.removed[start:], move == "heat")
+            if snapshot is not None:
+                snapshot(self, request)
         if self.status == "bone":
             self.blocked += 1
         self.k += 1

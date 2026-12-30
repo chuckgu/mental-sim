@@ -67,6 +67,7 @@ Pass multiple action files after the output path to compare teams. The command r
 - [Material fitting](docs/product/research/CALIBRATION.md) takes aligned measurement CSVs and fixed command tapes. The included example uses only synthetic observations.
 - [Matched controls](docs/product/research/RESPONSE.md) show the cut face, remaining target samples, synthetic tracer and heat at the measured tool plane. A no-heat branch preserves tool motion and rinse requests.
 - [Retraction tests](docs/product/research/INTERVENTION.md) show what happens between the decision and the actual motion. Reproduce 232 paired comparisons of missed events, unnecessary triggers and loss of task completion under delay and registration error.
+- [Inspect any 2 ms state](docs/product/research/ROBUSTNESS.md) with the simulated endoscope, CT section and coordinates of individual overlaps. In a 408-trial sweep, 42 starts were blocked. Of 16 runs with overlaps, two showed none at the 100 ms decision boundaries.
 - [Numerical controls and known errors](docs/product/research/NUMERICS.md) cover geometry, force, time refinement and 500 Hz replay. In 24 targeted runs the cutter passed the reference plane even though no out-of-bounds voxel was removed.
 - [Product plan](docs/product/research/PLAN.md) with validation work remaining. Cosmos-H Transfer remains a future optional visual comparison channel. The current optical path renders the simulation directly.
 
