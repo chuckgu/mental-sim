@@ -68,9 +68,11 @@ def main():
         p.add_argument(arg, type=Path)
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
-    archive, wall, bundle = [
-        json.loads(x.read_text()) for x in (a.work, a.film, a.series)
-    ]
+    archive, wall, bundle = (
+        json.loads(a.work.read_text()),
+        study.read_film(a.film),
+        json.loads(a.series.read_text()),
+    )
     data, _ = drill_report.validate(bundle, wall, archive)
     saved = study.archive_map(archive)
     rows = []

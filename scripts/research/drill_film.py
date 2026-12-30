@@ -31,19 +31,29 @@ def adjacent(kind):
     return touch & (kind == FREE)
 
 
-def near(bath):
+def near(bath, *, unfiltered=None):
+    """Count only the face-connected component reached from the irrigation port."""
+    from scipy.ndimage import binary_propagation
+    from drillbench.studio.current import FREE
+
     f = bath.fluid
+    kind = f.kind.numpy()
+    seeds = np.zeros_like(kind, dtype=bool)
+    seeds[1] = (f.section.numpy()[0] == 1) & (kind[1] == FREE)
+    connected = bath.inlet.kind.numpy()
+    # Independent six-neighbour flood fill, using no particle connectivity code.
+    water = binary_propagation(seeds, mask=kind == FREE)
+    if not seeds.any() or not np.array_equal(water, connected == FREE):
+        raise ValueError("Inconsistent inlet component")
     bc = bath.last
     dist = sum((coord - x) ** 2 for coord, x in zip(f.box.xyz, bc.tip, strict=True))
-    mask = (
-        adjacent(f.kind.numpy())
-        & (dist <= (RADIUS + REACH_MM) ** 2)
-        & (dist >= RADIUS**2)
-    )
+    mask = adjacent(kind) & (dist <= (RADIUS + REACH_MM) ** 2) & (dist >= RADIUS**2)
     speeds = np.linalg.norm(f.velocity.numpy()[mask].astype(np.float64), axis=1)
     if not np.isfinite(speeds).all():
         raise ArithmeticError("Non-finite carrier speed")
-    return speeds
+    if unfiltered is not None:
+        unfiltered.append(speeds)
+    return speeds[water[mask]]
 
 
 def film(mm_s):
@@ -67,7 +77,7 @@ def distribution(frames):
     return result
 
 
-def collect(device):
+def collect(device, samples=None):
     from drillbench.studio.lavage import Lavage, Suction
 
     case = Experiment()
@@ -77,6 +87,7 @@ def collect(device):
     sim = Lavage(tape, device=device)
     b = sim.bath
     by_phase = {"spin": [], "hold": []}
+    raw = {"spin": [], "hold": []}
     observations = []
     t0 = perf_counter()
     while not sim.done:
@@ -84,7 +95,7 @@ def collect(device):
         if sim.motion.failed:
             raise ArithmeticError("Unexpected tube collision")
         phase = "spin" if b.last.rpm > 0 else "hold"
-        rows = near(b)
+        rows = near(b, unfiltered=raw[phase])
         by_phase[phase].append(rows)
         readings = distribution([rows]) if len(rows) else {}
         observations.append(
@@ -93,6 +104,7 @@ def collect(device):
                 rotation_rpm=float(b.last.rpm),
                 phase=phase,
                 count=len(rows),
+                excluded=len(raw[phase][-1]) - len(rows),
                 **readings,
             )
         )
@@ -105,7 +117,16 @@ def collect(device):
             round(perf_counter() - t0, 1),
             flush=True,
         )
+    if samples is not None:
+        with samples.open("wb") as handle:
+            np.savez_compressed(
+                handle,
+                **{k: np.concatenate(v) for k, v in by_phase.items()},
+                **{"raw_" + k: np.concatenate(v) for k, v in raw.items()},
+            )
     return dict(
+        connected_to="inlet",
+        unfiltered={k: distribution(v) for k, v in raw.items()},
         engine=b.resolution.engine,
         task=tape.task,
         mechanics=case.version,
@@ -126,8 +147,15 @@ def main():
     p = ArgumentParser(description=__doc__)
     p.add_argument("--device", default="cpu")
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument(
+        "--samples",
+        type=Path,
+        help="Local NPZ of per-cell speeds for quantile readback",
+    )
     args = p.parse_args()
-    data = collect(args.device)
+    if args.samples and args.samples.resolve() == args.out.resolve():
+        p.error("Use separate paths for the aggregate and the cell speeds")
+    data = collect(args.device, args.samples)
     args.out.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")
     print(data["pooled"])
 

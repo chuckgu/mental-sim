@@ -179,7 +179,9 @@ def main():
         p.add_argument(key, type=Path)
     args = p.parse_args()
     data = results(
-        *(json.loads(path.read_text()) for path in (args.series, args.film, args.work))
+        json.loads(args.series.read_text()),
+        study.read_film(args.film),
+        json.loads(args.work.read_text()),
     )
     print(json.dumps(data, allow_nan=False, indent=2))
 

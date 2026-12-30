@@ -164,6 +164,26 @@ def fingerprint(data):
     return digest(data)
 
 
+def read_film(path):
+    """Reject a legacy estimate that pooled unreachable pockets with free liquid."""
+    data = json.loads(path.read_text())
+    if data.get("connected_to") != "inlet" or "unfiltered" not in data:
+        raise ValueError("Regenerate drill_film with inlet connectivity")
+    fingerprint(data)
+    for phase in ("spin", "hold"):
+        all_cells = data["unfiltered"][phase]
+        counts = [
+            r.get("excluded") for r in data["observations"] if r["phase"] == phase
+        ]
+        if (
+            any(type(x) is not int or x < 0 for x in counts)
+            or len(counts) != all_cells["frames"]
+            or all_cells["cells"] != data["pooled"][phase]["cells"] + sum(counts)
+        ):
+            raise ValueError("Unexpected excluded wall-cell count")
+    return data
+
+
 def prescribe(case, wall):
     if case.medium == "air":
         bath = dh.AIR
@@ -394,7 +414,7 @@ def main():
     result = collect(
         args.folder,
         args.source,
-        json.loads(args.film.read_text()),
+        read_film(args.film),
         json.loads(args.work.read_text()),
         args.workers,
         check_only=bool(args.out),

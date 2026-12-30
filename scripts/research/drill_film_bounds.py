@@ -61,9 +61,7 @@ def main():
     p.add_argument("wall", type=Path)
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
-    report = collect(
-        a.folder, json.loads(a.work.read_text()), json.loads(a.wall.read_text())
-    )
+    report = collect(a.folder, json.loads(a.work.read_text()), study.read_film(a.wall))
     a.out.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
 
 
