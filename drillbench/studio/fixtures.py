@@ -5,6 +5,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
+import os
 from pathlib import Path
 import tempfile
 
@@ -17,6 +18,13 @@ from ..atlas.scans import build, Bone
 from ..navigation import ASSETS as EXTRA, CASES, DEVELOPMENT
 
 PINS = BASE / "assets/studio/fixtures.json"
+
+
+def offline():
+    return (
+        os.environ.get("DRILLBENCH_OFFLINE") == "1"
+        or (BASE / ".studio-kit.json").exists()
+    )
 
 
 def digest(path):
@@ -52,6 +60,10 @@ def install(code, dest=None):
     if all((target / f).is_file() and digest(target / f) == pins[f] for f in files):
         print("Ready", code, flush=True)
         return
+    if offline():
+        raise ValueError(
+            f"Missing or changed offline fixture {code}. Restore from the verified kit."
+        )
     manifest = MANIFEST if dev else json.loads((EXTRA / "verSe.json").read_text())
     resolve = local if dev else lambda name: EXTRA / name
     for key in manifest:

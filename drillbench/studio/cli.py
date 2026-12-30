@@ -33,6 +33,7 @@ from .fixtures import (
     EXTRA,
     DEVELOPMENT,
     ready_cases,
+    offline,
 )
 from .jobs import execute
 from .references import rankings, references, verify
@@ -74,7 +75,7 @@ def doctor(codes):
         f"Studio {VERSION}  {platform.system()} {platform.machine()}  Python {platform.python_version()}"
     )
     print(f"MuJoCo {mujoco.__version__}  NumPy {numpy.__version__}")
-    for tool in ("g++", "curl"):
+    for tool in ("g++",) if offline() else ("g++", "curl"):
         if not shutil.which(tool):
             raise ValueError("Missing executable " + tool)
     library()

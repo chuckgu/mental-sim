@@ -31,6 +31,8 @@ The quick setup provisions two public fixtures for the simulator, four-trial ben
 
 The server is loopback-only. `DRILLBENCH_WORKSPACE` or `--workspace` selects a separate local catalogue. No user files are published by the CLI.
 
+For an isolated evaluation machine, follow the [offline kit instructions](docs/product/research/OFFLINE.md). Kits are built locally from a reviewed commit, checked wheels and public derived fixtures.
+
 ## Policy example
 
 ```python

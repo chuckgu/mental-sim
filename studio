@@ -6,15 +6,28 @@ root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 export PYTHONPATH="$root" PYTHONNOUSERSITE=1 PYTHONSAFEPATH=1
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4 MKL_NUM_THREADS=1
 envdir="$root/.studio-env"
+kit="$root/.studio-kit.json"
+if [[ -e "$kit" || ( -d "$root/wheelhouse" && -e "$root/MANIFEST.sha256" ) ]]; then
+    export DRILLBENCH_OFFLINE=1
+fi
 if [[ "${1:-}" == setup ]]; then
     shift
-    for command in g++ curl; do
+    required=(g++)
+    if [[ "${DRILLBENCH_OFFLINE:-0}" != 1 ]]; then required+=(curl); fi
+    for command in "${required[@]}"; do
         command -v "$command" >/dev/null || { echo "Install $command and try again." >&2; exit 1; }
     done
     bootstrap="${STUDIO_PYTHON:-python3.12}"
     if ! "$bootstrap" -c 'import sys; sys.exit(sys.version_info[:2] != (3, 12))'; then
         echo "Set STUDIO_PYTHON to a Python 3.12 executable with venv support." >&2
         exit 1
+    fi
+    pip=( -m pip )
+    if [[ "${DRILLBENCH_OFFLINE:-0}" == 1 ]]; then
+        "$bootstrap" -I -S "$root/release/research/check.py"
+        [[ -f "$kit" && -d "$root/wheelhouse" ]] || { echo "Incomplete offline kit" >&2; exit 1; }
+        export PIP_CONFIG_FILE=/dev/null
+        pip+=(--isolated --no-cache-dir)
     fi
     if [[ ! -x "$envdir/bin/python" ]]; then
         "$bootstrap" -m venv "$envdir"
@@ -23,7 +36,7 @@ if [[ "${1:-}" == setup ]]; then
     if [[ -d "$root/wheelhouse" ]]; then
         options+=(--no-index --find-links "$root/wheelhouse")
     fi
-    "$envdir/bin/python" -m pip install --disable-pip-version-check --require-hashes --only-binary=:all: \
+    "$envdir/bin/python" "${pip[@]}" install --disable-pip-version-check --require-hashes --only-binary=:all: \
         "${options[@]}" -r "$root/release/research/linux-cp312.lock"
     "$envdir/bin/python" -m pip check
     if [[ "${1:-}" == --dependencies-only ]]; then exit 0; fi
