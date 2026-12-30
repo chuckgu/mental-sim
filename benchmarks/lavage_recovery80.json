@@ -1,0 +1,793 @@
+{
+  "group": "controls",
+  "threshold": 0.8,
+  "attempts": 200,
+  "audit": {
+    "samples": 30600,
+    "max_water_relative": 2.8723045087472477e-08,
+    "max_material_relative": 3.3051009938714694e-13,
+    "max_speed_mm_s": 50.00000000000106
+  },
+  "results": [
+    {
+      "label": "narrow-3-none-0-lift-regular-base",
+      "q1": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      },
+      "q2": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      }
+    },
+    {
+      "label": "narrow-3-none-0-hold-regular-base",
+      "q1": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      },
+      "q2": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      }
+    },
+    {
+      "label": "narrow-3-beside-0-lift-regular-base",
+      "q1": {
+        "after_clear_s": {
+          "recovered": 10,
+          "attempts": 10,
+          "median_s": 0.5600000000006187,
+          "median_lower_bound_s": null,
+          "minimum_s": 0.06000000000061956,
+          "maximum_s": 0.8600000000006194
+        },
+        "recovery_s": {
+          "recovered": 10,
+          "attempts": 10,
+          "median_s": 1.938000000000467,
+          "median_lower_bound_s": null,
+          "minimum_s": 1.4380000000004678,
+          "maximum_s": 2.2380000000004676
+        }
+      },
+      "q2": {
+        "after_clear_s": {
+          "recovered": 10,
+          "attempts": 10,
+          "median_s": 0.9100000000006192,
+          "median_lower_bound_s": null,
+          "minimum_s": 0.5600000000006187,
+          "maximum_s": 2.460000000000619
+        },
+        "recovery_s": {
+          "recovered": 10,
+          "attempts": 10,
+          "median_s": 2.2880000000004674,
+          "median_lower_bound_s": null,
+          "minimum_s": 1.938000000000467,
+          "maximum_s": 3.8380000000004673
+        }
+      }
+    },
+    {
+      "label": "narrow-3-beside-0-hold-regular-base",
+      "q1": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      },
+      "q2": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      }
+    },
+    {
+      "label": "narrow-3-portal-0-lift-regular-base",
+      "q1": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      },
+      "q2": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      }
+    },
+    {
+      "label": "narrow-3-portal-0-hold-regular-base",
+      "q1": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      },
+      "q2": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      }
+    },
+    {
+      "label": "narrow-3-late-0-lift-regular-base",
+      "q1": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      },
+      "q2": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      }
+    },
+    {
+      "label": "narrow-3-late-0-hold-regular-base",
+      "q1": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      },
+      "q2": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      }
+    },
+    {
+      "label": "narrow-3-inside-0-lift-regular-base",
+      "q1": {
+        "after_clear_s": {
+          "recovered": 1,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": 2.460000000000619,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 1,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": 3.8380000000004673,
+          "maximum_s": null
+        }
+      },
+      "q2": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      }
+    },
+    {
+      "label": "narrow-3-inside-0-hold-regular-base",
+      "q1": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      },
+      "q2": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      }
+    },
+    {
+      "label": "sweep-3-none-0-lift-regular-base",
+      "q1": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      },
+      "q2": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      }
+    },
+    {
+      "label": "sweep-3-none-0-hold-regular-base",
+      "q1": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      },
+      "q2": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      }
+    },
+    {
+      "label": "sweep-3-beside-0-lift-regular-base",
+      "q1": {
+        "after_clear_s": {
+          "recovered": 6,
+          "attempts": 10,
+          "median_s": 2.059999999998677,
+          "median_lower_bound_s": null,
+          "minimum_s": 1.2599999999986764,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 6,
+          "attempts": 10,
+          "median_s": 3.437999999998034,
+          "median_lower_bound_s": null,
+          "minimum_s": 2.6379999999980335,
+          "maximum_s": null
+        }
+      },
+      "q2": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      }
+    },
+    {
+      "label": "sweep-3-beside-0-hold-regular-base",
+      "q1": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      },
+      "q2": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      }
+    },
+    {
+      "label": "sweep-3-portal-0-lift-regular-base",
+      "q1": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      },
+      "q2": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      }
+    },
+    {
+      "label": "sweep-3-portal-0-hold-regular-base",
+      "q1": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      },
+      "q2": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      }
+    },
+    {
+      "label": "sweep-3-late-0-lift-regular-base",
+      "q1": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      },
+      "q2": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      }
+    },
+    {
+      "label": "sweep-3-late-0-hold-regular-base",
+      "q1": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      },
+      "q2": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      }
+    },
+    {
+      "label": "sweep-3-inside-0-lift-regular-base",
+      "q1": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      },
+      "q2": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      }
+    },
+    {
+      "label": "sweep-3-inside-0-hold-regular-base",
+      "q1": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      },
+      "q2": {
+        "after_clear_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        },
+        "recovery_s": {
+          "recovered": 0,
+          "attempts": 10,
+          "median_s": null,
+          "median_lower_bound_s": null,
+          "minimum_s": null,
+          "maximum_s": null
+        }
+      }
+    }
+  ]
+}
