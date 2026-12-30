@@ -33,9 +33,17 @@ async function openStudy(s, id) {
 }
 export async function board(
   s,
-  key = ["stress", "precision"].includes(local.read("track")) ? local.read("track") : "quick",
+  key = world.tracks.includes(local.read("track")) ? local.read("track") : world.tracks[0],
 ) {
   const root = $("studies");
+  const prepare = L(
+    "공개 시험대를 더 사용하려면 설치 폴더에서 ./studio prepare 실행 후 서버를 다시 시작하세요.",
+    "To add public fixtures, run ./studio prepare in the installation folder and restart Studio.",
+  );
+  if (!world.tracks.length) {
+    root.innerHTML = `<div class="pageHead"><h1>${L("리더보드", "Leaderboard")}</h1></div><section class="panel empty"><h2>${L("공개 평가 조건 준비", "Prepare a public track")}</h2><pre>./studio prepare --track quick</pre><p>${prepare}</p></section>`;
+    return;
+  }
   const result = await api("leaders", { protocol: key });
   if (s.mode !== "board") return;
   const { items, protocol: p } = result;
@@ -67,10 +75,13 @@ export async function board(
  <section class="panel">
  <div class="toolbar row">
  <div class="chips">${Object.entries(optionsById)
-   .map(([k, t]) => `<button data-track="${k}">${t}</button>`)
+   .map(
+     ([k, t]) => `<button data-track="${k}" ${world.tracks.includes(k) ? "" : "disabled"}>${t}</button>`,
+   )
    .join("")}</div>
  <div class="row">${btn("protocol", "file-json", L("규격", "Protocol"), "small ghost")}${btn("rankingCSV", "download", "CSV", "small ghost")}${btn("repeatBase", "refresh-cw", L("기준 재실행", "Replay baseline"), "small")}</div>
  </div>
+ ${world.tracks.length < 3 ? `<p class="tableNote">${prepare}</p>` : ""}
  <div class="tableWrap"><table id="ranking">
  <thead><tr>${["#", L("정책 · 버전", "Policy / version"), L("점수", "Score"), L("성공", "Success"), L("골 과제", "Bone goal"), L("위반", "Adverse"), ...(strict ? [L("기준면 통과", "Crossings"), L("최소 간격", "Min gap")] : []), L("무작업", "Idle"), L("오류", "Errors"), L("평균 제거율", "Coverage"), L("최대 반력", "Peak load"), L("상세", "Review")].map((x, i) => `<th class="${i === 1 ? "title" : ""}">${x}</th>`).join("")}</tr></thead>
  <tbody>${items

@@ -114,10 +114,14 @@ export async function editSetup(s) {
   const cases = await api("cases");
   if (s.mode !== "setup") return;
   world.localCases = cases.local;
+  if (!world.cases.length && !world.localCases.length) {
+    await s.page("library");
+    return;
+  }
   s.wasSetup = true;
   const p = s.packet?.project;
   const config = s.config || {
-    case: p?.case || "005",
+    case: p?.case || world.cases[0] || world.localCases[0],
     policy: world.rigPrograms.includes(p?.policy) ? p.policy : "rig_goal",
     lag: p?.lag || 0,
     rig: { ...(p?.rig || world.defaults) },
@@ -382,7 +386,7 @@ export async function editSetup(s) {
   });
   bind("cancelSetup", () => {
     s.config = null;
-    return s.page("sim");
+    return s.page(s.packet ? "sim" : "library");
   });
   schedule();
 }

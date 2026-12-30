@@ -15,13 +15,15 @@ The initial test platform is Ubuntu 24.04 on ARM64, CPython 3.12, a C++17 compil
 ```bash
 git clone https://github.com/chuckgu/mental-sim.git
 cd mental-sim
-./studio setup
+./studio setup --track quick
 ./studio challenge --track quick --out submission.json
 ./studio score submission.json --out results.json
 ./studio serve
 ```
 
 Open [Studio](http://127.0.0.1:8780/) or the [local leaderboard](http://127.0.0.1:8780/#leaderboard). Setup creates an isolated `.studio-env`, checks binary dependencies, builds public fixtures, compiles the numerical kernel and renders a frame. Select a CPython 3.12 interpreter with `STUDIO_PYTHON`. The [dependency lock](release/research/linux-cp312.lock) also lists x86-64 wheels. Only Linux ARM64 has been exercised here.
+
+The quick setup provisions two public fixtures for the simulator, four-trial benchmark and local standings. To enable all twelve fixtures and both 24-trial tracks, stop the server, run `./studio prepare` and restart it. Use `./studio setup` without options for a full installation.
 
 설치 후 **리더보드 → 보기**에서 예제 정책의 실행을 열어 보세요. **시험대**에서 공구·배치를 바꾸고, 재생 시점의 센서와 절삭 결과를 내보낼 수 있습니다. [입출력과 벤치마크 안내](docs/product/research/WORKFLOWS.md)에서 실제 파일 형식, 점수, 기록 복구 방법을 확인하세요.
 
@@ -45,10 +47,13 @@ Start with [examples/policy.py](examples/policy.py). Use **Leaderboard → Submi
 - The Studio runtime, browser client, Python policy interface and reproducible baseline results. [Import aligned CT and labels locally](docs/product/research/WORKFLOWS.md#5-자체-ct와-분할을-로컬에서-사용하기) or [compare both import routes across 12 CTs](benchmarks/reimport.json).
 - Public source manifests and a builder for the CT fixtures. The repository contains no raw CT scans, real surgical footage, trained model weights or user workspaces.
 - [Material fitting](docs/product/research/CALIBRATION.md) takes aligned measurement CSVs and fixed command tapes. The included example uses only synthetic observations.
+- [Matched controls](docs/product/research/RESPONSE.md) show the cut face, remaining target samples, synthetic tracer and heat at the measured tool plane. A no-heat branch preserves tool motion and rinse requests.
 - [Numerical controls and known errors](docs/product/research/NUMERICS.md) cover geometry, force, time refinement and 500 Hz replay. In 24 targeted runs the cutter passed the reference plane even though no out-of-bounds voxel was removed.
 - [Product plan](docs/product/research/PLAN.md) with validation work remaining. Cosmos-H Transfer remains a future optional visual comparison channel. The current optical path renders the simulation directly.
 
 ## Developer checks
+
+Run these after a full setup. See [browser acceptance](docs/product/research/ACCEPTANCE.md) for the Chromium checks.
 
 ```bash
 .studio-env/bin/python -m unittest discover -s tests -v

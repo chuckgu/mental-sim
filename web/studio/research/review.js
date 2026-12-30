@@ -150,7 +150,7 @@ export async function about() {
    ["Runtime", env.os + " " + env.arch + " · Python " + env.python],
    ["MuJoCo / NumPy", env.mujoco + " / " + env.numpy],
    ["Warp", env.device || "—"],
-   ["VerSe", env.ct + " CT"],
+   ["VerSe", env.ct + " / " + env.total_ct + " CT"],
    [L("로컬 CT", "Local CT"), env.local_ct],
    [L("시뮬레이션 / 명령", "Simulation / commands"), "500 Hz / 10 Hz"],
    [L("남은 디스크", "Free disk"), fmt(env.free / 2 ** 30, 1) + " GiB"],

@@ -28,6 +28,19 @@ def pair(code):
     return [code + ".npz", code + "_outer.npz"]
 
 
+def ready_cases(codes=CASES):
+    """Only expose complete, pinned public pairs. Never fetch data in the server."""
+    pins = json.loads(PINS.read_text())
+    result = []
+    for code in codes:
+        root = ASSETS if code in DEVELOPMENT else EXTRA
+        if all(
+            (root / f).is_file() and digest(root / f) == pins[f] for f in pair(code)
+        ):
+            result.append(code)
+    return tuple(result)
+
+
 def install(code, dest=None):
     if code not in CASES:
         raise ValueError("Unknown public fixture")

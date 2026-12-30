@@ -153,6 +153,10 @@ export const reasons = {
     "계산이 유효 범위를 벗어났습니다. 설정을 확인하세요.",
     "The simulation left the model range. Check the setup.",
   ),
+  unprepared: L(
+    "이 평가에 필요한 공개 CT가 없습니다. ./studio prepare 실행 후 서버를 다시 시작하세요.",
+    "Required public CT not ready. Run ./studio prepare and restart Studio.",
+  ),
   invalid: L(
     "설정이나 파일이 호환되지 않습니다. 원본과 프로젝트 버전을 확인하세요.",
     "Incompatible settings or file. Check the original and version.",

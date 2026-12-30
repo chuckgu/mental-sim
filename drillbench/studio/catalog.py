@@ -41,11 +41,11 @@ def text_field(s, *, title):
     return s
 
 
-def clean_document(doc):
+def clean_document(doc, *, metadata=False):
     check(
         isinstance(doc, dict) and doc.keys() == {"project", "tick", "index", "compare"}
     )
-    Runtime._parse(doc["project"])
+    Runtime._parse(doc["project"], metadata=metadata)
     n = len(doc["project"]["paths"])
     check(
         integer(doc["tick"], 0, MAX_STEPS)
@@ -111,7 +111,9 @@ def _study(row):
 
 def _project(row):
     row = dict(row)
-    doc = clean_document(json.loads(row.pop("document")))
+    # Listing and recovering intact metadata must work before the CT is installed.
+    # Runtime.validate independently checks the fixture on every replay.
+    doc = clean_document(json.loads(row.pop("document")), metadata=True)
     check(row.pop("checksum") == evidence([row["title"], row["notes"], doc]))
     p = doc["project"]
     row.update(
@@ -331,8 +333,13 @@ class Catalog:
             check(len(result) == item["done"])
             return dict(item, results=result)
 
-    def recover(self):
+    def recover(self, *, unavailable=()):
         with self.connection(write=True) as db:
+            if unavailable:
+                db.executemany(
+                    "UPDATE studies SET state='paused',claim=NULL,updated=? WHERE id=? AND state='queued'",
+                    [(now(), _id(key)) for key in unavailable],
+                )
             return db.execute(
                 "UPDATE studies SET state='paused',claim=NULL,updated=? WHERE state='running'",
                 (now(),),

@@ -38,6 +38,7 @@ from .core import MAX_PATHS, PROGRAMS, Runtime, asset_id, check, integer, score
 from .jobs import Worker, groups
 from .observations import sensor
 from .section import fields, targets, attenuation
+from .fixtures import ready_cases
 
 CACHE = BASE / ".build/studio/meshes"
 WEB = BASE / "web/studio"
@@ -114,6 +115,10 @@ def focus_step(project, rows):
 
 class Service:
     def __init__(self, workspace=None):
+        self.available = ready_cases()
+        self.tracks = tuple(
+            k for k, codes in PROTOCOLS.items() if set(codes).issubset(self.available)
+        )
         self.lease = None
         self.workspace = Path(workspace or BASE / "runs/studio/workspace")
         self.workspace.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -124,7 +129,14 @@ class Service:
             self.lease.close()
             raise RuntimeError("Workspace already in use") from exc
         self.store = Catalog(self.workspace / "studio.sqlite")
-        self.store.recover()
+        unavailable = []
+        for job in self.store.studies():
+            if job["state"] == "queued":
+                try:
+                    self.check_inputs(job["spec"])
+                except Rejected:
+                    unavailable.append(job["id"])
+        self.store.recover(unavailable=unavailable)
         self.worker = Worker(self.store)
         self.jobs_lock = Lock()
         self.engine = Runtime(self.workspace)
@@ -139,9 +151,11 @@ class Service:
                     version=VERSION,
                     arm=arm_meshes(self.engine.lab.robot),
                     tcp=TCP * 1000,
-                    cases=CASES,
+                    cases=self.available,
+                    tracks=self.tracks,
+                    totalCases=len(CASES),
                     localCases=case_ids(self.workspace),
-                    development=DEVELOPMENT,
+                    development=[c for c in DEVELOPMENT if c in self.available],
                     programs=PROGRAMS,
                     layered=list(coupled.PROGRAMS),
                     rigPrograms=list(rig.PROGRAMS),
@@ -163,6 +177,8 @@ class Service:
             self.lease.close()
 
     def anatomy(self, code):
+        if code in CASES and code not in self.available:
+            raise ValueError("Public CT unavailable")
         with self.assets_lock:
             base = self.workspace / "meshes" if is_local(code) else CACHE
             folder = base / self.engine.asset(code)
@@ -186,16 +202,40 @@ class Service:
             free=shutil.disk_usage(self.workspace).free,
             cache=len(self.frames),
             engine=rig.ENGINE,
-            ct=len(CASES),
+            ct=len(self.available),
+            total_ct=len(CASES),
+            tracks=self.tracks,
             local_ct=len(case_ids(self.workspace)),
             simulation_hz=500,
-            cases={code: asset_id(code) for code in CASES},
+            cases={code: asset_id(code) for code in self.available},
         )
+
+    def check_inputs(self, payload):
+        check(isinstance(payload, dict))
+        key = payload.get("protocol")
+        if isinstance(key, str) and key in PROTOCOLS and key not in self.tracks:
+            raise Rejected("unprepared")
+        codes = payload.get("cases", [])
+        check(isinstance(codes, (list, tuple)))
+        for code in [payload.get("case"), *codes]:
+            if code in CASES and code not in self.available:
+                raise Rejected("unprepared")
 
     def request(self, d):
         check(isinstance(d, dict) and type(d.get("op")) is str)
         op = d["op"]
         s = self.store
+        for payload in (
+            d,
+            d.get("project", {}),
+            d.get("spec", {}),
+            d.get("submission", {}),
+        ):
+            self.check_inputs(payload)
+        if isinstance(d.get("document"), dict):
+            self.check_inputs(d["document"].get("project", {}))
+        if op == "resume":
+            self.check_inputs(s.study(d["id"])["spec"])
         if op == "status":
             return self.status()
         if op == "cases":
@@ -235,7 +275,7 @@ class Service:
                 item = next(
                     (
                         r
-                        for name in PROTOCOLS
+                        for name in self.tracks
                         for r in references(name)
                         if r["id"] == d["id"]
                     ),

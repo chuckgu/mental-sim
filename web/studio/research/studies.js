@@ -259,11 +259,11 @@ export async function newBatch(s) {
     L("일괄 평가 설정", "Batch setup"),
     `
  <div class="fields"><label>${L("평가 이름", "Study name")}<input id="batchTitle" required maxlength="120" value="${L("L4 조건 비교", "L4 comparison")} · ${new Date().toISOString().slice(0, 10)}"></label></div>
- <fieldset><legend>VerSe CT</legend><div class="row shortcuts">${btn("dev", "", L("개발 8개", "8 development"), "small ghost")}${btn("eval", "", L("기존 평가 4개", "4 evaluation"), "small ghost")}${btn("allCT", "", L("전체", "All"), "small ghost")}</div>
+ <fieldset><legend>VerSe CT</legend><div class="row shortcuts">${btn("dev", "", L("개발 " + world.development.length + "개", world.development.length + " development"), "small ghost")}${btn("eval", "", L("기존 평가 " + (world.cases.length - world.development.length) + "개", world.cases.length - world.development.length + " evaluation"), "small ghost")}${btn("allCT", "", L("전체", "All"), "small ghost")}</div>
  ${checks(
    "ct",
    world.cases.map((c) => [c, c]),
-   [current?.case || "005"],
+   [current?.case || world.cases[0] || world.localCases[0]],
  )}</fieldset>
  ${
    world.localCases.length
@@ -271,7 +271,7 @@ export async function newBatch(s) {
  ${checks(
    "ct",
    world.localCases.map((c) => [c, c]),
-   [current?.case],
+   [current?.case || world.cases[0] || world.localCases[0]],
  )}</fieldset>`
      : ""
  }
@@ -343,6 +343,9 @@ export async function newBatch(s) {
     }
     validate();
   };
+  $("dev").disabled = !world.development.length;
+  $("eval").disabled = world.cases.length === world.development.length;
+  $("allCT").disabled = !world.cases.length;
   for (const name of ["dev", "eval", "allCT"])
     bind(name, () => {
       all("input[name=ct]", d).forEach(

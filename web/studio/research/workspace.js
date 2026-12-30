@@ -51,7 +51,7 @@ export async function importFile(s, input) {
     const tape = csvActions(text);
     const current = s.packet?.project;
     const cfg = {
-      case: current?.case || "005",
+      case: current?.case || world.cases[0] || world.localCases[0],
       lag: current?.lag || 0,
       rig: current?.rig || world.defaults,
     };
@@ -180,7 +180,7 @@ export async function list(s) {
  <div class="chips"><button data-arch="0">${L("프로젝트", "Active")}</button><button data-arch="1">${L("보관됨", "Archived")}</button></div>
  <label class="search">${icon("search", 15)}<input id="query" type="search" aria-label="${L("프로젝트 검색", "Search projects")}" placeholder="${L("이름, CT, 메모 검색", "Name, CT, notes")}"></label>
  </div><div id="items"></div></section>
- <div class="row sampleHead"><h2>${L("시작 예제", "Starter experiments")}</h2></div>
+ ${world.cases.length ? `<div class="row sampleHead"><h2>${L("시작 예제", "Starter experiments")}</h2></div>` : `<section class="panel empty"><h2>${L("공개 예제 준비", "Prepare examples")}</h2><pre>./studio prepare --track quick</pre><p>${L("실행 후 Studio를 다시 시작하세요. 가져온 로컬 CT는 시험대 설정에서 선택할 수 있습니다.", "Restart Studio after setup. Imported local CTs are available in Rig design.")}</p></section>`}
  <section class="samples">
  ${[
    ["rig_access", "005", "activity", L("드릴과 탐침의 접촉 시점 비교", "Compare drill and probe touch")],
@@ -192,6 +192,8 @@ export async function list(s) {
    ],
    ["rig_heat", "113", "waves", L("가열 후 색소 유출량 비교", "Inspect tracer flow after heating")],
  ]
+   .filter(() => world.cases.length)
+   .map(([policy, c, ic, label]) => [policy, world.cases.includes(c) ? c : world.cases[0], ic, label])
    .map(
      ([policy, c, ic, label]) =>
        `<button class="panel" data-example="${policy}" data-ct="${c}">${icon(ic, 22)}<strong>${programs[policy]}</strong><small>CT ${c} · ${label}</small></button>`,
@@ -209,6 +211,7 @@ export async function list(s) {
         const { example, ct } = el.dataset;
         return s.run({
           case: ct,
+          view: example === "rig_heat" ? "response" : "cut",
           policy: example,
           lag: example === "rig_bound" ? 1 : 0,
           rig: {

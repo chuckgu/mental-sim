@@ -10,6 +10,7 @@ from ..atlas.policies import Controller
 from ..navigation import ASSETS as EXTRA, CASES, DEVELOPMENT
 from ..navigation.fixtures import bone
 from . import coupled, rig as fixture
+from .fixtures import PINS
 from .cases import describe, folder, is_local, local_bone
 
 FORMAT = "drillbench.project/1"
@@ -41,8 +42,18 @@ def asset_id(code):
     check(code in CASES)
     folder = ASSETS if code in DEVELOPMENT else EXTRA
     digest = sha256()
+    pins = json.loads(PINS.read_text())
     for suffix in (".npz", "_outer.npz"):
-        digest.update((folder / (code + suffix)).read_bytes())
+        name = code + suffix
+        try:
+            raw = (folder / name).read_bytes()
+        except FileNotFoundError as exc:
+            raise ValueError(f"CT {code} is missing. Run ./studio prepare.") from exc
+        if sha256(raw).hexdigest() != pins[name]:
+            raise ValueError(
+                f"CT {code} does not match the benchmark. Run ./studio prepare."
+            )
+        digest.update(raw)
     return digest.hexdigest()
 
 
@@ -251,7 +262,7 @@ class Runtime:
         return evidence(fields)
 
     @staticmethod
-    def _parse(p):
+    def _parse(p, *, metadata=False):
         check(isinstance(p, dict) and isinstance(p.get("policy"), str))
         recorded = p["policy"] == "recorded"
         is_rig = p["policy"] in fixture.PROGRAMS or recorded
@@ -270,15 +281,17 @@ class Runtime:
             and p["format"] == (fixture.FORMAT if is_rig else FORMAT)
             and (p["engine"], p["task"]) == identity(p["policy"])
         )
+        check(
+            type(p["asset"]) is str
+            and len(p["asset"]) == 64
+            and all(c in "0123456789abcdef" for c in p["asset"])
+        )
         if is_local(p["case"]):
-            check(
-                is_rig
-                and type(p["asset"]) is str
-                and len(p["asset"]) == 64
-                and all(c in "0123456789abcdef" for c in p["asset"])
-            )
+            check(is_rig)
         else:
-            check(p["case"] in CASES and asset_id(p["case"]) == p["asset"])
+            check(
+                p["case"] in CASES and (metadata or asset_id(p["case"]) == p["asset"])
+            )
         check(
             isinstance(p["policy"], str)
             and p["policy"] in PROGRAMS

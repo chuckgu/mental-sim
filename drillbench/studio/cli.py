@@ -24,7 +24,16 @@ from .cases import case_ids, import_pair, describe
 from .competition import PROTOCOLS, baselines, tasks, entry_spec, protocol
 from .core import Runtime, check, score
 from .exchange import bundle, data, save_sequence, verify_bundle
-from .fixtures import ensure, digest, pair, PINS, ASSETS, EXTRA, DEVELOPMENT
+from .fixtures import (
+    ensure,
+    digest,
+    pair,
+    PINS,
+    ASSETS,
+    EXTRA,
+    DEVELOPMENT,
+    ready_cases,
+)
 from .jobs import execute
 from .references import rankings, references, verify
 from .rig import Rig, PROGRAMS, inspect_rig
@@ -218,7 +227,10 @@ def run(args):
             write(out, info)
     elif action == "cases":
         info = [describe(path, c) for c in case_ids(path)]
-        print("Public CTs:", " ".join(CASES))
+        available = ready_cases()
+        print("Prepared public CTs:", " ".join(available) or "none")
+        if len(available) < len(CASES):
+            print("Run ./studio prepare for the full public catalogue.")
         for row in info:
             print(
                 row["case"],
@@ -228,7 +240,7 @@ def run(args):
                 "goal cells",
             )
         if out:
-            write(out, dict(public=CASES, local=info))
+            write(out, dict(public=CASES, prepared=available, local=info))
     elif action == "challenge":
         write(out, make_entry(args.track, args.agent, example_policy))
     elif action in ("leaders", "score"):

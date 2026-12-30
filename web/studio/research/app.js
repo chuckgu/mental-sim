@@ -267,7 +267,7 @@ function lock() {
   const label = s.playing ? L("일시정지", "Pause") : L("재생", "Play");
   $("play").title = label;
   $("play").setAttribute("aria-label", label);
-  all("[data-page]").forEach((b) => (b.disabled = s.busy));
+  all("[data-page]").forEach((b) => (b.disabled = s.busy || (b.dataset.page === "sim" && !s.packet)));
   if (!busy && f) {
     $("start").disabled = $("prev").disabled = f.tick === 0;
     $("next").disabled = $("end").disabled = f.tick === world.steps;
@@ -718,14 +718,19 @@ async function boot() {
       });
       return;
     }
-  } else {
+  } else if (world.cases.length) {
     await load(
       "open",
-      { case: "005", policy: "rig_access", lag: 0, focus: true, tick: 0 },
+      { case: world.cases[0], policy: "rig_access", lag: 0, focus: true, tick: 0 },
       { project: null, dirty: false, view: "spine" },
     );
   }
-  await page("sim");
+  if (!s.packet) {
+    s.busy = false;
+    lock();
+    show("loading", false);
+  }
+  await page(s.packet ? "sim" : "library");
   const status = await api("status");
   $("device").textContent = status.device?.includes("cuda")
     ? "GPU · Local"
