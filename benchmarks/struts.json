@@ -1,0 +1,344 @@
+{
+  "source": "https://doi.org/10.1007/s11517-021-02465-0",
+  "table": 2,
+  "dispersion_of_means_mm": [
+    0.0295,
+    0.1321
+  ],
+  "chip_um": 1.5,
+  "default_strut_bins": [
+    [
+      0.34704661841350454,
+      0.05394666190957739
+    ],
+    [
+      0.3873901558761879,
+      0.05394666190957739
+    ],
+    [
+      0.4545933725698592,
+      0.44605333809042264
+    ],
+    [
+      0.5733081345287522,
+      0.4460533380904226
+    ]
+  ],
+  "hypotheses": [
+    {
+      "mean_thickness_mm": 0.2607,
+      "mean_span_mm": 0.9844,
+      "assumed_width": 1.0,
+      "log_correlation": -0.5,
+      "coarse_mineral_fraction": 0.33710710328996407
+    },
+    {
+      "mean_thickness_mm": 0.2607,
+      "mean_span_mm": 0.9844,
+      "assumed_width": 1.0,
+      "log_correlation": 0.0,
+      "coarse_mineral_fraction": 0.33058456627829835
+    },
+    {
+      "mean_thickness_mm": 0.2607,
+      "mean_span_mm": 0.9844,
+      "assumed_width": 1.0,
+      "log_correlation": 0.5,
+      "coarse_mineral_fraction": 0.32469822247331737
+    },
+    {
+      "mean_thickness_mm": 0.2607,
+      "mean_span_mm": 0.9844,
+      "assumed_width": 1.5,
+      "log_correlation": -0.5,
+      "coarse_mineral_fraction": 0.3242894450315848
+    },
+    {
+      "mean_thickness_mm": 0.2607,
+      "mean_span_mm": 0.9844,
+      "assumed_width": 1.5,
+      "log_correlation": 0.0,
+      "coarse_mineral_fraction": 0.3142293506241676
+    },
+    {
+      "mean_thickness_mm": 0.2607,
+      "mean_span_mm": 0.9844,
+      "assumed_width": 1.5,
+      "log_correlation": 0.5,
+      "coarse_mineral_fraction": 0.30929544954201516
+    },
+    {
+      "mean_thickness_mm": 0.2607,
+      "mean_span_mm": 0.9844,
+      "assumed_width": 2.0,
+      "log_correlation": -0.5,
+      "coarse_mineral_fraction": 0.3096273003391206
+    },
+    {
+      "mean_thickness_mm": 0.2607,
+      "mean_span_mm": 0.9844,
+      "assumed_width": 2.0,
+      "log_correlation": 0.0,
+      "coarse_mineral_fraction": 0.30317575025086374
+    },
+    {
+      "mean_thickness_mm": 0.2607,
+      "mean_span_mm": 0.9844,
+      "assumed_width": 2.0,
+      "log_correlation": 0.5,
+      "coarse_mineral_fraction": 0.3021580560960579
+    },
+    {
+      "mean_thickness_mm": 0.2607,
+      "mean_span_mm": 0.9844,
+      "assumed_width": 3.0,
+      "log_correlation": -0.5,
+      "coarse_mineral_fraction": 0.2900263035022016
+    },
+    {
+      "mean_thickness_mm": 0.2607,
+      "mean_span_mm": 0.9844,
+      "assumed_width": 3.0,
+      "log_correlation": 0.0,
+      "coarse_mineral_fraction": 0.29544260087075735
+    },
+    {
+      "mean_thickness_mm": 0.2607,
+      "mean_span_mm": 0.9844,
+      "assumed_width": 3.0,
+      "log_correlation": 0.5,
+      "coarse_mineral_fraction": 0.30178331355414284
+    },
+    {
+      "mean_thickness_mm": 0.2607,
+      "mean_span_mm": 0.9844,
+      "assumed_width": 4.0,
+      "log_correlation": -0.5,
+      "coarse_mineral_fraction": 0.28123245516088186
+    },
+    {
+      "mean_thickness_mm": 0.2607,
+      "mean_span_mm": 0.9844,
+      "assumed_width": 4.0,
+      "log_correlation": 0.0,
+      "coarse_mineral_fraction": 0.2969475000472733
+    },
+    {
+      "mean_thickness_mm": 0.2607,
+      "mean_span_mm": 0.9844,
+      "assumed_width": 4.0,
+      "log_correlation": 0.5,
+      "coarse_mineral_fraction": 0.30797771872676105
+    },
+    {
+      "mean_thickness_mm": 0.2193,
+      "mean_span_mm": 0.7745,
+      "assumed_width": 1.0,
+      "log_correlation": -0.5,
+      "coarse_mineral_fraction": 0.11156527476486995
+    },
+    {
+      "mean_thickness_mm": 0.2193,
+      "mean_span_mm": 0.7745,
+      "assumed_width": 1.0,
+      "log_correlation": 0.0,
+      "coarse_mineral_fraction": 0.1448410404817537
+    },
+    {
+      "mean_thickness_mm": 0.2193,
+      "mean_span_mm": 0.7745,
+      "assumed_width": 1.0,
+      "log_correlation": 0.5,
+      "coarse_mineral_fraction": 0.16510146015127994
+    },
+    {
+      "mean_thickness_mm": 0.2193,
+      "mean_span_mm": 0.7745,
+      "assumed_width": 1.5,
+      "log_correlation": -0.5,
+      "coarse_mineral_fraction": 0.14064128423408262
+    },
+    {
+      "mean_thickness_mm": 0.2193,
+      "mean_span_mm": 0.7745,
+      "assumed_width": 1.5,
+      "log_correlation": 0.0,
+      "coarse_mineral_fraction": 0.17694066040881012
+    },
+    {
+      "mean_thickness_mm": 0.2193,
+      "mean_span_mm": 0.7745,
+      "assumed_width": 1.5,
+      "log_correlation": 0.5,
+      "coarse_mineral_fraction": 0.19949088463368062
+    },
+    {
+      "mean_thickness_mm": 0.2193,
+      "mean_span_mm": 0.7745,
+      "assumed_width": 2.0,
+      "log_correlation": -0.5,
+      "coarse_mineral_fraction": 0.1589251371296185
+    },
+    {
+      "mean_thickness_mm": 0.2193,
+      "mean_span_mm": 0.7745,
+      "assumed_width": 2.0,
+      "log_correlation": 0.0,
+      "coarse_mineral_fraction": 0.19961612834544198
+    },
+    {
+      "mean_thickness_mm": 0.2193,
+      "mean_span_mm": 0.7745,
+      "assumed_width": 2.0,
+      "log_correlation": 0.5,
+      "coarse_mineral_fraction": 0.22482018938657755
+    },
+    {
+      "mean_thickness_mm": 0.2193,
+      "mean_span_mm": 0.7745,
+      "assumed_width": 3.0,
+      "log_correlation": -0.5,
+      "coarse_mineral_fraction": 0.18340355328225189
+    },
+    {
+      "mean_thickness_mm": 0.2193,
+      "mean_span_mm": 0.7745,
+      "assumed_width": 3.0,
+      "log_correlation": 0.0,
+      "coarse_mineral_fraction": 0.23301281998284856
+    },
+    {
+      "mean_thickness_mm": 0.2193,
+      "mean_span_mm": 0.7745,
+      "assumed_width": 3.0,
+      "log_correlation": 0.5,
+      "coarse_mineral_fraction": 0.2620180739508738
+    },
+    {
+      "mean_thickness_mm": 0.2193,
+      "mean_span_mm": 0.7745,
+      "assumed_width": 4.0,
+      "log_correlation": -0.5,
+      "coarse_mineral_fraction": 0.20104229908445453
+    },
+    {
+      "mean_thickness_mm": 0.2193,
+      "mean_span_mm": 0.7745,
+      "assumed_width": 4.0,
+      "log_correlation": 0.0,
+      "coarse_mineral_fraction": 0.2575281296033489
+    },
+    {
+      "mean_thickness_mm": 0.2193,
+      "mean_span_mm": 0.7745,
+      "assumed_width": 4.0,
+      "log_correlation": 0.5,
+      "coarse_mineral_fraction": 0.2875183884997318
+    },
+    {
+      "mean_thickness_mm": 0.13035,
+      "mean_span_mm": 0.4922,
+      "assumed_width": 1.0,
+      "log_correlation": -0.5,
+      "coarse_mineral_fraction": 1.0957268883606529e-05
+    },
+    {
+      "mean_thickness_mm": 0.13035,
+      "mean_span_mm": 0.4922,
+      "assumed_width": 1.0,
+      "log_correlation": 0.0,
+      "coarse_mineral_fraction": 0.000953793004966822
+    },
+    {
+      "mean_thickness_mm": 0.13035,
+      "mean_span_mm": 0.4922,
+      "assumed_width": 1.0,
+      "log_correlation": 0.5,
+      "coarse_mineral_fraction": 0.005768592001892968
+    },
+    {
+      "mean_thickness_mm": 0.13035,
+      "mean_span_mm": 0.4922,
+      "assumed_width": 1.5,
+      "log_correlation": -0.5,
+      "coarse_mineral_fraction": 0.0017429329002925998
+    },
+    {
+      "mean_thickness_mm": 0.13035,
+      "mean_span_mm": 0.4922,
+      "assumed_width": 1.5,
+      "log_correlation": 0.0,
+      "coarse_mineral_fraction": 0.01887933512277199
+    },
+    {
+      "mean_thickness_mm": 0.13035,
+      "mean_span_mm": 0.4922,
+      "assumed_width": 1.5,
+      "log_correlation": 0.5,
+      "coarse_mineral_fraction": 0.04983871803049414
+    },
+    {
+      "mean_thickness_mm": 0.13035,
+      "mean_span_mm": 0.4922,
+      "assumed_width": 2.0,
+      "log_correlation": -0.5,
+      "coarse_mineral_fraction": 0.01154613986446901
+    },
+    {
+      "mean_thickness_mm": 0.13035,
+      "mean_span_mm": 0.4922,
+      "assumed_width": 2.0,
+      "log_correlation": 0.0,
+      "coarse_mineral_fraction": 0.059175860476278895
+    },
+    {
+      "mean_thickness_mm": 0.13035,
+      "mean_span_mm": 0.4922,
+      "assumed_width": 2.0,
+      "log_correlation": 0.5,
+      "coarse_mineral_fraction": 0.11450491122285855
+    },
+    {
+      "mean_thickness_mm": 0.13035,
+      "mean_span_mm": 0.4922,
+      "assumed_width": 3.0,
+      "log_correlation": -0.5,
+      "coarse_mineral_fraction": 0.05118882092475956
+    },
+    {
+      "mean_thickness_mm": 0.13035,
+      "mean_span_mm": 0.4922,
+      "assumed_width": 3.0,
+      "log_correlation": 0.0,
+      "coarse_mineral_fraction": 0.14732206770336337
+    },
+    {
+      "mean_thickness_mm": 0.13035,
+      "mean_span_mm": 0.4922,
+      "assumed_width": 3.0,
+      "log_correlation": 0.5,
+      "coarse_mineral_fraction": 0.21905265095705453
+    },
+    {
+      "mean_thickness_mm": 0.13035,
+      "mean_span_mm": 0.4922,
+      "assumed_width": 4.0,
+      "log_correlation": -0.5,
+      "coarse_mineral_fraction": 0.09375419955538475
+    },
+    {
+      "mean_thickness_mm": 0.13035,
+      "mean_span_mm": 0.4922,
+      "assumed_width": 4.0,
+      "log_correlation": 0.0,
+      "coarse_mineral_fraction": 0.2112922425009619
+    },
+    {
+      "mean_thickness_mm": 0.13035,
+      "mean_span_mm": 0.4922,
+      "assumed_width": 4.0,
+      "log_correlation": 0.5,
+      "coarse_mineral_fraction": 0.27669392655724767
+    }
+  ]
+}
