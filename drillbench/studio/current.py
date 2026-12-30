@@ -383,6 +383,7 @@ class Fluid:
         self.residual = self.counts[4:5]
         self.flowmeter = wp.zeros(3, dtype=wp.float64, device=self.device)
         self.first = True
+        self.revision = 0
         self.graph = None
         self.origin = wp.vec3(*box.lower)
         self.block = 12
@@ -423,12 +424,17 @@ class Fluid:
             wp.capture_launch(self.graph)
 
     def update(self, stock, bc, *, reset=False, iterations=None):
+        if reset or self.first or (bc.rpm == 0 and bc.irrigation == 0):
+            self.phi.zero_()
+        self._boundary(stock, bc, self.star)
+        self._balance(bc, reset, iterations)
+
+    def _boundary(self, stock, bc, target):
+        self.revision += 1
         if stock is not None:
             if stock.shape != self.box.shape:
                 raise ValueError("Incompatible fluid grid")
             self.solid.assign(np.ascontiguousarray(stock, np.int32))
-        if reset or self.first or (bc.rpm == 0 and bc.irrigation == 0):
-            self.phi.zero_()
         self.counts.zero_()
         tip = wp.vec3(*bc.tip)
         mouth = wp.vec3(*(bc.mouth or (100.0, 100.0, 100.0)))
@@ -449,7 +455,7 @@ class Fluid:
             raw,
             self.counts,
             self.section,
-            self.star,
+            target,
         )
         q = 1000 / 60 / h**2
         self._launch(
@@ -459,8 +465,11 @@ class Fluid:
             wp.vec3(
                 q * bc.irrigation, q * (bc.irrigation - bc.suction), q * bc.suction
             ),
-            self.star,
+            target,
         )
+
+    def _balance(self, bc, reset, iterations):
+        h = self.box.pitch
         self._launch(_poisson, self.kind, self.star, self.rhs, self.phi)
         # Reset and topology changes converge more slowly than warm starts.
         if iterations is None:

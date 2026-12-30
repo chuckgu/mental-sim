@@ -12,8 +12,9 @@ from .lamina import TOP, RADIUS
 from .particles import Particles, DENSE
 from .capacity import Inlet, Packing, subdivide, PACKING
 from .outlet import outlets
-from .saline import IRRIGATION, transmission, pump_ml_min
-from .wet import ENGINE, TASK
+from .saline import IRRIGATION, NU, transmission, pump_ml_min
+from .wet import ENGINE, PROJECTED, TASK
+from .momentum import Momentum
 
 
 @dataclass(frozen=True, slots=True)
@@ -22,13 +23,40 @@ class Resolution:
     step_s: float = 0.001
     flow_s: float = 0.01
     fill: float = PACKING
+    inertia: bool = True
+    convection: bool | None = None
+    coupling_s: float | None = None
+    offset_s: float | None = 0.0
+
+    @property
+    def engine(self):
+        return ENGINE if self.inertia else PROJECTED
 
     def __post_init__(self):
+        if self.convection is None:
+            object.__setattr__(self, "convection", self.inertia)
+        if self.coupling_s is None:
+            object.__setattr__(self, "coupling_s", self.step_s)
         if not (
-            0.0001 <= self.step_s <= self.flow_s <= 0.02
+            type(self.inertia) is bool
+            and type(self.convection) is bool
+            and (self.inertia or not self.convection)
+            and 0.0001 <= self.step_s <= self.flow_s <= 0.02
             and 0.1 <= self.pitch <= 2 / 3
             and 0.50 <= self.fill <= 0.64
-            and abs(self.flow_s * 1.0e6 - round(self.flow_s * 1.0e6)) < 1.0e-7
+            and self.step_s <= self.coupling_s <= self.flow_s
+            and (
+                not self.inertia
+                or (
+                    self.coupling_s <= 0.002
+                    and NU * self.coupling_s / self.pitch**2 <= 0.12
+                )
+            )
+            and (self.offset_s is None or 0.0 <= self.offset_s < self.flow_s)
+            and all(
+                abs(t * 1.0e6 - round(t * 1.0e6)) < 1.0e-7
+                for t in (self.flow_s, self.coupling_s, self.offset_s or 0.0)
+            )
         ):
             raise ValueError("Invalid resolution")
 
@@ -96,7 +124,12 @@ class Bath:
             else []
         )
         self.source = subdivide(positions, resolution.pitch)
-        self.fluid = Fluid(Chamber(resolution.pitch), device=device)
+        box = Chamber(resolution.pitch)
+        self.fluid = (
+            Momentum(box, device=device, convection=resolution.convection)
+            if resolution.inertia
+            else Fluid(box, device=device)
+        )
         self.cloud = Particles(
             self.fluid, self.source, parent_h=tape.trial.world.grid.h
         )
@@ -143,7 +176,7 @@ class Bath:
         s = samples[i - 1]
         return tuple(s["tip_mm"] - TOP), float(s["next_rpm"])
 
-    def _carrier(self, mouth, suction):
+    def _geometry(self, mouth, suction):
         tip, rpm = self.rotor()
         condition = Boundary(tip, rpm, mouth, suction, self.irrigation)
         i = self.tick()
@@ -152,16 +185,25 @@ class Bath:
             np.searchsorted(self.events, self.elapsed_us, side="right"),
         )
         if self.stamp == stamp and self.last == condition:
-            return
+            return None, False
         shape = None
         if self.stamp != stamp:
             shape = self.tape.solid(i, fluid=True)[self.mapping]
-        f = self.fluid
-        f.update(shape, condition)
-        self.inlet.refresh()
-        self.solves += 1
         self.stamp = stamp
         self.last = condition
+        return shape, True
+
+    def _carrier(self, shape, changed, dt):
+        f = self.fluid
+        if self.resolution.inertia:
+            f.update(shape, self.last, dt=dt)
+        elif changed:
+            f.update(shape, self.last)
+        else:
+            return
+        if changed:
+            self.inlet.refresh()
+        self.solves += 1
         self.max_div = max(self.max_div, f.peak)
         self.peak_iterations = max(self.peak_iterations, f.iterations)
         self.restarts += int(f.restarted)
@@ -175,17 +217,29 @@ class Bath:
             raise ValueError("Invalid time horizon")
         start = perf_counter()
         step = round(self.resolution.flow_s * 1.0e6)
+        offset = self.resolution.offset_s
+        interval = round(self.resolution.coupling_s * 1.0e6)
         while self.elapsed_us < end:
             now = self.elapsed_us
-            stop = min(end, now + step)
+            span = (
+                step if offset is None else step - (now - round(offset * 1.0e6)) % step
+            )
+            stop = min(end, now + span)
             j = np.searchsorted(self.events, now, side="right")
             if j < len(self.events):
                 stop = min(stop, int(self.events[j]))
-            self._carrier(mouth, suction)
-            self.cloud.advance(now * 1.0e-6, stop * 1.0e-6, self.resolution.step_s)
-            self.packing.enforce(self.cloud.kind)
-            self.flux_ml += self.fluid.flux * ((stop - now) / 60.0e6)
-            self.elapsed_us = stop
+            shape, changed = self._geometry(mouth, suction)
+            while self.elapsed_us < stop:
+                t = self.elapsed_us
+                until_us = min(t + interval, stop)
+                self._carrier(shape, changed, (until_us - t) * 1.0e-6)
+                shape, changed = None, False
+                self.cloud.advance(
+                    t * 1.0e-6, until_us * 1.0e-6, self.resolution.step_s
+                )
+                self.packing.enforce(self.cloud.kind)
+                self.flux_ml += self.fluid.flux * ((until_us - t) / 60.0e6)
+                self.elapsed_us = until_us
         self.wall += perf_counter() - start
 
     def state(self):
@@ -256,7 +310,7 @@ class Bath:
                 raise RuntimeError("Missing /2 release")
         shift = p.shift.numpy()[:n]
         return dict(
-            engine=ENGINE,
+            engine=self.resolution.engine,
             task=TASK,
             time_s=self.time_s,
             inputs=self.tape.trial.summary["emissions"],

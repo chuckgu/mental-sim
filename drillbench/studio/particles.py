@@ -397,6 +397,7 @@ class Particles:
     def __init__(self, water, source, *, parent_h=0.0):
         self.parent_h = float(parent_h)
         self.previous_tip = None
+        self.revision = -1
         self.water = water
         self.kind = water.kind
         self.source = source
@@ -494,7 +495,9 @@ class Particles:
         self.end = self.source.end(stop)
         if not self.end:
             return
-        self._paths()
+        if self.revision != water.revision:
+            self._paths()
+            self.revision = water.revision
         still = water.bc.rpm == 0 and (
             self.previous_tip is None or self.previous_tip == water.bc.tip
         )

@@ -8,13 +8,18 @@ from time import perf_counter
 import numpy as np
 
 from drillbench.studio.lavage import Lavage, Resolution, policy
-from drillbench.studio.wet import record, ENGINE, TASK, Experiment
+from drillbench.studio.wet import record, PROJECTED, TASK, Experiment
 from .occupancy import inspect
 
 
 def run(tape, n, fill, choice):
     start = perf_counter()
-    sim = Lavage(tape, resolution=Resolution(pitch=1 / n, fill=fill))
+    sim = Lavage(
+        tape,
+        resolution=Resolution(
+            pitch=1 / n, fill=fill, inertia=False, coupling_s=0.01, offset_s=None
+        ),
+    )
     b = sim.bath
     samples = []
     extra = 0.0
@@ -87,7 +92,7 @@ def report():
             )
             records.append(row)
     return dict(
-        engine=ENGINE,
+        engine=PROJECTED,
         task=TASK,
         device=wp.get_device().name,
         warp=wp.__version__,

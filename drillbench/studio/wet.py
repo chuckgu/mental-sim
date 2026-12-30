@@ -9,7 +9,8 @@ from .lamina import Experiment
 from .sweep import DT, Trial, path, run_path
 
 
-ENGINE = "atlas-l4-saline/2"
+PROJECTED = "atlas-l4-saline/2"
+ENGINE = "atlas-l4-saline/3"
 TASK = "l4-lavage/1"
 EXTRA_MM = 0.1
 
