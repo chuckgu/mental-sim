@@ -183,6 +183,8 @@ class Service:
     def close(self):
         if self.lease and not self.lease.closed:
             self.worker.close()
+            if self.milling is not None:
+                self.milling.close()
             self.lease.close()
 
     def anatomy(self, code):
@@ -321,13 +323,13 @@ class Service:
             # This read never queues behind the long simulated trajectory.
             return (self.milling or Trials()).request(d)
         if op in ("mill", "mill-frame", "mill-data"):
-            from .mill_replay import Trials
+            from .playback import Playback
 
             # The synthetic lab has its own world. A cold solve must not
             # serialize interactive project operations behind it.
             with self.milling_lock:
                 if self.milling is None:
-                    self.milling = Trials()
+                    self.milling = Playback()
                 return self.milling.request(d)
         with self.lock:
             e = self.engine
