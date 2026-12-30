@@ -1,0 +1,400 @@
+{
+  "engine": "atlas-l4-saline/2",
+  "task": "l4-lavage/1",
+  "device": "NVIDIA GB10",
+  "warp": "1.13.0",
+  "runs": [
+    {
+      "path": "sweep",
+      "policy": "none",
+      "pitch_mm": 0.3333333333333333,
+      "fill": 0.6,
+      "wall_s": 9.560773034812883,
+      "duration_s": 20.0,
+      "outlets": "495d0fcb1a8d4165978f2ef79b743488198ebe8c0705cfbca9ff67861c637a42",
+      "raw": 114546,
+      "packets": 236034,
+      "outlet_travel_mm": [
+        1.304469029877438,
+        2.6364983119036536,
+        3.2767159424839924
+      ],
+      "raster_correction_mm": [
+        0.0,
+        0.0,
+        0.7776821851730347
+      ],
+      "material_error": 2.4355417823628528e-14,
+      "flow_error": 0.0,
+      "div_s": 0.999,
+      "packing": {
+        "limit": 0.6,
+        "max_fill": 0.6,
+        "corrections": 2051078,
+        "max_hops": 6,
+        "displaced_mm3": 311.90644881333327,
+        "contact_mm3": 0.0
+      },
+      "mineral_mm3": {
+        "released": 58.84584114115283,
+        "suspended": 0.9025817643597807,
+        "deposited": 6.507681549214261,
+        "aspirated": 0.0,
+        "exited": 51.43557782757966
+      },
+      "marrow_mm3": {
+        "released": 44.34434121296662,
+        "suspended": 0.21509085057603777,
+        "deposited": 0.0,
+        "aspirated": 0.0,
+        "exited": 44.1292503623895
+      },
+      "floor_mm3": 3.7746006698403582,
+      "tool_mm3": 0.30740043930251515,
+      "audits": 40,
+      "independent_max": {
+        "peak": 0.5999996895195691,
+        "issued_in_solid_mm3": 0.0,
+        "isolated_packets_mm3": 0.0,
+        "isolated_water_mm3": 0.33333333333333326,
+        "overfull_mm3": 0.0
+      }
+    },
+    {
+      "path": "sweep",
+      "policy": "none",
+      "pitch_mm": 0.16666666666666666,
+      "fill": 0.6,
+      "wall_s": 28.367494975682348,
+      "duration_s": 20.0,
+      "outlets": "495d0fcb1a8d4165978f2ef79b743488198ebe8c0705cfbca9ff67861c637a42",
+      "raw": 114546,
+      "packets": 236034,
+      "outlet_travel_mm": [
+        1.304469029877438,
+        2.6364983119036536,
+        3.2767159424839924
+      ],
+      "raster_correction_mm": [
+        0.0,
+        0.0,
+        0.5155549645423889
+      ],
+      "material_error": 2.2913320715650523e-14,
+      "flow_error": 4.787071050076888e-09,
+      "div_s": 0.995,
+      "packing": {
+        "limit": 0.6,
+        "max_fill": 0.6,
+        "corrections": 4192786,
+        "max_hops": 17,
+        "displaced_mm3": 644.5308754849443,
+        "contact_mm3": 0.0
+      },
+      "mineral_mm3": {
+        "released": 58.84584114115283,
+        "suspended": 1.1988398467981967,
+        "deposited": 5.984614107728812,
+        "aspirated": 0.0,
+        "exited": 51.66238718662677
+      },
+      "marrow_mm3": {
+        "released": 44.34434121296662,
+        "suspended": 0.28465228461107034,
+        "deposited": 0.0,
+        "aspirated": 0.0,
+        "exited": 44.05968892835453
+      },
+      "floor_mm3": 2.6392300632777816,
+      "tool_mm3": 0.1812201632293215,
+      "audits": 40,
+      "independent_max": {
+        "peak": 0.5999999306192138,
+        "issued_in_solid_mm3": 0.0,
+        "isolated_packets_mm3": 0.0,
+        "isolated_water_mm3": 0.5092592592592592,
+        "overfull_mm3": 0.0
+      }
+    },
+    {
+      "path": "sweep",
+      "policy": "none",
+      "pitch_mm": 0.1111111111111111,
+      "fill": 0.6,
+      "wall_s": 339.7892170555424,
+      "duration_s": 20.0,
+      "outlets": "495d0fcb1a8d4165978f2ef79b743488198ebe8c0705cfbca9ff67861c637a42",
+      "raw": 114546,
+      "packets": 236034,
+      "outlet_travel_mm": [
+        1.304469029877438,
+        2.6364983119036536,
+        3.2767159424839924
+      ],
+      "raster_correction_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material_error": 2.3233786739645636e-14,
+      "flow_error": 3.244570403721275e-08,
+      "div_s": 0.999,
+      "packing": {
+        "limit": 0.6,
+        "max_fill": 0.6,
+        "corrections": 9430707,
+        "max_hops": 31,
+        "displaced_mm3": 1688.8075083986992,
+        "contact_mm3": 0.0
+      },
+      "mineral_mm3": {
+        "released": 58.84584114115283,
+        "suspended": 1.8740235769806612,
+        "deposited": 4.900925351081294,
+        "aspirated": 0.0,
+        "exited": 52.07089221309181
+      },
+      "marrow_mm3": {
+        "released": 44.34434121296662,
+        "suspended": 0.27014397094459536,
+        "deposited": 0.0,
+        "aspirated": 0.0,
+        "exited": 44.07419724202099
+      },
+      "floor_mm3": 1.7763028429116925,
+      "tool_mm3": 0.08523458204022555,
+      "audits": 40,
+      "independent_max": {
+        "peak": 0.5999999335413989,
+        "issued_in_solid_mm3": 0.0,
+        "isolated_packets_mm3": 0.0,
+        "isolated_water_mm3": 0.3593964334705075,
+        "overfull_mm3": 0.0
+      }
+    },
+    {
+      "path": "sweep",
+      "policy": "none",
+      "pitch_mm": 0.16666666666666666,
+      "fill": 0.5,
+      "wall_s": 33.47550239064731,
+      "duration_s": 20.0,
+      "outlets": "495d0fcb1a8d4165978f2ef79b743488198ebe8c0705cfbca9ff67861c637a42",
+      "raw": 114546,
+      "packets": 236034,
+      "outlet_travel_mm": [
+        1.304469029877438,
+        2.6364983119036536,
+        3.2767159424839924
+      ],
+      "raster_correction_mm": [
+        0.0,
+        0.0,
+        0.5155549645423889
+      ],
+      "material_error": 2.3233786739645636e-14,
+      "flow_error": 4.787071050076888e-09,
+      "div_s": 0.995,
+      "packing": {
+        "limit": 0.5,
+        "max_fill": 0.5,
+        "corrections": 4530867,
+        "max_hops": 18,
+        "displaced_mm3": 730.5916592203239,
+        "contact_mm3": 0.0
+      },
+      "mineral_mm3": {
+        "released": 58.84584114115283,
+        "suspended": 1.3418978349867636,
+        "deposited": 5.750729686849186,
+        "aspirated": 0.0,
+        "exited": 51.75321361931772
+      },
+      "marrow_mm3": {
+        "released": 44.34434121296662,
+        "suspended": 0.29207944858666046,
+        "deposited": 0.0,
+        "aspirated": 0.0,
+        "exited": 44.052261764378926
+      },
+      "floor_mm3": 2.3530777874019106,
+      "tool_mm3": 0.20364902358381665,
+      "audits": 40,
+      "independent_max": {
+        "peak": 0.49999995663053654,
+        "issued_in_solid_mm3": 0.0,
+        "isolated_packets_mm3": 0.0,
+        "isolated_water_mm3": 0.5092592592592592,
+        "overfull_mm3": 0.0
+      }
+    },
+    {
+      "path": "sweep",
+      "policy": "none",
+      "pitch_mm": 0.16666666666666666,
+      "fill": 0.64,
+      "wall_s": 27.884220257634297,
+      "duration_s": 20.0,
+      "outlets": "495d0fcb1a8d4165978f2ef79b743488198ebe8c0705cfbca9ff67861c637a42",
+      "raw": 114546,
+      "packets": 236034,
+      "outlet_travel_mm": [
+        1.304469029877438,
+        2.6364983119036536,
+        3.2767159424839924
+      ],
+      "raster_correction_mm": [
+        0.0,
+        0.0,
+        0.5155549645423889
+      ],
+      "material_error": 2.339401975164319e-14,
+      "flow_error": 4.787071050076888e-09,
+      "div_s": 0.995,
+      "packing": {
+        "limit": 0.64,
+        "max_fill": 0.64,
+        "corrections": 4172905,
+        "max_hops": 15,
+        "displaced_mm3": 629.8082221318814,
+        "contact_mm3": 0.0
+      },
+      "mineral_mm3": {
+        "released": 58.84584114115283,
+        "suspended": 1.2450505312347806,
+        "deposited": 5.936144795328688,
+        "aspirated": 0.0,
+        "exited": 51.664645814590315
+      },
+      "marrow_mm3": {
+        "released": 44.34434121296662,
+        "suspended": 0.2791177630715009,
+        "deposited": 0.0,
+        "aspirated": 0.0,
+        "exited": 44.06522344989408
+      },
+      "floor_mm3": 2.605564778102038,
+      "tool_mm3": 0.17538144510654935,
+      "audits": 40,
+      "independent_max": {
+        "peak": 0.6399999264354007,
+        "issued_in_solid_mm3": 0.0,
+        "isolated_packets_mm3": 0.0,
+        "isolated_water_mm3": 0.5092592592592592,
+        "overfull_mm3": 0.0
+      }
+    },
+    {
+      "path": "narrow",
+      "policy": "beside",
+      "pitch_mm": 0.3333333333333333,
+      "fill": 0.6,
+      "wall_s": 2.295071778120473,
+      "duration_s": 10.4,
+      "outlets": "5e541bd1c5de7188a117d70dac81a6129cec3a0bc99072b1e1c103976ef2c1ec",
+      "raw": 41301,
+      "packets": 98937,
+      "outlet_travel_mm": [
+        1.894451814983952,
+        2.9770876292537074,
+        3.4450711660663638
+      ],
+      "raster_correction_mm": [
+        0.0,
+        0.0,
+        0.6605605483055115
+      ],
+      "material_error": 7.8840773486171e-15,
+      "flow_error": 2.872242641374482e-08,
+      "div_s": 0.997,
+      "packing": {
+        "limit": 0.6,
+        "max_fill": 0.6,
+        "corrections": 475071,
+        "max_hops": 6,
+        "displaced_mm3": 75.30946041599998,
+        "contact_mm3": 0.0
+      },
+      "mineral_mm3": {
+        "released": 26.814460056003945,
+        "suspended": 0.0247082747384601,
+        "deposited": 1.0574655086226956,
+        "aspirated": 25.732286272642856,
+        "exited": 0.0
+      },
+      "marrow_mm3": {
+        "released": 20.72846599526176,
+        "suspended": 0.004592076801202571,
+        "deposited": 0.0,
+        "aspirated": 20.723873918460722,
+        "exited": 0.0
+      },
+      "floor_mm3": 0.17086377956598417,
+      "tool_mm3": 0.880206154819348,
+      "audits": 21,
+      "independent_max": {
+        "peak": 0.5999992571000221,
+        "issued_in_solid_mm3": 0.0,
+        "isolated_packets_mm3": 0.0,
+        "isolated_water_mm3": 0.1481481481481481,
+        "overfull_mm3": 0.0
+      }
+    },
+    {
+      "path": "narrow",
+      "policy": "beside",
+      "pitch_mm": 0.16666666666666666,
+      "fill": 0.6,
+      "wall_s": 6.336579847615212,
+      "duration_s": 10.4,
+      "outlets": "5e541bd1c5de7188a117d70dac81a6129cec3a0bc99072b1e1c103976ef2c1ec",
+      "raw": 41301,
+      "packets": 98937,
+      "outlet_travel_mm": [
+        1.894451814983952,
+        2.9770876292537074,
+        3.4450711660663638
+      ],
+      "raster_correction_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material_error": 8.055470334456601e-15,
+      "flow_error": 2.6328891109795936e-08,
+      "div_s": 1.0,
+      "packing": {
+        "limit": 0.6,
+        "max_fill": 0.6,
+        "corrections": 329876,
+        "max_hops": 11,
+        "displaced_mm3": 76.49499126305554,
+        "contact_mm3": 0.0
+      },
+      "mineral_mm3": {
+        "released": 26.814460056003945,
+        "suspended": 0.044944495253498584,
+        "deposited": 0.29086807086745575,
+        "aspirated": 26.478647489883166,
+        "exited": 0.0
+      },
+      "marrow_mm3": {
+        "released": 20.72846599526176,
+        "suspended": 0.00073232841046288,
+        "deposited": 0.0,
+        "aspirated": 20.727733666851464,
+        "exited": 0.0
+      },
+      "floor_mm3": 0.1207030070276161,
+      "tool_mm3": 0.17016465508037643,
+      "audits": 21,
+      "independent_max": {
+        "peak": 0.5999997282143206,
+        "issued_in_solid_mm3": 0.0,
+        "isolated_packets_mm3": 0.0,
+        "isolated_water_mm3": 0.6018518518518517,
+        "overfull_mm3": 0.0
+      }
+    }
+  ]
+}

@@ -6,10 +6,12 @@ from time import perf_counter
 import numpy as np
 
 from .cloud import release, account, DEPOSITED, SUSPENDED, MINERAL
-from .current import Boundary, Chamber, Fluid, FREE, STOCK
+from .current import Boundary, Chamber, Fluid, FREE, STOCK, BURR
 from .cut import Layer
 from .lamina import TOP, RADIUS
-from .particles import Particles
+from .particles import Particles, DENSE
+from .capacity import Inlet, Packing, subdivide, PACKING
+from .outlet import outlets
 from .saline import IRRIGATION, transmission, pump_ml_min
 from .wet import ENGINE, TASK
 
@@ -19,11 +21,13 @@ class Resolution:
     pitch: float = 1 / 3
     step_s: float = 0.001
     flow_s: float = 0.01
+    fill: float = PACKING
 
     def __post_init__(self):
         if not (
             0.0001 <= self.step_s <= self.flow_s <= 0.02
             and 0.1 <= self.pitch <= 2 / 3
+            and 0.50 <= self.fill <= 0.64
             and abs(self.flow_s * 1.0e6 - round(self.flow_s * 1.0e6)) < 1.0e-7
         ):
             raise ValueError("Invalid resolution")
@@ -82,11 +86,23 @@ class Bath:
         self.tape = tape
         self.resolution = resolution
         self.irrigation = irrigation
-        self.source = release(tape.trial) if source is None else source
+        raw = release(tape.trial) if source is None else source
+        self.raw_count = len(raw.time_s)
+        positions = outlets(tape, raw)
+        displacement = np.linalg.norm(positions.position_mm - raw.position_mm, axis=1)
+        self.travel = (
+            np.percentile(displacement, [50, 95, 100]).tolist()
+            if self.raw_count
+            else []
+        )
+        self.source = subdivide(positions, resolution.pitch)
         self.fluid = Fluid(Chamber(resolution.pitch), device=device)
         self.cloud = Particles(
             self.fluid, self.source, parent_h=tape.trial.world.grid.h
         )
+        self.inlet = Inlet(self.fluid)
+        self.cloud.kind = self.inlet.kind
+        self.packing = Packing(self.cloud, resolution.fill)
         g = tape.trial.world.grid
         self.mapping = self.fluid.box.index_map(g)
         self.seconds = np.r_[0.0, tape.trial.samples["time_s"]]
@@ -142,6 +158,7 @@ class Bath:
             shape = self.tape.solid(i, fluid=True)[self.mapping]
         f = self.fluid
         f.update(shape, condition)
+        self.inlet.refresh()
         self.solves += 1
         self.stamp = stamp
         self.last = condition
@@ -166,6 +183,7 @@ class Bath:
                 stop = min(stop, int(self.events[j]))
             self._carrier(mouth, suction)
             self.cloud.advance(now * 1.0e-6, stop * 1.0e-6, self.resolution.step_s)
+            self.packing.enforce(self.cloud.kind)
             self.flux_ml += self.fluid.flux * ((stop - now) / 60.0e6)
             self.elapsed_us = stop
         self.wall += perf_counter() - start
@@ -197,9 +215,23 @@ class Bath:
         code = kind[tuple(cells.T)]
         if np.any((state.status == SUSPENDED) & (code != FREE)):
             raise RuntimeError("Suspended material crossed a solid boundary")
+        # Classify a multi-layer bed by its actual support. A stationary
+        # tool and the chamber floor cannot count as residual bone coating.
         base = cells.copy()
         base[:, 2] -= 1
-        stock = (kind[tuple(base.T)] == STOCK) & (code == FREE)
+        support = kind[tuple(base.T)]
+        layers = p.bed.numpy().reshape(u.shape)
+        while True:
+            deeper = (
+                (state.status == DEPOSITED)
+                & (support == FREE)
+                & (layers[tuple(base.T)] > DENSE)
+            )
+            if not deeper.any():
+                break
+            base[deeper, 2] -= 1
+            support[deeper] = kind[tuple(base[deeper].T)]
+        stock = (support == STOCK) & (code == FREE)
         mineral = source.phase[:n] == MINERAL
         bed = state.status == DEPOSITED
         volumes = source.volume_mm3[:n]
@@ -245,8 +277,14 @@ class Bath:
             mineral_on_floor_mm3=float(
                 volumes[bed & mineral & stock & (x[:, 2] < 0)].sum()
             ),
+            mineral_on_tool_mm3=float(volumes[bed & mineral & (support == BURR)].sum()),
             trapped_mm3=float(volumes[bed & (code != FREE)].sum()),
-            release_offset_mm=np.percentile(shift, [50, 95, 100]).tolist() if n else [],
+            raw_packets=self.raw_count,
+            packing=self.packing.report(),
+            release_offset_mm=self.travel,
+            raster_adjustment_mm=np.percentile(shift, [50, 95, 100]).tolist()
+            if n
+            else [],
             resuspensions=lifts,
             packets=n,
             well_mixed=self.baseline,

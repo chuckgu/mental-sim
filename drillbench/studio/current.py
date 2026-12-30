@@ -16,6 +16,7 @@ from .lamina import RADIUS, TOP
 from .saline import NU, IRRIGATION, pump_ml_min
 
 FREE, STOCK, BURR, TUBE, WALL = 0, 1, 2, 3, 4
+POCKET = 5  # water isolated from inlet by the unresolved tool/stock gap
 SHAFT = 1.08
 BORE = 0.70
 OUTER = 0.90

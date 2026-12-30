@@ -6,8 +6,11 @@ import numpy as np
 
 from ..engine import wp
 from .cloud import DEPOSITED, SUSPENDED, ASPIRATED, EXITED
-from .current import FREE, STOCK, WALL, TUBE, BURR, BORE
+from .current import FREE, STOCK, WALL, TUBE, BURR, BORE, POCKET
 from .saline import NU, MU, RHO, GRAVITY
+
+CAP = 100000000  # integer units of the cell's admissible material volume
+DENSE = 95000000  # immobile bed when >95% of the packing allowance is settled
 
 
 @wp.func
@@ -56,6 +59,8 @@ def _distances(
     # unresolved tooth gap is never allowed to connect across residual stock.
     i, j, k = wp.tid()
     code = kind[i, j, k]
+    if code == POCKET:
+        code = BURR
     if code != BURR and code != TUBE:
         return
     if first == 0 and prev[i, j, k] > 0:
@@ -66,6 +71,8 @@ def _distances(
     for d in range(6):
         q = _neighbor(c, d)
         mat = _at(kind, q)
+        if mat == POCKET:
+            mat = BURR
         if out == 0:
             if mat == FREE:
                 out = _id(q, kind.shape[1], kind.shape[2])
@@ -91,14 +98,14 @@ def _unblock(
             q = _neighbor(c, d)
             mat = _at(kind, q)
             score = towards[d / 2] * float(2 * (d % 2) - 1)
-            if score > best and (mat == FREE or mat == BURR):
+            if score > best and (mat == FREE or mat == BURR or mat == POCKET):
                 if mat == FREE:
                     result = _id(q, kind.shape[1], kind.shape[2])
                     best = score
                 elif _at(dest, q) > 0:
                     result = _at(dest, q)
                     best = score
-    elif code == BURR or code == TUBE:
+    elif code == BURR or code == TUBE or code == POCKET:
         result = _at(dest, c)
     return result
 
@@ -149,7 +156,9 @@ def _cross(
     face: wp.array3d(dtype=wp.vec3),
     tau: float,
     settles: bool,
+    still: bool,
     d: float,
+    bed: wp.array(dtype=wp.int64),
 ):
     # Ordered segment/face intersections. The substep is shorter than one
     # cell on each axis. Remaining motion can slide along a wall.
@@ -179,7 +188,13 @@ def _cross(
             mat = _at(kind, q)
             point += t * remaining
             remaining *= 1.0 - t
-            if mat == FREE:
+            # Only the settled part can support another bed layer. Suspended
+            # material still travels through the bath at high concentration.
+            blocked = bool(False)
+            if mat == FREE and bed.shape[0] > 1:
+                key = _id(q, kind.shape[1], kind.shape[2])
+                blocked = bed[key] > wp.int64(DENSE)
+            if mat == FREE and not blocked:
                 cell = q
             elif direction == 1 and axis == 0 and _at(section, cell) == 2:
                 hit = EXITED
@@ -197,18 +212,24 @@ def _cross(
                 if (
                     axis == 2
                     and direction < 0
-                    and (mat == STOCK or mat == WALL)
+                    and (
+                        mat == STOCK
+                        or mat == WALL
+                        or blocked
+                        or (still and mat == BURR)
+                    )
                     and settles
                     and _skin(face, cell, h) < tau
                 ):
                     hit = DEPOSITED
     if hit == SUSPENDED:
         point += remaining
+    if hit == SUSPENDED or hit == DEPOSITED:
         # Preserve the side chosen by the ordered tests despite FP32 round-off.
         center = _centre(cell, origin, h)
         for j in range(3):
             point[j] = wp.clamp(
-                point[j], center[j] - 0.49999 * h, center[j] + 0.49999 * h
+                point[j], center[j] - 0.4999 * h, center[j] + 0.4999 * h
             )
     if hit != SUSPENDED:
         vel = wp.vec3(0.0)
@@ -221,6 +242,7 @@ def _motion(
     stop_us: int,
     dt: float,
     parent_h: float,
+    still: bool,
     origin: wp.vec3,
     h: float,
     tip: wp.vec3,
@@ -238,6 +260,7 @@ def _motion(
     counter: wp.array(dtype=int),
     history: wp.array2d(dtype=wp.vec3),
     final_step: wp.array(dtype=int),
+    bed: wp.array(dtype=wp.int64),
 ):
     a = wp.tid()
     state = status[a]
@@ -279,7 +302,10 @@ def _motion(
         state = SUSPENDED
     elif state == DEPOSITED:
         below = kind[c[0], c[1], c[2] - 1]
-        if below == STOCK or below == WALL:
+        support = bool(False)
+        if bed.shape[0] > 1 and below == FREE:
+            support = bed[_id(c, kind.shape[1], kind.shape[2]) - 1] > wp.int64(DENSE)
+        if below == STOCK or below == WALL or support or (still and below == BURR):
             if _skin(face, c, h) < tau:
                 return
             # Above threshold, displace the packet into the wall-adjacent fluid.
@@ -313,7 +339,20 @@ def _motion(
         dv = _decay(drag * step) * (eq - v)
         dx = eq * step - dv / drag
         x, w, n, hit = _cross(
-            p, dx, v + dv, c, h, origin, kind, section, face, tau, rho > RHO, d
+            p,
+            dx,
+            v + dv,
+            c,
+            h,
+            origin,
+            kind,
+            section,
+            face,
+            tau,
+            rho > RHO,
+            still,
+            d,
+            bed,
         )
         p = x
         v = w
@@ -324,6 +363,10 @@ def _motion(
         final_step[a] = guard
     if state != status[a]:
         changed[a] = stop_us - int(remaining * 1.0e6)
+    if guard == 0 and state == SUSPENDED:
+        center = _centre(c, origin, h)
+        for j in range(3):
+            p[j] = wp.clamp(p[j], center[j] - 0.4999 * h, center[j] + 0.4999 * h)
     position[a] = p
     velocity[a] = v
     status[a] = state
@@ -353,7 +396,9 @@ def _read_history(
 class Particles:
     def __init__(self, water, source, *, parent_h=0.0):
         self.parent_h = float(parent_h)
+        self.previous_tip = None
         self.water = water
+        self.kind = water.kind
         self.source = source
         self.end = 0
         self.time_us = 0
@@ -380,6 +425,7 @@ class Particles:
             wp.zeros(water.box.shape, dtype=int, device=self.device) for _ in range(2)
         ]
         self.graph = None
+        self.bed = wp.zeros(1, dtype=wp.int64, device=self.device)
         self.history = wp.empty((1, 1), dtype=wp.vec3, device=self.device)
         self.final_step = wp.empty(1, dtype=int, device=self.device)
 
@@ -414,7 +460,7 @@ class Particles:
                 _distances,
                 b.shape,
                 inputs=[
-                    self.water.kind,
+                    self.kind,
                     self.paths[1 - step % 2],
                     self.route,
                     int(step == 0),
@@ -449,15 +495,20 @@ class Particles:
         if not self.end:
             return
         self._paths()
+        still = water.bc.rpm == 0 and (
+            self.previous_tip is None or self.previous_tip == water.bc.tip
+        )
+        self.previous_tip = water.bc.tip
         args = [
             start_us,
             end_us,
             dt,
             self.parent_h,
+            still,
             water.origin,
             water.box.pitch,
             wp.vec3(*water.bc.tip),
-            water.kind,
+            self.kind,
             self.route,
             water.face,
             water.section,
@@ -471,5 +522,6 @@ class Particles:
             self.counter,
             self.history,
             self.final_step,
+            self.bed,
         ]
         wp.launch(_motion, self.end, inputs=args, device=self.device, record_tape=False)
