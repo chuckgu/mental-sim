@@ -349,3 +349,30 @@ python -m scripts.research.occult_results .build/occult --out .build/occult.json
 한 단계 감쇠비는 `1 / (1 + Δt/τ)`다. 이 검산에서는 원천압을 넘는 마지막
 단계와 이후 단계를 구분한다. 70개 구간의 연속 해와의 차이는 시간
 이산화의 영향도 포함한다. 혈액 수지 오차는 별도로 검사한다.
+
+## 집계와 보고의 독립 검산
+
+[표준 라이브러리 검산기](../../../scripts/research/occult_reconcile.py) ·
+[시험](../../../tests/test_research_occult_reconcile.py)
+
+이 검사는 `09ee11b`의 본 실행에 한정한다. 물리와 정책 코드를 불러오지
+않고 개발 자료와 실행 환경의 지문을 확인한다. 108건의 조건 조합,
+23초까지의 시간 대조 짝, 같은 지령을 공유한 기록을 구분한다.
+네 관측의 평균 RGB로 색 판정을, 네 장의 가림 칸 수로 면적 판정을 각각
+다시 구한다. 노출 면적과 정맥로 개방으로 실제 압력에서의 유량과 압력을
+제거했을 때의 유량을 따로 복원한다. 전체 21개 비교와 포털 저항별
+63개 집계에서 놓침, 불필요한 인계, 미확인, 완수, 관측 종료까지
+회복하지 않은 시도를 포함한 시간 통계가 모두 맞아야 한다.
+
+로컬에 전체 실험 기록이 있을 때 첫 명령으로 판정 직전의 평균 RGB를
+추출한다. 같은 이력을 쓴 경우 한 번만 담는다. 공개 요약과 색 표본만
+있을 때는 두 번째 명령만 필요하다.
+
+```sh
+python -I -S scripts/research/occult_reconcile.py occult.json colours.json --records .build/occult
+python -I -S scripts/research/occult_reconcile.py occult.json colours.json
+```
+
+이 검산은 요약 수치가 서로 맞는지 검사한다. 원래 광선의 가림을 복원하거나
+3차원 유동과 10 Hz 정책 행동을 재실행하지 않는다. 그 검사는 앞의
+`occult_results`와 전체 기록이 필요하다.
