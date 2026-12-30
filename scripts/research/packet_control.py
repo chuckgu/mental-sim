@@ -38,6 +38,8 @@ def one(tape, cap, k):
         max_extinction_mm2=cap,
         engine=s["engine"],
         task=s["task"],
+        optics=s["optics"],
+        roof_mm3=s["roof_mm3"],
         packets=s["packets"],
         mineral_mm3=m["released"],
         marrow_mm3=s["marrow_mm3"]["released"],
@@ -62,9 +64,13 @@ def main():
     if args.out.exists():
         p.error("Output exists")
     timing = json.loads(args.timing.read_text())
-    cap = selection(timing["runs"])["selected_mm2"]
-    if cap != timing["selected_mm2"]:
-        raise ValueError("Inconsistent quadrature profile")
+    # The original timing rule describes the archived pilot only. Shared
+    # GPU costs must not change the transport resolution of this control.
+    if selection(timing["runs"])["selected_mm2"] != timing["selected_mm2"]:
+        raise ValueError("Inconsistent timing record")
+    cap = DEFAULT_ACCESS.max_extinction_mm2
+    if cap not in {r["max_extinction_mm2"] for r in timing["runs"]}:
+        raise ValueError("Unknown quadrature profile")
     tape = irrigate(Experiment(width=0.0), capture=False)
     rows = []
     for k in range(10):

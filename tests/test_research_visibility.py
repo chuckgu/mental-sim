@@ -49,6 +49,45 @@ class AreaTests(unittest.TestCase):
                 self.assertLess(r["half_area_error"], 1.0e-6)
                 self.assertEqual(r["half_count"], 5000)
 
+    def test_ceiling_material_is_in_the_ledger_but_behind_the_lens(self):
+        from drillbench.scope.optics import CAM
+        from drillbench.studio.lamina import TOP
+
+        eye, ray = CAM.origin - TOP, CAM.axes[2]
+        f = Fluid(Chamber())
+        f.update(None, Boundary(tip=(0, 0, 40), irrigation=0.0))
+        for kind in (MARROW, MINERAL):
+            point = eye + ray * (7.9999 - eye[2]) / ray[2]
+            p = particles(f, [point] * 8, [kind] * 8, [SUSPENDED] * 8)
+            if kind == MARROW:
+                p.source.diameter_mm[:] = 0.1
+            m = Aperture(p)
+            x = p.position.numpy().copy()
+            self.assertEqual(clarity(m.observe()), 1.0)
+            self.assertEqual(clarity(m.half_tau), 1.0)
+            self.assertAlmostEqual(m.roof_mm3, 0.024)
+            np.testing.assert_array_equal(x, p.position.numpy())
+            self.assertLess(m.area_error(), 1.0e-6)
+            self.assertLess(m.area_error(half=True), 1.0e-6)
+            for z in (7.95, 7.5):
+                x[:] = eye + ray * (z - eye[2]) / ray[2]
+                p.position.assign(x)
+                self.assertLess(clarity(m.observe()), 1.0)
+                self.assertAlmostEqual(m.roof_mm3, 0.0)
+                self.assertLess(m.area_error(), 1.0e-6)
+                self.assertLess(m.area_error(half=True), 1.0e-6)
+            x[:, 2] = 7.998
+            p.position.assign(x)
+            p.status.assign(
+                np.array([SUSPENDED, DEPOSITED, EXITED, ASPIRATED] * 2, np.int32)
+            )
+            m.observe()
+            self.assertAlmostEqual(m.roof_mm3, 0.006)
+            self.assertEqual(m.fields[0].numpy().sum(), 0)
+            self.assertEqual(m.fields[1].numpy().sum(), 0)
+            self.assertGreater(m.fields[2].numpy().sum(), 0)
+            self.assertLess(m.area_error(), 1.0e-6)
+
     def test_solid_barrier_blocks_the_back_and_keeps_the_weight(self):
         f = Fluid(Chamber(1 / 9))
         x, y, z = f.box.xyz

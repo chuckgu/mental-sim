@@ -9,7 +9,7 @@ from .bath import Bath, Resolution
 from .cloud import Source
 from .wet import Tape
 from .cannula import PORTAL, Path
-from .visibility import Aperture, SEED
+from .visibility import Aperture, OPTICS, SEED
 from .current import OUTER, SHAFT
 from .lamina import RADIUS, TOP
 from .saline import IRRIGATION
@@ -62,7 +62,7 @@ DEFAULT_ACCESS = Resolution(
     feedback=True,
     hindered_n=4.48,
     outlet_mm=0.65,
-    max_extinction_mm2=0.0172,
+    max_extinction_mm2=0.0086,
 )
 
 
@@ -360,7 +360,11 @@ def _measurement(sim, p):
     access = sim.motion
     if access is not None:
         tube = access.tool
+        mineral, marrow = sim.meter.roof_volumes(p)
         row.update(
+            roof_mm3=mineral + marrow,
+            roof_mineral_mm3=mineral,
+            roof_marrow_mm3=marrow,
             mouth_mm=access.mouth,
             contacts=tube.contacts if tube else 0,
             contact_s=tube.contact_s if tube else 0.0,
@@ -438,6 +442,12 @@ def _access_summary(sim, trace, base, t):
         mouth_mm=motion.mouth,
         travel_mm=tube.distance_mm if tube else 0.0,
         occluded_s=motion.occluded_s,
+        optics=OPTICS,
+        roof_z_mm=round(sim.meter.roof_z, 6),
+        roof_mm3=trace[-1]["roof_mm3"],
+        roof_mineral_mm3=trace[-1]["roof_mineral_mm3"],
+        roof_marrow_mm3=trace[-1]["roof_marrow_mm3"],
+        max_roof_mm3=max(r["roof_mm3"] for r in trace),
         optical_width_mm=sim.meter.width,
         half_mean_transmission=mean_half,
         half_end_transmission=float(half[-1]),

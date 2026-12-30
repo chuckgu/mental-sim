@@ -629,6 +629,10 @@ python -m scripts.research.property_study runs --summarize properties.json
 
 [구현](../../../drillbench/studio/visibility.py) · [재현](../../../scripts/research/optics.py) · [원자료](../../../benchmarks/optics.json) · [시험](../../../tests/test_research_visibility.py)
 
+아래 `optics.json`은 천장에 몰린 부유물을 빼기 전의 기록이다. 이후
+[수중 관측](LAVAGE.md#수조-천장과-광선-길이)에서는 z > 7.95 mm인 부유량을
+`roof_mm3`로 기록하고 광학 적분에서 제외한다. 부유물의 물리 수지는 유지한다.
+
 묶음이 대표하는 구의 총 투영 면적은 A = 3V/(2d)다. 부유한 광물과 골수는
 소광 효율 2, 퇴적은 단면적 1배로 계산한다. 실측이 없는 **가정**으로 한 변
 2/3 mm인 정육면체에 면적을 고르게 분포시킨다. 각 칸과 겹치는 부피로 나눠
@@ -641,7 +645,8 @@ python -m scripts.research.property_study runs --summarize properties.json
 퇴적 세 채널별로 발행한 면적과 격자 합을 대조한다. 지지할 열린 칸이 없으면
 그 표본은 오류로 처리한다. 같은 시점의 같은 입자 집합에서 고정 난수
 `20261230`으로 절반을 비복원 추출하고 무게를 두 배로 하여 다시 잰다.
-이 진단값은 정책에 주지 않는다. **차이가 2%p를 넘는 경우 순위를 매기지 않는다.**
+이 진단값은 정책에 주지 않는다. 정책 표에서는 [반복 평균 판정](LAVAGE.md#회복-판정)에
+따라 조건별 평균 차이가 재검사에서도 2%p를 넘으면 순위를 매기지 않는다.
 절반 시험은 표본화에 대한 민감도이며 폭, 소광 계수, 실제 영상에 대한 검증은 아니다.
 
 **고른 구름** 10,000묶음을 상자에 균일하게 놓았다. 수직 진로의 참값은

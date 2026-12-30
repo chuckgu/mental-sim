@@ -14,6 +14,8 @@ from .current import FREE
 from .turbidity import Meter, ROI, SCALE, WIDTH, QEXT
 
 SUPPORT_MM = 2.0 / 3.0
+ROOF_MM = 0.05  # assumed exclusion distance behind the submerged lens
+OPTICS = "wet-aperture/2"
 SEED = 20261230
 FACTOR = 1024
 
@@ -113,6 +115,7 @@ def _spread(
     origin: wp.vec3,
     h: float,
     width: float,
+    roof_z: float,
     kind: wp.array3d(dtype=int),
     bins: wp.array4d(dtype=wp.int64),
     lost: wp.array(dtype=int),
@@ -120,6 +123,10 @@ def _spread(
     p = wp.tid()
     state = status[p]
     if state != SUSPENDED and state != DEPOSITED:
+        return
+    # This is an optical mask only. The carrier, drag and material
+    # ledgers still include what has floated against the box lid.
+    if state == SUSPENDED and position[p][2] > roof_z:
         return
     area = signed_area[p]
     channel = int(0)
@@ -209,7 +216,12 @@ class Aperture(Meter):
 
     scale = SCALE * FACTOR
 
-    def __init__(self, cloud, *, width=SUPPORT_MM, prefix=None, seed=SEED):
+    def __init__(
+        self, cloud, *, width=SUPPORT_MM, prefix=None, seed=SEED, roof_mm=ROOF_MM
+    ):
+        if not 0.0 <= roof_mm <= 0.1:
+            raise ValueError("Invalid ceiling exclusion")
+        self.roof_z = float(np.float32(-cloud.water.box.lower[2] - roof_mm))
         if not 0.0 < width <= 2.0 or QEXT != (2.0, 2.0):
             raise ValueError("Invalid optical support or extinction assumption")
         super().__init__(cloud)
@@ -256,6 +268,7 @@ class Aperture(Meter):
                     f.origin,
                     f.box.pitch,
                     self.width,
+                    self.roof_z,
                     f.kind,
                     self.weight,
                     self.lost,
@@ -289,12 +302,28 @@ class Aperture(Meter):
             depth,
         )
 
+    def roof_volumes(self, state=None):
+        """Volume within the suspended ledger. Never an additional sink."""
+        p = self.cloud
+        n = p.end
+        x = state.position_mm if state is not None else p.position.numpy()[:n]
+        status = state.status if state is not None else p.status.numpy()[:n]
+        mask = (status == SUSPENDED) & (x[:, 2] > self.roof_z)
+        v = p.source.volume_mm3[:n][mask]
+        mineral = p.source.phase[:n][mask] == MINERAL
+        return float(v[mineral].sum()), float(v[~mineral].sum())
+
+    @property
+    def roof_mm3(self):
+        return sum(self.roof_volumes())
+
     def area_error(self, *, half=False):
         """Compare deposited and suspended area fields to the source in mm²."""
         p = self.cloud
         src = p.source
         n = p.end
         status = p.status.numpy()[:n]
+        visible = (status == SUSPENDED) & (p.position.numpy()[:n, 2] <= self.roof_z)
         phase = src.phase[:n]
         sigma = 1.5 * src.volume_mm3[:n] / src.diameter_mm[:n]
         if half:
@@ -305,9 +334,7 @@ class Aperture(Meter):
             if zone == 2:
                 expected = sigma[status == DEPOSITED].sum()
             else:
-                expected = (
-                    QEXT[zone] * sigma[(status == SUSPENDED) & (phase == zone)].sum()
-                )
+                expected = QEXT[zone] * sigma[visible & (phase == zone)].sum()
             value = field.numpy().sum() / self.scale
             err.append(abs(value - expected) / expected if expected else abs(value))
         return float(max(err))

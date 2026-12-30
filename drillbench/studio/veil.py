@@ -13,12 +13,12 @@ from ..scope.optics import APERTURE, CAM, FOCAL, K, SIZE, project
 from .cloud import DEPOSITED, MINERAL, SUSPENDED
 from .lamina import TOP
 from .turbidity import QEXT
+from .visibility import ROOF_MM
 
 FINE_MM = 0.09  # below this a single particle is smaller than a pixel
 COUNT, CELL = 49, 1.0 / 3.0  # display lattice over the liquid chamber
 LOW = -0.5 * COUNT * CELL
 STEP_MM = 0.2
-ROOF_MM = 0.05  # closer to the lid of the chamber than this is touching it
 PALE = (0.83, 0.80, 0.72)
 OCHRE = (0.77, 0.46, 0.19)
 NOTHING = 2**63 - 1
@@ -27,7 +27,7 @@ BASE = 2**24
 
 def below_roof(xyz, top=8.0):
     """The lens is under water. Fat that floats against the lid is behind it."""
-    return xyz[:, 2] < top - ROOF_MM
+    return xyz[:, 2] <= top - ROOF_MM
 
 
 @wp.kernel
@@ -325,7 +325,9 @@ def _paint(
         y = (v + 0.35 * axes[i][1]) / axes[i][1]
         spark = wp.pow(wp.max(0.0, 1.0 - x * x - y * y), 10.0)
         body = wp.vec3(0.92, 0.76, 0.44) * ((0.55 + 0.35 * up) * lamp)
-        rgb[k] = rgb[k] * 0.52 + body * 0.48 + wp.vec3(0.30, 0.28, 0.22) * (spark * lamp)
+        rgb[k] = (
+            rgb[k] * 0.52 + body * 0.48 + wp.vec3(0.30, 0.28, 0.22) * (spark * lamp)
+        )
     depth[k] = wp.where(depth[k] > 0.0, wp.min(z[i], depth[k]), z[i])
 
 
