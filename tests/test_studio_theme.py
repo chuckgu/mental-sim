@@ -89,10 +89,13 @@ class Looks(unittest.TestCase):
             for name in ("light", "dark")
         )
         self.assertEqual(light, dark)
-        view = "".join((APP / (n + ".js")).read_text() for n in ("view", "planes"))
+        view = "".join(
+            (APP / (n + ".js")).read_text() for n in ("view", "planes", "lamps")
+        )
         named = set(re.findall(r"look\(\)\.(\w+)", view))
-        named |= set(re.findall(r'(?:finish|paint)\("(\w+)"', view))
-        named |= set(re.findall(r'(?:block|light)\([^"\n]*"(\w+)"\)', view))
+        named |= set(re.findall(r'(?:finish|metal|paint)\("(\w+)"', view))
+        named |= set(re.findall(r'block\([^"\n]*"(\w+)"\)', view))
+        named |= set(re.findall(r'^  \[-?\d+, \d+, [\d.]+, "(\w+)"\],$', view, re.M))
         self.assertEqual(named, light)
 
     def test_locked_pictures_keep_their_strength(self):

@@ -115,6 +115,32 @@ def check(browser, port, folder=None, *, theme="light", axe=None, bleed=False):
         assert changes >= 6, changes
         print("Changes between bone and marrow along one line", changes, flush=True)
 
+    def check_steel():
+        # A polished shaft mirrors the lamps of the room as bright bands. Lamps
+        # alone, without a room, give two bands at most.
+        turns = p.evaluate("""() => {
+            const gl = document.getElementById("gl"), c = document.createElement("canvas");
+            [c.width, c.height] = [gl.width, gl.height];
+            const g = c.getContext("2d");
+            g.drawImage(gl, 0, 0);
+            const y = Math.round(0.06 * c.height);
+            const {data} = g.getImageData(0, y, c.width, 1);
+            let turns = 0, end = null, rising = true;
+            for (let i = 0; i < data.length; i += 4) {
+                if (data[i + 3] < 255) continue;
+                const v = data[i] + data[i + 1] + data[i + 2];
+                if (end === null || (rising ? v > end : v < end)) end = v;
+                else if (Math.abs(v - end) > 100) {
+                    turns++;
+                    end = v;
+                    rising = !rising;
+                }
+            }
+            return turns;
+        }""")
+        assert turns >= 5, turns
+        print("Bright and dark bands across the shaft", turns, flush=True)
+
     def check_cloud():
         # Suspended matter fills an area behind the block. Its button hides it.
         assert get("#gl").get_attribute("data-cloud") == "on"
@@ -283,6 +309,7 @@ def check(browser, port, folder=None, *, theme="light", axe=None, bleed=False):
     assert first != get("#section").get_attribute("src")
     capture("cut")
     check_net()
+    check_steel()
     p.click("#scopeZoom")
     assert get("#largeImage").get_attribute("src") == get("#scope").get_attribute("src")
     p.click("#closeModal")

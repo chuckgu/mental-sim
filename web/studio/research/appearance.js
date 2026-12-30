@@ -6,8 +6,6 @@ import { $, icon, local } from "./ui.js";
 const root = document.documentElement;
 const looks = {
   light: {
-    sky: 0xffffff,
-    ground: 0x7d828c,
     key: 0xfff8ee,
     fill: 0xf0f4ff,
     rim: 0xffeee0,
@@ -29,8 +27,6 @@ const looks = {
     blocked: 0xff8a72,
   },
   dark: {
-    sky: 0xffffff,
-    ground: 0x6d6e70,
     key: 0xfff6ea,
     fill: 0xe9eef2,
     rim: 0xffe7d3,

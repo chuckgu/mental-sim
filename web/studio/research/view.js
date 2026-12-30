@@ -5,6 +5,7 @@ import { cutaway } from "./planes.js";
 import { look, onLook } from "./appearance.js";
 import { setNet, hasNet, porous } from "./struts.js";
 import { setCloud, drawCloud } from "./plume.js";
+import { furnish, shadows } from "./lamps.js";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const unpack = (str, T) => {
@@ -35,6 +36,7 @@ try {
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.localClippingEnabled = true;
 renderer.setClearColor(0x000000, 0);
+furnish(renderer, scene);
 const material = (color, opts = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: 0.68, metalness: 0.05, ...opts });
 // Lights, robot and bench take their colours by name, so a change of look repaints them in place.
@@ -45,8 +47,10 @@ function paint(name, target) {
   return target;
 }
 const finish = (name, opts) => paint(name, material(0xffffff, opts));
+const metal = (name, roughness) => finish(name, { metalness: 1, roughness });
 function object(geo, mat, parent = scene) {
   const o = new THREE.Mesh(geo, mat);
+  o.castShadow = o.receiveShadow = !!mat.isMeshStandardMaterial;
   parent.add(o);
   return o;
 }
@@ -81,17 +85,7 @@ function decode(m, unit = 0.01) {
   }
   return geo;
 }
-function light(pos, power, name) {
-  const l = paint(name, new THREE.DirectionalLight(0xffffff, power));
-  l.position.set(...pos);
-  scene.add(l);
-}
-const room = paint("sky", new THREE.HemisphereLight(0xffffff, 0xffffff, 1.2));
-paint("ground", { color: room.groundColor });
-scene.add(room);
-light([-340, 350, 600], 2.35, "key");
-light([490, -50, 50], 0.95, "fill");
-light([0, -300, -80], 0.55, "rim");
+const fitShadow = shadows(renderer, scene, paint("key", new THREE.DirectionalLight(0xffffff, 2.1)));
 
 const armLinks = Array.from({ length: 8 }, () => {
   const g = new THREE.Group();
@@ -101,12 +95,12 @@ const armLinks = Array.from({ length: 8 }, () => {
 const mats = [
   finish("housing"),
   finish("grip"),
-  material(0xcdd9de, { metalness: 0.42, roughness: 0.32 }),
+  material(0xcdd9de, { metalness: 0.85, roughness: 0.42 }),
   finish("collar"),
 ];
 world.arm.forEach((g) => object(decode(g, 0.02), mats[g.mat], armLinks[g.link]));
 const tool = armLinks[7],
-  steel = finish("steel", { metalness: 0.55, roughness: 0.24 });
+  steel = metal("steel", 0.24);
 function part(r1, r2, z1, z2, mat) {
   const o = object(new THREE.CylinderGeometry(r2, r1, z2 - z1, 40), mat, tool);
   o.rotation.x = Math.PI / 2;
@@ -128,7 +122,7 @@ const swept = new THREE.SphereGeometry(1, 56, 40).rotateX(Math.PI / 2);
 swept.computeTangents();
 const blurred = paint(
   "steel",
-  new THREE.MeshPhysicalMaterial({ metalness: 0.55, roughness: 0.36, anisotropy: 1 }),
+  new THREE.MeshPhysicalMaterial({ metalness: 1, roughness: 0.36, anisotropy: 1 }),
 );
 const ball = object(swept, steel, tool);
 let fluted = null;
@@ -155,7 +149,18 @@ const mount = block(134, -492, -56.5, 170, 170, 3, "flange");
 const support = block(134, -492, -56.5, 130, 130, 1, "riser");
 
 block(0, 38, -52, 160, 236, 12, "vise");
-for (let y of [-32, 1, 34, 68, 100]) block(0, y, -37, 29, 12, 18, "jaw");
+// The vertebrae lie on five jaws. The bone sample stands on a post.
+const jaws = [-32, 1, 34, 68, 100].map((y) => block(0, y, -37, 29, 12, 18, "jaw"));
+const [sampleX, sampleY, sampleZ] = [-5, -8, 29.5];
+const post = object(new THREE.CylinderGeometry(6, 9, 58, 40), metal("steel", 0.34), stand);
+post.rotation.x = Math.PI / 2;
+post.position.set(sampleX, sampleY, sampleZ - 46.5);
+const holder = [
+  post,
+  block(sampleX, sampleY, sampleZ - 15, 30, 26, 5, "flange"),
+  block(sampleX, sampleY, sampleZ - 6.25, 8, 10, 12.5, "flange"),
+  ...[-6, 6].map((x) => block(sampleX + x, sampleY, sampleZ - 5, 4, 8, 16, "vise")),
+];
 
 // Tissue colours belong to the anatomy and stay the same in both looks.
 const pigments = {
@@ -217,8 +222,10 @@ function meshPiece(a) {
   const mat = material(a.pigment ? 0xffffff : a.tag === 94 ? look().collar : pigments[a.tag], {
     side: THREE.DoubleSide,
     vertexColors: !!a.ao && !net,
-    metalness: 0,
-    roughness: 0.82,
+    metalness: a.tag === 94 ? 1 : 0,
+    roughness: a.tag === 94 ? 0.28 : 0.82,
+    envMapIntensity: a.tag === 94 ? 1 : 0.7,
+    clipShadows: true,
   });
   if (net) {
     const shade = unpack(a.ao, Uint8Array);
@@ -322,6 +329,8 @@ for (const btn of document.querySelectorAll("[data-layer]")) {
 }
 function configure() {
   stand.visible = mode === "arm";
+  for (const part of jaws) part.visible = !currentFrame?.milling;
+  for (const part of holder) part.visible = !!currentFrame?.milling;
   armLinks.forEach(
     (g, i) => (g.visible = hasPose && (mode === "arm" || i === 7) && !hiddenLayers.has(91)),
   );
@@ -484,6 +493,7 @@ function draw() {
   cam.position.copy(center).addScaledVector(v, 1400);
   cam.lookAt(center);
   cam.updateProjectionMatrix();
+  fitShadow(center, 0.75 * heightMM * Math.max(1, aspect));
   renderer.render(scene, cam);
   if (currentFrame?.wet && mode !== "arm" && !hiddenLayers.has(93))
     drawCloud(renderer, scene, cam, mode === "cut" ? plane : null);

@@ -71,6 +71,7 @@ STATIC = {
             "planes",
             "struts",
             "plume",
+            "lamps",
             "locales",
             "ui",
             "icons",
