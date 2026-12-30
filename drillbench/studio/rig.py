@@ -174,13 +174,19 @@ GRID_ORIGIN = LO.astype(float)
 
 
 def intersects(b, field, pos, axis, rig, tool, spin=False, margin=0.0):
-    if field.dtype != np.float32 or not field.flags.c_contiguous:
+    if field.ndim != 3 or field.dtype != np.float32 or not field.flags.c_contiguous:
         raise ValueError("Non-contiguous stock")
     fn = collision_kernel()
     fixed, origin = fixed_grid(b)
     p = np.ascontiguousarray(pos, dtype=float)
     a = np.ascontiguousarray(axis, dtype=float)
-    if p.shape != (3,) or a.shape != (3,):
+    if (
+        p.shape != (3,)
+        or a.shape != (3,)
+        or not np.all(np.abs(p) < 1e6)
+        or not abs(a @ a - 1) < 1e-6
+        or not 0 <= margin <= 10
+    ):
         raise ValueError("Tool frame")
     radius = rig.radius(tool)
     shaft = shaft_radius(radius) + margin

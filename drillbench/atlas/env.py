@@ -242,6 +242,7 @@ class Episode:
         v = np.asarray(VECTORS[move])
         spin = float(move in ("drill", "fine"))
         wash = 1.0 if move == "rinse" else 0.08
+        sample = getattr(self, "_sample_mechanics", None)
         for i in range(self.k * 6 + 1, self.k * 6 + 7):
             start = len(self.stock.removed)
             while self.tick < i * 500 // 60:
@@ -268,6 +269,8 @@ class Episode:
                     reaction = np.zeros(3)
                 self.force = reaction + self.tissue.force
                 self.peak_force = max(self.peak_force, float(np.linalg.norm(self.force)))
+                if sample is not None:
+                    sample(self, request)
             self.network.step(self, self.stock.removed[start:], move == "heat")
         if self.status == "bone":
             self.blocked += 1

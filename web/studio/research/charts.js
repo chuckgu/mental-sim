@@ -169,6 +169,7 @@ export function paintInspector(f, tab, currentKey, reset) {
     $("reportTable").innerHTML = summaryTable(f) + `<p class="note">${criterion}</p>`;
   }
   if (tab === "signals") {
+    show("mechanics", !!f.project.rig);
     let ref = null;
     if (key === "force") ref = f.project.rig?.load_limit ?? null;
     $("reading").innerHTML = `${val(r, key)} <small>${unit(key)}</small>`;

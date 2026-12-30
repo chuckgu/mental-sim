@@ -270,6 +270,27 @@ class Service:
                 from .exchange import bundle
 
                 return bundle(e, d["document"])
+            if op == "mechanics":
+                from .instrument import sample_project
+
+                audit = sample_project(e, d["document"])
+                raw = audit["signals"]
+                series = {
+                    key: np.linalg.norm(raw[key], axis=1).tolist()
+                    for key in ("force_n", "tissue_n", "bone_n")
+                }
+                for key in (
+                    "time_s",
+                    "clearance_mm",
+                    "ligament_n",
+                    "protected_n",
+                    "tracking_mm",
+                    "cut_mm3",
+                    "overrun_mm3",
+                    "guard_overlap",
+                ):
+                    series[key] = raw[key].tolist()
+                return dict(summary=audit["summary"], series=series)
             if op == "preview":
                 code = d["case"]
                 e.asset(code)

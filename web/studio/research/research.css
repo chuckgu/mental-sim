@@ -2128,3 +2128,81 @@ td.title > small {
     overflow-wrap: anywhere;
   }
 }
+
+#mechanics {
+  color: var(--mint);
+  min-height: 22px;
+  padding: 0 4px;
+  font-size: 11px;
+  gap: 4px;
+}
+#mechanics svg {
+  width: 14px;
+}
+.waveStats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.waveStats div,
+.wavePanel {
+  background: var(--base);
+  padding: 14px;
+  border-radius: 9px;
+  border: 1px solid var(--edge);
+}
+.waveStats span,
+.waveLegend {
+  font-size: 12px;
+  color: var(--muted);
+}
+.waveStats strong {
+  display: block;
+  font-size: 21px;
+  margin-top: 5px;
+}
+.waveBar {
+  margin: 15px 0;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.waveBar select {
+  width: auto;
+  flex-shrink: 1;
+}
+.wavePanel {
+  padding: 16px 20px;
+}
+.wavePanel i {
+  color: var(--mint);
+}
+.wavePanel b {
+  color: var(--amber);
+}
+.waveHead {
+  font: 600 16px var(--mono);
+  color: var(--mint);
+}
+#waveTime {
+  color: var(--text);
+  font-size: 14px;
+}
+#waveIndex {
+  display: block;
+  width: 100%;
+  margin: 2px 0;
+}
+#wavePlot {
+  touch-action: none;
+  display: block;
+  color: var(--mint);
+  cursor: crosshair;
+  width: 100%;
+  height: clamp(112px, 20dvh, 195px);
+}
+#wavePlot .signalLine {
+  stroke-width: 1.45;
+}
+#waveValues {
+  margin-top: 13px;
+}

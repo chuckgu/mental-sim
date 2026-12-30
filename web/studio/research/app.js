@@ -145,7 +145,7 @@ function layout() {
   <strong id="reading"></strong>
  </div>
  <svg id="plot" viewBox="0 0 360 124" preserveAspectRatio="none" aria-label="${L("가상 시간별 측정값", "Signal over time")}" role="img"></svg>
- <div class="row chartAxis"><span>0.0 s</span><span id="along"></span><span>10.5 s</span></div>
+ <div class="row chartAxis"><span>0.0 s</span><span id="along"></span><span>10.5 s</span>${btn("mechanics", "activity", "500 Hz", "ghost small")}</div>
  <div id="measures"></div>
  <div id="coverageLine" class="line row"><span>${L("골 과제 목표", "Coverage target")} 95%</span><span id="coveragePct"></span></div>
  <div class="progressBar"><span id="progress"></span><i></i></div>
@@ -543,13 +543,17 @@ function events() {
     stop();
     (await import("./export.js")).printScore(s);
   });
+  bind("mechanics", async () => {
+    stop();
+    await (await import("./review.js")).mechanics(s);
+  });
   bind("scopeZoom", async () => {
     stop();
-    (await import("./review.js")).observe(s, "rgb");
+    await (await import("./review.js")).observe(s, "rgb");
   });
   bind("sectionZoom", async () => {
     stop();
-    (await import("./review.js")).observe(s, "section");
+    await (await import("./review.js")).observe(s, "section");
   });
   bind("help", async () => {
     stop();

@@ -154,6 +154,12 @@ def play(args):
     )
     if args.action == "run":
         write(args.out, doc)
+    elif args.action == "audit":
+        from .instrument import sample_project, save_audit
+
+        audit = sample_project(e, doc)
+        save_audit(audit, args.out)
+        print(json.dumps(audit["summary"], indent=2))
     elif args.action == "replay" and args.out:
         from .bench import report
 
@@ -235,8 +241,16 @@ def run(args):
             raise ValueError(
                 "Some trials failed. Their errors are counted in the result."
             )
-    elif action in ("run", "replay", "export"):
+    elif action in ("run", "replay", "export", "audit"):
         play(args)
+    elif action == "validate":
+        from .metrology import validation
+
+        result = validation(args.workers, args.controls)
+        write(out, result)
+        print(json.dumps(result["collision"], indent=2))
+        if args.controls:
+            print(json.dumps(result["aggregates"], indent=2))
     elif action == "verify":
         keys = [args.track] if args.track else list(PROTOCOLS)
         jobs = []
@@ -339,8 +353,16 @@ def parser():
         help="Both inputs use millimetres even if units are unset",
     )
     sub("cases", "List available CT fixtures", store=True, out=True)
+    cmd = sub("validate", "Run geometric and time refinement checks", out="required")
+    cmd.add_argument(
+        "--controls",
+        action="store_true",
+        help="Include 72 high-rate controls across 12 public scans",
+    )
+    cmd.add_argument("--workers", type=int, choices=range(1, 17), default=4)
     for action, help in (
         ("run", "Run one case and save its Studio project"),
+        ("audit", "Record a branch at the 500 Hz mechanical integration rate"),
         ("replay", "Check a project or frame ZIP and optionally write a full report"),
         ("export", "Export an observation and state ZIP, or an aligned PNG sequence"),
     ):

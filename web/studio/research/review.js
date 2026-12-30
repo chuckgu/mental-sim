@@ -163,3 +163,138 @@ export async function about() {
   );
   bind("diagnostic", () => file("drillbench-system.json", env));
 }
+
+export async function mechanics(s) {
+  const doc = s.doc(),
+    f = s.packet;
+  const d = modal(
+    L("기계 반응 · 500 Hz", "Mechanics · 500 Hz"),
+    `<p id="waveWait" class="row" role="status">${icon("loader-circle", 18)} ${L("5,251개 시점의 역학 상태를 다시 계산합니다", "Replaying 5,251 mechanical samples")}</p>`,
+    "large",
+  );
+  const root = $("waveWait").parentElement;
+  const { summary: m, series: a } = await api("mechanics", { document: doc });
+  if (!d.open || !root.isConnected) return;
+  const signals = {
+    force_n: [L("공구 반력", "Reaction"), "N"],
+    bone_n: [L("골 반력", "Bone reaction"), "N"],
+    tissue_n: [L("연부조직 반력", "Soft tissue reaction"), "N"],
+    ligament_n: [L("인대 접촉", "Ligament load"), "N"],
+    protected_n: [L("보호 조직", "Protected load"), "N"],
+    tracking_mm: [L("위치 오차", "Position error"), "mm"],
+    clearance_mm: [L("기준면 간격", "Clearance"), "mm"],
+    cut_mm3: [L("골 제거량", "Bone removed"), "mm³"],
+    overrun_mm3: [L("경계 초과", "Overrun"), "mm³"],
+  };
+  const peak = Math.round(m.peak_time_s * 500);
+  let index = peak,
+    start = 0,
+    end = 5250,
+    key = "force_n",
+    zoom = false;
+  root.innerHTML = `<div class="waveStats">
+    <div><span>${L("최대 반력", "Peak load")} · 500 Hz</span><strong class="ok">${fmt(m.peak_n, 3)} N</strong></div>
+    <div><span>${L("명령 시점 최대", "Sampled peak")} · 10 Hz</span><strong>${fmt(m.observed_10hz_peak_n, 3)} N</strong></div>
+    <div><span>${L("두 최대값 차이", "Peak difference")}</span><strong class="warn">${fmt(m.peak_missed_n, 3)} N</strong></div>
+  </div>
+  <div class="row line waveBar"><select id="waveMetric" aria-label="${L("파형 지표", "Signal")}">
+  ${Object.entries(signals)
+    .map(([k, [v]]) => `<option value="${k}">${v}</option>`)
+    .join("")}</select>
+  <div class="row">${btn("toPeak", "activity", L("최대 반력", "Peak"), "small ghost")} ${btn("waveZoom", "zoom-in", L("0.6초 확대", "Zoom 0.6 s"), "small")}</div></div>
+  <div class="wavePanel">
+    <div class="row line waveHead"><span id="waveRead"></span><span id="waveTime"></span></div>
+    <svg id="wavePlot" role="img" aria-label="${L("500 Hz 파형과 10 Hz 표본", "500 Hz trace and 10 Hz samples")}" viewBox="0 0 640 182" preserveAspectRatio="none"></svg>
+    <input type="range" id="waveIndex" min="0" max="5250" step="1" aria-label="${L("2 ms 단위로 이동", "Move in 2 ms steps")}">
+    <div class="row line waveLegend"><span id="waveMin"></span><span><i>━</i> 500 Hz　<b>●</b> 10 Hz</span><span id="waveMax"></span></div>
+  </div><div id="waveValues"></div>
+  <p class="note">${L("조직 반력은 4 ms마다 갱신합니다. 힘은 벡터의 크기입니다. 선택 시점 직후의 100 ms 단위 영상으로 이동할 수 있습니다.", "Tissue reactions update every 4 ms. Force channels show vector magnitudes. Frame review uses the next available 100 ms sample.")}</p>
+  <div class="row dialogFoot">${btn("waveCSV", "download", "CSV", "ghost")}${btn("waveJump", "arrow-up-right", L("연결 시점 열기", "Review frame"), "primary")}</div>`;
+  const plot = $("wavePlot"),
+    cursor = $("waveIndex");
+  const t = (i) => fmt(i / 500, 3) + " s";
+  function selectIndex(i) {
+    index = Math.max(start, Math.min(end, Math.round(i)));
+    cursor.value = index;
+    $("waveTime").textContent = t(index);
+    $("waveRead").textContent = fmt(a[key][index], 3) + " " + signals[key][1];
+    const x = ((index - start) / (end - start)) * 640;
+    $("waveMark").setAttribute("transform", "translate(" + x + " 0)");
+    $("waveValues").innerHTML = definition([
+      [
+        L("골 반력 / 연부조직", "Bone / tissue"),
+        fmt(a.bone_n[index], 3) + " / " + fmt(a.tissue_n[index], 3) + " N",
+      ],
+      [L("추종 오차", "Tracking error"), fmt(a.tracking_mm[index], 3) + " mm"],
+      [L("이동할 영상", "Review frame"), time(Math.ceil(index / 50))],
+    ]);
+  }
+  function draw() {
+    start = zoom ? Math.max(0, Math.min(index - 150, 4950)) : 0;
+    end = zoom ? start + 300 : 5250;
+    cursor.min = start;
+    cursor.max = end;
+    const v = a[key],
+      visible = v.slice(start, end + 1);
+    const hi = Math.max(1e-7, ...visible),
+      lo = Math.min(0, ...visible);
+    const x = (i) => (640 * (i - start)) / (end - start),
+      y = (value) => 170 - (159 * (value - lo)) / (hi - lo);
+    let points = [],
+      dots = [];
+    for (let i = start; i <= end; i++) {
+      const px = fmt(x(i), 3),
+        py = fmt(y(v[i]), 2);
+      points.push(px + "," + py);
+      if (i % 50 === 0) dots.push(`<circle cx="${px}" cy="${py}" r="${zoom ? 4 : 1.9}"/>`);
+    }
+    plot.innerHTML = `${[11, 50, 90, 130, 170].map((v) => `<path class="gridLine" d="M0 ${v}H640"/>`).join("")}
+      <line x1="0" x2="640" y1="${y(0)}" y2="${y(0)}" stroke="#42546b"/>
+      <polyline class="signalLine" points="${points.join(" ")}"/>
+      <g fill="var(--amber)">${dots.join("")}</g>
+      <g id="waveMark"><path d="M0 0V182" stroke="white"/><path d="M-4 0H4L0 7z" fill="white"/></g>`;
+    $("waveMin").textContent = t(start);
+    $("waveMax").textContent = t(end);
+    selectIndex(index);
+  }
+  cursor.oninput = () => selectIndex(Number(cursor.value));
+  plot.onpointerdown = (e) => {
+    plot.setPointerCapture(e.pointerId);
+    move(e);
+  };
+  plot.onpointermove = (e) => {
+    if (plot.hasPointerCapture(e.pointerId)) move(e);
+  };
+  function move(e) {
+    const box = plot.getBoundingClientRect();
+    selectIndex(start + ((end - start) * (e.clientX - box.left)) / box.width);
+  }
+  $("waveMetric").onchange = () => {
+    key = $("waveMetric").value;
+    draw();
+  };
+  bind("toPeak", () => {
+    index = peak;
+    key = "force_n";
+    $("waveMetric").value = key;
+    draw();
+  });
+  bind("waveZoom", () => {
+    zoom = !zoom;
+    $("waveZoom").textContent = zoom ? L("전체 구간", "Full trace") : L("0.6초 확대", "Zoom 0.6 s");
+    draw();
+  });
+  bind("waveCSV", async () => {
+    const rows = a.time_s.map((_, i) => Object.fromEntries(Object.keys(a).map((k) => [k, a[k][i]])));
+    (await import("./export.js")).csv(
+      "mechanics-" + f.case + "-" + doc.project.paths[doc.index].digest.slice(0, 8),
+      rows,
+      false,
+    );
+  });
+  bind("waveJump", async () => {
+    d.close();
+    await s.seek(Math.ceil(index / 50));
+  });
+  draw();
+}
