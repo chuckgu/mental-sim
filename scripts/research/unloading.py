@@ -1,12 +1,15 @@
 """Audit the frozen /1 episodes at zero gauge pressure, without re-simulating."""
 
 from argparse import ArgumentParser
+from dataclasses import asdict
 from hashlib import sha256
 from pathlib import Path
 import json
 import math
 
+from drillbench.studio.bleed import Observation, indicated, reference
 from drillbench.studio.wound import Lesion
+from .ledgers import verify_fluid
 
 from . import pressure_hold
 from .bleed_study import audit, design, fingerprint
@@ -44,14 +47,48 @@ def at_release(lesion, trace):
     )
 
 
+def replay(case, trace):
+    """Re-issue each command from its preceding public observation."""
+    if isinstance(case, pressure_hold.Supplement):
+        decide = pressure_hold.Hold()
+    else:
+        decide = reference(case.path, vacuum=case.vacuum, respond=case.respond)
+    logged = pressure_hold.main_actions(trace)
+    for i, row in enumerate(trace):
+        obs = Observation(**row["observation"])
+        if (
+            obs.time_s != row["time_s"]
+            or obs.mouth_mm != row["mouth_mm"]
+            or obs.height_cm != row["height_cm"]
+            or obs.drill_stopped != (row["actual_rpm"] == 0.0)
+            or obs.pressure_mmhg != (row["pressure_mmhg"] if case.sensor else None)
+            or any(
+                getattr(obs, k) != indicated(row[k])
+                for k in ("inlet_ml_min", "portal_ml_min", "suction_ml_min")
+            )
+        ):
+            raise ValueError("Public observation differs from the stored sensors")
+        if i < len(logged):
+            command = asdict(decide(obs))
+            if json.loads(json.dumps(command)) != logged[i]:
+                raise ValueError("Command differs from observer replay")
+    return len(logged)
+
+
 def collect(folder, cases, version):
     for case in cases:
         record = json.loads((folder / (case.key + ".json")).read_text())
         s = audit(record, case, version)
+        if ("terminal_action" in record["trace"][-1]) != (
+            s["hemostasis_s"] is not None
+        ):
+            raise ValueError("Inconsistent handoff")
         yield dict(
             key=case.key,
             digest=s["trace_digest"],
             time_s=s["time_s"],
+            commands=replay(case, record["trace"]),
+            audit=verify_fluid(record["trace"], case.compliance),
             **at_release(s["lesion"], record["trace"]),
         )
 

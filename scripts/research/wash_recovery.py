@@ -10,6 +10,7 @@ import json
 import math
 from .wash_series import recovery, Case, design, additions
 from .wash_runner import digest
+from .ledgers import verify_fluid
 
 
 def from_trace(row, threshold, *, q=2, half=False):
@@ -87,6 +88,7 @@ def readback(folder, group, threshold):
 
     profile = None
     seen = {}
+    checks = []
 
     def load(c):
         nonlocal profile
@@ -97,6 +99,7 @@ def readback(folder, group, threshold):
             raise ValueError("Incompatible series")
         row = data["row"]
         check_samples(row)
+        checks.append(verify_fluid(row["samples_10hz"]))
         seen[c] = row
 
     for c in design(group):
@@ -121,7 +124,16 @@ def readback(folder, group, threshold):
                 ),
             )
         entries.append(dict(label=c.label, **values))
-    return dict(group=group, threshold=threshold, attempts=len(seen), results=entries)
+    audit = {
+        k: (sum if k == "samples" else max)(r[k] for r in checks) for k in checks[0]
+    }
+    return dict(
+        group=group,
+        threshold=threshold,
+        attempts=len(seen),
+        audit=audit,
+        results=entries,
+    )
 
 
 def main():

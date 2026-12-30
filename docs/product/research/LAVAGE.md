@@ -311,6 +311,12 @@ python -m scripts.research.wash_study .build/lavage --groups grid --out grid.jso
 다르게 읽어 보는 **진단용**이다. 공식 판정과 시도 횟수는 바뀌지 않는다.
 공개 기록에는 시계열 지문과 시도별 요약, 모든 조건의 집계를 넣는다.
 
+회복 재판정 때 [표본 검사](../../../scripts/research/ledgers.py)도 한다.
+시점마다 천장에 닿은 양이 해당 성분의 부유량 이내인지, 각 성분과 물의 수지가
+맞는지, Q=1에서 Q=2보다 시야가 나빠지지 않는지 확인한다. 관의 연속 두
+위치로 구한 속도는 구간 내 최고 속도의 하한이다. 충돌과 접촉 시각은
+유동 간격의 계산을 따른다.
+
 ## 버 후퇴와 바닥 관측
 
 [과제](../../../drillbench/studio/wet.py) · [광학 적분](../../../drillbench/studio/turbidity.py) · [재현](../../../scripts/research/withdrawal.py) · [원자료](../../../benchmarks/withdrawal.json) · [시험](../../../tests/test_research_withdrawal.py)
