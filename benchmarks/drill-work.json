@@ -1,0 +1,658 @@
+[
+  {
+    "engine": "atlas-l4-m1/2",
+    "task": "l4-milling/2",
+    "burr": "fluted",
+    "n": 3,
+    "controller_ms": 2,
+    "experiment": {
+      "lamina": {
+        "thickness": 6.0,
+        "shell": 1.22,
+        "transition": 0.3333333333333333,
+        "fraction": 0.24,
+        "net": 0
+      },
+      "burr": "fluted",
+      "feed": 2.5,
+      "increment": 0.75,
+      "width": 3.0,
+      "rpm": 80000.0,
+      "power": 90.0,
+      "normal_ratio": 1.0,
+      "edges": 8,
+      "diamond_law": null,
+      "fluted_law": "fluted-size/2"
+    },
+    "grid": [
+      25,
+      31,
+      18
+    ],
+    "steps": 7950,
+    "duration_s": 15.90000000000198,
+    "active_steps": 7869,
+    "removed_mm3": 101.41388777870063,
+    "min_remaining_mm": 6.654399253847032e-15,
+    "heat_j": 124.72212529541778,
+    "friction_drag_j": 0.0,
+    "crush_j": 0.0,
+    "feed_j": 0.013698876015117229,
+    "rotation_j": 137.71359252918606,
+    "fracture_j": 13.005162436448478,
+    "kinetic_j": 3.6733344086054697e-06,
+    "plates": 3,
+    "wt_error": 6.661338147750939e-16,
+    "volume_residual_mm3": 7.771561172376096e-16,
+    "heat_residual_j": 2.7755575615628914e-17,
+    "active_heat_w_p05_p50_p95": [
+      3.0967530538721832,
+      6.843459872194405,
+      16.8011590576769
+    ],
+    "stream": "e2c6b31f454f8e5dcd455d90ae5014b7985a32727d4f08cb7ceae6f070560a32",
+    "stops": [
+      {
+        "target_mm": 2.0,
+        "actual_mm": 2.0,
+        "index": 5018,
+        "fraction": 0.36477113002874323,
+        "time_s": 10.036729542260078,
+        "heat_j": 77.11974291485383,
+        "jump": false
+      },
+      {
+        "target_mm": 1.0,
+        "actual_mm": 1.0,
+        "index": 6129,
+        "fraction": 0.8820443663058384,
+        "time_s": 12.259764088733375,
+        "heat_j": 87.87457643561656,
+        "jump": false
+      },
+      {
+        "target_mm": 0.5,
+        "actual_mm": 0.5,
+        "index": 6979,
+        "fraction": 0.32042665469242315,
+        "time_s": 13.958640853310715,
+        "heat_j": 101.95168183559935,
+        "jump": false
+      }
+    ]
+  },
+  {
+    "engine": "atlas-l4-m1/2",
+    "task": "l4-milling/2",
+    "burr": "diamond",
+    "n": 3,
+    "controller_ms": 2,
+    "experiment": {
+      "lamina": {
+        "thickness": 6.0,
+        "shell": 1.22,
+        "transition": 0.3333333333333333,
+        "fraction": 0.24,
+        "net": 0
+      },
+      "burr": "diamond",
+      "feed": 2.5,
+      "increment": 0.75,
+      "width": 3.0,
+      "rpm": 40000.0,
+      "power": 90.0,
+      "normal_ratio": null,
+      "edges": null,
+      "diamond_law": "size:bite",
+      "fluted_law": null
+    },
+    "grid": [
+      25,
+      31,
+      18
+    ],
+    "steps": 10043,
+    "duration_s": 20.085999999999746,
+    "active_steps": 9962,
+    "removed_mm3": 100.45637423077217,
+    "min_remaining_mm": 0.1689236603109297,
+    "heat_j": 239.23522858225328,
+    "friction_drag_j": 0.0,
+    "crush_j": 0.0,
+    "feed_j": 0.06916964395571773,
+    "rotation_j": 251.59779636687352,
+    "fracture_j": 12.431736535406912,
+    "kinetic_j": 8.931686424550225e-07,
+    "plates": 0,
+    "wt_error": 6.661338147750939e-16,
+    "volume_residual_mm3": 0.0,
+    "heat_residual_j": 2.7755575615628914e-17,
+    "active_heat_w_p05_p50_p95": [
+      6.185588883359032,
+      11.846692161396554,
+      18.565574692076765
+    ],
+    "stream": "e7058c739f6e0e4434d0e9070b37b404a3c917a8b5a71b8f3bf3731ed968be12",
+    "stops": [
+      {
+        "target_mm": 2.0,
+        "actual_mm": 2.0,
+        "index": 6183,
+        "fraction": 0.516929267577874,
+        "time_s": 12.367033858535954,
+        "heat_j": 148.64032748527396,
+        "jump": false
+      },
+      {
+        "target_mm": 1.0,
+        "actual_mm": 1.0,
+        "index": 7356,
+        "fraction": 0.9317265308631918,
+        "time_s": 14.71386345306331,
+        "heat_j": 169.68140710817661,
+        "jump": false
+      },
+      {
+        "target_mm": 0.5,
+        "actual_mm": 0.5,
+        "index": 8622,
+        "fraction": 0.874758719190753,
+        "time_s": 17.2457495174397,
+        "heat_j": 200.7095394699338,
+        "jump": false
+      }
+    ]
+  },
+  {
+    "engine": "atlas-l4-m1/2",
+    "task": "l4-milling/2",
+    "burr": "fluted",
+    "n": 3,
+    "controller_ms": 1,
+    "experiment": {
+      "lamina": {
+        "thickness": 6.0,
+        "shell": 1.22,
+        "transition": 0.3333333333333333,
+        "fraction": 0.24,
+        "net": 0
+      },
+      "burr": "fluted",
+      "feed": 2.5,
+      "increment": 0.75,
+      "width": 3.0,
+      "rpm": 80000.0,
+      "power": 90.0,
+      "normal_ratio": 1.0,
+      "edges": 8,
+      "diamond_law": null,
+      "fluted_law": "fluted-size/2"
+    },
+    "grid": [
+      25,
+      31,
+      18
+    ],
+    "steps": 15900,
+    "duration_s": 15.899999999996627,
+    "active_steps": 15737,
+    "removed_mm3": 101.4248193824595,
+    "min_remaining_mm": -2.366162821232365e-15,
+    "heat_j": 124.55546377838218,
+    "friction_drag_j": 0.0,
+    "crush_j": 0.0,
+    "feed_j": 0.013705483670414914,
+    "rotation_j": 137.54873282716525,
+    "fracture_j": 13.006970844178158,
+    "kinetic_j": 3.68827715395032e-06,
+    "plates": 3,
+    "wt_error": 3.3306690738754696e-16,
+    "volume_residual_mm3": 5.273559366969494e-16,
+    "heat_residual_j": 1.3877787807814457e-17,
+    "active_heat_w_p05_p50_p95": [
+      3.084161866042997,
+      6.830076688610378,
+      16.79014025103829
+    ],
+    "stream": "bd75ada5d55c185c06ebabc5b89ed63fd917acd29f426e7c20f4ac305fec1557",
+    "stops": [
+      {
+        "target_mm": 2.0,
+        "actual_mm": 2.0,
+        "index": 10036,
+        "fraction": 0.6351960310986484,
+        "time_s": 10.036635196030975,
+        "heat_j": 77.01282988290244,
+        "jump": false
+      },
+      {
+        "target_mm": 1.0,
+        "actual_mm": 1.0,
+        "index": 12259,
+        "fraction": 0.8317009224527836,
+        "time_s": 12.259831700921097,
+        "heat_j": 87.75383513100871,
+        "jump": false
+      },
+      {
+        "target_mm": 0.5,
+        "actual_mm": 0.5,
+        "index": 13958,
+        "fraction": 0.6436335099019985,
+        "time_s": 13.958643633507606,
+        "heat_j": 101.81216401963893,
+        "jump": false
+      }
+    ]
+  },
+  {
+    "engine": "atlas-l4-m1/2",
+    "task": "l4-milling/2",
+    "burr": "diamond",
+    "n": 3,
+    "controller_ms": 1,
+    "experiment": {
+      "lamina": {
+        "thickness": 6.0,
+        "shell": 1.22,
+        "transition": 0.3333333333333333,
+        "fraction": 0.24,
+        "net": 0
+      },
+      "burr": "diamond",
+      "feed": 2.5,
+      "increment": 0.75,
+      "width": 3.0,
+      "rpm": 40000.0,
+      "power": 90.0,
+      "normal_ratio": null,
+      "edges": null,
+      "diamond_law": "size:bite",
+      "fluted_law": null
+    },
+    "grid": [
+      25,
+      31,
+      18
+    ],
+    "steps": 20000,
+    "duration_s": 20.00000000000146,
+    "active_steps": 19837,
+    "removed_mm3": 100.39084369912091,
+    "min_remaining_mm": 0.17285831680970426,
+    "heat_j": 238.9060640729236,
+    "friction_drag_j": 0.0,
+    "crush_j": 0.0,
+    "feed_j": 0.06921349706834405,
+    "rotation_j": 251.25349387720283,
+    "fracture_j": 12.416642406512512,
+    "kinetic_j": 8.948357069552644e-07,
+    "plates": 0,
+    "wt_error": 3.3306690738754696e-16,
+    "volume_residual_mm3": 0.0,
+    "heat_residual_j": 1.3877787807814457e-17,
+    "active_heat_w_p05_p50_p95": [
+      6.184462271417602,
+      11.92171472553389,
+      18.66068925829289
+    ],
+    "stream": "b5cd37fabf7ceada945fc9df95c93eed7a4ecd99107183878802a350f750e3a8",
+    "stops": [
+      {
+        "target_mm": 2.0,
+        "actual_mm": 2.0,
+        "index": 12321,
+        "fraction": 0.16690140751537585,
+        "time_s": 12.321166901406126,
+        "heat_j": 148.60673172333617,
+        "jump": false
+      },
+      {
+        "target_mm": 1.0,
+        "actual_mm": 1.0,
+        "index": 14668,
+        "fraction": 0.02706607427185778,
+        "time_s": 14.668027066071582,
+        "heat_j": 169.6482116269336,
+        "jump": false
+      },
+      {
+        "target_mm": 0.5,
+        "actual_mm": 0.5,
+        "index": 17187,
+        "fraction": 0.4230100467934759,
+        "time_s": 17.187423010044817,
+        "heat_j": 200.65764063512063,
+        "jump": false
+      }
+    ]
+  },
+  {
+    "engine": "atlas-l4-m1/2",
+    "task": "l4-milling/2",
+    "burr": "fluted",
+    "n": 6,
+    "controller_ms": 2,
+    "experiment": {
+      "lamina": {
+        "thickness": 6.0,
+        "shell": 1.22,
+        "transition": 0.3333333333333333,
+        "fraction": 0.24,
+        "net": 0
+      },
+      "burr": "fluted",
+      "feed": 2.5,
+      "increment": 0.75,
+      "width": 3.0,
+      "rpm": 80000.0,
+      "power": 90.0,
+      "normal_ratio": 1.0,
+      "edges": 8,
+      "diamond_law": null,
+      "fluted_law": "fluted-size/2"
+    },
+    "grid": [
+      49,
+      61,
+      36
+    ],
+    "steps": 7950,
+    "duration_s": 15.90000000000198,
+    "active_steps": 7880,
+    "removed_mm3": 101.29824520675466,
+    "min_remaining_mm": -1.627170620466245e-14,
+    "heat_j": 124.8188037351209,
+    "friction_drag_j": 0.0,
+    "crush_j": 0.0,
+    "feed_j": 0.01390599941531854,
+    "rotation_j": 137.5557495620226,
+    "fracture_j": 12.750848190315793,
+    "kinetic_j": 3.6360010485115782e-06,
+    "plates": 1,
+    "wt_error": 3.524958103184872e-15,
+    "volume_residual_mm3": 6.869504964868156e-16,
+    "heat_residual_j": 1.3877787807814457e-17,
+    "active_heat_w_p05_p50_p95": [
+      2.9249775507628284,
+      6.892870441878421,
+      16.87821081449052
+    ],
+    "stream": "02ec69352a954b1d006c113990dd2ee6155c99d484e899e529342f7da5a542a4",
+    "stops": [
+      {
+        "target_mm": 2.0,
+        "actual_mm": 2.0,
+        "index": 5014,
+        "fraction": 0.8686775339071056,
+        "time_s": 10.029737355067832,
+        "heat_j": 76.7994943241372,
+        "jump": false
+      },
+      {
+        "target_mm": 1.0,
+        "actual_mm": 1.0,
+        "index": 6127,
+        "fraction": 0.877660661690599,
+        "time_s": 12.255755321324143,
+        "heat_j": 87.52160880501953,
+        "jump": false
+      },
+      {
+        "target_mm": 0.5,
+        "actual_mm": 0.5,
+        "index": 6976,
+        "fraction": 0.4391645428671643,
+        "time_s": 13.952878329087063,
+        "heat_j": 101.81581726626908,
+        "jump": false
+      }
+    ]
+  },
+  {
+    "engine": "atlas-l4-m1/2",
+    "task": "l4-milling/2",
+    "burr": "diamond",
+    "n": 6,
+    "controller_ms": 2,
+    "experiment": {
+      "lamina": {
+        "thickness": 6.0,
+        "shell": 1.22,
+        "transition": 0.3333333333333333,
+        "fraction": 0.24,
+        "net": 0
+      },
+      "burr": "diamond",
+      "feed": 2.5,
+      "increment": 0.75,
+      "width": 3.0,
+      "rpm": 40000.0,
+      "power": 90.0,
+      "normal_ratio": null,
+      "edges": null,
+      "diamond_law": "size:bite",
+      "fluted_law": null
+    },
+    "grid": [
+      49,
+      61,
+      36
+    ],
+    "steps": 10119,
+    "duration_s": 20.237999999999662,
+    "active_steps": 10049,
+    "removed_mm3": 100.13446720735955,
+    "min_remaining_mm": 0.16296058783573045,
+    "heat_j": 238.60441461202132,
+    "friction_drag_j": 0.0,
+    "crush_j": 0.0,
+    "feed_j": 0.06950985325255983,
+    "rotation_j": 250.64994915855868,
+    "fracture_j": 12.115043516566748,
+    "kinetic_j": 8.832229075332354e-07,
+    "plates": 0,
+    "wt_error": 3.611694276983712e-15,
+    "volume_residual_mm3": 0.0,
+    "heat_residual_j": 1.734723475976807e-17,
+    "active_heat_w_p05_p50_p95": [
+      6.094864846250741,
+      11.634114740003064,
+      18.703748310697307
+    ],
+    "stream": "f8a34f116744d593dc69805736a4eb37a03ebfa14413b3ffd969677fb03c35a6",
+    "stops": [
+      {
+        "target_mm": 2.0,
+        "actual_mm": 2.0,
+        "index": 6221,
+        "fraction": 0.8103944278637372,
+        "time_s": 12.443620788856553,
+        "heat_j": 148.21690936439958,
+        "jump": false
+      },
+      {
+        "target_mm": 1.0,
+        "actual_mm": 1.0,
+        "index": 7406,
+        "fraction": 0.3866186723072148,
+        "time_s": 14.81277323734623,
+        "heat_j": 169.1864545173984,
+        "jump": false
+      },
+      {
+        "target_mm": 0.5,
+        "actual_mm": 0.5,
+        "index": 8683,
+        "fraction": 0.06339596134064854,
+        "time_s": 17.366126791923936,
+        "heat_j": 199.89842408779666,
+        "jump": false
+      }
+    ]
+  },
+  {
+    "engine": "atlas-l4-m1/2",
+    "task": "l4-milling/2",
+    "burr": "fluted",
+    "n": 6,
+    "controller_ms": 1,
+    "experiment": {
+      "lamina": {
+        "thickness": 6.0,
+        "shell": 1.22,
+        "transition": 0.3333333333333333,
+        "fraction": 0.24,
+        "net": 0
+      },
+      "burr": "fluted",
+      "feed": 2.5,
+      "increment": 0.75,
+      "width": 3.0,
+      "rpm": 80000.0,
+      "power": 90.0,
+      "normal_ratio": 1.0,
+      "edges": 8,
+      "diamond_law": null,
+      "fluted_law": "fluted-size/2"
+    },
+    "grid": [
+      49,
+      61,
+      36
+    ],
+    "steps": 15900,
+    "duration_s": 15.899999999996627,
+    "active_steps": 15760,
+    "removed_mm3": 101.30950173130685,
+    "min_remaining_mm": -3.3507918661968006e-14,
+    "heat_j": 124.66570296643282,
+    "friction_drag_j": 0.0,
+    "crush_j": 0.0,
+    "feed_j": 0.013911754322809895,
+    "rotation_j": 137.4045826074142,
+    "fracture_j": 12.752787754319659,
+    "kinetic_j": 3.6409840563363933e-06,
+    "plates": 1,
+    "wt_error": 2.4424906541753444e-15,
+    "volume_residual_mm3": 1.3530843112619095e-15,
+    "heat_residual_j": 6.938893903907228e-18,
+    "active_heat_w_p05_p50_p95": [
+      2.9169045642204807,
+      6.8826943769478035,
+      16.869007263631055
+    ],
+    "stream": "077b901451cc4f22006abf36b3d25140954a05941a045c232f86bc1e5dbbb9be",
+    "stops": [
+      {
+        "target_mm": 2.0,
+        "actual_mm": 2.0,
+        "index": 10029,
+        "fraction": 0.7583176856345235,
+        "time_s": 10.029758317685516,
+        "heat_j": 76.70412419734664,
+        "jump": false
+      },
+      {
+        "target_mm": 1.0,
+        "actual_mm": 1.0,
+        "index": 12255,
+        "fraction": 0.7805942399090094,
+        "time_s": 12.255780594238557,
+        "heat_j": 87.4122304316591,
+        "jump": false
+      },
+      {
+        "target_mm": 0.5,
+        "actual_mm": 0.5,
+        "index": 13952,
+        "fraction": 0.8720506115849199,
+        "time_s": 13.952872050609292,
+        "heat_j": 101.68885963933975,
+        "jump": false
+      }
+    ]
+  },
+  {
+    "engine": "atlas-l4-m1/2",
+    "task": "l4-milling/2",
+    "burr": "diamond",
+    "n": 6,
+    "controller_ms": 1,
+    "experiment": {
+      "lamina": {
+        "thickness": 6.0,
+        "shell": 1.22,
+        "transition": 0.3333333333333333,
+        "fraction": 0.24,
+        "net": 0
+      },
+      "burr": "diamond",
+      "feed": 2.5,
+      "increment": 0.75,
+      "width": 3.0,
+      "rpm": 40000.0,
+      "power": 90.0,
+      "normal_ratio": null,
+      "edges": null,
+      "diamond_law": "size:bite",
+      "fluted_law": null
+    },
+    "grid": [
+      49,
+      61,
+      36
+    ],
+    "steps": 20151,
+    "duration_s": 20.151000000001645,
+    "active_steps": 20011,
+    "removed_mm3": 100.06335100889787,
+    "min_remaining_mm": 0.1671477576720003,
+    "heat_j": 238.24615698855757,
+    "friction_drag_j": 0.0,
+    "crush_j": 0.0,
+    "feed_j": 0.06954372633163644,
+    "rotation_j": 250.2753976445629,
+    "fracture_j": 12.098783499832589,
+    "kinetic_j": 8.825047395497003e-07,
+    "plates": 0,
+    "wt_error": 2.4980018054066022e-15,
+    "volume_residual_mm3": 0.0,
+    "heat_residual_j": 6.938893903907228e-18,
+    "active_heat_w_p05_p50_p95": [
+      6.083569445063831,
+      11.714548774266355,
+      18.81830793185989
+    ],
+    "stream": "9edb4c5966486f11f20c3360a91babaebdd4610333ba9eac00ca673ed8b052e6",
+    "stops": [
+      {
+        "target_mm": 2.0,
+        "actual_mm": 2.0,
+        "index": 12397,
+        "fraction": 0.7263058983504735,
+        "time_s": 12.397726305896919,
+        "heat_j": 148.1865479544319,
+        "jump": false
+      },
+      {
+        "target_mm": 1.0,
+        "actual_mm": 1.0,
+        "index": 14766,
+        "fraction": 0.9203822043915365,
+        "time_s": 14.766920382201647,
+        "heat_j": 169.15624387049314,
+        "jump": false
+      },
+      {
+        "target_mm": 0.5,
+        "actual_mm": 0.5,
+        "index": 17309,
+        "fraction": 0.6454232047506722,
+        "time_s": 17.309645423202923,
+        "heat_j": 199.8600833653741,
+        "jump": false
+      }
+    ]
+  }
+]
