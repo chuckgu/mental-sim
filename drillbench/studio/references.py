@@ -7,8 +7,15 @@ from pathlib import Path
 
 from ..atlas import BASE
 from .catalog import now
-from .competition import PROTOCOLS, BASELINES, baseline_spec, tasks, leaderboard
-from .core import Runtime, check, evidence, score
+from .competition import (
+    PROTOCOLS,
+    baselines,
+    baseline_spec,
+    tasks,
+    leaderboard,
+    score_project,
+)
+from .core import Runtime, check, evidence
 from .jobs import execute
 
 ROOT = BASE / "assets/studio/references"
@@ -46,12 +53,12 @@ def wrap(spec, rows, *, reference=False):
     )
 
 
-def build(folder=ROOT):
+def build(folder=ROOT, protocols=PROTOCOLS):
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(max_workers=8) as executor:
-        for key in PROTOCOLS:
-            items = list(executor.map(run_one, [(key, p) for p in BASELINES]))
+        for key in protocols:
+            items = list(executor.map(run_one, [(key, p) for p in baselines(key)]))
             if any(s["errors"] for s in items):
                 raise RuntimeError("Reference failure")
             data = dict(studies=items, checksum=evidence(items))
@@ -74,7 +81,7 @@ def build(folder=ROOT):
                 )
 
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=len(PROTOCOLS))
 def references(key):
     check(type(key) is str and key in PROTOCOLS)
     path = ROOT / (key + ".json")
@@ -82,7 +89,7 @@ def references(key):
         return []
     data = json.loads(path.read_text())
     check(evidence(data["studies"]) == data["checksum"])
-    check(len(leaderboard(data["studies"], key)) == len(BASELINES))
+    check(len(leaderboard(data["studies"], key)) == len(baselines(key)))
     return data["studies"]
 
 
@@ -93,7 +100,7 @@ def verify(item):
         project = row["project"]
         check(project["case"] == task["case"] and project["rig"] == task["rig"])
         check(project["policy"] == task["policy"] and project["lag"] == task["lag"])
-        check(score(e.trace(project, 0)) == row["score"])
+        check(score_project(e, project, task["score_rule"]) == row["score"])
     return len(item["results"])
 
 

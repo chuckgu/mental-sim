@@ -39,27 +39,31 @@ const runLabel = (d) =>
   d.spec.protocol ? L("리더보드", "Ranked") + " · " + d.spec.protocol : L("사용자 조건", "Custom");
 const caption = (d) =>
   `<h1>${html(titleOf(d))}</h1><p>${runLabel(d)}　/　${date(d.created)}　/　${stateTag(d)}</p>`;
+const qualified = (m) => m?.qualified ?? m?.complete;
+const overrun = (m) => m?.spill > 0 || m?.min_tool_clearance_mm < 0 || m?.guard_overlap_samples > 0;
 function summary(d) {
+  const strict = d.spec.protocol === "precision";
   const valid = d.results.filter((r) => !r.error),
-    goal = valid.filter((r) => r.score.complete).length;
-  const over = valid.filter((r) => r.score.spill > 0).length;
+    goal = valid.filter((r) => qualified(r.score)).length;
+  const over = valid.filter((r) => overrun(r.score)).length;
   return `<div class="kpis queueKpis">
  <div><span>${L("실행 기록", "Progress")}</span><strong>${d.done} <small>/ ${d.total}</small></strong>${progress(d)}</div>
- <div><span>${L("골 과제 충족", "Bone goal met")}</span><strong class="ok">${goal} <small>/ ${d.done}</small></strong></div>
+ <div><span>${strict ? L("정밀 조건 충족", "Precision met") : L("골 과제 충족", "Bone goal met")}</span><strong class="ok">${goal} <small>/ ${d.done}</small></strong></div>
  <div><span>${L("경계 초과", "Overrun")}</span><strong class="${over ? "warn" : ""}">${over} <small>/ ${d.done}</small></strong></div>
  <div><span>${L("실행 불가", "Run errors")}</span><strong class="${d.errors ? "risk" : ""}">${d.errors} <small>/ ${d.done}</small></strong></div>
  </div>`;
 }
 function resultTable(d, mode) {
+  const strict = d.spec.protocol === "precision";
   const items = d.results.filter(
     (r) =>
       mode === "all" ||
       (mode === "error" && r.error) ||
-      (mode === "spill" && r.score?.spill > 0) ||
-      (mode === "miss" && !r.score?.complete),
+      (mode === "spill" && overrun(r.score)) ||
+      (mode === "miss" && !qualified(r.score)),
   );
   return `<div class="tableWrap"><table id="trialTable">
- <thead><tr>${["CT", L("조건", "Variant"), L("정책", "Policy"), L("지연", "Lag"), L("골 과제", "Goal"), L("제거율", "Coverage"), L("초과량", "Overrun"), L("드릴 · 인대", "Burr load"), L("최대 반력", "Peak force"), L("차단", "Blocked"), L("시뮬레이터", "Simulator")].map((x) => `<th>${x}</th>`).join("")}</tr></thead>
+ <thead><tr>${["CT", L("조건", "Variant"), L("정책", "Policy"), L("지연", "Lag"), strict ? L("정밀 채점", "Precision") : L("골 과제", "Goal"), ...(strict ? [L("최소 간격", "Min gap")] : []), L("제거율", "Coverage"), L("초과량", "Overrun"), L("드릴 · 인대", "Burr load"), L("최대 반력", "Peak force"), L("차단", "Blocked"), L("시뮬레이터", "Simulator")].map((x) => `<th>${x}</th>`).join("")}</tr></thead>
  <tbody>${items
    .map(
      (
@@ -67,9 +71,10 @@ function resultTable(d, mode) {
      ) => `<tr><td>${r.case} <small>${split(r.case)}</small></td><td>${r.variant}</td><td>${programs[r.policy]}</td><td>${r.lag * 100} ms</td>
  ${
    r.error
-     ? `<td class="risk" colspan="7">${html(reasons[r.error] || r.error)}</td>`
+     ? `<td class="risk" colspan="${strict ? 8 : 7}">${html(reasons[r.error] || r.error)}</td>`
      : `
- <td><span class="badge ${r.score.complete ? "ok" : "warn"}">${r.score.complete ? L("충족", "Met") : L("미충족", "Missed")}</span></td>
+ <td><span class="badge ${qualified(r.score) ? "ok" : "warn"}">${qualified(r.score) ? L("충족", "Met") : L("미충족", "Missed")}</span></td>
+ ${strict ? `<td class="${r.score.min_tool_clearance_mm < 0 ? "risk" : ""}">${fmt(r.score.min_tool_clearance_mm, 3)} mm</td>` : ""}
  <td>${fmt(r.score.coverage, 1)}%</td><td class="${r.score.spill ? "warn" : ""}">${fmt(r.score.spill)} mm³</td><td class="${r.score.drill_contact ? "risk" : ""}">${fmt(r.score.peak_drill_load)} N</td>
  <td>${fmt(r.score.peak_n)} N</td><td>${r.score.blocked}</td><td>${btn("trial" + r.slot, "arrow-up-right", L("열기", "Open"), "small", "data-trial=" + r.slot)}</td>`
  }
@@ -79,9 +84,10 @@ function resultTable(d, mode) {
  ${items.length ? "" : `<div class="padded note">${active(d) ? L("실행 결과를 기다리고 있습니다.", "Waiting for results.") : L("해당하는 실행이 없습니다.", "No matching trials.")}</div>`}`;
 }
 function groupTable(d) {
+  const strict = d.spec.protocol === "precision";
   return `<details><summary>${L("조건별 통계", "Group statistics")} · ${d.groups.length}</summary><div class="tableWrap"><table>
- <thead><tr>${[L("분할", "Split"), L("정책", "Policy"), L("조건", "Variant"), L("지연", "Delay"), "CT", L("충족", "Met"), L("경계 초과", "Overrun"), L("탐침 접촉", "Probe contact"), L("최대 반력", "Max force"), L("오류", "Errors")].map((v) => `<th>${v}</th>`).join("")}</tr></thead>
- <tbody>${d.groups.map((g) => `<tr><td>${g.split}</td><td>${programs[g.policy]}</td><td>${g.variant}</td><td>${g.lag * 100} ms</td><td>${g.unique_cases}</td><td>${g.complete} / ${g.total}</td><td>${g.spill}</td><td>${g.probe}</td><td>${fmt(g.worst_force)} N</td><td>${g.errors}</td></tr>`).join("")}</tbody></table></div></details>`;
+ <thead><tr>${[L("분할", "Split"), L("정책", "Policy"), L("조건", "Variant"), L("지연", "Delay"), "CT", strict ? L("정밀 충족", "Qualified") : L("충족", "Met"), strict ? L("기준면 통과", "Crossings") : L("경계 초과", "Overrun"), L("탐침 접촉", "Probe contact"), L("최대 반력", "Max force"), L("오류", "Errors")].map((v) => `<th>${v}</th>`).join("")}</tr></thead>
+ <tbody>${d.groups.map((g) => `<tr><td>${g.split}</td><td>${programs[g.policy]}</td><td>${g.variant}</td><td>${g.lag * 100} ms</td><td>${g.unique_cases}</td><td>${strict ? g.qualified : g.complete} / ${g.total}</td><td>${strict ? g.crossings : g.spill}</td><td>${g.probe}</td><td>${fmt(g.worst_force)} N</td><td>${g.errors}</td></tr>`).join("")}</tbody></table></div></details>`;
 }
 async function detail(s, id, root) {
   let filter = "all",
@@ -115,7 +121,15 @@ async function detail(s, id, root) {
         const r = d.results[Number(btn.dataset.trial)],
           m = r.score;
         const k =
-          [m.first_spill, m.first_block].filter((x) => x != null).sort((a, b) => a - b)[0] ??
+          [
+            m.first_spill,
+            m.first_block,
+            ...[m.first_crossing_s, m.first_overlap_s]
+              .filter((x) => x != null)
+              .map((x) => Math.ceil(x * 10 - 1e-9)),
+          ]
+            .filter((x) => x != null)
+            .sort((a, b) => a - b)[0] ??
           (m.first_touch != null ? Math.ceil(m.first_touch * 10) : (m.alarm ?? 105));
         const ok = await s.openProject({ project: r.project, tick: k, index: 0, compare: 0 });
         if (ok) s.view?.changeView(m.probe_contact && k >= m.first_touch * 10 ? "interface" : "cut");

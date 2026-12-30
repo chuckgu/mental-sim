@@ -12,7 +12,7 @@ import traceback
 from ..navigation import CASES, DEVELOPMENT
 from .catalog import Catalog
 from .cases import case_ids, is_local
-from .core import Runtime, check, score
+from .core import Runtime, check
 from .rig import Rig, PROGRAMS, inspect_rig
 
 
@@ -81,8 +81,13 @@ def execute(engine, task):
                 rig=rig,
                 tape=task.get("tape"),
             )
-            rows = engine.trace(p, 0)
-            result.update(project=p, score=score(rows), error=None)
+            from .competition import score_project
+
+            result.update(
+                project=p,
+                score=score_project(engine, p, task.get("score_rule", "clean-goal/1")),
+                error=None,
+            )
     except Exception:
         # Record a failed run without dropping the denominator or including local paths.
         traceback.print_exc()
@@ -113,6 +118,8 @@ def groups(study):
                 valid=len(ok),
                 errors=len(results) - len(ok),
                 complete=count("complete"),
+                qualified=sum(m.get("qualified", m["complete"]) for m in ok),
+                crossings=sum(m.get("min_tool_clearance_mm", 0) < 0 for m in ok),
                 spill=count("spill"),
                 protected=count("peak_protected"),
                 probe=count("probe_contact"),

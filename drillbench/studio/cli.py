@@ -21,7 +21,7 @@ from ..navigation import CASES
 from . import VERSION, serve
 from .catalog import Catalog, clean_document
 from .cases import case_ids, import_pair, describe
-from .competition import PROTOCOLS, BASELINES, tasks, entry_spec, protocol
+from .competition import PROTOCOLS, baselines, tasks, entry_spec, protocol
 from .core import Runtime, check, score
 from .exchange import bundle, data, save_sequence, verify_bundle
 from .fixtures import ensure, digest, pair, PINS, ASSETS, EXTRA, DEVELOPMENT
@@ -256,7 +256,7 @@ def run(args):
         jobs = []
         for key in keys:
             items = references(key)
-            check([i["spec"]["baseline"] for i in items] == list(BASELINES))
+            check([i["spec"]["baseline"] for i in items] == list(baselines(key)))
             jobs.extend(items)
         with ProcessPoolExecutor(max_workers=args.workers) as pool:
             total = sum(pool.map(verify, jobs))

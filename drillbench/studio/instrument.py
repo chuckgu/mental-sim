@@ -89,6 +89,12 @@ class Sampler:
         a["overrun_mm3"][i] = w.stock.spill * VOL
         radius = w._radius()
         extent = radius * np.sqrt(1 + (w.rig.aspect(w.tool) ** 2 - 1) * axis[2] ** 2)
+        if w.tool == "blade":
+            extent = np.abs(state.xmat[w.arm.tool].reshape(3, 3)[2]) @ [
+                0.21,
+                0.85,
+                0.80,
+            ]
         a["clearance_mm"][i] = tip[2] - w.bone.limit - extent
         a["tracking_mm"][i] = np.linalg.norm(tip - w.target)
         # Use measured pose after integrating and the actual stock after wear.
@@ -105,6 +111,7 @@ def summarize(a):
     distance = np.diff(a["tip_mm"], axis=0)
     midpoint = (a["force_n"][:-1] + a["force_n"][1:]) * 0.5
     overlap = np.flatnonzero(a["guard_overlap"])
+    crossing = np.flatnonzero(a["clearance_mm"] < 0)
     drill = a["tool"] == "drill"
     return dict(
         samples=len(magnitude),
@@ -118,6 +125,9 @@ def summarize(a):
         reaction_magnitude_impulse_ns=float(np.trapezoid(magnitude, dx=DT)),
         max_tracking_mm=float(a["tracking_mm"].max()),
         min_drill_clearance_mm=float(a["clearance_mm"][drill].min()),
+        min_tool_clearance_mm=float(a["clearance_mm"].min()),
+        first_crossing_s=float(a["time_s"][crossing[0]]) if len(crossing) else None,
+        crossing_samples=len(crossing),
         guard_overlap_samples=len(overlap),
         first_overlap_s=float(a["time_s"][overlap[0]]) if len(overlap) else None,
         peak_protected_n=float(a["protected_n"].max()),
@@ -194,8 +204,8 @@ in radians, torque commands in N m. Positions in fixture mm, orientation xyzw
 and axis from tool centre towards the shaft. Bone and tissue reactions sum to the
 force on the tool. Work uses a trapezoidal line integral of minus that reaction.
 The magnitude impulse uses the norm, not a component or net vector.
-Clearance uses the end radius along the fixture normal (drill/probe). A blade's
-displayed box differs from this nominal radial proxy. guard_overlap tests fixed
+Clearance projects the end ellipsoid or the oriented blade box onto the fixture
+normal. guard_overlap uses a conservative sphere for the blade and tests fixed
 voxel samples and the remaining stock at measured poses. For the drill in stock
 it tests the shaft beyond the rotating envelope. For other tools it includes the
 head. Zero margin, 0.5 mm fixed-sample expansion. This is a discrete diagnostic,

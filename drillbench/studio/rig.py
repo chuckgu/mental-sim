@@ -30,6 +30,7 @@ PROGRAMS = {
     "rig_goal": "목표 보존 절삭",
     "rig_access": "절삭 후 탐침",
     "rig_bound": "오차 범위 감시 · 후퇴",
+    "rig_envelope": "위치 오차 범위 · 감속",
     "rig_guard": "하중 감시 · 후퇴",
     "rig_partial": "부분 절삭 후 탐침",
     "rig_intact": "무절삭 대조군",
@@ -568,7 +569,7 @@ def motion_plan(w, policy):
     c = float(w.axis[2])
     travel = HOME[2] - w.bone.bottom - rig.bias
     step = 0.1 * rig.feed * c
-    if policy in ("rig_goal", "rig_heat", "rig_bound"):
+    if policy in ("rig_goal", "rig_heat", "rig_bound", "rig_envelope"):
         rz = rig.radius("drill") * math.sqrt(1 + (rig.aspect("drill") ** 2 - 1) * c * c)
         dist = max(0.0, HOME[2] - w.bone.limit - rig.bias - rz - rig.margin + 0.10)
         coarse = max(0, math.floor((dist - 0.65) / step))
@@ -603,7 +604,11 @@ def drive(w, policy, lag=0):
         # One observation per 100 ms request. Lag stays in the robot queue.
         if policy in ("rig_guard", "rig_bound") and w.alarm is not None:
             stopped = True
-        if policy == "rig_bound" and action in ("drill", "fine") and not stopped:
+        if (
+            policy in ("rig_bound", "rig_envelope")
+            and action in ("drill", "fine")
+            and not stopped
+        ):
             # Use the plan, encoder, configured error bound and already queued
             # request. The scorer alone knows the true clearance and cut labels.
             c = float(w.axis[2])
@@ -622,6 +627,10 @@ def drive(w, policy, lag=0):
                 - w.rig.margin
                 - queued
             )
+            if policy == "rig_envelope":
+                # Deliberately separate geometric guarding from the force trigger.
+                # Leave an additional half fine increment in this synthetic fixture.
+                budget -= 0.05 * c
             if budget < 0.1 * c - 1.0e-8:
                 stopped = True
             elif action == "drill" and budget < w.rig.feed * 0.1 * c:

@@ -31,16 +31,25 @@ async function openStudy(s, id) {
   s.study = id;
   await s.page("studies");
 }
-export async function board(s, key = local.read("track") === "stress" ? "stress" : "quick") {
+export async function board(
+  s,
+  key = ["stress", "precision"].includes(local.read("track")) ? local.read("track") : "quick",
+) {
   const root = $("studies");
   const result = await api("leaders", { protocol: key });
   if (s.mode !== "board") return;
   const { items, protocol: p } = result;
   local.write("track", key);
-  const title = key === "quick" ? L("빠른 검증", "Quick") : L("변동 조건", "Stress");
+  const strict = key === "precision";
+  const title = strict
+    ? L("정밀 검증", "Precision")
+    : key === "quick"
+      ? L("빠른 검증", "Quick")
+      : L("변동 조건", "Stress");
   const optionsById = {
     quick: L("빠른 검증 · 4회", "Quick · 4"),
     stress: L("변동 조건 · 24회", "Stress · 24"),
+    precision: L("정밀 검증 · 24회", "Precision · 24"),
   };
   const best = items[0];
   const refs = items.filter((i) => i.id.startsWith("ref-"));
@@ -63,7 +72,7 @@ export async function board(s, key = local.read("track") === "stress" ? "stress"
  <div class="row">${btn("protocol", "file-json", L("규격", "Protocol"), "small ghost")}${btn("rankingCSV", "download", "CSV", "small ghost")}${btn("repeatBase", "refresh-cw", L("기준 재실행", "Replay baseline"), "small")}</div>
  </div>
  <div class="tableWrap"><table id="ranking">
- <thead><tr>${["#", L("정책 · 버전", "Policy / version"), L("점수", "Score"), L("성공", "Success"), L("골 과제", "Bone goal"), L("위반", "Adverse"), L("무작업", "Idle"), L("오류", "Errors"), L("평균 제거율", "Coverage"), L("최대 반력", "Peak load"), L("상세", "Review")].map((x, i) => `<th class="${i === 1 ? "title" : ""}">${x}</th>`).join("")}</tr></thead>
+ <thead><tr>${["#", L("정책 · 버전", "Policy / version"), L("점수", "Score"), L("성공", "Success"), L("골 과제", "Bone goal"), L("위반", "Adverse"), ...(strict ? [L("기준면 통과", "Crossings"), L("최소 간격", "Min gap")] : []), L("무작업", "Idle"), L("오류", "Errors"), L("평균 제거율", "Coverage"), L("최대 반력", "Peak load"), L("상세", "Review")].map((x, i) => `<th class="${i === 1 ? "title" : ""}">${x}</th>`).join("")}</tr></thead>
  <tbody>${items
    .map(
      (r, i) => `<tr>
@@ -72,12 +81,13 @@ export async function board(s, key = local.read("track") === "stress" ? "stress"
  <td class="scoreCell"><b>${fmt(r.score, 1)}</b><span><i style="width:${r.score}%"></i></span></td>
  <td>${r.success} / ${r.total}</td>
  <td>${r.complete}</td><td class="${r.adverse ? "risk" : ""}">${r.adverse}</td>
- <td class="${r.abandoned ? "warn" : ""}">${r.abandoned}</td>
+ ${strict ? `<td class="${r.plane_crossings ? "risk" : ""}">${r.plane_crossings}</td><td class="${r.min_clearance_mm < 0 ? "risk" : ""}">${fmt(r.min_clearance_mm, 3)} mm</td>` : ""}<td class="${r.abandoned ? "warn" : ""}">${r.abandoned}</td>
  <td>${r.errors}</td><td>${fmt(r.mean_coverage, 1)}%</td><td>${fmt(r.worst_force)} N</td>
  <td>${btn("review" + i, "arrow-up-right", L("보기", "View"), "small")}</td>
  </tr>`,
    )
    .join("")}</tbody></table></div>
+ <p class="tableNote">${strict ? L("500 Hz 정밀 채점 · 공구가 기준면을 통과하거나 검사 대상 골 표본과 간섭하면 실패입니다. 변동 조건과 같은 24회입니다.", "500 Hz scoring · Crossing the plane or intersecting a guarded bone sample fails a trial. Inputs match Stress.") : L("격자 채점 · 경계 아래의 골 제거량과 공구의 기준면 통과는 서로 다른 지표입니다.", "Voxel scoring · Zero overrun does not imply positive tool clearance.")}</p>
  <p class="tableNote">${L("점수는 전체 실행 중 골 과제를 충족하고 드릴의 인대 접촉, 명령 차단, 토크 포화 없이 공구를 회수한 비율입니다. 오류도 분모에 포함합니다.", "Score is the percentage of all trials meeting the bone goal and retracting without drill contact on ligament, blocked actions or torque saturation. Errors count in the denominator.")}</p>
  </section>
  <details open><summary>${L("순위 해석과 검증 범위", "Ranking and limitations")}</summary>
@@ -97,7 +107,7 @@ export async function board(s, key = local.read("track") === "stress" ? "stress"
     modal(
       title,
       `<p>${L("현재 장비에서 고정 조건 전체를 재계산하고 완료 후 순위에 추가합니다.", "Recompute every trial on this machine and add the finished entry to the leaderboard.")}</p>
-  <div class="fields"><label>${L("기준 정책", "Baseline")}<select id="basePolicy">${options(["rig_goal", "rig_guard", "rig_bound", "rig_access", "rig_intact"].map((k) => [k, programs[k]]))}</select></label></div>
+  <div class="fields"><label>${L("기준 정책", "Baseline")}<select id="basePolicy">${options(refs.map((r) => r.reference).map((k) => [k, programs[k]]))}</select></label></div>
   <div class="row dialogFoot">${btn("enqueue", "play", L("평가 시작", "Evaluate"), "primary")}</div>`,
     );
     $("enqueue").onclick = busyButton($("enqueue"), async () => {

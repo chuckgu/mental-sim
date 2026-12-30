@@ -10,7 +10,8 @@ export const L = (ko, en) => (lang === "en" ? en : ko);
 document.documentElement.lang = lang;
 export const programs = {
   recorded: L("외부 명령열", "Submitted actions"),
-  rig_goal: L("목표 보존 절삭", "Targeted drilling"),
+  rig_envelope: L("위치 범위 제한", "Bounded approach"),
+  rig_goal: L("목표 절삭", "Targeted drilling"),
   rig_access: L("절삭 후 탐침", "Drill and probe"),
   rig_bound: L("위치 오차 감시", "Position guard"),
   rig_guard: L("하중 감시", "Force guard"),

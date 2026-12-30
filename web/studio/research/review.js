@@ -201,7 +201,7 @@ export async function mechanics(s) {
   ${Object.entries(signals)
     .map(([k, [v]]) => `<option value="${k}">${v}</option>`)
     .join("")}</select>
-  <div class="row">${btn("toPeak", "activity", L("최대 반력", "Peak"), "small ghost")} ${btn("waveZoom", "zoom-in", L("0.6초 확대", "Zoom 0.6 s"), "small")}</div></div>
+  <div class="row">${btn("toPlane", "crosshair", L("최소 간격", "Min gap") + " " + fmt(m.min_tool_clearance_mm, 3) + " mm", "small ghost " + (m.min_tool_clearance_mm < 0 ? "risk" : "ok"))} ${btn("toPeak", "activity", L("최대 반력", "Peak"), "small ghost")} ${btn("waveZoom", "zoom-in", L("0.6초 확대", "Zoom 0.6 s"), "small")}</div></div>
   <div class="wavePanel">
     <div class="row line waveHead"><span id="waveRead"></span><span id="waveTime"></span></div>
     <svg id="wavePlot" role="img" aria-label="${L("500 Hz 파형과 10 Hz 표본", "500 Hz trace and 10 Hz samples")}" viewBox="0 0 640 182" preserveAspectRatio="none"></svg>
@@ -273,6 +273,12 @@ export async function mechanics(s) {
     key = $("waveMetric").value;
     draw();
   };
+  bind("toPlane", () => {
+    key = "clearance_mm";
+    index = a.clearance_mm.indexOf(m.min_tool_clearance_mm);
+    $("waveMetric").value = key;
+    draw();
+  });
   bind("toPeak", () => {
     index = peak;
     key = "force_n";

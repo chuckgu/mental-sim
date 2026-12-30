@@ -24,7 +24,9 @@ class Agent:
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--track", choices=["quick", "stress"], default="quick")
+    parser.add_argument(
+        "--track", choices=["quick", "stress", "precision"], default="quick"
+    )
     parser.add_argument("--agent", default="my-controller-v1")
     parser.add_argument("--rgb", action="store_true")
     parser.add_argument("--out", required=True, type=Path)

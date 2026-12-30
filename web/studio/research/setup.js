@@ -47,6 +47,10 @@ const presets = {
   heat: [L("열 실험", "Heat"), "rig_heat", {}],
 };
 const policyNotes = {
+  rig_envelope: L(
+    "위치 오차 범위와 대기 명령을 반영해 감속합니다. 하중 경보에는 자동 정지하지 않습니다.",
+    "Slow using the position bound and queued motion. Load alerts are logged without automatic retreat.",
+  ),
   rig_goal: L(
     "계획 경계에 접근하며 감속합니다. 하중 경보만 기록합니다.",
     "Slow near the planned boundary. Force alerts are logged.",

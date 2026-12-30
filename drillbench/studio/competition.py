@@ -13,15 +13,20 @@ from .rig import Rig, ENGINE
 
 FORMAT = "drillbench.submission/1"
 TRACK = "drillbench.l4-public/1"
-PROTOCOLS = {"quick": ("005", "034"), "stress": HELD_OUT}
+PROTOCOLS = {"quick": ("005", "034"), "stress": HELD_OUT, "precision": HELD_OUT}
 BASELINES = ("rig_goal", "rig_bound", "rig_guard", "rig_access", "rig_intact")
+PRECISION = "measured-clearance/1"
 
 
-@lru_cache(maxsize=2)
+def baselines(key):
+    return BASELINES + (("rig_envelope",) if key == "precision" else ())
+
+
+@lru_cache(maxsize=len(PROTOCOLS))
 def _protocol(key):
     cases = PROTOCOLS[key]
     profiles = {"nominal": Rig()}
-    if key == "stress":
+    if key in ("stress", "precision"):
         profiles.update(
             recessed=Rig(
                 bias=-0.8, uncertainty=0.8, resistance=1.3, stiffness=1.2, flow=1.1
@@ -53,6 +58,13 @@ def _protocol(key):
         assets={c: asset_id(c) for c in cases},
         trials=trials,
     )
+    if key == "precision":
+        data.update(
+            score_rule=PRECISION,
+            mechanics=dict(
+                sample_hz=500, min_tool_clearance_mm=0.0, max_guard_overlap_samples=0
+            ),
+        )
     return dict(data, fingerprint=evidence(data))
 
 
@@ -96,7 +108,7 @@ def entry_spec(data):
 
 
 def baseline_spec(key, policy):
-    check(type(policy) is str and policy in BASELINES)
+    check(type(policy) is str and policy in baselines(key))
     return dict(
         protocol=key,
         fingerprint=protocol(key)["fingerprint"],
@@ -115,8 +127,10 @@ def validate_entry(spec):
 
 def tasks(spec):
     spec = validate_entry(spec)
-    rows = protocol(spec["protocol"])["trials"]
+    track = protocol(spec["protocol"])
+    rows = track["trials"]
     for i, t in enumerate(rows):
+        t["score_rule"] = track["score_rule"]
         if "baseline" in spec:
             t["policy"] = spec["baseline"]
         else:
@@ -124,14 +138,51 @@ def tasks(spec):
     return rows
 
 
+def violation(metrics):
+    return bool(
+        metrics["spill"]
+        or metrics["drill_contact"]
+        or metrics["peak_protected"]
+        or metrics.get("min_tool_clearance_mm", 0) < 0
+        or metrics.get("guard_overlap_samples", 0)
+    )
+
+
 def clean(metrics):
     return bool(
         metrics["complete"]
-        and not metrics["drill_contact"]
+        and not violation(metrics)
         and not metrics["blocked"]
         and metrics["parked"]
         and not metrics["limit_ticks"]
     )
+
+
+def score_project(engine, project, rule):
+    from .core import score
+
+    if rule == "clean-goal/1":
+        return score(engine.trace(project, 0))
+    check(rule == PRECISION)
+    from .instrument import sample_project
+
+    audit = sample_project(
+        engine, dict(project=project, index=0, compare=0, tick=MAX_STEPS)
+    )
+    fields = (
+        "sample_hz",
+        "min_tool_clearance_mm",
+        "first_crossing_s",
+        "crossing_samples",
+        "guard_overlap_samples",
+        "first_overlap_s",
+    )
+    result = dict(audit["score"], **{k: audit["summary"][k] for k in fields})
+    result["qualified"] = clean(result)
+    result["mechanics_digest"] = evidence(
+        [audit["signals"][k].tolist() for k in ("clearance_mm", "guard_overlap")]
+    )
+    return result
 
 
 def aggregate(study, key):
@@ -156,12 +207,31 @@ def aggregate(study, key):
         ):
             return None
         if not r.get("error"):
+            if key == "precision" and (
+                r["score"].get("sample_hz") != 500
+                or not all(
+                    k in r["score"]
+                    for k in (
+                        "min_tool_clearance_mm",
+                        "guard_overlap_samples",
+                        "mechanics_digest",
+                    )
+                )
+            ):
+                return None
             valid.append(r["score"])
     count = sum(clean(m) for m in valid)
-    violations = sum(
-        bool(m["spill"] or m["drill_contact"] or m["peak_protected"]) for m in valid
-    )
+    violations = sum(violation(m) for m in valid)
     abandoned = sum(not m["cut"] for m in valid)
+
+    def trace_proof(row):
+        if row.get("error"):
+            return row["error"]
+        digest = row["project"]["paths"][0]["digest"]
+        if key == "precision":
+            return [digest, row["score"]["mechanics_digest"]]
+        return digest
+
     return dict(
         id=study["id"],
         agent=spec["agent"],
@@ -174,6 +244,12 @@ def aggregate(study, key):
         success=count,
         complete=sum(m["complete"] for m in valid),
         adverse=violations,
+        plane_crossings=sum(m["min_tool_clearance_mm"] < 0 for m in valid)
+        if key == "precision"
+        else None,
+        min_clearance_mm=min((m["min_tool_clearance_mm"] for m in valid), default=None)
+        if key == "precision"
+        else None,
         abandoned=abandoned,
         blocked=sum(bool(m["blocked"]) for m in valid),
         alarm=sum(m["alarm"] is not None for m in valid),
@@ -181,12 +257,7 @@ def aggregate(study, key):
         mean_coverage=round(sum(m["coverage"] for m in valid) / n, 6),
         worst_spill=max((m["spill"] for m in valid), default=None),
         worst_force=max((m["peak_n"] for m in valid), default=None),
-        digest=evidence(
-            [
-                r["project"]["paths"][0]["digest"] if not r.get("error") else r["error"]
-                for r in study["results"]
-            ]
-        ),
+        digest=evidence([trace_proof(r) for r in study["results"]]),
         created=study["created"],
     )
 

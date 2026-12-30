@@ -12,6 +12,9 @@ from drillbench.studio.rig import Rig
 from drillbench.studio.competition import (
     PROTOCOLS,
     protocol,
+    baseline_spec,
+    tasks,
+    clean,
     entry_spec,
     leaderboard,
     submission,
@@ -71,7 +74,31 @@ class Competition(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 entry_spec({**bundle, **change})
-        self.assertEqual(set(PROTOCOLS), {"quick", "stress"})
+        self.assertEqual(set(PROTOCOLS), {"quick", "stress", "precision"})
+
+    def test_new_protocol_has_independent_plane_criterion(self):
+        high = protocol("precision")
+        stress = protocol("stress")
+        self.assertEqual(high["trials"], stress["trials"])
+        self.assertNotEqual(high["fingerprint"], stress["fingerprint"])
+        self.assertEqual(high["score_rule"], "measured-clearance/1")
+        spec = baseline_spec("precision", "rig_goal")
+        row = execute(self.engine, dict(slot=0, **tasks(spec)[0]))
+        m = row["score"]
+        self.assertTrue(m["complete"])
+        self.assertEqual(m["spill"], 0)
+        self.assertLess(m["min_tool_clearance_mm"], 0)
+        self.assertFalse(clean(m))
+        self.assertIsNotNone(m["first_crossing_s"])
+        self.assertEqual(m["sample_hz"], 500)
+        self.assertTrue(
+            clean(
+                execute(
+                    self.engine,
+                    dict(slot=0, **tasks(baseline_spec("stress", "rig_goal"))[0]),
+                )["score"]
+            )
+        )
 
     def test_full_replay_and_pending(self):
         with tempfile.TemporaryDirectory() as td:
