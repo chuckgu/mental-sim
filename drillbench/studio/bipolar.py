@@ -73,13 +73,13 @@ class Pressure(Observation):
     pressure_mmhg: float
 
 
-def seat(access, *, cut=True, height_cm=50.0, device=None):
+def seat(access, *, cut=True, height_cm=50.0, device=None, window_type=ThermalWindow):
     """Complete the same 3.5 s powered-off insertion before each intervention."""
     if type(cut) is not bool:
         raise ValueError("Expected a blade or sham traverse")
     feed = Feed(height_cm)
     tip = Contact((0.0, -SPAN, PARK_Z), "blade" if cut else "sham")
-    w = ThermalWindow(access, initial=tip, device=device)
+    w = window_type(access, initial=tip, device=device)
     w.water.circuit = Rig()
     w.water.pressure = w.water.circuit.steady(feed).pressure_mmhg
     for label, t, last in programme(cut, w.dt):
@@ -95,8 +95,10 @@ def seat(access, *, cut=True, height_cm=50.0, device=None):
 class Entry:
     """10 Hz action loop. Report first and then measure residual heating separately."""
 
+    setting_type = Setting
+
     def __init__(self, window, *, setting=Setting(), sensor=False, height_cm=50.0):
-        if type(sensor) is not bool or not isinstance(setting, Setting):
+        if type(sensor) is not bool or not isinstance(setting, self.setting_type):
             raise ValueError("Expected a pressure configuration and a fixture")
         if (
             window.current != TARGETS["first"]
@@ -198,14 +200,18 @@ class Entry:
             )
         )
 
+    def _actuate(self, a, feed, power_w):
+        w = self.window
+        nxt = guide(w.current, a.target, w.dt)
+        return nxt, w.move(nxt, feed, power_w=power_w)
+
     def _tick(self, a, power_w):
         w = self.window
         p = w.water.pressure
         before = w.current
-        nxt = guide(before, a.target, w.dt)
         h = move_height(self.height, a.height_cm, w.dt)
-        q = w.move(
-            nxt, Feed(h, a.vacuum_mmhg, irrigation=a.irrigation), power_w=power_w
+        nxt, q = self._actuate(
+            a, Feed(h, a.vacuum_mmhg, irrigation=a.irrigation), power_w
         )
         self.height = move_height(self.height, a.height_cm, q.dt_s)
         self.trough = min(self.trough, w.water.pressure)
