@@ -140,3 +140,44 @@ python -m scripts.research.surface_study benchmarks/rim.json --out .build/surfac
 python -m scripts.research.aspiration_study .build/approach --surface
 python -m scripts.research.aspiration_study .build/approach --surface --out .build/surface-aspiration.json
 ```
+
+## 접촉 판정이 갈린 경막 한 조건
+
+[선별과 재실행](../../../scripts/research/aspiration_boundary.py) · [36회 전체](../../../benchmarks/aspiration-boundary.json) · [다음 단계의 3차원 물 결합](SUCTION_WINDOW.md)
+
+기존 96조건 중 한 번이라도 닿았는지가 달라진 조건을 전부 골랐다.
+경막, 간격 0.15 mm, 밸브 열림 0 mmHg 한 건이다. 이때도 수압 때문에
+흡입이 생긴다. 200 ms 유지와 100 ms 해제는 고정했다. 아래 결과는
+진단용이다. 기존 288회와 그 판정을 보존했다.
+
+원주 64구획과 128구획에서는 테두리 기준면의 높이가 0.003652 mm 다르다.
+각각의 기준에서 0.15 mm를 더한 관 높이를 낮은 위치와 높은 위치로
+불렀다. 같은 물리적 높이에 관을 두고 구획 수만 바꾼 경우도 함께 돌렸다.
+시간 간격을 250 µs부터 7.8125 µs까지 절반씩 줄였다. 마지막 단계에서도
+판정이 바뀌어 네 경우 모두 3.90625, 1.953125, 0.9765625 µs를 추가했다.
+
+|관 위치|구획|해당 기준면과의 간격 mm|처음 접촉으로 바뀐 시간 간격 µs|가장 작은 간격에서 최초 접촉 ms|흡입량 mL|반력 적분 mN·s|
+|---|---:|---:|---:|---:|---:|---:|
+|낮음|64|0.150000|125|3.418|0.15070|0.09893|
+|낮음|128|0.146348|125|3.345|0.15777|0.08468|
+|높음|64|0.153652|7.8125|5.820|0.15223|0.08651|
+|높음|128|0.150000|7.8125|5.739|0.15926|0.07250|
+
+- 같은 관 높이에서는 두 공간 표본의 접촉 유무가 시간 간격 아홉 개
+  모두에서 같았다. 낮은 위치의 64구획에서 250 → 125 µs로 바꿀 때
+  흡입량이 0.23347 → 0.15173 mL로 줄었다. 높은 위치의 128구획에서도
+  15.625 → 7.8125 µs에서 0.24609 → 0.15958 mL로 줄었다.
+  표면의 기준점이 수 µm 달라져도 이 경계 조건에서는 결론이 달라진다.
+- 마지막 두 간격에서 흡입량 차이는 최대 0.000033 mL, 반력 적분 차이는
+  최대 0.000060 mN·s였다. 같은 높이에서 구획 수를 바꾸면 마지막
+  흡입량은 약 0.007 mL 달랐다. 시간과 공간 오차를 따로 봐야 한다.
+- 순간 최대 반력은 수렴하지 않았다. 낮은 위치의 64구획에서 마지막
+  세 값은 2.26, 4.10, 9.19 mN이었다. 접촉 횟수도 2, 2, 3회로 달랐다.
+  단단한 접촉을 짧은 시간에 풀 때 생기는 반력의 최댓값으로 조직 손상을
+  판단할 수 없다. 36회 모두 해제 100 ms 뒤에는 떨어져 있었다.
+  수지 오차는 물 1.71 × 10⁻¹¹ mL, 힘 2.17 × 10⁻¹² N 이하였다.
+
+```sh
+python -m scripts.research.aspiration_boundary benchmarks/surface-aspiration.json .build/close
+python -m scripts.research.aspiration_boundary benchmarks/surface-aspiration.json .build/close --out .build/aspiration-boundary.json
+```
