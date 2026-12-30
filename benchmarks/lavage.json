@@ -1,0 +1,412 @@
+{
+  "engine": "atlas-l4-saline/1",
+  "task": "l4-lavage/1",
+  "device": "NVIDIA GB10",
+  "warp": "1.13.0",
+  "resolution": {
+    "base": {
+      "pitch": 0.3333333333333333,
+      "step_s": 0.001,
+      "flow_s": 0.01
+    }
+  },
+  "variations": {
+    "base": {
+      "slip": 0.025,
+      "small_um": 15.0,
+      "large_um": 55.0,
+      "small_share": 0.65,
+      "marrow_density": 980.0
+    }
+  },
+  "paths": {
+    "sweep": {
+      "mechanical_wall_s": 15.43620655592531,
+      "through_s": 14.414000000001483,
+      "duration_s": 20.00000000000201,
+      "removed_mm3": 103.19018235411907,
+      "steps": 8000,
+      "runs": [
+        {
+          "policy": "none",
+          "resolution": "base",
+          "source": "base",
+          "recovery_s": 1.537999999998032,
+          "censored": false,
+          "mean_T": 0.8511463327669624,
+          "min_T": 0.7583682263134385,
+          "last_T": 0.9335535262012611,
+          "loss_s": 2.9770733446607514,
+          "liquid_ml": 0.0,
+          "floor_mm3": 6.774529152904509,
+          "stock_mm3": 7.647689281522592,
+          "mineral": {
+            "released": 58.84584114115283,
+            "suspended": 0.7643965901913435,
+            "deposited": 8.566995776912487,
+            "aspirated": 0.0,
+            "exited": 49.51444877404868
+          },
+          "marrow": {
+            "released": 44.34434121296661,
+            "suspended": 0.22160030459816496,
+            "deposited": 0.0,
+            "aspirated": 0.0,
+            "exited": 44.12274090836825
+          },
+          "pending_mm3": 0.0,
+          "offset_mm": [
+            0.9428091049194336,
+            1.7320510149002075,
+            2.6666667461395264
+          ],
+          "max_local_div_s": 0.999,
+          "flow_error": 0.0,
+          "material_error": 5.433590970771891e-15,
+          "wall_s": 3.0189081341959536,
+          "active_s": 0.0,
+          "source_work": {
+            "kinetic_j": 3.985590678717949e-06,
+            "fracture_j": 13.919316579290271,
+            "heat_j": 146.6351378275217,
+            "max_residual_j": 0.0
+          },
+          "well_mixed": {
+            "mineral_mm3_s": 3.6778650713215897,
+            "cortex_dominant_mm3_s": 5.033503439331359,
+            "fraction": 0.0012980700251723257,
+            "diameter_mm": 0.021814615578190335,
+            "transmission_10mm": 0.16777389482754354
+          },
+          "digest": "9800b638f46dd677ec64d17990edd5461c42117e43a8e553b9ab6d2d3348aa84",
+          "second_digest": "9800b638f46dd677ec64d17990edd5461c42117e43a8e553b9ab6d2d3348aa84",
+          "repeat": true,
+          "repeat_s": 2.7726557219866663
+        },
+        {
+          "policy": "beside",
+          "resolution": "base",
+          "source": "base",
+          "recovery_s": 0.4379999999980342,
+          "censored": false,
+          "mean_T": 0.9039028922207653,
+          "min_T": 0.8092709556895206,
+          "last_T": 0.9902545828616752,
+          "loss_s": 1.9219421555846965,
+          "liquid_ml": 39.999998986815655,
+          "floor_mm3": 5.774619247895023,
+          "stock_mm3": 5.775250184791024,
+          "mineral": {
+            "released": 58.84584114115283,
+            "suspended": 0.3877357991390564,
+            "deposited": 5.787957830216922,
+            "aspirated": 52.67014751179667,
+            "exited": 0.0
+          },
+          "marrow": {
+            "released": 44.34434121296661,
+            "suspended": 0.030652399655109974,
+            "deposited": 0.0,
+            "aspirated": 44.31368881331124,
+            "exited": 0.0
+          },
+          "pending_mm3": 0.0,
+          "offset_mm": [
+            0.9428091049194336,
+            1.7320510149002075,
+            2.6666667461395264
+          ],
+          "max_local_div_s": 0.999,
+          "flow_error": 2.872242641374482e-08,
+          "material_error": 5.928621443909577e-15,
+          "wall_s": 2.838878862792626,
+          "active_s": 20.000000000000014,
+          "digest": "3d7729b0403242c668cccf742428e677bbadc7b506cfed27d353f66e387c9aa1",
+          "second_digest": "3d7729b0403242c668cccf742428e677bbadc7b506cfed27d353f66e387c9aa1",
+          "repeat": true,
+          "repeat_s": 2.8266180141363293
+        },
+        {
+          "policy": "portal",
+          "resolution": "base",
+          "source": "base",
+          "recovery_s": 1.4379999999980342,
+          "censored": false,
+          "mean_T": 0.8552479221157228,
+          "min_T": 0.762782006295351,
+          "last_T": 0.9497255548598968,
+          "loss_s": 2.8950415576855426,
+          "liquid_ml": 39.99999837239479,
+          "floor_mm3": 5.794605540039548,
+          "stock_mm3": 6.9711134380484285,
+          "mineral": {
+            "released": 58.84584114115283,
+            "suspended": 0.9011114737367124,
+            "deposited": 7.8183027612216565,
+            "aspirated": 49.559607130114976,
+            "exited": 0.5668197760791347
+          },
+          "marrow": {
+            "released": 44.34434121296661,
+            "suspended": 0.19923531933370237,
+            "deposited": 0.0,
+            "aspirated": 44.14510589363267,
+            "exited": 0.0
+          },
+          "pending_mm3": 0.0,
+          "offset_mm": [
+            0.9428091049194336,
+            1.7320510149002075,
+            2.6666667461395264
+          ],
+          "max_local_div_s": 0.999,
+          "flow_error": 2.872242641374482e-08,
+          "material_error": 5.9354434701556835e-15,
+          "wall_s": 2.8035567060578614,
+          "active_s": 20.000000000000014,
+          "digest": "30ee644d20a94ce63fc12e8bee3f533fe6c617037bb2d7cf794916cd950380a2",
+          "second_digest": "30ee644d20a94ce63fc12e8bee3f533fe6c617037bb2d7cf794916cd950380a2",
+          "repeat": true,
+          "repeat_s": 2.759714687941596
+        },
+        {
+          "policy": "late",
+          "resolution": "base",
+          "source": "base",
+          "recovery_s": 0.7379999999980349,
+          "censored": false,
+          "mean_T": 0.8646935266633916,
+          "min_T": 0.7625885014288819,
+          "last_T": 0.9882475737446402,
+          "loss_s": 2.7061294667321665,
+          "liquid_ml": 8.199999666341192,
+          "floor_mm3": 5.629810925733512,
+          "stock_mm3": 6.330330503055121,
+          "mineral": {
+            "released": 58.84584114115283,
+            "suspended": 1.4285949649343317,
+            "deposited": 6.728349523007776,
+            "aspirated": 6.8410466752981405,
+            "exited": 43.84784997791232
+          },
+          "marrow": {
+            "released": 44.34434121296661,
+            "suspended": 0.024222071395187842,
+            "deposited": 0.0,
+            "aspirated": 1.043696789884968,
+            "exited": 43.276422351686264
+          },
+          "pending_mm3": 0.0,
+          "offset_mm": [
+            0.9428091049194336,
+            1.7320510149002075,
+            2.6666667461395264
+          ],
+          "max_local_div_s": 1.0,
+          "flow_error": 2.872242641374482e-08,
+          "material_error": 4.467619242634666e-15,
+          "wall_s": 2.8855892750434577,
+          "active_s": 4.100000000000001,
+          "digest": "facd4d1ef222cc4834f0911e3cff3b1ffe042f7f86d15aeed694f945eb19e497",
+          "second_digest": "facd4d1ef222cc4834f0911e3cff3b1ffe042f7f86d15aeed694f945eb19e497",
+          "repeat": true,
+          "repeat_s": 3.8032506280578673
+        }
+      ]
+    },
+    "narrow": {
+      "mechanical_wall_s": 6.744124010903761,
+      "through_s": 6.017999999999559,
+      "duration_s": 10.399999999999517,
+      "removed_mm3": 47.54292605126582,
+      "steps": 3200,
+      "runs": [
+        {
+          "policy": "none",
+          "resolution": "base",
+          "source": "base",
+          "recovery_s": 0.03800000000046744,
+          "censored": false,
+          "mean_T": 0.9214629895667089,
+          "min_T": 0.7263202994115593,
+          "last_T": 0.9993610968827373,
+          "loss_s": 0.816784908506228,
+          "liquid_ml": 0.0,
+          "floor_mm3": 0.13108345013083222,
+          "stock_mm3": 0.5389787778335784,
+          "mineral": {
+            "released": 26.81446005600395,
+            "suspended": 4.328543127399211,
+            "deposited": 0.538979904710108,
+            "aspirated": 0.0,
+            "exited": 21.946937023894684
+          },
+          "marrow": {
+            "released": 20.728465995261764,
+            "suspended": 0.004869906890659844,
+            "deposited": 0.0,
+            "aspirated": 0.0,
+            "exited": 20.723596088371078
+          },
+          "pending_mm3": 0.0,
+          "offset_mm": [
+            1.6666667461395264,
+            2.603416681289673,
+            3.162277936935425
+          ],
+          "max_local_div_s": 0.979,
+          "flow_error": 0.0,
+          "material_error": 1.9873868454075152e-15,
+          "wall_s": 1.5757949391845614,
+          "active_s": 0.0,
+          "source_work": {
+            "kinetic_j": 1.5192281661037295e-06,
+            "fracture_j": 6.319190156187059,
+            "heat_j": 88.68825713917404,
+            "max_residual_j": 0.0
+          },
+          "well_mixed": {
+            "mineral_mm3_s": 4.189759383750933,
+            "cortex_dominant_mm3_s": 5.704564974592384,
+            "fraction": 0.0014787386060297408,
+            "diameter_mm": 0.02189562435520489,
+            "transmission_10mm": 0.13185214006790028
+          },
+          "digest": "25576ccd8baa6715a2739fd8f72fc221137f5a476b422fcc4d72c3ce0036f69f",
+          "second_digest": "25576ccd8baa6715a2739fd8f72fc221137f5a476b422fcc4d72c3ce0036f69f",
+          "repeat": true,
+          "repeat_s": 1.5682196400593966
+        },
+        {
+          "policy": "beside",
+          "resolution": "base",
+          "source": "base",
+          "recovery_s": 0.03800000000046744,
+          "censored": false,
+          "mean_T": 0.966152983523533,
+          "min_T": 0.7748480731024517,
+          "last_T": 0.9992459469282958,
+          "loss_s": 0.35200897135525666,
+          "liquid_ml": 20.799999328612923,
+          "floor_mm3": 0.08688541775582173,
+          "stock_mm3": 0.09025628674103262,
+          "mineral": {
+            "released": 26.81446005600395,
+            "suspended": 4.087795524301796,
+            "deposited": 0.09025741361756154,
+            "aspirated": 22.63640711808474,
+            "exited": 0.0
+          },
+          "marrow": {
+            "released": 20.728465995261764,
+            "suspended": 0.0049122247973650305,
+            "deposited": 0.0,
+            "aspirated": 20.72355377046437,
+            "exited": 0.0
+          },
+          "pending_mm3": 0.0,
+          "offset_mm": [
+            1.6666667461395264,
+            2.603416681289673,
+            3.162277936935425
+          ],
+          "max_local_div_s": 0.997,
+          "flow_error": 2.872242641374482e-08,
+          "material_error": 5.564683167141043e-15,
+          "wall_s": 1.6857003739569336,
+          "active_s": 10.399999999999979,
+          "digest": "33287929d1cbfdd4255d24c90cb0012a385fdd234c892ed8ec0cf7b2481da653",
+          "second_digest": "33287929d1cbfdd4255d24c90cb0012a385fdd234c892ed8ec0cf7b2481da653",
+          "repeat": true,
+          "repeat_s": 1.6025886051356792
+        },
+        {
+          "policy": "portal",
+          "resolution": "base",
+          "source": "base",
+          "recovery_s": 0.03800000000046744,
+          "censored": false,
+          "mean_T": 0.9260538985860097,
+          "min_T": 0.7286823621565566,
+          "last_T": 0.9993833629340481,
+          "loss_s": 0.7690394547055002,
+          "liquid_ml": 20.79999915364544,
+          "floor_mm3": 0.332934053855841,
+          "stock_mm3": 0.7411159074103615,
+          "mineral": {
+            "released": 26.81446005600395,
+            "suspended": 4.378951445692316,
+            "deposited": 0.7411170342868905,
+            "aspirated": 21.692035663018867,
+            "exited": 0.0023559130059698998
+          },
+          "marrow": {
+            "released": 20.728465995261764,
+            "suspended": 0.00868246689643524,
+            "deposited": 0.0,
+            "aspirated": 20.71978352836531,
+            "exited": 0.0
+          },
+          "pending_mm3": 0.0,
+          "offset_mm": [
+            1.6666667461395264,
+            2.603416681289673,
+            3.162277936935425
+          ],
+          "max_local_div_s": 0.971,
+          "flow_error": 2.872242641374482e-08,
+          "material_error": 3.538755120133543e-15,
+          "wall_s": 1.5889528000261635,
+          "active_s": 10.399999999999979,
+          "digest": "ca4aad8be590548eb60ea6a8a760e71c845d0a8d1b218190c2ebfa322da885bd",
+          "second_digest": "ca4aad8be590548eb60ea6a8a760e71c845d0a8d1b218190c2ebfa322da885bd",
+          "repeat": true,
+          "repeat_s": 1.671616654843092
+        },
+        {
+          "policy": "late",
+          "resolution": "base",
+          "source": "base",
+          "recovery_s": 0.03800000000046744,
+          "censored": false,
+          "mean_T": 0.9332434660627974,
+          "min_T": 0.7305658365810479,
+          "last_T": 0.9993142433617604,
+          "loss_s": 0.6942679529469081,
+          "liquid_ml": 8.199999666341192,
+          "floor_mm3": 0.12072750401853402,
+          "stock_mm3": 0.21399408922903546,
+          "mineral": {
+            "released": 26.81446005600395,
+            "suspended": 4.5359812708811695,
+            "deposited": 0.21399521610556477,
+            "aspirated": 4.39350766347894,
+            "exited": 17.670975905538345
+          },
+          "marrow": {
+            "released": 20.728465995261764,
+            "suspended": 0.0020032179647109325,
+            "deposited": 0.0,
+            "aspirated": 1.0768653352653497,
+            "exited": 19.64959744203163
+          },
+          "pending_mm3": 0.0,
+          "offset_mm": [
+            1.6666667461395264,
+            2.603416681289673,
+            3.162277936935425
+          ],
+          "max_local_div_s": 0.993,
+          "flow_error": 2.872242641374482e-08,
+          "material_error": 3.5992527026295445e-15,
+          "wall_s": 1.608850650023669,
+          "active_s": 4.100000000000001,
+          "digest": "0ceea43cfcfa18322e3c40675a67a01e3cb037f5739eb0d52f4da50f9e350b25",
+          "second_digest": "0ceea43cfcfa18322e3c40675a67a01e3cb037f5739eb0d52f4da50f9e350b25",
+          "repeat": true,
+          "repeat_s": 1.656705018132925
+        }
+      ]
+    }
+  }
+}
