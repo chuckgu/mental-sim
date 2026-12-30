@@ -127,3 +127,5 @@ python -m scripts.research.spring_checks .build/curves --mesh .build/mesh --out 
 
 공개 표의 비교 실행기는 보정에 사용한 CPU 배열 지문을 대조한다.
 재현하는 환경이 달라 지문이 바뀌면 그 차이를 먼저 확인한다.
+
+힘의 방향을 바꾼 [원형 입구의 인장 대조](TRACTION.md)는 이 보정값을 유지한 채 새 하중에서 검사한다.

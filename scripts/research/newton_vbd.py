@@ -67,7 +67,7 @@ def compare(a, b):
     return physical(a) == physical(b)
 
 
-def _build(mesh, material, p, device):
+def _build(mesh, material, p, device, *, solver_type=None):
     import newton as nt
     import warp as wp
 
@@ -118,7 +118,8 @@ def _build(mesh, material, p, device):
         soft_contact_gap=0.0002,
         enable_rigid_soft_full_surface_contact=False,
     )
-    solver = nt.solvers.SolverVBD(
+    make_solver = nt.solvers.SolverVBD if solver_type is None else solver_type
+    solver = make_solver(
         model,
         iterations=p.iterations,
         deterministic=mode,
