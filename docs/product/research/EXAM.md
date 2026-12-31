@@ -75,6 +75,24 @@ command="/srv/drillbench/studio exam run /srv/round --agent lab-v1",restrict ssh
 정책도 같다. 지금은 [4판의 두 정책](LAMINOTOMY-4.md#표지-없이-숨을-익히는-법)이 그렇다.
 `compare`에 `--policy follow feel feel_out feel_twice`를 붙이면 함께 돈다.
 
+## 치른 시험
+
+|시험|판|환자|봉인을 알린 때|섞는 공개 값이 나오는 때|결과|
+|---|---|---:|---|---|---|
+|[1회](../../../benchmarks/round-1.json)|[4판](LAMINOTOMY-4.md), 숨 쉬는 환자|32명|2027-01-01 01시|같은 날 02시 15분|아직 시작하지 않음|
+
+출제자의 정책만 참가하므로 공개 값을 섞는다. [drand](https://drand.love)의 6776876번째
+난수다. 여러 기관이 함께 만들어 30초마다 내는 값이라 봉인을 알릴 때는 아무도 모른다.
+
+**1회에서 답할 것을 미리 정해 둔다.** 정책은 `follow`, `stay`, `go_on`, `still`, `feel`,
+`feel_out`, `feel_twice`, `force`, `stop`이다. 두 정책씩 환자를 짝지어 위의 방법으로 센다.
+
+|물음|견주는 정책|[공개 평가](LAMINOTOMY-4.md) 18명에서|
+|---|---|---|
+|표지 없이 숨을 익힐 때 두 힘으로 누르면 나아지나|`feel_twice`와 `feel`|`feel`은 성공 15, 해 2|
+|숨을 똑같이 익히고 돌리며 빼기만 해도 나아지나|`feel_out`과 `feel`|〃|
+|표지를 잃고도 계속 깎으면 나빠지나|`go_on`과 `follow`|해 3 대 0, p = 0.25라 정하지 못함|
+
 ## 환자를 뽑는 법
 
 숨은 값의 범위는 공개 평가와 같고, 평가가 고른 몇 단계 사이의 값까지 쓴다.
@@ -117,6 +135,9 @@ command="/srv/drillbench/studio exam run /srv/round --agent lab-v1",restrict ssh
 ./studio exam new .build/round --word-from "1월 9일 로또 번호 여섯 개"
 ./studio exam mix .build/round --word "3 11 19 24 35 41"
 ```
+
+기다리지 않으려면 30초마다 나오는 drand의 난수를 쓴다. `https://api.drand.sh/public/`
+뒤에 앞으로 나올 번호를 붙여 적는다. 지난 값도 같은 주소에 남아 있어 누구나 확인한다.
 
 ## 막지 못하는 것
 

@@ -1,8 +1,8 @@
 """Finished l4-laminotomy episodes for the evaluation page. Read only.
 
 The published table holds one line per episode. Records and endoscope pictures
-stay on the computer that computed them. Only two come with the repository, so
-that a computer without a GPU has something to replay. A request can only name an
+stay on the computer that computed them. A few come with the repository, so that
+a computer without a GPU has something to replay. A request can only name an
 episode of a table.
 """
 

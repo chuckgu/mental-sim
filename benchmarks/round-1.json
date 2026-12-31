@@ -1,0 +1,26 @@
+{
+ "format": "drillbench.laminotomy-exam/1",
+ "task": "l4-laminotomy/4",
+ "patients": 32,
+ "word_from": "drand, chain 8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce, randomness of round 6776876 (due 2026-12-31T17:15:00Z), https://api.drand.sh/public/6776876",
+ "word": "",
+ "seal": "cb7f4d6ad27ed049aef8f19b610fb3d64d2521e7409bdebedbb5daa72eb8b870",
+ "drawn": "2027-01-01",
+ "profile": {
+  "task": "l4-laminotomy/4",
+  "code": "aa1779cb92146eaa81cc9ede06113dac6c986d65485f0d07e7476f9b68fa2ad9",
+  "limits": {
+   "clear": 0.6,
+   "film": 0.14,
+   "open": 0.91,
+   "wide": 0.57,
+   "covered": 1.0,
+   "yellow": 0.3,
+   "share": 0.3,
+   "dry": 0.53,
+   "wet": 0.76
+  },
+  "warp": "1.13.0",
+  "device": "NVIDIA GB10"
+ }
+}

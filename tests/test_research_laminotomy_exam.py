@@ -287,5 +287,25 @@ class Round(unittest.TestCase):
                 exam.Round(folder)
 
 
+class Announced(unittest.TestCase):
+    """The rounds that this repository tells of."""
+
+    def test_a_round_is_sealed_before_it_starts_and_whole_once_it_is_open(self):
+        folder = Path(__file__).parents[1] / "benchmarks"
+        rounds = sorted(folder.glob("round-*.json"))
+        self.assertTrue(rounds)
+        for path in rounds:
+            body = json.loads(path.read_text())
+            with self.subTest(path.name):
+                self.assertEqual(body["format"], exam.FORMAT)
+                self.assertRegex(body["seal"], "^[0-9a-f]{64}$")
+                if "key" in body:
+                    self.assertGreaterEqual(exam.check(body), body["patients"])
+                    continue
+                said = "format task patients word_from word seal drawn profile"
+                self.assertEqual(set(body), set(said.split()))
+                self.assertTrue(body["word_from"] and not body["word"])
+
+
 if __name__ == "__main__":
     unittest.main()
