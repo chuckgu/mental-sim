@@ -70,7 +70,9 @@ Each instruction was also left out once. Without a look through the hole, or wit
 |`go_on`|follows the bone by its marker, cuts on when the marker is lost|15|3|0|
 |`feel`|has no marker; rests the halted burr on the bone and learns the breath|15|2|1|
 
-The rules that never failed above harm seven patients once the bone moves. A burr halted in the groove of a moving bone also gets caught there and seldom comes out. Write `--task l4-laminotomy/4` to try it in the same way. [Version 3](docs/product/research/LAMINOTOMY-3.md), where the bleeding has to be stopped with bone wax, is being evaluated.
+The rules that never failed above harm seven patients once the bone moves. A burr halted in the groove of a moving bone also gets caught there and seldom comes out. Write `--task l4-laminotomy/4` to try it in the same way.
+
+**A patient whose bleeding has to be stopped.** In [version 3](docs/product/research/LAMINOTOMY-3.md) the robot seals the vein with bone wax and has to find out for itself whether the wax holds. `careful`, which keeps all eight instructions, succeeded in eleven of fifteen patients and harmed none. A policy that never released the water pressure left five patients bleeding and called them dry. Of the four that `careful` could not finish, three were in fact sealed. It could not tell old blood flowing back into the groove from new blood, and that problem is still open.
 
 The cases above stand in this repository, so these tables are not a ranking. For a ranking, a secret key draws new patients. Its seal is announced first, every policy meets each patient once, and then the key is published for anyone to check:
 
@@ -131,7 +133,7 @@ These tracks replay a fixed list of 105 actions per trial on spines from public 
 |Robot|UR5e driven by joint torques, 2 ms steps|[exact shapes, volumes and forces](docs/product/research/NUMERICS.md)|
 |Bone|force, torque and heat from what each flute removes; version 2 cuts spongy bone strut by strut; thin plates break|[14 measured conditions on human temporal bone](docs/product/research/MILLING-2.md): 8 % error with one left out, 10 % when the tool angle changes. Version 1, kept for the first task, has 6 % and 33 %|
 |Water and powder|3-D flow on a 1/3 mm grid; grains with drag, settling and crowding; a moving suction tube|[volume and mineral balance, finer grids and time steps](docs/product/research/WATER.md). How fast a narrow trough clears [still changes with the grid](docs/product/research/LAVAGE.md), so suction positions are not ranked|
-|Pressure and bleeding|supply, portal and suction form one circuit; a vein bleeds when its pressure exceeds the space; bone wax is in development|[circuit solutions and blood balance](docs/product/research/PERFUSION.md)|
+|Pressure and bleeding|supply, portal and suction form one circuit; a vein bleeds when its pressure exceeds the space; bone wax seals up to a set pressure|[circuit solutions and blood balance](docs/product/research/PERFUSION.md). The [pressure that wax withstands](docs/product/research/WAX.md) is assumed|
 |Endoscope picture|light through powder and blood by colour channel; replays add the lamp around the lens and what steel mirrors|[the paths of the same rays](docs/product/research/WATER.md), [what is computed and what is assumed](docs/product/research/ENDOSCOPE.md)|
 |Soft tissue|springs fitted to a tetrahedral reference, lifted and pressed by suction|[the reference under loads that were not fitted](docs/product/research/TRACTION.md)|
 |Drill heat|heat of cutting shared by bone, chips and water, computed beside the tasks|[energy balance and finer grids](docs/product/research/DRILL_HEAT.md). It answers how soon the burr must stop once the water fails|

@@ -70,7 +70,9 @@ python3 examples/research/laminotomy.py --task l4-laminotomy/2 --folder .build/m
 |`go_on`|표지로 뼈를 따라간다. 표지를 잃어도 계속 깎는다|15|3|0|
 |`feel`|표지 없이, 멈춘 버로 뼈를 짚어 숨을 익힌다|15|2|1|
 
-위에서 모두 성공한 규칙도 숨을 모르면 일곱 명을 다치게 했습니다. 움직이는 뼈의 홈에서 버를 멈추면 끼어서 잘 빠지지 않는다는 것도 드러났습니다. `--task l4-laminotomy/4`를 적으면 같은 방법으로 시험합니다. 출혈을 뼈 왁스로 막는 [3판](docs/product/research/LAMINOTOMY-3.md)은 평가하고 있습니다.
+위에서 모두 성공한 규칙도 숨을 모르면 일곱 명을 다치게 했습니다. 움직이는 뼈의 홈에서 버를 멈추면 끼어서 잘 빠지지 않는다는 것도 드러났습니다. `--task l4-laminotomy/4`를 적으면 같은 방법으로 시험합니다.
+
+**피를 막는 환자.** [3판](docs/product/research/LAMINOTOMY-3.md)에서는 로봇이 뼈 왁스로 피를 막고, 막혔는지 스스로 확인해야 성공입니다. 여덟 지시를 지킨 `careful`은 열다섯 명 가운데 열하나를 성공했고 아무도 해치지 않았습니다. 물 압력을 풀어 확인하지 않은 정책은 다섯 명에게 피를 남기고 말랐다고 했습니다. `careful`이 끝내지 못한 넷 가운데 셋은 실제로 막혀 있었습니다. 홈으로 돌아온 옛 피와 새로 나는 피를 구별하지 못했고, 이 문제는 아직 풀지 못했습니다.
 
 위 조건은 이 저장소에 적혀 있으므로 이 표들은 순위가 아닙니다. 순위를 매길 때는 비밀 열쇠로 새 환자를 뽑습니다. 봉인을 먼저 알리고, 모든 정책이 환자를 한 번씩 만난 뒤, 열쇠를 공개해 누구나 확인하게 합니다.
 
@@ -131,7 +133,7 @@ python3 examples/research/laminotomy_check.py score mine.json benchmarks/laminot
 |로봇|관절 토크로 움직이는 UR5e, 2 ms 간격|[형상, 부피, 힘의 정확한 해](docs/product/research/NUMERICS.md)|
 |뼈|날 하나가 깎은 양에서 힘, 토크, 열을 계산한다. 2판은 해면골 기둥을 하나씩 깎는다. 얇은 판은 부러진다|[사람 측두골 실측 14조건](docs/product/research/MILLING-2.md): 하나를 빼고 맞춘 오차 8 %, 공구 각도를 바꾸면 10 %. 첫 과제에 남겨 둔 1판은 6 %와 33 %|
 |물과 가루|1/3 mm 격자의 3차원 유동, 끌리고 가라앉고 뭉치는 입자, 움직이는 흡인관|[부피와 광물 수지, 더 촘촘한 격자와 시간 간격](docs/product/research/WATER.md). 좁은 홈이 맑아지는 속도는 [격자를 줄이면 달라져](docs/product/research/LAVAGE.md) 흡인관 위치의 순위는 매기지 않는다|
-|압력과 출혈|유입, 포털, 흡인이 한 회로다. 정맥 압력이 공간보다 높으면 피가 난다. 뼈 왁스는 개발 중|[회로 해와 혈액 수지](docs/product/research/PERFUSION.md)|
+|압력과 출혈|유입, 포털, 흡인이 한 회로다. 정맥 압력이 공간보다 높으면 피가 난다. 뼈 왁스는 정해진 압력까지 막는다|[회로 해와 혈액 수지](docs/product/research/PERFUSION.md). [왁스가 버티는 압력](docs/product/research/WAX.md)은 가정이다|
 |내시경 화면|가루와 피를 지나는 빛을 색마다 계산한다. 재생 화면은 렌즈 둘레의 조명과 금속에 비친 장면까지 그린다|[같은 광선의 경로](docs/product/research/WATER.md), [계산한 것과 가정한 것](docs/product/research/ENDOSCOPE.md)|
 |연조직|사면체 계산에 맞춘 스프링이 흡인에 들리고 눌린다|[맞추는 데 쓰지 않은 하중](docs/product/research/TRACTION.md)|
 |드릴 열|깎을 때 난 열을 뼈, 절삭편, 물이 나눠 가진다. 과제와 따로 계산한다|[에너지 수지와 더 촘촘한 격자](docs/product/research/DRILL_HEAT.md). 물이 끊기면 버를 얼마나 빨리 멈춰야 하는지 답한다|
