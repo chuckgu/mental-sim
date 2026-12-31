@@ -119,6 +119,18 @@
 칸에 남은 비율이 0.5를 넘으면 가린다. 시편 밖과 잘려 나간 격자 가장자리에서는 바깥 평면까지 뼈가 이어진다고 본다.
 보이는 면적은 가리지 않은 열의 축 방향 면적 합이다. 화소 크기, 피, 가루, 기구 가림과 사람의 식별은 계산하지 않는다.
 
+[바깥면에 수직으로 놓는 대조](../../../scripts/research/wedge_dock.py)에서는 입구 중심을 고정한다.
+기준 축도 [좌표계](../../../drillbench/studio/laminar_window.py)의 정의상 척추뼈 뒤쪽에서 29.2° 기울어 있다.
+바깥면 위에서 홈의 긴 방향을 보존하고, 두 평면을 새 축으로 표현한 시편을 만든다. 같은 골소주 번호를 새 공구 좌표에 둔다.
+이 시편은 구멍이 생긴 첫 통과까지만 깎고 같은 광선으로 잰다. 여기서 구멍의 참값은 기록을 끝내는 데에만 사용한다.
+정책의 개창 성적에는 들어가지 않는다.
+
+**같은 입구가 같은 안쪽 표적을 보장하지 않는다.** 개발 14곳의 축을 돌리면 공구 방향 중심 두께의 중앙값이
+9.34에서 8.61 mm로, 안쪽 경사각의 중앙값은 21.0°에서 10.6°로 줄었다. 축이 안쪽 면과 만나는 위치는
+기존 창에 투영했을 때 중앙값 4.23 mm 이동했고 11곳에서 창 밖이었다. 이 부분에는 두 평면을 연장한 가정이 들어간다.
+그래서 열린 각 칸 중심을 원래 좌표에 돌려놓고 창 안에 남은 면적도 기록한다(`original_mm2`).
+원래 표적을 유지할 때 필요한 입구 이동은 기하로만 계산했다. 입구를 다시 고른 절삭이나 그 자세의 접근성은 검사하지 않았다.
+
 30°에서 입구를 더 열어야 하는 길이는 가리는 표본이 홈 끝에서 렌즈 쪽으로 벗어난 최대 거리다.
 가리는 칸의 합집합에 칸 부피를 곱해 추가 제거량을 어림한다. 각 끝에서 필요한 값과 두 끝 중 작은 값을 따로 센다.
 길이와 부피의 최솟값을 주는 쪽이 서로 다를 수 있다. 실제 공으로 그 통로를 낼 수 있는지는 시험하지 않았다.
@@ -169,6 +181,7 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 CUDA_VISIBLE_D
 python -m scripts.research.wedge_access --split development
 python -m scripts.research.wedge_study --groups nominal angle curved pitch offset --workers 4
 python -m scripts.research.wedge_passes --workers 4
+python -m scripts.research.wedge_dock --workers 4
 python -m scripts.research.wedge_report --split development
 ```
 

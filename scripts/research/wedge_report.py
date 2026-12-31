@@ -20,6 +20,7 @@ from .laminar_measure import ATTRIBUTION, SPLITS
 from .wedge_access import STRUCTURES, screen, LIMIT
 from . import wedge_passes as wp
 from . import wedge_sight as sight
+from . import wedge_dock as dock
 from .wedge_cut import AREA, GAP, Recorder
 from .wedge_pose import Mount, Curved
 from .wedge_study import (
@@ -432,6 +433,7 @@ def audit(root, job, *, include_passes=False):
         seed=job.seed,
         surface=cfg.get("surface"),
         sight=view,
+        outer=dock.read(root, job) if include_passes and dock.eligible(job) else None,
         results=item["results"],
     )
 
@@ -501,6 +503,10 @@ def archive(doc, root):
         controller=controller_stamp(),
         passes=wp.stamp(),
         sight=sight.stamp(),
+        dock=dock.stamp(),
+        outer_visibility=sight.summary(
+            [r["outer"]["sight"] for r in records if r["outer"] is not None]
+        ),
         visibility=sight.summary(
             [r["sight"] for r in records if r["sight"] is not None]
         ),
