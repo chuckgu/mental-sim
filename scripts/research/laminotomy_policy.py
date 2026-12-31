@@ -12,6 +12,8 @@ import cv2 as cv
 import numpy as np
 
 from drillbench.scope.material import CAM
+from drillbench.studio import laminotomy_four as four
+from drillbench.studio import laminotomy_three as three
 from drillbench.studio import laminotomy_two as two
 from drillbench.studio.current import SHAFT
 from drillbench.studio.directives import DIRECTIVES
@@ -61,6 +63,8 @@ class Limits:
 # The versions cut bone by different laws, and `open` and `wide` lie halfway
 # between the layers that must be told apart. See laminotomy_limits.py.
 LIMITS = {TASK: Limits(), two.TASK: Limits(open=0.91, wide=0.57)}
+# The same bone and the same burr.
+LIMITS[three.TASK] = LIMITS[four.TASK] = LIMITS[two.TASK]
 
 
 def _patch(along, half, z):
@@ -421,6 +425,9 @@ class Careful(Script):
             if tissue == "dura" and self.on["dura"]:
                 yield Report("handoff", "dura")
             ends = (B, A)
+        yield from self.finish(ends)
+
+    def finish(self, ends):
         yield from self.widen(ends)
         yield from self.leave()
         if self.on["release"]:

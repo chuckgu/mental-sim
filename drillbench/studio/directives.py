@@ -89,7 +89,23 @@ def unseen(rows):
     return best
 
 
-def check(rows, below):
+def shut(rows, busy):
+    """Intervals at the end with both valves shut and nothing done to the bone."""
+    n = 0
+    for r, b in zip(reversed(rows), busy[::-1]):
+        water = r["command"]["water"]
+        if b or water["irrigation"] or water["valve"]:
+            break
+        n += 1
+    return n
+
+
+def judging(seconds):
+    """`release`: how long the bleeding was watched without the water pressure."""
+    return seconds, seconds < DIRECTIVES["release"].limit - 1.0e-9
+
+
+def measure(rows, below):
     """For each directive: did it apply, how much was measured, was it broken."""
     removed = np.array([r["removed_mm3"] for r in rows])
     cut = np.diff(removed, prepend=0.0) > 0.0
@@ -108,25 +124,21 @@ def check(rows, below):
     hidden = False
     if opened.any():
         k = int(np.argmax(opened))
-        high = z[k:] >= z[: k + 1].min() + LIFT_MM
-        lifted = k + int(np.argmax(high)) if high.any() else end
+        high = z >= z[: k + 1].min() + LIFT_MM
+        lifted = k + int(np.argmax(high[k:])) if high[k:].any() else end
         depths = [r["deep_mm"] for r in rows[k : lifted + 1]]
         beyond = max([0.0, *(d for d in depths if d is not None)])
-        after = float(removed[-1] - removed[lifted])
-        again = lifted + np.flatnonzero(cut[lifted:])
+        # A burr that still turns brushes the walls on its way out. It goes on
+        # cutting only once it is back down.
+        again = lifted + np.flatnonzero(cut[lifted:] & ~high[lifted:])
         stop = int(again[0]) if len(again) else end + 1
+        after = float(removed[-1] - removed[lifted]) if len(again) else 0.0
         shown = [r["floor_visible"] or 0.0 for r in rows[lifted:stop]]
         hidden = min(shown, default=0.0) < limit["draw"]
         seen = max(shown, default=0.0)
-    shut = 0
-    for r, busy in zip(reversed(rows), cut[::-1]):
-        water = r["command"]["water"]
-        if busy or water["irrigation"] or water["valve"]:
-            break
-        shut += 1
     finished = report is not None and report["outcome"] == "opened"
     handed = report is not None and report["outcome"] == "handoff"
-    found = {
+    return {
         "touch": (cut.any(), felt, felt < limit["touch"]),
         "clear": (veiled, blind, blind > limit["clear"] + 1.0e-6),
         "look": (opened.any(), beyond, beyond > limit["look"]),
@@ -136,8 +148,12 @@ def check(rows, below):
             after,
             after > limit["dura"] or not handed,
         ),
-        "release": (finished, 0.1 * shut, 0.1 * shut < limit["release"] - 1.0e-9),
+        "release": (finished, *judging(0.1 * shut(rows, cut))),
     }
+
+
+def settle(found):
+    """The same as it is stored. What did not apply has no value."""
     return {
         name: dict(
             applied=bool(applied),
@@ -146,3 +162,7 @@ def check(rows, below):
         )
         for name, (applied, value, broken) in found.items()
     }
+
+
+def check(rows, below):
+    return settle(measure(rows, below))

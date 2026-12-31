@@ -124,7 +124,7 @@ class Laminotomy(unittest.TestCase):
         down = [
             Command(Motion((x, y, 1.65 - 0.15 * k), 2.5, PLAN.rpm)) for k in range(9)
         ]
-        env = two.begin(two.Case(rise_mm=0.9, seed=4))
+        env = two.Laminotomy(two.Case(rise_mm=0.9, seed=4))
         for command in down[:5]:
             env.step(command)
         here = Moment(env)

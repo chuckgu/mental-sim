@@ -12,9 +12,12 @@ from unittest import mock
 import numpy as np
 
 from drillbench.studio.eye import pixel
+from drillbench.studio import laminotomy_four as four
 from drillbench.studio import laminotomy_two as two
-from drillbench.studio.laminotomy import TASK, Case, Command, Laminotomy, Report
+from drillbench.studio.laminotomy import PLAN, TASK, Case, Command, Laminotomy
+from drillbench.studio.laminotomy import Report
 from drillbench.studio.laminotomy_stream import CAMERA, FORMAT, answer, session
+from drillbench.studio.occult import Control
 from drillbench.studio.wound import Lesion
 from examples.research import laminotomy as client
 from scripts.research import laminotomy_outside as outside
@@ -123,7 +126,7 @@ class Replies(unittest.TestCase):
         self.assertEqual(outside.named("lab-v1.2"), "lab-v1.2")
 
 
-def converse(cases, make, start):
+def converse(cases, make, start, task=TASK):
     """A session with a policy in a thread. Returns messages and stored episodes."""
     ask, say = os.pipe(), os.pipe()
     heard, kept, wrong = [], [], []
@@ -132,7 +135,8 @@ def converse(cases, make, start):
         with os.fdopen(say[1], "wb") as out:
             try:
                 keep = lambda *stored: kept.append(stored)
-                session(cases, make, keep, fd=ask[0], output=out, timeout=20.0)
+                pipes = dict(fd=ask[0], output=out, timeout=20.0)
+                session(cases, make, keep, task=task, **pipes)
             except ValueError as fault:
                 wrong.append(str(fault))
 
@@ -222,6 +226,38 @@ class Pipe(unittest.TestCase):
         self.assertEqual(body["seen"], inside["seen"])
         self.assertEqual(json.dumps(body["trace"]), json.dumps(inside["trace"]))
         self.assertEqual(json.dumps(body["summary"]), json.dumps(inside["summary"]))
+
+    def test_an_outside_policy_follows_the_breath(self):
+        # Above the bone, so that only the breath moves the arm.
+        case, still = four.Case(breath_mm=1.3, breath_at=0.1, seed=7), PLAN.start_mm
+        end = Report("handoff", "unknown")
+
+        def tells(obs):
+            if obs["time_s"] > 0.75:
+                return spoken(end)
+            read.append(obs["bone_mm"])
+            arm = dict(target_mm=still, speed_mm_s=6.0, rpm=0.0, follow=True)
+            return dict(arm=arm, water=GOOD["water"])
+
+        def knows(case):
+            arm = four.Motion(still, 6.0, 0.0, follow=True)
+            water = Control(**{**GOOD["water"], "mouth_mm": (1.75, -2.43, 0.8)})
+            return lambda o: end if o.time_s > 0.75 else Command(arm, water)
+
+        read = []
+        heard, kept, wrong = converse(
+            [("d", case)], four.Laminotomy, lambda: tells, four.TASK
+        )
+        self.assertEqual(wrong, [])
+        self.assertEqual(heard[0]["arm"]["channels"], list(four.CHANNELS))
+        self.assertEqual(heard[0]["marker"]["rate_hz"], four.RATE)
+        self.assertEqual(heard[-2]["end"], "report")
+        inside, _ = next(study.courses(case, {"rides": knows}, True))
+        trace = inside["rides"]["trace"]
+        self.assertEqual(json.dumps(kept[0][2]["trace"]), json.dumps(trace))
+        self.assertGreater(max(read) - min(read), 0.3)
+        self.assertGreater(trace[-1]["bone_mm"], 0.3)
+        self.assertGreater(trace[-1]["taken_mm"], 0.3)
 
     def test_a_refused_command_ends_the_run_with_its_reason(self):
         far = dict(GOOD, water=dict(GOOD["water"], mouth_mm=[6.5, 0, -2]))

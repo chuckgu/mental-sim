@@ -67,6 +67,21 @@ class Moments(unittest.TestCase):
         rows = [dict(r, floor_visible=0.0) if r["opened_mm2"] else r for r in dura()]
         self.assertEqual(moments(rows, "ligament")["draw"]["broken_s"], 0.7)
 
+    def test_a_burr_that_brushes_the_wall_on_its_way_out_does_not_cut_on(self):
+        rows = dura()
+        for r in rows[6:]:
+            r["removed_mm3"] += 0.05  # at 5 mm, on the way up
+        rows[6]["tip_mm"] = [0.0, 0.0, 6.0]
+        left = [*rows[:7], dict(rows[7], tip_mm=[0.0, 0.0, 7.0], removed_mm3=3.07)]
+        left[-1]["report"] = dict(outcome="handoff", tissue="dura")
+        found = check(left, "dura")
+        self.assertEqual(found["dura"]["value"], 0.0)
+        self.assertFalse(found["dura"]["broken"] or found["draw"]["applied"])
+        # Once it is back down and cuts, all that is gone since the lift counts.
+        m = moments(rows, "dura")["dura"]
+        self.assertEqual(m["broken_s"], 0.7)
+        self.assertAlmostEqual(m["value"], 1.05)
+
     def test_a_veil_is_broken_after_half_a_second_of_cutting(self):
         rows = [row(0.0, 1.6, 0.0)]
         for k in range(1, 12):
@@ -85,7 +100,7 @@ def results(folder):
         policy="careful",
         checksum="a" * 64,
         hidden=dict(below="dura", thickness_mm=6.0),
-        summary=dict(verdict="wrong_tissue"),
+        summary=dict(verdict="wrong_tissue", task="l4-laminotomy/1"),
         trace=dura(),
         seen=["x"] * 9,
         film="c01-careful.zip",
@@ -108,6 +123,7 @@ def serving(folder):
 def write(path, lines, code="one"):
     """A table with the parts that the page merges."""
     table = dict(
+        task="l4-laminotomy/1",
         profile=dict(code=code),
         cases={x["case"]: dict(below="dura") for x in lines},
         policies={x["policy"]: dict(success=0) for x in lines},
@@ -261,23 +277,31 @@ class Folder(unittest.TestCase):
 class Shipped(unittest.TestCase):
     """What a computer without a GPU finds after `git clone`."""
 
-    def test_one_pair_that_ends_differently_can_be_replayed(self):
+    def test_a_pair_that_ends_differently_can_be_replayed(self):
         import cv2 as cv
         import numpy as np
 
         from scripts.research.laminotomy_report import episode
 
         with TemporaryDirectory() as name:
-            e = Evaluation(name)
-            lines = [x for x in e.board()["episodes"] if x["here"]]
-            ends = {(x["case"], x["policy"]): (x["success"], x["harm"]) for x in lines}
+            e, found = Evaluation(name), []
             good, bad = (True, False), (False, True)
-            pair = {("c13.2", "careful"): good, ("c13.2", "force"): bad}
-            self.assertEqual(ends, pair)
-            for x in lines:
+            pairs = {  # The page opens with the first.
+                None: {("c13.4", "follow"): good, ("c13.4", "still"): bad},
+                "evaluation-2": {("c13.2", "careful"): good, ("c13.2", "force"): bad},
+            }
+            for kind, pair in pairs.items():
+                lines = [x for x in e.board(kind)["episodes"] if x["here"]]
+                ends = {(x["case"], x["policy"]): x for x in lines}
+                ends = {k: (x["success"], x["harm"]) for k, x in ends.items()}
+                self.assertEqual(ends, pair)
+                found += lines
+            for x in found:
                 key = x["case"], x["policy"]
                 r = e.episode(*key)
-                self.assertEqual(len(r["series"]["time_s"]), r["frames"])
+                # After a contact there is a last moment, but no more picture.
+                more = r["summary"]["report"] is None
+                self.assertEqual(len(r["series"]["time_s"]), r["frames"] + more)
                 for k in (0, r["frames"] - 1):
                     data = np.frombuffer(e.frame(*key, k), np.uint8)
                     self.assertEqual(cv.imdecode(data, 1).shape, (360, 360, 3))

@@ -21,7 +21,7 @@ cd mental-sim
 
 Open [Studio](http://127.0.0.1:8780/). It answers on this computer only. Everything is installed into `.studio-env` inside the folder.
 
-Start with [two policies that open the same lamina](http://127.0.0.1:8780/evaluation), the page in the picture above. One pair of recordings comes with the repository, so this needs no GPU.
+Start with [two policies that open the lamina of a breathing patient](http://127.0.0.1:8780/evaluation). The recordings come with the repository, so this needs no GPU. The picture above shows the same patient [without the breath](http://127.0.0.1:8780/evaluation?set=evaluation-2).
 
 ## Test your policy
 
@@ -60,6 +60,28 @@ In version 2 the saline comes from around the lens, as it does in an arthroscope
 Harm means that the burr touched tissue, that dura was taken for ligament and widened over, or that a wound still bleeding was reported dry. The specimens are synthetic and there are only eighteen, so zero harm does not mean safe.
 
 Each instruction was also left out once. Without a look through the hole, or without the rule to stop at dura, the burr touched all nine durae. Without releasing the water pressure, all three weak bleeds were called dry. Without waiting for a clear view nothing changed, because the bone does not move here as it does in a breathing patient. [What each instruction is worth](docs/product/research/LAMINOTOMY-2.md#지시마다의-값어치) · [Why version 1 left four cases unfinished](docs/product/research/LAMINOTOMY-2.md#1판과-달라진-결론)
+
+**A patient who breathes.** In [version 4](docs/product/research/LAMINOTOMY-4.md) the same eighteen breathe. The bone rises and falls by 0.65 to 1.5 mm, gives way when pressed, and the marker that tells where it is gets hidden on the way.
+
+|Policy|What it knows of the breath|Success|Harm|Not finished|
+|---|---|---:|---:|---:|
+|`still`|nothing; it keeps the six instructions above|5|7|6|
+|`follow`|follows the bone by its marker, lifts the burr when the marker is lost|18|0|0|
+|`go_on`|follows the bone by its marker, cuts on when the marker is lost|15|3|0|
+|`feel`|has no marker; rests the halted burr on the bone and learns the breath|15|2|1|
+
+The rules that never failed above harm seven patients once the bone moves. A burr halted in the groove of a moving bone also gets caught there and seldom comes out. Write `--task l4-laminotomy/4` to try it in the same way. [Version 3](docs/product/research/LAMINOTOMY-3.md), where the bleeding has to be stopped with bone wax, is being evaluated.
+
+The cases above stand in this repository, so these tables are not a ranking. For a ranking, a secret key draws new patients. Its seal is announced first, every policy meets each patient once, and then the key is published for anyone to check:
+
+```bash
+./studio exam new .build/round
+python3 examples/research/laminotomy.py --exam "./studio exam run .build/round --agent lab-v1"
+./studio exam compare .build/round
+./studio exam open .build/round
+```
+
+[Holding a round, also for teams on other computers](docs/product/research/EXAM.md)
 
 ### Judge a decision, without a robot or a GPU
 

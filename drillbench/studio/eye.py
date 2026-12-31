@@ -86,9 +86,14 @@ class Eye:
             turning=rpm >= STILL_RPM,
             dust=powder(b.source, snap, scope.device),
         )
+        paint = self._over(paint, bone)
         return develop(
             submerged(scope, parts, tip, rpm, b.time_s, b.source, snap, paint)[0]
         )
+
+    def _over(self, paint, bone):
+        """What a task adds to the painted surfaces, before the water."""
+        return paint
 
     def __call__(self):
         image = cv.resize(self.full(), (WIDTH, WIDTH), interpolation=cv.INTER_AREA)

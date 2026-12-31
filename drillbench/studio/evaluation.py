@@ -15,14 +15,25 @@ from zipfile import ZipFile
 
 from ..atlas import BASE
 from .catalog import Missing
-from .directives import DIRECTIVES, LIFT_MM, check
+from .directives import LIFT_MM
+from .laminotomies import DIRECTIVES, TASKS
+from .laminotomy import TASK
 
 FOLDER = BASE / "runs/laminotomy"
 SHIPPED = BASE / "benchmarks/replay"  # from laminotomy_sample.py
 # Sets of cases in the order of the page, with the published table if there is one.
 SETS = {
+    "evaluation-4": BASE / "benchmarks/laminotomy-4.json",
+    "evaluation-3": BASE / "benchmarks/laminotomy-3.json",
     "evaluation-2": BASE / "benchmarks/laminotomy-2.json",
     "evaluation": BASE / "benchmarks/laminotomy.json",
+    # Rounds on patients that a key drew, once they are open, see laminotomy_exam.py.
+    "exam-4": None,
+    "exam-3": None,
+    "exam-2": None,
+    "exam": None,
+    "practice-4": None,
+    "practice-3": None,
     "practice-2": None,
     "practice": None,
 }
@@ -30,8 +41,9 @@ NAME = re.compile(r"[a-z0-9][a-z0-9._-]{0,39}")
 RADIUS_MM = 1.65
 
 
-def moments(rows, below):
+def moments(rows, below, task=TASK):
     """When each instruction began to apply and when it was broken, if it was."""
+    check = TASKS[task].check
     final = check(rows, below)
 
     def first(name, key):
@@ -43,14 +55,14 @@ def moments(rows, below):
         return rows[min(n, len(rows)) - 1]["time_s"]
 
     def next_cut():
-        """The first bone removed after the burr was lifted to look."""
+        """The first bone removed back down, after the burr was lifted to look."""
         z = [r["tip_mm"][2] for r in rows]
         k = next(i for i, r in enumerate(rows) if r["opened_mm2"] > 0.0)
-        low = min(z[: k + 1])
-        up = next((i for i in range(k, len(rows)) if z[i] >= low + LIFT_MM), len(rows))
-        for a, b in zip(rows[up:], rows[up + 1 :]):
-            if b["removed_mm3"] > a["removed_mm3"]:
-                return b["time_s"]
+        high = min(z[: k + 1]) + LIFT_MM
+        up = next((i for i in range(k, len(rows)) if z[i] >= high), len(rows))
+        for i in range(up + 1, len(rows)):
+            if rows[i]["removed_mm3"] > rows[i - 1]["removed_mm3"] and z[i] < high:
+                return rows[i]["time_s"]
         return rows[-1]["time_s"]
 
     out = {}
@@ -74,7 +86,17 @@ def series(rows, thickness_mm):
     def water(r, key):
         return r["command"]["water"][key]
 
+    more = {}
+    if "film_mm3" in rows[0]:
+        more = dict(
+            latent_ml_min=column(rows, 2, lambda r: r["latent_ml_min"]),
+            film_mm3=column(rows, 1, lambda r: r["film_mm3"]),
+        )
+    if "taken_mm" in rows[0]:
+        # How far the bone has moved without the arm knowing.
+        more = dict(missed_mm=column(rows, 2, lambda r: r["bone_mm"] - r["taken_mm"]))
     return dict(
+        more,
         time_s=column(rows, 1, lambda r: r["time_s"]),
         depth_mm=column(rows, 2, lambda r: RADIUS_MM - r["tip_mm"][2]),
         left_mm=column(rows, 2, lambda r: thickness_mm - RADIUS_MM + r["tip_mm"][2]),
@@ -164,7 +186,8 @@ class Evaluation:
             for x in t["episodes"]:
                 here = self._home(x["case"], x["policy"]) is not None
                 body["episodes"].append(dict(x, here=here))
-        limits = {k: dict(limit=d.limit, unit=d.unit) for k, d in DIRECTIVES.items()}
+        rules = DIRECTIVES[first["task"]]
+        limits = {k: dict(limit=d.limit, unit=d.unit) for k, d in rules.items()}
         return dict(
             body,
             directives=limits,
@@ -196,7 +219,7 @@ class Evaluation:
             policy=r["policy"],
             summary=r["summary"],
             hidden=hidden,
-            directives=moments(rows, hidden["below"]),
+            directives=moments(rows, hidden["below"], r["summary"]["task"]),
             series=series(rows, hidden["thickness_mm"]),
             frames=len(r["seen"]) if r.get("film") else 0,
             lit=lit(folder, case, policy).is_file(),

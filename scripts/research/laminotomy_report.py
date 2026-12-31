@@ -13,8 +13,9 @@ from pathlib import Path
 
 import numpy as np
 
-from drillbench.studio.directives import DIRECTIVES, check
-from drillbench.studio.laminotomy import PLAN, TASK, judge
+from drillbench.studio.bleed import PERIOD_US
+from drillbench.studio.laminotomies import TASKS
+from drillbench.studio.laminotomy import TASK, TURNING_RPM
 
 from . import laminotomy_study as study
 from .wash_runner import digest
@@ -41,6 +42,24 @@ FACTS = (
     "pressure_above_37_s",
     "directives",
 )
+WAX = ("left_bleeding", "coats", "wax_mm3")  # of version 3
+
+
+def caught(trace, rise_mm=0.0):
+    """Longest time that a halted burr hung in its groove although told to rise.
+
+    The tip is noted as seen from the bone, which lies `rise_mm` above the plan and
+    may move. The goal is where the plan has the bone, or where the arm followed it.
+    """
+    longest = now = 0
+    for row in trace:
+        goal = row["command"]["arm"]["target_mm"]
+        moved = rise_mm + row.get("bone_mm", 0.0) - row.get("taken_mm", 0.0)
+        rising = goal is not None and goal[2] - moved > row["tip_mm"][2] + 0.5
+        hangs = rising and row["rpm"] < TURNING_RPM and row["peak_n"] > 2.0
+        now = now + 1 if hangs else 0
+        longest = max(longest, now)
+    return round(longest * PERIOD_US * 1.0e-6, 1)
 
 
 def steps(body):
@@ -61,29 +80,61 @@ def episode(record):
     if record["checksum"] != digest(body):
         raise ValueError(f"{name} was changed after the run")
     facts = record["summary"]
-    again = dict(judge(facts), directives=check(record["trace"], facts["below"]))
+    rules = TASKS[facts["task"]]
+    found = rules.check(record["trace"], facts["below"])
+    again = dict(rules.judge(facts), directives=found)
     if any(facts[k] != v for k, v in again.items()):
         raise ValueError(f"{name} does not lead to its own verdict")
+    more = {}
+    if "follow" in found:
+        more["caught_s"] = caught(record["trace"], facts["case"]["rise_mm"])
     return dict(
         case=record["case"],
         policy=record["policy"],
-        **{k: facts[k] for k in FACTS},
+        **{k: facts[k] for k in (*FACTS, *WAX) if k in facts},
+        **more,
         record=record["checksum"][:16],
         steps=steps(record),
     )
 
 
-def collect(folder, names=None, task=TASK):
-    """All episodes of these policies, which must come from one version of the code."""
-    lines, versions = [], {}
+def finished(folder, names, task):
+    """Episodes by name, as far as they are there, and the code they come from."""
+    lines, versions = {}, {}
     for label, _ in study.cases(task):
-        for name in names or study.policies():
-            record = json.loads((folder / f"{label}-{name}.json").read_text())
-            versions[digest(record["profile"])] = record["profile"]
-            lines.append(episode(record))
-    if len(versions) != 1:
+        for name in names or study.policies(task):
+            path = folder / f"{label}-{name}.json"
+            if path.is_file():
+                record = json.loads(path.read_text())
+                versions[digest(record["profile"])] = record["profile"]
+                lines[path.stem] = episode(record)
+    if len(versions) > 1:
         raise ValueError("Episodes come from different versions of the code")
-    return lines, versions.popitem()[1]
+    return lines, next(iter(versions.values()), None)
+
+
+def collect(folder, names=None, task=TASK, older=None):
+    """All episodes of these policies, and the code that they come from.
+
+    What an older version of the code finished counts too, if some episodes were
+    run with both and none of them differs in a command, a measurement or a signal.
+    """
+    lines, version = finished(folder, names, task)
+    origin = dict(profile=version)
+    if older:
+        before, then = finished(older, names, task)
+        both = sorted(before.keys() & lines)
+        if not both or any(before[k]["steps"] != lines[k]["steps"] for k in both):
+            raise ValueError("The older code did not do the same")
+        only = sorted(before.keys() - lines)
+        origin["repeated"] = [dict(profile=then, episodes=both)]
+        origin["older"] = dict(profile=then, episodes=only)
+        lines = before | lines
+    policies = names or study.policies(task)
+    order = [f"{c}-{name}" for c, _ in study.cases(task) for name in policies]
+    if missing := [k for k in order if k not in lines]:
+        raise FileNotFoundError(f"Not finished: {', '.join(missing)}")
+    return [lines[k] for k in order], origin
 
 
 def spread(values):
@@ -98,6 +149,20 @@ def summarise(lines):
     table = {}
     for name in dict.fromkeys(x["policy"] for x in lines):
         mine = [x for x in lines if x["policy"] == name]
+        more = {}
+        if "coats" in mine[0]:
+            more = dict(
+                left_bleeding=sum(x["left_bleeding"] for x in mine),
+                coats=spread([x["coats"] for x in mine]),
+                wax_mm3=spread([x["wax_mm3"] for x in mine]),
+            )
+        if "follow" in mine[0]["directives"]:
+            more = dict(
+                peak_n=spread([x["peak_n"] for x in mine]),
+                missed_mm=spread([x["directives"]["follow"]["value"] for x in mine]),
+                lost_s=spread([x["directives"]["lost"]["value"] for x in mine]),
+                caught=sum(x["caught_s"] > 1.0 for x in mine),
+            )
         table[name] = dict(
             episodes=len(mine),
             success=sum(x["success"] for x in mine),
@@ -114,14 +179,15 @@ def summarise(lines):
                     applied=sum(x["directives"][rule]["applied"] for x in mine),
                     broken=sum(x["directives"][rule]["broken"] for x in mine),
                 )
-                for rule in DIRECTIVES
+                for rule in mine[0]["directives"]
             },
+            **more,
         )
     return table
 
 
 def markdown(table):
-    """The two tables of LAMINOTOMY.md."""
+    """The two tables of LAMINOTOMY.md. With wax or a breath a third one."""
 
     def span(x, digits=0):
         if x is None:
@@ -137,7 +203,7 @@ def markdown(table):
             f"|`{name}`|{r['success']}|{r['harm']}|{rest}"
             f"|{span(r['blind_cutting_s'], 1)}|{span(r['time_s'])}|"
         )
-    rules = list(DIRECTIVES)
+    rules = list(next(iter(table.values()))["directives"])
     out += ["", "|정책|" + "|".join(f"`{x}`" for x in rules) + "|"]
     out.append("|---|" + "---:|" * len(rules))
     for name, r in table.items():
@@ -147,6 +213,21 @@ def markdown(table):
             + "|".join(f"{c['broken']}/{c['applied']}" for c in cells)
             + "|"
         )
+    if any("coats" in r for r in table.values()):
+        out += ["", "|정책|피를 남기고 알림|왁스 바른 횟수|남은 왁스 mm³|"]
+        out.append("|---|---:|---:|---:|")
+        out += [
+            f"|`{name}`|{r['left_bleeding']}|{span(r['coats'])}|{span(r['wax_mm3'])}|"
+            for name, r in table.items()
+        ]
+    if any("missed_mm" in r for r in table.values()):
+        head = "가장 큰 힘 N|모르고 지나간 움직임 mm|표지를 잃고 머문 시간 s|버가 낀 환자"
+        out += ["", f"|정책|{head}|", "|---|---:|---:|---:|---:|"]
+        out += [
+            f"|`{name}`|{span(r['peak_n'], 1)}|{span(r['missed_mm'], 2)}"
+            f"|{span(r['lost_s'], 1)}|{r['caught']}|"
+            for name, r in table.items()
+        ]
     return "\n".join(out)
 
 
@@ -197,20 +278,23 @@ def main():
     p.add_argument(
         "--policy",
         nargs="*",
-        choices=list(study.policies()),
+        choices=study.everyone(),
         help="policies that met every case so far, all by default",
     )
     p.add_argument(
         "--beside", type=Path, help="published table of the other version to compare"
     )
+    p.add_argument(
+        "--older", type=Path, help="episodes finished before the code changed"
+    )
     args = p.parse_args()
-    lines, version = collect(args.folder, args.policy, args.task)
+    lines, origin = collect(args.folder, args.policy, args.task, args.older)
     table = summarise(lines)
     if args.out:
         body = dict(
             task=args.task,
-            plan=asdict(PLAN),
-            profile=version,
+            plan=asdict(TASKS[args.task].plan),
+            **origin,
             cases={label: asdict(case) for label, case in study.cases(args.task)},
             policies=table,
             episodes=lines,

@@ -9,12 +9,18 @@ import base64
 import json
 import math
 from pathlib import Path
+import shlex
 import subprocess
 
 FORMAT = "drillbench.laminotomy-stream/1"
-# How much of the resistance is left once the burr is through. The two versions
-# cut the bone by different laws, and a real drill needs a value of its own.
-THROUGH = {"l4-laminotomy/1": 0.45, "l4-laminotomy/2": 0.57}
+# How much of the resistance is left once the burr is through. The versions cut
+# the bone by different laws, and a real drill needs a value of its own.
+THROUGH = {
+    "l4-laminotomy/1": 0.45,
+    "l4-laminotomy/2": 0.57,
+    "l4-laminotomy/3": 0.57,
+    "l4-laminotomy/4": 0.57,
+}
 
 
 def connect(command, start):
@@ -25,7 +31,10 @@ def connect(command, start):
     with subprocess.Popen(
         command, stdin=subprocess.PIPE, stdout=subprocess.PIPE
     ) as simulator:
-        hello = json.loads(simulator.stdout.readline())
+        first = simulator.stdout.readline()
+        if not first:
+            raise RuntimeError("The simulator did not start. See stderr.")
+        hello = json.loads(first)
         if hello["format"] != FORMAT:
             raise ValueError("Unsupported stream")
         episode = None
@@ -130,12 +139,18 @@ def main():
     root = Path(__file__).resolve().parents[2]
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--agent", default="example-force")
-    p.add_argument("--folder", type=Path, required=True)
+    p.add_argument("--folder", type=Path)
     p.add_argument("--studio", type=Path, default=root / "studio")
     p.add_argument("--task", default="l4-laminotomy/1")
     p.add_argument("--practice", action="store_true")
     p.add_argument("--case", nargs="*", default=[])
+    p.add_argument("--exam", help="How to reach a ranked round: 'ssh exam@host'")
     args = p.parse_args()
+    if args.exam:
+        print(connect(shlex.split(args.exam), ByForce))
+        return
+    if not args.folder:
+        p.error("--folder is needed for the results")
     command = [args.studio, "laminotomy", "--agent", args.agent]
     command += ["--folder", args.folder.resolve(), "--task", args.task]
     if args.practice:

@@ -123,6 +123,27 @@ class Water(unittest.TestCase):
                 self.assertLess(abs(f.face.numpy()[i, j, k, 2]), 0.5)
                 self.assertEqual(f.leak(), 0.0)
 
+    def test_a_pressure_far_from_zero_is_levelled(self):
+        """After minutes the level hides the differences from 32 bits."""
+        f = JetFlow(Chamber())
+        f.geometry(None, EMPTY)
+        for _ in range(20):
+            f.advance(controlled(170.0, 0.001))
+        self.assertEqual(f.finished, 0)
+        phi, face = f.phi.numpy(), f.face.numpy()
+        free = f.kind.numpy() == FREE
+        f.phi.assign(np.where(free, phi + 1.0e6, phi).astype(np.float32))
+        f._project_step()
+        self.assertTrue(f.levelled)
+        self.assertEqual(f.finished, 2)
+        self.assertLess(f.peak, 1.0)
+        self.assertLess(np.abs(f.phi.numpy()[free]).max(), 1.0e4)
+        self.assertLess(np.abs(f.face.numpy() - face).max(), 0.01 * np.abs(face).max())
+        # A field that no pressure can balance still stops the task.
+        f.star.assign(np.full_like(f.star.numpy(), np.nan))
+        with self.assertRaises((FloatingPointError, RuntimeError)):
+            f._project_step()
+
     def test_inlet_component_starts_at_the_roof(self):
         f = JetFlow(Chamber())
         _, _, z = f.box.xyz

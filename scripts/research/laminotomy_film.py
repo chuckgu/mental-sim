@@ -19,11 +19,10 @@ from drillbench.studio.endoscope import Lens
 from drillbench.studio.evaluation import FOLDER, lit
 from drillbench.studio.eye import snapshot
 from drillbench.studio.facies import powder
-from drillbench.studio.laminotomy import Command, Report
-from drillbench.studio.laminotomy_two import begin, recall
-from drillbench.studio.live import Motion
+from drillbench.studio.laminotomy import Report
+from drillbench.studio.laminotomies import begin, order, recall
+from drillbench.studio.laminotomy_three import TASK as WAXED
 from drillbench.studio.mill_replay import surface
-from drillbench.studio.occult import Control
 from drillbench.studio.wet_replay import cannula, settlement
 
 from . import laminotomy_report as report
@@ -32,19 +31,12 @@ from . import laminotomy_study as study
 WIDTH = 540
 
 
-def command(row):
-    c = row["command"]
-    arm, water = dict(c["arm"]), dict(c["water"])
-    if arm["target_mm"] is not None:
-        arm["target_mm"] = tuple(arm["target_mm"])
-    water["mouth_mm"] = tuple(water["mouth_mm"])
-    return Command(Motion(**arm), Control(**water), c["note"])
-
-
 class View:
     """The present state of an episode through the lens of the replays."""
 
     def __init__(self, env):
+        if env.task == WAXED:
+            raise ValueError("This light does not know wax yet")
         self.bath, self.eye = env.entry.bath, env._eye
         self.soft = env._phantom.scene()
         self.lens = Lens(self.bath.fluid.device)
@@ -88,7 +80,7 @@ def again(record, view=View):
         film.append(look())
         seen.append(env.fingerprint())
         if k + 1 < len(rows):
-            env.step(command(rows[k + 1]))
+            env.step(order(rows[k + 1]["command"]))
     if rows[-1].get("report"):
         env.step(Report(**rows[-1]["report"]))
     body = json.loads(json.dumps(dict(trace=env.trace, seen=seen)))

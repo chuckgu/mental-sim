@@ -195,7 +195,9 @@ def judge(facts):
 class Laminotomy:
     """Interactive episode. A policy only ever receives `Observation` objects."""
 
-    task = TASK
+    task, plan, sees = TASK, PLAN, Eye
+    channels, tells = CHANNELS, {}  # of the arm, and more that a policy may know
+    check, judge = staticmethod(check), staticmethod(judge)
 
     def __init__(self, case=Case(), *, device=None, scope=None):
         if not isinstance(case, Case):
@@ -204,10 +206,8 @@ class Laminotomy:
         self._case = case
         self._shift = np.array([0.0, 0.0, case.rise_mm])
         self._phantom = phantom = Phantom(case.thickness_mm, case.below)
-        self.machine = Machine(
-            self._specimen(case),
-            start_mm=np.array(PLAN.start_mm) - self._shift,
-            rpm=0.0,
+        self.machine = self._robot(
+            case, start_mm=np.array(PLAN.start_mm) - self._shift, rpm=0.0
         )
         self.entry = live.Entry(
             self.machine,
@@ -215,11 +215,11 @@ class Laminotomy:
             lesion=case.lesion,
             circuit=Rig(r_out=case.r_out),
             resolution=replace(bleed.DEFAULT_ACCESS, offset_s=case.offset_ms * 1.0e-3),
-            horizon_s=PLAN.limit_s,
+            horizon_s=self.plan.limit_s,
             device=device,
         )
         self.entry.action = Control()
-        self._eye = Eye(self.entry.bath, phantom, scope=scope)
+        self._eye = self.sees(self.entry.bath, phantom, scope=scope)
         self._picture = None
         self._watched = 0
         self.report = self._contact = None
@@ -231,6 +231,14 @@ class Laminotomy:
     def _specimen(case):
         """The bone block and the law by which the burr cuts it."""
         return Experiment(lamina=Lamina(thickness=case.thickness_mm))
+
+    def _robot(self, case, **settings):
+        """The arm with its burr, and the bone in front of it."""
+        return Machine(self._specimen(case), **settings)
+
+    def _moves(self, arm):
+        """What the arm does with a command until the next one."""
+        return arm
 
     @staticmethod
     def _water(case):
@@ -328,7 +336,7 @@ class Laminotomy:
         if arm.target_mm is not None:
             goal = np.asarray(arm.target_mm, float) - self._shift
             arm = replace(arm, target_mm=tuple(map(float, goal)))
-        self.entry.step(command.water, arm)
+        self.entry.step(command.water, self._moves(arm))
         self._watch()
         self.trace.append(self._row(command))
         return self.observe()
@@ -413,6 +421,15 @@ class Laminotomy:
         away = np.hypot(x - a[0] - t * (b - a)[0], y - a[1] - t * (b - a)[1])
         return float(g.wear[away > RADIUS + g.h].sum() * g.h**3)
 
+    @property
+    def latent_ml_min(self):
+        """What would bleed with no pressure in the chamber."""
+        return float(sum(self.entry.bath.wound.model.flows(0.0)))
+
+    def _more(self):
+        """Measurements that only some versions of the task have."""
+        return {}
+
     def result(self, report=None):
         """Measurements and verdict once the episode is over.
 
@@ -459,12 +476,13 @@ class Laminotomy:
             pressure_above_37_s=ledger["pressure_above_37_s"],
             max_pressure_mmhg=ledger["max_pressure_mmhg"],
             blood_ml=ledger["blood_ml"],
-            latent_bleed_ml_min=float(sum(b.wound.model.flows(0.0))),
-            directives=check(rows, case.below),
+            latent_bleed_ml_min=self.latent_ml_min,
+            directives=self.check(rows, case.below),
             ledger=ledger,
             wall_s=perf_counter() - self._start,
+            **self._more(),
         )
-        return dict(facts, **judge(facts))
+        return dict(facts, **self.judge(facts))
 
 
 @dataclass(slots=True)

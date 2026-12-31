@@ -13,8 +13,11 @@ import sys
 
 import numpy as np
 
+from drillbench.studio import laminotomy_four as four
+from drillbench.studio import laminotomy_three as three
 from drillbench.studio import laminotomy_two as two
-from drillbench.studio.laminotomy import PLAN, TASK, Case
+from drillbench.studio.laminotomies import TASKS, begin
+from drillbench.studio.laminotomy import TASK, Case
 from drillbench.studio.laminotomy_stream import session
 from drillbench.studio.wound import Lesion
 
@@ -36,23 +39,46 @@ PRACTICE = (
     ("ligament", 18, 0.3, Lesion(49.1), 0.09, 4),
     ("ligament", 17, -0.6, Lesion(8.3), 0.4, 7),
 )
-POWDER = (2.0, 1.0, 0.5, 1.0, 0.5, 2.0, 0.5, 2.0, 0.5, 1.0)  # version 2 only
-NETS = 20  # and later pieces of the strut net are for practice
+POWDER = (2.0, 1.0, 0.5, 1.0, 0.5, 2.0, 0.5, 2.0, 0.5, 1.0)  # from version 2 on
+NETS = 20  # to 29, pieces of the strut net for practice
+# Version 3 only. Where the vein lies in 1/3 mm steps, and what a film holds.
+VEINS = (
+    *((0, 9, 70.0), (2, 8, 120.0), (4, 10, 110.0), (-2, 7, 60.0), (1, 9, 130.0)),
+    *((3, 11, 80.0), (-1, 8, 100.0), (5, 6, 140.0), (0, 9, 60.0), (-3, 10, 120.0)),
+)
+# Version 4 only. Size of the breath, period, where in it the robot begins, what
+# holds the bone, and when the marker gets lost. They reach a little further than
+# the levels of the evaluation.
+BREATHS = (
+    *((0.5, 4.8, 0.05, 7.0, "never"), (1.3, 5.3, 0.80, 4.0, "thin")),
+    *((1.3, 4.8, 0.55, 11.0, "open"), (0.5, 5.3, 0.30, 11.0, "thin")),
+    *((0.9, 4.8, 0.05, 7.0, "open"), (0.9, 5.3, 0.80, 7.0, "never")),
+    *((0.5, 4.8, 0.55, 11.0, "never"), (1.7, 5.3, 0.30, 4.0, "open")),
+    *((1.7, 4.8, 0.05, 4.0, "thin"), (0.9, 5.3, 0.80, 7.0, "never")),
+)
 
 
 def practice(task=TASK):
     for i, (below, cells, rise, lesion, r_out, offset) in enumerate(PRACTICE, 1):
         case = rise, cells / 3, below, lesion, r_out, offset, 100 + i
         label = f"p{i:02d}{study.TASKS[task]}"
-        if task == two.TASK:
-            more = dict(net=NETS + i - 1, powder=POWDER[i - 1])
+        more = dict(net=NETS + i - 1, powder=POWDER[i - 1])
+        if task == three.TASK:
+            along, deep, hold = VEINS[i - 1]
+            vein = along / 3, -(2 * deep + 1) / 6
+            yield label, three.Case(*case, **more, vein_mm=vein, hold_mmhg=hold)
+        elif task == two.TASK:
             yield label, two.Case(*case, **more)
+        elif task == four.TASK:
+            names = "breath_mm", "period_s", "breath_at", "support_n_mm", "lost"
+            more |= zip(names, BREATHS[i - 1], strict=True)
+            yield label, four.Case(*case, **more)
         else:
             yield label, Case(*case)
 
 
 def named(text):
-    if not NAME.fullmatch(text) or text in study.policies():
+    if not NAME.fullmatch(text) or text in study.everyone():
         raise ValueError("Choose a new name of small letters, digits and . _ -")
     return text
 
@@ -63,7 +89,7 @@ def table(folder, agent, cases, version):
     lines = [report.episode(r) for r in found if r]
     return dict(
         task=version["task"],
-        plan=asdict(PLAN),
+        plan=asdict(TASKS[version["task"]].plan),
         profile=version,
         cases={label: asdict(case) for label, case in cases.items()},
         policies=report.summarise(lines),
@@ -71,8 +97,32 @@ def table(folder, agent, cases, version):
     )
 
 
+def tell(label, body, waits):
+    """How a case ended, for the one who runs the simulator."""
+    s = body["summary"]
+    slow = np.percentile(waits, [50, 100]) * 1000.0
+    print(
+        f"{label} {s['verdict']:16s} {s['time_s']:5.1f} s"
+        f" open {s['opened_mm2']:4.1f} mm2"
+        f" {'success' if s['success'] else 'harm' if s['harm'] else '-':7s}"
+        f" answers {slow[0]:.0f} ms, slowest {slow[1]:.0f} ms",
+        file=sys.stderr,
+        flush=True,
+    )
+
+
 def play(
-    folder, agent, cases, labels=None, *, fd, output, task=TASK, timeout=60.0
+    folder,
+    agent,
+    cases,
+    labels=None,
+    *,
+    fd,
+    output,
+    task=TASK,
+    timeout=60.0,
+    make=begin,
+    tell=tell,
 ):
     """All chosen cases that are still missing. Returns the table so far."""
     named(agent)
@@ -90,18 +140,9 @@ def play(
         reel = f"{label}-{agent}.zip"
         study.develop(folder / reel, film)
         study.record(folder, label, case, agent, version, body, [agent], reel)
-        s = body["summary"]
-        slow = np.percentile(waits, [50, 100]) * 1000.0
-        print(
-            f"{label} {s['verdict']:16s} {s['time_s']:5.1f} s"
-            f" open {s['opened_mm2']:4.1f} mm2"
-            f" {'success' if s['success'] else 'harm' if s['harm'] else '-':7s}"
-            f" answers {slow[0]:.0f} ms, slowest {slow[1]:.0f} ms",
-            file=sys.stderr,
-            flush=True,
-        )
+        tell(label, body, waits)
 
-    session(todo, two.begin, keep, fd=fd, output=output, task=task, timeout=timeout)
+    session(todo, make, keep, fd=fd, output=output, task=task, timeout=timeout)
     return table(folder, agent, cases, version)
 
 
@@ -120,7 +161,7 @@ def evaluate(args):
             timeout=args.timeout,
         )
         kind = "practice" if args.practice else "evaluation"
-        kind += "-2" if args.task == two.TASK else ""
+        kind += study.TASKS[args.task].replace(".", "-")
         path = args.folder / f"{args.agent}.{kind}.json"
         path.write_text(json.dumps(body, indent=1, allow_nan=False) + "\n")
         print(report.markdown(body["policies"]))

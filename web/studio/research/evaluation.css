@@ -374,7 +374,8 @@ circle.dot {
 }
 #matrix thead th.ruleName {
   white-space: normal;
-  min-width: 68px;
+  min-width: 60px;
+  padding: 0 4px;
   line-height: 1.25;
   height: 42px;
   word-break: keep-all;

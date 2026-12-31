@@ -31,6 +31,7 @@ from drillbench.studio.bleed import BLIND, GREEN
 from drillbench.studio.branch import Moment
 from drillbench.studio.directives import DIRECTIVES, GRAZE_MM3
 from drillbench.studio.embed import GAPS
+from drillbench.studio.laminotomies import begin, order, recall
 from drillbench.studio.laminotomy import HARM, LATENT_LIMIT, PLAN, judge
 from drillbench.studio.laminotomy import Command, Motion, Report
 from drillbench.studio.laminotomy_stream import CAMERA
@@ -39,7 +40,6 @@ from drillbench.studio.occult import Control
 from . import laminotomy_policy as policy
 from . import laminotomy_report as report
 from . import laminotomy_study as study
-from .laminotomy_film import command
 from .wash_runner import digest
 
 TASK = "l4-laminotomy-check/1"
@@ -434,7 +434,7 @@ def replay(record, chosen):
 
     Returns all rows, the pictures after its end, and how each action ended.
     """
-    env = two.begin(two.recall(record["hidden"]))
+    env = begin(recall(record["hidden"]))
     rows, seen = record["trace"], record["seen"]
     last = max(p.at for p in chosen)
     more, ends, o = [], {}, env.observe()
@@ -449,7 +449,7 @@ def replay(record, chosen):
                 act = Going(p.action, rows[: k + 1], surface(p, record))
                 ends[p] = tried(env, act)
         if k < last:
-            o = env.step(command(rows[min(k + 1, len(rows) - 1)]))
+            o = env.step(order(rows[min(k + 1, len(rows) - 1)]["command"]))
     after = json.loads(json.dumps(env.trace[len(rows) :]))
     return [*rows, *after], more, ends
 

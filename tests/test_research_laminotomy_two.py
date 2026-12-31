@@ -8,6 +8,7 @@ import numpy as np
 
 from drillbench.studio import laminotomy as first
 from drillbench.studio import laminotomy_two as two
+from drillbench.studio.laminotomies import begin, recall
 from drillbench.studio.cloud import MINERAL
 from drillbench.studio.fragments import FragmentLaw
 from drillbench.studio.cut import Layer, Mechanism
@@ -37,7 +38,7 @@ class Cases(unittest.TestCase):
 
     def test_a_stored_case_comes_back_in_its_own_version(self):
         for case in (first.Case(below="dura", seed=4), two.Case(net=3, powder=2.0)):
-            again = two.recall(json.loads(json.dumps(asdict(case))))
+            again = recall(json.loads(json.dumps(asdict(case))))
             self.assertIs(type(again), type(case))
             self.assertEqual(again, case)
 
@@ -98,7 +99,7 @@ class Episode(unittest.TestCase):
     def test_only_the_hidden_side_of_an_episode_differs(self):
         scope, seen = None, []
         for case, flow in ((first.Case(), PressureFlow), (two.Case(), JetFlow)):
-            env = two.begin(case, scope=scope)
+            env = begin(case, scope=scope)
             scope = env._eye.scope
             self.assertIs(type(env.entry.bath.fluid), flow)
             o = env.observe()
