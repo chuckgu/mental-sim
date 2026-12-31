@@ -292,17 +292,20 @@ def simulate(root, job):
 
 
 def run(data, root, groups, workers):
+    schedule(root, workers, [j for j in jobs(data) if j.group in groups], simulate)
+
+
+def schedule(root, workers, tasks, solver):
     if not 1 <= workers <= 5:
         raise ValueError("Use one to five CPU workers")
     root.mkdir(parents=True, exist_ok=True)
-    tasks = [j for j in jobs(data) if j.group in groups]
     if len({j.key for j in tasks}) != len(tasks) or not tasks:
         raise ValueError("No unique work list")
     start = monotonic()
     print("queued", len(tasks), stamp(), flush=True)
     failed = []
     with ProcessPoolExecutor(workers) as pool:
-        batch = {pool.submit(simulate, root, j): j.key for j in tasks}
+        batch = {pool.submit(solver, root, j): j.key for j in tasks}
         for i, done in enumerate(as_completed(batch), 1):
             try:
                 result = "ok" if done.result() else "reuse"

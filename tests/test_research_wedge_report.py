@@ -141,6 +141,10 @@ class Summary(TestCase):
         self.assertEqual(status["0.5/2"]["normal"]["n"], 2)
         self.assertEqual(status["0.5/2"]["normal"]["hit"], 1)
         self.assertEqual(status["0.5/2"]["normal"]["short"], 1)
+        signed = sensitivity(records, signed=True)
+        self.assertEqual(signed["-0.5/2"]["normal"]["short"], 1)
+        self.assertEqual(signed["0.5/2"]["normal"]["hit"], 1)
+        self.assertEqual(signed["0.5/2"]["normal"]["n"], 1)
 
 
 class LocalReceipt(TestCase):
@@ -330,6 +334,70 @@ class HeightReceipts(TestCase):
             tail["results"]["inspect02"]["total_s"] = 7.0
             write()
             self.assertRaisesRegex(ValueError, "clock", audit, root, j)
+
+    def test_archive_checks_same_direction_run_before_mixing_in_drift(self):
+        from scripts.research import wedge_passes as wp
+        from scripts.research.wedge_report import _pass_check
+
+        job = Job("offset", "004-L4-L", "along", Wedge(net=2))
+        trace = np.array(
+            [
+                [0.0, 0.0, -4.2, 1.0, 0.0, 0.0],
+                [0.0, 0.0, -4.45, 2.0, 0.0, 0.0],
+                [0.0, 0.0, -4.50, 3.0, 0.55, 0.55],
+                [0.0, 0.0, -4.95, 4.0, 8.0, 8.0],
+            ]
+        )
+        row = dict(
+            drift_n_s=0.0,
+            alarm_s=3.0,
+            packet_s=3.0,
+            pass_ratio=0.5,
+            reset_mm=wp.level(2) + (0.13 + 0.6 * (0.79 - 0.50)),
+            reason="pass_drop",
+            readings=[
+                asdict(wp.Reading(i + 1, i + 0.5, f, 300))
+                for i, f in enumerate([0.6, 0.10, 0.30])
+            ],
+        )
+        _pass_check(row, "passes", trace, Mount(job.sample), job)
+        self.assertAlmostEqual(row["decision_peak_mm"], 0.15)
+        self.assertRaises(
+            ValueError, _pass_check, row, "passes", trace[:2], Mount(job.sample), job
+        )
+        broken = dict(row, reset_mm=-2)
+        self.assertRaises(
+            ValueError, _pass_check, broken, "passes", trace, Mount(job.sample), job
+        )
+
+    def test_drift_counts_first_pass_misses_false_alarms_and_invalid_reference(self):
+        from scripts.research.wedge_report import force_summary
+        from scripts.research.wedge_passes import Reading
+
+        example = trial()
+
+        def simulated(start, end):
+            return dict(
+                example,
+                drift_n_s=-0.03,
+                readings=[asdict(Reading(k, k - 0.5, 0.02, 300)) for k in (3, 5, 7)],
+                first_s=start,
+                alarm_s=end,
+                packet_s=end,
+            )
+
+        rows = [
+            simulated(6, 7),
+            simulated(3.1, 7),
+            simulated(7.2, 7),
+            simulated(None, 7),
+            simulated(3.2, None),
+        ]
+        d = force_summary(rows)
+        self.assertEqual(
+            [d[k] for k in ("on_pass", "late", "early", "missed", "nonpositive")],
+            [1, 1, 2, 1, 5],
+        )
 
     def test_charged_time_missed_alarm_and_silent_fallback(self):
         a, b, c = trial(), trial(), trial(0.71, 4)
