@@ -11,6 +11,7 @@
 [후궁 과제](LAMINOTOMY.md)의 지시와 판정은 그대로다. 결과는 실제 환자의
 허용 지연이나 임상 동작 기준을 제시하지 않는다.
 
+[같은 경로에서 힘과 출력으로 첫 구멍을 감지하는 실험](BREAKTHROUGH.md) ·
 [2,108건의 결과와 후퇴 대조 기록](../../../benchmarks/breath.json) ·
 [이동 모형](../../../drillbench/studio/breath.py) · [좌표와 일 검산](../../../scripts/research/breath_checks.py) ·
 [비교 실행](../../../scripts/research/breath_study.py) · [집계](../../../scripts/research/breath_report.py) · [CPU 시험](../../../tests/test_research_breath.py)
