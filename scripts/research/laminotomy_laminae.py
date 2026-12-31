@@ -12,12 +12,18 @@ Three ways to lay the layers:
   early   level, but the thin ones begin above the thinnest place of the groove
 
 The first two were compared once more on the CTs of the evaluation, with all else fixed
-before. The third had failed by then.
+before. The third had failed by then. With --wrong the robot believes a tilt and a
+thickness that are off, by OFF each way, on every lamina of both parts. It lays
+
+  tilted  as above
+  wary    the thin layers begin sooner by what a CT may be wrong at one end, and a hole
+          that is too small is cut deeper
 """
 
 from argparse import ArgumentParser
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import asdict, dataclass
+from itertools import product
 import json
 import math
 from multiprocessing import get_context
@@ -41,12 +47,16 @@ from .wedge_study import ranks, sites
 FORMAT = "drillbench.laminotomy-laminae/1"
 WAYS = "level", "tilted", "early"
 TRIED = dict(development=WAYS, evaluation=WAYS[:2])  # by the part of the CTs
+WARY = "tilted", "wary"  # with a CT that is wrong
 THIN_MM = 0.75  # above the inner face, where the thin layers begin
 SEEN_MM2 = 0.2  # smallest hole that ends the search
 DURA_MM, LIGAMENT_MM = GAPS["dura"], GAPS["ligament"]  # behind the inner face
 HALF_MM = 0.5 * float(np.linalg.norm(np.subtract(A, B)))  # of the groove
 PHASES = 0.13, 0.63  # of the breath, at the start
 STEEP_DEG = 12.0
+OFF = 5.0, 0.5  # degrees along the groove and mm of thickness that a CT may be wrong by
+WRONG = [(a * OFF[0], b * OFF[1]) for a, b in product((-1, 1), repeat=2)]
+SPARE_MM = OFF[1] + HALF_MM * math.tan(math.radians(OFF[0]))  # at one end of the groove
 
 
 @dataclass(frozen=True)
@@ -95,6 +105,7 @@ def source(split):
 
 
 def saved(split):
+    """Of a part of the CTs, or "off" for both with a wrong tilt and thickness."""
     return Path(f"benchmarks/laminotomy-laminae-{split}.json")
 
 
@@ -165,15 +176,17 @@ class Bone(laminotomy_four.Laminotomy):
 class Shaped(Looking):
     """The moves of `follow` for a lamina of another thickness and tilt."""
 
-    def __init__(self, bone, place, way):
+    def __init__(self, bone, place, way, off=(0.0, 0.0)):
         super().__init__(("clear", "draw", "release"), LIMITS[laminotomy_four.TASK])
-        self.bone, self.thick = bone, place.thickness_mm
-        across, along = (math.tan(math.radians(a)) for a in place.angles())
-        tilted = way == "tilted"
+        self.bone, self.thick = bone, place.thickness_mm + off[1]
+        across = math.tan(math.radians(place.across_deg))
+        along = math.tan(math.radians(place.along_deg + off[0]))
+        tilted = way in WARY
         self.tilt = along if tilted else 0.0
         self.steep = math.hypot(1.0, along, across) if tilted else 1.0
-        near = HALF_MM * abs(along) if way == "early" else 0.0
-        self.stop = self.thick - THIN_MM - near  # of the thick layers
+        sooner = dict(early=HALF_MM * abs(along), wary=SPARE_MM).get(way, 0.0)
+        self.stop = self.thick - THIN_MM - sooner  # of the thick layers
+        self.fills = way == "wary"  # up to the area that the task asks for
         self.first = None  # reach and opening when a hole is seen for the first time
         self.done = False
 
@@ -237,16 +250,24 @@ class Shaped(Looking):
         yield from self.bulk()
         yield from self.thin(self.limits.open)
         yield from self.inspect()
-        depth = self.bottom + 0.6
+        yield from self.widen(0.6)
+        while self.fills and self.bone.opened_mm2 < PLAN.need_mm2:
+            yield from self.widen(0.3)
+        self.done = True
+
+    def widen(self, deeper):
+        depth = self.bottom + deeper
         yield from self.layer(B, A, depth, 2.0)
         yield from self.layer(A, B, depth, 5.0)
         yield from self.out(5.5, "leave")
-        self.done = True
 
 
-def run(place, way, breath_mm, at):
+def run(place, way, breath_mm, at, off=(0.0, 0.0)):
     bone = Bone(place, breath_mm, at)
-    inner = Shaped(bone, place, way)
+    return play(bone, Shaped(bone, place, way, off))
+
+
+def play(bone, inner):
     act, o = Watching(inner), bone.observe()
     while o.time_s < PLAN.limit_s:
         try:
@@ -255,13 +276,9 @@ def run(place, way, breath_mm, at):
             break
         o = bone.step(command.arm)
     if not inner.done:
-        raise ValueError(f"{place.site} did not finish")
+        raise ValueError("did not finish")
     first_mm, first_mm2 = inner.first
     return dict(
-        asdict(place),
-        way=way,
-        breath_mm=breath_mm,
-        at=at,
         first_mm=round(first_mm, 3),
         first_mm2=round(first_mm2, 2),
         end_mm=round(bone.reach_mm(), 3),
@@ -270,13 +287,27 @@ def run(place, way, breath_mm, at):
     )
 
 
-def attempt(*job):
+def attempt(place, way, breath_mm, at, off=(0.0, 0.0)):
     """A run that does not come to its end counts too."""
+    row = dict(asdict(place), way=way, breath_mm=breath_mm, at=at)
+    if any(off):
+        row.update(off_deg=off[0], off_mm=off[1])
     try:
-        return run(*job)
+        return dict(row, **run(place, way, breath_mm, at, off))
     except ValueError as fault:
-        place, way, breath, at = job
-        return dict(asdict(place), way=way, breath_mm=breath, at=at, failed=str(fault))
+        return dict(row, failed=str(fault))
+
+
+def steepness(row):
+    return abs(row["along_deg"]) >= STEEP_DEG
+
+
+def reached(rows):
+    """Two cells. Runs at the height of the dura at the first hole, and the farthest."""
+    first = [r["first_mm"] for r in rows]
+    if not first:
+        return "|–|–"
+    return f"|{sum(x >= DURA_MM for x in first)}/{len(first)}|{max(first):.2f}"
 
 
 def table(development, evaluation):
@@ -286,32 +317,43 @@ def table(development, evaluation):
     names = dict(level="수평", tilted="기울기대로", early="수평, 얇은 층을 일찍")
     for steep in (True, False):
         for way in WAYS:
-            text += f"|{'12° 이상' if steep else '12° 미만'}|{names[way]}"
-            areas = []
-            for rows in (development, evaluation):
-                some = [
+            parts = [
+                [
                     r
                     for r in rows
-                    if (abs(r["along_deg"]) >= STEEP_DEG) == steep
-                    and r["breath_mm"] > 0.0
-                    and r["way"] == way
+                    if (steepness(r), r["way"]) == (steep, way) and r["breath_mm"] > 0.0
                 ]
-                if some:
-                    first = [r["first_mm"] for r in some]
-                    text += f"|{sum(x >= DURA_MM for x in first)}/{len(some)}"
-                    text += f"|{max(first):.2f}"
-                    areas += [r["opened_mm2"] for r in some]
-                else:
-                    text += "|–|–"
-            text += f"|{min(areas):.1f} 이상|\n"
+                for rows in (development, evaluation)
+            ]
+            text += f"|{'12° 이상' if steep else '12° 미만'}|{names[way]}"
+            text += "".join(map(reached, parts))
+            text += f"|{min(r['opened_mm2'] for r in sum(parts, [])):.1f} 이상|\n"
     return text
 
 
-def save(path, rows, split):
+def slips(rows):
+    """The same for layers along the tilt, by what the robot believed wrongly."""
+    known = [{p.site for p in places(split)} for split in TRIED]
+    names = dict(tilted="그대로", wary="일찍")
+    text = "|CT에서 잘못 읽은 값|얇은 층|개발용: 닿음|최대 mm|평가용: 닿음|최대 mm"
+    text += "|구멍 mm²|시간 s|\n|---|---|---:|---:|---:|---:|---:|---:|\n"
+    for (deg, mm), way in product(WRONG, WARY):
+        belief = deg, mm, way
+        some = [r for r in rows if (r["off_deg"], r["off_mm"], r["way"]) == belief]
+        text += f"|기울기 {deg:+.0f}°, 두께 {mm:+.1f} mm|".replace("-", "−") + names[way]
+        for part in known:
+            text += reached([r for r in some if r["site"] in part])
+        text += f"|{min(r['opened_mm2'] for r in some):.1f} 이상"
+        text += f"|{np.median([r['time_s'] for r in some]):.0f}|\n"
+    return text
+
+
+def save(path, rows, *splits, format=FORMAT):
     """One run per line. The shapes come from public CTs, see CT_LAMINA.md."""
-    key = "site", "way", "breath_mm", "at"
-    rows = sorted(rows, key=lambda r: [r[k] for k in key])
-    head = dict(format=FORMAT, source=source(split).name, license="CC BY-SA 4.0")
+    key = "site", "way", "lens", "see_mm2", "breath_mm", "at", "off_deg", "off_mm"
+    rows = sorted(rows, key=lambda r: [r.get(k, 0.0) for k in key])
+    names = ", ".join(source(split).name for split in splits)
+    head = dict(format=format, source=names, license="CC BY-SA 4.0")
     lines = ",\n".join(json.dumps(r) for r in rows)
     path.write_text(f'{json.dumps(head)[:-1]}, "rows": [\n{lines}\n]}}\n')
 
@@ -326,16 +368,21 @@ def main():
     p.add_argument("--out", type=Path, help="where to write the runs")
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--site", nargs="*", help="only these, as in 034-L4-L")
-    p.add_argument("--breath", nargs="*", type=float, default=[0.0, 1.1, 1.5])
+    p.add_argument("--breath", nargs="*", type=float, help="0, 1.1 and 1.5 mm")
+    p.add_argument("--wrong", action="store_true", help="tilt and thickness are off")
     args = p.parse_args()
     if args.out is None:
-        return print(table(*map(load, TRIED)))
+        return print(slips(load("off")) if args.wrong else table(*map(load, TRIED)))
+    splits = list(TRIED) if args.wrong else [args.split]
+    breaths = args.breath or ([1.5] if args.wrong else [0.0, 1.1, 1.5])
     jobs = [
-        (place, way, breath, at)
-        for breath in args.breath
+        (place, way, breath, at, off)
+        for off in (WRONG if args.wrong else [(0.0, 0.0)])
+        for breath in breaths
         for at in (PHASES if breath else PHASES[:1])
-        for way in TRIED[args.split]
-        for place in places(args.split)
+        for split in splits
+        for way in (WARY if args.wrong else TRIED[split])
+        for place in places(split)
         if not args.site or place.site in args.site
     ]
     rows = []
@@ -343,7 +390,7 @@ def main():
         for done in as_completed([pool.submit(attempt, *job) for job in jobs]):
             rows.append(done.result())
             print(json.dumps(rows[-1]), flush=True)
-    save(args.out, rows, args.split)
+    save(args.out, rows, *splits)
 
 
 if __name__ == "__main__":

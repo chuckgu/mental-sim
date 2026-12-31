@@ -47,6 +47,39 @@ class Shapes(unittest.TestCase):
             steep = place.sample().normals[1, 2]
             self.assertAlmostEqual(np.ptp(level), 3.0 * tilt * steep, places=6)
 
+    def test_a_wrong_tilt_leaves_that_much_slope(self):
+        """What the robot believes moves its layers, never the bone."""
+        for place in laminae.places():
+            wedge = place.sample()
+            for off in laminae.WRONG:
+                act = laminae.Shaped(None, place, "tilted", off)
+                act.surface, depth = 0.0, place.thickness_mm + off[1]
+                over = [
+                    act.lay(xy, depth) - wedge.heights(xy[0], xy[1])[1] for xy in (A, B)
+                ]
+                angles = place.along_deg, place.along_deg + off[0]
+                true, believed = np.tan(np.radians(angles))
+                length = np.linalg.norm(np.subtract(B, A))
+                self.assertAlmostEqual(over[1] - over[0], length * (believed - true))
+
+    def test_wary_thick_layers_stay_in_the_bone_for_every_wrong_belief(self):
+        """There is bone for a few thin layers, also at the worse end."""
+        found = [p for split in laminae.TRIED for p in laminae.places(split)]
+        for place in found:
+            for off in laminae.WRONG:
+                left = {}
+                for way in laminae.WARY:
+                    act = laminae.Shaped(None, place, way, off)
+                    act.surface, wedge = 0.0, place.sample()
+                    left[way] = min(
+                        (act.lay(xy, act.stop) - wedge.heights(xy[0], xy[1])[1])
+                        * wedge.normals[1, 2]
+                        - RADIUS
+                        for xy in (A, B)
+                    )
+                self.assertGreater(left["tilted"], 0.0)
+                self.assertGreater(left["wary"], max(0.45, left["tilted"] + 0.45))
+
     def test_early_thin_layers_begin_above_the_thinnest_place(self):
         for place in laminae.places():
             act = laminae.Shaped(None, place, "early")
@@ -77,9 +110,30 @@ class Saved(unittest.TestCase):
         a, b = ({p.site for p in laminae.places(split)} for split in laminae.TRIED)
         self.assertEqual((len(a), len(b), len(a & b)), (14, 8, 0))
 
-    def test_the_document_shows_this_table(self):
-        text = Path("docs/product/research/LAMINOTOMY-4.md").read_text()
+    def test_every_wrong_belief_met_every_lamina(self):
+        data = json.loads(laminae.saved("off").read_text())
+        found = [p for split in laminae.TRIED for p in laminae.places(split)]
+        key = [
+            (r["site"], r["way"], r["at"], r["off_deg"], r["off_mm"])
+            for r in data["rows"]
+        ]
+        self.assertEqual(len(set(key)), len(key))
+        every = {
+            (p.site, way, at, *off)
+            for p in found
+            for way in laminae.WARY
+            for at in laminae.PHASES
+            for off in laminae.WRONG
+        }
+        self.assertEqual(set(key), every)
+        self.assertEqual({r["breath_mm"] for r in data["rows"]}, {1.5})
+
+    def test_the_documents_show_these_tables(self):
+        docs = Path("docs/product/research")
+        text = (docs / "LAMINOTOMY-4.md").read_text()
         self.assertIn(laminae.table(*map(laminae.load, laminae.TRIED)), text)
+        text = (docs / "TILT.md").read_text()
+        self.assertIn(laminae.slips(laminae.load("off")), text)
 
 
 if __name__ == "__main__":
