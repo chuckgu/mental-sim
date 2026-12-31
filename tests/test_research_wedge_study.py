@@ -152,3 +152,17 @@ class Protocol(TestCase):
         )
         with self.assertRaises(ValueError):
             ws.height_names(receipt, j, dict(cfg, controller="future"))
+
+    def test_only_the_shaft_radius_from_the_water_solver_enters_the_cut_hash(self):
+        from unittest.mock import patch
+        from drillbench.studio import current
+        from scripts.research import wedge_study as study
+
+        self.assertNotIn("drillbench/studio/current.py", study.MECHANICS)
+        self.addCleanup(stamp.cache_clear)
+        initial = stamp()
+        with patch.object(current, "SHAFT", current.SHAFT + 0.01):
+            stamp.cache_clear()
+            self.assertNotEqual(stamp(), initial)
+        stamp.cache_clear()
+        self.assertEqual(stamp(), initial)

@@ -44,7 +44,6 @@ MECHANICS = (
     "drillbench/studio/" + p + ".py"
     for p in (
         "actuation",
-        "current",
         "sweep",
         "servo",
         "milling",
@@ -65,7 +64,12 @@ MECHANICS = (
 
 @lru_cache(maxsize=1)
 def stamp():
+    # The dry collision checks read only the shaft radius from the fluid model.
+    from drillbench.studio.current import SHAFT
+
     digest = sha256()
+    digest.update(b"drillbench.studio.current.SHAFT\0")
+    digest.update(float(SHAFT).hex().encode("ascii"))
     for path in MECHANICS:
         digest.update(path.encode())
         digest.update(sha256(Path(path).read_bytes()).digest())

@@ -473,3 +473,36 @@ class WedgeRecords(unittest.TestCase):
                 for r in rows
             )
             self.assertEqual(actual, expected)
+
+    def test_score_the_nine_placements_per_site_before_the_sign_test(self):
+        from collections import Counter, defaultdict
+        from math import comb
+
+        wins = defaultdict(Counter)
+        for entry in self.cuts["evaluation"]["traces"]:
+            row = entry["results"]
+            if "passes" not in row:
+                continue
+            counts = wins[entry["job"]["site"]]
+            counts["attempts"] += 1
+            for key in ("passes", "inspect10", "along", "anchor"):
+                score = row[key]
+                counts[key] += int(
+                    score["area_mm2"] + 1e-9 >= 8 and score["end_peak_mm"] < 0.6
+                )
+        self.assertEqual(len(wins), 8)
+        self.assertEqual({r["attempts"] for r in wins.values()}, {9})
+        self.assertEqual(sum(r["passes"] for r in wins.values()), 55)
+        for key, expected in (
+            ("inspect10", (7, 1, 0, 0.015625)),
+            ("along", (8, 0, 0, 0.0078125)),
+            ("anchor", (7, 0, 1, 0.0703125)),
+        ):
+            delta = [r["passes"] - r[key] for r in wins.values()]
+            better, worse = sum(d > 0 for d in delta), sum(d < 0 for d in delta)
+            n = better + worse
+            # Two-sided exact sign test, conditional on the non-ties.
+            p = min(
+                1.0, 2 * sum(comb(n, i) for i in range(min(better, worse) + 1)) / 2**n
+            )
+            self.assertEqual((better, delta.count(0), worse, p), expected)
