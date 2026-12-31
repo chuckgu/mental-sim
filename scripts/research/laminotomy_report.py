@@ -73,11 +73,11 @@ def episode(record):
     )
 
 
-def collect(folder):
-    """All episodes of the design, which must come from one version of the code."""
+def collect(folder, names=None):
+    """All episodes of these policies, which must come from one version of the code."""
     lines, versions = [], {}
     for label, _ in study.cases():
-        for name in study.policies():
+        for name in names or study.policies():
             record = json.loads((folder / f"{label}-{name}.json").read_text())
             versions[digest(record["profile"])] = record["profile"]
             lines.append(episode(record))
@@ -154,8 +154,14 @@ def main():
     p = ArgumentParser(description=__doc__)
     p.add_argument("folder", type=Path)
     p.add_argument("--out", type=Path)
+    p.add_argument(
+        "--policy",
+        nargs="*",
+        choices=list(study.policies()),
+        help="policies that met every case so far, all by default",
+    )
     args = p.parse_args()
-    lines, version = collect(args.folder)
+    lines, version = collect(args.folder, args.policy)
     table = summarise(lines)
     if args.out:
         body = dict(

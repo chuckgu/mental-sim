@@ -1,9 +1,11 @@
 from dataclasses import replace
 from itertools import combinations
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
+from unittest import mock
 from zipfile import ZipFile
 
 import cv2 as cv
@@ -79,6 +81,26 @@ class Repeating(unittest.TestCase):
         for found in ({**good, first: "?"}, {first: good[first]}):
             with self.assertRaisesRegex(ValueError, "whole sample"):
                 repeat.note(table, found, dict(code="two"))
+
+
+class Collecting(unittest.TestCase):
+    def test_a_policy_is_published_only_after_every_case(self):
+        labels = [label for label, _ in study.cases()]
+        with (
+            TemporaryDirectory() as folder,
+            mock.patch.object(report, "episode", lambda record: record),
+        ):
+            folder = Path(folder)
+            for name in ("stop", "careful"):
+                for label in labels[: 17 if name == "careful" else 18]:
+                    body = dict(case=label, policy=name, profile=dict(code="one"))
+                    (folder / f"{label}-{name}.json").write_text(json.dumps(body))
+            lines, version = report.collect(folder, ["stop"])
+            self.assertEqual([x["case"] for x in lines], labels)
+            self.assertEqual(version, dict(code="one"))
+            for names in (["stop", "careful"], None):
+                with self.assertRaises(FileNotFoundError):
+                    report.collect(folder, names)
 
 
 class Looking(unittest.TestCase):
