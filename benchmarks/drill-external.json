@@ -1,0 +1,1409 @@
+{
+  "profile": {
+    "engine": "atlas-l4-m1/2",
+    "task": "l4-milling/2",
+    "sources": "a5b68f47ac6e45c6eface313c62b2da9edd35ea9fde601e20440c4eeb5a9cac3",
+    "film": "6b365d7b2c72c0da9d49df33bd4d93c59e11a3ff1937da83cb9b1a4aac30b033",
+    "thermal_solver": "53887319221c5d66f8fd010946a9dceede87619ed390273983282debd2628074"
+  },
+  "rows": [
+    {
+      "tool": "fluted",
+      "sensor": "under",
+      "config": {
+        "bath": {
+          "surface_w_m2k": 10.0,
+          "volume_ml": 0.0,
+          "flow_ml_min": 0,
+          "inlet_c": 23.0,
+          "after_w_m2k": null
+        },
+        "bone": 0.05,
+        "other_to_water": 0.0,
+        "free_water": 0.05,
+        "initial_c": 23.0,
+        "heat_scale": 1.0
+      },
+      "end_s": 15.036000000000007,
+      "residual_mm": 0.0,
+      "ledger": {
+        "input_j": 116.41281190585856,
+        "chips_j": 3.963634998572992,
+        "vapor_j": 0.0008450029720471786,
+        "tool_j": 110.59217131056631,
+        "to_air_j": 0.07256146222250807,
+        "to_water_j": 0.0,
+        "effluent_j": 0.0,
+        "water_j": 0.0,
+        "bulk_c": 23.0,
+        "contact_max_c": 457.21263343895225,
+        "stored_j": 1.7835991315252324,
+        "to_bone_j": 5.820640595292929,
+        "to_burr_j": 110.59217131056563,
+        "burr_to_water_j": 0.0,
+        "wall_j": 0.07256146222250807,
+        "bone_error_j": 1.4921397450962104e-13,
+        "water_error_j": 0.0,
+        "error_j": -5.400124791776761e-13
+      },
+      "opened": true,
+      "depths": [
+        {
+          "target_mm": 2.0,
+          "time_s": 10.036729542260078,
+          "lower_c": 23.020974393031704
+        },
+        {
+          "target_mm": 1.0,
+          "time_s": 12.259764088733375,
+          "lower_c": 23.378310162339364
+        },
+        {
+          "target_mm": 0.5,
+          "time_s": 13.958640853310715,
+          "lower_c": 27.790570333095385
+        }
+      ],
+      "lower_peak_c": 77.95167741162467,
+      "lower_end_c": 68.80591382258987,
+      "every_10_s_c": [
+        23.020135621671432
+      ]
+    },
+    {
+      "tool": "fluted",
+      "sensor": "under",
+      "config": {
+        "bath": {
+          "surface_w_m2k": 10.0,
+          "volume_ml": 0.0,
+          "flow_ml_min": 0,
+          "inlet_c": 23.0,
+          "after_w_m2k": null
+        },
+        "bone": 0.15,
+        "other_to_water": 0.0,
+        "free_water": 0.05,
+        "initial_c": 23.0,
+        "heat_scale": 1.0
+      },
+      "end_s": 15.036000000000007,
+      "residual_mm": 0.0,
+      "ledger": {
+        "input_j": 116.41281190585856,
+        "chips_j": 10.944032275309839,
+        "vapor_j": 1.3727317606377463,
+        "tool_j": 98.95089011998017,
+        "to_air_j": 0.19934176942176507,
+        "to_water_j": 0.0,
+        "effluent_j": 0.0,
+        "water_j": 0.0,
+        "bulk_c": 23.0,
+        "contact_max_c": 1306.2884548472603,
+        "stored_j": 4.945815980509391,
+        "to_bone_j": 17.461921785878783,
+        "to_burr_j": 98.95089011997977,
+        "burr_to_water_j": 0.0,
+        "wall_j": 0.19934176942176507,
+        "bone_error_j": 4.263256414560601e-14,
+        "water_error_j": 0.0,
+        "error_j": -3.552713678800501e-13
+      },
+      "opened": true,
+      "depths": [
+        {
+          "target_mm": 2.0,
+          "time_s": 10.036729542260078,
+          "lower_c": 23.06134673147757
+        },
+        {
+          "target_mm": 1.0,
+          "time_s": 12.259764088733375,
+          "lower_c": 24.128080259844257
+        },
+        {
+          "target_mm": 0.5,
+          "time_s": 13.958640853310715,
+          "lower_c": 37.210170514968944
+        }
+      ],
+      "lower_peak_c": 162.82764121415923,
+      "lower_end_c": 135.6802578235124,
+      "every_10_s_c": [
+        23.05887275945001
+      ]
+    },
+    {
+      "tool": "fluted",
+      "sensor": "under",
+      "config": {
+        "bath": {
+          "surface_w_m2k": 10.0,
+          "volume_ml": 0.0,
+          "flow_ml_min": 0,
+          "inlet_c": 23.0,
+          "after_w_m2k": null
+        },
+        "bone": 0.3,
+        "other_to_water": 0.0,
+        "free_water": 0.05,
+        "initial_c": 23.0,
+        "heat_scale": 1.0
+      },
+      "end_s": 15.036000000000007,
+      "residual_mm": 0.0,
+      "ledger": {
+        "input_j": 116.41281190585856,
+        "chips_j": 20.35430845610671,
+        "vapor_j": 5.084595812128354,
+        "tool_j": 81.48896833410177,
+        "to_air_j": 0.3751731563978611,
+        "to_water_j": 0.0,
+        "effluent_j": 0.0,
+        "water_j": 0.0,
+        "bulk_c": 23.0,
+        "contact_max_c": 2612.2781530440825,
+        "stored_j": 9.109766147124919,
+        "to_bone_j": 34.923843571757565,
+        "to_burr_j": 81.48896833410099,
+        "burr_to_water_j": 0.0,
+        "wall_j": 0.3751731563978611,
+        "bone_error_j": -2.7711166694643907e-13,
+        "water_error_j": 0.0,
+        "error_j": -1.0516032489249483e-12
+      },
+      "opened": true,
+      "depths": [
+        {
+          "target_mm": 2.0,
+          "time_s": 10.036729542260078,
+          "lower_c": 23.11488713097742
+        },
+        {
+          "target_mm": 1.0,
+          "time_s": 12.259764088733375,
+          "lower_c": 25.173587120692858
+        },
+        {
+          "target_mm": 0.5,
+          "time_s": 13.958640853310715,
+          "lower_c": 47.33810995672653
+        }
+      ],
+      "lower_peak_c": 313.46784461872574,
+      "lower_end_c": 259.4329296257714,
+      "every_10_s_c": [
+        23.11016349164251
+      ]
+    },
+    {
+      "tool": "fluted",
+      "sensor": "under",
+      "config": {
+        "bath": {
+          "surface_w_m2k": 3103.487846969997,
+          "volume_ml": 2.0,
+          "flow_ml_min": 3,
+          "inlet_c": 23.0,
+          "after_w_m2k": null
+        },
+        "bone": 0.05,
+        "other_to_water": 1.0,
+        "free_water": 0.05,
+        "initial_c": 23.0,
+        "heat_scale": 1.0
+      },
+      "end_s": 15.036000000000007,
+      "residual_mm": 0.0,
+      "ledger": {
+        "input_j": 116.41281190585856,
+        "chips_j": 3.2934503948451965,
+        "vapor_j": 0.0001378848435455985,
+        "tool_j": 0.0,
+        "to_air_j": 0.0,
+        "to_water_j": 109.55749137872647,
+        "effluent_j": 18.59677309493001,
+        "water_j": 90.9607182837962,
+        "bulk_c": 33.9513854649915,
+        "contact_max_c": 430.77878275500996,
+        "stored_j": 3.561732247443636,
+        "to_bone_j": 5.820640595292929,
+        "to_burr_j": 110.59217131056563,
+        "burr_to_water_j": 110.59217131056563,
+        "wall_j": -1.0346799318391646,
+        "bone_error_j": -2.8421709430404007e-13,
+        "water_error_j": 2.5934809855243657e-13,
+        "error_j": -2.842170943040401e-14
+      },
+      "opened": true,
+      "depths": [
+        {
+          "target_mm": 2.0,
+          "time_s": 10.036729542260078,
+          "lower_c": 23.021837864375662
+        },
+        {
+          "target_mm": 1.0,
+          "time_s": 12.259764088733375,
+          "lower_c": 23.47622097119615
+        },
+        {
+          "target_mm": 0.5,
+          "time_s": 13.958640853310715,
+          "lower_c": 27.355084477067454
+        }
+      ],
+      "lower_peak_c": 63.43496095952656,
+      "lower_end_c": 55.99164442981185,
+      "every_10_s_c": [
+        23.020699407081565
+      ]
+    },
+    {
+      "tool": "fluted",
+      "sensor": "under",
+      "config": {
+        "bath": {
+          "surface_w_m2k": 3103.487846969997,
+          "volume_ml": 2.0,
+          "flow_ml_min": 3,
+          "inlet_c": 23.0,
+          "after_w_m2k": null
+        },
+        "bone": 0.15,
+        "other_to_water": 1.0,
+        "free_water": 0.05,
+        "initial_c": 23.0,
+        "heat_scale": 1.0
+      },
+      "end_s": 15.036000000000007,
+      "residual_mm": 0.0,
+      "ledger": {
+        "input_j": 116.41281190585856,
+        "chips_j": 8.050664167603637,
+        "vapor_j": 0.048620972451320695,
+        "tool_j": 0.0,
+        "to_air_j": 0.0,
+        "to_water_j": 104.15183390316918,
+        "effluent_j": 17.668858834513244,
+        "water_j": 86.4829750686565,
+        "bulk_c": 33.41227921245237,
+        "contact_max_c": 1241.3220516117208,
+        "stored_j": 4.161692862634579,
+        "to_bone_j": 17.461921785878783,
+        "to_burr_j": 98.95089011997977,
+        "burr_to_water_j": 98.95089011997977,
+        "wall_j": 5.200943783189402,
+        "bone_error_j": -1.5631940186722204e-13,
+        "water_error_j": -5.684341886080801e-13,
+        "error_j": -7.247535904753022e-13
+      },
+      "opened": true,
+      "depths": [
+        {
+          "target_mm": 2.0,
+          "time_s": 10.036729542260078,
+          "lower_c": 23.03970773515326
+        },
+        {
+          "target_mm": 1.0,
+          "time_s": 12.259764088733375,
+          "lower_c": 23.808748601545787
+        },
+        {
+          "target_mm": 0.5,
+          "time_s": 13.958640853310715,
+          "lower_c": 32.661650619837296
+        }
+      ],
+      "lower_peak_c": 114.87084221649222,
+      "lower_end_c": 97.50318494937258,
+      "every_10_s_c": [
+        23.037837193974113
+      ]
+    },
+    {
+      "tool": "fluted",
+      "sensor": "under",
+      "config": {
+        "bath": {
+          "surface_w_m2k": 3103.487846969997,
+          "volume_ml": 2.0,
+          "flow_ml_min": 3,
+          "inlet_c": 23.0,
+          "after_w_m2k": null
+        },
+        "bone": 0.3,
+        "other_to_water": 1.0,
+        "free_water": 0.05,
+        "initial_c": 23.0,
+        "heat_scale": 1.0
+      },
+      "end_s": 15.036000000000007,
+      "residual_mm": 0.0,
+      "ledger": {
+        "input_j": 116.41281190585856,
+        "chips_j": 13.67878078427299,
+        "vapor_j": 3.0061881980576706,
+        "tool_j": 0.0,
+        "to_air_j": 0.0,
+        "to_water_j": 94.9045640008625,
+        "effluent_j": 16.070433252932858,
+        "water_j": 78.83413074792975,
+        "bulk_c": 32.49138232313095,
+        "contact_max_c": 2457.1150089035505,
+        "stored_j": 4.823278922665592,
+        "to_bone_j": 34.923843571757565,
+        "to_burr_j": 81.48896833410099,
+        "burr_to_water_j": 81.48896833410099,
+        "wall_j": 13.415595666761519,
+        "bone_error_j": -2.0605739337042905e-13,
+        "water_error_j": -9.947598300641403e-14,
+        "error_j": -2.984279490192421e-13
+      },
+      "opened": true,
+      "depths": [
+        {
+          "target_mm": 2.0,
+          "time_s": 10.036729542260078,
+          "lower_c": 23.064689937442413
+        },
+        {
+          "target_mm": 1.0,
+          "time_s": 12.259764088733375,
+          "lower_c": 24.309778175357835
+        },
+        {
+          "target_mm": 0.5,
+          "time_s": 13.958640853310715,
+          "lower_c": 40.60272846695715
+        }
+      ],
+      "lower_peak_c": 214.65795311704036,
+      "lower_end_c": 170.09275101782822,
+      "every_10_s_c": [
+        23.06176612302839
+      ]
+    },
+    {
+      "tool": "fluted",
+      "sensor": "under",
+      "config": {
+        "bath": {
+          "surface_w_m2k": 3103.487846969997,
+          "volume_ml": 2.0,
+          "flow_ml_min": 9,
+          "inlet_c": 23.0,
+          "after_w_m2k": null
+        },
+        "bone": 0.05,
+        "other_to_water": 1.0,
+        "free_water": 0.05,
+        "initial_c": 23.0,
+        "heat_scale": 1.0
+      },
+      "end_s": 15.036000000000007,
+      "residual_mm": 0.0,
+      "ledger": {
+        "input_j": 116.41281190585856,
+        "chips_j": 3.121869957508939,
+        "vapor_j": 0.00013111329922191098,
+        "tool_j": 0.0,
+        "to_air_j": 0.0,
+        "to_water_j": 110.52156586197827,
+        "effluent_j": 44.503044484078195,
+        "water_j": 66.01852137790027,
+        "bulk_c": 30.948423111418663,
+        "contact_max_c": 430.6658735792993,
+        "stored_j": 2.769244973072568,
+        "to_bone_j": 5.820640595292929,
+        "to_burr_j": 110.59217131056563,
+        "burr_to_water_j": 110.59217131056563,
+        "wall_j": -0.07060544858735796,
+        "bone_error_j": -4.4231285301066237e-13,
+        "water_error_j": -1.9184653865522705e-13,
+        "error_j": -6.394884621840902e-13
+      },
+      "opened": true,
+      "depths": [
+        {
+          "target_mm": 2.0,
+          "time_s": 10.036729542260078,
+          "lower_c": 23.019994996489018
+        },
+        {
+          "target_mm": 1.0,
+          "time_s": 12.259764088733375,
+          "lower_c": 23.406763605129946
+        },
+        {
+          "target_mm": 0.5,
+          "time_s": 13.958640853310715,
+          "lower_c": 26.912579092363746
+        }
+      ],
+      "lower_peak_c": 61.61904040185085,
+      "lower_end_c": 54.19050013690308,
+      "every_10_s_c": [
+        23.018987301658324
+      ]
+    },
+    {
+      "tool": "fluted",
+      "sensor": "under",
+      "config": {
+        "bath": {
+          "surface_w_m2k": 3103.487846969997,
+          "volume_ml": 2.0,
+          "flow_ml_min": 9,
+          "inlet_c": 23.0,
+          "after_w_m2k": null
+        },
+        "bone": 0.15,
+        "other_to_water": 1.0,
+        "free_water": 0.05,
+        "initial_c": 23.0,
+        "heat_scale": 1.0
+      },
+      "end_s": 15.036000000000007,
+      "residual_mm": 0.0,
+      "ledger": {
+        "input_j": 116.41281190585856,
+        "chips_j": 7.891624544547035,
+        "vapor_j": 0.04462956077740256,
+        "tool_j": 0.0,
+        "to_air_j": 0.0,
+        "to_water_j": 105.0678104461979,
+        "effluent_j": 42.2971099890577,
+        "water_j": 62.77070045714049,
+        "bulk_c": 30.557395649283503,
+        "contact_max_c": 1241.2162328279182,
+        "stored_j": 3.40874735433672,
+        "to_bone_j": 17.461921785878783,
+        "to_burr_j": 98.95089011997977,
+        "burr_to_water_j": 98.95089011997977,
+        "wall_j": 6.116920326218121,
+        "bone_error_j": -4.973799150320701e-13,
+        "water_error_j": -2.984279490192421e-13,
+        "error_j": -7.958078640513122e-13
+      },
+      "opened": true,
+      "depths": [
+        {
+          "target_mm": 2.0,
+          "time_s": 10.036729542260078,
+          "lower_c": 23.037964023770755
+        },
+        {
+          "target_mm": 1.0,
+          "time_s": 12.259764088733375,
+          "lower_c": 23.742821451098255
+        },
+        {
+          "target_mm": 0.5,
+          "time_s": 13.958640853310715,
+          "lower_c": 32.2414686017597
+        }
+      ],
+      "lower_peak_c": 112.42974594302528,
+      "lower_end_c": 97.3675431192218,
+      "every_10_s_c": [
+        23.03621734776487
+      ]
+    },
+    {
+      "tool": "fluted",
+      "sensor": "under",
+      "config": {
+        "bath": {
+          "surface_w_m2k": 3103.487846969997,
+          "volume_ml": 2.0,
+          "flow_ml_min": 9,
+          "inlet_c": 23.0,
+          "after_w_m2k": null
+        },
+        "bone": 0.3,
+        "other_to_water": 1.0,
+        "free_water": 0.05,
+        "initial_c": 23.0,
+        "heat_scale": 1.0
+      },
+      "end_s": 15.036000000000007,
+      "residual_mm": 0.0,
+      "ledger": {
+        "input_j": 116.41281190585856,
+        "chips_j": 13.547476403131235,
+        "vapor_j": 2.974215187098387,
+        "tool_j": 0.0,
+        "to_air_j": 0.0,
+        "to_water_j": 95.7480201427819,
+        "effluent_j": 38.50040489743899,
+        "water_j": 57.247615245343354,
+        "bulk_c": 29.89243349582215,
+        "contact_max_c": 2457.0206634588903,
+        "stored_j": 4.143100172847369,
+        "to_bone_j": 34.923843571757565,
+        "to_burr_j": 81.48896833410099,
+        "burr_to_water_j": 81.48896833410099,
+        "wall_j": 14.259051808680908,
+        "bone_error_j": -3.339550858072471e-13,
+        "water_error_j": -4.476419235288631e-13,
+        "error_j": -7.673861546209082e-13
+      },
+      "opened": true,
+      "depths": [
+        {
+          "target_mm": 2.0,
+          "time_s": 10.036729542260078,
+          "lower_c": 23.06312089538635
+        },
+        {
+          "target_mm": 1.0,
+          "time_s": 12.259764088733375,
+          "lower_c": 24.254622561899097
+        },
+        {
+          "target_mm": 0.5,
+          "time_s": 13.958640853310715,
+          "lower_c": 40.265347250146256
+        }
+      ],
+      "lower_peak_c": 213.18233261579883,
+      "lower_end_c": 168.61468678924084,
+      "every_10_s_c": [
+        23.06030878201174
+      ]
+    },
+    {
+      "tool": "fluted",
+      "sensor": "top",
+      "config": {
+        "bath": {
+          "surface_w_m2k": 10.0,
+          "volume_ml": 0.0,
+          "flow_ml_min": 0,
+          "inlet_c": 22.0,
+          "after_w_m2k": null
+        },
+        "bone": 0.05,
+        "other_to_water": 0.0,
+        "free_water": 0.05,
+        "initial_c": 22.0,
+        "heat_scale": 1.0
+      },
+      "end_s": 1.9500000000000006,
+      "residual_mm": 5.259760555030809,
+      "ledger": {
+        "input_j": 10.769525098809195,
+        "chips_j": 0.32296545615218064,
+        "vapor_j": 0.0,
+        "tool_j": 10.231048843868733,
+        "to_air_j": 0.0024093172545506694,
+        "to_water_j": 0.0,
+        "effluent_j": 0.0,
+        "water_j": 0.0,
+        "bulk_c": 22.0,
+        "contact_max_c": 91.75296076314656,
+        "stored_j": 0.21310148153372946,
+        "to_bone_j": 0.5384762549404598,
+        "to_burr_j": 10.231048843868734,
+        "burr_to_water_j": 0.0,
+        "wall_j": 0.0024093172545506694,
+        "bone_error_j": -9.992007221626409e-16,
+        "water_error_j": 0.0,
+        "error_j": 1.7763568394002505e-15
+      },
+      "outer_peak_c": 58.74227738562488,
+      "rise_c": 36.74227738562488,
+      "above_camera_span": false,
+      "probe_end_c": 22.243911739794335
+    },
+    {
+      "tool": "fluted",
+      "sensor": "top",
+      "config": {
+        "bath": {
+          "surface_w_m2k": 10.0,
+          "volume_ml": 0.0,
+          "flow_ml_min": 0,
+          "inlet_c": 22.0,
+          "after_w_m2k": null
+        },
+        "bone": 0.15,
+        "other_to_water": 0.0,
+        "free_water": 0.05,
+        "initial_c": 22.0,
+        "heat_scale": 1.0
+      },
+      "end_s": 1.9500000000000006,
+      "residual_mm": 5.259760555030809,
+      "ledger": {
+        "input_j": 10.769525098809195,
+        "chips_j": 0.9306104936770053,
+        "vapor_j": 0.04831619734305266,
+        "tool_j": 9.15409633398782,
+        "to_air_j": 0.0070788111849506745,
+        "to_water_j": 0.0,
+        "effluent_j": 0.0,
+        "water_j": 0.0,
+        "bulk_c": 22.0,
+        "contact_max_c": 229.92530539029877,
+        "stored_j": 0.629423262616379,
+        "to_bone_j": 1.6154287648213792,
+        "to_burr_j": 9.154096333987816,
+        "burr_to_water_j": 0.0,
+        "wall_j": 0.0070788111849506745,
+        "bone_error_j": -8.43769498715119e-15,
+        "water_error_j": 0.0,
+        "error_j": -1.2434497875801753e-14
+      },
+      "outer_peak_c": 128.0915663164701,
+      "rise_c": 106.09156631647011,
+      "above_camera_span": true,
+      "probe_end_c": 22.719578036153724
+    },
+    {
+      "tool": "fluted",
+      "sensor": "top",
+      "config": {
+        "bath": {
+          "surface_w_m2k": 10.0,
+          "volume_ml": 0.0,
+          "flow_ml_min": 0,
+          "inlet_c": 22.0,
+          "after_w_m2k": null
+        },
+        "bone": 0.3,
+        "other_to_water": 0.0,
+        "free_water": 0.05,
+        "initial_c": 22.0,
+        "heat_scale": 1.0
+      },
+      "end_s": 1.9500000000000006,
+      "residual_mm": 5.259760555030809,
+      "ledger": {
+        "input_j": 10.769525098809195,
+        "chips_j": 1.592842405652506,
+        "vapor_j": 0.5437363895889732,
+        "tool_j": 7.538667569166441,
+        "to_air_j": 0.012438060987192395,
+        "to_water_j": 0.0,
+        "effluent_j": 0.0,
+        "water_j": 0.0,
+        "bulk_c": 22.0,
+        "contact_max_c": 410.9204619312324,
+        "stored_j": 1.0818406734140913,
+        "to_bone_j": 3.2308575296427584,
+        "to_burr_j": 7.538667569166436,
+        "burr_to_water_j": 0.0,
+        "wall_j": 0.012438060987192395,
+        "bone_error_j": -4.440892098500626e-15,
+        "water_error_j": 0.0,
+        "error_j": -8.881784197001252e-15
+      },
+      "outer_peak_c": 230.22458732944548,
+      "rise_c": 208.22458732944548,
+      "above_camera_span": true,
+      "probe_end_c": 23.33319187933677
+    },
+    {
+      "tool": "fluted",
+      "sensor": "top",
+      "config": {
+        "bath": {
+          "surface_w_m2k": 3103.487846969997,
+          "volume_ml": 2.0,
+          "flow_ml_min": 150,
+          "inlet_c": 22.0,
+          "after_w_m2k": null
+        },
+        "bone": 0.05,
+        "other_to_water": 1.0,
+        "free_water": 0.05,
+        "initial_c": 22.0,
+        "heat_scale": 1.0
+      },
+      "end_s": 1.9500000000000006,
+      "residual_mm": 5.259760555030809,
+      "ledger": {
+        "input_j": 10.769525098809195,
+        "chips_j": 0.2303599524348162,
+        "vapor_j": 0.0,
+        "tool_j": 0.0,
+        "to_air_j": 0.0,
+        "to_water_j": 10.412769044638344,
+        "effluent_j": 6.200511272363338,
+        "water_j": 4.212257772274998,
+        "bulk_c": 22.507142637090492,
+        "contact_max_c": 71.37053231527726,
+        "stored_j": 0.12639610173603683,
+        "to_bone_j": 0.5384762549404598,
+        "to_burr_j": 10.231048843868734,
+        "burr_to_water_j": 10.231048843868734,
+        "wall_j": 0.18172020076960926,
+        "bone_error_j": -2.4424906541753444e-15,
+        "water_error_j": 7.993605777301127e-15,
+        "error_j": 7.105427357601002e-15
+      },
+      "outer_peak_c": 39.430517953378185,
+      "rise_c": 17.430517953378185,
+      "above_camera_span": false,
+      "probe_end_c": 22.149544738726703
+    },
+    {
+      "tool": "fluted",
+      "sensor": "top",
+      "config": {
+        "bath": {
+          "surface_w_m2k": 3103.487846969997,
+          "volume_ml": 2.0,
+          "flow_ml_min": 150,
+          "inlet_c": 22.0,
+          "after_w_m2k": null
+        },
+        "bone": 0.15,
+        "other_to_water": 1.0,
+        "free_water": 0.05,
+        "initial_c": 22.0,
+        "heat_scale": 1.0
+      },
+      "end_s": 1.9500000000000006,
+      "residual_mm": 5.259760555030809,
+      "ledger": {
+        "input_j": 10.769525098809195,
+        "chips_j": 0.6852265027380455,
+        "vapor_j": 0.0008913007352779715,
+        "tool_j": 0.0,
+        "to_air_j": 0.0,
+        "to_water_j": 9.774722921601958,
+        "effluent_j": 5.806582318763402,
+        "water_j": 3.9681406028385453,
+        "bulk_c": 22.477751694807253,
+        "contact_max_c": 168.15063793509609,
+        "stored_j": 0.30868437373393753,
+        "to_bone_j": 1.6154287648213792,
+        "to_burr_j": 9.154096333987816,
+        "burr_to_water_j": 9.154096333987816,
+        "wall_j": 0.6206265876141419,
+        "bone_error_j": -2.375877272697835e-14,
+        "water_error_j": 1.0658141036401503e-14,
+        "error_j": -1.2434497875801753e-14
+      },
+      "outer_peak_c": 73.87448532981472,
+      "rise_c": 51.87448532981472,
+      "above_camera_span": false,
+      "probe_end_c": 22.441959563764456
+    },
+    {
+      "tool": "fluted",
+      "sensor": "top",
+      "config": {
+        "bath": {
+          "surface_w_m2k": 3103.487846969997,
+          "volume_ml": 2.0,
+          "flow_ml_min": 150,
+          "inlet_c": 22.0,
+          "after_w_m2k": null
+        },
+        "bone": 0.3,
+        "other_to_water": 1.0,
+        "free_water": 0.05,
+        "initial_c": 22.0,
+        "heat_scale": 1.0
+      },
+      "end_s": 1.9500000000000006,
+      "residual_mm": 5.259760555030809,
+      "ledger": {
+        "input_j": 10.769525098809195,
+        "chips_j": 1.1840835819644075,
+        "vapor_j": 0.28343817878988253,
+        "tool_j": 0.0,
+        "to_air_j": 0.0,
+        "to_water_j": 8.746071644552584,
+        "effluent_j": 5.177420767292173,
+        "water_j": 3.56865087726042,
+        "bulk_c": 22.42965438360903,
+        "contact_max_c": 316.46724252882507,
+        "stored_j": 0.5559316935023133,
+        "to_bone_j": 3.2308575296427584,
+        "to_burr_j": 7.538667569166436,
+        "burr_to_water_j": 7.538667569166436,
+        "wall_j": 1.2074040753861484,
+        "bone_error_j": 6.661338147750939e-15,
+        "water_error_j": -8.881784197001252e-15,
+        "error_j": -1.7763568394002505e-15
+      },
+      "outer_peak_c": 122.38231451026954,
+      "rise_c": 100.38231451026954,
+      "above_camera_span": true,
+      "probe_end_c": 22.846588941673065
+    },
+    {
+      "tool": "diamond",
+      "sensor": "under",
+      "config": {
+        "bath": {
+          "surface_w_m2k": 10.0,
+          "volume_ml": 0.0,
+          "flow_ml_min": 0,
+          "inlet_c": 23.0,
+          "after_w_m2k": null
+        },
+        "bone": 0.05,
+        "other_to_water": 0.0,
+        "free_water": 0.05,
+        "initial_c": 23.0,
+        "heat_scale": 1.0
+      },
+      "end_s": 19.78600000000001,
+      "residual_mm": 0.18322211114629644,
+      "ledger": {
+        "input_j": 237.3041902520411,
+        "chips_j": 8.580639993614346,
+        "vapor_j": 0.1547631042060165,
+        "tool_j": 225.4389807394392,
+        "to_air_j": 0.14299780320280764,
+        "to_water_j": 0.0,
+        "effluent_j": 0.0,
+        "water_j": 0.0,
+        "bulk_c": 23.0,
+        "contact_max_c": 236.356587390958,
+        "stored_j": 2.986808611578847,
+        "to_bone_j": 11.865209512602057,
+        "to_burr_j": 225.43898073943905,
+        "burr_to_water_j": 0.0,
+        "wall_j": 0.14299780320280764,
+        "bone_error_j": 3.907985046680551e-14,
+        "water_error_j": 0.0,
+        "error_j": -8.526512829121202e-14
+      },
+      "opened": false,
+      "depths": [
+        {
+          "target_mm": 2.0,
+          "time_s": 12.367033858535954,
+          "lower_c": 23.07396016827794
+        },
+        {
+          "target_mm": 1.0,
+          "time_s": 14.71386345306331,
+          "lower_c": 23.80079077122546
+        },
+        {
+          "target_mm": 0.5,
+          "time_s": 17.2457495174397,
+          "lower_c": 41.02272087401073
+        }
+      ],
+      "lower_peak_c": 93.5932698471889,
+      "lower_end_c": 82.71778924930935,
+      "every_10_s_c": [
+        23.01361749004176
+      ]
+    },
+    {
+      "tool": "diamond",
+      "sensor": "under",
+      "config": {
+        "bath": {
+          "surface_w_m2k": 10.0,
+          "volume_ml": 0.0,
+          "flow_ml_min": 0,
+          "inlet_c": 23.0,
+          "after_w_m2k": null
+        },
+        "bone": 0.15,
+        "other_to_water": 0.0,
+        "free_water": 0.05,
+        "initial_c": 23.0,
+        "heat_scale": 1.0
+      },
+      "end_s": 19.78600000000001,
+      "residual_mm": 0.18322211114629644,
+      "ledger": {
+        "input_j": 237.3041902520411,
+        "chips_j": 22.275701666588105,
+        "vapor_j": 5.223081733052702,
+        "tool_j": 201.7085617142338,
+        "to_air_j": 0.37556360377049786,
+        "to_water_j": 0.0,
+        "effluent_j": 0.0,
+        "water_j": 0.0,
+        "bulk_c": 23.0,
+        "contact_max_c": 671.6231987202664,
+        "stored_j": 7.721281534395931,
+        "to_bone_j": 35.595628537806164,
+        "to_burr_j": 201.70856171423495,
+        "burr_to_water_j": 0.0,
+        "wall_j": 0.37556360377049786,
+        "bone_error_j": -1.0729195309977513e-12,
+        "water_error_j": 0.0,
+        "error_j": 5.684341886080802e-14
+      },
+      "opened": false,
+      "depths": [
+        {
+          "target_mm": 2.0,
+          "time_s": 12.367033858535954,
+          "lower_c": 23.19644749582804
+        },
+        {
+          "target_mm": 1.0,
+          "time_s": 14.71386345306331,
+          "lower_c": 25.26500331529488
+        },
+        {
+          "target_mm": 0.5,
+          "time_s": 17.2457495174397,
+          "lower_c": 66.55181272728326
+        }
+      ],
+      "lower_peak_c": 190.82455612639595,
+      "lower_end_c": 163.53087615081586,
+      "every_10_s_c": [
+        23.03487288743571
+      ]
+    },
+    {
+      "tool": "diamond",
+      "sensor": "under",
+      "config": {
+        "bath": {
+          "surface_w_m2k": 10.0,
+          "volume_ml": 0.0,
+          "flow_ml_min": 0,
+          "inlet_c": 23.0,
+          "after_w_m2k": null
+        },
+        "bone": 0.3,
+        "other_to_water": 0.0,
+        "free_water": 0.05,
+        "initial_c": 23.0,
+        "heat_scale": 1.0
+      },
+      "end_s": 19.78600000000001,
+      "residual_mm": 0.18322211114629644,
+      "ledger": {
+        "input_j": 237.3041902520411,
+        "chips_j": 46.16282949909601,
+        "vapor_j": 9.687034709283367,
+        "tool_j": 166.1129331764282,
+        "to_air_j": 0.7259898588270634,
+        "to_water_j": 0.0,
+        "effluent_j": 0.0,
+        "water_j": 0.0,
+        "bulk_c": 23.0,
+        "contact_max_c": 1354.597391375938,
+        "stored_j": 14.615403008404432,
+        "to_bone_j": 71.19125707561233,
+        "to_burr_j": 166.11293317642875,
+        "burr_to_water_j": 0.0,
+        "wall_j": 0.7259898588270634,
+        "bone_error_j": 1.4495071809506044e-12,
+        "water_error_j": 0.0,
+        "error_j": 2.0179413695586845e-12
+      },
+      "opened": false,
+      "depths": [
+        {
+          "target_mm": 2.0,
+          "time_s": 12.367033858535954,
+          "lower_c": 23.361175138471403
+        },
+        {
+          "target_mm": 1.0,
+          "time_s": 14.71386345306331,
+          "lower_c": 27.073812140068124
+        },
+        {
+          "target_mm": 0.5,
+          "time_s": 17.2457495174397,
+          "lower_c": 100.0
+        }
+      ],
+      "lower_peak_c": 401.10984079678326,
+      "lower_end_c": 337.3958199370468,
+      "every_10_s_c": [
+        23.063829855030722
+      ]
+    },
+    {
+      "tool": "diamond",
+      "sensor": "under",
+      "config": {
+        "bath": {
+          "surface_w_m2k": 3103.487846969997,
+          "volume_ml": 2.0,
+          "flow_ml_min": 3,
+          "inlet_c": 23.0,
+          "after_w_m2k": null
+        },
+        "bone": 0.05,
+        "other_to_water": 1.0,
+        "free_water": 0.05,
+        "initial_c": 23.0,
+        "heat_scale": 1.0
+      },
+      "end_s": 19.78600000000001,
+      "residual_mm": 0.18322211114629644,
+      "ledger": {
+        "input_j": 237.3041902520411,
+        "chips_j": 6.97526273450843,
+        "vapor_j": 0.014453642853056626,
+        "tool_j": 0.0,
+        "to_air_j": 0.0,
+        "to_water_j": 222.29461589175378,
+        "effluent_j": 46.97417351235919,
+        "water_j": 175.3204423793948,
+        "bulk_c": 44.10803191328377,
+        "contact_max_c": 189.05804149384159,
+        "stored_j": 8.019857982925265,
+        "to_bone_j": 11.865209512602057,
+        "to_burr_j": 225.43898073943905,
+        "burr_to_water_j": 225.43898073943905,
+        "wall_j": -3.1443648476852673,
+        "bone_error_j": 5.719869022868806e-13,
+        "water_error_j": -1.9895196601282805e-13,
+        "error_j": 3.694822225952521e-13
+      },
+      "opened": false,
+      "depths": [
+        {
+          "target_mm": 2.0,
+          "time_s": 12.367033858535954,
+          "lower_c": 23.05771748173036
+        },
+        {
+          "target_mm": 1.0,
+          "time_s": 14.71386345306331,
+          "lower_c": 23.93424905415723
+        },
+        {
+          "target_mm": 0.5,
+          "time_s": 17.2457495174397,
+          "lower_c": 37.86771620012298
+        }
+      ],
+      "lower_peak_c": 74.21987924737407,
+      "lower_end_c": 66.76752940758607,
+      "every_10_s_c": [
+        23.007103994201373
+      ]
+    },
+    {
+      "tool": "diamond",
+      "sensor": "under",
+      "config": {
+        "bath": {
+          "surface_w_m2k": 3103.487846969997,
+          "volume_ml": 2.0,
+          "flow_ml_min": 3,
+          "inlet_c": 23.0,
+          "after_w_m2k": null
+        },
+        "bone": 0.15,
+        "other_to_water": 1.0,
+        "free_water": 0.05,
+        "initial_c": 23.0,
+        "heat_scale": 1.0
+      },
+      "end_s": 19.78600000000001,
+      "residual_mm": 0.18322211114629644,
+      "ledger": {
+        "input_j": 237.3041902520411,
+        "chips_j": 15.255246981700676,
+        "vapor_j": 2.940534851808974,
+        "tool_j": 0.0,
+        "to_air_j": 0.0,
+        "to_water_j": 210.46521927879488,
+        "effluent_j": 44.4418718949937,
+        "water_j": 166.0233473838002,
+        "bulk_c": 42.98869080733807,
+        "contact_max_c": 566.2115112576515,
+        "stored_j": 8.643189139736673,
+        "to_bone_j": 35.595628537806164,
+        "to_burr_j": 201.70856171423495,
+        "burr_to_water_j": 201.70856171423495,
+        "wall_j": 8.75665756455993,
+        "bone_error_j": -9.237055564881302e-14,
+        "water_error_j": 9.734435479913373e-13,
+        "error_j": 8.810729923425242e-13
+      },
+      "opened": false,
+      "depths": [
+        {
+          "target_mm": 2.0,
+          "time_s": 12.367033858535954,
+          "lower_c": 23.114076449731463
+        },
+        {
+          "target_mm": 1.0,
+          "time_s": 14.71386345306331,
+          "lower_c": 24.618960651741883
+        },
+        {
+          "target_mm": 0.5,
+          "time_s": 17.2457495174397,
+          "lower_c": 54.86925890055019
+        }
+      ],
+      "lower_peak_c": 126.73104166200898,
+      "lower_end_c": 108.18541806182664,
+      "every_10_s_c": [
+        23.01754811717172
+      ]
+    },
+    {
+      "tool": "diamond",
+      "sensor": "under",
+      "config": {
+        "bath": {
+          "surface_w_m2k": 3103.487846969997,
+          "volume_ml": 2.0,
+          "flow_ml_min": 3,
+          "inlet_c": 23.0,
+          "after_w_m2k": null
+        },
+        "bone": 0.3,
+        "other_to_water": 1.0,
+        "free_water": 0.05,
+        "initial_c": 23.0,
+        "heat_scale": 1.0
+      },
+      "end_s": 19.78600000000001,
+      "residual_mm": 0.18322211114629644,
+      "ledger": {
+        "input_j": 237.3041902520411,
+        "chips_j": 28.685737034186342,
+        "vapor_j": 6.861795516783851,
+        "tool_j": 0.0,
+        "to_air_j": 0.0,
+        "to_water_j": 192.34182809872243,
+        "effluent_j": 40.54839029946178,
+        "water_j": 151.79343779926126,
+        "bulk_c": 41.275454281368106,
+        "contact_max_c": 1100.2477477023906,
+        "stored_j": 9.414829602349226,
+        "to_bone_j": 71.19125707561233,
+        "to_burr_j": 166.11293317642875,
+        "burr_to_water_j": 166.11293317642875,
+        "wall_j": 26.228894922293676,
+        "bone_error_j": -7.673861546209082e-13,
+        "water_error_j": -6.039613253960852e-13,
+        "error_j": -1.3358203432289883e-12
+      },
+      "opened": false,
+      "depths": [
+        {
+          "target_mm": 2.0,
+          "time_s": 12.367033858535954,
+          "lower_c": 23.190186236091048
+        },
+        {
+          "target_mm": 1.0,
+          "time_s": 14.71386345306331,
+          "lower_c": 25.715893863818525
+        },
+        {
+          "target_mm": 0.5,
+          "time_s": 17.2457495174397,
+          "lower_c": 81.07144363745665
+        }
+      ],
+      "lower_peak_c": 248.30472438850106,
+      "lower_end_c": 189.022115427563,
+      "every_10_s_c": [
+        23.031822920645805
+      ]
+    },
+    {
+      "tool": "diamond",
+      "sensor": "under",
+      "config": {
+        "bath": {
+          "surface_w_m2k": 3103.487846969997,
+          "volume_ml": 2.0,
+          "flow_ml_min": 9,
+          "inlet_c": 23.0,
+          "after_w_m2k": null
+        },
+        "bone": 0.05,
+        "other_to_water": 1.0,
+        "free_water": 0.05,
+        "initial_c": 23.0,
+        "heat_scale": 1.0
+      },
+      "end_s": 19.78600000000001,
+      "residual_mm": 0.18322211114629644,
+      "ledger": {
+        "input_j": 237.3041902520411,
+        "chips_j": 6.538415178796029,
+        "vapor_j": 0.012593651138769126,
+        "tool_j": 0.0,
+        "to_air_j": 0.0,
+        "to_water_j": 224.91462023778627,
+        "effluent_j": 107.09958724548049,
+        "water_j": 117.81503299230742,
+        "bulk_c": 37.18456081056798,
+        "contact_max_c": 186.85795839828145,
+        "stored_j": 5.83856118431844,
+        "to_bone_j": 11.865209512602057,
+        "to_burr_j": 225.43898073943905,
+        "burr_to_water_j": 225.43898073943905,
+        "wall_j": -0.5243605016527795,
+        "bone_error_j": 1.5987211554602254e-12,
+        "water_error_j": -1.6484591469634324e-12,
+        "error_j": -5.684341886080802e-14
+      },
+      "opened": false,
+      "depths": [
+        {
+          "target_mm": 2.0,
+          "time_s": 12.367033858535954,
+          "lower_c": 23.053260269814633
+        },
+        {
+          "target_mm": 1.0,
+          "time_s": 14.71386345306331,
+          "lower_c": 23.791634998831462
+        },
+        {
+          "target_mm": 0.5,
+          "time_s": 17.2457495174397,
+          "lower_c": 36.599821271321574
+        }
+      ],
+      "lower_peak_c": 70.91032402577049,
+      "lower_end_c": 62.13535490674507,
+      "every_10_s_c": [
+        23.00699690853279
+      ]
+    },
+    {
+      "tool": "diamond",
+      "sensor": "under",
+      "config": {
+        "bath": {
+          "surface_w_m2k": 3103.487846969997,
+          "volume_ml": 2.0,
+          "flow_ml_min": 9,
+          "inlet_c": 23.0,
+          "after_w_m2k": null
+        },
+        "bone": 0.15,
+        "other_to_water": 1.0,
+        "free_water": 0.05,
+        "initial_c": 23.0,
+        "heat_scale": 1.0
+      },
+      "end_s": 19.78600000000001,
+      "residual_mm": 0.18322211114629644,
+      "ledger": {
+        "input_j": 237.3041902520411,
+        "chips_j": 14.891013453987389,
+        "vapor_j": 2.8281114006239,
+        "tool_j": 0.0,
+        "to_air_j": 0.0,
+        "to_water_j": 212.99054245656032,
+        "effluent_j": 101.35568061630049,
+        "water_j": 111.63486184026027,
+        "bulk_c": 36.44048756881406,
+        "contact_max_c": 565.1739160854986,
+        "stored_j": 6.594522940869828,
+        "to_bone_j": 35.595628537806164,
+        "to_burr_j": 201.70856171423495,
+        "burr_to_water_j": 201.70856171423495,
+        "wall_j": 11.281980742325374,
+        "bone_error_j": -3.268496584496461e-13,
+        "water_error_j": -4.405364961712621e-13,
+        "error_j": -7.673861546209082e-13
+      },
+      "opened": false,
+      "depths": [
+        {
+          "target_mm": 2.0,
+          "time_s": 12.367033858535954,
+          "lower_c": 23.109908536920006
+        },
+        {
+          "target_mm": 1.0,
+          "time_s": 14.71386345306331,
+          "lower_c": 24.53632948484114
+        },
+        {
+          "target_mm": 0.5,
+          "time_s": 17.2457495174397,
+          "lower_c": 54.11566205204363
+        }
+      ],
+      "lower_peak_c": 123.84430869397262,
+      "lower_end_c": 100.84090462850808,
+      "every_10_s_c": [
+        23.017452374351763
+      ]
+    },
+    {
+      "tool": "diamond",
+      "sensor": "under",
+      "config": {
+        "bath": {
+          "surface_w_m2k": 3103.487846969997,
+          "volume_ml": 2.0,
+          "flow_ml_min": 9,
+          "inlet_c": 23.0,
+          "after_w_m2k": null
+        },
+        "bone": 0.3,
+        "other_to_water": 1.0,
+        "free_water": 0.05,
+        "initial_c": 23.0,
+        "heat_scale": 1.0
+      },
+      "end_s": 19.78600000000001,
+      "residual_mm": 0.18322211114629644,
+      "ledger": {
+        "input_j": 237.3041902520411,
+        "chips_j": 28.339332118484425,
+        "vapor_j": 6.777012195312178,
+        "tool_j": 0.0,
+        "to_air_j": 0.0,
+        "to_water_j": 194.63914099187292,
+        "effluent_j": 92.49753534593562,
+        "water_j": 102.14160564593806,
+        "bulk_c": 35.29752926919319,
+        "contact_max_c": 1099.305266903707,
+        "stored_j": 7.548704946368644,
+        "to_bone_j": 71.19125707561233,
+        "to_burr_j": 166.11293317642875,
+        "burr_to_water_j": 166.11293317642875,
+        "wall_j": 28.526207815444167,
+        "bone_error_j": 2.9132252166164108e-12,
+        "water_error_j": -7.531752999057062e-13,
+        "error_j": 2.1884716261411086e-12
+      },
+      "opened": false,
+      "depths": [
+        {
+          "target_mm": 2.0,
+          "time_s": 12.367033858535954,
+          "lower_c": 23.186448464364307
+        },
+        {
+          "target_mm": 1.0,
+          "time_s": 14.71386345306331,
+          "lower_c": 25.63947492886498
+        },
+        {
+          "target_mm": 0.5,
+          "time_s": 17.2457495174397,
+          "lower_c": 80.05735422558433
+        }
+      ],
+      "lower_peak_c": 245.40803543035827,
+      "lower_end_c": 185.16548700736513,
+      "every_10_s_c": [
+        23.031734757467415
+      ]
+    }
+  ]
+}
