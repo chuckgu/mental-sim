@@ -236,3 +236,48 @@ class SameMotion(TestCase):
         self.assertEqual(candidate["target_s"], ref["target_s"])
         self.assertEqual(candidate["target_s"], 0.004)
         np.testing.assert_array_equal(a, kept)
+
+    def test_early_opening_can_hide_a_later_hit_or_a_missed_window(self):
+        from scripts.research.wedge_report import robustness
+
+        precise = trial(0.45)
+        late = trial(0.49)
+        late["end_peak_mm"] = 0.63
+        displaced = trial(0.51)
+        displaced.update(fixed_area_mm2=7.7, fixed_target_s=None)
+        table = {
+            "0/0": dict(normal=assess([precise])),
+            "0.125/0": dict(normal=assess([precise, displaced])),
+            "0.25/0": dict(normal=assess([precise, late])),
+        }
+        out = robustness(table)["normal"]
+        self.assertEqual(out["shift_mm"], 0.25)
+        self.assertEqual(out["finish_shift_mm"], 0.125)
+        self.assertEqual(out["fixed_finish_shift_mm"], 0)
+        self.assertEqual(table["0.125/0"]["normal"]["fixed_finish"], 1)
+        self.assertEqual(table["0.25/0"]["normal"]["finish"], 1)
+
+
+class ApproachGeometry(TestCase):
+    def test_straight_approach_is_already_oblique_in_the_vertebral_frame(self):
+        from scripts.research.wedge_report import approach
+
+        a = approach(Wedge(thickness=8), 1)
+        self.assertAlmostEqual(a["posterior_deg"], 29.205932247399414)
+        self.assertEqual(a["tilt_deg"], 0)
+        np.testing.assert_allclose(a["entry_xy_mm"], (0.0, 0.0))
+        self.assertTrue(a["entry_in_window"])
+
+    def test_fixed_inner_target_does_not_imply_a_fixed_outer_entry(self):
+        from scripts.research.wedge_report import approach
+
+        for side in (-1, 1):
+            w = Wedge(thickness=8, inner_x_deg=-side * 20)
+            a = approach(w, side)
+            self.assertAlmostEqual(a["tilt_deg"], 20.0)
+            self.assertGreater(a["posterior_deg"], 45.0)
+            self.assertFalse(a["entry_in_window"])
+            x = side * 8 * np.tan(np.deg2rad(20))
+            np.testing.assert_allclose(a["entry_xy_mm"], (x, 0.0), atol=1e-12)
+            self.assertAlmostEqual(a["entry_shift_xy_mm"], abs(x))
+            self.assertAlmostEqual(np.linalg.norm(a["axis_rsp"]), 1.0)

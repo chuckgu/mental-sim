@@ -14,6 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
+from drillbench.studio.laminar_window import axis_frame, disk
 from drillbench.studio.wedge import Envelope, fit_planes
 from .laminar_measure import ATTRIBUTION, SPLITS
 from .wedge_access import STRUCTURES, screen, LIMIT
@@ -67,6 +68,9 @@ def assess(rows):
     def good(r):
         return r["target_s"] is not None and r["peak_mm"] < GAP
 
+    def finished(r, target):
+        return r[target] is not None and r["end_peak_mm"] < GAP and clearance(r)
+
     def early(r, k):
         return r[k] is not None and (
             r["first_s"] is None or r[k] < r["first_s"] - 1.0e-9
@@ -102,10 +106,8 @@ def assess(rows):
         blocked=sum(not clearance(r) for r in rows),
         unresolved=sum(r.get("near_boundary", False) for r in rows),
         accessible=sum(good(r) and clearance(r) for r in rows),
-        finish=sum(
-            r["target_s"] is not None and r["end_peak_mm"] < GAP and clearance(r)
-            for r in rows
-        ),
+        finish=sum(finished(r, "target_s") for r in rows),
+        fixed_finish=sum(finished(r, "fixed_target_s") for r in rows),
         fixed_opened=sum(r["fixed_target_s"] is not None for r in rows),
         fixed_hit=hits("fixed_peak_mm"),
         fixed_joint=sum(
@@ -190,6 +192,8 @@ def robustness(metrics):
                 ("joint", ""),
                 ("accessible", "access_"),
                 ("fixed_joint", "fixed_"),
+                ("finish", "finish_"),
+                ("fixed_finish", "fixed_finish_"),
             ):
                 counts = []
                 for q, d in metrics.items():
@@ -274,21 +278,37 @@ def audit(root, job):
     )
 
 
+def approach(wedge, side):
+    """Absolute axis in right/superior/posterior coordinates and the required entry.
+
+    The centreline pierces the upper *plane* at this point when the inner
+    target stays fixed. This is separate from the clearance of the shaft.
+    """
+    m = Mount(wedge, normal=True)
+    axis = axis_frame(side) @ m.axes[:, 2]
+    p = m.to_bone([0.0, 0.0, m.surface])
+    return dict(
+        tilt_deg=m.turn_deg,
+        posterior_deg=float(np.degrees(np.arccos(np.clip(axis[2], -1, 1)))),
+        axis_rsp=axis.tolist(),
+        entry_xy_mm=p[:2].tolist(),
+        entry_shift_xy_mm=float(np.linalg.norm(p[:2])),
+        entry_in_window=bool(disk(*p[:2])),
+    )
+
+
 def design(doc):
     measurements = {}
     for site, row in sites(doc).items():
         fit = fit_planes(Envelope.unpack(row["patch"]))
-        w = fit.wedge
-        m = Mount(w, normal=True)
-        p = m.to_bone([0.0, 0.0, m.surface])
+        side = -1 if site.endswith("-L") else 1
         measurements[site] = dict(
             half_spacing_mm=next(
                 max(scan["spacing_mm"]) / 2
                 for scan in doc["scans"]
                 if scan["case"] == site[:3]
             ),
-            tilt_deg=m.turn_deg,
-            entry_shift_xy_mm=float(np.linalg.norm(p[:2])),
+            **approach(fit.wedge, side),
             inner_rms_mm=fit.rms_mm[1],
             inner_residual_mm=fit.peak_mm[1],
             native_range_mm=row["nominal"]["range_mm"],
