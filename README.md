@@ -111,10 +111,10 @@ python3 examples/research/laminotomy_check.py score mine.json benchmarks/laminot
 
 ### Learn from demonstrations
 
-Use [the separate learning environment](docs/product/research/en/LEARN.md) on an available NVIDIA GPU. These commands record the reference policy, verify a local LeRobot v3 dataset and compare ACT with the reference policies on the same cases.
+Use [the separate learning environment](docs/product/research/en/LEARN.md) on an available NVIDIA GPU. Compare ACT with and without observation history on 25, 50 and 100 local demonstrations. A report timing check on ten separate recordings comes before simulator play.
 
 ```sh
-./studio demos .build/demos --task l4-laminotomy/2 --policy careful --patients 100 --workers 4
+./studio demos .build/demos --task l4-laminotomy/2 --policy careful --patients 100 --workers 4 --with-practice
 python -m examples.learning.convert .build/demos .build/lerobot
 python -m examples.learning.study .build/lerobot .build/act
 ```

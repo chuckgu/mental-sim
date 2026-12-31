@@ -43,7 +43,7 @@ class EnglishGuide(unittest.TestCase):
 
     def test_learning_workflow_is_the_same_in_both_languages(self):
         commands = [
-            "./studio demos .build/demos --task l4-laminotomy/2 --policy careful --patients 100 --workers 4",
+            "./studio demos .build/demos --task l4-laminotomy/2 --policy careful --patients 100 --workers 4 --with-practice",
             "python -m examples.learning.convert .build/demos .build/lerobot",
             "python -m examples.learning.study .build/lerobot .build/act",
         ]
@@ -52,6 +52,17 @@ class EnglishGuide(unittest.TestCase):
             self.assertIn("MPS", source)
             self.assertIn("examples/learning/requirements.txt", source)
             self.assertIn("replays.json", source)
+            for text in (
+                "10,000",
+                "100,000",
+                "0.001",
+                "8/10",
+                "release_timing",
+                "short_if_early",
+                "validation.json",
+                "curve.svg",
+            ):
+                self.assertIn(text, source)
             self.assertIn("\n".join(commands), source)
         for language in ("README.md", "README.ko.md"):
             self.assertIn("\n".join(commands), (ROOT / language).read_text())

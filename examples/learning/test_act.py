@@ -5,12 +5,13 @@ from tempfile import TemporaryDirectory
 import base64
 import json
 import unittest
+from unittest.mock import patch
 
 import cv2
 import numpy as np
 import torch
 
-from . import act
+from . import act, batches, history, records, validation
 from . import features as f
 from .convert import export
 from .test_dataset import sample, observation
@@ -48,6 +49,44 @@ class Training(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             act.Prefix(self.dataset, 4, chunk=4)
+
+    def test_history_selection_and_reload_use_past_observations_only(self):
+        train = self.root / "long"
+        sample(self.root / "long-raw", episodes=2, steps=11)
+        export(self.root / "long-raw", train)
+        # Disjoint lengths. The held observations cannot affect input statistics.
+        practice = batches.Frames(self.dataset)
+        practice.key = records.PRACTICE
+        path = self.root / "past"
+        with (
+            patch.object(validation, "INTERVAL", 1),
+            patch.object(validation, "MAX_UPDATES", 1),
+        ):
+            info = act.fit(
+                train,
+                path,
+                2,
+                steps=1,
+                batch_size=2,
+                device="cpu",
+                pretrained=False,
+                past=True,
+                practice=practice,
+            )
+        self.assertTrue(info["history"])
+        self.assertEqual(info["best_step"], 1)
+        self.assertEqual(info["checks"][0]["patients"], 3)
+        actor = act.TeacherClone(path, "cpu")
+        self.assertEqual(
+            actor.policy.config.input_features[f.STATE].shape, (411 + history.WIDTH,)
+        )
+        self.assertEqual(actor.stats[f.STATE]["mean"][0].item(), 0.5)
+        self.assertEqual(actor.state.trail.count, 0)
+        x = actor.state(f.state(observation()))
+        self.assertTrue(torch.isfinite(x).all())
+        self.assertEqual(actor.state.trail.count, 1)
+        actor.reset()
+        self.assertEqual(actor.state.trail.count, 0)
 
     def test_offline_act_one_step_and_reload(self):
         target = self.root / "model"

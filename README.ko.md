@@ -111,10 +111,10 @@ python3 examples/research/laminotomy_check.py score mine.json benchmarks/laminot
 
 ### 시연으로 정책 학습하기
 
-[별도 학습 환경](docs/product/research/LEARN.md)을 준비하고 사용 가능한 NVIDIA GPU에서 실행합니다. 기준 정책의 시연을 기록하고 로컬 LeRobot v3 데이터셋을 검증한 뒤 같은 조건에서 ACT와 기준 정책을 비교합니다.
+[별도 학습 환경](docs/product/research/LEARN.md)을 준비하고 사용 가능한 NVIDIA GPU에서 실행합니다. 시연 25·50·100건씩, 현재 장면만 보는 ACT와 관측 기록까지 보는 ACT를 비교합니다. 먼저 별도 연습 기록 10건에서 첫 보고 시점을 확인합니다.
 
 ```sh
-./studio demos .build/demos --task l4-laminotomy/2 --policy careful --patients 100 --workers 4
+./studio demos .build/demos --task l4-laminotomy/2 --policy careful --patients 100 --workers 4 --with-practice
 python -m examples.learning.convert .build/demos .build/lerobot
 python -m examples.learning.study .build/lerobot .build/act
 ```
