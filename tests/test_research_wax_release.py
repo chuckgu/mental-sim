@@ -39,3 +39,67 @@ class MatchedCondition(unittest.TestCase):
         rows[0]["vein_ml_min"] = 0
         with self.assertRaises(ValueError):
             run.compare(a, b)
+
+    def test_compare_the_observation_even_when_dark_counts_are_identical(self):
+        import numpy as np
+
+        a = np.zeros(run.field_view.VIEW_SHAPE, dtype=np.uint8)
+        b = a.copy()
+        # Empty outside the aperture is not a sensor measurement.
+        b[0, 0, 1] = 255
+        self.assertEqual(run.difference(a, b)["changed_cells"], 0)
+        b[18, 18, 0] = 200
+        self.assertEqual(
+            run.field_view.dark_fraction(a), run.field_view.dark_fraction(b)
+        )
+        delta = run.difference(a, b)
+        self.assertEqual(delta["changed_cells"], 1)
+        self.assertEqual(delta["peak_byte"], 200)
+        self.assertAlmostEqual(delta["mean_abs_rgb"][0], 200 / 540)
+
+    def test_two_press_arms_differ_only_in_holding_pressure(self):
+        import numpy as np
+        from copy import deepcopy
+
+        plans = run.variants()
+        self.assertEqual([wax.hold_mmhg for wax in plans.values()], [40, 40, 60])
+        a = np.zeros(run.field_view.VIEW_SHAPE, dtype=np.uint8)
+        b = a.copy()
+        b[18, 18] = 255
+        arms = {}
+        for name, wax in plans.items():
+            rows = [dict(since_clamp_s=t / 10, vein_ml_min=1) for t in range(-3, 51)]
+            for frame in rows:
+                view = b if name == "hold60" and frame["since_clamp_s"] == 5 else a
+                frame["view_digest"] = run.hashlib.sha256(view.tobytes()).hexdigest()
+            arms[name] = dict(
+                initial="a",
+                trace=rows,
+                pressed_ms=0 if name == "control" else 300,
+                material=run.asdict(wax),
+                views=dict(
+                    before=run.field_view.pack(a),
+                    after=run.field_view.pack(b if name == "hold60" else a),
+                ),
+            )
+        report = run.matched(arms)
+        self.assertEqual(
+            report["differences"]["hold40_hold60"]["before"]["changed_cells"], 0
+        )
+        self.assertEqual(
+            report["differences"]["hold40_hold60"]["after"]["changed_cells"], 1
+        )
+        self.assertNotIn("views", report["arms"]["control"])
+        self.assertIn("views", arms["control"])
+        for change in (
+            dict(initial="other"),
+            dict(pressed_ms=0),
+            dict(material=arms["hold40"]["material"]),
+            dict(views=arms["control"]["views"]),
+        ):
+            bad = deepcopy(arms)
+            bad["hold60"].update(change)
+            with self.assertRaises(ValueError):
+                run.matched(bad)
+        with self.assertRaises(ValueError):
+            run.matched(dict(control=arms["control"], hold40=arms["hold40"]))
