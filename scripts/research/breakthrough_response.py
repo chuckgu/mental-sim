@@ -17,6 +17,7 @@ import numpy as np
 from drillbench.studio.branch import Moment
 from .breath_study import tail
 from .breakthrough_fit import RULES
+from .breakthrough_meter import PRIMARY_SD, measure, seeds
 from .breakthrough_score import THIN_MM, us
 from .breakthrough_signal import PACKET, available, channels, corrected, events
 from .breakthrough_trace import (
@@ -105,15 +106,24 @@ def lift(run, *, seconds=None):
 
 
 class Forks:
-    def __init__(self, procedures):
+    def __init__(self, procedures, *, power_seed=None):
+        self.power_seed = power_seed
         self.procedures = procedures
         self.results = {}
+
+    def detect(self, packet):
+        # Tests can supply packets already in sensor space. Physical trials
+        # always supply a seed and archive the unchanged spindle trace.
+        arm = packet["arm"]
+        if self.power_seed is not None:
+            arm = measure(arm, self.power_seed)
+        return triggers(arm, packet["marker_mm"], self.procedures)
 
     def observe(self, run):
         if len(self.results) == len(NAMES):
             return
         packet = run.capture()
-        first = triggers(packet["arm"], packet["marker_mm"], self.procedures)
+        first = self.detect(packet)
         fork = None
         for name, index in first.items():
             if name in self.results:
@@ -125,7 +135,7 @@ class Forks:
             self.results[name] = dict(sample=index, action_s=available(index), **fork)
 
     def check(self, record):
-        expected = triggers(record["arm"], record["marker_mm"], self.procedures)
+        expected = self.detect(record)
         actual = {k: r["sample"] for k, r in self.results.items()}
         if actual != expected or any(
             r["action_s"] != available(r["sample"]) for r in self.results.values()
@@ -141,10 +151,13 @@ def validate_geometry(meta):
         raise ValueError("Hole before the floor became thin")
 
 
-def verified(meta, record, procedures, digest):
+def verified(meta, record, procedures, digest, *, job=None):
     if meta.get("rules_sha256") != digest:
         raise ValueError("Stale intervention under a different detector")
-    forks = Forks(procedures)
+    seed = meta.get("power_seed")
+    if job is not None and seed != seeds()[job]:
+        raise ValueError("Shaft noise from a different trial")
+    forks = Forks(procedures, power_seed=seed)
     forks.results = meta["branches"]
     forks.check(record)
 
@@ -153,7 +166,8 @@ def rules():
     raw = RULES.read_bytes()
     spec = json.loads(raw)
     if (
-        spec["format"] != "first-opening/1"
+        spec["format"] != "first-opening/2"
+        or spec["shaft_sd_w"] != PRIMARY_SD
         or tuple(spec["develop"]) != DEVELOP
         or tuple(spec["evaluate"]) != EVALUATE
         or spec["chosen"] not in (0, 1)
@@ -165,13 +179,15 @@ def rules():
 def run_one(job, reference, path, procedures, digest):
     if job.case not in EVALUATE:
         raise ValueError("The response experiment holds out both thickness extremes")
-    forks = Forks(procedures)
+    power_seed = seeds()[job]
+    forks = Forks(procedures, power_seed=power_seed)
 
     def close(run, record):
         forks.check(record)
         return dict(
             branches=forks.results,
             rules_sha256=digest,
+            power_seed=power_seed,
             first_depth_mm=run.tail[0][1] if run.tail else None,
             thin_s=run.thin_s,
         )
@@ -181,7 +197,7 @@ def run_one(job, reference, path, procedures, digest):
     )
     meta, record = read(path, job, reference)
     validate_geometry(meta)
-    verified(meta, record, procedures, digest)
+    verified(meta, record, procedures, digest, job=job)
     return status
 
 

@@ -8,7 +8,8 @@ from pathlib import Path
 import numpy as np
 from scipy.ndimage import maximum_filter1d
 
-from .breakthrough_signal import PACKET, STRATEGIES, channels, corrected
+from .breakthrough_meter import PRIMARY_SD, measure, seeds
+from .breakthrough_signal import PACKET, STRATEGIES, WINDOWS_MS, channels, corrected
 from .breakthrough_trace import (
     DEVELOP,
     EVALUATE,
@@ -29,6 +30,8 @@ def limits(name):
     """Fixed steps in native units. None is an explicit silent control."""
     if name in ("loss", "fraction"):
         return np.arange(1, 201) / 100.0  # N or fraction
+    if name.startswith("axial"):
+        return np.arange(1, 401) / 200.0  # N
     if name.startswith("angle"):
         return np.arange(1, 159) / 100.0  # radians
     if name in STRATEGIES["descent"]:
@@ -79,8 +82,8 @@ def best(table, levels, n):
     return max(usable, key=lambda i: (rank(table[i]), levels[i]), default=None)
 
 
-def accumulate(table, info, record):
-    signal = channels(record["arm"], ALONG)
+def accumulate(table, info, record, *, seed):
+    signal = channels(measure(record["arm"], seed), ALONG)
     speed = velocity(record["marker_mm"], len(record["arm"]))
     for key, s in signal.items():
         for marker in (False, True):
@@ -124,10 +127,11 @@ def train(folder, jobs):
     base = references()
     table = {}
     fingerprint = sha256()
+    power = seeds()
     for j in jobs:
         path = folder / "develop" / (label(j) + ".npz")
         info, record = read(path, j, base[j])
-        accumulate(table, info, record)
+        accumulate(table, info, record, seed=power[j])
         fingerprint.update(label(j).encode())
         for k in ("arm", "marker_mm"):
             fingerprint.update(record[k].astype("<f8", copy=False).tobytes())
@@ -143,7 +147,10 @@ def train(folder, jobs):
     # Same grade: use the method requiring no external marker.
     winner = max(grades, key=lambda t: t[0])[1]
     return dict(
-        format="first-opening/1",
+        format="first-opening/2",
+        shaft_sd_w=PRIMARY_SD,
+        paired_windows_ms=list(WINDOWS_MS),
+        power_seeds=dict(develop=900, evaluate=1050),
         develop=list(DEVELOP),
         evaluate=list(EVALUATE),
         development_sensors_sha256=fingerprint.hexdigest(),

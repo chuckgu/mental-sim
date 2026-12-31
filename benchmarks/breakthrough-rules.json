@@ -1,0 +1,81 @@
+{
+  "format": "first-opening/2",
+  "shaft_sd_w": 0.5,
+  "paired_windows_ms": [
+    4,
+    10,
+    20,
+    30
+  ],
+  "power_seeds": {
+    "develop": 900,
+    "evaluate": 1050
+  },
+  "develop": [
+    "p05.2",
+    "p08.2"
+  ],
+  "evaluate": [
+    "p01.2",
+    "p03.2"
+  ],
+  "development_sensors_sha256": "e80ee4c1d8af383126ffa34b2abd2db6d685b320252618c57c2ae2613f91b88d",
+  "design_count": 150,
+  "timely_ms": 200,
+  "maximum_false_per_trial": 0.1,
+  "quiet_ms": 100,
+  "procedures": [
+    {
+      "marker": false,
+      "settings": {
+        "map": null,
+        "direction": null,
+        "power": {
+          "signal": "output4",
+          "threshold": 2.55
+        },
+        "axial": {
+          "signal": "axial4",
+          "threshold": 0.235
+        },
+        "descent": {
+          "signal": "speed20",
+          "threshold": 1.2
+        },
+        "joint": {
+          "signal": "pair10",
+          "threshold": 2.4
+        }
+      },
+      "selected": "joint"
+    },
+    {
+      "marker": true,
+      "settings": {
+        "map": null,
+        "direction": {
+          "signal": "angle10",
+          "threshold": 1.0
+        },
+        "power": {
+          "signal": "output4",
+          "threshold": 2.45
+        },
+        "axial": {
+          "signal": "axial4",
+          "threshold": 0.22
+        },
+        "descent": {
+          "signal": "speed20",
+          "threshold": 1.2
+        },
+        "joint": {
+          "signal": "pair10",
+          "threshold": 2.4
+        }
+      },
+      "selected": "joint"
+    }
+  ],
+  "chosen": 0
+}

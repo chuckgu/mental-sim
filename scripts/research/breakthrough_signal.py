@@ -9,14 +9,17 @@ import numpy as np
 
 HZ = 500
 PACKET = 50
+WINDOWS_MS = (4, 10, 20, 30)
 
 # Time suffixes are milliseconds. Compare against one criterion per family.
 STRATEGIES = {
     "map": ("loss", "fraction"),
     "direction": ("angle10", "angle40"),
-    "power": ("fall2", "rise4", "fall20", "kink4"),
+    "power": ("fall2", "rise4", "fall20", "kink4")
+    + tuple(f"output{ms}" for ms in WINDOWS_MS),
+    "axial": tuple(f"axial{ms}" for ms in WINDOWS_MS),
     "descent": ("speed20", "faster4", "faster20"),
-    "joint": ("exchange4", "exchange10"),
+    "joint": ("exchange4", "exchange10") + tuple(f"pair{ms}" for ms in WINDOWS_MS),
 }
 
 
@@ -83,6 +86,15 @@ def channels(arm, along):
         # a feature scaling (10 W/N), not a material parameter.
         f = rolling(fz, n)
         result[f"exchange{n * 2}"] = p - lag(p, n) + 10.0 * (lag(f, n) - f)
+    for ms in WINDOWS_MS:
+        # Both power and axial load use two adjacent windows of the same length.
+        n = ms // 2
+        q, f = rolling(p, n), rolling(fz, n)
+        up = q - lag(q, n)
+        unload = lag(f, n) - f
+        result[f"output{ms}"] = up
+        result[f"axial{ms}"] = unload
+        result[f"pair{ms}"] = up + 10.0 * unload
     for s in result.values():
         s[~enabled] = 0.0
     return result
