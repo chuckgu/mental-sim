@@ -1771,9 +1771,13 @@ dialog.xl {
 }
 .page .featured {
   justify-content: space-between;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 14px 24px;
   padding: 18px 20px;
   margin-bottom: 16px;
+}
+.featured > div:first-child {
+  flex: 1 1 300px;
 }
 .featured h3 {
   margin: 0;

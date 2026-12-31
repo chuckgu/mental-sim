@@ -1,30 +1,9 @@
 // Finished closed-loop episodes: what a policy saw, what it did, which instructions it kept.
-import { L, lang, openers as policies, directives } from "./locales.js";
-import {
-  $,
-  all,
-  html,
-  icon,
-  btn,
-  tool,
-  options,
-  fmt,
-  modal,
-  safe,
-  warn,
-  api,
-  local,
-  file,
-} from "./ui.js";
-import { bindTheme, onLook } from "./appearance.js";
+import { L, openers as policies, directives } from "./locales.js";
+import { $, all, html, icon, btn, tool, options, fmt, modal, safe, warn, api, file } from "./ui.js";
+import { onLook } from "./appearance.js";
+import { header, footer, bindFrame } from "./frame.js";
 
-const nav = [
-  ["sim", L("시뮬레이터", "Simulator"), L("시뮬레이터", "Sim")],
-  ["setup", L("시험대 설정", "Rig design"), L("시험대", "Rig")],
-  ["library", L("프로젝트", "Projects"), L("프로젝트", "Projects")],
-  ["studies", L("벤치마크", "Benchmark"), L("벤치마크", "Tests")],
-  ["board", L("리더보드", "Leaderboard"), L("리더보드", "Ranks")],
-];
 // Title, what is measured, which side of the limit is right, factor and unit.
 const rules = {
   touch: [directives.touch, L("멈춘 버의 힘", "Force, still burr"), "≥", 1, "N", 1],
@@ -159,12 +138,7 @@ const order = () =>
 function layout() {
   document.title = L("후궁을 열고 판단하기", "Open a lamina and decide") + " · DrillBench Studio";
   $("shell").innerHTML = `
- <header id="nav" class="row">
-  <div class="brand row"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M1 5h10.5a9.4 9.4 0 1 0 17 0H31v26H1Z"/><circle cx="20" cy="9" r="6"/></svg><span>DrillBench <em>Studio</em></span></div>
-  <nav class="row" aria-label="${L("메인 메뉴", "Main menu")}">${nav.map(([key, t, short]) => `<button aria-label="${t}" data-page="${key}" class="${key === "studies" ? "on" : ""}"><span>${t}</span><span class="shortNav">${short}</span></button>`).join("")}</nav>
-  <div class="headerRight row">${tool("theme", "moon", "", "ghost")}
-   <button id="language" class="ghost small" aria-label="${L("Switch to English", "한국어로 변경")}">${icon("globe", 16)}${L("EN", "한국어")}</button></div>
- </header>
+ ${header()}
  <main id="evaluation" class="page">
   <div id="projectBar" class="row">
    <div class="nameGroup">
@@ -209,7 +183,7 @@ function layout() {
   <section class="panel" id="matrix"></section>
   <p class="note" id="scope"></p>
  </main>
- <footer id="foot" class="row"><span>${L("연구용 시뮬레이션 · 합성 연부조직 · 임상 사용 금지", "Research simulation · Synthetic soft tissue · Not for clinical use")}</span><span id="build"></span></footer>`;
+ ${footer()}`;
 }
 
 function drawMatrix() {
@@ -669,20 +643,8 @@ function begin(params) {
 
 async function start() {
   layout();
-  bindTheme();
+  bindFrame();
   onLook(drawChart);
-  all("[data-page]").forEach(
-    (el) =>
-      (el.onclick = () =>
-        location.assign(
-          { sim: "/", board: "/#leaderboard" }[el.dataset.page] || "/?page=" + el.dataset.page,
-        )),
-  );
-  $("language").onclick = () => {
-    if (!local.write("language", lang === "ko" ? "en" : "ko"))
-      return warn(L("브라우저 저장소를 확인하세요.", "Browser storage unavailable."));
-    location.reload();
-  };
   const query = new URLSearchParams(location.search);
   try {
     board = await api("evaluation", query.has("set") ? { set: query.get("set") } : {});

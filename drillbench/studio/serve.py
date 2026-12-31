@@ -38,6 +38,7 @@ from .core import MAX_PATHS, PROGRAMS, Runtime, asset_id, check, integer, score
 from .jobs import Worker, groups
 from .observations import sensor
 from .section import fields, targets, attenuation
+from .checks import Checks
 from .evaluation import Evaluation
 from .fixtures import ready_cases
 
@@ -60,6 +61,9 @@ STATIC = {
     "/mark.svg": (APP / "mark.svg", "image/svg+xml"),
     "/evaluation": (APP / "evaluation.html", "text/html"),
     "/evaluation.css": (APP / "evaluation.css", "text/css"),
+    "/frame.css": (APP / "frame.css", "text/css"),
+    "/check": (APP / "check.html", "text/html"),
+    "/check.css": (APP / "check.css", "text/css"),
     **{
         "/" + n + ".js": (APP / (n + ".js"), "text/javascript")
         for n in (
@@ -85,6 +89,8 @@ STATIC = {
             "export",
             "board",
             "evaluation",
+            "check",
+            "frame",
         )
     },
 }
@@ -161,6 +167,7 @@ class Service:
         self.milling = None
         self.milling_lock = Lock()
         self.evaluation = Evaluation(evaluation)
+        self.checks = Checks()
         self.scene = (
             b"const world="
             + pack(
@@ -331,6 +338,10 @@ class Service:
             return self.evaluation.board(d.get("set"))
         if op == "evaluation-episode":
             return self.evaluation.episode(d["case"], d["policy"])
+        if op == "check-round":
+            return self.checks.round(d["seed"])
+        if op == "check-answer":
+            return self.checks.answer(d["id"])
         if op == "mill-progress":
             from .mill_replay import Trials
 
@@ -641,6 +652,9 @@ class Server(BaseHTTPRequestHandler):
                 return self.send("text/javascript", self.server.service.scene)
             if path.startswith("/evaluation/"):
                 return self.send("image/jpeg", self.picture(path))
+            if path.startswith("/check/"):
+                picture = self.server.service.checks.picture(path[7:])
+                return self.send("image/jpeg", picture)
             if path == "/status.json":
                 return self.send("application/json", pack(self.server.service.status()))
             if path.endswith(".json") and (path[1:-5] in CASES or is_local(path[1:-5])):

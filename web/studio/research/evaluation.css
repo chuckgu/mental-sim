@@ -75,22 +75,9 @@
   color: var(--soft);
   white-space: nowrap;
 }
-.view {
-  position: relative;
-  flex: 1;
-  display: grid;
-  place-items: center;
-  background: var(--well);
+.eye .view {
   aspect-ratio: 1.12;
   max-height: 470px;
-  overflow: hidden;
-}
-.view img {
-  height: 100%;
-  width: 100%;
-  object-fit: contain;
-  position: absolute;
-  inset: 0;
 }
 .eye.over .view img {
   opacity: 0.45;
@@ -101,13 +88,6 @@
   max-width: 30ch;
   text-align: center;
   text-wrap: balance;
-}
-.view .mode {
-  position: absolute;
-  left: 12px;
-  bottom: 10px;
-  color: var(--screen-muted);
-  font-size: 11.5px;
 }
 .eyeFoot {
   height: 44px;
@@ -231,30 +211,6 @@
 .truth dd small {
   font-weight: 450;
   color: var(--muted);
-}
-
-/* Success is a filled dot, harm a cross, neither an open ring. Never colour alone. */
-.sign svg {
-  width: 14px;
-  height: 14px;
-  display: block;
-  fill: none;
-  stroke: var(--ctl-hover);
-  stroke-width: 1.4;
-}
-span.sign {
-  display: inline-block;
-  height: auto;
-  width: auto;
-}
-.sign.good svg {
-  fill: var(--text);
-  stroke: none;
-}
-.sign.harm svg {
-  stroke: var(--red);
-  stroke-width: 2.2;
-  stroke-linecap: round;
 }
 
 /* Time */
