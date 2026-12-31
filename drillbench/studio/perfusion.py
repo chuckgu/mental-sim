@@ -1,6 +1,7 @@
 """Pressure, cut, tube and two material ledgers on one physical clock."""
 
 from dataclasses import dataclass, asdict
+from functools import partial
 import math
 
 import numpy as np
@@ -13,7 +14,8 @@ from .current import Boundary, FREE
 from .hydraulics import Circuit, Supply
 from .lamina import RADIUS, TOP
 from .lavage import DEFAULT_ACCESS
-from .pressure_flow import PressureFlow, ENGINE, carrier_interval
+from .pressure_flow import PressureFlow, carrier_interval
+from .sheath import JetFlow
 from .wound import Wound, Lesion
 
 TASK = "l4-bleed/1"
@@ -102,12 +104,14 @@ class ChamberRun(Bath):
         lesion=Lesion(),
         circuit=Circuit(),
         resolution=DEFAULT_ACCESS,
+        jet=None,
         device=None,
     ):
         if not (tape.access and tape.withdraw and resolution.feedback):
             raise ValueError("Expected the full wet withdrawal and mixture")
         super().__init__(tape, resolution=resolution, device=device)
-        f = PressureFlow(self.fluid.box, device=self.fluid.device, circuit=circuit)
+        build = partial(JetFlow, jet=jet) if jet else PressureFlow
+        f = build(self.fluid.box, device=self.fluid.device, circuit=circuit)
         if resolution.coupling_s > carrier_interval(f.box) + 1e-12:
             raise ValueError("High-resolution pressure transport needs shorter steps")
         # All inherited buffers are freshly allocated on this same grid.
@@ -392,7 +396,7 @@ class ChamberRun(Bath):
             raise RuntimeError("Hydraulic ledger mismatch")
         tool = self.motion.tool
         return dict(
-            engine=ENGINE,
+            engine=f.engine,
             task=TASK,
             inputs=self.tape.trial.summary["emissions"],
             time_s=self.time_s,

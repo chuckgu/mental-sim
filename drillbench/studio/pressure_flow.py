@@ -151,6 +151,8 @@ class PressureFlow(Mixture):
     remains a kinematic difference, not an absolute tissue measurement.
     """
 
+    engine = ENGINE
+
     def __init__(self, box=Chamber(), *, device=None, circuit=Circuit(), feed=Supply()):
         super().__init__(box, device=device)
         if not math.isclose(circuit.tube.diameter_mm, 2 * BORE):
@@ -193,7 +195,19 @@ class PressureFlow(Mixture):
         self.pose = pose
         self._boundary(stock, pose, self.drive_field)
         self.tally.zero_()
-        mouth = wp.vec3(*(pose.mouth or (100.0,) * 3))
+        self._name(wp.vec3(*(pose.mouth or (100.0,) * 3)))
+        if sources is not None:
+            sources.tag(self)
+        values = self.slate.read()
+        self.areas = values(self.tally)
+        n = self.areas[0]
+        if self.areas[3] > n or min(self.areas[1:3]) == 0 or self.areas[4] == 0:
+            raise ValueError("Inconsistent carrier port raster")
+        self.open_fraction = float(self.areas[3] / n) if n else 0.0
+        self.water_mm3 = int(values(self.counts)[3]) * self.box.pitch**3
+
+    def _name(self, mouth):
+        """Give each open face the number of its boundary."""
         self._launch(
             _ports,
             self.kind,
@@ -204,15 +218,6 @@ class PressureFlow(Mixture):
             self.ports,
             self.tally,
         )
-        if sources is not None:
-            sources.tag(self)
-        values = self.slate.read()
-        self.areas = values(self.tally)
-        n = self.areas[0]
-        if self.areas[3] > n or min(self.areas[1:3]) == 0 or self.areas[4] == 0:
-            raise ValueError("Inconsistent carrier port raster")
-        self.open_fraction = float(self.areas[3] / n) if n else 0.0
-        self.water_mm3 = int(values(self.counts)[3]) * self.box.pitch**3
 
     def drive(self, feed, source=Bleeding(), *, dt=None):
         limit = carrier_interval(self.box)

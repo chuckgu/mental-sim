@@ -146,14 +146,16 @@ class Inlet:
 
     def refresh(self):
         f = self.water
-        for kernel, args in (
-            (_seeds, [f.kind, f.section, self.parent]),
-            (_links, [f.kind, self.room, self.parent]),
-            (_connected, [f.kind, self.parent, self.kind, self.space]),
-        ):
+
+        def run(kernel, *args):
             wp.launch(
                 kernel, f.box.shape, inputs=args, device=f.device, record_tape=False
             )
+
+        run(_seeds, f.kind, f.section, self.parent)
+        f.seed(self.parent)
+        run(_links, f.kind, self.room, self.parent)
+        run(_connected, f.kind, self.parent, self.kind, self.space)
 
 
 # Upper-rounded units of one fluid cell. Sums are integer and order independent.

@@ -572,11 +572,8 @@ class Fluid:
                 self.rounds = min(rounds, len(self.tests) + 1)
                 return values
             if self.iterations >= limit and not self.restarted:
-                self.phi.zero_()
-                self._iterations(initial=True)
-                self.iterations += 2
                 self.restarted = True
-                blocks = math.ceil(100 / h / self.block)
+                blocks = self._stalled()
             elif self.iterations >= round(450 / h):
                 raise FloatingPointError(f"Unresolved flow divergence {self.peak:g} /s")
             else:
@@ -584,6 +581,13 @@ class Fluid:
             values, peaks = attempt([blocks])
             self.iterations += blocks * self.block
             rounds += 1
+
+    def _stalled(self):
+        """Start over from a fresh gauge. Returns the blocks of the next round."""
+        self.phi.zero_()
+        self._iterations(initial=True)
+        self.iterations += 2
+        return math.ceil(100 / self.box.pitch / self.block)
 
     def _balance(self, bc, reset, iterations):
         h = self.box.pitch
@@ -612,6 +616,9 @@ class Fluid:
             atol=1.0e-10,
         ):
             raise RuntimeError("Integrated boundary flow does not match the open faces")
+
+    def seed(self, parent):
+        """Mark fresh water for `Inlet`, if it enters elsewhere than at -x."""
 
     def check(self):
         kind, section = self.kind.numpy(), self.section.numpy()

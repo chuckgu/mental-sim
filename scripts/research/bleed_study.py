@@ -14,7 +14,8 @@ from pathlib import Path
 
 from drillbench.studio.bleed import hydrate, reference, Lesion, interval, GREEN
 from drillbench.studio.hydraulics import Circuit
-from drillbench.studio.perfusion import TASK, ENGINE
+from drillbench.studio.perfusion import TASK
+from drillbench.studio.pressure_flow import ENGINE
 from drillbench.studio.wet import Experiment, irrigate
 
 VACUUM = (None, 0.0, -20.0, -40.0, -80.0, -120.0)
