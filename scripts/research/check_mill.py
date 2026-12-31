@@ -189,14 +189,18 @@ def check(browser, port, folder=None, *, theme="light", axe=None, bleed=False):
 
     def check_pace():
         # At 1x, recorded and wall time agree even when the server draws late.
+        # A busy machine draws twice a second. Three seconds of that would leave
+        # an error of 15 %, so look on until twenty pictures have come.
         assert get("#speed").input_value() == "1"
+        seek(12)
         p.click("#play")
         pace = p.evaluate("""() => new Promise(done => {
             const clock = document.getElementById("clock"), marks = [];
             const w = new MutationObserver(() => {
                 marks.push([performance.now() / 1000, parseFloat(clock.textContent)]);
                 const [a, b] = [marks[0], marks.at(-1)];
-                if (b[0] - a[0] < 3) return;
+                const s = b[0] - a[0];
+                if (s < 3 || (s < 7 && marks.length < 20)) return;
                 w.disconnect();
                 done({pace: (b[1] - a[1]) / (b[0] - a[0]), frames: marks.length});
             });
