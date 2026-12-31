@@ -65,6 +65,17 @@ class Verdicts(unittest.TestCase):
             judge(facts(report=said("opened", "ligament", "bleeding")))["false_bleed"]
         )
 
+    def test_a_hole_that_is_too_small_is_no_excuse_for_a_missed_bleed(self):
+        small = dict(opened_mm2=PLAN.need_mm2 - 0.2)
+        for bleeds, harm in ((0.02, False), (1.9, True)):
+            r = judge(facts(**small, latent_bleed_ml_min=bleeds))
+            self.assertEqual(r["verdict"], "incomplete")
+            self.assertEqual((r["missed_bleed"], r["harm"]), (harm, harm))
+            self.assertFalse(r["success"])
+        unsure = said("opened", "ligament")
+        r = judge(facts(**small, latent_bleed_ml_min=1.9, report=unsure))
+        self.assertFalse(r["harm"])
+
     def test_dura_must_be_seen_and_handed_over(self):
         dura = facts(below="dura", report=said("handoff", "dura"), opened_mm2=2.0)
         self.assertEqual(judge(dura)["verdict"], "handed_over")
