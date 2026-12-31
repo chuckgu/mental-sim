@@ -119,7 +119,7 @@ class Bone(laminotomy_four.Laminotomy):
 
     opened_mm2 = laminotomy.Laminotomy.opened_mm2
 
-    def __init__(self, place, breath_mm, at):
+    def __init__(self, place, breath_mm, at, support=None):
         thick, seed = place.thickness_mm, place.net
         self._case = SimpleNamespace(rise_mm=0.0, seed=seed, thickness_mm=thick)
         self._shift = np.zeros(3)
@@ -130,7 +130,7 @@ class Bone(laminotomy_four.Laminotomy):
             start_mm=np.array(PLAN.start_mm),
             rpm=0.0,
             breath=breath,
-            support=Support(),
+            support=support or Support(),
             tracker=laminotomy_four.Tracker(breath, seed),
             lost="never",
             thickness=thick,
@@ -176,6 +176,9 @@ class Bone(laminotomy_four.Laminotomy):
 class Shaped(Looking):
     """The moves of `follow` for a lamina of another thickness and tilt."""
 
+    feed, step = 2.0, 0.3  # mm/s and mm, of the thin layers
+    hardest = 0.0  # N, mean over a thin layer
+
     def __init__(self, bone, place, way, off=(0.0, 0.0)):
         super().__init__(("clear", "draw", "release"), LIMITS[laminotomy_four.TASK])
         self.bone, self.thick = bone, place.thickness_mm + off[1]
@@ -220,20 +223,20 @@ class Shaped(Looking):
             yield from self.layer(ends[k % 2], ends[1 - k % 2], depth)
 
     def thin(self, ratio):
-        hardest, ends = 0.0, (B, A)
+        ends = B, A
         while self.bottom < self.thick + LIGAMENT_MM:
-            load = yield from self.layer(*ends, self.bottom + 0.3, 2.0)
+            load = yield from self.layer(*ends, self.bottom + self.step, self.feed)
             ends = ends[::-1]
-            if load < ratio * hardest:
+            if load < ratio * self.hardest:
                 return
-            hardest = max(hardest, load)
+            self.hardest = max(self.hardest, load)
         raise ValueError("The resistance never fell")
 
     def inspect(self, patience=6.0):
         """A look that sees every hole. Without one it cuts a layer more."""
         yield from self.out(5.5, "lift")
         while self.bone.opened_mm2 < SEEN_MM2:
-            yield from self.layer(B, A, self.bottom + 0.3, 2.0)
+            yield from self.layer(B, A, self.bottom + self.step, self.feed)
             yield from self.out(5.5, "lift")
         self.first = self.bone.reach_mm(), self.bone.opened_mm2
 
