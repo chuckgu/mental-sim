@@ -138,3 +138,15 @@ class LowVoltage(TestCase):
             records[18]["supply"]["limited"] = [[0.1, 0.11, 5000]]
             with self.assertRaises(ValueError):
                 amendment(batch, plan)
+
+    def test_local_helper_files_are_not_part_of_the_official_run(self):
+        from scripts.research.rf_reconcile import amendment
+        from scripts.research.rf_study import design
+
+        # The scheduling checkout had two old untracked display helpers.
+        # Neither their union with the public files nor a blend is a trial source.
+        checkout = "8055e2187f364add0c688977e5a16958c68c8e7d9370e7f2eaac50401c5be65b"
+        plan = list(design())
+        records = [dict(source=checkout) for _ in plan]
+        with self.assertRaisesRegex(ValueError, "Mixed RF builds"):
+            amendment(dict(prior_count=0, base_replay=None, rows=records), plan)

@@ -16,7 +16,9 @@ from .wash_runner import digest
 
 # The source of the declared 31 trials. Do not substitute a later checkout.
 SOURCE = "2fecc1abe0f5cd9c5d268cd9c0f8474cb5bdf8e1d4c3f1d0fae00cb4e139a2c7"
-AMENDED_SOURCE = "8055e2187f364add0c688977e5a16958c68c8e7d9370e7f2eaac50401c5be65b"
+# Public tree 3b9882a. The launch directory has two untracked display
+# helpers reachable through a deferred import. Its digest is rejected.
+AMENDED_SOURCE = "154899a5f15050d49a4ad720a73b4b6ea9ae9a53016f8a5c9a3e97f16e109aaa"
 EPS = 1.0e-9
 
 
