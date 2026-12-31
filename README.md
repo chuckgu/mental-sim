@@ -23,6 +23,9 @@ Open [Studio](http://127.0.0.1:8780/). It answers on this computer only. Everyth
 
 Start with [two policies that open the lamina of a breathing patient](http://127.0.0.1:8780/evaluation). The recordings come with the repository, so this needs no GPU. The picture above shows the same patient [without the breath](http://127.0.0.1:8780/evaluation?set=evaluation-2).
 
+**No GPU?** Start [CPU practice](docs/product/research/en/DRY.md) with `./studio dry --case p01.4`.
+Cut a moving lamina, then lift the burr to inspect the opening. Practice assumes clear water and has no ranking.
+
 ## Test your policy
 
 ### Open a lamina and decide
