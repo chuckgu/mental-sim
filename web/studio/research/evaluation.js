@@ -304,8 +304,17 @@ async function choose(c, picks = {}, at = null) {
   mark();
   drawChart();
   const last = Math.max(0, ...sides().map((e) => e.series.time_s.length - 1));
-  k = Math.min(last, at == null ? k : at);
+  k = Math.min(last, at == null ? k : at === "parting" ? parting() : at);
   await display(k, token);
+}
+
+/** Where one has lifted the burr or is done and the other goes on. Alone, where bone opens. */
+function parting() {
+  const [a, b] = [shown.a, shown.b].map((e) => e?.series.depth_mm);
+  if (!a || !b) return Math.round(10 * (line(chosen.case, chosen.a)?.through_s ?? 0));
+  const both = Math.min(a.length, b.length);
+  const i = a.findIndex((d, j) => j < both && Math.abs(d - b[j]) > 8);
+  return i < 0 ? both - 1 : i + 4;
 }
 
 function truth() {
@@ -637,8 +646,8 @@ function begin(params) {
   const c = board.cases[params.get("case")] ? params.get("case") : c0;
   const a = has(params.get("a")) ? params.get("a") : a0;
   const b = params.has("a") ? (has(params.get("b")) ? params.get("b") : null) : b0;
-  const t = params.has("t") ? +params.get("t") : (line(c, a)?.through_s ?? 0);
-  return choose(c, { a, b }, Math.round(10 * (Number.isFinite(t) ? t : 0)));
+  const t = params.has("t") ? Math.round(10 * +params.get("t")) || 0 : "parting";
+  return choose(c, { a, b }, t);
 }
 
 async function start() {

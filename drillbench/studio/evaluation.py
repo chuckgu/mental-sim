@@ -1,8 +1,9 @@
 """Finished l4-laminotomy episodes for the evaluation page. Read only.
 
 The published table holds one line per episode. Records and endoscope pictures
-stay on the computer that computed them. Without them the page still shows the
-table. A request can only name an episode of a table.
+stay on the computer that computed them. Only two come with the repository, so
+that a computer without a GPU has something to replay. A request can only name an
+episode of a table.
 """
 
 from bisect import bisect_left
@@ -17,6 +18,7 @@ from .catalog import Missing
 from .directives import DIRECTIVES, LIFT_MM, check
 
 FOLDER = BASE / "runs/laminotomy"
+SHIPPED = BASE / "benchmarks/replay"  # from laminotomy_sample.py
 # Sets of cases in the order of the page, with the published table if there is one.
 SETS = {
     "evaluation-2": BASE / "benchmarks/laminotomy-2.json",
@@ -114,9 +116,17 @@ def lit(folder, case, policy):
 
 
 class Evaluation:
-    def __init__(self, folder=None, published=SETS):
+    def __init__(self, folder=None, published=SETS, shipped=SHIPPED):
         self.folder = Path(folder or FOLDER)
         self.published = published
+        self.shipped = Path(shipped)
+
+    def _home(self, case, policy):
+        """The folder with the recording. This computer's own come first."""
+        for folder in (self.folder, self.shipped):
+            if (folder / f"{case}-{policy}.json").is_file():
+                return folder
+        return None
 
     def _own(self, kind):
         """Tables that `./studio laminotomy` left beside the recordings."""
@@ -152,8 +162,8 @@ class Evaluation:
             body["cases"].update(t["cases"])
             body["policies"].update(t["policies"])
             for x in t["episodes"]:
-                path = self.folder / f"{x['case']}-{x['policy']}.json"
-                body["episodes"].append(dict(x, here=path.is_file()))
+                here = self._home(x["case"], x["policy"]) is not None
+                body["episodes"].append(dict(x, here=here))
         limits = {k: dict(limit=d.limit, unit=d.unit) for k, d in DIRECTIVES.items()}
         return dict(
             body,
@@ -170,13 +180,16 @@ class Evaluation:
         line = lines.get((case, policy))
         if line is None or not (NAME.fullmatch(case) and NAME.fullmatch(policy)):
             raise Missing()
-        r = load(self.folder / f"{case}-{policy}.json")
+        folder = self._home(case, policy)
+        if folder is None:
+            raise Missing()
+        r = load(folder / f"{case}-{policy}.json")
         if not r["checksum"].startswith(line["record"]):
             raise ValueError("The record is not the one in the table")
-        return r
+        return folder, r
 
     def episode(self, case, policy):
-        r = self._record(case, policy)
+        folder, r = self._record(case, policy)
         rows, hidden = r["trace"], r["hidden"]
         return dict(
             case=r["case"],
@@ -186,7 +199,7 @@ class Evaluation:
             directives=moments(rows, hidden["below"]),
             series=series(rows, hidden["thickness_mm"]),
             frames=len(r["seen"]) if r.get("film") else 0,
-            lit=lit(self.folder, case, policy).is_file(),
+            lit=lit(folder, case, policy).is_file(),
         )
 
     def frame(self, case, policy, k, full=False):
@@ -195,10 +208,10 @@ class Evaluation:
         With `full` the same moment with the lighting of the replays, which the
         policy never saw.
         """
-        r = self._record(case, policy)
-        path = self.folder / Path(r.get("film") or "none").name
+        folder, r = self._record(case, policy)
+        path = folder / Path(r.get("film") or "none").name
         if full:
-            path = lit(self.folder, case, policy)
+            path = lit(folder, case, policy)
         if not path.is_file() or not 0 <= k < len(r["seen"]):
             raise Missing()
         with ZipFile(path) as z:

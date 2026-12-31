@@ -7,7 +7,7 @@ import unittest
 from zipfile import ZipFile
 
 from drillbench.studio.catalog import Missing
-from drillbench.studio.evaluation import Evaluation, lit, moments
+from drillbench.studio.evaluation import SHIPPED, Evaluation, lit, moments
 from drillbench.studio.directives import check
 
 
@@ -256,6 +256,52 @@ class Folder(unittest.TestCase):
             finally:
                 server.shutdown()
                 thread.join()
+
+
+class Shipped(unittest.TestCase):
+    """What a computer without a GPU finds after `git clone`."""
+
+    def test_one_pair_that_ends_differently_can_be_replayed(self):
+        import cv2 as cv
+        import numpy as np
+
+        from scripts.research.laminotomy_report import episode
+
+        with TemporaryDirectory() as name:
+            e = Evaluation(name)
+            lines = [x for x in e.board()["episodes"] if x["here"]]
+            ends = {(x["case"], x["policy"]): (x["success"], x["harm"]) for x in lines}
+            good, bad = (True, False), (False, True)
+            pair = {("c13.2", "careful"): good, ("c13.2", "force"): bad}
+            self.assertEqual(ends, pair)
+            for x in lines:
+                key = x["case"], x["policy"]
+                r = e.episode(*key)
+                self.assertEqual(len(r["series"]["time_s"]), r["frames"])
+                for k in (0, r["frames"] - 1):
+                    data = np.frombuffer(e.frame(*key, k), np.uint8)
+                    self.assertEqual(cv.imdecode(data, 1).shape, (360, 360, 3))
+                with self.assertRaises(Missing):
+                    e.frame(*key, r["frames"])
+                # The record itself, not a picture of it, leads to the published line.
+                record = json.loads((SHIPPED / f"{key[0]}-{key[1]}.json").read_text())
+                self.assertEqual(dict(episode(record), here=True), x)
+
+    def test_recordings_of_this_computer_come_first(self):
+        with TemporaryDirectory() as name:
+            folder, shipped = Path(name) / "own", Path(name) / "shipped"
+            for place in (folder, shipped):
+                place.mkdir()
+                results(place)
+            with ZipFile(shipped / "c01-careful.zip", "w") as z:
+                z.writestr("0003.jpg", b"shipped")
+            tables = dict(evaluation=folder / "table.json")
+            e = Evaluation(folder, tables, shipped)
+            self.assertEqual(e.frame("c01", "careful", 3), b"picture")
+            (folder / "c01-careful.json").unlink()
+            self.assertEqual(e.frame("c01", "careful", 3), b"shipped")
+            (shipped / "c01-careful.json").unlink()
+            self.assertFalse(any(x["here"] for x in e.board()["episodes"]))
 
 
 if __name__ == "__main__":

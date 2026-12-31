@@ -23,6 +23,7 @@
 !/benchmarks/*.json
 !/benchmarks/*.csv
 !/benchmarks/precision.html
+!/benchmarks/replay/
 /assets/*
 !/assets/v3/
 !/assets/v9/
@@ -151,6 +152,9 @@ __pycache__/
 *.avi
 *.mkv
 *.zip
+# Pictures of synthetic specimens, by name.
+!/benchmarks/replay/c13.2-careful.zip
+!/benchmarks/replay/c13.2-force.zip
 *.tar*
 *.whl
 node_modules/
