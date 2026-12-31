@@ -581,7 +581,7 @@
     "low": 1.1,
     "high": 6.300000000000001
    },
-   "caught": 7
+   "caught": 6
   },
   "follow": {
    "episodes": 18,
@@ -4136,7 +4136,7 @@
      "broken": false
     }
    },
-   "caught_s": 2.0,
+   "caught_s": 0.0,
    "record": "62ead79c03526d9c",
    "steps": "57f4d8319f5fbaf0"
   },
@@ -4208,7 +4208,7 @@
      "broken": false
     }
    },
-   "caught_s": 0.3,
+   "caught_s": 0.0,
    "record": "62407dab6036dd07",
    "steps": "3c0842215148bd3d"
   },
@@ -4280,7 +4280,7 @@
      "broken": false
     }
    },
-   "caught_s": 0.3,
+   "caught_s": 0.0,
    "record": "01e43087177c5135",
    "steps": "3c0842215148bd3d"
   },
@@ -4352,7 +4352,7 @@
      "broken": false
     }
    },
-   "caught_s": 0.3,
+   "caught_s": 0.0,
    "record": "df43fb2689c19590",
    "steps": "3c0842215148bd3d"
   },
@@ -4424,7 +4424,7 @@
      "broken": false
     }
    },
-   "caught_s": 0.4,
+   "caught_s": 0.0,
    "record": "31ffbe45a305b91b",
    "steps": "f9bcc9d949f6ecdc"
   },
@@ -4928,7 +4928,7 @@
      "broken": false
     }
    },
-   "caught_s": 0.6,
+   "caught_s": 0.2,
    "record": "372b96e764c65fe8",
    "steps": "8f7d11dee84672b9"
   },
@@ -5216,7 +5216,7 @@
      "broken": false
     }
    },
-   "caught_s": 0.1,
+   "caught_s": 0.0,
    "record": "23b54bd3cc1c6909",
    "steps": "4f4b966db32b8099"
   },
@@ -5288,7 +5288,7 @@
      "broken": false
     }
    },
-   "caught_s": 0.1,
+   "caught_s": 0.0,
    "record": "41a8b88c02cf3fd7",
    "steps": "4f4b966db32b8099"
   },
@@ -5360,7 +5360,7 @@
      "broken": false
     }
    },
-   "caught_s": 0.1,
+   "caught_s": 0.0,
    "record": "40c93def21bac570",
    "steps": "4f4b966db32b8099"
   },
@@ -8681,7 +8681,7 @@
      "broken": true
     }
    },
-   "caught_s": 0.4,
+   "caught_s": 0.0,
    "record": "f53f91e1ed8c3e24",
    "steps": "1efeaff5c103cc0b"
   },
@@ -8970,7 +8970,7 @@
      "broken": true
     }
    },
-   "caught_s": 0.8,
+   "caught_s": 0.0,
    "record": "49096ad5fba98c22",
    "steps": "a9b44a5f54b65080"
   },
@@ -9760,7 +9760,7 @@
      "broken": false
     }
    },
-   "caught_s": 0.4,
+   "caught_s": 0.1,
    "record": "0032531589654538",
    "steps": "c76ec5a9b386f544"
   },
@@ -9832,7 +9832,7 @@
      "broken": true
     }
    },
-   "caught_s": 0.4,
+   "caught_s": 0.2,
    "record": "be9a65fb4de37397",
    "steps": "54e58623c8a9aa50"
   },
@@ -9904,7 +9904,7 @@
      "broken": true
     }
    },
-   "caught_s": 0.4,
+   "caught_s": 0.2,
    "record": "b34f948e5d49a19b",
    "steps": "f15c4a13f4501248"
   },
@@ -9976,7 +9976,7 @@
      "broken": true
     }
    },
-   "caught_s": 0.7,
+   "caught_s": 0.1,
    "record": "573089e2c747ba5d",
    "steps": "19d7ee2f77bdaab3"
   },

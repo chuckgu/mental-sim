@@ -45,12 +45,17 @@ FACTS = (
 WAX = ("left_bleeding", "coats", "wax_mm3")  # of version 3
 
 
-def caught(trace):
-    """Longest time that a halted burr hung in its groove although told to rise."""
+def caught(trace, rise_mm=0.0):
+    """Longest time that a halted burr hung in its groove although told to rise.
+
+    The tip is noted as seen from the bone, which lies `rise_mm` above the plan and
+    may move. The goal is where the plan has the bone, or where the arm followed it.
+    """
     longest = now = 0
     for row in trace:
         goal = row["command"]["arm"]["target_mm"]
-        rising = goal is not None and goal[2] > row["tip_mm"][2] + 0.5
+        moved = rise_mm + row.get("bone_mm", 0.0) - row.get("taken_mm", 0.0)
+        rising = goal is not None and goal[2] - moved > row["tip_mm"][2] + 0.5
         hangs = rising and row["rpm"] < TURNING_RPM and row["peak_n"] > 2.0
         now = now + 1 if hangs else 0
         longest = max(longest, now)
@@ -80,7 +85,9 @@ def episode(record):
     again = dict(rules.judge(facts), directives=found)
     if any(facts[k] != v for k, v in again.items()):
         raise ValueError(f"{name} does not lead to its own verdict")
-    more = dict(caught_s=caught(record["trace"])) if "follow" in found else {}
+    more = {}
+    if "follow" in found:
+        more["caught_s"] = caught(record["trace"], facts["case"]["rise_mm"])
     return dict(
         case=record["case"],
         policy=record["policy"],

@@ -644,6 +644,15 @@ class Whole(unittest.TestCase):
         ):
             self.assertEqual(report.caught(trace), seconds)
 
+        # At rest on a bone that lies 0.9 mm high and has moved down by 1 mm.
+        rests = [dict(row(1.6, 0.0, 3.0, goal=1.5), bone_mm=-1.0, taken_mm=0.0)] * 12
+        self.assertEqual(report.caught(rests, 0.9), 0.0)
+        rests = [dict(row(1.6, 0.0, 3.0, goal=2.4), bone_mm=0.0, taken_mm=0.0)] * 12
+        self.assertEqual(report.caught(rests, 0.9), 0.0)
+        # The same place in the room is far above it when the bone goes down.
+        pulls = [dict(row(-1.0, 0.0, 3.0, goal=-1.0), bone_mm=-1.0, taken_mm=0.0)] * 12
+        self.assertEqual(report.caught(pulls), 1.2)
+
 
 if __name__ == "__main__":
     unittest.main()
