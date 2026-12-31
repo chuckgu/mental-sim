@@ -13,6 +13,7 @@ import tempfile
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 FORMAT = "drillbench.demos/1"
+PRACTICE = "drillbench-practice/1"
 
 
 def dump(obj):

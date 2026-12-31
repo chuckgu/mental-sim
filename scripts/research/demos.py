@@ -124,36 +124,57 @@ def _run(folder, label, case, task, policy):
     return record(folder, label, begin(case), teacher(task, policy))
 
 
-def generate(folder, task, policy, patients, workers):
+def partitions(folder, task, patients, with_practice):
+    draws = [(folder, KEY, training(task, patients))]
+    if with_practice:
+        draws.append(
+            (folder / "practice", records.PRACTICE, dict(outside.practice(task)))
+        )
+    return draws
+
+
+def generate(folder, task, policy, patients, workers, *, with_practice=False):
     if workers < 1:
         raise ValueError("Choose a positive number of workers")
     teacher(task, policy)
-    cases = training(task, patients)
+    draws = partitions(folder, task, patients, with_practice)
     from drillbench.engine import wp
 
     if not wp.get_device().is_cuda:
         raise RuntimeError("Recording new episodes requires a CUDA simulator host")
-    spec = manifest(task, policy, cases, study.profile(task))
-    # The exam draw has its own source file outside the task profile.
-    draw = records.dump({k: asdict(c) for k, c in cases.items()})
-    spec["draw_sha256"] = sha256(draw.encode()).hexdigest()
-    records.prepare(folder, spec)
-    pending = {k: c for k, c in cases.items() if not records.finished(folder, k)}
-    done = len(cases) - len(pending)
-    print(f"{task} {policy} on {KEY}: {done}/{patients} ready", flush=True)
+    profile = study.profile(task)
+    pending = []
+    total = 0
+    for destination, key, cases in draws:
+        spec = manifest(task, policy, cases, profile)
+        spec["key"] = key
+        # The draw has its own source file outside the task profile.
+        draw = records.dump({k: asdict(c) for k, c in cases.items()})
+        spec["draw_sha256"] = sha256(draw.encode()).hexdigest()
+        records.prepare(destination, spec)
+        remaining = [
+            (destination, k, c)
+            for k, c in cases.items()
+            if not records.finished(destination, k)
+        ]
+        pending.extend(remaining)
+        total += len(cases)
+        print(
+            f"{task} {policy} on {key}: {len(cases) - len(remaining)}/{len(cases)} ready",
+            flush=True,
+        )
+    done = total - len(pending)
     if not pending:
         return
     with ProcessPoolExecutor(
         min(workers, len(pending)), mp_context=get_context("spawn")
     ) as pool:
-        jobs = [
-            pool.submit(_run, folder, k, c, task, policy) for k, c in pending.items()
-        ]
+        jobs = [pool.submit(_run, dest, k, c, task, policy) for dest, k, c in pending]
         for job in as_completed(jobs):
             result = job.result()
             done += 1
             print(
-                f"{done}/{patients} {result['episode']} {result['decisions']} decisions "
+                f"{done}/{total} {result['episode']} {result['decisions']} decisions "
                 f"{result['verdict']}",
                 flush=True,
             )

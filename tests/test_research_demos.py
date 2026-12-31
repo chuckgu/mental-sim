@@ -73,6 +73,28 @@ class Draw(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "overlap"):
                     demos.training(TASK, 4)
 
+    def test_practice_draw_stays_in_a_separate_archive(self):
+        from drillbench.studio.cli import parser
+
+        args = parser().parse_args(
+            ["demos", "dest", "--patients", "100", "--with-practice"]
+        )
+        self.assertTrue(args.with_practice)
+        parts = demos.partitions(args.folder, TASK, args.patients, args.with_practice)
+        (where, key, train), (where_val, key_val, val) = parts
+        self.assertEqual(
+            (where, key, train), (Path("dest"), demos.KEY, demos.training(TASK, 100))
+        )
+        self.assertEqual(where_val, Path("dest/practice"))
+        self.assertNotEqual(key_val, demos.KEY)
+        self.assertEqual(val, dict(demos.outside.practice(TASK)))
+        self.assertEqual(len(val), 10)
+        self.assertFalse(
+            set(map(demos.identity, train.values()))
+            & set(map(demos.identity, val.values()))
+        )
+        self.assertEqual(demos.partitions(where, TASK, 100, False), parts[:1])
+
     def test_degenerate_draw_and_invalid_workers(self):
         for n in (0, -1):
             with self.assertRaises(ValueError):

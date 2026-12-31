@@ -252,7 +252,14 @@ def run(args):
     elif action == "demos":
         from scripts.research.demos import generate
 
-        generate(args.folder, args.task, args.policy, args.patients, args.workers)
+        generate(
+            args.folder,
+            args.task,
+            args.policy,
+            args.patients,
+            args.workers,
+            with_practice=args.with_practice,
+        )
     elif action == "lesson":
         from scripts.research.lesson import run as lesson
 
@@ -594,6 +601,11 @@ def parser():
     cmd.add_argument("--patients", type=int, default=100)
     cmd.add_argument(
         "--workers", type=int, default=1, help="Concurrent simulator processes"
+    )
+    cmd.add_argument(
+        "--with-practice",
+        action="store_true",
+        help="Also record the ten practice cases in a separate subfolder",
     )
     cmd = sub(
         "lesson", "Run one local practice or training episode with a final reward"
