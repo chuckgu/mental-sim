@@ -21,7 +21,7 @@ cd mental-sim
 
 Open [Studio](http://127.0.0.1:8780/). It answers on this computer only. Everything is installed into `.studio-env` inside the folder.
 
-Start with [two policies that open the same lamina](http://127.0.0.1:8780/evaluation), the page in the picture above. One pair of recordings comes with the repository, so this needs no GPU.
+Start with [two policies that open the lamina of a breathing patient](http://127.0.0.1:8780/evaluation). The recordings come with the repository, so this needs no GPU. The picture above shows the same patient [without the breath](http://127.0.0.1:8780/evaluation?set=evaluation-2).
 
 ## Test your policy
 

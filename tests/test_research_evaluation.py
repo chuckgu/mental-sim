@@ -277,23 +277,31 @@ class Folder(unittest.TestCase):
 class Shipped(unittest.TestCase):
     """What a computer without a GPU finds after `git clone`."""
 
-    def test_one_pair_that_ends_differently_can_be_replayed(self):
+    def test_a_pair_that_ends_differently_can_be_replayed(self):
         import cv2 as cv
         import numpy as np
 
         from scripts.research.laminotomy_report import episode
 
         with TemporaryDirectory() as name:
-            e = Evaluation(name)
-            lines = [x for x in e.board()["episodes"] if x["here"]]
-            ends = {(x["case"], x["policy"]): (x["success"], x["harm"]) for x in lines}
+            e, found = Evaluation(name), []
             good, bad = (True, False), (False, True)
-            pair = {("c13.2", "careful"): good, ("c13.2", "force"): bad}
-            self.assertEqual(ends, pair)
-            for x in lines:
+            pairs = {  # The page opens with the first.
+                None: {("c13.4", "follow"): good, ("c13.4", "still"): bad},
+                "evaluation-2": {("c13.2", "careful"): good, ("c13.2", "force"): bad},
+            }
+            for kind, pair in pairs.items():
+                lines = [x for x in e.board(kind)["episodes"] if x["here"]]
+                ends = {(x["case"], x["policy"]): x for x in lines}
+                ends = {k: (x["success"], x["harm"]) for k, x in ends.items()}
+                self.assertEqual(ends, pair)
+                found += lines
+            for x in found:
                 key = x["case"], x["policy"]
                 r = e.episode(*key)
-                self.assertEqual(len(r["series"]["time_s"]), r["frames"])
+                # After a contact there is a last moment, but no more picture.
+                more = r["summary"]["report"] is None
+                self.assertEqual(len(r["series"]["time_s"]), r["frames"] + more)
                 for k in (0, r["frames"] - 1):
                     data = np.frombuffer(e.frame(*key, k), np.uint8)
                     self.assertEqual(cv.imdecode(data, 1).shape, (360, 360, 3))
