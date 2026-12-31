@@ -19,6 +19,7 @@ from drillbench.studio.wedge import Envelope, fit_planes
 from .laminar_measure import ATTRIBUTION, SPLITS
 from .wedge_access import STRUCTURES, screen, LIMIT
 from . import wedge_passes as wp
+from . import wedge_sight as sight
 from .wedge_cut import AREA, GAP, Recorder
 from .wedge_pose import Mount, Curved
 from .wedge_study import (
@@ -26,6 +27,7 @@ from .wedge_study import (
     controller_stamp,
     curve_path,
     extended_input,
+    height_names,
     targets,
     fingerprint,
     jobs,
@@ -208,8 +210,8 @@ def sensitivity(records, *, signed=False):
         z, p = error["shift_mm"], error["pitch_deg"]
         key = f"{z:g}/{p:g}" if signed else f"{abs(z):g}/{abs(p):g}"
         for name, r in item["results"].items():
-            # The 0.45 mm cross-check covers only three development settings.
-            if not name.endswith("45") and not name.startswith("passes_"):
+            # The 0.55 mm cross-check covers only three development settings.
+            if not name.endswith("55") and not name.startswith("passes_"):
                 groups[key][name].append(r)
     return {
         key: {k: assess(v) for k, v in group.items()} for key, group in groups.items()
@@ -289,7 +291,7 @@ def _clock(record, name, motion, mount):
 
     wait = 0.0
     seen = False
-    key = name.removesuffix("_45")
+    key = name.removesuffix("_55")
     for check in record["checks"]:
         if key not in INSPECTIONS or seen:
             raise ValueError("Invalid inspection sequence")
@@ -338,16 +340,30 @@ def audit(root, job, *, include_passes=False):
             cfg["surface"] = fingerprint(np.stack([f["top"], f["base"]]))
 
     def check(src, filename, modes, expected, adjusted=False, sensed=False):
-        if src["input"] != expected or src["angle_deg"] != mount.turn_deg:
+        if adjusted:
+            names = height_names(src, job, expected)
+        else:
+            if src["input"] != expected:
+                raise ValueError("Wrong input or mechanics")
+            names = {k: k for k in modes}
+        if src["angle_deg"] != mount.turn_deg:
             raise ValueError("Wrong input or mechanics")
         with np.load(filename, allow_pickle=False) as archive:
-            if set(archive.files) != modes or set(src["results"]) != modes:
+            if (
+                set(archive.files) != set(names)
+                or set(src["results"]) != set(names)
+                or set(names.values()) != modes
+            ):
                 raise ValueError("Missing policy")
-            for name, record in src["results"].items():
-                trace = archive[name]
+            mapped = {}
+            for raw_name, record in src["results"].items():
+                name = names[raw_name]
+                mapped[name] = record
+                trace = archive[raw_name]
                 _verify(record, trace, face)
                 if adjusted:
                     _clock(record, name, trace, mount)
+                    record["planned_final_mm"] = 0.55 if name.endswith("55") else 0.45
                 if sensed:
                     _pass_check(record, name, trace, mount, job)
                 if job.kind == "curved":
@@ -356,7 +372,7 @@ def audit(root, job, *, include_passes=False):
                     "alarm",
                     "avoid",
                     "anchor",
-                    "anchor45",
+                    "anchor55",
                 )
                 record["access"] = None
                 if job.kind in ("wedge", "curved"):
@@ -369,6 +385,8 @@ def audit(root, job, *, include_passes=False):
                         for k, points in _cloud(extra).items()
                     }
 
+            src["results"] = mapped
+
     modes = MULTI if job.mode == "flat" else {job.mode}
     check(item, raw, modes, cfg)
     if targets(job):
@@ -378,17 +396,24 @@ def audit(root, job, *, include_passes=False):
             raise ValueError("Different parent trajectory")
         check(controls, raw, targets(job), extended_input(cfg, job), adjusted=True)
         item["results"].update(controls["results"])
+    view = None
     if include_passes and wp.rates(job):
         path, raw = paths(root / "passes", job)
         series = json.loads(path.read_text())
         check(series, raw, set(wp.rates(job)), wp.config(job), sensed=True)
         item["results"].update(series["results"])
+        if job.group == "nominal":
+            frame = sight.load(wp.snapshot(root, job), series["grid"])
+            with np.load(raw, allow_pickle=False) as history:
+                sight.verify(frame, series["results"]["passes"], history["passes"])
+            view = sight.measure(frame, job.sample)
     return dict(
         key=job.key,
         job=asdict(job),
         angle_deg=mount.turn_deg,
         seed=job.seed,
         surface=cfg.get("surface"),
+        sight=view,
         results=item["results"],
     )
 
@@ -457,6 +482,10 @@ def archive(doc, root):
         physics=stamp(),
         controller=controller_stamp(),
         passes=wp.stamp(),
+        sight=sight.stamp(),
+        visibility=sight.summary(
+            [r["sight"] for r in records if r["sight"] is not None]
+        ),
         windows_sha256=digest(doc),
         trace_list_sha256=digest(records),
         gap_mm=GAP,

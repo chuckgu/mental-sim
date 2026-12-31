@@ -72,14 +72,28 @@ class Recalibration(TestCase):
             outcomes[name] = (m, kw)
 
         reset(r, self.track, save, reference=True)
-        self.assertEqual(set(outcomes), {"anchor", "anchor45"})
-        for key, goal in (("anchor", 0.55), ("anchor45", 0.45)):
+        self.assertEqual(set(outcomes), {"anchor", "anchor55"})
+        for key, goal in (("anchor55", 0.55), ("anchor", 0.45)):
             v, fields = outcomes[key]
             self.assertAlmostEqual(fields["reset_mm"], 0.32)
             self.assertAlmostEqual(margin(self.track, v.path[-2][0]), 0.32 - goal)
             self.assertAlmostEqual(v.path[0][0][2], r.tip[2] + 2)
             self.assertEqual(v.path[1][0][1], 1.5)
             self.assertEqual(r.commands, 0)
+
+    def test_held_out_methods_only_get_the_shallower_depth(self):
+        out = {}
+
+        def save(r, key, reason, **kw):
+            out[key] = kw["reset_mm"] - margin(self.track, r.path[-2][0])
+
+        arm = Tool(self.track)
+        arm.signal = Alert(14, self.track.pose(0.7, 0.40))
+        reset(arm, self.track, save)
+        inspections(arm, self.track, 1.5, save, observe=lambda *_: True)
+        self.assertEqual(set(out), {"anchor", "inspect02", "inspect10"})
+        for value in out.values():
+            self.assertAlmostEqual(value, 0.45)
 
     def test_only_one_bit_is_visible(self):
         c = SimpleNamespace(area=0.22)
@@ -169,8 +183,8 @@ class Recalibration(TestCase):
             reference=True,
         )
         for name in INSPECTIONS:
-            r, info = history[name]
-            control, ref = history[name + "_45"]
+            r, info = history[name + "_55"]
+            control, ref = history[name]
             self.assertEqual(info, ref)
             self.assertEqual(len(info["checks"]), 1)
             self.assertAlmostEqual(margin(self.track, r.path[-2][0]), 0.05)
