@@ -253,6 +253,10 @@ def run(args):
         from scripts.research.demos import generate
 
         generate(args.folder, args.task, args.policy, args.patients, args.workers)
+    elif action == "lesson":
+        from scripts.research.lesson import run as lesson
+
+        lesson(args)
     elif action == "exam":
         from scripts.research.laminotomy_exam import hold
 
@@ -591,6 +595,18 @@ def parser():
     cmd.add_argument(
         "--workers", type=int, default=1, help="Concurrent simulator processes"
     )
+    cmd = sub(
+        "lesson", "Run one local practice or training episode with a final reward"
+    )
+    cmd.add_argument("case", help="Practice p01.2 or demonstration d01.2, for example")
+    cmd.add_argument(
+        "--receipt", required=True, type=Path, help="New file for the terminal reward"
+    )
+    cmd.add_argument("--task", choices=versions, default=versions[1])
+    cmd.add_argument(
+        "--patients", type=int, default=100, help="Size of the training draw"
+    )
+    cmd.add_argument("--timeout", type=float, default=60.0)
     cmd = sub("exam", "Hold a ranked round of laminotomy on patients nobody has seen")
     cmd.add_argument(
         "step",
