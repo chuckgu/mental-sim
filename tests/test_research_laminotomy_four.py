@@ -585,7 +585,41 @@ class Whole(unittest.TestCase):
         lines[0]["directives"] |= dict(follow=rule, lost=dict(rule, value=0.3))
         lines[0]["peak_n"] = 2.31
         text = report.markdown(report.summarise(lines))
-        self.assertIn("|`rides`|2.3 [2.3~2.3]|0.48 [0.48~0.48]|0.3 [0.3~0.3]|", text)
+        self.assertIn("|`rides`|2.3 [2.3~2.3]|0.48 [0.48~0.48]|0.3 [0.3~0.3]|0|", text)
+
+    def test_the_later_policy_turns_its_burr_until_it_has_left_the_bone(self):
+        table = study.later(four.TASK)
+        self.assertFalse(table.keys() & study.policies(four.TASK).keys())
+        self.assertLessEqual(table.keys(), set(study.everyone()))
+        for start in (-4.0, -0.2, 2.5):  # deep in the groove, at its rim, above
+            p = table["feel_out"](None).inner
+            p.surface, z, seen = 0.2, start, []
+            p.o = SimpleNamespace(tip_mm=(1.2, 0.9, z))
+            for command in p.out(5.5, "lift"):
+                seen.append((z, command.arm.rpm))
+                self.assertGreaterEqual(command.arm.target_mm[2], start)
+                z = min(z + 0.65, command.arm.target_mm[2])
+                p.o = SimpleNamespace(tip_mm=(1.2, 0.9, z))
+            self.assertAlmostEqual(z, 5.5)
+            free = RADIUS + 0.2
+            self.assertTrue(all(rpm > 0.0 for z, rpm in seen if z < free))
+            self.assertEqual(seen[-1][1], 0.0)
+
+    def test_a_burr_that_hangs_in_its_groove_is_counted(self):
+        def row(z, rpm, peak, goal=5.5):
+            goal = None if goal is None else [1.2, 0.9, goal]
+            arm = dict(target_mm=goal, speed_mm_s=6.5, rpm=0.0)
+            return dict(tip_mm=[1.2, 0.9, z], rpm=rpm, peak_n=peak, command=dict(arm=arm))
+
+        hangs = [row(-1.0, 0.0, 5.6)] * 12
+        for trace, seconds in (
+            (hangs, 1.2),
+            ([*hangs, row(-0.9, 0.0, 1.0), *hangs[:5]], 1.2),  # let go in between
+            ([row(-1.0, 8.0e4, 5.6)] * 12, 0.0),  # turning, so it frees itself
+            ([row(-1.0, 0.0, 5.6, goal=-1.2)] * 12, 0.0),  # pressed, not pulled
+            ([row(-1.0, 0.0, 5.6, goal=None)] * 12, 0.0),
+        ):
+            self.assertEqual(report.caught(trace), seconds)
 
 
 if __name__ == "__main__":

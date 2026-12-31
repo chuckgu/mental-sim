@@ -136,9 +136,16 @@ def policies(task=TASK):
     return table
 
 
+def later(task=TASK):
+    """Policies that owe something to the results of the evaluation. They have no
+    place in it and are judged in rounds, on patients that were drawn afterwards."""
+    return riding.later(policy.LIMITS[task]) if task == four.TASK else {}
+
+
 def everyone():
     """Names of the policies of all versions."""
-    return list(dict.fromkeys(name for task in TASKS for name in policies(task)))
+    tables = [table(task) for task in TASKS for table in (policies, later)]
+    return list(dict.fromkeys(name for table in tables for name in table))
 
 
 def deed(command):
@@ -279,7 +286,9 @@ def read(folder, label, name, version):
 def run(folder, label, case, version, names=None, filmed=False):
     """All missing policies of one hidden case."""
     table = policies(version["task"])
-    todo = [n for n in names or table if read(folder, label, n, version) is None]
+    names = names or list(table)
+    table |= later(version["task"])
+    todo = [n for n in names if read(folder, label, n, version) is None]
     lines = []
     for done, film in courses(case, {n: table[n] for n in todo}, filmed):
         reel = f"{label}-{min(done)}.zip" if film else None

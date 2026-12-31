@@ -96,6 +96,20 @@ class Looking(Drained):
         self._steps = rest()
 
 
+class Turning(Looking):
+    """Lets the burr turn until it has left the bone.
+
+    In the evaluation of version 4 a burr that stopped in its groove caught there
+    when the bone moved. It never did while it turned.
+    """
+
+    def out(self, height, note):
+        x, y, z = self.o.tip_mm
+        free = max(z, min(PLAN.radius_mm + self.surface + INSIDE_MM, height))
+        yield from self.reach((x, y, free), 6.5, PLAN.rpm, note)
+        yield from self.reach((x, y, height), 6.5, 0.0, note)
+
+
 class Riding:
     """Carries a policy for a still bone. The marker tells where the bone is."""
 
@@ -327,3 +341,8 @@ def policies(limits):
         "feel": lambda case: Feeling(Looking((), limits)),
         "oracle": Knowing,
     }
+
+
+def later(limits):
+    """Written because of what the evaluation showed. See `laminotomy_study.later`."""
+    return {"feel_out": lambda case: Feeling(Turning((), limits))}

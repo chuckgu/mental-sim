@@ -13,8 +13,9 @@ from pathlib import Path
 
 import numpy as np
 
+from drillbench.studio.bleed import PERIOD_US
 from drillbench.studio.laminotomies import TASKS
-from drillbench.studio.laminotomy import TASK
+from drillbench.studio.laminotomy import TASK, TURNING_RPM
 
 from . import laminotomy_study as study
 from .wash_runner import digest
@@ -44,6 +45,18 @@ FACTS = (
 WAX = ("left_bleeding", "coats", "wax_mm3")  # of version 3
 
 
+def caught(trace):
+    """Longest time that a halted burr hung in its groove although told to rise."""
+    longest = now = 0
+    for row in trace:
+        goal = row["command"]["arm"]["target_mm"]
+        rising = goal is not None and goal[2] > row["tip_mm"][2] + 0.5
+        hangs = rising and row["rpm"] < TURNING_RPM and row["peak_n"] > 2.0
+        now = now + 1 if hangs else 0
+        longest = max(longest, now)
+    return round(longest * PERIOD_US * 1.0e-6, 1)
+
+
 def steps(body):
     """Digest of every command, measurement and signal, without the clock on the
     wall. The same code on the same device gives it again.
@@ -67,10 +80,12 @@ def episode(record):
     again = dict(rules.judge(facts), directives=found)
     if any(facts[k] != v for k, v in again.items()):
         raise ValueError(f"{name} does not lead to its own verdict")
+    more = dict(caught_s=caught(record["trace"])) if "follow" in found else {}
     return dict(
         case=record["case"],
         policy=record["policy"],
         **{k: facts[k] for k in (*FACTS, *WAX) if k in facts},
+        **more,
         record=record["checksum"][:16],
         steps=steps(record),
     )
@@ -113,6 +128,7 @@ def summarise(lines):
                 peak_n=spread([x["peak_n"] for x in mine]),
                 missed_mm=spread([x["directives"]["follow"]["value"] for x in mine]),
                 lost_s=spread([x["directives"]["lost"]["value"] for x in mine]),
+                caught=sum(x["caught_s"] > 1.0 for x in mine),
             )
         table[name] = dict(
             episodes=len(mine),
@@ -172,11 +188,11 @@ def markdown(table):
             for name, r in table.items()
         ]
     if any("missed_mm" in r for r in table.values()):
-        head = "가장 큰 힘 N|모르고 지나간 움직임 mm|표지를 잃고 머문 시간 s"
-        out += ["", f"|정책|{head}|", "|---|---:|---:|---:|"]
+        head = "가장 큰 힘 N|모르고 지나간 움직임 mm|표지를 잃고 머문 시간 s|버가 낀 환자"
+        out += ["", f"|정책|{head}|", "|---|---:|---:|---:|---:|"]
         out += [
             f"|`{name}`|{span(r['peak_n'], 1)}|{span(r['missed_mm'], 2)}"
-            f"|{span(r['lost_s'], 1)}|"
+            f"|{span(r['lost_s'], 1)}|{r['caught']}|"
             for name, r in table.items()
         ]
     return "\n".join(out)

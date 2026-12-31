@@ -247,7 +247,7 @@ class Round:
     def compare(self, names=None, workers=2):
         """The policies of the program meet the same patients."""
         version, folder = self.ready(), self.folder
-        known = study.policies(self.task)
+        known = study.policies(self.task) | study.later(self.task)
         names = names or [name for name in REFERENCES if name in known]
         if not known.keys() >= set(names):
             raise ValueError(f"{self.task} has the policies {', '.join(known)}")
