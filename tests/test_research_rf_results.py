@@ -121,3 +121,33 @@ class Results(TestCase):
                 counts(group)
         with self.assertRaisesRegex(ValueError, "Incomplete"):
             results(dict(profile={}, rows=[a]))
+
+    def test_reconcile_published_trials_and_preserve_both_kinds_of_error(self):
+        import json
+        from pathlib import Path
+
+        path = Path(__file__).resolve().parents[1] / "benchmarks" / "rf-trials.json"
+        archive = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(archive["prior_count"], 19)
+        self.assertTrue(
+            all("trace" not in row and "updates" not in row for row in archive["rows"])
+        )
+        report = results(archive)
+        self.assertEqual(report["audit"]["trials"], 31)
+        self.assertFalse(report["audit"]["checked_traces"])
+        coarse = report["strata"]["cut_3"]
+        self.assertEqual(
+            (coarse["trials"], coarse["below_limit"], coarse["joint_success"]),
+            (25, 14, 12),
+        )
+        self.assertEqual(
+            (
+                coarse["missed_bleed"],
+                coarse["unnecessary_handoff"],
+                coarse["unchecked"],
+            ),
+            (1, 1, 7),
+        )
+        switched = [p["key"] for p in report["resolutions"] if p["changed_success"]]
+        self.assertEqual(switched, ["three"])
+        self.assertEqual(sum(x["limited_s"] > 0 for x in report["rows"]), 3)
