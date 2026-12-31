@@ -265,3 +265,81 @@ class ReportTests(unittest.TestCase):
         new[0]["withdrawals"]["out_still"]["goal_mm"] += 0.01
         with self.assertRaises(ValueError):
             withdrawal_change(old, new, "out_still")
+
+    def test_equal_total_can_hide_different_crossings_with_prediction(self):
+        from scripts.research.breath_report import compare_prediction
+        from scripts.research.breath_study import Job
+
+        a, b, c = [Job(x, 1.1, 1, 5.0, 0.1) for x in ("p01.2", "p03.2", "p05.2")]
+        rows = {}
+        for j, old, new in ((a, 0.62, 0.1), (b, 0.4, 0.7), (c, -0.1, 0.1)):
+            pred = replace(j, predict=True)
+            rows[j] = trial(j, old, old, old, area=int(old > 0))
+            rows[pred] = trial(pred, new, new, new)
+        pair = compare_prediction(rows, [a, b, c])
+        self.assertEqual((pair["hold_last"]["dura"], pair["predict"]["dura"]), (1, 1))
+        self.assertEqual(pair["dura"], {"prevented": 1, "introduced": 1})
+        self.assertEqual(pair["false_open"], {"prevented": 1, "introduced": 0})
+        del rows[replace(a, predict=True)]
+        with self.assertRaises(KeyError):
+            compare_prediction(rows, [a, b, c])
+
+    def test_published_marker_and_oracle_rows_reproduce_the_geometric_counts(self):
+        import json
+        from scripts.research.breath_study import GROUPS, design
+
+        archive = json.loads(
+            (
+                Path(__file__).resolve().parents[1] / "benchmarks" / "breath.json"
+            ).read_text()
+        )
+        self.assertEqual(archive["controller"], "relative-feed/1")
+        jobs = [j for g in GROUPS for j in design(g)]
+        table = [
+            dict(zip(archive["columns"], row, strict=True)) for row in archive["rows"]
+        ]
+        for job, row in zip(jobs, table, strict=True):
+            self.assertEqual(asdict(job), {k: row[k] for k in asdict(job)})
+        oracle = archive["instant_rows_zero_based"]
+        early = {
+            v[0]: dict(zip(oracle["columns"], v, strict=True)) for v in oracle["rows"]
+        }
+        self.assertEqual(
+            set(early),
+            {
+                i
+                for i in range(archive["groups"]["primary"])
+                if table[i]["opened_mm2"] > 0
+            },
+        )
+        for i, row in early.items():
+            self.assertEqual(table[i]["first_s"], row["first_s"])
+        self.assertEqual(len(early), 241)
+        self.assertEqual(sum(table[i]["deepest_mm"] >= 0.6 for i in early), 104)
+        for act in ("hold", "lift"):
+            self.assertTrue(
+                all(
+                    max(t["deepest_mm"], t[f"{act}.peak_mm"]) < 0.6
+                    for t in early.values()
+                )
+            )
+        for pair in archive["paired_tracking"]["lags"]:
+            for label, enabled in (("hold_last", False), ("predict", True)):
+                group = [
+                    t
+                    for t in table
+                    if t["size"] > 0
+                    and t["grid"] == 3
+                    and t["delay"] == pair["delay"]
+                    and t["predict"] == enabled
+                ]
+                self.assertEqual(len(group), 192)
+                self.assertEqual(
+                    pair[label]["dura"], sum(t["deepest_mm"] >= 0.6 for t in group)
+                )
+                self.assertEqual(
+                    pair[label]["false_open"],
+                    sum(
+                        t["outcome"] == "opened" and t["opened_mm2"] == 0 for t in group
+                    ),
+                )

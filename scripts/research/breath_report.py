@@ -442,6 +442,41 @@ def tracking(rows):
     return out
 
 
+def compare_prediction(rows, jobs):
+    """Count both directions of change for matched profiles at a fixed lag."""
+    old = [rows[j] for j in jobs]
+    new = [rows[replace(j, predict=True)] for j in jobs]
+
+    def change(predicate):
+        flags = [(predicate(x), predicate(y)) for x, y in zip(old, new, strict=True)]
+        return dict(
+            prevented=sum(x and not y for x, y in flags),
+            introduced=sum(y and not x for x, y in flags),
+        )
+
+    return dict(
+        hold_last=count(old),
+        predict=count(new),
+        dura=change(lambda r: r["deepest_mm"] >= DURA),
+        false_open=change(false),
+    )
+
+
+def paired_tracking(rows):
+    # Compare on the same moving cases with a finite support, leaving the
+    # immobile controls and refined grids in their own strata.
+    base = [j for j in design("primary") if j.k is not None and j.size > 0]
+    return dict(
+        untracked=count([rows[j] for j in base]),
+        lags=[
+            dict(
+                delay=d, **compare_prediction(rows, [replace(j, delay=d) for j in base])
+            )
+            for d in DELAYS
+        ],
+    )
+
+
 def recoil(rows):
     results = []
     for group in ("primary", "grid", "interval"):
@@ -588,6 +623,7 @@ def report(folder, checks):
         withdrawal=withdrawal_report(folder, raw),
         instant_rows_zero_based=dict(columns=first_columns, rows=first_rows),
         tracking=tracking(raw),
+        paired_tracking=paired_tracking(raw),
         refinement=numeric,
         recoil=recoil(raw),
         columns=columns,
