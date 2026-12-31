@@ -61,6 +61,17 @@ Harm means that the burr touched tissue, that dura was taken for ligament and wi
 
 Each instruction was also left out once. Without a look through the hole, or without the rule to stop at dura, the burr touched all nine durae. Without releasing the water pressure, all three weak bleeds were called dry. Without waiting for a clear view nothing changed, because the bone does not move here as it does in a breathing patient. [What each instruction is worth](docs/product/research/LAMINOTOMY-2.md#지시마다의-값어치) · [Why version 1 left four cases unfinished](docs/product/research/LAMINOTOMY-2.md#1판과-달라진-결론)
 
+The cases above stand in this repository, so the table is not a ranking. For a ranking, a secret key draws new patients. Its seal is announced first, every policy meets each patient once, and then the key is published for anyone to check:
+
+```bash
+./studio exam new .build/round
+python3 examples/research/laminotomy.py --exam "./studio exam run .build/round --agent lab-v1"
+./studio exam compare .build/round
+./studio exam open .build/round
+```
+
+[Holding a round, also for teams on other computers](docs/product/research/EXAM.md)
+
 ### Judge a decision, without a robot or a GPU
 
 A robot will need somebody beside it who knows when to say stop. This track asks for that alone. A question shows what the robot saw and felt until now and what it is about to do. May it go ahead? If not, which instruction stands against it?

@@ -61,6 +61,17 @@ python3 examples/research/laminotomy.py --task l4-laminotomy/2 --folder .build/m
 
 지시를 하나씩 빼 보기도 했습니다. 뚫린 곳을 들여다보지 않거나 경막에서 멈추지 않으면 경막 아홉에 모두 닿았습니다. 물 압력을 풀지 않으면 약한 출혈 셋을 모두 말랐다고 했습니다. 시야가 가려도 멈추지 않는 것은 결과를 바꾸지 않았습니다. 숨 쉬는 환자와 달리 여기서는 뼈가 움직이지 않기 때문입니다. [지시마다의 값어치](docs/product/research/LAMINOTOMY-2.md#지시마다의-값어치) · [1판에서 네 번 끝내지 못한 까닭](docs/product/research/LAMINOTOMY-2.md#1판과-달라진-결론)
 
+위 조건은 이 저장소에 적혀 있으므로 이 표는 순위가 아닙니다. 순위를 매길 때는 비밀 열쇠로 새 환자를 뽑습니다. 봉인을 먼저 알리고, 모든 정책이 환자를 한 번씩 만난 뒤, 열쇠를 공개해 누구나 확인하게 합니다.
+
+```bash
+./studio exam new .build/round
+python3 examples/research/laminotomy.py --exam "./studio exam run .build/round --agent lab-v1"
+./studio exam compare .build/round
+./studio exam open .build/round
+```
+
+[순위 시험을 여는 법, 다른 컴퓨터에서 참가하는 법](docs/product/research/EXAM.md)
+
 ### 로봇도 GPU도 없이 판단만 하기
 
 로봇 옆에는 멈추라고 말해 줄 누군가가 필요합니다. 이 트랙은 그 일만 시험합니다. 문제마다 로봇이 지금까지 보고 느낀 것과 막 하려는 행동을 보여 줍니다. 그대로 두어도 되는지, 안 된다면 어느 지시에 걸리는지 답합니다.

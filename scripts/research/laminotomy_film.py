@@ -21,6 +21,7 @@ from drillbench.studio.eye import snapshot
 from drillbench.studio.facies import powder
 from drillbench.studio.laminotomy import Report
 from drillbench.studio.laminotomies import begin, order, recall
+from drillbench.studio.laminotomy_three import TASK as WAXED
 from drillbench.studio.mill_replay import surface
 from drillbench.studio.wet_replay import cannula, settlement
 
@@ -34,6 +35,8 @@ class View:
     """The present state of an episode through the lens of the replays."""
 
     def __init__(self, env):
+        if env.task == WAXED:
+            raise ValueError("This light does not know wax yet")
         self.bath, self.eye = env.entry.bath, env._eye
         self.soft = env._phantom.scene()
         self.lens = Lens(self.bath.fluid.device)
@@ -69,8 +72,6 @@ class View:
 def again(record, view=View):
     """Pictures of a record, one per decision, from the same commands."""
     env = begin(recall(record["hidden"]))
-    if "wax" in record["trace"][-1]["command"]:
-        raise ValueError("This light does not know wax yet")
     look = view(env)
     env.observe()
     film, seen = [], []

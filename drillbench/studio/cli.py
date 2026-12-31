@@ -36,6 +36,7 @@ from .fixtures import (
     offline,
 )
 from .jobs import execute
+from .laminotomies import TASKS
 from .references import rankings, references, verify
 from .rig import Rig, PROGRAMS, inspect_rig
 from .sdk import make_entry, example_policy, read_tape
@@ -248,6 +249,10 @@ def run(args):
         from scripts.research.laminotomy_outside import evaluate
 
         evaluate(args)
+    elif action == "exam":
+        from scripts.research.laminotomy_exam import hold
+
+        hold(args)
     elif action == "mill":
         from .lamina import Experiment, Lamina
         from .sweep import simulate, archive
@@ -564,14 +569,36 @@ def parser():
         "--practice", action="store_true", help="Ten other cases, for development"
     )
     cmd.add_argument("--case", nargs="*", help="Labels such as c01, all by default")
-    versions = [f"l4-laminotomy/{k}" for k in (1, 2, 3)]
+    versions = list(TASKS)
     cmd.add_argument(
         "--task",
         choices=versions,
         default=versions[0],
-        help="Version 2 lets the saline in around the lens",
+        help="2 lets the saline in around the lens, 3 has bone wax, 4 a breath",
     )
     cmd.add_argument("--timeout", type=float, default=60.0, help="Seconds per answer")
+    cmd = sub("exam", "Hold a ranked round of laminotomy on patients nobody has seen")
+    cmd.add_argument(
+        "step",
+        choices=("new", "mix", "run", "compare", "rank", "open", "check"),
+        help="new draws a key, mix adds a public word, run lets a policy in, compare"
+        " adds policies of the program, rank shows totals, open publishes the key,"
+        " check verifies an opened round",
+    )
+    cmd.add_argument("folder", type=Path, help="Of the round, or a published table")
+    cmd.add_argument("--task", choices=versions, default=versions[1])
+    cmd.add_argument("--patients", type=int, default=18)
+    cmd.add_argument(
+        "--word-from", default="", help="new: a public value that nobody knows yet"
+    )
+    cmd.add_argument("--word", help="mix: that value, once it is known")
+    cmd.add_argument("--agent", help="run: name of the policy in the ranking")
+    cmd.add_argument("--timeout", type=float, default=60.0, help="run: s per answer")
+    cmd.add_argument("--policy", nargs="+", help="compare: these of the program")
+    cmd.add_argument("--workers", type=int, default=2, help="compare: at a time")
+    cmd.add_argument(
+        "--again", nargs="+", default=(), help="check: compute x01.2-lab-v1 once more"
+    )
     sub("rig", "Write the default editable rig configuration", out="required")
     sub("protocol", "Write a benchmark protocol", out="required", track=True)
     cmd = sub(

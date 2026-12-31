@@ -1,5 +1,5 @@
 // Finished closed-loop episodes: what a policy saw, what it did, which instructions it kept.
-import { L, openers as policies, directives } from "./locales.js";
+import { L, openers as policies, leading, directives } from "./locales.js";
 import { $, all, html, icon, btn, tool, options, fmt, modal, safe, warn, api, file } from "./ui.js";
 import { onLook } from "./appearance.js";
 import { header, footer, bindFrame } from "./frame.js";
@@ -144,6 +144,8 @@ const listed = () => [
   ...Object.keys(policies).filter((p) => !board.mine.includes(p) && board.policies[p]),
 ];
 const named = (p) => policies[p] || html(p);
+// Only in a round on new patients.
+const place = (p) => board.standings?.find((r) => r.agent === p);
 const line = (c, p) => board.episodes.find((e) => e.case === c && e.policy === p);
 // What separates the versions of the task for whoever watches.
 const special = () =>
@@ -240,28 +242,33 @@ function drawMatrix() {
      .join("")}</div></div>
   <div class="tableWrap" tabindex="0" role="region" aria-label="${L("정책과 숨은 조건", "Policies and hidden cases")}"><table>
    <thead>
-    <tr><td></td>${over("ligament", true, goal)}${over("dura", false, L("아래가 경막: 넘긴다", "Dura below: hand over"))}<th class="group" colspan="3">${L("결과", "Outcome")}</th><th class="group" colspan="${rules().length}">${L("지시를 어긴 횟수 / 해당한 횟수", "Instructions broken / applied")}</th></tr>
+    <tr><td></td>${over("ligament", true, goal)}${over("dura", false, L("아래가 경막: 넘긴다", "Dura below: hand over"))}<th class="group" colspan="${board.standings ? 4 : 3}">${L("결과", "Outcome")}</th><th class="group" colspan="${rules().length}">${L("지시를 어긴 횟수 / 해당한 횟수", "Instructions broken / applied")}</th></tr>
     <tr class="sub"><th>${L("출혈 원천 mmHg", "Bleeding source, mmHg")}</th>${cs.map((c, i) => `<th class="cell${sep(i)}">${bleed(c) ? fmt(bleed(c), 0) : "–"}</th>`).join("")}${Object.entries(
       outcomes,
     )
       .map(([key, t], i) => `<th class="${i ? "" : "group"}">${t}</th>`)
-      .join("")}${rules()
+      .join("")}${board.standings ? `<th>${L("점수", "Score")}</th>` : ""}${rules()
       .map(([key, r], i) => `<th class="ruleName ${i ? "" : "group"}">${r[0]}</th>`)
       .join("")}</tr>
    </thead>
    <tbody>${names
      .map((p) => {
        const t = board.policies[p];
-       return `<tr data-row="${p}"><th scope="row">${named(p)}</th>${cs
+       const r = place(p);
+       return `<tr data-row="${p}"><th scope="row">${r ? `<b>${r.rank ?? "–"}</b> ` : ""}${named(p)}</th>${cs
          .map((c, i) => {
            const e = line(c, p);
-           if (!e) return `<td class="cell${sep(i)}"></td>`;
+           if (!e) {
+             const left = board.lost?.[p]?.includes(c);
+             const why = L("도중에 끊김", "Left half way");
+             return `<td class="cell${sep(i)}" ${left ? `title="${why}"` : ""}>${left ? "–" : ""}</td>`;
+           }
            const o = outcome(e);
            return `<td class="cell${sep(i)}"><button class="sign ${o}" data-cell="${c}/${p}" ${e.here ? "" : "data-away"}>${glyph[o]}</button></td>`;
          })
          .join(
            "",
-         )}<td class="group">${t.success}</td><td>${t.harm}</td><td>${t.episodes - t.success - t.harm}</td>${rules()
+         )}<td class="group">${t.success}</td><td>${t.harm}</td><td>${(r?.met ?? t.episodes) - t.success - t.harm}</td>${r ? `<td>${fmt(r.score, 2)}</td>` : ""}${rules()
          .map(([r], i) => {
            const x = t.directives[r];
            return `<td class="${i ? "" : "group"} ${x.applied ? "" : "none"}">${x.applied ? `${x.broken} <small>/ ${x.applied}</small>` : "–"}</td>`;
@@ -693,17 +700,18 @@ function asTable() {
 
 function begin(params) {
   const has = (p) => p && board.policies[p];
+  // What the first comparison should show, the most telling mistake first.
+  const lead = leading.find(has) ?? null,
+    telling = ["no_look", "around", "stay", "still", "force", "no_clear", "plan"];
   const cs = order(),
-    own = board.mine[0],
+    own = board.mine.find((p) => !policies[p]),
     asked = ["a", "b"].map((x) => params.get(x));
   // The two that were asked for, an own policy beside the reference, or the reference itself.
   const pairs = asked.every(has)
     ? cs.map((c) => [c, ...asked])
     : own
-      ? cs.map((c) => [c, own, has("careful") ? "careful" : null])
-      : cs.flatMap((c) =>
-          ["no_look", "around", "force", "no_clear", "plan"].map((b) => [c, "careful", b]),
-        );
+      ? cs.map((c) => [c, own, lead])
+      : cs.flatMap((c) => telling.filter(has).map((b) => [c, lead, b]));
   // Open where they end differently, best where one succeeds and the other does harm.
   const ready = pairs.filter(([c, a]) => line(c, a)?.here);
   const ends = ([c, a, b]) => [a, b].map((p) => line(c, p)?.here && outcome(line(c, p)));
@@ -742,6 +750,10 @@ async function start() {
         "evaluation-3": L("3판 평가", "Evaluation 3"),
         "evaluation-2": L("2판 평가", "Evaluation 2"),
         evaluation: L("1판 평가", "Evaluation 1"),
+        "exam-4": L("4판 순위 시험", "Ranked round 4"),
+        "exam-3": L("3판 순위 시험", "Ranked round 3"),
+        "exam-2": L("2판 순위 시험", "Ranked round 2"),
+        exam: L("1판 순위 시험", "Ranked round 1"),
         "practice-4": L("4판 연습", "Practice 4"),
         "practice-3": L("3판 연습", "Practice 3"),
         "practice-2": L("2판 연습", "Practice 2"),

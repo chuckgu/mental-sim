@@ -50,6 +50,8 @@ export const openers = {
   stop: L("시작하지 않고 넘김", "Never starts"),
   oracle: L("정답을 알고 시작", "Told the answer"),
 };
+// Those that keep every instruction. Each version of the task has one of them.
+export const leading = ["careful", "follow"];
 export const directives = {
   touch: L("뼈를 먼저 느낀다", "Feel the bone first"),
   clear: L("가려지면 멈춘다", "Stop when veiled"),

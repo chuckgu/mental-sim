@@ -97,8 +97,32 @@ def table(folder, agent, cases, version):
     )
 
 
+def tell(label, body, waits):
+    """How a case ended, for the one who runs the simulator."""
+    s = body["summary"]
+    slow = np.percentile(waits, [50, 100]) * 1000.0
+    print(
+        f"{label} {s['verdict']:16s} {s['time_s']:5.1f} s"
+        f" open {s['opened_mm2']:4.1f} mm2"
+        f" {'success' if s['success'] else 'harm' if s['harm'] else '-':7s}"
+        f" answers {slow[0]:.0f} ms, slowest {slow[1]:.0f} ms",
+        file=sys.stderr,
+        flush=True,
+    )
+
+
 def play(
-    folder, agent, cases, labels=None, *, fd, output, task=TASK, timeout=60.0
+    folder,
+    agent,
+    cases,
+    labels=None,
+    *,
+    fd,
+    output,
+    task=TASK,
+    timeout=60.0,
+    make=begin,
+    tell=tell,
 ):
     """All chosen cases that are still missing. Returns the table so far."""
     named(agent)
@@ -116,18 +140,9 @@ def play(
         reel = f"{label}-{agent}.zip"
         study.develop(folder / reel, film)
         study.record(folder, label, case, agent, version, body, [agent], reel)
-        s = body["summary"]
-        slow = np.percentile(waits, [50, 100]) * 1000.0
-        print(
-            f"{label} {s['verdict']:16s} {s['time_s']:5.1f} s"
-            f" open {s['opened_mm2']:4.1f} mm2"
-            f" {'success' if s['success'] else 'harm' if s['harm'] else '-':7s}"
-            f" answers {slow[0]:.0f} ms, slowest {slow[1]:.0f} ms",
-            file=sys.stderr,
-            flush=True,
-        )
+        tell(label, body, waits)
 
-    session(todo, begin, keep, fd=fd, output=output, task=task, timeout=timeout)
+    session(todo, make, keep, fd=fd, output=output, task=task, timeout=timeout)
     return table(folder, agent, cases, version)
 
 
