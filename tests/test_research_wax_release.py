@@ -139,3 +139,57 @@ class MatchedCondition(unittest.TestCase):
             run.compare(a, b)
         with self.assertRaises(ValueError):
             run.compare(a, dict(b, trace=arms[:5] + arms[6:]), wash=True)
+
+    def test_only_washed_and_released_views_separate_the_two_seals_in_fixture(self):
+        from pathlib import Path
+
+        from scripts.research.occult_reconcile import area
+
+        root = Path(__file__).resolve().parents[1] / "benchmarks"
+        plain = json.loads((root / "wax-release.json").read_text())["arms"]
+        study = json.loads((root / "wax-wash.json").read_text())
+        arms = study["arms"]
+        self.assertEqual(study["wash_s"], 3)
+        self.assertEqual(study["clamped_s"], 5)
+        self.assertEqual(
+            {a["initial"] for a in (*plain.values(), *arms.values())},
+            {plain["control"]["initial"]},
+        )
+        for name, arm in arms.items():
+            with self.subTest(branch=name):
+                old = plain[name]["trace"]
+                trace = arm["trace"]
+                self.assertEqual(
+                    [r["view_digest"] for r in old[:4]],
+                    [r["view_digest"] for r in trace[:4]],
+                )
+                self.assertEqual(
+                    [r["since_clamp_s"] for r in trace],
+                    [n / 10 for n in range(-33, 51)],
+                )
+                self.assertTrue(
+                    all(
+                        r["inlet_ml_min"] > 0 and r["suction_ml_min"] > 0
+                        for r in trace
+                        if -3 < r["since_clamp_s"] <= 0
+                    )
+                )
+                self.assertTrue(
+                    all(
+                        r["inlet_ml_min"] == r["suction_ml_min"] == 0
+                        for r in trace
+                        if r["since_clamp_s"] > 0
+                    )
+                )
+                self.assertEqual(area([r["dark_cells"] for r in old[-4:]]), "bleeding")
+                label = area([r["dark_cells"] for r in trace[-4:]])
+                self.assertEqual(label, "dry" if name == "hold60" else "bleeding")
+                self.assertEqual(label == "dry", trace[-1]["latent_ml_min"] <= 0.1)
+                self.assertLess(
+                    max(arm["peak_flux_relative"], arm["blood_relative"]), 1e-6
+                )
+        pair = study["differences"]["hold40_hold60"]
+        self.assertEqual(pair["before"]["changed_cells"], 0)
+        self.assertEqual(pair["after"]["changed_cells"], 538)
+        self.assertEqual(arms["hold40"]["first_break_s"], 0.567)
+        self.assertIsNone(arms["hold60"]["first_break_s"])

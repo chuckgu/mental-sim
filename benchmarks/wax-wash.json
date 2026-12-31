@@ -1,0 +1,5354 @@
+{
+  "format": "wax-release/wash-1",
+  "wash_s": 3.0,
+  "vacuum_mmhg": -20.0,
+  "wash_tip_mm": [
+    0.5,
+    0.0,
+    0.3333333333333333
+  ],
+  "lesion": {
+    "pressure_mmhg": 49.1,
+    "k": 0.0001,
+    "resistance": 10.0,
+    "vein": true
+  },
+  "height_cm": 50.0,
+  "contact_mm": [
+    1.5,
+    0.0,
+    -3.1666666666666665
+  ],
+  "warmup_s": 1.0,
+  "press_s": 0.3,
+  "clamped_s": 5.0,
+  "pitch_mm": 0.3333333333333333,
+  "dt_s": 0.001,
+  "active_cells": 540,
+  "arms": {
+    "control": {
+      "initial": "04fa7e2357fb63ea3d6c4d6af3cdc56ddc2ad25030016bd5d959aae1d13f03e9",
+      "material": {
+        "radius_mm": 0.75,
+        "max_mm": 0.2,
+        "dwell_s": 0.3,
+        "hold_mmhg": 40.0
+      },
+      "pressed_ms": 0,
+      "wash_in_ml": 12.319190553323502,
+      "wash_aspirated_ml": 6.662931989573352,
+      "first_break_s": null,
+      "trace": [
+        {
+          "since_clamp_s": -3.3,
+          "pressure_mmhg": 24.272149616040373,
+          "wall_ml_min": 0.050483295780717904,
+          "vein_ml_min": 2.482785038395963,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.04227441641929703,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.8448530782315212,
+            0.6957877364201595,
+            0.6469468198630034
+          ],
+          "view_digest": "4fce50dbdbde305fe5556ef0073c6c7b3720ce65df42d416b87794c8a73723e2",
+          "dark_cells": 112,
+          "inlet_ml_min": 168.24269245914198,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": -3.2,
+          "pressure_mmhg": 24.27335947819288,
+          "wall_ml_min": 0.05048083572767448,
+          "vein_ml_min": 2.4826640521807124,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.046496420600108786,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.7946546988217883,
+            0.4686540162742327,
+            0.3939332148940581
+          ],
+          "view_digest": "f8e269713be3340dd847158c65f9201dfd4a8d1a9e4719ef5258b6c8f36f96f1",
+          "dark_cells": 303,
+          "inlet_ml_min": 168.22666779487037,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": -3.1,
+          "pressure_mmhg": 24.274221413586943,
+          "wall_ml_min": 0.05047908312570655,
+          "vein_ml_min": 2.482577858641306,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.0507182505832989,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.8029627445372867,
+            0.4729253916906465,
+            0.37668375188367564
+          ],
+          "view_digest": "c3be995ab65ae2c2e08bf115f2dfd5c404112b9de884452569b9de13857831e0",
+          "dark_cells": 261,
+          "inlet_ml_min": 168.21525143203507,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": -3.0,
+          "pressure_mmhg": 24.274835477447013,
+          "wall_ml_min": 0.05047783452919107,
+          "vein_ml_min": 2.482516452255299,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.054939956477769954,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.7821385360512468,
+            0.4254568655702186,
+            0.3289556840238383
+          ],
+          "view_digest": "31ebff40e81aa90fb15b2b4837c7a544fa5a36ae04995b610df3f84c82d7d59e",
+          "dark_cells": 281,
+          "inlet_ml_min": 168.20711813587522,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": -2.9,
+          "pressure_mmhg": 22.247357961901713,
+          "wall_ml_min": 0.05460037214413318,
+          "vein_ml_min": 2.685264203809829,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.05934626973176787,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.7847414567904425,
+            0.4297362257653175,
+            0.32354618615268527
+          ],
+          "view_digest": "38b40297ad2a7c30b03d2a8b9c952e5003a2ac33305d78a969e7a89d676e1e66",
+          "dark_cells": 276,
+          "inlet_ml_min": 195.0611249642898,
+          "suction_ml_min": 142.13267394084374,
+          "mouth_mm": [
+            3.05,
+            0.75,
+            3.6666666666666665
+          ]
+        },
+        {
+          "since_clamp_s": -2.8,
+          "pressure_mmhg": 20.84754452620279,
+          "wall_ml_min": 0.05744665946338766,
+          "vein_ml_min": 2.8252455473797213,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.06404030941582094,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.9088618313858197,
+            0.5268412820741989,
+            0.40191094703214414
+          ],
+          "view_digest": "3f7d8cd9b2d553d6c12aa57efd9cbc4a182d41191ff7c19753622212aa551f14",
+          "dark_cells": 242,
+          "inlet_ml_min": 213.6017002715603,
+          "suction_ml_min": 139.26841984367076,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -2.7,
+          "pressure_mmhg": 19.885579743891427,
+          "wall_ml_min": 0.0594026545207541,
+          "vein_ml_min": 2.9214420256108578,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.0689325336678442,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.8875548251340597,
+            0.4393424917301549,
+            0.3114495163354105
+          ],
+          "view_digest": "1e04524b5e4136285546702f6e7e6a6ffe5282cc2f3212e4147ef34726eb7f42",
+          "dark_cells": 435,
+          "inlet_ml_min": 226.3429556664128,
+          "suction_ml_min": 137.08236873539488,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -2.6,
+          "pressure_mmhg": 19.22642818875666,
+          "wall_ml_min": 0.06074292934952812,
+          "vein_ml_min": 2.9873571811243345,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.07396074668307025,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.8786479922956929,
+            0.40511131944762707,
+            0.27686611206683576
+          ],
+          "view_digest": "0a5683850be4e3822c120249c1c24a86bff6d268fd0a43a12c323cfb2baa3db8",
+          "dark_cells": 444,
+          "inlet_ml_min": 235.0734398403832,
+          "suction_ml_min": 135.49803221505735,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -2.5,
+          "pressure_mmhg": 18.775513323421848,
+          "wall_ml_min": 0.06165978957570891,
+          "vein_ml_min": 3.0324486676578157,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.07908206099079006,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.8874390010016363,
+            0.43619434216209413,
+            0.30744316626926155
+          ],
+          "view_digest": "b514379a9e4eed090ce2c2ce34577f6d30839d5f30f1ea30859cf10f18ed8663",
+          "dark_cells": 404,
+          "inlet_ml_min": 241.0458221626986,
+          "suction_ml_min": 134.38086471031264,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -2.4,
+          "pressure_mmhg": 18.467340478098485,
+          "wall_ml_min": 0.06228640769453308,
+          "vein_ml_min": 3.063265952190152,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.0842670332523774,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.8809540723032654,
+            0.41495110051299916,
+            0.2867453674640614
+          ],
+          "view_digest": "246477e40cc37af0d9c058e669768c5e2e05cbd99dcf70f14fcb0c3d95d8e997",
+          "dark_cells": 430,
+          "inlet_ml_min": 245.12758170340538,
+          "suction_ml_min": 133.60407161667806,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -2.3,
+          "pressure_mmhg": 18.25684102252848,
+          "wall_ml_min": 0.06271442325419209,
+          "vein_ml_min": 3.0843158977471523,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.08949549930205891,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.8873077485336202,
+            0.43122837662237423,
+            0.3007958720370733
+          ],
+          "view_digest": "4da1392b91e11dc5b51383bdcbd925a78ba03591326dc62ac0131a4ac3d7824d",
+          "dark_cells": 424,
+          "inlet_ml_min": 247.91565396261075,
+          "suction_ml_min": 133.06797053517025,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -2.2,
+          "pressure_mmhg": 18.11310773069299,
+          "wall_ml_min": 0.06300668094759092,
+          "vein_ml_min": 3.098689226930701,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.09475366879998473,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.8978835536131134,
+            0.4706961675525028,
+            0.3396904655822288
+          ],
+          "view_digest": "38e93133ba0b8f229ff4f87108f5db2a0bcd2a84ccdce1d7d748bce61bcd45db",
+          "dark_cells": 323,
+          "inlet_ml_min": 249.81940617235233,
+          "suction_ml_min": 132.69954546383698,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -2.1,
+          "pressure_mmhg": 18.014985339071355,
+          "wall_ml_min": 0.06320619647722157,
+          "vein_ml_min": 3.1085014660928647,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.10003211814246987,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.9091166866560979,
+            0.5162991116864569,
+            0.38779942352650976
+          ],
+          "view_digest": "0e66d6cfc030e7d72c99704419175120b2b0cc57404ef42f6ccfb5ed277c140f",
+          "dark_cells": 282,
+          "inlet_ml_min": 251.11904049846672,
+          "suction_ml_min": 132.4469917635327,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -2.0,
+          "pressure_mmhg": 17.94800973454853,
+          "wall_ml_min": 0.06334238020641798,
+          "vein_ml_min": 3.115199026545147,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.1053244109114723,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.9191250118063834,
+            0.5621668987442421,
+            0.4378915362877401
+          ],
+          "view_digest": "b6d8b8a9031dd8746b277b4e6f389a83d883ab4d2fa90b4271e5fe987452cc44",
+          "dark_cells": 197,
+          "inlet_ml_min": 252.00613459810677,
+          "suction_ml_min": 132.2741391462529,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -1.9,
+          "pressure_mmhg": 17.902298384720478,
+          "wall_ml_min": 0.06343532661773503,
+          "vein_ml_min": 3.1197701615279527,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.11062615236747095,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.926363943706299,
+            0.5909580032402143,
+            0.469889491855534
+          ],
+          "view_digest": "86a6acad05bf3f595a8e93c0c332305ffd9cd42a9f01eea16f94f6e7237080bd",
+          "dark_cells": 117,
+          "inlet_ml_min": 252.61158294020018,
+          "suction_ml_min": 132.15595431898404,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -1.8,
+          "pressure_mmhg": 17.871102018658913,
+          "wall_ml_min": 0.06349875922872687,
+          "vein_ml_min": 3.122889798134109,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.11593434241101018,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.9345667322115215,
+            0.6303042492358621,
+            0.5148115762065834
+          ],
+          "view_digest": "b86fcc89e88f82881c5adbadcbf8a7f8b092fe7da44c8db33169d2306ac64024",
+          "dark_cells": 29,
+          "inlet_ml_min": 253.02477984167786,
+          "suction_ml_min": 132.07520058654336,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -1.7,
+          "pressure_mmhg": 17.84981251562842,
+          "wall_ml_min": 0.06354204788488887,
+          "vein_ml_min": 3.1250187484371583,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.12124693329241208,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.9412252962630686,
+            0.6635176085324993,
+            0.5544187777400598
+          ],
+          "view_digest": "b732a3842f4a0c3191a01df0244baf936580eee438e7e51f1c559b8ce4a5fd93",
+          "dark_cells": 12,
+          "inlet_ml_min": 253.30676001426716,
+          "suction_ml_min": 132.02004685334586,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -1.6,
+          "pressure_mmhg": 17.835284222930472,
+          "wall_ml_min": 0.06357158874670804,
+          "vein_ml_min": 3.126471577706953,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.1265625274159337,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.9461315454441771,
+            0.6893761686512438,
+            0.5854680306660841
+          ],
+          "view_digest": "b3d5788896f6e2cf3c0a31a750edba0d07440de37c04bd1c0fa57f8d6dfee91a",
+          "dark_cells": 13,
+          "inlet_ml_min": 253.4991877321208,
+          "suction_ml_min": 131.98238851106728,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -1.5,
+          "pressure_mmhg": 17.8253700795407,
+          "wall_ml_min": 0.0635917475049339,
+          "vein_ml_min": 3.1274629920459303,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.13188017098352015,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.9475558790581188,
+            0.7015077609880285,
+            0.6006330242621041
+          ],
+          "view_digest": "17310b9ff8bfc6da65db77067aef1f19e767c554f115b25ae67450da494e4012",
+          "dark_cells": 10,
+          "inlet_ml_min": 253.63050088960122,
+          "suction_ml_min": 131.95668084195967,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -1.4,
+          "pressure_mmhg": 17.818604732530297,
+          "wall_ml_min": 0.06360550371052173,
+          "vein_ml_min": 3.1281395267469705,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.13719921309457425,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.9532205804294305,
+            0.7333188736018782,
+            0.6402464646714365
+          ],
+          "view_digest": "ffcb96da4f34bd6d1c804e8fd859f70639eb1c7819c1461e9a15f58036634034",
+          "dark_cells": 10,
+          "inlet_ml_min": 253.72010813477212,
+          "suction_ml_min": 131.9391336789519,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -1.3,
+          "pressure_mmhg": 17.81398814515657,
+          "wall_ml_min": 0.06361489077151497,
+          "vein_ml_min": 3.128601185484343,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.14251920955411343,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.9581187318113044,
+            0.7564746565533073,
+            0.6695534376718743
+          ],
+          "view_digest": "ade5e1504ad54ec65ed3408cf81b32143a8dae55b9d7c591c95617ae9eb2bb50",
+          "dark_cells": 8,
+          "inlet_ml_min": 253.78125498740425,
+          "suction_ml_min": 131.9271576652975,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -1.2,
+          "pressure_mmhg": 17.8108378634862,
+          "wall_ml_min": 0.06362129634424472,
+          "vein_ml_min": 3.1289162136513804,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.14783985725291526,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.9615127648954084,
+            0.781131971068512,
+            0.7011044899170702
+          ],
+          "view_digest": "97251b8a8c6827ffd64767e0c60afdd894f11e51f5f65a9e6d69f958d1b08b6b",
+          "dark_cells": 6,
+          "inlet_ml_min": 253.8229805724423,
+          "suction_ml_min": 131.91898448136567,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -1.1,
+          "pressure_mmhg": 17.808688173150028,
+          "wall_ml_min": 0.0636256673812616,
+          "vein_ml_min": 3.1291311826849975,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.153160949337059,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.964458400903486,
+            0.7988603310883842,
+            0.7243248730126699
+          ],
+          "view_digest": "6e5463e4995d478b47c85bf8c178e8ee105ce36329684837bc10486b20657296",
+          "dark_cells": 6,
+          "inlet_ml_min": 253.85145329212668,
+          "suction_ml_min": 131.91340681778885,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -1.0,
+          "pressure_mmhg": 17.80722127085266,
+          "wall_ml_min": 0.06362865008259959,
+          "vein_ml_min": 3.1292778729147344,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.1584823446652434,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.9664380156526482,
+            0.8089092990780331,
+            0.7375609521183202
+          ],
+          "view_digest": "d9ea87423734e955a5b39ac9409f9dab3a5ee3e1839244c7af99b0750e78ef57",
+          "dark_cells": 6,
+          "inlet_ml_min": 253.8708824616282,
+          "suction_ml_min": 131.9096005342363,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -0.9,
+          "pressure_mmhg": 17.80622029031722,
+          "wall_ml_min": 0.06363068540968832,
+          "vein_ml_min": 3.129377970968278,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.16380394689965042,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.9685435436809261,
+            0.8236533023699506,
+            0.7569802854164386
+          ],
+          "view_digest": "bf79f2acfad438e7dc557ddbc06beabf5ac6af13ce20c29fd7e1f65455477338",
+          "dark_cells": 6,
+          "inlet_ml_min": 253.88414048196518,
+          "suction_ml_min": 131.90700311750425,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -0.8,
+          "pressure_mmhg": 17.80553724502451,
+          "wall_ml_min": 0.06363207426845016,
+          "vein_ml_min": 3.1294462754975494,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.1691256903446904,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.9699384461120818,
+            0.8331096775165918,
+            0.7697716969679127
+          ],
+          "view_digest": "bc266a163c11e6eed39b5fba5ca3c518fa478d57b9903a42b2a53e9c0ae51fea",
+          "dark_cells": 6,
+          "inlet_ml_min": 253.89318743948454,
+          "suction_ml_min": 131.90523065746456,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -0.7,
+          "pressure_mmhg": 17.805071151594,
+          "wall_ml_min": 0.06363302199175887,
+          "vein_ml_min": 3.1294928848406003,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.17444753013146957,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.9712981598518159,
+            0.8451611469771501,
+            0.7860469011268266
+          ],
+          "view_digest": "40e64cd2c409ffaada611e84d98b871eae2d0c66fb6a6ca34d8d91827bd015ec",
+          "dark_cells": 6,
+          "inlet_ml_min": 253.8993608624052,
+          "suction_ml_min": 131.9040211532091,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -0.6,
+          "pressure_mmhg": 17.80475310101264,
+          "wall_ml_min": 0.06363366869460763,
+          "vein_ml_min": 3.1295246898987363,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.17976943567140685,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.9730473412200394,
+            0.8538510843887689,
+            0.7976697917560878
+          ],
+          "view_digest": "d8bdfee0ced566d0cdedd3b55fd1fb2ea9fba35aecf9e9fec18e7258877fd6af",
+          "dark_cells": 6,
+          "inlet_ml_min": 253.90357345288677,
+          "suction_ml_min": 131.90319580785982,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -0.5,
+          "pressure_mmhg": 17.80453607128585,
+          "wall_ml_min": 0.06363410998838544,
+          "vein_ml_min": 3.1295463928714153,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.18509138608853484,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.9748160443333992,
+            0.8651393230908396,
+            0.8131778548686681
+          ],
+          "view_digest": "78f73a62e6c7d11c21c828813f2bb24f8c2f053e2159af34cd697e23cf02b119",
+          "dark_cells": 6,
+          "inlet_ml_min": 253.90644801880455,
+          "suction_ml_min": 131.9026326084189,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -0.4,
+          "pressure_mmhg": 17.80438797569477,
+          "wall_ml_min": 0.0636344111160873,
+          "vein_ml_min": 3.1295612024305233,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.19041336711405846,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.9754589435588237,
+            0.870257947574598,
+            0.8199053120239951
+          ],
+          "view_digest": "7e5e47f9dcac5930bf22fa88f898dc3ca0d8ae74bbd3abf10f9b25a39159fae3",
+          "dark_cells": 5,
+          "inlet_ml_min": 253.90840954981223,
+          "suction_ml_min": 131.90224829327963,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -0.3,
+          "pressure_mmhg": 17.804286919032425,
+          "wall_ml_min": 0.0636346165979674,
+          "vein_ml_min": 3.1295713080967578,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.19573536901623143,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.976243800894202,
+            0.8790346005709612,
+            0.8322958013460279
+          ],
+          "view_digest": "d46c019bc5bd82f7ffdba435ca8c14de453028d0ebee13201ab27f48640e2db9",
+          "dark_cells": 6,
+          "inlet_ml_min": 253.90974804865124,
+          "suction_ml_min": 131.90198604543195,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -0.2,
+          "pressure_mmhg": 17.80421796054714,
+          "wall_ml_min": 0.06363475681355416,
+          "vein_ml_min": 3.1295782039452864,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.20105738517965988,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.97849263295827,
+            0.8893746662575509,
+            0.8461304430950384
+          ],
+          "view_digest": "a9a9af0eb6b47682f75155eba774af97ac6679333aa088d8b67bf9a11704c570",
+          "dark_cells": 5,
+          "inlet_ml_min": 253.91066140607225,
+          "suction_ml_min": 131.9018070937437,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -0.1,
+          "pressure_mmhg": 17.804170905042312,
+          "wall_ml_min": 0.06363485249308062,
+          "vein_ml_min": 3.129582909495769,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.20637941107868013,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.9215481875135539,
+            0.7647724930813005,
+            0.7141551018834683
+          ],
+          "view_digest": "f5c3275fc217bcbd087acf00a2f9051298d5ce760f4c9ae25dfa72ba51378956",
+          "dark_cells": 85,
+          "inlet_ml_min": 253.91128465779178,
+          "suction_ml_min": 131.90168498148142,
+          "mouth_mm": [
+            3.05,
+            0.75,
+            3.6666666666666665
+          ]
+        },
+        {
+          "since_clamp_s": 0.0,
+          "pressure_mmhg": 17.804138795572555,
+          "wall_ml_min": 0.0636349177823358,
+          "vein_ml_min": 3.129586120442745,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.21170144361004864,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.8968968244177067,
+            0.7586357579752611,
+            0.7153836903245592
+          ],
+          "view_digest": "125398496ee238495cb7adb1e8e9dffe54b71355ca4809186953a935b4cf688d",
+          "dark_cells": 87,
+          "inlet_ml_min": 253.91170994878195,
+          "suction_ml_min": 131.90160165510656,
+          "mouth_mm": [
+            5.6,
+            1.5,
+            7.0
+          ]
+        },
+        {
+          "since_clamp_s": 0.1,
+          "pressure_mmhg": 15.887930160274449,
+          "wall_ml_min": 0.06753120867410861,
+          "vein_ml_min": 3.321206983972555,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.2171912648540563,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.8671193073580423,
+            0.7235485427084785,
+            0.6788227628811
+          ],
+          "view_digest": "193230dbf50377f65fea90eb4152197a2540a951e36ab82fab3bf520f7e0989f",
+          "dark_cells": 102,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 0.2,
+          "pressure_mmhg": 14.186425705052033,
+          "wall_ml_min": 0.07099093439972753,
+          "vein_ml_min": 3.4913574294947973,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.22298814822000826,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.7832806267530887,
+            0.5706518814676727,
+            0.5214770697028891
+          ],
+          "view_digest": "ac852b410a819919fd3d880ca380c814c3e83a1c8d5d4b8aeb79c022fc71baba",
+          "dark_cells": 183,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 0.3,
+          "pressure_mmhg": 12.675568610573253,
+          "wall_ml_min": 0.07406301049183439,
+          "vein_ml_min": 3.6424431389426752,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.22905768848211222,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.7072513278692482,
+            0.40191435853185625,
+            0.3398259615382941
+          ],
+          "view_digest": "46434f36d623e9e282462d2f08cd64a368ebd119d0a4d10c4e6696b1ba99b246",
+          "dark_cells": 281,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 0.4,
+          "pressure_mmhg": 11.333997536262716,
+          "wall_ml_min": 0.07679087167626582,
+          "vein_ml_min": 3.7766002463737287,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.2353693354803113,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.6705709978936787,
+            0.3874221705137001,
+            0.31782856617044836
+          ],
+          "view_digest": "3a2d1004f61e42dfcc0598ef744338823bdd774243e0bc1f9f9b0d4f0c31606a",
+          "dark_cells": 277,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 0.5,
+          "pressure_mmhg": 10.142744601750328,
+          "wall_ml_min": 0.07921308597644099,
+          "vein_ml_min": 3.8957255398249675,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.24189596194431473,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.6604738285409163,
+            0.3756717649865143,
+            0.30240613411658274
+          ],
+          "view_digest": "a1d6b3ef9ef3fe3ad7d061cbd90c2f55211a324d92881a39576f783a3866130b",
+          "dark_cells": 282,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 0.6,
+          "pressure_mmhg": 9.084967208395542,
+          "wall_ml_min": 0.08136390000959573,
+          "vein_ml_min": 4.001503279160446,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.24861348028002306,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.6717139897278505,
+            0.37947748787704494,
+            0.3016892795442327
+          ],
+          "view_digest": "d9ab332aabcf251e2d3031164404d28a266ff2e84ef9c5ae37c6a8f7c53a94c0",
+          "dark_cells": 276,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 0.7,
+          "pressure_mmhg": 8.145709909230577,
+          "wall_ml_min": 0.0832737231845645,
+          "vein_ml_min": 4.095429009076943,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.25550050171364386,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.677931837593387,
+            0.37887715398821187,
+            0.30544452434027664
+          ],
+          "view_digest": "fab6c335abecf44ea16d277c7348ee9e631bda3d2201a1f586b135f9833d2742",
+          "dark_cells": 286,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 0.8,
+          "pressure_mmhg": 7.311692960506874,
+          "wall_ml_min": 0.08496955764696935,
+          "vein_ml_min": 4.178830703949313,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.26253803406918186,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.688653084307228,
+            0.3762710314699095,
+            0.2989941781511297
+          ],
+          "view_digest": "62562941e103539ba43315254bab60c631e9f9a4ac34ad6ba1e510555b7ee4b2",
+          "dark_cells": 317,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 0.9,
+          "pressure_mmhg": 6.571124565268651,
+          "wall_ml_min": 0.0864753800506204,
+          "vein_ml_min": 4.252887543473135,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.26970921311863194,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.6720986832646019,
+            0.3366088020822637,
+            0.2600194910898605
+          ],
+          "view_digest": "1073b444bc9d3d4475801fd4fe6c745bdcdaf1426319035efb9ad499aacf15dc",
+          "dark_cells": 350,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 1.0,
+          "pressure_mmhg": 5.913534154348342,
+          "wall_ml_min": 0.08781248055282503,
+          "vein_ml_min": 4.318646584565166,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.2769990642641361,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.6360955456220531,
+            0.27087175844668,
+            0.20051240040884966
+          ],
+          "view_digest": "bacd4bf73979ebf80da75878aa3b15960e281b12dc45d66d6d4ec8f239679f76",
+          "dark_cells": 388,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 1.1,
+          "pressure_mmhg": 5.32962434761776,
+          "wall_ml_min": 0.08899976382651055,
+          "vein_ml_min": 4.377037565238225,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.284394290759685,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.6003348757315935,
+            0.20346696372250683,
+            0.1399897176182859
+          ],
+          "view_digest": "0e879a496e3603fe4d9049c0f0db877eb107c9bd7e3c891b15fa8e07103a51bf",
+          "dark_cells": 439,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 1.2,
+          "pressure_mmhg": 4.811139502440403,
+          "wall_ml_min": 0.09005401634503785,
+          "vein_ml_min": 4.42888604975596,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.2918830856535483,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.5710562248996074,
+            0.14978299261788552,
+            0.09299975342537371
+          ],
+          "view_digest": "ab407c1ee9f2081f1c1e97d286eb8b4cb4f1f4b9dfad3bccbaab65aaef862b87",
+          "dark_cells": 480,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 1.3,
+          "pressure_mmhg": 4.350748990789613,
+          "wall_ml_min": 0.09099014371872778,
+          "vein_ml_min": 4.474925100921039,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.2994549649482578,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.5506583691899996,
+            0.11508895532397158,
+            0.06331668580414766
+          ],
+          "view_digest": "18c66344ab6a00e7bf9bdd88af85e4ba1220e6de3fcbe784a3cbf05b3eb78f5b",
+          "dark_cells": 509,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 1.4,
+          "pressure_mmhg": 3.9419435547395576,
+          "wall_ml_min": 0.09182138143869623,
+          "vein_ml_min": 4.515805644526044,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.3071006193675504,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.5408894361433181,
+            0.09812214379977259,
+            0.04865678859254116
+          ],
+          "view_digest": "fe27193bcd51ac2771f10ba614fe3b48b09d14f3cab453502ff29de32e9a98a4",
+          "dark_cells": 528,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 1.5,
+          "pressure_mmhg": 3.578943274944821,
+          "wall_ml_min": 0.0925594820076122,
+          "vein_ml_min": 4.552105672505518,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.31481178263152265,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.5393201999524374,
+            0.09252420516990623,
+            0.043124215594417044
+          ],
+          "view_digest": "110bfa86a8914a3c4946e5e70687ddccd544c196dc5e361c76ca0aabc876eba8",
+          "dark_cells": 535,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 1.6,
+          "pressure_mmhg": 3.256615850915848,
+          "wall_ml_min": 0.09321488110313776,
+          "vein_ml_min": 4.584338414908415,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.3225811147690693,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.5411819567129746,
+            0.09175805955132874,
+            0.04156603429920841
+          ],
+          "view_digest": "2b19e207e9776ea2fe9033abcaccca4ba46ab9235cb87e4d6705092987ff8819",
+          "dark_cells": 538,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 1.7,
+          "pressure_mmhg": 2.97040403769107,
+          "wall_ml_min": 0.09379684512336149,
+          "vein_ml_min": 4.612959596230893,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.3304020981131158,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.5432877361941747,
+            0.09213547392018834,
+            0.04132285969682171
+          ],
+          "view_digest": "7c890e52888ec0a6b1993280aa9c17827fdd4a9542b500ef6b0103fe62affa35",
+          "dark_cells": 539,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 1.8,
+          "pressure_mmhg": 2.716261212964955,
+          "wall_ml_min": 0.09431360220030459,
+          "vein_ml_min": 4.638373878703505,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.3382689453286821,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.5443687534678138,
+            0.0918185323280363,
+            0.04095651092808996
+          ],
+          "view_digest": "4371ebd57384df7a0f0f433f6ab7ac38bf057feec7c5f75664bf524f0c51aff2",
+          "dark_cells": 539,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 1.9,
+          "pressure_mmhg": 2.4905941636840354,
+          "wall_ml_min": 0.09477245853384246,
+          "vein_ml_min": 4.6609405836315965,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.3461765175223216,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.5448749548332066,
+            0.09117585911398793,
+            0.040552982782274205
+          ],
+          "view_digest": "6945be484bce42f1411bda85c0f814215906afcc90df3c34d6eedd0032a18266",
+          "dark_cells": 540,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 2.0,
+          "pressure_mmhg": 2.2902122831960368,
+          "wall_ml_min": 0.09517990169083472,
+          "vein_ml_min": 4.6809787716803966,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.3541202516732456,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.5460826199427028,
+            0.09188544314526116,
+            0.041089371627713187
+          ],
+          "view_digest": "56f95d54d1fb27b11d3ff498ad8e90be5308abea029b8dd08d73a3685183d507",
+          "dark_cells": 540,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 2.1,
+          "pressure_mmhg": 2.112282460672759,
+          "wall_ml_min": 0.09554169232996539,
+          "vein_ml_min": 4.698771753932724,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.3620960959471365,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.5489022742174691,
+            0.09523956883043487,
+            0.0432249600441703
+          ],
+          "view_digest": "a44e1e6cc6d92f76b271872c52949d39f4912dcccc6ff9f26ebaf059b948b5f0",
+          "dark_cells": 540,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 2.2,
+          "pressure_mmhg": 1.95428902500849,
+          "wall_ml_min": 0.09586294564914939,
+          "vein_ml_min": 4.714571097499151,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.37010045248260776,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.5534537034841551,
+            0.10118371771296084,
+            0.04682499746587983
+          ],
+          "view_digest": "ef88cd46f35c501e30861f3ebff313192634e7ff123b66709c9e2c51bf27d75e",
+          "dark_cells": 540,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 2.3,
+          "pressure_mmhg": 1.8139981768583255,
+          "wall_ml_min": 0.09614820370705474,
+          "vein_ml_min": 4.7286001823141675,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.3781301266197275,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.5589478346677677,
+            0.10813579466339028,
+            0.050945632586935234
+          ],
+          "view_digest": "ba62175a92c4bb715af9bb557bc6dfb104a33a1bc41ed799dd3c5b6d21f09d65",
+          "dark_cells": 540,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 2.4,
+          "pressure_mmhg": 1.6894264059366793,
+          "wall_ml_min": 0.09640149964126209,
+          "vein_ml_min": 4.741057359406333,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.3861822816028762,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.5640607553350291,
+            0.11498964298454595,
+            0.055050126068027345
+          ],
+          "view_digest": "d1764933f61ee47bc4f478d05b805527b5adffe80a04777ed884aa47e7989dcf",
+          "dark_cells": 540,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 2.5,
+          "pressure_mmhg": 1.5788124470421958,
+          "wall_ml_min": 0.0966264146910142,
+          "vein_ml_min": 4.752118755295781,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.3942543985715446,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.5665124830884328,
+            0.12122853364131606,
+            0.05904970665482049
+          ],
+          "view_digest": "7e6cbb3679ee12a226a7b01838ba907317785f26ff7ef19c3fb8f1c66a1a7880",
+          "dark_cells": 540,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 2.6,
+          "pressure_mmhg": 1.4805923783076302,
+          "wall_ml_min": 0.09682612883077449,
+          "vein_ml_min": 4.761940762169238,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.40234424082832976,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.564609173388863,
+            0.12641363620684498,
+            0.06294812378393312
+          ],
+          "view_digest": "f82463b003dd0afa22fd274184d56f2a2e972a1306166dac4e5fee83cdfd8b71",
+          "dark_cells": 540,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 2.7,
+          "pressure_mmhg": 1.3933775095999137,
+          "wall_ml_min": 0.09700346573048017,
+          "vein_ml_min": 4.770662249040009,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.4104498223240197,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.5585960654189662,
+            0.1305300861667594,
+            0.0668597844061434
+          ],
+          "view_digest": "87e42d0c6442543c5de583febd999bdeaf9057e07c31a80332f33a5f518efc37",
+          "dark_cells": 540,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 2.8,
+          "pressure_mmhg": 1.3159347484442598,
+          "wall_ml_min": 0.09716093267816334,
+          "vein_ml_min": 4.7784065251555745,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.41856937956084667,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.5497880184386676,
+            0.1343015202427196,
+            0.07114835999110297
+          ],
+          "view_digest": "3b934c4c6f573984918fa47f3f5fdd6f511548a240c79a6e4a6cc9736749a8ee",
+          "dark_cells": 540,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 2.9,
+          "pressure_mmhg": 1.247169165874719,
+          "wall_ml_min": 0.09730075602938808,
+          "vein_ml_min": 4.785283083412529,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.42670134659006315,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.5394426453793173,
+            0.13838341795222672,
+            0.07598703720633354
+          ],
+          "view_digest": "1df5ef59760651b46a7425b758407b36a9f6fad43486183b5c4bbaa10eb8fff3",
+          "dark_cells": 540,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 3.0,
+          "pressure_mmhg": 1.186108515717575,
+          "wall_ml_min": 0.09742491268470758,
+          "vein_ml_min": 4.791389148428243,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.43484433288235486,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.5285127776163966,
+            0.14285994550708062,
+            0.0811992242507614
+          ],
+          "view_digest": "d861bf27e31d753013ae0b4973d72bdd9d1a619ca836b376e12ff31388b9c7c1",
+          "dark_cells": 528,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 3.1,
+          "pressure_mmhg": 1.1318894884324853,
+          "wall_ml_min": 0.09753515804018728,
+          "vein_ml_min": 4.796811051156752,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.44299710379168494,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.5172794068091733,
+            0.14748702037792938,
+            0.08648446595402703
+          ],
+          "view_digest": "498679f6f605137d96474a82a6b7f824328f55fb7fe508f4b04e4b95cf934067",
+          "dark_cells": 514,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 3.2,
+          "pressure_mmhg": 1.0837455051605107,
+          "wall_ml_min": 0.09763305080617363,
+          "vein_ml_min": 4.80162544948395,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.45115856301376994,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.5056135096347761,
+            0.15187781418703775,
+            0.09154525011185288
+          ],
+          "view_digest": "29a0be0aea9ebf2dec4f2e66ad37d85f732c7510c801ba5031db7fa3d537f19a",
+          "dark_cells": 504,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 3.3,
+          "pressure_mmhg": 1.0409958794045062,
+          "wall_ml_min": 0.09771997504521084,
+          "vein_ml_min": 4.80590041205955,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.4593277370937486,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.4932445521480973,
+            0.15561797128279534,
+            0.09609504788458124
+          ],
+          "view_digest": "782e7b75b161e03d805b60fb432e758556c4372259258d479b8888336be48055",
+          "dark_cells": 493,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 3.4,
+          "pressure_mmhg": 1.0030361931036396,
+          "wall_ml_min": 0.09779715974068925,
+          "vein_ml_min": 4.809696380689637,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.46750376158288637,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.47976326179459666,
+            0.15830721986337656,
+            0.09984288532931314
+          ],
+          "view_digest": "9f8d0b50435cc227840d59e617f8054e243824513d02058339045f7e7bd1f6d1",
+          "dark_cells": 486,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 3.5,
+          "pressure_mmhg": 0.9693297510336073,
+          "wall_ml_min": 0.09786569617289834,
+          "vein_ml_min": 4.81306702489664,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.4756858688670497,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.46497016520615075,
+            0.15961900851935526,
+            0.10253827384079109
+          ],
+          "view_digest": "da8a26f645acd2ef4b2d4cd90b5a8d180d5a1c7b3949d81e321b82f7ca029cc1",
+          "dark_cells": 479,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 3.6,
+          "pressure_mmhg": 0.9393999927101178,
+          "wall_ml_min": 0.0979265533481561,
+          "vein_ml_min": 4.816060000728989,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.4838733774363372,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.448596252522667,
+            0.15923544797952813,
+            0.10394994108727339
+          ],
+          "view_digest": "65d2fd4a624fe70c27e1e77bb8eac529398e9b68101c79bc53d74bbac7a37022",
+          "dark_cells": 475,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 3.7,
+          "pressure_mmhg": 0.912823754510866,
+          "wall_ml_min": 0.09798059169916123,
+          "vein_ml_min": 4.818717624548913,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.4920656820754929,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.4304432273656967,
+            0.15699021279439707,
+            0.10394377331759411
+          ],
+          "view_digest": "ed171aad51d34cf16a9f4a651242ec5038a3ac0079a6eb80d9339d05dcbb9b5d",
+          "dark_cells": 474,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 3.8,
+          "pressure_mmhg": 0.8892252867521374,
+          "wall_ml_min": 0.09802857525027064,
+          "vein_ml_min": 4.821077471324787,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.5002622454105018,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.4105765997154743,
+            0.1529177948006239,
+            0.10253464456785026
+          ],
+          "view_digest": "06a2e48c8db218acfb70c19c581f59d7a7a2bb47153b6dec5cc94714fb292b73",
+          "dark_cells": 472,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 3.9,
+          "pressure_mmhg": 0.8682709411301386,
+          "wall_ml_min": 0.09807118241970204,
+          "vein_ml_min": 4.823172905886986,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.5084625902943616,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.3891375908802951,
+            0.14735497853874643,
+            0.09991544615736811
+          ],
+          "view_digest": "c9d3a0bdb40f31c2ffadc7c061fa75ed9715ae0ef08b2e54024b90c55146a66f",
+          "dark_cells": 470,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 4.0,
+          "pressure_mmhg": 0.8496644534151124,
+          "wall_ml_min": 0.09810901561138927,
+          "vein_ml_min": 4.825033554658489,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.516666292994112,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.3666811950499739,
+            0.14062148305322422,
+            0.0962591069803709
+          ],
+          "view_digest": "01866a3afb6a8b71032fec733d8bcdc9d4e08544b3955b902e3c71a544327957",
+          "dark_cells": 471,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 4.1,
+          "pressure_mmhg": 0.8331427547023647,
+          "wall_ml_min": 0.09814260973210519,
+          "vein_ml_min": 4.826685724529764,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.5248729772853167,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.3437923637373686,
+            0.13297796729766762,
+            0.09175356141516135
+          ],
+          "view_digest": "1839ed13aca5c6755672c2bcc2890f6f444b0606429831ed8d1956345af363dc",
+          "dark_cells": 474,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 4.2,
+          "pressure_mmhg": 0.8184722519973147,
+          "wall_ml_min": 0.09817243975427213,
+          "vein_ml_min": 4.8281527748002695,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.5330823090692596,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.32085090072830863,
+            0.12465744690585176,
+            0.0865613640205426
+          ],
+          "view_digest": "bbd3b6d5bf1a8bf1b9e276f3406a4ad86d45fcef5736e17180c17593687eba98",
+          "dark_cells": 478,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 4.3,
+          "pressure_mmhg": 0.8054455255474,
+          "wall_ml_min": 0.09819892743138695,
+          "vein_ml_min": 4.829455447445261,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.5412939917444959,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.2982438382834537,
+            0.11582044796983208,
+            0.08078996499989387
+          ],
+          "view_digest": "98345a9861f5dd653e6eef1e3228cf467561bb8683029f0d2aab60f12d2a9978",
+          "dark_cells": 481,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 4.4,
+          "pressure_mmhg": 0.793878396225886,
+          "wall_ml_min": 0.09822244726100736,
+          "vein_ml_min": 4.830612160377412,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.5495077618694454,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.27614213732667653,
+            0.10657276721264329,
+            0.0745423119602454
+          ],
+          "view_digest": "2ec5d595c6ae7aaab223452b71c52c2e5f33887c29e209041c4c2c4c616166eb",
+          "dark_cells": 485,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 4.5,
+          "pressure_mmhg": 0.7836073215046169,
+          "wall_ml_min": 0.09824333177960727,
+          "vein_ml_min": 4.831639267849539,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.5577233855971053,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.2547059521915826,
+            0.09705863299998053,
+            0.06796877122913669
+          ],
+          "view_digest": "60c0b9503ff152696410e2ddbf54eaf157fd15ef7c1c37fd2a18b3877efdd010",
+          "dark_cells": 490,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 4.6,
+          "pressure_mmhg": 0.774487083198498,
+          "wall_ml_min": 0.09826187626416304,
+          "vein_ml_min": 4.832551291680151,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.5659406551751961,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.2338889299119301,
+            0.0875041212965199,
+            0.06126928876867208
+          ],
+          "view_digest": "e53789174531e0e7120120af876f324b7e2184218b46e43faf4c1617f9093003",
+          "dark_cells": 495,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 4.7,
+          "pressure_mmhg": 0.766388734289776,
+          "wall_ml_min": 0.09827834290694412,
+          "vein_ml_min": 4.833361126571023,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.5741593862229358,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.2137794274768272,
+            0.07805990560000307,
+            0.05455169307157541
+          ],
+          "view_digest": "8527f2ed782e6738fd655b3dd2f3bb6d30504fe33e8d7ea0d3349ba2edbf9323",
+          "dark_cells": 499,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 4.8,
+          "pressure_mmhg": 0.7591977758031534,
+          "wall_ml_min": 0.09829296452253358,
+          "vein_ml_min": 4.8340802224196855,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.5823794150169048,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.19450165686127863,
+            0.06881906013248167,
+            0.047901402872638284
+          ],
+          "view_digest": "2c5ff4185bf067e83b04c8efe0125fcd37987d1f465e65b9d323db971634885a",
+          "dark_cells": 504,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 4.9,
+          "pressure_mmhg": 0.7528125379553948,
+          "wall_ml_min": 0.09830594783949069,
+          "vein_ml_min": 4.834718746204461,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.5906005960945913,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.17609961482961722,
+            0.05987070133720524,
+            0.041407182581924405
+          ],
+          "view_digest": "057dbd6368d1bb6db7767230114755e247c2da297d05cab02e78958ee81d8eb8",
+          "dark_cells": 509,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 5.0,
+          "pressure_mmhg": 0.7471427426912035,
+          "wall_ml_min": 0.09831747642319455,
+          "vein_ml_min": 4.835285725730881,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.5988228003559108,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.15860708515132638,
+            0.05129757412770195,
+            0.035153738329122226
+          ],
+          "view_digest": "61fc475f64546f97bc49589694181a292ef5d16bc551dee0241ea3fbbee3f78f",
+          "dark_cells": 513,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        }
+      ],
+      "blood": {
+        "initial_ml": 0.0,
+        "wall_ml": 0.011933417458638303,
+        "vein_ml": 0.5868893828972725,
+        "liquid_ml": 0.2925755627295958,
+        "storage_ml": 6.726775963053735e-05,
+        "portal_ml": 0.132398441219481,
+        "aspirated_ml": 0.1737815286472065,
+        "reverse_ml": 0.0,
+        "displaced_ml": 0.00034775604755598797,
+        "returned_ml": 1.0246835582396225e-05,
+        "min_c": 0.0,
+        "max_c": 1.0,
+        "max_cell_volume_drift": 0.009439991787075996,
+        "maximum_cfl": 0.49999109903971356,
+        "substeps": 76568,
+        "volume_error": 2.6214449127380768e-09
+      },
+      "blood_relative": 5.005825036565567e-15,
+      "integrated_ml": 0.5988228002232178,
+      "peak_flux_relative": 1.0505706187167898e-07,
+      "wall_mm2": 20.333333333333332,
+      "lumen_mm2": 0.1111111111111111
+    },
+    "hold40": {
+      "initial": "04fa7e2357fb63ea3d6c4d6af3cdc56ddc2ad25030016bd5d959aae1d13f03e9",
+      "material": {
+        "radius_mm": 0.75,
+        "max_mm": 0.2,
+        "dwell_s": 0.3,
+        "hold_mmhg": 40.0
+      },
+      "pressed_ms": 300,
+      "wash_in_ml": 12.40507691880479,
+      "wash_aspirated_ml": 6.646433718803564,
+      "first_break_s": 0.567,
+      "trace": [
+        {
+          "since_clamp_s": -3.3,
+          "pressure_mmhg": 24.272149616040373,
+          "wall_ml_min": 0.050483295780717904,
+          "vein_ml_min": 2.482785038395963,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.04227441641929703,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.8448530782315212,
+            0.6957877364201595,
+            0.6469468198630034
+          ],
+          "view_digest": "4fce50dbdbde305fe5556ef0073c6c7b3720ce65df42d416b87794c8a73723e2",
+          "dark_cells": 112,
+          "inlet_ml_min": 168.24269245914198,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": -3.2,
+          "pressure_mmhg": 24.238239767245876,
+          "wall_ml_min": 0.0464334376985956,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.04235175619658164,
+          "film_mm3": 0.11785300925925925,
+          "rgb": [
+            0.8672560785706508,
+            0.5412614110599899,
+            0.4508924229613332
+          ],
+          "view_digest": "ffa20e8794a76a5c4bf561473cc9c682deb44505a4b1b510197f04c11098d395",
+          "dark_cells": 268,
+          "inlet_ml_min": 168.69182952926778,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": -3.1,
+          "pressure_mmhg": 24.214041333785033,
+          "wall_ml_min": 0.0464786322641448,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.04242918541339162,
+          "film_mm3": 0.2357060185185185,
+          "rgb": [
+            0.8718920893068178,
+            0.520322565171957,
+            0.41521803114129485
+          ],
+          "view_digest": "95811f398220b8caec9772ced19f643f3f715f777b7b0130bbc8a53b3a6bec02",
+          "dark_cells": 223,
+          "inlet_ml_min": 169.01233858172927,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": -3.0,
+          "pressure_mmhg": 24.196773070941738,
+          "wall_ml_min": 0.04651088359306884,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.042506678454796866,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.8661051789547863,
+            0.47617571749646354,
+            0.3645700619843616
+          ],
+          "view_digest": "ae96eb85583d5a02f3dfe685561e0e427cd5f95deacd0d6dfbfdc1f53e333f27",
+          "dark_cells": 259,
+          "inlet_ml_min": 169.24105729488548,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": -2.9,
+          "pressure_mmhg": 22.157013699658542,
+          "wall_ml_min": 0.05032047063758651,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.04258759636115363,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.867250436972275,
+            0.4627609087535667,
+            0.3437760151746453
+          ],
+          "view_digest": "e164a52609b097384ec38a4a005c57e09d441333eef3665f2a8d148c6d1a41e1",
+          "dark_cells": 251,
+          "inlet_ml_min": 196.25773770923246,
+          "suction_ml_min": 141.95974835708307,
+          "mouth_mm": [
+            3.05,
+            0.75,
+            3.6666666666666665
+          ]
+        },
+        {
+          "since_clamp_s": -2.8,
+          "pressure_mmhg": 20.746788909227007,
+          "wall_ml_min": 0.052954298022875546,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.04267381632257705,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9079213477293531,
+            0.5177242978054342,
+            0.39124153641555315
+          ],
+          "view_digest": "c8ae8bb377363114a9c7f9906ddce0ce388f4da711f21fd722cddc0aa56f0f8e",
+          "dark_cells": 249,
+          "inlet_ml_min": 214.93621175468326,
+          "suction_ml_min": 139.0472864252945,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -2.7,
+          "pressure_mmhg": 19.77636127500226,
+          "wall_ml_min": 0.054766731682959105,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.0427636932589995,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9027071857622807,
+            0.4915162680314143,
+            0.3653429692056179
+          ],
+          "view_digest": "449d408a2ccc4274a9160eacd8253938b5228351d9176895a2bd3aaf778c8485",
+          "dark_cells": 313,
+          "inlet_ml_min": 227.78955790335542,
+          "suction_ml_min": 136.82428014822312,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -2.6,
+          "pressure_mmhg": 19.110493255207967,
+          "wall_ml_min": 0.05601035003190737,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.04285608292807925,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.8981889624003887,
+            0.46916523398732307,
+            0.3389620060505246
+          ],
+          "view_digest": "01fdd54cce6b3636cf9026d844fa7e7c83e42f45054a6461323021f4aaa633c1",
+          "dark_cells": 411,
+          "inlet_ml_min": 236.60900187414074,
+          "suction_ml_min": 135.21317100109647,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -2.5,
+          "pressure_mmhg": 18.65433864705114,
+          "wall_ml_min": 0.05686229399647319,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.04295019527930141,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9078785939158701,
+            0.5007159057305757,
+            0.3728422848056725
+          ],
+          "view_digest": "7a3302b4aa6750627f77dcc27a60713a24bfd38019c68644b290ab9900538d64",
+          "dark_cells": 300,
+          "inlet_ml_min": 242.65078476363513,
+          "suction_ml_min": 134.07662656807145,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -2.4,
+          "pressure_mmhg": 18.34213483322509,
+          "wall_ml_min": 0.057445386110741806,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.043045487197775754,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9150943515769915,
+            0.5264306918646893,
+            0.39970000607332157
+          ],
+          "view_digest": "9ae30997fd51ae44813eaaffce1c40e1fa1fb34c84f40dccb871ca8eb8826d26",
+          "dark_cells": 272,
+          "inlet_ml_min": 246.7859346156358,
+          "suction_ml_min": 133.28570747099832,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -2.3,
+          "pressure_mmhg": 18.12857046013564,
+          "wall_ml_min": 0.05784425280077705,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.04314158621650515,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9265793775087269,
+            0.5693960112948875,
+            0.44533839740463765
+          ],
+          "view_digest": "4a1eed8b9112d7bcac5edf6bfc8df01a5a567e2dc147a9040d29f6efec676939",
+          "dark_cells": 167,
+          "inlet_ml_min": 249.61460180887352,
+          "suction_ml_min": 132.73926862840298,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -2.2,
+          "pressure_mmhg": 17.98252970277378,
+          "wall_ml_min": 0.05811700800173357,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.04323823724175983,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9347508017899508,
+            0.6057408696067426,
+            0.4859766770473648
+          ],
+          "view_digest": "d184f93b2f1dd7cbb3bfdc7a903327d2d54e572384913e715903a5453a819528",
+          "dark_cells": 109,
+          "inlet_ml_min": 251.54891647591808,
+          "suction_ml_min": 132.36327579380543,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -2.1,
+          "pressure_mmhg": 17.88268459124992,
+          "wall_ml_min": 0.05830348521501409,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.04333526570118295,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9432470455765715,
+            0.6473027024868948,
+            0.5342568721486273
+          ],
+          "view_digest": "57cd089a11b42fe1535583baaba5ddfc504a473d50c9087abbce67025ffd0173",
+          "dark_cells": 59,
+          "inlet_ml_min": 252.8713682841811,
+          "suction_ml_min": 132.105191886596,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -2.0,
+          "pressure_mmhg": 17.81443197905271,
+          "wall_ml_min": 0.05843095822523363,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.0434325521874336,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9478165827140421,
+            0.668247730216948,
+            0.5584011281490505
+          ],
+          "view_digest": "b12fd71b55f66be9b2459e8e319ca9b30d440950aee8e1bd90bd226daade04a6",
+          "dark_cells": 9,
+          "inlet_ml_min": 253.7753763927534,
+          "suction_ml_min": 131.9283090989588,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -1.9,
+          "pressure_mmhg": 17.767779803394827,
+          "wall_ml_min": 0.05851808885764397,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.043530015048190054,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9557988479187552,
+            0.7108084888351854,
+            0.6099895276764777
+          ],
+          "view_digest": "f2872fdef4f9197901fa3c2a2ebcd206d2ed92fd5d99c70e02fff016570dee53",
+          "dark_cells": 7,
+          "inlet_ml_min": 254.3932860041161,
+          "suction_ml_min": 131.80719633998564,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -1.8,
+          "pressure_mmhg": 17.735893960659087,
+          "wall_ml_min": 0.05857764092790272,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.04362759846110593,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9602902091592466,
+            0.7360010397134922,
+            0.6412122338465828
+          ],
+          "view_digest": "6989d8b6a9527de2dd990ce3d320843c4ff4daa76f21bbf04c135489528a7a19",
+          "dark_cells": 4,
+          "inlet_ml_min": 254.81561504697356,
+          "suction_ml_min": 131.72432209023665,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -1.7,
+          "pressure_mmhg": 17.714101514760454,
+          "wall_ml_min": 0.05861834191485863,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.043725264267176725,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9644313249329973,
+            0.760197306636968,
+            0.6718847720655043
+          ],
+          "view_digest": "1b4a2f351a5cf6a911aac62719be2428c39ee63f0cd993af9af2e9c915e7f167",
+          "dark_cells": 2,
+          "inlet_ml_min": 255.10425671450514,
+          "suction_ml_min": 131.66763719496154,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -1.6,
+          "pressure_mmhg": 17.699207837690917,
+          "wall_ml_min": 0.05864615831320842,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.0438229863845374,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9666873417190497,
+            0.7746085182158126,
+            0.6909438073960574
+          ],
+          "view_digest": "ef246f7650f24e2fb1be36b48ed5d02573e93a501fd0ff79945b089e2baa0a7f",
+          "dark_cells": 2,
+          "inlet_ml_min": 255.30152396045926,
+          "suction_ml_min": 131.6288763423361,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -1.5,
+          "pressure_mmhg": 17.68902919977607,
+          "wall_ml_min": 0.05866516859828281,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.04392074698617176,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9700516856520356,
+            0.7942159446862712,
+            0.715843314282741
+          ],
+          "view_digest": "db4cb2a1ba2efe4fa567dfb2803b26e8da26cbc5c6149a308deaa9df4f5f1df7",
+          "dark_cells": 0,
+          "inlet_ml_min": 255.43634035668242,
+          "suction_ml_min": 131.60237686724196,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -1.4,
+          "pressure_mmhg": 17.68207300386627,
+          "wall_ml_min": 0.05867816044143361,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.04401853388887469,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9729129777203681,
+            0.8127291237920667,
+            0.7403045941081965
+          ],
+          "view_digest": "86d2629418f9b35eb504ee2846b26d427fd01b675060b63c81088c5f1334b17b",
+          "dark_cells": 2,
+          "inlet_ml_min": 255.5284754018453,
+          "suction_ml_min": 131.58426239371096,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -1.3,
+          "pressure_mmhg": 17.67731910285623,
+          "wall_ml_min": 0.0586870391356334,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.04411633876562647,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9757591725543714,
+            0.83161849325148,
+            0.7655130256850599
+          ],
+          "view_digest": "d939f2bb8d5686874bc0b5570715f866ec84606b312be386a0acece535862a9c",
+          "dark_cells": 3,
+          "inlet_ml_min": 255.59144097813723,
+          "suction_ml_min": 131.57188080184082,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -1.2,
+          "pressure_mmhg": 17.674070281239896,
+          "wall_ml_min": 0.05869310684583186,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.0442141559264307,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9773516929519953,
+            0.8410288342032886,
+            0.7778539406239698
+          ],
+          "view_digest": "26ecbdcd2d6c293d73c9b0bd8bd394af5b7b59dadc276dc6afe362350da396cf",
+          "dark_cells": 2,
+          "inlet_ml_min": 255.63447172802248,
+          "suction_ml_min": 131.56341824454,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -1.1,
+          "pressure_mmhg": 17.671850041736473,
+          "wall_ml_min": 0.05869725350928983,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.044311981482111636,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9794971440713347,
+            0.8549737205320213,
+            0.7965977067995437
+          ],
+          "view_digest": "d0ca957634b2b414c9c142a0d7f763e0ff72e6b05fc72cafd92efdbbdf0aab7b",
+          "dark_cells": 2,
+          "inlet_ml_min": 255.66387887376317,
+          "suction_ml_min": 131.55763449737157,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -1.0,
+          "pressure_mmhg": 17.67033273783357,
+          "wall_ml_min": 0.05870008732457828,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.0444098127743551,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.981549639294127,
+            0.868431618264678,
+            0.8147916159437514
+          ],
+          "view_digest": "1833e965e15479e8250f328f708b5a37731fb1a87930e2c65c078e7b158076f9",
+          "dark_cells": 2,
+          "inlet_ml_min": 255.683975614199,
+          "suction_ml_min": 131.55368169527938,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -0.9,
+          "pressure_mmhg": 17.66929581963179,
+          "wall_ml_min": 0.0587020239403396,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.044507647987322554,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9822104195640673,
+            0.8725865982533535,
+            0.8202900023678763
+          ],
+          "view_digest": "37bbd6dc1da7d5066080fc6067cf47d1bc1f26fb739e1e0134ccc75312a20c65",
+          "dark_cells": 0,
+          "inlet_ml_min": 255.69770963011655,
+          "suction_ml_min": 131.5509802715115,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -0.8,
+          "pressure_mmhg": 17.668587195632497,
+          "wall_ml_min": 0.058703347412532025,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.044605485879265064,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9841343011502497,
+            0.8853794259039319,
+            0.837704499468663
+          ],
+          "view_digest": "3315cd57c140d79c8e1fa23daab9d9684c735586e6181ac6ae52228c81a63d0e",
+          "dark_cells": 0,
+          "inlet_ml_min": 255.70709537845158,
+          "suction_ml_min": 131.54913408822298,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -0.7,
+          "pressure_mmhg": 17.66810292645326,
+          "wall_ml_min": 0.05870425186509504,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.04470332560201887,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9858633871488169,
+            0.8972242399080377,
+            0.8540161983338612
+          ],
+          "view_digest": "c9162a0c758d5efa6c24268e75c7083524915907ced02d99b32c2e913db69624",
+          "dark_cells": 0,
+          "inlet_ml_min": 255.71350953976602,
+          "suction_ml_min": 131.54787239687158,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -0.6,
+          "pressure_mmhg": 17.667771980146107,
+          "wall_ml_min": 0.058704869961906804,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.04480116657603146,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.987030737313626,
+            0.9052295087934119,
+            0.86506956303432
+          ],
+          "view_digest": "d71e96a342c6ceebf2cc0f543e6c9bb1d39927233cb735d9818e85c162f209b5",
+          "dark_cells": 0,
+          "inlet_ml_min": 255.7178929345627,
+          "suction_ml_min": 131.5470101555157,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -0.5,
+          "pressure_mmhg": 17.667545813754547,
+          "wall_ml_min": 0.05870529236494479,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.04489900840547336,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9872632664784008,
+            0.9072327534374669,
+            0.8680678779924007
+          ],
+          "view_digest": "b45da8b2cf0eebf9b1905cb9117b08ae3e2c92feef37dfce28bb225925316157",
+          "dark_cells": 0,
+          "inlet_ml_min": 255.7208885159079,
+          "suction_ml_min": 131.5464209011559,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -0.4,
+          "pressure_mmhg": 17.667391253268207,
+          "wall_ml_min": 0.05870558103214478,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.044996850819078026,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9877663124375184,
+            0.9109741145590149,
+            0.8733419528257251
+          ],
+          "view_digest": "8695c0b76194f6ad3a4985f98b418cfed7fbff02955f9d85244401b5c40e5484",
+          "dark_cells": 0,
+          "inlet_ml_min": 255.72293567466735,
+          "suction_ml_min": 131.5460182067914,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -0.3,
+          "pressure_mmhg": 17.667285627763253,
+          "wall_ml_min": 0.05870577830519615,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.04509469363253631,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9887642740716066,
+            0.9186527287522983,
+            0.8843413074035327
+          ],
+          "view_digest": "f121ee146495d1ab0c1aa8f022c234f493f6bb67003977458aab10e5843563e7",
+          "dark_cells": 2,
+          "inlet_ml_min": 255.724334687978,
+          "suction_ml_min": 131.54574300739682,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -0.2,
+          "pressure_mmhg": 17.667213444075923,
+          "wall_ml_min": 0.05870591312013754,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.045192536718876256,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9899568607284306,
+            0.9270786295517915,
+            0.8961408633308287
+          ],
+          "view_digest": "868d2a29298e1bc656f12b9423080f710aad32ec78f1af52870f7914f8c0f922",
+          "dark_cells": 1,
+          "inlet_ml_min": 255.72529076330687,
+          "suction_ml_min": 131.5455549376966,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -0.1,
+          "pressure_mmhg": 17.667164114283366,
+          "wall_ml_min": 0.05870600525166113,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.04529037999125885,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9867977355868665,
+            0.9090391859250815,
+            0.8726980638536926
+          ],
+          "view_digest": "89b96661147a15bd8353690e62c7b5a2f3854c9d1ff7088af06f38c949219a81",
+          "dark_cells": 5,
+          "inlet_ml_min": 255.72594413804273,
+          "suction_ml_min": 131.5454264120477,
+          "mouth_mm": [
+            3.05,
+            0.75,
+            3.6666666666666665
+          ]
+        },
+        {
+          "since_clamp_s": 0.0,
+          "pressure_mmhg": 17.667130402673838,
+          "wall_ml_min": 0.058706068213652,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.04538822339150044,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9869266878901336,
+            0.912782721652248,
+            0.8787508722332612
+          ],
+          "view_digest": "06692dfaeb4c8ac3789ee2e6067677a6f6d57059378e3e283c6aae65c2ae2872",
+          "dark_cells": 6,
+          "inlet_ml_min": 255.7263906494272,
+          "suction_ml_min": 131.5453385784818,
+          "mouth_mm": [
+            5.6,
+            1.5,
+            7.0
+          ]
+        },
+        {
+          "since_clamp_s": 0.1,
+          "pressure_mmhg": 15.715214582617726,
+          "wall_ml_min": 0.06235159293816738,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.045489194462308695,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9858871709698254,
+            0.9083267637397646,
+            0.8729709436445622
+          ],
+          "view_digest": "953066fa114667bf801ec5776044d8c065df778e4976b3c316fc649a194509e2",
+          "dark_cells": 7,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 0.2,
+          "pressure_mmhg": 13.97911133349706,
+          "wall_ml_min": 0.06559405209237361,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.045595895604052306,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9852292978175826,
+            0.9064039671732538,
+            0.8708444242865048
+          ],
+          "view_digest": "020425ef09f5ff72130441d2010367026104be6358c71ff75213869c66d0b16a",
+          "dark_cells": 8,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 0.3,
+          "pressure_mmhg": 12.43495944915982,
+          "wall_ml_min": 0.06847801041420155,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.04570769327415177,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9843341188042366,
+            0.9015967285960467,
+            0.8643591451178
+          ],
+          "view_digest": "b299257e76db82544f4cdc43201c726161bf6d5f02144e08e5182514720b829e",
+          "dark_cells": 9,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 0.4,
+          "pressure_mmhg": 11.061535925466755,
+          "wall_ml_min": 0.07104310536420312,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.04582402397712385,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9832853453969392,
+            0.8974813157621062,
+            0.859072550695084
+          ],
+          "view_digest": "189f2ea0898920a3744b27a6248b21a55b817463887e9865c799e0a7b1937f71",
+          "dark_cells": 10,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 0.5,
+          "pressure_mmhg": 9.839964268839847,
+          "wall_ml_min": 0.07332459190744586,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.04594438652146507,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9824827815645939,
+            0.8957411954375274,
+            0.8571485729468578
+          ],
+          "view_digest": "e54c0f9f8b9340c3dcc17c7cbd3aadd5384b46ceb9ba246110689eb2ec7eff94",
+          "dark_cells": 10,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 0.6,
+          "pressure_mmhg": 8.775791641871905,
+          "wall_ml_min": 0.08199255699486045,
+          "vein_ml_min": 4.03242083581281,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.0483480410082471,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.9739565524806802,
+            0.8819861378259919,
+            0.8428774423358399
+          ],
+          "view_digest": "b35f7d448c690c8d5cb02cf2d0fe74023efabbecd88348271a1f9eb30f41f8f8",
+          "dark_cells": 17,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 0.7,
+          "pressure_mmhg": 7.871176335904911,
+          "wall_ml_min": 0.08383194145032667,
+          "vein_ml_min": 4.122882366409509,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.05528460619240484,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.92364830773701,
+            0.8214353049690404,
+            0.7820690965772552
+          ],
+          "view_digest": "cd2424846e89b30fa0d646724af9fcea08c3d9ee2fb404577391f3c1f5d6bbeb",
+          "dark_cells": 50,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 0.8,
+          "pressure_mmhg": 7.067919871545156,
+          "wall_ml_min": 0.08546522959452484,
+          "vein_ml_min": 4.203208012845485,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.062366131095269325,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.8329163486495403,
+            0.7108282030055251,
+            0.6755574830591314
+          ],
+          "view_digest": "8b6bbbc8828fdcf1ec765847698fb20230ac3f1c2963b9c47c3656b70efdd65a",
+          "dark_cells": 120,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 0.9,
+          "pressure_mmhg": 6.354665360727414,
+          "wall_ml_min": 0.08691551376652092,
+          "vein_ml_min": 4.274533463927258,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.06957637351459905,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.7621582223199748,
+            0.6486433534456056,
+            0.6167669870739165
+          ],
+          "view_digest": "2c4172f5ab014322f0e55b651b5ff38d7fccfa3f1594dfb16b6e2c4e1b816bdd",
+          "dark_cells": 157,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 1.0,
+          "pressure_mmhg": 5.721328413221674,
+          "wall_ml_min": 0.08820329889311591,
+          "vein_ml_min": 4.337867158677833,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.07690091110095776,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.7437095487945841,
+            0.6389262814775547,
+            0.6081564203626745
+          ],
+          "view_digest": "582e6f36d9f070826951afbe9d41dda4fe3d636107a5a957d29091de3844028b",
+          "dark_cells": 166,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 1.1,
+          "pressure_mmhg": 5.158954557897589,
+          "wall_ml_min": 0.08934679239894157,
+          "vein_ml_min": 4.394104544210242,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.08432693749756759,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.7363094941926477,
+            0.634388725846357,
+            0.6037037046361564
+          ],
+          "view_digest": "91d344adce0a281d3adea280770ed44941c75d0a09cb9683f2d5dba8ddc11cf1",
+          "dark_cells": 169,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 1.2,
+          "pressure_mmhg": 4.659592639415468,
+          "wall_ml_min": 0.09036216163318854,
+          "vein_ml_min": 4.4440407360584535,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.09184308127767743,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.7248026238470677,
+            0.6199066479045503,
+            0.5894995157262292
+          ],
+          "view_digest": "d6f47f7aafc7ba1106347c759c0ad24db8f8fee7d43c0215ff6a8c2c4c0370e3",
+          "dark_cells": 177,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 1.3,
+          "pressure_mmhg": 4.2161824003558,
+          "wall_ml_min": 0.09126376245260988,
+          "vein_ml_min": 4.488381759964421,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.09943924508886849,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.7205315945074847,
+            0.6199604530150228,
+            0.5910337289068944
+          ],
+          "view_digest": "9c62514b269cd90b772a05f399b19fdcda6906294436842aa76f39602e517641",
+          "dark_cells": 180,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 1.4,
+          "pressure_mmhg": 3.8224546593606887,
+          "wall_ml_min": 0.09206434219263326,
+          "vein_ml_min": 4.527754534063932,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.10710646302572288,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.7242211301071748,
+            0.6292701947034831,
+            0.6015988084815257
+          ],
+          "view_digest": "008c1faa5e5d8eac7ba0238b6f34a42423319a619eeb5c0619ef3658eba4897c",
+          "dark_cells": 172,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 1.5,
+          "pressure_mmhg": 3.4728426739499207,
+          "wall_ml_min": 0.09277521989630183,
+          "vein_ml_min": 4.5627157326050085,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.11483677369046687,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.729376137083078,
+            0.6387596168083166,
+            0.6118798419068782
+          ],
+          "view_digest": "1041a45602fd1f849fda292d83f8f8a50334b34f30a74ff6946c2c8f293b4300",
+          "dark_cells": 167,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 1.6,
+          "pressure_mmhg": 3.162403434809864,
+          "wall_ml_min": 0.09340644634921993,
+          "vein_ml_min": 4.593759656519014,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.12262310784163886,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.7324464600666828,
+            0.6441595505037659,
+            0.6176258309185555
+          ],
+          "view_digest": "bfe64fa9b2b80de1d0cd72b4ab0bd445117aa230d16a1f6337878ae73bbe0abf",
+          "dark_cells": 164,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 1.7,
+          "pressure_mmhg": 2.886747778769835,
+          "wall_ml_min": 0.09396694618316799,
+          "vein_ml_min": 4.6213252221230166,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.13045918815715096,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.7321591854324472,
+            0.6445536509561762,
+            0.6181466354316741
+          ],
+          "view_digest": "265dd01dea14f2ead18f1fcdd314b52928f74d2692345807f2c6dee3c78e9c16",
+          "dark_cells": 163,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 1.8,
+          "pressure_mmhg": 2.641978332364327,
+          "wall_ml_min": 0.09446464405752587,
+          "vein_ml_min": 4.645802166763568,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.13833944080395819,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.7298635298961164,
+            0.6421562315961225,
+            0.6158743016144814
+          ],
+          "view_digest": "2f0cf6918ac64f93dd3c0fc7f5fc96358b9938aa8fed9a31a1d98e59e862e4f5",
+          "dark_cells": 164,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 1.9,
+          "pressure_mmhg": 2.4246344085924125,
+          "wall_ml_min": 0.09490657670252876,
+          "vein_ml_min": 4.66753655914076,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.14625891644283945,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.7279699987794093,
+            0.640269716164964,
+            0.6141840128177432
+          ],
+          "view_digest": "41ffee5d147378e7ca51bccc6ad1765685ba603161d9fc7c4f8ce422287c7222",
+          "dark_cells": 165,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 2.0,
+          "pressure_mmhg": 2.231643077794082,
+          "wall_ml_min": 0.09529899240848536,
+          "vein_ml_min": 4.686835692220592,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.15421322028401724,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.7274799345519822,
+            0.6400228019507206,
+            0.6141458611521503
+          ],
+          "view_digest": "360b24f78feeecd874119dc09c9a177fa6c1df531447e776d8a4d4ec2cb422d3",
+          "dark_cells": 168,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 2.1,
+          "pressure_mmhg": 2.060275720856164,
+          "wall_ml_min": 0.09564743936759247,
+          "vein_ml_min": 4.703972427914384,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.16219844993514382,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.7282466748895472,
+            0.6411774208664967,
+            0.615510010261894
+          ],
+          "view_digest": "c0ec899aa824c3c5bfb2f583488b0a20986dfe4b37b4ead7f4e8854be645a805",
+          "dark_cells": 167,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 2.2,
+          "pressure_mmhg": 1.9081094504728817,
+          "wall_ml_min": 0.09595684411737179,
+          "vein_ml_min": 4.719189054952712,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.1702111402862426,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.7296089698203356,
+            0.6431007184484893,
+            0.6176912384265828
+          ],
+          "view_digest": "bd48c286729ecdd8205d340af9210409413d76ffd6f312e42a7ecf01037c7068",
+          "dark_cells": 168,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 2.3,
+          "pressure_mmhg": 1.7729928550133018,
+          "wall_ml_min": 0.09623158119480629,
+          "vein_ml_min": 4.73270071449867,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.17824821446834568,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.7313611846029949,
+            0.6456075083725233,
+            0.6203982407686032
+          ],
+          "view_digest": "64aaf6df68e8f98baa20fcfa181b1a40b0cf5fc175749ec2f5651dd7ee7a364b",
+          "dark_cells": 165,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 2.4,
+          "pressure_mmhg": 1.6530155806633258,
+          "wall_ml_min": 0.09647553498598456,
+          "vein_ml_min": 4.744698441933667,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.18630694033018486,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.7329444160526496,
+            0.647716475131396,
+            0.6227083173247754
+          ],
+          "view_digest": "8e6bd2f1b865c362d2f4acc764305e12cb0718eed1e43cc78685dc27dc87f34b",
+          "dark_cells": 165,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 2.5,
+          "pressure_mmhg": 1.546481321777594,
+          "wall_ml_min": 0.0966921546457189,
+          "vein_ml_min": 4.755351867822241,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.19438489192864042,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.7345261165506459,
+            0.6496670735423387,
+            0.6247617954015642
+          ],
+          "view_digest": "a173240cf0cb24c17d10380183725f7066ed02d5b919ffc0b3461be9e6e2a05b",
+          "dark_cells": 164,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 2.6,
+          "pressure_mmhg": 1.45188383756383,
+          "wall_ml_min": 0.09688450286362021,
+          "vein_ml_min": 4.764811616243618,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.2024799150737721,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.7359503215195303,
+            0.6513836027542489,
+            0.6264643960221875
+          ],
+          "view_digest": "89359fa65c1f7df8d3a42eab5035821eaf7a0ed3b4220d53d851962378efba4e",
+          "dark_cells": 162,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 2.7,
+          "pressure_mmhg": 1.3678856560101245,
+          "wall_ml_min": 0.09705529916611275,
+          "vein_ml_min": 4.773211434398988,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.21059009692608868,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.7373294210384533,
+            0.652652486478064,
+            0.6275355856945981
+          ],
+          "view_digest": "b7ccfa7ed1641565b60229322f03d8f0ac0be48486c1e4880fd231aa3b3f5954",
+          "dark_cells": 162,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 2.8,
+          "pressure_mmhg": 1.2932991639594091,
+          "wall_ml_min": 0.09720695836661586,
+          "vein_ml_min": 4.780670083604059,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.2187137390606386,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.7385751755941818,
+            0.653273134989285,
+            0.6277530674541341
+          ],
+          "view_digest": "483fcab8e04ec6912ce05bf72925a093ecfefb3da1aaa030ea5835566b8d08b5",
+          "dark_cells": 160,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 2.9,
+          "pressure_mmhg": 1.2270698159719662,
+          "wall_ml_min": 0.09734162470752367,
+          "vein_ml_min": 4.787293018402804,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.22684933326459,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.7396153462148203,
+            0.6530979261804266,
+            0.6269164246880441
+          ],
+          "view_digest": "742ba7c77adb4bf52d36cb23456eb4232661cdc5e3a3d080e43174c6fa3cb2a7",
+          "dark_cells": 159,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 3.0,
+          "pressure_mmhg": 1.1682612245736816,
+          "wall_ml_min": 0.09746120217670018,
+          "vein_ml_min": 4.793173877542632,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.23499554037844386,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.7401759310745913,
+            0.6514704475452799,
+            0.624329139656119
+          ],
+          "view_digest": "91d4d3ee9d6b12bdbee6b55ce325e132bb15839a7724ffa5b024e8fab0dce333",
+          "dark_cells": 159,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 3.1,
+          "pressure_mmhg": 1.1160419210874701,
+          "wall_ml_min": 0.09756738142712214,
+          "vein_ml_min": 4.798395807891253,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.2431511712659969,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.7387003895155164,
+            0.645471434570653,
+            0.617075749814802
+          ],
+          "view_digest": "b85766da2352f2bbd639dafb6466ecee9076a53459a6de9e2fa5c8bb29440787",
+          "dark_cells": 161,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 3.2,
+          "pressure_mmhg": 1.0696735998651943,
+          "wall_ml_min": 0.0976616636802741,
+          "vein_ml_min": 4.80303264001348,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.25131516999974335,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.7328026490190243,
+            0.6326370903821396,
+            0.6030209818557171
+          ],
+          "view_digest": "75aabc4c3d4d676e473d442098f8e803bbf1dc4bfeaafb735ac76246c501b2ad",
+          "dark_cells": 169,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 3.3,
+          "pressure_mmhg": 1.0285006797104899,
+          "wall_ml_min": 0.09774538195125533,
+          "vein_ml_min": 4.807149932028952,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.25948659901783777,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.7219742989845118,
+            0.6147940283265314,
+            0.5841586653788026
+          ],
+          "view_digest": "b96e962fda427ac33635d50ad95c5f72b06274eca9574dbc56b9e16102030299",
+          "dark_cells": 181,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 3.4,
+          "pressure_mmhg": 0.9919410349060251,
+          "wall_ml_min": 0.09781971989569108,
+          "vein_ml_min": 4.810805896509398,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.2676646257508917,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.7074856138930866,
+            0.5942908389045372,
+            0.5627964930324056
+          ],
+          "view_digest": "ef35e74c1bbc490153fb31b44046b3311ad22590e415e5c4b386b6fa2f7c7904",
+          "dark_cells": 194,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 3.5,
+          "pressure_mmhg": 0.9594777647953219,
+          "wall_ml_min": 0.09788572854491617,
+          "vein_ml_min": 4.814052223520468,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.2758485109859348,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.6906454010413451,
+            0.5723447441970758,
+            0.5401345127536731
+          ],
+          "view_digest": "af7c72a5bbd0376d56a9db63523a314cb750eef8f9b1965324ad3885e6f5c497",
+          "dark_cells": 208,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 3.6,
+          "pressure_mmhg": 0.9306518855528699,
+          "wall_ml_min": 0.09794434116604249,
+          "vein_ml_min": 4.816934811444714,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.28403759826269515,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.6720433378458291,
+            0.549007570235935,
+            0.5161934411577123
+          ],
+          "view_digest": "70682578be20ae2f29eb94b5465a6ccf2a154aba064b59bbd5447a4a9dd2217f",
+          "dark_cells": 223,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 3.7,
+          "pressure_mmhg": 0.9050558408147137,
+          "wall_ml_min": 0.09799638645701009,
+          "vein_ml_min": 4.81949441591853,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.29223130475941805,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.6519001553529059,
+            0.5239277038248797,
+            0.4907141326993181
+          ],
+          "view_digest": "2bab8377707e4c404a145a4529140904336b2a74a34df202f584bd4e1325d5e0",
+          "dark_cells": 242,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 3.8,
+          "pressure_mmhg": 0.8823277394191833,
+          "wall_ml_min": 0.098042600263181,
+          "vein_ml_min": 4.821767226058082,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.30042911283718715,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.6303435225431754,
+            0.497558933900564,
+            0.46430994663024355
+          ],
+          "view_digest": "a48bec4a67bbece802b056144bd15762f27ee26829ab631ac6640fa1c3733c5f",
+          "dark_cells": 260,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 3.9,
+          "pressure_mmhg": 0.8621462387877427,
+          "wall_ml_min": 0.09808363598113158,
+          "vein_ml_min": 4.823785376121226,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.308630562986224,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.6077064897905892,
+            0.4707846393077951,
+            0.4378775113835041
+          ],
+          "view_digest": "2cd01cf4adc4ead82387d137ef6d1a2453c5804dd1019e212a108252cf1fb33e",
+          "dark_cells": 273,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 4.0,
+          "pressure_mmhg": 0.8442260016043169,
+          "wall_ml_min": 0.09812007379673789,
+          "vein_ml_min": 4.825577399839569,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.31683524710426053,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.5842955298694004,
+            0.4443558691490112,
+            0.41217818978030035
+          ],
+          "view_digest": "158ee11f22bc4c0b44499df08356e998e75410499168cc492aa9bf0440877f72",
+          "dark_cells": 286,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 4.1,
+          "pressure_mmhg": 0.8283136615571193,
+          "wall_ml_min": 0.09815242888816719,
+          "vein_ml_min": 4.8271686338442885,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.3250428028534211,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.5604568189904711,
+            0.41882147113936324,
+            0.3874906441477744
+          ],
+          "view_digest": "1a996b93dae7d7d2760848f6166f99616a33bbc76499b9f5ccd3c15f340ed227",
+          "dark_cells": 300,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 4.2,
+          "pressure_mmhg": 0.8141842411043684,
+          "wall_ml_min": 0.09818115870975444,
+          "vein_ml_min": 4.828581575889563,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.3332529084340398,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.536206565483378,
+            0.39393556919324246,
+            0.36329157323761935
+          ],
+          "view_digest": "bcea1f9c11e094eccfe2b17f4bddc9d955486c53449813fbe0e9962f880a0ae3",
+          "dark_cells": 312,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 4.3,
+          "pressure_mmhg": 0.8016379706162771,
+          "wall_ml_min": 0.0982066694597469,
+          "vein_ml_min": 4.829836202938373,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.3414652782173642,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.5113974725936102,
+            0.36910653978057867,
+            0.3390634423310741
+          ],
+          "view_digest": "266e3fa028da01114c9e3bd05ecaa2839fa36802dbced555659fee9f061d4319",
+          "dark_cells": 324,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 4.4,
+          "pressure_mmhg": 0.790497463920568,
+          "wall_ml_min": 0.09822932182336151,
+          "vein_ml_min": 4.830950253607944,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.34967965847751475,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.48600573673538733,
+            0.34410930618912694,
+            0.31478644484765644
+          ],
+          "view_digest": "c71b9c22a6af70a53b3494c272c2d5cc45faa9d747ca16fee0518677537f19ef",
+          "dark_cells": 338,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 4.5,
+          "pressure_mmhg": 0.7806052103177985,
+          "wall_ml_min": 0.0982494360723538,
+          "vein_ml_min": 4.83193947896822,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.35789582395338476,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.45996536257067033,
+            0.3192303173573243,
+            0.29088942206476925
+          ],
+          "view_digest": "4e0a374f082fef7707d00d87b6edc5b3a508ea7fc4037614c37ca5c5b8355d35",
+          "dark_cells": 352,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 4.6,
+          "pressure_mmhg": 0.7718213476072123,
+          "wall_ml_min": 0.09826729659319866,
+          "vein_ml_min": 4.832817865239279,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.3661135745607197,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.4336011290525955,
+            0.29504576655274545,
+            0.26791758472717625
+          ],
+          "view_digest": "9ee60151e67ddc55114f13c6edc27081d293a2569c545c3a7b94eb92152695ad",
+          "dark_cells": 365,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 4.7,
+          "pressure_mmhg": 0.7640216846369013,
+          "wall_ml_min": 0.09828315590790496,
+          "vein_ml_min": 4.83359783153631,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.3743327327806954,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.40723357141841404,
+            0.2719649674546721,
+            0.2461415089904972
+          ],
+          "view_digest": "f3500509449af0779847a3f2422d7a57b0a2cbd72c22bb73c8ebb0daafb0e22c",
+          "dark_cells": 379,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 4.8,
+          "pressure_mmhg": 0.7570959454200168,
+          "wall_ml_min": 0.09829723824431262,
+          "vein_ml_min": 4.834290405457999,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.38255314084379183,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.381273324694337,
+            0.250103110875666,
+            0.22558227177159132
+          ],
+          "view_digest": "8b196bd5b92d415dc7ea1b35eb2aa6064edb21e4d89e7813d64a5b00acf388dc",
+          "dark_cells": 390,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 4.9,
+          "pressure_mmhg": 0.7509462099913348,
+          "wall_ml_min": 0.09830974270635096,
+          "vein_ml_min": 4.834905379000867,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.3907746587109894,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.3560348534158736,
+            0.22942589723442103,
+            0.20617992494002124
+          ],
+          "view_digest": "0344887f0bfec8480397df7971e30fd2def3edd008f49b7b9266d9bff50301ee",
+          "dark_cells": 403,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 5.0,
+          "pressure_mmhg": 0.7454855299601585,
+          "wall_ml_min": 0.09832084608908101,
+          "vein_ml_min": 4.835451447003985,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.39899716207795893,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.3317673255690556,
+            0.20984392501528995,
+            0.18785000005348676
+          ],
+          "view_digest": "bcff7abc2ee72eeacf3974f5d926d78038afba3dbc393e5da4f944e87c2e49dc",
+          "dark_cells": 413,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        }
+      ],
+      "blood": {
+        "initial_ml": 0.0,
+        "wall_ml": 0.011627907585093307,
+        "vein_ml": 0.38736925449286563,
+        "liquid_ml": 0.30128124875267903,
+        "storage_ml": 3.677435135868308e-05,
+        "portal_ml": 0.07133747650696139,
+        "aspirated_ml": 0.026341662466964896,
+        "reverse_ml": 0.0,
+        "displaced_ml": 0.0001885722714146074,
+        "returned_ml": 5.624868771684811e-06,
+        "min_c": 0.0,
+        "max_c": 1.0,
+        "max_cell_volume_drift": 0.011508410796523094,
+        "maximum_cfl": 0.49999646579518037,
+        "substeps": 76639,
+        "volume_error": 6.378409513109693e-10
+      },
+      "blood_relative": 1.2660528049213194e-14,
+      "integrated_ml": 0.3989971623813116,
+      "peak_flux_relative": 1.0026607150185397e-07,
+      "wall_mm2": 20.333333333333332,
+      "lumen_mm2": 0.1111111111111111
+    },
+    "hold60": {
+      "initial": "04fa7e2357fb63ea3d6c4d6af3cdc56ddc2ad25030016bd5d959aae1d13f03e9",
+      "material": {
+        "radius_mm": 0.75,
+        "max_mm": 0.2,
+        "dwell_s": 0.3,
+        "hold_mmhg": 60.0
+      },
+      "pressed_ms": 300,
+      "wash_in_ml": 12.40507691880479,
+      "wash_aspirated_ml": 6.646433718803564,
+      "first_break_s": null,
+      "trace": [
+        {
+          "since_clamp_s": -3.3,
+          "pressure_mmhg": 24.272149616040373,
+          "wall_ml_min": 0.050483295780717904,
+          "vein_ml_min": 2.482785038395963,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.04227441641929703,
+          "film_mm3": 0.0,
+          "rgb": [
+            0.8448530782315212,
+            0.6957877364201595,
+            0.6469468198630034
+          ],
+          "view_digest": "4fce50dbdbde305fe5556ef0073c6c7b3720ce65df42d416b87794c8a73723e2",
+          "dark_cells": 112,
+          "inlet_ml_min": 168.24269245914198,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": -3.2,
+          "pressure_mmhg": 24.238239767245876,
+          "wall_ml_min": 0.0464334376985956,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.04235175619658164,
+          "film_mm3": 0.11785300925925925,
+          "rgb": [
+            0.8672560785706508,
+            0.5412614110599899,
+            0.4508924229613332
+          ],
+          "view_digest": "ffa20e8794a76a5c4bf561473cc9c682deb44505a4b1b510197f04c11098d395",
+          "dark_cells": 268,
+          "inlet_ml_min": 168.69182952926778,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": -3.1,
+          "pressure_mmhg": 24.214041333785033,
+          "wall_ml_min": 0.0464786322641448,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 5.009836666666667,
+          "released_ml": 0.04242918541339162,
+          "film_mm3": 0.2357060185185185,
+          "rgb": [
+            0.8718920893068178,
+            0.520322565171957,
+            0.41521803114129485
+          ],
+          "view_digest": "95811f398220b8caec9772ced19f643f3f715f777b7b0130bbc8a53b3a6bec02",
+          "dark_cells": 223,
+          "inlet_ml_min": 169.01233858172927,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": -3.0,
+          "pressure_mmhg": 24.196773070941738,
+          "wall_ml_min": 0.04651088359306884,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.042506678454796866,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.8661051789547863,
+            0.47617571749646354,
+            0.3645700619843616
+          ],
+          "view_digest": "ae96eb85583d5a02f3dfe685561e0e427cd5f95deacd0d6dfbfdc1f53e333f27",
+          "dark_cells": 259,
+          "inlet_ml_min": 169.24105729488548,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": -2.9,
+          "pressure_mmhg": 22.157013699658542,
+          "wall_ml_min": 0.05032047063758651,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04258759636115363,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.867250436972275,
+            0.4627609087535667,
+            0.3437760151746453
+          ],
+          "view_digest": "e164a52609b097384ec38a4a005c57e09d441333eef3665f2a8d148c6d1a41e1",
+          "dark_cells": 251,
+          "inlet_ml_min": 196.25773770923246,
+          "suction_ml_min": 141.95974835708307,
+          "mouth_mm": [
+            3.05,
+            0.75,
+            3.6666666666666665
+          ]
+        },
+        {
+          "since_clamp_s": -2.8,
+          "pressure_mmhg": 20.746788909227007,
+          "wall_ml_min": 0.052954298022875546,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04267381632257705,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9079213477293531,
+            0.5177242978054342,
+            0.39124153641555315
+          ],
+          "view_digest": "c8ae8bb377363114a9c7f9906ddce0ce388f4da711f21fd722cddc0aa56f0f8e",
+          "dark_cells": 249,
+          "inlet_ml_min": 214.93621175468326,
+          "suction_ml_min": 139.0472864252945,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -2.7,
+          "pressure_mmhg": 19.77636127500226,
+          "wall_ml_min": 0.054766731682959105,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.0427636932589995,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9027071857622807,
+            0.4915162680314143,
+            0.3653429692056179
+          ],
+          "view_digest": "449d408a2ccc4274a9160eacd8253938b5228351d9176895a2bd3aaf778c8485",
+          "dark_cells": 313,
+          "inlet_ml_min": 227.78955790335542,
+          "suction_ml_min": 136.82428014822312,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -2.6,
+          "pressure_mmhg": 19.110493255207967,
+          "wall_ml_min": 0.05601035003190737,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04285608292807925,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.8981889624003887,
+            0.46916523398732307,
+            0.3389620060505246
+          ],
+          "view_digest": "01fdd54cce6b3636cf9026d844fa7e7c83e42f45054a6461323021f4aaa633c1",
+          "dark_cells": 411,
+          "inlet_ml_min": 236.60900187414074,
+          "suction_ml_min": 135.21317100109647,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -2.5,
+          "pressure_mmhg": 18.65433864705114,
+          "wall_ml_min": 0.05686229399647319,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04295019527930141,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9078785939158701,
+            0.5007159057305757,
+            0.3728422848056725
+          ],
+          "view_digest": "7a3302b4aa6750627f77dcc27a60713a24bfd38019c68644b290ab9900538d64",
+          "dark_cells": 300,
+          "inlet_ml_min": 242.65078476363513,
+          "suction_ml_min": 134.07662656807145,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -2.4,
+          "pressure_mmhg": 18.34213483322509,
+          "wall_ml_min": 0.057445386110741806,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.043045487197775754,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9150943515769915,
+            0.5264306918646893,
+            0.39970000607332157
+          ],
+          "view_digest": "9ae30997fd51ae44813eaaffce1c40e1fa1fb34c84f40dccb871ca8eb8826d26",
+          "dark_cells": 272,
+          "inlet_ml_min": 246.7859346156358,
+          "suction_ml_min": 133.28570747099832,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -2.3,
+          "pressure_mmhg": 18.12857046013564,
+          "wall_ml_min": 0.05784425280077705,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04314158621650515,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9265793775087269,
+            0.5693960112948875,
+            0.44533839740463765
+          ],
+          "view_digest": "4a1eed8b9112d7bcac5edf6bfc8df01a5a567e2dc147a9040d29f6efec676939",
+          "dark_cells": 167,
+          "inlet_ml_min": 249.61460180887352,
+          "suction_ml_min": 132.73926862840298,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -2.2,
+          "pressure_mmhg": 17.98252970277378,
+          "wall_ml_min": 0.05811700800173357,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04323823724175983,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9347508017899508,
+            0.6057408696067426,
+            0.4859766770473648
+          ],
+          "view_digest": "d184f93b2f1dd7cbb3bfdc7a903327d2d54e572384913e715903a5453a819528",
+          "dark_cells": 109,
+          "inlet_ml_min": 251.54891647591808,
+          "suction_ml_min": 132.36327579380543,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -2.1,
+          "pressure_mmhg": 17.88268459124992,
+          "wall_ml_min": 0.05830348521501409,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04333526570118295,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9432470455765715,
+            0.6473027024868948,
+            0.5342568721486273
+          ],
+          "view_digest": "57cd089a11b42fe1535583baaba5ddfc504a473d50c9087abbce67025ffd0173",
+          "dark_cells": 59,
+          "inlet_ml_min": 252.8713682841811,
+          "suction_ml_min": 132.105191886596,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -2.0,
+          "pressure_mmhg": 17.81443197905271,
+          "wall_ml_min": 0.05843095822523363,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.0434325521874336,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9478165827140421,
+            0.668247730216948,
+            0.5584011281490505
+          ],
+          "view_digest": "b12fd71b55f66be9b2459e8e319ca9b30d440950aee8e1bd90bd226daade04a6",
+          "dark_cells": 9,
+          "inlet_ml_min": 253.7753763927534,
+          "suction_ml_min": 131.9283090989588,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -1.9,
+          "pressure_mmhg": 17.767779803394827,
+          "wall_ml_min": 0.05851808885764397,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.043530015048190054,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9557988479187552,
+            0.7108084888351854,
+            0.6099895276764777
+          ],
+          "view_digest": "f2872fdef4f9197901fa3c2a2ebcd206d2ed92fd5d99c70e02fff016570dee53",
+          "dark_cells": 7,
+          "inlet_ml_min": 254.3932860041161,
+          "suction_ml_min": 131.80719633998564,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -1.8,
+          "pressure_mmhg": 17.735893960659087,
+          "wall_ml_min": 0.05857764092790272,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04362759846110593,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9602902091592466,
+            0.7360010397134922,
+            0.6412122338465828
+          ],
+          "view_digest": "6989d8b6a9527de2dd990ce3d320843c4ff4daa76f21bbf04c135489528a7a19",
+          "dark_cells": 4,
+          "inlet_ml_min": 254.81561504697356,
+          "suction_ml_min": 131.72432209023665,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -1.7,
+          "pressure_mmhg": 17.714101514760454,
+          "wall_ml_min": 0.05861834191485863,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.043725264267176725,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9644313249329973,
+            0.760197306636968,
+            0.6718847720655043
+          ],
+          "view_digest": "1b4a2f351a5cf6a911aac62719be2428c39ee63f0cd993af9af2e9c915e7f167",
+          "dark_cells": 2,
+          "inlet_ml_min": 255.10425671450514,
+          "suction_ml_min": 131.66763719496154,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -1.6,
+          "pressure_mmhg": 17.699207837690917,
+          "wall_ml_min": 0.05864615831320842,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.0438229863845374,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9666873417190497,
+            0.7746085182158126,
+            0.6909438073960574
+          ],
+          "view_digest": "ef246f7650f24e2fb1be36b48ed5d02573e93a501fd0ff79945b089e2baa0a7f",
+          "dark_cells": 2,
+          "inlet_ml_min": 255.30152396045926,
+          "suction_ml_min": 131.6288763423361,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -1.5,
+          "pressure_mmhg": 17.68902919977607,
+          "wall_ml_min": 0.05866516859828281,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04392074698617176,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9700516856520356,
+            0.7942159446862712,
+            0.715843314282741
+          ],
+          "view_digest": "db4cb2a1ba2efe4fa567dfb2803b26e8da26cbc5c6149a308deaa9df4f5f1df7",
+          "dark_cells": 0,
+          "inlet_ml_min": 255.43634035668242,
+          "suction_ml_min": 131.60237686724196,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -1.4,
+          "pressure_mmhg": 17.68207300386627,
+          "wall_ml_min": 0.05867816044143361,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04401853388887469,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9729129777203681,
+            0.8127291237920667,
+            0.7403045941081965
+          ],
+          "view_digest": "86d2629418f9b35eb504ee2846b26d427fd01b675060b63c81088c5f1334b17b",
+          "dark_cells": 2,
+          "inlet_ml_min": 255.5284754018453,
+          "suction_ml_min": 131.58426239371096,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -1.3,
+          "pressure_mmhg": 17.67731910285623,
+          "wall_ml_min": 0.0586870391356334,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04411633876562647,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9757591725543714,
+            0.83161849325148,
+            0.7655130256850599
+          ],
+          "view_digest": "d939f2bb8d5686874bc0b5570715f866ec84606b312be386a0acece535862a9c",
+          "dark_cells": 3,
+          "inlet_ml_min": 255.59144097813723,
+          "suction_ml_min": 131.57188080184082,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -1.2,
+          "pressure_mmhg": 17.674070281239896,
+          "wall_ml_min": 0.05869310684583186,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.0442141559264307,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9773516929519953,
+            0.8410288342032886,
+            0.7778539406239698
+          ],
+          "view_digest": "26ecbdcd2d6c293d73c9b0bd8bd394af5b7b59dadc276dc6afe362350da396cf",
+          "dark_cells": 2,
+          "inlet_ml_min": 255.63447172802248,
+          "suction_ml_min": 131.56341824454,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -1.1,
+          "pressure_mmhg": 17.671850041736473,
+          "wall_ml_min": 0.05869725350928983,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.044311981482111636,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9794971440713347,
+            0.8549737205320213,
+            0.7965977067995437
+          ],
+          "view_digest": "d0ca957634b2b414c9c142a0d7f763e0ff72e6b05fc72cafd92efdbbdf0aab7b",
+          "dark_cells": 2,
+          "inlet_ml_min": 255.66387887376317,
+          "suction_ml_min": 131.55763449737157,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -1.0,
+          "pressure_mmhg": 17.67033273783357,
+          "wall_ml_min": 0.05870008732457828,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.0444098127743551,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.981549639294127,
+            0.868431618264678,
+            0.8147916159437514
+          ],
+          "view_digest": "1833e965e15479e8250f328f708b5a37731fb1a87930e2c65c078e7b158076f9",
+          "dark_cells": 2,
+          "inlet_ml_min": 255.683975614199,
+          "suction_ml_min": 131.55368169527938,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -0.9,
+          "pressure_mmhg": 17.66929581963179,
+          "wall_ml_min": 0.0587020239403396,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.044507647987322554,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9822104195640673,
+            0.8725865982533535,
+            0.8202900023678763
+          ],
+          "view_digest": "37bbd6dc1da7d5066080fc6067cf47d1bc1f26fb739e1e0134ccc75312a20c65",
+          "dark_cells": 0,
+          "inlet_ml_min": 255.69770963011655,
+          "suction_ml_min": 131.5509802715115,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -0.8,
+          "pressure_mmhg": 17.668587195632497,
+          "wall_ml_min": 0.058703347412532025,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.044605485879265064,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9841343011502497,
+            0.8853794259039319,
+            0.837704499468663
+          ],
+          "view_digest": "3315cd57c140d79c8e1fa23daab9d9684c735586e6181ac6ae52228c81a63d0e",
+          "dark_cells": 0,
+          "inlet_ml_min": 255.70709537845158,
+          "suction_ml_min": 131.54913408822298,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -0.7,
+          "pressure_mmhg": 17.66810292645326,
+          "wall_ml_min": 0.05870425186509504,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04470332560201887,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9858633871488169,
+            0.8972242399080377,
+            0.8540161983338612
+          ],
+          "view_digest": "c9162a0c758d5efa6c24268e75c7083524915907ced02d99b32c2e913db69624",
+          "dark_cells": 0,
+          "inlet_ml_min": 255.71350953976602,
+          "suction_ml_min": 131.54787239687158,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -0.6,
+          "pressure_mmhg": 17.667771980146107,
+          "wall_ml_min": 0.058704869961906804,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04480116657603146,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.987030737313626,
+            0.9052295087934119,
+            0.86506956303432
+          ],
+          "view_digest": "d71e96a342c6ceebf2cc0f543e6c9bb1d39927233cb735d9818e85c162f209b5",
+          "dark_cells": 0,
+          "inlet_ml_min": 255.7178929345627,
+          "suction_ml_min": 131.5470101555157,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -0.5,
+          "pressure_mmhg": 17.667545813754547,
+          "wall_ml_min": 0.05870529236494479,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04489900840547336,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9872632664784008,
+            0.9072327534374669,
+            0.8680678779924007
+          ],
+          "view_digest": "b45da8b2cf0eebf9b1905cb9117b08ae3e2c92feef37dfce28bb225925316157",
+          "dark_cells": 0,
+          "inlet_ml_min": 255.7208885159079,
+          "suction_ml_min": 131.5464209011559,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -0.4,
+          "pressure_mmhg": 17.667391253268207,
+          "wall_ml_min": 0.05870558103214478,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.044996850819078026,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9877663124375184,
+            0.9109741145590149,
+            0.8733419528257251
+          ],
+          "view_digest": "8695c0b76194f6ad3a4985f98b418cfed7fbff02955f9d85244401b5c40e5484",
+          "dark_cells": 0,
+          "inlet_ml_min": 255.72293567466735,
+          "suction_ml_min": 131.5460182067914,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -0.3,
+          "pressure_mmhg": 17.667285627763253,
+          "wall_ml_min": 0.05870577830519615,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04509469363253631,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9887642740716066,
+            0.9186527287522983,
+            0.8843413074035327
+          ],
+          "view_digest": "f121ee146495d1ab0c1aa8f022c234f493f6bb67003977458aab10e5843563e7",
+          "dark_cells": 2,
+          "inlet_ml_min": 255.724334687978,
+          "suction_ml_min": 131.54574300739682,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -0.2,
+          "pressure_mmhg": 17.667213444075923,
+          "wall_ml_min": 0.05870591312013754,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.045192536718876256,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9899568607284306,
+            0.9270786295517915,
+            0.8961408633308287
+          ],
+          "view_digest": "868d2a29298e1bc656f12b9423080f710aad32ec78f1af52870f7914f8c0f922",
+          "dark_cells": 1,
+          "inlet_ml_min": 255.72529076330687,
+          "suction_ml_min": 131.5455549376966,
+          "mouth_mm": [
+            0.5,
+            0.0,
+            0.33333333333333304
+          ]
+        },
+        {
+          "since_clamp_s": -0.1,
+          "pressure_mmhg": 17.667164114283366,
+          "wall_ml_min": 0.05870600525166113,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04529037999125885,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9867977355868665,
+            0.9090391859250815,
+            0.8726980638536926
+          ],
+          "view_digest": "89b96661147a15bd8353690e62c7b5a2f3854c9d1ff7088af06f38c949219a81",
+          "dark_cells": 5,
+          "inlet_ml_min": 255.72594413804273,
+          "suction_ml_min": 131.5454264120477,
+          "mouth_mm": [
+            3.05,
+            0.75,
+            3.6666666666666665
+          ]
+        },
+        {
+          "since_clamp_s": 0.0,
+          "pressure_mmhg": 17.667130402673838,
+          "wall_ml_min": 0.058706068213652,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04538822339150044,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9869266878901336,
+            0.912782721652248,
+            0.8787508722332612
+          ],
+          "view_digest": "06692dfaeb4c8ac3789ee2e6067677a6f6d57059378e3e283c6aae65c2ae2872",
+          "dark_cells": 6,
+          "inlet_ml_min": 255.7263906494272,
+          "suction_ml_min": 131.5453385784818,
+          "mouth_mm": [
+            5.6,
+            1.5,
+            7.0
+          ]
+        },
+        {
+          "since_clamp_s": 0.1,
+          "pressure_mmhg": 15.715214582617726,
+          "wall_ml_min": 0.06235159293816738,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.045489194462308695,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9858871709698254,
+            0.9083267637397646,
+            0.8729709436445622
+          ],
+          "view_digest": "953066fa114667bf801ec5776044d8c065df778e4976b3c316fc649a194509e2",
+          "dark_cells": 7,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 0.2,
+          "pressure_mmhg": 13.97911133349706,
+          "wall_ml_min": 0.06559405209237361,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.045595895604052306,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9852292978175826,
+            0.9064039671732538,
+            0.8708444242865048
+          ],
+          "view_digest": "020425ef09f5ff72130441d2010367026104be6358c71ff75213869c66d0b16a",
+          "dark_cells": 8,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 0.3,
+          "pressure_mmhg": 12.43495944915982,
+          "wall_ml_min": 0.06847801041420155,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04570769327415177,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9843341188042366,
+            0.9015967285960467,
+            0.8643591451178
+          ],
+          "view_digest": "b299257e76db82544f4cdc43201c726161bf6d5f02144e08e5182514720b829e",
+          "dark_cells": 9,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 0.4,
+          "pressure_mmhg": 11.061535925466755,
+          "wall_ml_min": 0.07104310536420312,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04582402397712385,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9832853453969392,
+            0.8974813157621062,
+            0.859072550695084
+          ],
+          "view_digest": "189f2ea0898920a3744b27a6248b21a55b817463887e9865c799e0a7b1937f71",
+          "dark_cells": 10,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 0.5,
+          "pressure_mmhg": 9.839964268839847,
+          "wall_ml_min": 0.07332459190744586,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04594438652146507,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9824827815645939,
+            0.8957411954375274,
+            0.8571485729468578
+          ],
+          "view_digest": "e54c0f9f8b9340c3dcc17c7cbd3aadd5384b46ceb9ba246110689eb2ec7eff94",
+          "dark_cells": 10,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 0.6,
+          "pressure_mmhg": 8.753455055526176,
+          "wall_ml_min": 0.07535382706187731,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.046068335128345246,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9818173085983384,
+            0.8951196382946898,
+            0.856815960180941
+          ],
+          "view_digest": "df4dcc18e2a8373a44a525910ecfe61bdb85300b8b146f69a1bb8239ef2b5928",
+          "dark_cells": 13,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 0.7,
+          "pressure_mmhg": 7.7870751757938805,
+          "wall_ml_min": 0.0771587008728478,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04619547330711433,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9812268468869347,
+            0.895373952585452,
+            0.8577490970954993
+          ],
+          "view_digest": "2d4a9adfcf9995e78861286d5c7285b87e29da1f615ed82988422d892bba5d98",
+          "dark_cells": 13,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 0.8,
+          "pressure_mmhg": 6.9275425915250315,
+          "wall_ml_min": 0.07876401973715652,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04632544840327301,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9804653855095484,
+            0.8943291177967978,
+            0.8567745012397928
+          ],
+          "view_digest": "8907ce21753fb268c37607012c5aa5e512c25b413697e039933ede5122f94b10",
+          "dark_cells": 14,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 0.9,
+          "pressure_mmhg": 6.163043786329976,
+          "wall_ml_min": 0.08019184734507094,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04645794675511684,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9797329973013629,
+            0.8934714647579494,
+            0.8559907515601267
+          ],
+          "view_digest": "43f61498880d08b112cc3e796ade13cd75a9bb617ecc1c5d813baaa925ffe6df",
+          "dark_cells": 15,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 1.0,
+          "pressure_mmhg": 5.483071399196066,
+          "wall_ml_min": 0.0814618079262671,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04659268937963312,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9791034520872486,
+            0.8934237875652027,
+            0.8563346806510589
+          ],
+          "view_digest": "daef37fff79102514a798a92c2eb5f74b2d0e1ee1da6d666037b0e95a58a444f",
+          "dark_cells": 15,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 1.1,
+          "pressure_mmhg": 4.878279810088773,
+          "wall_ml_min": 0.08259135596753776,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.0467294281397634,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9785358093564138,
+            0.8938205179941535,
+            0.8573065709268309
+          ],
+          "view_digest": "127b5cbea131ed17978e53328ea2e1627beea32ea8dd13ce4c56ad1ac0207c18",
+          "dark_cells": 15,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 1.2,
+          "pressure_mmhg": 4.340356692656471,
+          "wall_ml_min": 0.08359601610930119,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04686794233552846,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.977991557246306,
+            0.8943473221558054,
+            0.8584387043611819
+          ],
+          "view_digest": "ba85fa1aba8000ea36f0159edf829b057390d28492051ce6df5c4c4c7a7dfc25",
+          "dark_cells": 15,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 1.3,
+          "pressure_mmhg": 3.8619087686448266,
+          "wall_ml_min": 0.08448959651807485,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04700803566504832,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9774587422022061,
+            0.8949667086003317,
+            0.8596700032567481
+          ],
+          "view_digest": "2e3ca4d76f8afa3d2c182f2f0c4ff6c9b5c9eead611b1988e2102d26b74a9cc6",
+          "dark_cells": 15,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 1.4,
+          "pressure_mmhg": 3.436360193815527,
+          "wall_ml_min": 0.08528437866753143,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.047149533533539865,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9769155795044044,
+            0.8954938458957914,
+            0.8607438249215611
+          ],
+          "view_digest": "c2509ad6ddb4aa3deaa7316d65b78a5fbc6602054e48d7fe32104f61db6fe2ae",
+          "dark_cells": 15,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 1.5,
+          "pressure_mmhg": 3.0578621787737843,
+          "wall_ml_min": 0.08599128613650978,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.047292280648055005,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9763583409091557,
+            0.8959014199665531,
+            0.8616288447518968
+          ],
+          "view_digest": "1ab965e77708de51286513fb68177b50708a73cf1f4e06a0fa6878fbe3e54635",
+          "dark_cells": 15,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 1.6,
+          "pressure_mmhg": 2.7212126025226966,
+          "wall_ml_min": 0.08662003474396031,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04743613888616263,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9758131852951811,
+            0.8963783811663877,
+            0.8625992219559955
+          ],
+          "view_digest": "d02f82f3e085fd39a876294c04fcf8b6c8e3638837f07438b17a10e548dd2d54",
+          "dark_cells": 15,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 1.7,
+          "pressure_mmhg": 2.4217845139036838,
+          "wall_ml_min": 0.08717926608429734,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.047580985397604435,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9752908276514977,
+            0.8970016889311018,
+            0.8637672542343288
+          ],
+          "view_digest": "44a0ddaa9fe6841e10e3add434a39d42fdda09544779452f287b2e5943d5e31e",
+          "dark_cells": 15,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 1.8,
+          "pressure_mmhg": 2.1554625382385093,
+          "wall_ml_min": 0.08767666629848345,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.047726710914778044,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9747683775649881,
+            0.8976262075421872,
+            0.8649349312889684
+          ],
+          "view_digest": "02d18e3944c4023d07c1f476e472edff1a54216db315d88edc8e00d0a1d09cc5",
+          "dark_cells": 15,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 1.9,
+          "pressure_mmhg": 1.9185863151382463,
+          "wall_ml_min": 0.08811907171325026,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04787321824973722,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9742337817706456,
+            0.898172151232659,
+            0.8659926924479984
+          ],
+          "view_digest": "b68347be96a4b5ed2bc18712129ef70e083e0b35f5f6283cfc1cd466e603c79f",
+          "dark_cells": 16,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 2.0,
+          "pressure_mmhg": 1.7079001900819066,
+          "wall_ml_min": 0.08851256280037262,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04802042096196678,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9736842616929897,
+            0.8986152678460382,
+            0.8669065713184704
+          ],
+          "view_digest": "2452b17b15d448f02b7b9eee4049c53a3c58231ecea97d3543d333a96b255f62",
+          "dark_cells": 19,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 2.1,
+          "pressure_mmhg": 1.5205084683198284,
+          "wall_ml_min": 0.08886254774738409,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04816824216650078,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9731128199761022,
+            0.8989069761296237,
+            0.8676095833335475
+          ],
+          "view_digest": "f0ad8f23b432cd4ae51634cae6fb7336c73d3738aeb3ed8927f2a679b7726b18",
+          "dark_cells": 19,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 2.2,
+          "pressure_mmhg": 1.3538356161063019,
+          "wall_ml_min": 0.08917383678833896,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.048316613480958504,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9725154520629468,
+            0.8990244499989675,
+            0.8680710077975894
+          ],
+          "view_digest": "472eae8625b9d99d5485537fc80ba8e84206214780e5270ebed8c3e62e2107a7",
+          "dark_cells": 19,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 2.3,
+          "pressure_mmhg": 1.2055908622624647,
+          "wall_ml_min": 0.08945070831623193,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.048465474082260325,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9718930110444156,
+            0.8989704718003685,
+            0.8682948683406229
+          ],
+          "view_digest": "4586f1d09811d7b0d6f1747501758807702cf987791cb1d19e63d2ba232f01a5",
+          "dark_cells": 20,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 2.4,
+          "pressure_mmhg": 1.0737367135492388,
+          "wall_ml_min": 0.08969696768573188,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04861476987242267,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9712457001993798,
+            0.8987505864411499,
+            0.8682899609517912
+          ],
+          "view_digest": "01378550d8d069515c05daddce95a330a3b925f3c6adf608444d96899b9baac1",
+          "dark_cells": 20,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 2.5,
+          "pressure_mmhg": 0.956460951121898,
+          "wall_ml_min": 0.08991599951442159,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04876445273721615,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9705714004444894,
+            0.8983650467700165,
+            0.8680586522961485
+          ],
+          "view_digest": "4e00ede4c336adbda89449d18fd4764a8527f24600fa192ec8af4226c47ebcf4",
+          "dark_cells": 20,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 2.6,
+          "pressure_mmhg": 0.8521517231822638,
+          "wall_ml_min": 0.09011081420137776,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.048914479877018094,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9698723564656524,
+            0.8978183504698092,
+            0.86760667107242
+          ],
+          "view_digest": "fd9870ee70f2d61ad3db7164e23b8bcd16e7d2d6afa17942fcfd74b5319ff5b8",
+          "dark_cells": 21,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 2.7,
+          "pressure_mmhg": 0.7593753914990363,
+          "wall_ml_min": 0.09028408930244813,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04906481322857968,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9691490845623983,
+            0.8971163593980629,
+            0.866943770326474
+          ],
+          "view_digest": "8293930548e7ac50096a92a4af923195cc6105b669036083c6c570d47241a9f2",
+          "dark_cells": 21,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 2.8,
+          "pressure_mmhg": 0.6768568273162231,
+          "wall_ml_min": 0.09043820633089217,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04921541893667959,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.968402398924309,
+            0.8962700945099136,
+            0.8660867045916251
+          ],
+          "view_digest": "ef7222290c3b89b3e19a8cf2bd349011d5c2be4378d2bca2685d0ff4f22c0656",
+          "dark_cells": 21,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 2.9,
+          "pressure_mmhg": 0.6034618858343473,
+          "wall_ml_min": 0.09057528348917804,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04936626688674407,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9676335335931321,
+            0.8952956259670241,
+            0.8650590870108366
+          ],
+          "view_digest": "5813b0737af1e0cfb4a22c07032bdecb0b9a6ded5763a00f7f801d64e954dc72",
+          "dark_cells": 21,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 3.0,
+          "pressure_mmhg": 0.5381818183916639,
+          "wall_ml_min": 0.09069720478180504,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04951733029556092,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.966844920136985,
+            0.8942123825753342,
+            0.8638890149239087
+          ],
+          "view_digest": "f87652ab1180b1192ace609839063fdb6661c205862110c9195740643a3c8e35",
+          "dark_cells": 22,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 3.1,
+          "pressure_mmhg": 0.4801194081045239,
+          "wall_ml_min": 0.09080564590928186,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04966858534064789,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9660388170463112,
+            0.8930407398772631,
+            0.862606259986971
+          ],
+          "view_digest": "03b5e65378b46b8a974876774d9ce331ddde921f4d7bf43cdbf001619972e939",
+          "dark_cells": 22,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 3.2,
+          "pressure_mmhg": 0.428476638413573,
+          "wall_ml_min": 0.09090209729915041,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.04982001083545535,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9652187761083074,
+            0.8917999834848562,
+            0.8612382504194798
+          ],
+          "view_digest": "ae1103a1f5518c76150e61e773af3bac4e77210a739ffd63125128fc0b05ae56",
+          "dark_cells": 22,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 3.3,
+          "pressure_mmhg": 0.382543725050807,
+          "wall_ml_min": 0.09098788459059629,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.049971587933593145,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9643860966712438,
+            0.8905057143866587,
+            0.8598075530574586
+          ],
+          "view_digest": "849ba34ca85430c571dd61c2a5bb0b4927c0b700aa29aca774c979e5a1dd133c",
+          "dark_cells": 22,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 3.4,
+          "pressure_mmhg": 0.34168936068155714,
+          "wall_ml_min": 0.09106418685418888,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.050123299874202054,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9635411560791846,
+            0.8891702337001886,
+            0.8583321465133297
+          ],
+          "view_digest": "8c4d72d28b2f20c92a4c14267078304ec1498cac6595d86907bc60749f5af414",
+          "dark_cells": 24,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 3.5,
+          "pressure_mmhg": 0.3053520381426297,
+          "wall_ml_min": 0.09113205279716512,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.0502751317460477,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9626854990631297,
+            0.8878002245305524,
+            0.8568216948638736
+          ],
+          "view_digest": "b3f2f472a452e8a34f6b688898f6a3dd0c59270dd5d79e55429ccdb27192c03f",
+          "dark_cells": 26,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 3.6,
+          "pressure_mmhg": 0.27303233302216817,
+          "wall_ml_min": 0.09119241517698451,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.050427070290801235,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.961817939076259,
+            0.8863993471736811,
+            0.8552829362712921
+          ],
+          "view_digest": "a6441f57dd707494aaefe28ba9e47ef62e22772f7b54e1811e9038b283beed0f",
+          "dark_cells": 26,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 3.7,
+          "pressure_mmhg": 0.24428603951211225,
+          "wall_ml_min": 0.0912461036212567,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.05057910371238637,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.960939686222043,
+            0.8849688727153207,
+            0.8537175174888688
+          ],
+          "view_digest": "93c3888b83c3d162a294f49ba8c8bab3b4fb5167f32af6f01cdc00184962152a",
+          "dark_cells": 27,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 3.8,
+          "pressure_mmhg": 0.21871806519160583,
+          "wall_ml_min": 0.09129385603024046,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.050731221523173796,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9600492470064458,
+            0.8835115459310907,
+            0.852129944196504
+          ],
+          "view_digest": "c376133776c9822aba5ca27ccdb7a50e1b0a62d09e84df72f60309327e9d07ec",
+          "dark_cells": 27,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 3.9,
+          "pressure_mmhg": 0.19597700083054767,
+          "wall_ml_min": 0.09133632871863111,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.050883414390529014,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9591478264835905,
+            0.8820268747169379,
+            0.8505189990080736
+          ],
+          "view_digest": "644a6361e6c69922740ae80e1dcb2a931de24d3cef47457e671ea66f6613e422",
+          "dark_cells": 27,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 4.0,
+          "pressure_mmhg": 0.17575029058001998,
+          "wall_ml_min": 0.09137410543602652,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.0510356740173588,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9582353832323582,
+            0.8805131487421071,
+            0.8488824438933693
+          ],
+          "view_digest": "38e875bcb4865095ab66182e2b181718afdd0c55e817123fd37a43676b917769",
+          "dark_cells": 27,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 4.1,
+          "pressure_mmhg": 0.15775993616814252,
+          "wall_ml_min": 0.09140770539004985,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.051187993022563376,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9573106111631311,
+            0.8789722145672457,
+            0.8472231729047256
+          ],
+          "view_digest": "aa70a6f71072ad2cfe1d067082bcacbaf8140a210fea232438662b190ca94a46",
+          "dark_cells": 28,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 4.2,
+          "pressure_mmhg": 0.14175867605929507,
+          "wall_ml_min": 0.09143759038239983,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.051340364840906344,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9563741993322017,
+            0.8774004088630324,
+            0.8455361143505906
+          ],
+          "view_digest": "d50ed21962876d2a22f7b7ff44cd449df3e4daee9b6e7d8ae08f42e1d32bc991",
+          "dark_cells": 29,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 4.3,
+          "pressure_mmhg": 0.12752658706265196,
+          "wall_ml_min": 0.09146417115590741,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.05149278363179066,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9554244246644384,
+            0.8757977643701369,
+            0.8438223239545005
+          ],
+          "view_digest": "794729fd5456fbb5787d1473d536e9897eb56af8c5b210b2989be87d4ff2472b",
+          "dark_cells": 30,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 4.4,
+          "pressure_mmhg": 0.1148680616821176,
+          "wall_ml_min": 0.0914878130398332,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.0516452442030044,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9544609568015189,
+            0.8741638314575453,
+            0.8420811507125809
+          ],
+          "view_digest": "f29372f8cc86e158a4bc2aa4ba1850b2b5db1ae4bf10e6aa6fca7cc99d1d6d6a",
+          "dark_cells": 30,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 4.5,
+          "pressure_mmhg": 0.10360911966401871,
+          "wall_ml_min": 0.09150884097099554,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.05179774193512548,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9534834061264549,
+            0.8724983330175966,
+            0.840312099545013
+          ],
+          "view_digest": "0f5087a06c5a4f145cf5ea748b81ebc1ee469457c8258030ba168bae37e7bec8",
+          "dark_cells": 32,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 4.6,
+          "pressure_mmhg": 0.09359501679214342,
+          "wall_ml_min": 0.09152754395974033,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.05195027271945756,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9524916128161786,
+            0.8708001168742164,
+            0.8385136196918148
+          ],
+          "view_digest": "79e52aa9bfb3473a68a9d4f8fe28daab6daddbca131e0beec94e08af2ae18c2f",
+          "dark_cells": 33,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 4.7,
+          "pressure_mmhg": 0.0846881180651322,
+          "wall_ml_min": 0.09154417906213277,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.05210283290071933,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9514850662739842,
+            0.8690686318510058,
+            0.8366850398079739
+          ],
+          "view_digest": "bb7af0151e4b6398bc8d16b5748a0b6d2f6dac255de7448c29b476cb330d73dc",
+          "dark_cells": 35,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 4.8,
+          "pressure_mmhg": 0.07676600602491705,
+          "wall_ml_min": 0.09155897491296622,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.05225541922888804,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9504628037267636,
+            0.8673031770836823,
+            0.8348259399984659
+          ],
+          "view_digest": "95a51edd12d093e07e010145fc8636b3a9064be55308ecd1b452e5d716271294",
+          "dark_cells": 37,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 4.9,
+          "pressure_mmhg": 0.06971979823685777,
+          "wall_ml_min": 0.09157213486814537,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.0524080288132535,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9494238117007495,
+            0.865507351464394,
+            0.8329412279674646
+          ],
+          "view_digest": "dec55d5a22c963ade02cdf50031f35b002e742eb3c403b4e0f886412f228cc42",
+          "dark_cells": 37,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        },
+        {
+          "since_clamp_s": 5.0,
+          "pressure_mmhg": 0.06345265079682263,
+          "wall_ml_min": 0.09158383979963375,
+          "vein_ml_min": 0.0,
+          "latent_ml_min": 0.09170234809027777,
+          "released_ml": 0.052560659083804154,
+          "film_mm3": 0.35355902777777776,
+          "rgb": [
+            0.9483678938768654,
+            0.8636793223709516,
+            0.8310287347073969
+          ],
+          "view_digest": "693e96ccb4b09a1f935cd9f84ff93bf561856cd74af22b592056b2e302e95607",
+          "dark_cells": 40,
+          "inlet_ml_min": 0.0,
+          "suction_ml_min": 0.0,
+          "mouth_mm": null
+        }
+      ],
+      "blood": {
+        "initial_ml": 0.0,
+        "wall_ml": 0.011128692649749248,
+        "vein_ml": 0.041431966434054904,
+        "liquid_ml": 0.00856017491557055,
+        "storage_ml": 3.181641449495646e-05,
+        "portal_ml": 0.017627005286777606,
+        "aspirated_ml": 0.026341662466964896,
+        "reverse_ml": 0.0,
+        "displaced_ml": 0.0001885722714146074,
+        "returned_ml": 5.624868771684811e-06,
+        "min_c": 0.0,
+        "max_c": 0.9718468561672451,
+        "max_cell_volume_drift": 0.013434037566184998,
+        "maximum_cfl": 0.49999646579518037,
+        "substeps": 59556,
+        "volume_error": 3.940388070420567e-10
+      },
+      "blood_relative": 7.340138190468803e-14,
+      "integrated_ml": 0.0525606588844953,
+      "peak_flux_relative": 1.0026607150185397e-07,
+      "wall_mm2": 20.333333333333332,
+      "lumen_mm2": 0.1111111111111111
+    }
+  },
+  "differences": {
+    "control_hold40": {
+      "before": {
+        "changed_cells": 540,
+        "peak_byte": 248,
+        "mean_abs_rgb": [
+          21.666666666666668,
+          38.48888888888889,
+          40.9
+        ]
+      },
+      "after": {
+        "changed_cells": 417,
+        "peak_byte": 232,
+        "mean_abs_rgb": [
+          42.907407407407405,
+          41.13148148148148,
+          40.17037037037037
+        ]
+      }
+    },
+    "control_hold60": {
+      "before": {
+        "changed_cells": 540,
+        "peak_byte": 248,
+        "mean_abs_rgb": [
+          21.666666666666668,
+          38.48888888888889,
+          40.9
+        ]
+      },
+      "after": {
+        "changed_cells": 540,
+        "peak_byte": 253,
+        "mean_abs_rgb": [
+          198.6259259259259,
+          206.41296296296295,
+          202.72592592592594
+        ]
+      }
+    },
+    "hold40_hold60": {
+      "before": {
+        "changed_cells": 0,
+        "peak_byte": 0,
+        "mean_abs_rgb": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "after": {
+        "changed_cells": 538,
+        "peak_byte": 252,
+        "mean_abs_rgb": [
+          155.75925925925927,
+          165.28148148148148,
+          162.55555555555554
+        ]
+      }
+    }
+  }
+}
