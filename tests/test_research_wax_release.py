@@ -103,3 +103,39 @@ class MatchedCondition(unittest.TestCase):
                 run.matched(bad)
         with self.assertRaises(ValueError):
             run.matched(dict(control=arms["control"], hold40=arms["hold40"]))
+
+    def test_flush_stays_above_the_slot_and_returns_before_clamping(self):
+        import math
+        import numpy as np
+        from drillbench.studio.current import OUTER
+        from drillbench.studio.cannula import SPEED
+
+        f, w, s, _ = run.fixture("cpu")
+        y = f.box.xyz[1].ravel()
+        self.assertLess((abs(y) < 1).sum() * f.box.pitch, 2 * OUTER)
+        points = [run.mouth(ms) for ms in range(run.WASH_MS + 1)]
+        self.assertEqual(points[0], points[-1])
+        self.assertLessEqual(max(map(math.dist, points, points[1:])), SPEED / 1000)
+        self.assertAlmostEqual(min(p[2] for p in points), f.box.pitch)
+        self.assertEqual(len(points) - 1, 3000)
+        self.assertEqual(run.RINSE.vacuum_mmhg, -20)
+        self.assertEqual(run.RINSE.height_cm, run.OPEN.height_cm)
+        for p in (points[0], points[1500]):
+            f.geometry(None, run.replace(f.pose, mouth=p), sources=w)
+            self.assertTrue(np.all(f.areas[3:7] > 0))
+            self.assertTrue(w.lumen)
+            self.assertEqual(f.open_fraction, 1)
+
+    def test_wash_compares_with_the_same_start_and_last_four_observations(self):
+        arms = [
+            dict(since_clamp_s=t / 10, vein_ml_min=1, dark_cells=321)
+            for t in range(-33, 51)
+        ]
+        arms[-1]["dark_cells"] = 322
+        a = dict(initial="same", pressed_ms=0, trace=arms)
+        b = dict(a, pressed_ms=300)
+        self.assertEqual(run.compare(a, b, wash=True)["wash_s"], 3)
+        with self.assertRaises(ValueError):
+            run.compare(a, b)
+        with self.assertRaises(ValueError):
+            run.compare(a, dict(b, trace=arms[:5] + arms[6:]), wash=True)

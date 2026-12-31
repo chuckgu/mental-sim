@@ -30,6 +30,16 @@ LESION = Lesion(49.1)
 MATERIAL = Wax()
 OPEN = Feed()
 SHUT = Feed(irrigation=False)
+RINSE = Feed(vacuum_mmhg=-20.0)
+WASH_MS = 3000
+ENTRY = (5.6, 1.5, 7.0)
+ABOVE = (0.5, 0.0, 1 / 3)
+
+
+def mouth(elapsed_ms):
+    """Timed wash fixture. The 1.8 mm tube cannot pass the 5/3 mm slot."""
+    fraction = min(1.0, elapsed_ms / 200, (WASH_MS - elapsed_ms) / 200)
+    return tuple(a + (b - a) * fraction for a, b in zip(ENTRY, ABOVE, strict=True))
 
 
 def variants():
@@ -97,7 +107,7 @@ def fingerprint(f, blood):
     return h.hexdigest()
 
 
-def trial(press, device, wax=MATERIAL):
+def trial(press, device, wax=MATERIAL, *, wash=False):
     f, w, stock, tip = fixture(device, wax)
     views = {}
     b = Blood(f)
@@ -107,25 +117,43 @@ def trial(press, device, wax=MATERIAL):
     peak_flux = 0.0
     first_break = None
     pressed_ms = 0
-    for ms in range(-SETTLE_MS - PULSE_MS + 1, TEST_MS + 1):
-        if press and -PULSE_MS < ms <= 0:
+    rinse_ms = WASH_MS if wash else 0
+    start_ms = -PULSE_MS - rinse_ms
+    wash_in = wash_out = 0.0
+    for ms in range(start_ms - SETTLE_MS + 1, TEST_MS + 1):
+        if press and start_ms < ms <= -rinse_ms:
             w.film.press(stock, tip, CONTACT, 0.001)
             pressed_ms += 1
+        flushing = -rinse_ms < ms <= 0
+        point = mouth(ms + rinse_ms) if flushing else None
+        if point != f.pose.mouth:
+            f.geometry(None, replace(f.pose, mouth=point), sources=w)
         version = w.film.version
-        r = f.drive(OPEN if ms <= 0 else SHUT, w.model)
+        feed = RINSE if flushing else OPEN if ms <= 0 else SHUT
+        r = f.drive(feed, w.model)
+        if flushing:
+            if r.suction <= 0 or r.inlet <= 0:
+                raise RuntimeError("Interrupted flush")
+            wash_in += r.inlet * r.dt_s / 60
+            wash_out += r.suction * r.dt_s / 60
         if r.air or r.dt_s != 0.001 or (ms > 0 and (r.inlet or r.suction)):
             raise RuntimeError("Invalid release interval")
         b.advance(r.dt_s)
-        if ms == 0:
-            # Observe immediately on lifting, before the first closed step.
+        if ms == -rinse_ms:
+            # Lift before the wash, or just before closure in the original pair.
             w.film.lift()
         peak_flux = max(peak_flux, f.flux_error)
         integral += r.blood * r.dt_s / 60
-        if ms > 0 and version != w.film.version and first_break is None:
+        if ms > -rinse_ms and version != w.film.version and first_break is None:
             first_break = ms / 1000
-        if ms >= -PULSE_MS and ms % 100 == 0:
-            trace.append(sample(ms, w, b, path, r, views))
-            if ms == -PULSE_MS:
+        if ms >= start_ms and ms % 100 == 0:
+            row = sample(ms, w, b, path, r, views)
+            if wash:
+                row.update(
+                    inlet_ml_min=r.inlet, suction_ml_min=r.suction, mouth_mm=point
+                )
+            trace.append(row)
+            if ms == start_ms:
                 state = fingerprint(f, b)
     report = b.report()
     if not math.isclose(report.released_ml, integral, rel_tol=1.0e-6, abs_tol=1.0e-12):
@@ -135,6 +163,7 @@ def trial(press, device, wax=MATERIAL):
         material=asdict(wax),
         views=views,
         pressed_ms=pressed_ms,
+        **(dict(wash_in_ml=wash_in, wash_aspirated_ml=wash_out) if wash else {}),
         first_break_s=first_break,
         trace=trace,
         blood=asdict(report),
@@ -146,7 +175,7 @@ def trial(press, device, wax=MATERIAL):
     )
 
 
-def compare(control, pressed):
+def compare(control, pressed, *, wash=False):
     if (
         control["initial"] != pressed["initial"]
         or control["trace"][0] != pressed["trace"][0]
@@ -156,12 +185,20 @@ def compare(control, pressed):
         raise ValueError("Expected an untouched control and a timed press")
     if not control["trace"][0]["vein_ml_min"] > 0:
         raise ValueError("The channel was not bleeding at the start")
+    rinse_ms = WASH_MS if wash else 0
     for arm in (control, pressed):
         times = [row["since_clamp_s"] for row in arm["trace"]]
-        if times != [t / 1000 for t in range(-PULSE_MS, TEST_MS + 1, 100)]:
+        if times != [t / 1000 for t in range(-PULSE_MS - rinse_ms, TEST_MS + 1, 100)]:
             raise ValueError("Missing a matched observation")
     return dict(
-        format="wax-release/2",
+        format="wax-release/wash-1" if wash else "wax-release/2",
+        **(
+            dict(
+                wash_s=rinse_ms / 1000, vacuum_mmhg=RINSE.vacuum_mmhg, wash_tip_mm=ABOVE
+            )
+            if wash
+            else {}
+        ),
         lesion=asdict(LESION),
         height_cm=OPEN.height_cm,
         contact_mm=CONTACT,
@@ -184,15 +221,15 @@ def difference(a, b):
     )
 
 
-def matched(arms):
+def matched(arms, *, wash=False):
     plan = variants()
     if set(arms) != set(plan):
         raise ValueError("Expected the untreated, 40 and 60 mmHg histories")
     for name, wax in plan.items():
         if arms[name]["material"] != asdict(wax):
             raise ValueError("Wax changed outside the prescribed contrast")
-    spec = compare(arms["control"], arms["hold40"])
-    compare(arms["control"], arms["hold60"])
+    spec = compare(arms["control"], arms["hold40"], wash=wash)
+    compare(arms["control"], arms["hold60"], wash=wash)
 
     def view(name, key):
         arm = arms[name]
@@ -218,13 +255,18 @@ def main():
     p.add_argument("out", type=Path)
     p.add_argument("--device", default=None)
     p.add_argument("--views", type=Path, help="Optional six local byte observations")
+    p.add_argument(
+        "--wash",
+        action="store_true",
+        help="Rinse and aspirate for 3 s before closing both lines",
+    )
     args = p.parse_args()
     arms = {}
     for label, wax in variants().items():
-        arms[label] = trial(label != "control", args.device, wax)
+        arms[label] = trial(label != "control", args.device, wax, wash=args.wash)
         row = arms[label]
         print(label, row["first_break_s"], row["trace"][-1], flush=True)
-    bundle = matched(arms)
+    bundle = matched(arms, wash=args.wash)
     if args.views:
         args.views.write_text(
             json.dumps({k: a["views"] for k, a in arms.items()}) + "\n"
