@@ -23,6 +23,7 @@ STEP = 0.30
 PASSES = 14
 LAST = 0.45
 DROP = 0.90
+LIFT_BELOW = 0.45  # force ratio, independent of the final depth in millimetres
 
 
 @dataclass(frozen=True)
@@ -93,6 +94,10 @@ def detect(readings, drift_n_s):
     return Drop(q, float(np.clip(0.13 + 0.60 * (0.79 - q), 0.02, 0.32)))
 
 
+def _withdraw(hit, guarded):
+    return guarded and hit is not None and hit.ratio < LIFT_BELOW
+
+
 def level(k):
     return START - k * STEP
 
@@ -118,13 +123,17 @@ def compare(root, track, variants, *, trace=None, observe=None):
     def save(arm, key, reason, hit=None):
         row = arm.report(reason)
         end = readings[-1].end_s if hit else None
+        skip = _withdraw(hit, key == "guard")
         row.update(
             drift_n_s=variants[key],
             readings=[asdict(r) for r in readings],
             alarm_s=end,
             packet_s=end,
             pass_ratio=hit.ratio if hit else None,
-            reset_mm=level(len(readings) - 1) + hit.depth_mm if hit else None,
+            reset_mm=level(len(readings) - 1) + hit.depth_mm
+            if hit and not skip
+            else None,
+            lift_early=skip,
         )
         out[key] = row
         if trace is not None:
@@ -152,10 +161,13 @@ def compare(root, track, variants, *, trace=None, observe=None):
                 branch = root.fork()
                 reason = "pass_drop"
                 try:
-                    final = margin - (LAST - hit.depth_mm)
-                    _traverse(branch, track, y, final, 2.0)
-                    if observe is not None and key == "passes":
-                        observe(branch, final)
+                    if _withdraw(hit, key == "guard"):
+                        reason = "pass_lift"
+                    else:
+                        final = margin - (LAST - hit.depth_mm)
+                        _traverse(branch, track, y, final, 2.0)
+                        if observe is not None and key == "passes":
+                            observe(branch, final)
                     lift(branch)
                 except Timeout:
                     reason = "stalled"
@@ -172,7 +184,7 @@ def compare(root, track, variants, *, trace=None, observe=None):
     return out
 
 
-def verify(row, drift):
+def verify(row, drift, *, guard=False):
     """Reconstruct the first allowed decision from the public pass readings."""
     readings = [Reading(**d) for d in row["readings"]]
     if row["drift_n_s"] != drift or len(readings) > PASSES:
@@ -190,11 +202,18 @@ def verify(row, drift):
         previous = r.end_s
         hit = detect(readings[: i + 1], drift)
     t = previous if hit else None
+    skip = _withdraw(hit, guard)
     if (
         row["alarm_s"] != t
         or row["packet_s"] != t
         or row["pass_ratio"] != (hit.ratio if hit else None)
-        or row["reset_mm"] != (level(len(readings) - 1) + hit.depth_mm if hit else None)
+        or row["lift_early"] != skip
+        or row["reset_mm"]
+        != (level(len(readings) - 1) + hit.depth_mm if hit and not skip else None)
+        or (
+            row["reason"] not in ("stalled", "stem")
+            and (row["reason"] == "pass_lift") != skip
+        )
         or (row["reason"] == "no_drop" and (hit or len(readings) != PASSES))
         or (row["reason"] == "pass_drop" and hit is None)
     ):
@@ -212,6 +231,12 @@ def rates(job):
     return out
 
 
+def variants(job):
+    """Keep both same-direction policies at zero drift on the same controls."""
+    base = rates(job)
+    return dict(base, guard=0.0) if base else {}
+
+
 @lru_cache(maxsize=1)
 def stamp():
     return sha256(Path(__file__).read_bytes()).hexdigest()
@@ -223,7 +248,7 @@ def config(job):
         seed=job.seed,
         physics=study.stamp(),
         policy=stamp(),
-        rates=rates(job),
+        rates=variants(job),
     )
 
 
@@ -261,7 +286,7 @@ def simulate(root, job):
     if branches.keys() != cfg["rates"].keys():
         raise ValueError("Missing reference drift")
     for name, r in branches.items():
-        verify(r, cfg["rates"][name])
+        verify(r, cfg["rates"][name], guard=name == "guard")
         r["trace"] = study.fingerprint(traces[name])
     receipt = dict(input=cfg, angle_deg=m.turn_deg, results=branches)
     if capture is not None:
