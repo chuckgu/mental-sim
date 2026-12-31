@@ -15,6 +15,7 @@ from drillbench.studio.lamina import RADIUS, TOP
 from drillbench.studio.sweep import Action, DT
 
 from .breakthrough_signal import PACKET, lag, rolling
+from .wedge_pose import stem_blocked
 
 GAP = 0.6
 AREA = 8.0
@@ -184,6 +185,29 @@ class Motion:
     speed: float
 
 
+def route(wedge, tip, path):
+    """Re-open a separate entry before a transverse pass deep in the groove."""
+    if abs(tip[0] - path[0][0]) > 0.30:
+        a = wedge.slopes[0]
+        edge = RADIUS / wedge.normals[0, 2]
+        rim = max(a @ q[:2] + edge for q in (tip, *path[:2])) + 1.8
+        rim = max(rim, tip[2], path[0][2] + 1.8, path[1][2] + 1.8)
+        yield Motion(np.r_[tip[:2], rim], 6.5)
+        yield Motion(np.r_[path[0][:2], rim], 5.0)
+        rise = max(a @ q[:2] + edge - q[2] for q in path[:2])
+        count = max(2, 2 * math.ceil(rise / (2 * SPACING)))
+        for k in range(count, 0, -1):
+            p, q = path[:2] if k % 2 == 0 else path[1::-1]
+            yield Motion(p + [0.0, 0.0, k * SPACING], 1.0)
+            yield Motion(q + [0.0, 0.0, k * SPACING], 2.5)
+    else:
+        p = path[0].copy()
+        p[2] = max(p[2] + 0.6, tip[2])
+        yield Motion(p, 2.0)
+    for i, end in enumerate(path):
+        yield Motion(end, 1.0 if i % 2 == 0 else 2.0)
+
+
 class Timeout(Exception):
     pass
 
@@ -198,6 +222,7 @@ class Trial:
         self.signal = None
         self.drop = None
         self.retries = 0
+        self.shaft_s = None
         self.record = Recorder(world.target_surface)
         self.commands = 0
         self.peak_n = 0.0
@@ -234,15 +259,22 @@ class Trial:
                     math.degrees(math.acos(min(1.0, -w.drive.axis[2]))),
                 )
                 data.append((*s.tip_mm, w.grid.elapsed, w.area, w.fixed_area))
+                if stem_blocked(w.grid, s.tip_mm, w.drive.axis):
+                    self.shaft_s = w.grid.elapsed
+                    self._record(data)
+                    raise Timeout("Shaft in uncut stock")
             p[i, :3] = self.tip
             p[i, 3:6] = s.force_n
             p[i, 6] = work / DT
+        self._record(data)
+        self.commands += 1
+        return self.archive.read(p)
+
+    def _record(self, data):
         samples = np.asarray(data)
         self.record.append(
             samples[:, :3] - TOP, samples[:, 3], samples[:, 4], samples[:, 5]
         )
-        self.commands += 1
-        return self.archive.read(p)
 
     def go(self, cmd, *, branch=None):
         loads = []
@@ -264,7 +296,8 @@ class Trial:
         row = self.record.finish()
         return dict(
             **row,
-            reason=reason,
+            reason=reason if self.shaft_s is None else "stem",
+            shaft_s=self.shaft_s,
             alarm_s=None if self.signal is None else (self.signal.index + 1) * 0.002,
             packet_s=self.at_alert,
             mean_s=self.drop,
@@ -299,12 +332,8 @@ def compare(trial, track, *, trace=None):
             lift(branch)
             store(branch, "alarm", "pair10")
             path = avoid(track.w, branch.signal.center)
-            # Change lanes above the alerted level. Keep the burr turning.
-            p = path[0].copy()
-            p[2] = max(p[2] + 0.6, branch.tip[2])
-            branch.go(Motion(p, 2.0))
-            for i, end in enumerate(path):
-                branch.go(Motion(end, 1.0 if i % 2 == 0 else 2.0))
+            for motion in route(track.w, branch.tip, path):
+                branch.go(motion)
             lift(branch)
             store(branch, "avoid", "replanned")
         except Timeout:

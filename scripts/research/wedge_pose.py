@@ -258,3 +258,37 @@ class Machine(Sweep):
             alarm,
         )
         return self.last
+
+
+def stem_blocked(g, tip, axis):
+    """A remaining cell centre behind the spherical shoulder inside the shaft.
+
+    Use the actual muJoCo axis. The cropped candidates include all occupied
+    voxels within one half pitch of the upper and lower cell boundaries.
+    """
+    from drillbench.studio.current import SHAFT
+
+    lateral = math.hypot(*axis[:2])
+    shoulder = math.sqrt(RADIUS**2 - SHAFT**2)
+    z = tip[2] - shoulder * axis[2] - SHAFT * lateral
+    k = max(0, math.floor((z - g.lo[2]) / g.h) - 1)
+    if k >= g.shape[2]:
+        return False
+    hi = (g.axes[2][-1] + g.h - tip[2]) / max(0.05, -axis[2])
+    rad = SHAFT + lateral * (hi + RADIUS) + 0.02
+    i = np.flatnonzero(abs(g.axes[0] - tip[0]) <= rad)
+    j = np.flatnonzero(abs(g.axes[1] - tip[1]) <= rad)
+    if not len(i) or not len(j):
+        return False
+    cut = (slice(i[0], i[-1] + 1), slice(j[0], j[-1] + 1), slice(k, None))
+    cells = g.field[cut] > 0.0
+    if not np.any(cells):
+        return False
+    d = g.xyz[cut][cells] - tip
+    d[:, 2] -= 0.5 * g.h * g.wear[cut][cells]
+    along = -(d @ axis)
+    return bool(
+        np.any(
+            (along >= shoulder) & (np.einsum("ij,ij->i", d, d) - along**2 < SHAFT**2)
+        )
+    )

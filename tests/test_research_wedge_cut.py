@@ -1,6 +1,7 @@
 """Sensor-only control and an independent full-sphere referee for the CT study."""
 
 import json
+import math
 from pathlib import Path
 import unittest
 import numpy as np
@@ -209,4 +210,49 @@ class Paths(unittest.TestCase):
         grid.remaining_mm[grid.shape[0] // 2, grid.shape[1] // 2] = 0
         self.assertAlmostEqual(
             world.fixed_area, grid.h**2 * tilt.wedge.normals[1, 2] / tilt.n[1, 2]
+        )
+
+    def test_changing_lanes_requires_a_new_entry_from_above_the_surface(self):
+        from scripts.research.wedge_cut import route
+
+        w = Wedge(thickness=10, inner_x_deg=23)
+        alert = np.array([0.0, 1.4, -8.3])
+        tip = alert + [0, 0, 2.0]
+        path = avoid(w, alert)
+        moves = list(route(w, tip, path))
+        self.assertGreater(len(moves), 20)
+        np.testing.assert_allclose(moves[0].goal[:2], tip[:2])
+        self.assertGreater(moves[0].goal[2], RADIUS)
+        self.assertGreater(moves[1].goal[2], RADIUS)
+        np.testing.assert_allclose(moves[1].goal[:2], path[0][:2])
+        before = moves[-len(path) - 1].goal
+        self.assertAlmostEqual(before[2] - path[0][2], 0.75)
+        self.assertTrue(
+            all(
+                math.dist(a.goal[:2], b.goal[:2]) < 0.5
+                or a.goal[2] > RADIUS
+                or abs(a.goal[0] - b.goal[0]) < 0.01
+                for a, b in zip(moves, moves[1:])
+            )
+        )
+
+    def test_shaft_sweeps_a_hole_in_the_actual_residual_field(self):
+        from scripts.research.wedge_pose import stem_blocked
+        from drillbench.studio.lamina import TOP
+
+        world = Machine(Mount(Wedge()))
+        g = world.grid
+        x, y = g.axes[:2]
+        # A centred pre-drilled cylindrical bore.
+        bore = np.hypot(x[:, None] - TOP[0], y[None, :] - TOP[1]) <= RADIUS
+        g.wear[bore] = 1.0
+        g.field[bore] = 0.0
+        axis = np.array([0.0, 0.0, -1.0])
+        self.assertFalse(stem_blocked(g, TOP + [0.4, 0, -4], axis))
+        self.assertTrue(stem_blocked(g, TOP + [1.25, 0, -4], axis))
+        self.assertFalse(stem_blocked(g, TOP + [1.25, 0, 1], axis))
+        self.assertTrue(
+            stem_blocked(
+                g, TOP + [0, 0, -4], np.array([-0.32, 0.0, -((1 - 0.32**2) ** 0.5)])
+            )
         )
