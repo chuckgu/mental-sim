@@ -4,6 +4,7 @@ python -m scripts.research.dry_check .build/dry-check --run reference
 python -m scripts.research.dry_check .build/dry-check --run fast
 python -m scripts.research.dry_check .build/dry-check
 python -m scripts.research.dry_check .build/dry-check --table
+python -m scripts.research.dry_check benchmarks/dry-mechanics.json --table
 python -m scripts.research.dry_check .build/dry-check --timing
 """
 
@@ -135,7 +136,9 @@ def table(rows):
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("folder", type=Path)
+    parser.add_argument(
+        "folder", type=Path, help="Trial folder, or a saved JSON result with --table"
+    )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--run", choices=("reference", "fast"))
     mode.add_argument("--table", action="store_true")
@@ -147,6 +150,9 @@ def main():
         parser.error("Choose a valid shard for a run")
     if args.timing:
         print(json.dumps(timing(), allow_nan=False))
+        return
+    if args.table and args.folder.is_file():
+        print("\n".join(table(json.loads(args.folder.read_text()))))
         return
     args.folder.mkdir(parents=True, exist_ok=True)
     rows = []

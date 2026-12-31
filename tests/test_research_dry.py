@@ -1,5 +1,6 @@
 """Offline practice. These tests need neither a GPU nor any patient images."""
 
+from contextlib import redirect_stdout
 from dataclasses import asdict
 import io
 import json
@@ -313,7 +314,14 @@ class Mechanics(unittest.TestCase):
         ]
         self.assertEqual(len(expected), 20)
         self.assertEqual([(r["case"], r["policy"]) for r in rows], expected)
-        self.assertEqual(len(list(dry_check.table(rows))), len(expected) + 2)
+        buf = io.StringIO()
+        with (
+            patch("sys.argv", ["dry_check", str(path), "--table"]),
+            redirect_stdout(buf),
+        ):
+            dry_check.main()
+        self.assertEqual(buf.getvalue().splitlines(), list(dry_check.table(rows)))
+        self.assertEqual(len(buf.getvalue().splitlines()), len(expected) + 2)
         for r in rows:
             a, b = r["reference"], r["fast"]
             self.assertTrue(r["same"])
