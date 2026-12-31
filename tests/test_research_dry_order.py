@@ -4,6 +4,7 @@ from dataclasses import asdict
 from hashlib import sha256
 import json
 from pathlib import Path
+from statistics import median
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -39,6 +40,36 @@ def training(worst, best):
 
 
 class Order(unittest.TestCase):
+    def test_public_draw_rebuilds_all_three_arms_before_full_practice(self):
+        root = Path(__file__).resolve().parents[1]
+        locked = json.loads((root / "benchmarks/dry-training.json").read_text())
+        raw = {k: v for k, v in locked.items() if k != "comparison"}
+        self.assertEqual(order.lock(raw), locked)
+        idx = locked["comparison"]["indices"]
+        self.assertEqual(len(set(idx.values())), 3)
+        chosen = idx["selected"]
+        last = idx["last"]
+        data = {(r["case"], r["index"]): r for r in raw["episodes"]}
+        cases = transfer.labels()
+        self.assertEqual(len(data), 144)
+        self.assertTrue(all(data[k, i]["success"] for k in cases for i in (chosen, 0)))
+        self.assertEqual(
+            median(data[k, 0]["time_s"] - data[k, chosen]["time_s"] for k in cases), 0.0
+        )
+        self.assertEqual(
+            sum(data[k, last]["verdict"] == "tissue_contact" for k in cases), 4
+        )
+        for loc in ("", "en"):
+            doc = (root / "docs/product/research" / loc / "DRY.md").read_text()
+            self.assertIn("144", doc)
+            for i in idx.values():
+                self.assertIn(f"{raw['counts'][i]['success']}/{len(cases)}", doc)
+                step = raw["settings"][i]["step_mm"]
+                ratio = raw["settings"][i]["ratio"]
+                self.assertIn(
+                    f"{step:.2f} mm" + (", " if loc else "·") + f"{ratio:.2f}", doc
+                )
+
     def test_use_the_last_distinct_setting(self):
         for last, best, expected in ((3, 0, 3), (5, 2, 5), (0, 1, 5)):
             self.assertEqual(
