@@ -1,6 +1,7 @@
 # L4 후궁 층별 쓸기 실험
 
 해면골의 뼈 기둥을 하나씩 깎는 `l4-milling/2`는 [뼈 절삭 2판](MILLING-2.md)에 있다. 이 문서는 1판을 다룬다.
+[CT에서 얻은 후궁의 두 면](CT_LAMINA.md)에는 같은 크기의 창에서 측정한 기울기와 두께의 분포가 있다.
 
 [입력 시편](../../../drillbench/studio/lamina.py) · [실행과 기록](../../../drillbench/studio/sweep.py) · [13개 조건 결과](../../../benchmarks/lamina-motion.json) · [수정 전 기록](../../../benchmarks/lamina.json) · [경보 실험](../../../benchmarks/lamina-guards.json) · [검사](../../../tests/test_research_sweep.py)
 
