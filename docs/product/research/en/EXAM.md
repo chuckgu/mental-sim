@@ -1,0 +1,48 @@
+# Enter a ranked round
+
+[한국어](../EXAM.md) · [Policy interface](LAMINOTOMY.md) · [Round implementation](../../../../scripts/research/laminotomy_exam.py)
+
+The public evaluation cases are visible in this repository. A ranked round draws fresh synthetic cases and gives each entrant one attempt per case. Practice first and freeze your policy before entering.
+
+## As an entrant
+
+Get your agent name, task version, published `notice.json` and connection command from the host. Use the same JSON policy as in practice. On the host machine the example runs as follows.
+
+```sh
+python3 examples/research/laminotomy.py --exam "./studio exam run .build/round --agent lab-v1"
+```
+
+For a remote round, use the connection the host gives you, for example `--exam "ssh -T exam@host"`. CUDA is required on the simulator host. Your policy can run elsewhere. Reserve stdout for the protocol.
+
+**Your first reply uses the attempt.** If the connection drops later, the case counts as other. Reconnect with the same name to resume at the next case. You receive observations and an end reason. The per-case verdicts are released when the host opens the round.
+
+## As the host
+
+After [setup](../../../../README.md#install), create a new directory for each round. Choose the version and case count before issuing invitations.
+
+```sh
+./studio exam new .build/round --task l4-laminotomy/2 --patients 18
+```
+
+Publish only the notice at this stage. It binds the round to the secret key by a SHA-256 commitment. Protect `key.txt` and the trial directory. Give each team one identity. For remote entrants restrict their SSH key to the exam command for that identity. Do not give entrants a shell on the simulator.
+
+When all entrants have run, add the reference policies, open the round and check the released results.
+
+```sh
+./studio exam compare .build/round
+./studio exam open .build/round
+./studio exam check .build/round
+./studio serve --evaluation .build/round
+```
+
+Open [the leaderboard and replays](http://127.0.0.1:8780/evaluation). Plain `check` runs on CPU. It reconstructs the draw, checks the commitment and accounting, and recomputes ranks. With recordings it also checks verdicts. `--again` replays a selected trial on GPU. Keep the simulator, reference code and GPU model fixed during a round.
+
+## Interpret a rank
+
+**Score = (successes − harmful outcomes) / all cases.** Each other outcome contributes zero. Every case must be attempted to rank. Fewer harms break a score tie. Teams still tied share a rank. Rule violations are shown separately.
+
+The probability beside a rank is a two-sided paired test against the leader. Under the null, reversing the sign of each case difference is equally plausible. The test counts the fraction of sign assignments giving a gap at least as large in absolute value. If only five cases differ and all favour one team, that fraction is about 6.3%. This is not the probability that a team is better. A rank alone may exaggerate a small difference.
+
+## Limits of the commitment
+
+After opening, anyone can verify that the released key matches the earlier commitment. A round may also mix in a future public draw, as specified in its [notice](../../../../benchmarks/round-1.json). Neither measure prevents coaching, an entrant using multiple names or a host leaking cases. Publish host policies before the round. Retire opened cases and use fresh ones for any policy revised after seeing results.

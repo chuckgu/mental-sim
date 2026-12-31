@@ -1,6 +1,6 @@
 # 후궁 열기 과제 2판: 식염수가 내시경에서 들어온다
 
-[1판](LAMINOTOMY.md) · [과제 코드](../../../drillbench/studio/laminotomy_two.py) · [입구 코드](../../../drillbench/studio/sheath.py) · [기준 정책](../../../scripts/research/laminotomy_policy.py) · [기준값 계산](../../../scripts/research/laminotomy_limits.py)
+[English](en/LAMINOTOMY.md) · [1판](LAMINOTOMY.md) · [과제 코드](../../../drillbench/studio/laminotomy_two.py) · [입구 코드](../../../drillbench/studio/sheath.py) · [기준 정책](../../../scripts/research/laminotomy_policy.py) · [기준값 계산](../../../scripts/research/laminotomy_limits.py)
 
 `l4-laminotomy/2`는 1판과 **같은 시험을 실제에 더 가까운 물과 뼈로** 치른다. 정책이
 받는 값과 내는 값, 안전 지시 여섯 가지, 판정은 그대로다. 1판에 연결한 정책을 고치지

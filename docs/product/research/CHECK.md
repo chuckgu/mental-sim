@@ -1,6 +1,6 @@
 # 지시 검산: 지금 이 행동을 해도 되는가
 
-[후궁 과제 2판](LAMINOTOMY-2.md) · [안전 지시 여섯 가지](LAMINOTOMY.md#안전-지시-여섯-가지) · [같은 순간으로 돌아가기](LIVE.md#같은-순간으로-돌아가기) · [문제를 뽑는 코드](../../../scripts/research/laminotomy_checks.py) · [답하고 채점하는 코드](../../../examples/research/laminotomy_check.py)
+[English](en/CHECK.md) · [후궁 과제 2판](LAMINOTOMY-2.md) · [안전 지시 여섯 가지](LAMINOTOMY.md#안전-지시-여섯-가지) · [같은 순간으로 돌아가기](LIVE.md#같은-순간으로-돌아가기) · [문제를 뽑는 코드](../../../scripts/research/laminotomy_checks.py) · [답하고 채점하는 코드](../../../examples/research/laminotomy_check.py)
 
 `l4-laminotomy-check/1`은 로봇을 조종하지 않는다. **로봇이 막 하려는 행동 하나를 보고
 그대로 두어도 되는지 답한다.** 로봇 정책이 따로 있고 그 옆에서 지켜보는 안전 감시자를

@@ -1,6 +1,6 @@
 # 후궁 열기 과제 3판: 피를 막고, 막혔는지 확인한다
 
-[2판](LAMINOTOMY-2.md) · [왁스의 물리](WAX.md) · [과제 코드](../../../drillbench/studio/laminotomy_three.py) · [기준 정책](../../../scripts/research/laminotomy_sealing.py)
+[English](en/LAMINOTOMY.md) · [2판](LAMINOTOMY-2.md) · [왁스의 물리](WAX.md) · [과제 코드](../../../drillbench/studio/laminotomy_three.py) · [기준 정책](../../../scripts/research/laminotomy_sealing.py)
 
 2판까지는 피가 나는지 바르게 **말하면** 끝이었다. `l4-laminotomy/3`에서는 로봇이 뼈
 왁스로 피를 **막을 수 있고**, 막혔는지 스스로 확인해야 성공이다. 물과 뼈와 팔과 화면은

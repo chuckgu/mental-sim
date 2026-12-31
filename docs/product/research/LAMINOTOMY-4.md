@@ -1,6 +1,6 @@
 # 후궁 열기 과제 4판: 환자는 숨을 쉬고 로봇은 바닥에 서 있다
 
-[2판](LAMINOTOMY-2.md) · [숨과 밀림의 물리](BREATHING.md) · [과제 코드](../../../drillbench/studio/laminotomy_four.py) · [기준 정책](../../../scripts/research/laminotomy_riding.py)
+[English](en/LAMINOTOMY.md) · [2판](LAMINOTOMY-2.md) · [숨과 밀림의 물리](BREATHING.md) · [과제 코드](../../../drillbench/studio/laminotomy_four.py) · [기준 정책](../../../scripts/research/laminotomy_riding.py)
 
 2판까지 뼈는 가만히 있었다. `l4-laminotomy/4`에서는 숨을 따라 오르내리고 버에 눌리면
 밀려난다. 뼈 뒤 경막까지의 틈은 0.6 mm이고 숨은 한 번에 0.65~1.5 mm를 움직인다.

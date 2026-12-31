@@ -1,6 +1,6 @@
 # 후궁을 열고 아래 조직을 보고 판단하는 과제
 
-[2판](LAMINOTOMY-2.md) · [같은 시계](LIVE.md) · [압력과 출혈](PERFUSION.md) · [압력 해제 판정](OCCULT.md) · [과제 코드](../../../drillbench/studio/laminotomy.py) · [지시 검사](../../../drillbench/studio/directives.py) · [기준 정책](../../../scripts/research/laminotomy_policy.py)
+[English](en/LAMINOTOMY.md) · [2판](LAMINOTOMY-2.md) · [같은 시계](LIVE.md) · [압력과 출혈](PERFUSION.md) · [압력 해제 판정](OCCULT.md) · [과제 코드](../../../drillbench/studio/laminotomy.py) · [지시 검사](../../../drillbench/studio/directives.py) · [기준 정책](../../../scripts/research/laminotomy_policy.py)
 
 `l4-laminotomy/1`은 로봇이 **내시경 화면과 팔의 힘만 보고** 후궁을 여는 과제다.
 0.1초마다 버, 흡인관, 수액을 함께 지령한다. 뼈가 실제로 어디 있는지, 얼마나

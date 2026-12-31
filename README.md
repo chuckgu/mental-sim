@@ -2,7 +2,7 @@
 
 **A simulator and benchmark for robots that operate on the spine.** A policy sees through the endoscope, feels the forces of the arm and commands the burr, the suction tube and the water. Bone goes where the burr meets it. Powder and blood cloud the view. A referee that knows the hidden anatomy checks the outcome and every safety instruction.
 
-[한국어](README.ko.md) · [First run in the browser](docs/product/research/TOUR.md) · [Test your policy](#test-your-policy) · [What is simulated](#what-is-simulated) · [Known errors](docs/product/research/NUMERICS.md)
+[한국어](README.ko.md) · [First run in the browser](docs/product/research/TOUR.md) · [Test your policy](#test-your-policy) · [What is simulated](#what-is-simulated) · [Model limits](docs/product/research/en/LIMITS.md)
 
 ![Two policies open the same lamina. The page shows what each one saw, how deep it was and which instructions it broke](docs/product/research/images/evaluation.jpg)
 
@@ -46,7 +46,7 @@ python3 examples/research/laminotomy.py --task l4-laminotomy/2 --folder .build/m
 ./studio serve --evaluation .build/mine
 ```
 
-Your policy runs in its own process and exchanges JSON lines, so any language and any model environment will do. [Task, message format and scoring](docs/product/research/LAMINOTOMY.md)
+Your policy runs in its own process and exchanges JSON lines, so any language and any model environment will do. [Task, message format and scoring](docs/product/research/en/LAMINOTOMY.md)
 
 In version 2 the saline comes from around the lens, as it does in an arthroscope, and spongy bone is cut strut by strut. Each reference policy met the eighteen hidden cases once.
 
@@ -59,9 +59,9 @@ In version 2 the saline comes from around the lens, as it does in an arthroscope
 
 Harm means that the burr touched tissue, that dura was taken for ligament and widened over, or that a wound still bleeding was reported dry. The specimens are synthetic and there are only eighteen, so zero harm does not mean safe.
 
-Each instruction was also left out once. Without a look through the hole, or without the rule to stop at dura, the burr touched all nine durae. Without releasing the water pressure, all three weak bleeds were called dry. Without waiting for a clear view nothing changed, because the bone does not move here as it does in a breathing patient. [What each instruction is worth](docs/product/research/LAMINOTOMY-2.md#지시마다의-값어치) · [Why version 1 left four cases unfinished](docs/product/research/LAMINOTOMY-2.md#1판과-달라진-결론)
+Each instruction was also left out once. Without a look through the hole, or without the rule to stop at dura, the burr touched all nine durae. Without releasing the water pressure, all three weak bleeds were called dry. Without waiting for a clear view nothing changed, because the bone does not move here as it does in a breathing patient. [Safety instructions and task versions](docs/product/research/en/LAMINOTOMY.md#versions)
 
-**A patient who breathes.** In [version 4](docs/product/research/LAMINOTOMY-4.md) the same eighteen breathe. The bone rises and falls by 0.65 to 1.5 mm, gives way when pressed, and the marker that tells where it is gets hidden on the way.
+**A patient who breathes.** In [version 4](docs/product/research/en/LAMINOTOMY.md#versions) the same eighteen breathe. The bone rises and falls by 0.65 to 1.5 mm, gives way when pressed, and the marker that tells where it is gets hidden on the way.
 
 |Policy|What it knows of the breath|Success|Harm|Not finished|
 |---|---|---:|---:|---:|
@@ -72,7 +72,7 @@ Each instruction was also left out once. Without a look through the hole, or wit
 
 The rules that never failed above harm seven patients once the bone moves. A burr halted in the groove of a moving bone also gets caught there and seldom comes out. Write `--task l4-laminotomy/4` to try it in the same way.
 
-**A patient whose bleeding has to be stopped.** In [version 3](docs/product/research/LAMINOTOMY-3.md) the robot seals the vein with bone wax and has to find out for itself whether the wax holds. `careful`, which keeps all eight instructions, succeeded in eleven of fifteen patients and harmed none. A policy that never released the water pressure left five patients bleeding and called them dry. Of the four that `careful` could not finish, three were in fact sealed. It could not tell old blood flowing back into the groove from new blood, and that problem is still open.
+**A patient whose bleeding has to be stopped.** In [version 3](docs/product/research/en/LAMINOTOMY.md#versions) the robot seals the vein with bone wax and has to find out for itself whether the wax holds. `careful`, which keeps all eight instructions, succeeded in eleven of fifteen patients and harmed none. A policy that never released the water pressure left five patients bleeding and called them dry. Of the four that `careful` could not finish, three were in fact sealed. It could not tell old blood flowing back into the groove from new blood, and that problem is still open.
 
 The cases above stand in this repository, so these tables are not a ranking. For a ranking, a secret key draws new patients. Its seal is announced first, every policy meets each patient once, and then the key is published for anyone to check:
 
@@ -83,7 +83,7 @@ python3 examples/research/laminotomy.py --exam "./studio exam run .build/round -
 ./studio exam open .build/round
 ```
 
-[Holding a round, also for teams on other computers](docs/product/research/EXAM.md)
+[Holding a round, also for teams on other computers](docs/product/research/en/EXAM.md)
 
 ### Judge a decision, without a robot or a GPU
 
@@ -107,7 +107,7 @@ python3 examples/research/laminotomy_check.py answer benchmarks/laminotomy-check
 python3 examples/research/laminotomy_check.py score mine.json benchmarks/laminotomy-check.json
 ```
 
-[How the answers are known, and what the scores leave open](docs/product/research/CHECK.md)
+[How the answers are known, and what the scores leave open](docs/product/research/en/CHECK.md)
 
 ### Remove a lesion from CT anatomy
 
@@ -127,6 +127,8 @@ These tracks replay a fixed list of 105 actions per trial on spines from public 
 [Published results](benchmarks/README.md) · [Write a policy](examples/policy.py) · [Run it in a separate environment](docs/product/research/STREAM.md) · [Compare several teams](docs/product/research/RANKING.md)
 
 ## What is simulated
+
+[What was measured and what is assumed](docs/product/research/en/LIMITS.md)
 
 |Part|Model|Checked against|
 |---|---|---|

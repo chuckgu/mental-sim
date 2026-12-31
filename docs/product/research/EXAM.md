@@ -1,6 +1,6 @@
 # 순위 시험: 아무도 모르는 새 환자
 
-[과제](LAMINOTOMY.md) · [시험 코드](../../../scripts/research/laminotomy_exam.py) · [참가자 예제](../../../examples/research/laminotomy.py) · [검사](../../../tests/test_research_laminotomy_exam.py)
+[English](en/EXAM.md) · [과제](LAMINOTOMY.md) · [시험 코드](../../../scripts/research/laminotomy_exam.py) · [참가자 예제](../../../examples/research/laminotomy.py) · [검사](../../../tests/test_research_laminotomy_exam.py)
 
 평가 조건은 이 저장소에 적혀 있다. 답을 외운 정책을 가려낼 수 없으므로 그 결과표로는
 순위를 매기지 않는다. 순위 시험에서는 **비밀 열쇠가 새 환자를 뽑고**, 모든 정책이 같은
