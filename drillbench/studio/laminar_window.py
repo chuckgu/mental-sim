@@ -419,12 +419,17 @@ def _image(labels, level, frame, origin, axes, spacing, start, stop, *, other=Fa
     return f
 
 
-def posterior(labels, level, frame):
+def scout_volume(labels, level, frame):
     """Coarse scout in local RSP, independent of the subsequent sweep."""
     low = np.array([-16.0, -36.0, -8.0])
     high = np.array([16.0, 26.0, 76.0])
     axes = [np.arange(lo, hi + 0.01, 0.5) for lo, hi in zip(low, high, strict=True)]
     image = _image(labels, level, frame, np.zeros(3), np.eye(3), 0.5, low, high)
+    return axes, image
+
+
+def posterior(labels, level, frame):
+    axes, image = scout_volume(labels, level, frame)
     out, inner, _ = axial_section(image, axes[2])
     return axes[0], axes[1], out, inner
 

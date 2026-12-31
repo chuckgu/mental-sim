@@ -54,6 +54,12 @@
 위쪽으로 갈수록 얇아진 곳은 두 평면의 기울기를 기준으로 L3 14/14, L4 12/14, L5 3/14였다.
 이 창들에서 L5는 위쪽으로 두꺼워지는 경우가 더 많았다.
 
+![L4 열네 창에서 두께 범위와 안쪽 높이 범위를 함께 보고 두 창의 중앙 단면을 비교한 그림](CT_LAMINA.svg)
+
+예를 들어 008과 031의 오른쪽 L4는 두께 범위가 각각 1.18, 1.31 mm였다.
+안쪽 면의 높이 범위는 창 전체에서 4.13, 1.95 mm였고 중앙 세로선에서는 3.17, 0.18 mm였다.
+두 사례는 차이를 보여 주기 위해 골랐다. 중앙선만 재면 옆으로 비스듬한 부분을 놓칠 수 있다.
+
 ## 분할 경계를 옮겨도 남는 차이
 
 같은 자리에 **원래 복셀 좌표에서 반지름 0.5인 구**로 분할을 팽창·침식했다.
@@ -87,13 +93,28 @@
   뼈 쪽 값이 더 큰 측정선의 비율은 안쪽 면에서 최저 88%, 바깥 면에서 최저 95%다.
   이 확인값으로 위치나 분할을 조정하지 않았다.
 
+### 창을 다시 고르면 어떻게 달라지나
+
+[개발용 재선정 검사](../../../scripts/research/laminar_location.py)에서는 척추뼈 좌표계를 고정한 뒤
+자리 탐색용 3차원 영상에서도 원래 복셀 반경 0.5만큼 경계를 이동했다. 386방향의 최댓값·최솟값으로
+두 영상을 만들고 똑같은 위치 선정 규칙을 다시 적용했다. 원래 창과의 거리 중 공구 축에 수직인 성분만
+재고 양쪽 변화 중 큰 쪽을 썼다. [창별 기록](../../../benchmarks/laminar-location.json)에서
+42곳 중 40곳이 0.5 mm를 넘었다. L4에서는 14곳 전부였고 중앙값 1.73 mm, 최대 3.12 mm였다.
+예를 들어 034 오른쪽 L3는 분할을 줄이자 연속된 후궁의 아래 경계가 7.5 mm 위로 옮겨졌다.
+
+새 중심에서 바뀐 면을 측정하면 L4 두께 범위의 변화는 중앙값 0.43 mm,
+안쪽 높이 범위의 변화는 0.43 mm다. 세 위치 모두에서 국소 오차 후에도 안쪽 높이 차이가
+0.6 mm를 넘은 L4는 여전히 5/14였다. **계획을 세운 창의 중심과 축을 보존한다.**
+창을 다시 잡는 영향은 같은 계획을 뼈에 맞추는 정합 오차와 따로 평가해야 한다.
+
 ## 재현과 출처
 
 ```bash
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 .studio-env/bin/python -m drillbench.atlas.fetch
 .studio-env/bin/python -m scripts.research.laminar_measure --workers 4
-.studio-env/bin/python -m unittest tests.test_research_laminar_window tests.test_research_laminar_measure tests.test_research_laminar_reference tests.test_research_laminar_archive
+.studio-env/bin/python -m scripts.research.laminar_location --workers 4
+.studio-env/bin/python -m unittest tests.test_research_laminar_location tests.test_research_laminar_window tests.test_research_laminar_measure tests.test_research_laminar_reference tests.test_research_laminar_archive
 ```
 
 개발 8개만 이 명령으로 측정한다. 기존 다른 실험에도 쓰인 평가 4개는 절삭 규칙을 확정한 뒤에만 연다.
