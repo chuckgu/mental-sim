@@ -1,5 +1,6 @@
 """Mechanics checks for the pressurised tube and a hidden tensile link."""
 
+import math
 import unittest
 
 import numpy as np
@@ -176,3 +177,186 @@ class Onset(unittest.TestCase):
         )
         self.assertLess(rows[-2]["tension_n"], run["stop_n"])
         self.assertGreaterEqual(rows[-1]["tension_n"], run["stop_n"])
+
+
+class FailureOrder(unittest.TestCase):
+    def trace(self):
+        return [
+            dict(
+                travel_mm=i / 10,
+                lift_mm=i / 20,
+                tension_n=i / 40,
+                along_n=i / 40,
+                apparent_px=i * 0.4,
+                stress_mpa=[0, i / 4],
+                strain=[0.0, 0.0],
+            )
+            for i in range(10)
+        ]
+
+    def test_no_credit_for_signals_after_a_link_break(self):
+        from scripts.research.flavum_study import outcome
+
+        row = outcome(self.trace(), 0.03)
+        self.assertEqual(row["first"], "link")
+        self.assertAlmostEqual(row["onset"]["wrist_noise_multiples"], 0.6)
+        self.assertFalse(row["before"]["pixel_2"])
+        self.assertFalse(row["before"]["force_100_20"])
+
+    def test_root_before_strong_link_and_uncertain_same_interval(self):
+        from scripts.research.flavum_study import outcome
+
+        trace = self.trace()
+        row = outcome(trace, 3.0)
+        self.assertEqual(row["first"], "stress")
+        self.assertEqual(row["onset"]["axis"], "hoop")
+        self.assertTrue(row["before"]["pixel_2"])
+        self.assertTrue(row["before"]["force_100_0"])
+        self.assertEqual(outcome(trace, 0.21)["first"], "same_interval")
+        self.assertEqual(outcome(trace[:4], 3.0)["first"], "unreached")
+        trace[3]["strain"][0] = 0.4
+        self.assertEqual(outcome(trace, 3.0)["first"], "strain")
+
+    def test_a_threshold_in_the_last_sample_is_not_prior_notice(self):
+        from scripts.research.flavum_study import outcome
+
+        row = outcome(self.trace(), 0.12)
+        self.assertFalse(row["before"]["pixel_2"])
+        self.assertTrue(row["before"]["pixel_1"])
+
+    def test_wrist_along_axis_at_fixed_pose_with_adverse_zero_bias(self):
+        from scripts.research.flavum_study import readouts, force_limit
+
+        self.assertAlmostEqual(force_limit(100, 0), 0.15 / math.sqrt(50))
+        self.assertAlmostEqual(force_limit(1000, 20), 0.15 / math.sqrt(500) + 0.020)
+        trace = self.trace()
+        for r in trace:
+            r["along_n"] = 0.01 * r["tension_n"]
+        self.assertTrue(
+            all(
+                hit is None
+                for key, hit in readouts(trace).items()
+                if key.startswith("force_")
+            )
+        )
+
+    def test_reaction_margin_uses_dural_lift_not_fragment_travel(self):
+        from scripts.research.flavum_study import outcome
+
+        data = outcome(self.trace(), 0.20)
+        self.assertEqual(data["first"], "link")
+        view = data["window"]["pixel_2"]
+        self.assertAlmostEqual(view["margin_mm"], 0.4 - 0.25)
+        self.assertAlmostEqual(view["speed_mm_s"], (0.4 - 0.25) / 0.30)
+        wrist = data["window"]["force_1000_0"]
+        self.assertAlmostEqual(wrist["speed_mm_s"], wrist["margin_mm"])
+        self.assertIsNone(outcome(self.trace(), 0.03)["window"]["pixel_2"])
+
+    def test_unreached_case_only_reports_a_lower_bound(self):
+        from scripts.research.flavum_study import outcome
+
+        record = outcome(self.trace()[:7], 3.0)
+        self.assertEqual(record["first"], "unreached")
+        self.assertIsNone(record["onset"])
+        self.assertTrue(record["window"]["pixel_2"]["lower_bound"])
+
+
+class PublishedComparison(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from pathlib import Path
+        import json
+
+        cls.result = json.loads(
+            (
+                Path(__file__).resolve().parents[1] / "benchmarks" / "flavum.json"
+            ).read_text()
+        )
+
+    def test_real_sensor_cadence_and_original_reference_trace(self):
+        from drillbench.studio.laminotomy import FORCE_SD_N, SAMPLES
+
+        study = self.result
+        self.assertEqual(study["noise_n"], FORCE_SD_N)
+        self.assertEqual(100 / study["sample_period_ms"], SAMPLES)
+        self.assertEqual(study["delays_s"]["pixel_2"], 0.3)
+        self.assertEqual(study["delays_s"]["force_1000_0"], 1.0)
+        base = study["curve"]["trace"]
+        self.assertEqual(study["curves"][1]["trace"][: len(base)], base)
+        self.assertEqual(
+            study["low_head"]["pull"], dict(study["curve"]["pull"], head_cm=3.0)
+        )
+
+    def test_each_strength_stops_at_its_own_limit(self):
+        from scripts.research.flavum_study import design, STRENGTHS_N
+        from drillbench.studio.flavum import STRAIN, STRESS_MPA
+        from dataclasses import asdict
+
+        curves = self.result["curves"]
+        self.assertEqual(len(curves), 12)
+        for (n, pull), curve in zip(design(), curves, strict=True):
+            self.assertEqual(curve["pull"], asdict(pull))
+            self.assertEqual(curve["refinement"], n)
+            self.assertEqual(curve["layer_mm"], 0.171 / n)
+            self.assertEqual(curve["in_plane_mm"], 0.25 / n)
+            trace = curve["trace"]
+            for r in trace:
+                theta = math.radians(pull.angle_deg)
+                self.assertAlmostEqual(
+                    r["along_n"],
+                    np.dot(r["vector_n"], [0.0, math.sin(theta), math.cos(theta)]),
+                )
+                self.assertLess(r["residual_n"], 1e-8)
+                self.assertGreater(r["min_j"], 0)
+            for force, hit in zip(STRENGTHS_N, curve["assumptions"], strict=True):
+                self.assertEqual(force, hit["strength_n"])
+                idx = next(
+                    (
+                        i
+                        for i, r in enumerate(trace)
+                        if r["tension_n"] >= force
+                        or np.any(STRESS_MPA <= r["stress_mpa"])
+                        or np.any(STRAIN <= r["strain"])
+                    ),
+                    None,
+                )
+                if idx is None:
+                    self.assertEqual(hit["first"], "unreached")
+                    self.assertEqual(trace[-1]["travel_mm"], 8.0)
+                else:
+                    self.assertEqual(
+                        hit["onset"]["bracket_mm"],
+                        [trace[idx - 1]["travel_mm"], trace[idx]["travel_mm"]],
+                    )
+                    if hit["first"] == "link":
+                        self.assertAlmostEqual(hit["onset"]["tension_n"], force)
+                for key, delay in self.result["delays_s"].items():
+                    span = hit["window"][key]
+                    self.assertEqual(hit["before"][key], span is not None)
+                    if span is not None:
+                        self.assertEqual(span["lower_bound"], idx is None)
+                        self.assertGreater(span["margin_mm"], 0)
+                        self.assertGreaterEqual(span["bracket_margin_mm"], 0)
+                        self.assertLessEqual(
+                            span["bracket_margin_mm"], span["margin_mm"]
+                        )
+                        self.assertAlmostEqual(
+                            span["margin_mm"], delay * span["speed_mm_s"]
+                        )
+
+    def test_recover_all_four_force_readouts_from_the_raw_signed_samples(self):
+        study = self.result
+        for curve in [*study["curves"], study["low_head"]]:
+            rows = curve["trace"]
+            f = np.array([r["along_n"] for r in rows])
+            # Every prescribed trajectory in this table is monotonic near detection.
+            for ms in (100, 1000):
+                for bias in (0, 20):
+                    target = (150 / math.sqrt(ms / 2) + bias) / 1000
+                    h = curve["readouts"][f"force_{ms}_{bias}"]
+                    j = np.flatnonzero(f >= target)[0]
+                    self.assertAlmostEqual(h["along_n"], target)
+                    self.assertEqual(
+                        h["bracket_mm"],
+                        [rows[j - 1]["travel_mm"], rows[j]["travel_mm"]],
+                    )
