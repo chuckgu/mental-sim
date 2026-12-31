@@ -89,15 +89,24 @@ def unseen(rows):
     return best
 
 
-def shut(rows, busy):
-    """Intervals at the end with both valves shut and nothing done to the bone."""
-    n = 0
-    for r, b in zip(reversed(rows), busy[::-1]):
+def watched(rows, busy):
+    """The stretch with both valves shut that tells whether the bone bleeds.
+
+    It comes after the last work on the bone: the last one that is long enough, or else
+    the longest. How many intervals, and the first of them. The water may run again
+    before the report, what has been seen stays seen.
+    """
+    enough = round(10 * DIRECTIVES["release"].limit)
+    best = run = 0
+    start = len(rows)
+    for k, (r, working) in enumerate(zip(rows, busy)):
         water = r["command"]["water"]
-        if b or water["irrigation"] or water["valve"]:
-            break
-        n += 1
-    return n
+        if working:
+            best = 0
+        run = 0 if working or water["irrigation"] or water["valve"] else run + 1
+        if run > min(best, enough - 1):
+            best, start = run, k + 1 - run
+    return best, start
 
 
 def judging(seconds):
@@ -148,7 +157,7 @@ def measure(rows, below):
             after,
             after > limit["dura"] or not handed,
         ),
-        "release": (finished, *judging(0.1 * shut(rows, cut))),
+        "release": (finished, *judging(0.1 * watched(rows, cut)[0])),
     }
 
 

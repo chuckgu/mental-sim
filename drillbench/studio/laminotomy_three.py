@@ -77,14 +77,14 @@ def check(rows, below):
         return directives.settle(dict(found, need=nothing, wash=nothing))
     removed = np.array([r["removed_mm3"] for r in rows])
     busy = waxed | (np.diff(removed, prepend=0.0) > 0.0)
-    still = directives.shut(rows, busy)
+    still, start = directives.watched(rows, busy)
     finished = found["release"][0]
     found["release"] = (finished, *directives.judging(0.1 * still))
-    start = max(int(np.argmax(waxed)) - 1, 0)
-    bled = rows[start]["latent_ml_min"]
+    before = max(int(np.argmax(waxed)) - 1, 0)
+    bled = rows[before]["latent_ml_min"]
     found["need"] = (True, bled, bled <= DIRECTIVES["need"].limit)
     # The interval before the first with both valves shut is the last washed one.
-    shown = rows[len(rows) - 1 - still]["floor_visible"] or 0.0
+    shown = rows[start - 1]["floor_visible"] or 0.0
     judged = finished and still > 0
     found["wash"] = (judged, shown, shown < DIRECTIVES["wash"].limit)
     return directives.settle(found)

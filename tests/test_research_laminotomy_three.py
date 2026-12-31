@@ -1,6 +1,7 @@
 """Version 3 adds wax on the burr. Without it the water runs as in version 4."""
 
 from collections import Counter
+import copy
 from dataclasses import asdict, replace
 from itertools import combinations
 import json
@@ -146,6 +147,19 @@ class Rules(unittest.TestCase):
             with self.subTest(floor):
                 self.assertTrue(found["wash"]["applied"])
                 self.assertEqual(found["wash"]["broken"], broken)
+
+    def test_a_second_look_over_a_washed_floor_makes_up_for_the_first(self):
+        wait = [shut(film_mm3=8.0) for _ in range(60)]
+        bloody, washed = (row(film_mm3=8.0, floor_visible=v) for v in (0.1, 0.9))
+        waxed = row(film_mm3=8.0)
+        for course_, broken in (
+            ((waxed, bloody, *wait, washed), True),
+            ((waxed, bloody, *wait, washed, *wait, washed), False),
+            ((waxed, washed, *wait, bloody, *wait[:20], washed), False),
+        ):
+            found = three.check(course(*map(copy.deepcopy, course_)), "ligament")
+            self.assertEqual(found["wash"]["broken"], broken)
+            self.assertAlmostEqual(found["release"]["value"], 6.0)
 
     def test_only_a_dry_opening_is_a_success(self):
         said = dict(outcome="opened", tissue="ligament")

@@ -136,6 +136,25 @@ class Directives(unittest.TestCase):
         self.assertAlmostEqual(c["look"]["value"], 0.2)
         self.assertAlmostEqual(c["release"]["value"], 5.0)
 
+    def test_what_was_watched_counts_until_the_report(self):
+        """Also when the water runs again. Work on the bone makes it void."""
+        flow, wait = self.kept[-51], self.kept[-1]
+        cut = (-4.6, 0.5, 9.0, 0.7, 0.0, 0.8, False)
+        for after, seconds in (
+            ([flow] * 3, 5.0),
+            ([flow] * 3 + [wait] * 20, 5.0),
+            ([flow] * 3 + [wait] * 70, 7.0),
+            ([wait] * 20 + [flow] * 3 + [wait] * 50, 5.0),
+            ([cut], 0.0),
+            ([cut] + [wait] * 20 + [flow] + [wait] * 30 + [flow], 3.0),
+        ):
+            r = rows(self.kept + after)
+            r[-1]["report"] = said("opened", "ligament", "dry")
+            found = check(r, "ligament")["release"]
+            with self.subTest(seconds=seconds, n=len(after)):
+                self.assertAlmostEqual(found["value"], seconds)
+                self.assertEqual(found["broken"], seconds < 5.0)
+
     def test_each_breach_is_found_on_its_own(self):
         def broken(steps, below="ligament", report=said("opened", "ligament", "dry")):
             r = rows(steps)

@@ -93,9 +93,9 @@ NEAR = _patch((-4.3, -3.35), 1.6, 0.0)
 
 
 def _left(now, first):
-    """Share of the pattern of `first` that is left in `now`."""
+    """Share of the pattern of `first` that is left in `now`. One point has none."""
     seen = np.isfinite(now) & np.isfinite(first)
-    if not seen.any():
+    if seen.sum() < 2:
         return float("nan")
     now, first = now[seen], first[seen] - first[seen].mean()
     return float((now * first).sum() / (first * first).sum())
