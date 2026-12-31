@@ -13,6 +13,7 @@ import numpy as np
 from drillbench.studio.breath import Breath
 from drillbench.studio.laminotomy import Command, Observation, Report
 from drillbench.studio.laminotomy_four import Motion
+from drillbench.studio.live import Motion as Move
 
 from .laminotomy_policy import A, B, FLOOR, PLAN, ByForce, Drained, Oracle, ink
 
@@ -21,7 +22,8 @@ CLEAR_MM = 3.0  # lifted by this much: the largest breath, a millimetre and a ha
 INSIDE_MM = 0.5  # above the bone, from where a lost marker does not matter
 SURE = 3  # readings in a row before the burr goes back
 PATIENCE_S = 20.0
-PRESS_N = 0.5  # on the still burr that rides on the bone
+PRESS_N = 0.5  # on the still burr that rests on the bone
+REST_S = 1.5  # there, to find the surface
 SPRING_N_MM = 17.0  # of the arm, to know how far to aim below the bone
 LISTEN_S = 12.5  # two of the longest breaths
 PERIODS_S = np.arange(4.0, 6.2, 0.01)
@@ -33,6 +35,21 @@ class Looking(Drained):
     The load also falls when the bone moves away from the burr. Then the inner
     cortex is still shut, and version 2 would take what it sees for dura.
     """
+
+    def touch_off(self):
+        """Stays on the bone for a while. One reading of the marker is too rough."""
+        yield from super().touch_off()
+        x, y, z = self.o.tip_mm
+        found = []
+        for _ in range(round(REST_S * 10)):
+            z += (float(self.o.arm[:, 5].mean()) - PRESS_N) / SPRING_N_MM
+            yield self.order((x, y, z), 2.0, 0.0, "touch")
+            found += self.o.arm[self.o.arm[:, 5] > 0.15, 2].tolist()
+        if found:
+            self.surface = float(np.mean(found)) - PLAN.radius_mm
+
+    def order(self, goal, speed, rpm, note):
+        return Command(Move(goal, speed, rpm), self.water, note)
 
     def name(self):
         tissue, yellow = super().name()

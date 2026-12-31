@@ -10,18 +10,20 @@ from unittest import mock
 import numpy as np
 
 from drillbench.studio import laminotomy_four as four
+from drillbench.studio import laminotomy_three as three
 from drillbench.studio import laminotomy_two as two
 from drillbench.studio.branch import Moment
 from drillbench.studio.breath import Breath
 from drillbench.studio.embed import Phantom
 from drillbench.studio.evaluation import moments, series
 from drillbench.studio.lamina import RADIUS, TOP
-from drillbench.studio.laminotomies import recall
+from drillbench.studio.laminotomies import order, recall
 from drillbench.studio.laminotomy import PLAN, Command, Report
 from drillbench.studio.laminotomy_stream import answer, signals
 from drillbench.studio.live import Machine, Motion
 from drillbench.studio.occult import Control
 from scripts.research import laminotomy_outside as outside
+from scripts.research import laminotomy_report as report
 from scripts.research import laminotomy_riding as riding
 from scripts.research import laminotomy_study as study
 from scripts.research.laminotomy_policy import A, BESIDE, FLOOR, LIMITS
@@ -303,6 +305,18 @@ class Replies(unittest.TestCase):
             with self.subTest(task), self.assertRaisesRegex(ValueError, "id 1"):
                 self.says(task, follow=False)
 
+    def test_a_stored_command_comes_back_in_its_own_version(self):
+        place = Motion((0.0, 0.0, 1.0), 1.0, 0.0), Control(), "cut"
+        ride = four.Motion((0.0, 0.0, 1.0), 1.0, 0.0, bone_mm=0.4)
+        for command in (
+            Command(*place),
+            Command(ride, Control()),
+            three.Command(*place, wax=True),
+        ):
+            stored = json.loads(json.dumps(asdict(command)))
+            self.assertEqual(order(stored), command)
+            self.assertIs(type(order(stored).arm), type(command.arm))
+
     def test_an_observation_carries_the_reading_and_no_more(self):
         known, unknown = (signals(seen_at(0.3, 4.0, b)) for b in (0.25, None))
         self.assertEqual((known["bone_mm"], unknown["bone_mm"]), (0.25, None))
@@ -442,6 +456,58 @@ class Policies(unittest.TestCase):
             self.assertEqual(list(whole()), ["look", "cut", "look", "cut", "look"])
         self.assertEqual(done.pop(), "dura")
         np.testing.assert_allclose(done, [6.3, 6.6])
+
+    def test_the_surface_is_an_average_over_a_while(self):
+        # Kinematics alone. Every reading of the marker is off by its own amount.
+        act = riding.Looking((), LIMITS[four.TASK])
+        dice = np.random.default_rng(2)
+        off = iter(dice.normal(0.0, 0.1, 40))
+        z, wrong = RADIUS + 0.3, 0.0
+
+        def see():
+            press = max(0.0, 17.0 * (RADIUS + 0.2 - z)) if z < RADIUS + 0.22 else 0.0
+            return seen_at(0.0, z + wrong, 0.0, fz=press)
+
+        act.o, first = see(), None
+        for command in act.touch_off():
+            wrong = float(next(off))
+            goal = command.arm.target_mm[2] - wrong
+            z = max(goal, RADIUS + 0.2 - 0.6 / 17.0)
+            act.o = see()
+            if first is None and act.surface:
+                first = act.surface
+        self.assertGreater(abs(first - 0.2), abs(act.surface - 0.2))
+        self.assertAlmostEqual(act.surface, 0.2, delta=0.06)
+
+
+class Whole(unittest.TestCase):
+    def test_two_policies_share_a_run_until_they_part(self):
+        case = four.Case(breath_mm=1.5, breath_at=0.9, seed=5)
+        goal = (*map(float, A), RADIUS + 0.2)
+
+        def rider(always):
+            def act(o):
+                if o.time_s > 0.95:
+                    return Report("handoff")
+                follow = always or o.time_s < 0.45
+                return Command(four.Motion(goal, 4.0, 0.0, follow=follow))
+
+            return lambda case: act
+
+        both, found = dict(rides=rider(True), stops=rider(False)), {}
+        for done, _ in study.courses(case, both, True):
+            found |= done
+        alone, _ = next(study.courses(case, dict(stops=both["stops"]), True))
+        same = report.steps(alone["stops"])
+        self.assertEqual(report.steps(found["stops"]), same)
+        self.assertNotEqual(report.steps(found["rides"]), same)
+        for body, most in ((found["rides"], 0.15), (found["stops"], 1.5)):
+            body = json.loads(json.dumps(body))
+            self.assertEqual(body["summary"]["task"], four.TASK)
+            last = body["trace"][-1]
+            self.assertLess(abs(last["bone_mm"] - last["taken_mm"]), most)
+            again = [order(r["command"]) for r in body["trace"][1:]]
+            self.assertEqual([c.arm.follow for c in again][:5], [True] * 5)
 
 
 if __name__ == "__main__":
