@@ -129,6 +129,37 @@ class SameDirectionPlan(TestCase):
             wp.compare(NoScoreArm(arm.loads), self.track, {"a": 0.0})["a"], a
         )
 
+    def test_lift_without_a_final_cut_only_below_the_saturation_ratio(self):
+        for q in (0.0, 0.449999, 0.45, 0.7):
+            with self.subTest(q=q):
+                arm = NoScoreArm([1.0, 3.0, q])
+                rows = wp.compare(arm, self.track, {"passes": 0.0, "guard": 0.0})
+                normal, guard = rows["passes"], rows["guard"]
+                self.assertEqual(guard["readings"], normal["readings"])
+                self.assertEqual(guard["alarm_s"], normal["alarm_s"])
+                self.assertEqual(guard["pass_ratio"], q)
+                self.assertEqual(guard["lift_early"], q < 0.45)
+                if q < 0.45:
+                    self.assertEqual(guard["reason"], "pass_lift")
+                    self.assertIsNone(guard["reset_mm"])
+                    np.testing.assert_allclose(guard["last"], arm.tip)
+                    self.assertNotEqual(guard["last"][1], normal["last"][1])
+                    with self.assertRaises(ValueError):
+                        wp.verify(guard, 0)
+                else:
+                    self.assertEqual(guard, normal)
+                wp.verify(guard, 0, guard=True)
+                with self.assertRaises(ValueError):
+                    wp.verify(
+                        dict(guard, lift_early=not guard["lift_early"]), 0, guard=True
+                    )
+
+    def test_guard_is_a_paired_no_drift_variant_without_selecting_sites(self):
+        job = Job("nominal", "005-L4-R", "along", self.track.w)
+        for j in (job, replace(job, group="offset"), replace(job, site="unknown-L4-R")):
+            self.assertEqual(wp.variants(j), dict(wp.rates(j), guard=0.0))
+        self.assertEqual(wp.variants(replace(job, mode="normal")), {})
+
     def test_recording_the_zero_drift_traversals_cannot_change_any_motion(self):
         arm = NoScoreArm([0.55, 1.2, 0.43, 0.3])
         conditions = {"passes": 0.0, "passes_p30": 0.03}

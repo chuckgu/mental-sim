@@ -315,7 +315,7 @@ def _clock(record, name, motion, mount):
 
 def _pass_check(row, name, trace, mount, job):
     """Score the prefix only after checking that the decision was sensor-only."""
-    wp.verify(row, wp.rates(job)[name])
+    wp.verify(row, wp.variants(job)[name], guard=name == "guard")
     times = trace[:, 3]
     peak = None
     for r in row["readings"]:
@@ -325,6 +325,23 @@ def _pass_check(row, name, trace, mount, job):
         if row["alarm_s"] == r["end_s"]:
             peak = float(np.max(mount.depth(trace[: i + 1, :3])))
     row["decision_peak_mm"] = peak
+
+
+def verify_guard(rows, raw):
+    """The withdrawal control must really share the trajectory up to the drop."""
+    before, after = rows["passes"], rows["guard"]
+    for key in ("pass_ratio", "readings", "alarm_s", "decision_peak_mm"):
+        if before[key] != after[key]:
+            raise ValueError("Different pass observations")
+    if not after["lift_early"]:
+        if before != after:
+            raise ValueError("Changed an unguarded motion")
+        return
+    with np.load(raw, allow_pickle=False) as stream:
+        a, b = stream["passes"], stream["guard"]
+        end = after["alarm_s"] + 1.0e-8
+        if not np.array_equal(a[a[:, 3] <= end], b[b[:, 3] <= end]):
+            raise ValueError("Different prefixes before withdrawal")
 
 
 def audit(root, job, *, include_passes=False):
@@ -400,7 +417,8 @@ def audit(root, job, *, include_passes=False):
     if include_passes and wp.rates(job):
         path, raw = paths(root / "passes", job)
         series = json.loads(path.read_text())
-        check(series, raw, set(wp.rates(job)), wp.config(job), sensed=True)
+        check(series, raw, set(wp.variants(job)), wp.config(job), sensed=True)
+        verify_guard(series["results"], raw)
         item["results"].update(series["results"])
         if job.group == "nominal":
             frame = sight.load(wp.snapshot(root, job), series["grid"])

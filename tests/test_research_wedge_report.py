@@ -353,6 +353,7 @@ class HeightReceipts(TestCase):
             alarm_s=3.0,
             packet_s=3.0,
             pass_ratio=0.5,
+            lift_early=False,
             reset_mm=wp.level(2) + (0.13 + 0.6 * (0.79 - 0.50)),
             reason="pass_drop",
             readings=[
@@ -369,6 +370,34 @@ class HeightReceipts(TestCase):
         self.assertRaises(
             ValueError, _pass_check, broken, "passes", trace, Mount(job.sample), job
         )
+
+    def test_guard_checks_branch_before_and_after_the_decision(self):
+        from scripts.research.wedge_report import verify_guard
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        arm = dict(
+            lift_early=False,
+            pass_ratio=0.32,
+            readings=[],
+            alarm_s=0.1,
+            decision_peak_mm=0.45,
+        )
+        rows = dict(passes=arm, guard=dict(arm, lift_early=True))
+        t = np.array([[0, 0, -4.0, 0.1, 1, 1], [0, 1, -5.0, 0.2, 2, 2]])
+        u = t.copy()
+        u[1, 2] += 2.0
+        with TemporaryDirectory() as tmp:
+            raw = Path(tmp) / "r.npz"
+            np.savez(raw, passes=t, guard=u)
+            verify_guard(rows, raw)
+            u[0, 2] += 1e-12
+            np.savez(raw, passes=t, guard=u)
+            self.assertRaisesRegex(ValueError, "prefixes", verify_guard, rows, raw)
+            rows["guard"] = dict(arm, pass_ratio=0.30)
+            self.assertRaisesRegex(ValueError, "observations", verify_guard, rows, raw)
+            rows["guard"] = dict(arm, trace="other")
+            self.assertRaisesRegex(ValueError, "motion", verify_guard, rows, raw)
 
     def test_drift_counts_first_pass_misses_false_alarms_and_invalid_reference(self):
         from scripts.research.wedge_report import force_summary
