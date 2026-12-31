@@ -75,3 +75,42 @@ class TwoChords(unittest.TestCase):
         np.testing.assert_allclose(hi, a)
         np.testing.assert_allclose(lo, b)
         self.assertFalse(over.any())
+
+
+class PathAudit(unittest.TestCase):
+    def test_fast_path_agrees_with_exhaustive_moving_balls_and_vertical_stems(self):
+        rng = np.random.default_rng(7)
+        m = Mount(
+            Wedge(thickness=8, inner_x_deg=20, inner_y_deg=-12),
+            normal=True,
+            error=Offset(-0.5, -2),
+        )
+        for _ in range(25):
+            points = rng.uniform([-5, -6, -15], [5, 6, 34], (24, 3))
+            samples = rng.uniform([-0.1, -1.6, -6], [0.1, 1.6, 3], (62, 3))
+            delta = points[:, None, :] - samples
+            ball = np.min(np.linalg.norm(delta, axis=2)) - RADIUS
+            stem = (
+                np.min(
+                    np.where(
+                        delta[:, :, 2] >= 0,
+                        np.linalg.norm(delta[:, :, :2], axis=2),
+                        np.inf,
+                    )
+                )
+                - SHAFT
+            )
+            approach = points - m.start
+            approach[:, 2] = np.minimum(approach[:, 2], 0)
+            nose = np.min(np.linalg.norm(approach, axis=1)) - RADIUS
+            self.assertAlmostEqual(
+                screen(m.to_bone(points), samples, m), min(ball, stem, nose, LIMIT)
+            )
+
+    def test_unresolved_gaps_include_exactly_the_declared_band(self):
+        from scripts.research.wedge_report import uncertainty
+
+        self.assertTrue(uncertainty(dict(upper=0.115, medial=1.7), 1.0))
+        self.assertFalse(uncertainty(dict(upper=1.1, medial=1.7), 1.0))
+        self.assertTrue(uncertainty(dict(upper=-0.2, medial=1.7), 1.0))
+        self.assertFalse(uncertainty(dict(upper=-1.1, medial=1.7), 1.0))

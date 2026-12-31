@@ -9,7 +9,7 @@
 [개발 8개 CT의 양쪽 면과 개별 측정](../../../benchmarks/laminar-development.json) ·
 [측정](../../../scripts/research/laminar_measure.py) ·
 [창 선정과 오차 계산](../../../drillbench/studio/laminar_window.py) ·
-[기존 평판](LAMINA.md) · [관통 경보](BREAKTHROUGH.md)
+[기존 평판](LAMINA.md) · [관통 경보](BREAKTHROUGH.md) · [쐐기 절삭과 진입 검사](WEDGE.md)
 
 ## 같은 자리를 어떻게 잡았나
 

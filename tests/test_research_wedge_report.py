@@ -1,0 +1,212 @@
+"""Truth belongs to scoring only. Check public counts against trace geometry."""
+
+from dataclasses import asdict
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+
+import numpy as np
+
+from scripts.research.wedge_cut import Recorder
+from scripts.research.wedge_pose import Mount
+from scripts.research.wedge_report import (
+    audit,
+    assess,
+    table,
+    digest,
+    STOP_GAPS,
+    paired,
+    clearance,
+    limits,
+    sensitivity,
+)
+from scripts.research.wedge_study import Job, Wedge, fingerprint, paths, stamp
+
+
+def trial(peak=0.2, area=8.0, reason="planned", access=None):
+    finish = 1.0 if area >= 8.0 else None
+    return dict(
+        peak_mm=peak,
+        area_mm2=area,
+        target_s=finish,
+        end_peak_mm=peak,
+        first_s=0.2 if area else None,
+        fixed_target_s=finish,
+        fixed_peak_mm=peak,
+        fixed_area_mm2=area,
+        reason=reason,
+        shaft_s=None,
+        alarm_s=None,
+        packet_s=None,
+        access=access,
+        elapsed_s=2.0,
+    )
+
+
+class Summary(TestCase):
+    def test_undershoot_and_late_hit_are_both_visible(self):
+        a = trial(0.4)
+        a["end_peak_mm"] = 1.1
+        b = trial(0.6)
+        c = trial(-0.1, 0.0)
+        d = trial(0.8, 2.0)
+        e = trial(0.5, 10.0, "planned", {"upper": -0.1})
+        s = assess([a, b, c, d, e])
+        self.assertEqual(
+            [
+                s[k]
+                for k in (
+                    "n",
+                    "opened",
+                    "short",
+                    "hit",
+                    "end_hit",
+                    "joint",
+                    "blocked",
+                    "accessible",
+                )
+            ],
+            [5, 3, 2, 2, 3, 2, 1, 1],
+        )
+        self.assertEqual(s["gaps"], [4, 4, 4, 2, 0])
+        self.assertEqual(tuple(STOP_GAPS), (0.1, 0.2, 0.3, 0.6, 1.0))
+
+    def test_off_window_holes_do_not_make_fixed_opening(self):
+        a = trial(0.41, 10.0)
+        a.update(fixed_target_s=None, fixed_area_mm2=6.0, fixed_peak_mm=0.73)
+        d = assess([a])
+        self.assertEqual(d["joint"], 1)
+        self.assertEqual(d["fixed_joint"], 0)
+        self.assertEqual(d["fixed_hit"], 1)
+        self.assertEqual(d["fixed_opened"], 0)
+
+    def test_alarming_early_and_missing_are_different(self):
+        x, y, z = trial(), trial(), trial(area=0.0)
+        x.update(alarm_s=0.18, packet_s=0.2)
+        z.update(alarm_s=0.85, packet_s=0.9)
+        s = assess([x, y, z])
+        self.assertEqual(
+            [s[k] for k in ("signals", "early", "early_action", "missed")], [2, 2, 1, 1]
+        )
+
+    def test_unsafe_approach_and_uncertain_access(self):
+        self.assertFalse(clearance(trial(access={"upper": -0.31})))
+        self.assertFalse(clearance(trial(access={"upper": None})))
+        self.assertTrue(clearance(trial(access={"upper": 0.31})))
+        self.assertFalse(clearance(trial(reason="stem")))
+
+    def test_one_paired_row_per_anatomy_and_method(self):
+        meta = dict(
+            group="nominal",
+            site="a",
+            kind="wedge",
+            mode="flat",
+            offset={"shift_mm": 0.0, "pitch_deg": 0.0},
+        )
+        r = dict(job=meta, results={"flat": trial(0.6)})
+        s = dict(job=dict(meta, kind="plate"), results={"flat": trial(0.4)})
+        p = paired([s, r])
+        self.assertEqual(p["wedge"]["flat"]["hit"], 1)
+        self.assertEqual(p["plate"]["flat"]["hit"], 0)
+        self.assertRaises(ValueError, paired, [s, r, r])
+        self.assertRaises(ValueError, paired, [s])
+
+    def test_never_interpolate_a_failed_gap_or_unseen_shift(self):
+        counts = [(0.0, 3, 3), (0.125, 3, 3), (0.25, 2, 3), (0.50, 3, 3)]
+        self.assertEqual(limits(counts), 0.125)
+        self.assertIsNone(limits([(0.0, 2, 3), (0.125, 3, 3)]))
+
+    def test_error_grid_keeps_both_signs_and_the_nominal_reference(self):
+        def row(group, z, t, v):
+            return dict(
+                job=dict(
+                    group=group,
+                    site="a",
+                    kind="wedge",
+                    mode="normal",
+                    offset=dict(shift_mm=z, pitch_deg=t),
+                ),
+                results={"normal": v},
+            )
+
+        records = [
+            row("nominal", 0, 0, trial()),
+            row("offset", -0.5, 2, trial(area=0)),
+            row("offset", 0.5, 2, trial(0.65)),
+        ]
+        self.assertEqual(len(table(records, "nominal", "wedge")["normal"]), 1)
+        status = sensitivity(records)
+        self.assertEqual(status["0/0"]["normal"]["joint"], 1)
+        self.assertEqual(status["0.5/2"]["normal"]["n"], 2)
+        self.assertEqual(status["0.5/2"]["normal"]["hit"], 1)
+        self.assertEqual(status["0.5/2"]["normal"]["short"], 1)
+
+
+class LocalReceipt(TestCase):
+    def test_recompute_first_opening_from_positions_and_reject_modified_records(self):
+        j = Job("angle", "zero", "normal", Wedge(net=24), "synthetic")
+        r = Recorder(Mount(j.sample, normal=True))
+        r.append(
+            np.array([[0, 0, -3.7], [0, 0, -4.6]]),
+            np.array([0.002, 0.004]),
+            np.array([0.0, 8.0]),
+        )
+        data = r.read()
+        report = dict(**r.finish(), trace=fingerprint(data), reason="planned")
+        rec = dict(
+            input=dict(job=asdict(j), seed=j.seed, physics=stamp()),
+            angle_deg=0.0,
+            results={"normal": report},
+        )
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            p, q = paths(root, j)
+            p.write_text(json.dumps(rec))
+            np.savez_compressed(q, normal=data)
+            item = audit(root, j)
+            self.assertEqual(item["results"]["normal"]["peak_mm"], 1.65 - (-4.6 + 6.0))
+            self.assertEqual(digest(item), digest(audit(root, j)))
+            report["peak_mm"] = 0.35
+            p.write_text(json.dumps(rec))
+            self.assertRaises(ValueError, audit, root, j)
+            report["peak_mm"] = r.finish()["peak_mm"]
+            p.write_text(json.dumps(rec))
+            np.savez_compressed(q, normal=data + 1.0e-8)
+            self.assertRaises(ValueError, audit, root, j)
+
+
+class ThresholdChecks(TestCase):
+    def test_a_non_signal_control_cannot_be_counted_as_a_miss(self):
+        r = trial()
+        r["monitor"] = False
+        s = assess([r])
+        for metric in ["early", "early_action", "missed", "signals"]:
+            self.assertIsNone(s[metric])
+
+    def test_distinguish_failed_approach_from_shortfall_and_late_exposure(self):
+        data = [
+            trial(0.7, 7.0, reason="stem"),
+            trial(0.3, 11.0, access={"upper": -0.2}),
+            trial(-0.05, 0.0, access={"upper": None}),
+        ]
+        s = assess(data)
+        self.assertEqual(s["hit_short"], 1)
+        self.assertEqual(s["stem"], 1)
+        self.assertEqual(s["unobserved"], 1)
+        self.assertEqual(s["interference"], 1)
+
+    def test_only_the_largest_contiguous_magnitude_passes_all_cases(self):
+        from scripts.research.wedge_report import robustness
+
+        metrics = {
+            "0/0": dict(normal=assess([trial()])),
+            "0/1": dict(normal=assess([trial(), trial()])),
+            "0/2": dict(normal=assess([trial(), trial(0.62)])),
+            "0.125/0": dict(normal=assess([trial(0.62), trial()])),
+            "0.25/0": dict(normal=assess([trial(), trial()])),
+            "0.5/2": dict(normal=assess([trial(), trial()])),
+        }
+        r = robustness(metrics)["normal"]
+        self.assertEqual(r["shift_mm"], 0.0)
+        self.assertEqual(r["pitch_deg"], 1.0)

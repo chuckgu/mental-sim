@@ -26,7 +26,7 @@ from .wedge_pose import Mount
 from .wedge_study import ROOT, sites, windows
 
 PITCH = 0.2
-LIMIT = 1.0  # record gaps larger than this as a lower bound
+LIMIT = 2.0  # record gaps larger than this as a lower bound
 RIDGE = "medial"
 UPPER = "upper"
 LOWER = "lower"
