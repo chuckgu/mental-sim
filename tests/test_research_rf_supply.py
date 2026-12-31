@@ -150,3 +150,32 @@ class LowVoltage(TestCase):
         records = [dict(source=checkout) for _ in plan]
         with self.assertRaisesRegex(ValueError, "Mixed RF builds"):
             amendment(dict(prior_count=0, base_replay=None, rows=records), plan)
+
+    def test_completed_trials_must_not_mix_limited_solver_versions(self):
+        from scripts.research.rf_reconcile import (
+            AMENDED_SOURCE,
+            COMMAND_SOURCE,
+            amendment,
+        )
+        from scripts.research.rf_study import design
+
+        plan = list(design())
+        rows = [dict(source=COMMAND_SOURCE) for c in plan]
+        packet = dict(prior_count=0, rows=rows, base_replay=None)
+        self.assertEqual(amendment(packet, plan, COMMAND_SOURCE), 0)
+        rows[-1]["source"] = AMENDED_SOURCE
+        for src in (AMENDED_SOURCE, COMMAND_SOURCE):
+            with self.assertRaisesRegex(ValueError, "Mixed RF builds"):
+                amendment(packet, plan, src)
+
+    def test_lower_command_refreshes_the_current_reference_without_an_off_step(self):
+        from tests.test_research_rf_exchange import setup, advance
+
+        t = setup(depth=0.88)
+        advance(t, 40)
+        drive = t.drive.electrical
+        self.assertAlmostEqual(drive.reference, 1 / (drive.h * 451.25))
+        advance(t, 20)
+        self.assertAlmostEqual(drive.reference, 1 / (drive.h * 902.5))
+        self.assertEqual(t.evaluations, 2)
+        self.assertEqual(t.pulses, 1)

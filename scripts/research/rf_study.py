@@ -27,7 +27,7 @@ from .occult_fit import frozen
 from .wash_runner import digest
 from .laminotomy_study import sources
 
-PROTOCOL = "submerged-release/1-190V"
+PROTOCOL = "submerged-release/1-190V-command-reference"
 PRIOR_SOURCE = "2fecc1abe0f5cd9c5d268cd9c0f8474cb5bdf8e1d4c3f1d0fae00cb4e139a2c7"
 PRIOR_DIGEST = "cf3c37c99143b853ad76633ce6484d62a816f1560096f0a8863c621c9038db31"
 PRIOR_COUNT = 19

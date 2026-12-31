@@ -98,12 +98,10 @@ struct Level {
         return s;
     }
 
-    int solve(const Vec& b, Vec& x) {
+    int solve(const Vec& b, Vec& x, double ref) {
         Vec d(len), ad(len);
         double norm=residual(b,x,res);
         double last=0, target=0;
-        double best=1e-8;
-        int stale=0;
         for (int n=0; n<4000; ++n) {
             if(n==0 || norm<=target) {
                 // Verify using a freshly evaluated residual. A warm start
@@ -111,8 +109,11 @@ struct Level {
                 double current=0;
                 for(int p=sx;p<end;++p) current+=b[p]*(1.0-x[p]);
                 if(n) norm=residual(b,x,res);
-                if(current>0 && norm<=1e-9*current) return n;
-                target=std::max(current,0.0)*1e-9;
+                // I for one volt omits the common pitch. With peak voltage
+                // limited, the same current defect costs a smaller fraction
+                // of the requested watts. Keep the original scale below the limit.
+                target=std::max(current,ref)*1e-9;
+                if(current>0 && norm<=target) return n;
                 last=0;
             }
             precondition(res,sol);
@@ -134,28 +135,6 @@ struct Level {
                 norm+=std::abs(res[p]);
             }
             if(!std::isfinite(norm)) return -3;
-            // Sample the entire last 1% of the iteration budget, not only
-            // restart iterations. The two sets can alternate near roundoff.
-            if(n>=3960) {
-                double current=0;
-                for(int p=sx;p<end;++p) current+=b[p]*(1.-x[p]);
-                double full=residual(b,x,ad);
-                if(current>0 && full<1e-8*current) {
-                    double ratio=full/current;
-                    if(ratio<best) { best=ratio; stale=0; }
-                    else ++stale;
-                } else stale=0;
-            }
-        }
-        // A dry contact can reduce the physical current until rounding
-        // in the voltage differences dominates. At the iteration limit,
-        // reject a still-improving solve or one outside the plateau bound.
-        if(stale>=3) {
-            double current=0;
-            for(int p=sx;p<end;++p) current+=b[p]*(1.-x[p]);
-            norm=residual(b,x,res);
-            if(current>0 && norm<1e-8*current && norm/current>=best)
-                return 4000;
         }
         return -4;
     }
@@ -168,8 +147,10 @@ double edge(double a,double b) {
 
 extern "C" int solve_rf(int nx,int ny,int nz,const double* sigma,
                         const signed char* plus,const signed char* minus,
-                        double* potential,double* heat,double* result) noexcept {
-    if(nx<=0 || ny<=0 || nz<=0 || nx>256 || ny>256 || nz>256) return -1;
+                        double* potential,double* heat,double* result,
+                        double ref) noexcept {
+    if(nx<=0 || ny<=0 || nz<=0 || nx>256 || ny>256 || nz>256
+       || !(ref>=0 && std::isfinite(ref))) return -1;
     try {
         Level a(nx,ny,nz);
         Vec b(a.len), x(a.len);
@@ -186,7 +167,7 @@ extern "C" int solve_rf(int nx,int ny,int nz,const double* sigma,
             if(k+1<nz) a.gz[p]=edge(s,sigma[q+1]);
         }
         a.assemble();
-        int iterations=a.solve(b,x);
+        int iterations=a.solve(b,x,ref);
         if(iterations<0) return iterations;
         double pos=0, neg=0, power=0, imbalance=0;
         for(int i=0;i<nx;++i) for(int j=0;j<ny;++j) for(int k=0;k<nz;++k) {

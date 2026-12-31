@@ -65,3 +65,99 @@ class Stencil(TestCase):
         for q in (sigma[:1], -sigma, sigma + 1):
             with self.assertRaises(ValueError):
                 Native(ref).solve(q)
+
+    def test_resistive_end_layer_preserves_series_current_and_local_heat(self):
+        # Manufactured conditioning problem, not a tissue conductivity.
+        poles = np.zeros((7, 1, 1), np.int8)
+        poles[0], poles[-1] = 1, -1
+        s = (poles == 0).astype(float)
+        s[-2] = 1e-9
+        length = 0.25e-3
+        parts = 1 / (s[1:-1, 0, 0] * length)
+        expected = parts / parts.sum()
+        x = 1 - (np.cumsum(parts) - parts / 2) / parts.sum()
+        for sign in (1, -1):
+            backend = Native(Conductor(s > 0, poles * sign, 0.25))
+            for scale in (1, 0.5):
+                out = backend.solve(s * scale)
+                self.assertLess(out.error, 1e-7)
+                self.assertAlmostEqual(
+                    out.impedance_ohm / (parts.sum() / scale), 1, places=8
+                )
+                np.testing.assert_allclose(
+                    out.fractions[1:-1, 0, 0], expected, rtol=1e-7
+                )
+                np.testing.assert_allclose(
+                    backend.previous[1:-1, 0, 0], x if sign == 1 else 1 - x, atol=1e-10
+                )
+                self.assertFalse(backend.previous[~backend.active].any())
+
+    def test_only_iteration_exhaustion_can_retry_and_only_once(self):
+        from unittest.mock import patch
+
+        poles = np.zeros((5, 1, 1), np.int8)
+        poles[0], poles[-1] = 1, -1
+        s = (poles == 0).astype(float)
+        backend = Native(Conductor(s > 0, poles, 0.25))
+        for status in (-1, -2, -3, -4, -5, -6):
+            with patch("drillbench.studio.rf_fast.library") as kernel:
+                kernel.return_value.return_value = status
+                with self.assertRaises(ArithmeticError):
+                    backend.solve(s)
+                self.assertEqual(
+                    kernel.return_value.call_count, 2 if status == -4 else 1
+                )
+                self.assertFalse(backend.previous.any())
+
+    def test_generator_reference_changes_only_the_limited_regime(self):
+        # For one square cell per layer R = sum(1/sigma) / pitch in metres.
+        poles = np.zeros((7, 1, 1), np.int8)
+        poles[0], poles[-1] = 1, -1
+        s = (poles == 0).astype(float) * 100
+        ref = Conductor(s > 0, poles, 0.25)
+        old = Native(ref).solve(s)
+        powered = Native(ref)
+        powered.set_power_reference(20, 190)
+        self.assertAlmostEqual(powered.reference, 1 / (0.00025 * 902.5))
+        field = powered.solve(s)
+        self.assertEqual(field.impedance_ohm, old.impedance_ohm)
+        self.assertEqual(field.iterations, old.iterations)
+        self.assertEqual(field.error, old.error)
+        np.testing.assert_array_equal(field.fractions, old.fractions)
+        # 400 kohm on the dry side. Solving in this convention leaves a
+        # larger relative nodal residual than the one governing the power.
+        s[-2] = 0.01
+        field = powered.solve(s)
+        self.assertAlmostEqual(field.impedance_ohm / (400000 + 4 * 40), 1, places=6)
+        self.assertLess(field.error, 1e-7)
+        self.assertAlmostEqual(
+            field.error, powered.raw_error * 902.5 / field.impedance_ohm, places=14
+        )
+        self.assertFalse(powered.complement)
+        self.assertFalse(powered.retried)
+        powered.set_power_reference(40, 190)
+        self.assertAlmostEqual(powered.reference, 1 / (0.00025 * 451.25))
+        for watts, v in [
+            (0, 190),
+            (-1, 190),
+            (20, 0),
+            (float("nan"), 190),
+            (40, float("inf")),
+        ]:
+            with self.assertRaises(ValueError):
+                powered.set_power_reference(watts, v)
+
+    def test_driven_solver_cannot_switch_gauge_on_rejection(self):
+        from unittest.mock import patch
+
+        poles = np.zeros((5, 1, 1), np.int8)
+        poles[0], poles[-1] = 1, -1
+        s = (poles == 0).astype(float)
+        current = Native(Conductor(s > 0, poles, 0.25))
+        current.set_power_reference(20, 190)
+        with patch("drillbench.studio.rf_fast.library") as kernel:
+            kernel.return_value.return_value = -4
+            with self.assertRaisesRegex(ArithmeticError, "status -4"):
+                current.solve(s)
+            self.assertEqual(kernel.return_value.call_count, 1)
+            self.assertEqual(kernel.return_value.call_args.args[-1], current.reference)

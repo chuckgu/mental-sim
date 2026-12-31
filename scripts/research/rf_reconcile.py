@@ -19,6 +19,9 @@ SOURCE = "2fecc1abe0f5cd9c5d268cd9c0f8474cb5bdf8e1d4c3f1d0fae00cb4e139a2c7"
 # Public tree 3b9882a. The launch directory has two untracked display
 # helpers reachable through a deferred import. Its digest is rejected.
 AMENDED_SOURCE = "154899a5f15050d49a4ad720a73b4b6ea9ae9a53016f8a5c9a3e97f16e109aaa"
+# Charged intervals use the current at saturation as the lower bound on
+# the convergence scale. Never mix the two limited-generator revisions.
+COMMAND_SOURCE = "ef479c6b7c949629072906bc1a5b86c1c97ae921a34b5cc58eed357ba3d6bb13"
 EPS = 1.0e-9
 
 
@@ -117,14 +120,15 @@ def supply_energy(pulses, supply, *, at_s=math.inf):
     return delivered
 
 
-def amendment(bundle, plan):
+def amendment(bundle, plan, source=AMENDED_SOURCE):
     """Either one limited build or exactly the preserved, unaffected prefix."""
+    require(source in (AMENDED_SOURCE, COMMAND_SOURCE), "Unrecognized RF source")
     n = bundle["prior_count"]
     records = bundle["rows"]
     require(type(n) is int and n in (0, 19), "Wrong amendment boundary")
     for index, row in enumerate(records):
         require(
-            row["source"] == (SOURCE if index < n else AMENDED_SOURCE),
+            row["source"] == (SOURCE if index < n else source),
             "Mixed RF builds",
         )
     if not n:
@@ -342,6 +346,21 @@ def check(c, row, profile, folder=None):
         e = z["energy"]
         h = z["hydraulics"]
         amp = z["current"]
+        if profile["source"] == COMMAND_SOURCE:
+            raw = amp["current_relative_error"]
+            require(
+                math.isfinite(raw) and 0 <= amp["error"] <= raw, "Current diagnostics"
+            )
+            same(raw, d["current"]["current_relative_error"], "Current after cooling")
+            if not row["supply"]["limited"]:
+                same(raw, amp["error"], "Unexpected change of error scale")
+            else:
+                maximum = row["supply"]["max_ohm"]
+                ref = 190**2 / (2 * c.watts)
+                require(
+                    raw <= amp["error"] * maximum / ref + 1e-15,
+                    "Current outside command bound",
+                )
         same(z["thermal_s"], time_s, "Cooling clock")
         same(h["time_s"], time_s + 3.5, "Preparation time")
         same(
@@ -403,9 +422,14 @@ def reconcile(bundle, folder=None, before_limit=None):
     )
     prior = dict(profile, source=SOURCE, protocol=expected["protocol"])
     prefix = 0
-    if profile["source"] == AMENDED_SOURCE:
-        expected.update(protocol="submerged-release/1-190V", source=AMENDED_SOURCE)
-        prefix = amendment(bundle, plan)
+    versions = {
+        AMENDED_SOURCE: "submerged-release/1-190V",
+        COMMAND_SOURCE: "submerged-release/1-190V-command-reference",
+    }
+    source = profile["source"]
+    if source in versions:
+        expected.update(protocol=versions[source], source=source)
+        prefix = amendment(bundle, plan, source)
         require(all(row.get("supply") for row in rows), "Missing supply record")
     else:
         require(
@@ -426,7 +450,7 @@ def reconcile(bundle, folder=None, before_limit=None):
         key = bundle["base_replay"]
         require(all(replay[k] == v for k, v in key.items()), "Changed replay histories")
         rerun = {k: v for k, v in replay.items() if k not in ("trace", "updates")}
-        rerun.update(supply=rows[0]["supply"], source=AMENDED_SOURCE)
+        rerun.update(supply=rows[0]["supply"], source=source)
         check(plan[0], rerun, profile, folder)
     errors = {}
     for i, (c, row) in enumerate(zip(plan, rows, strict=True)):

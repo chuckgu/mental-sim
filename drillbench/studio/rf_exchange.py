@@ -55,7 +55,7 @@ class Electrical(Folding):
         self.portions = np.zeros_like(self.by_material)
         self.on = False
         self.history = []
-        self.plateaus = 0
+        self.request_w = self.raw_error = 0.0
 
     def attach(self, patch):
         super().attach(patch)
@@ -95,6 +95,8 @@ class Electrical(Folding):
             raise FloatingPointError("Invalid blood composition in RF solve")
         blood = np.pad(c, ((0, 0), (0, 0), (self.pad, 0)))
         events = d.events
+        if isinstance(d, NativeDrive):
+            d.electrical.set_power_reference(self.request_w, PEAK_V)
         status = d.update(
             self.at_s,
             p.sample(q.temperature.numpy()),
@@ -114,7 +116,9 @@ class Electrical(Folding):
         q.has_source = True
         self.error = max(self.error, status.error)
         self.last_ohm = status.impedance_ohm
-        self.plateaus += int(status.iterations == 4000)
+        self.raw_error = max(
+            self.raw_error, getattr(d.electrical, "raw_error", status.error)
+        )
         self.events += d.events - events
         self.evaluations += 1
         if self.first is None:
@@ -128,6 +132,10 @@ class Electrical(Folding):
         super()._excite(power_w)
         if power_w:
             d = self.drive
+            if self.on and self.request_w != power_w and d is not None:
+                # Reducing the command can require a stricter current solve.
+                d.clock.reset()
+            self.request_w = power_w
             if (
                 d is None
                 or d.clock.due(self.at_s, "on", False)
@@ -161,7 +169,7 @@ class Electrical(Folding):
             raise ArithmeticError("Power allocation drift")
         return dict(
             evaluations=self.evaluations,
-            plateau_solves=self.plateaus,
+            current_relative_error=self.raw_error,
             events=self.events,
             pulses=self.pulses,
             electrical_pitch_mm=self.field.dx / self.factor,
