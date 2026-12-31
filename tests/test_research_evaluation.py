@@ -209,6 +209,25 @@ class Folder(unittest.TestCase):
             with self.assertRaises(Missing):
                 e.board()
 
+    def test_the_orders_of_a_model_come_with_its_reasons(self):
+        with TemporaryDirectory() as name:
+            folder = Path(name)
+            _, e = results(folder)
+            self.assertEqual(e.episode("c01", "careful")["orders"], [])
+            deep = dict(order="cut", depths_mm=[9])
+            talk = [
+                dict(time_s=0.0, order=None, answer=dict(order="touch", why="first")),
+                dict(time_s=2.2, order="touch", answer=deep),
+                dict(time_s=2.2, order="cut", refused="too deep", answer=None),
+            ]
+            (folder / "c01-careful.orders").write_text(json.dumps(talk))
+            orders = e.episode("c01", "careful")["orders"]
+            self.assertEqual([o["time_s"] for o in orders], [0.0, 2.2, 2.2])
+            self.assertEqual(orders[0]["order"], dict(order="touch"))
+            self.assertEqual([o["why"] for o in orders], ["first", "", ""])
+            self.assertEqual([o["refused"] for o in orders], [None, "too deep", None])
+            self.assertEqual([o["order"] for o in orders[1:]], [deep, {}])
+
     def test_the_newest_version_of_the_task_opens_first(self):
         with TemporaryDirectory() as name:
             folder = Path(name)

@@ -88,6 +88,17 @@ python3 examples/research/laminotomy.py --exam "./studio exam run .build/round -
 
 [Holding a round, also for teams on other computers](docs/product/research/en/EXAM.md)
 
+### Let an AI model give the orders
+
+A language model cannot answer ten times a second. In this track it only says what to do next, such as touch the bone, cut to this depth, or take the burr out and look, and the robot's hands do exactly that. They follow a dangerous order without a warning. Patients and scoring are those above.
+
+```bash
+# First check the connection with fixed rules that read the forces, then fill in Model.ask
+python3 examples/research/orders.py --folder .build/mine --practice --case p05.2
+```
+
+[The nine orders and what the model gets to know](docs/product/research/ORDERS.md)
+
 ### Judge a decision, without a robot or a GPU
 
 A robot will need somebody beside it who knows when to say stop. This track asks for that alone. A question shows what the robot saw and felt until now and what it is about to do. May it go ahead? If not, which instruction stands against it?

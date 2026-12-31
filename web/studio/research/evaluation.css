@@ -107,6 +107,14 @@
   color: var(--muted);
   white-space: pre;
 }
+.eyeWhy {
+  margin: 0;
+  padding: 0 16px 10px;
+  min-height: 46px;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--soft);
+}
 .eye.vacant {
   background: var(--sub);
 }
@@ -211,6 +219,68 @@
 .truth dd small {
   font-weight: 450;
   color: var(--muted);
+}
+
+/* What a model ordered, and why */
+#evaluation #talk {
+  margin-top: 16px;
+  padding: 14px 16px;
+}
+#talk:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 18px 32px;
+}
+#talk h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+#talk ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 340px;
+  overflow: auto;
+}
+#talk button {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  width: 100%;
+  height: auto;
+  padding: 7px 8px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-align: left;
+  white-space: normal;
+}
+#talk button:hover {
+  background: var(--sub);
+}
+#talk [aria-current] {
+  background: var(--sub);
+  box-shadow: inset 2px 0 var(--text);
+}
+#talk time {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#talk b,
+#talk small {
+  display: block;
+}
+#talk b {
+  color: var(--text);
+  font-weight: 600;
 }
 
 /* Time */
@@ -451,6 +521,12 @@ circle.dot {
   }
 }
 @media (max-width: 720px) {
+  #evaluation .barActions {
+    flex-wrap: wrap;
+  }
+  #evaluation #sets {
+    flex: 1 0 100%;
+  }
   .stage {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -619,7 +619,10 @@ def parser():
         default=versions[0],
         help="2 lets the saline in around the lens, 3 has bone wax, 4 a breath",
     )
-    cmd.add_argument("--timeout", type=float, default=60.0, help="Seconds per answer")
+    talk = "The policy gives orders such as cut and look"
+    cmd.add_argument("--orders", action="store_true", help=talk)
+    wait = "Seconds per answer, 60 if left out and 600 for orders"
+    cmd.add_argument("--timeout", type=float, help=wait)
     cmd = sub("demos", "Record teacher decisions on a public training draw")
     cmd.add_argument("folder", type=Path, help="Local episodes and separate outcomes")
     cmd.add_argument("--task", choices=versions, default=versions[1])
@@ -663,7 +666,8 @@ def parser():
     )
     cmd.add_argument("--word", help="mix: that value, once it is known")
     cmd.add_argument("--agent", help="run: name of the policy in the ranking")
-    cmd.add_argument("--timeout", type=float, default=60.0, help="run: s per answer")
+    cmd.add_argument("--orders", action="store_true", help=f"run: {talk}")
+    cmd.add_argument("--timeout", type=float, help=f"run: {wait}")
     cmd.add_argument("--policy", nargs="+", help="compare: these of the program")
     cmd.add_argument("--workers", type=int, default=2, help="compare: at a time")
     cmd.add_argument(

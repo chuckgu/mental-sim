@@ -57,6 +57,9 @@ command="/srv/drillbench/studio exam run /srv/round --agent lab-v1",restrict ssh
 - 참가자는 정책이 받는 값과 끝난 이유(`report`, `tissue_contact` 등)만 안다. 판정은
   시험을 연 뒤에 나온다.
 
+- AI 모델처럼 0.1초마다 답할 수 없는 참가자는 `exam run`에 `--orders`를 붙인다. [다음에 할
+  일만 지시하면](ORDERS.md) 로봇의 손이 움직인다. 네 판 모두에서 된다.
+
 ## 순위
 
 **점수 = (성공한 환자 − 해를 입은 환자) ÷ 전체 환자.** 모두 넘기면 0이고, 모두 해치면

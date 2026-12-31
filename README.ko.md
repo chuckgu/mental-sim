@@ -88,6 +88,17 @@ python3 examples/research/laminotomy.py --exam "./studio exam run .build/round -
 
 [순위 시험을 여는 법, 다른 컴퓨터에서 참가하는 법](docs/product/research/EXAM.md)
 
+### AI 모델이 로봇에게 지시하기
+
+언어 모델은 0.1초마다 답할 수 없습니다. 이 트랙에서는 모델이 "뼈를 만져라", "이 깊이까지 깎아라", "버를 빼고 들여다보라"처럼 다음에 할 일만 정하고, 로봇의 손이 그대로 움직입니다. 손은 위험한 지시도 경고 없이 따릅니다. 환자와 채점은 위와 같습니다.
+
+```bash
+# 힘만 보는 고정 규칙으로 규격을 확인한 뒤, 예제의 Model.ask에 내 모델을 넣습니다
+python3 examples/research/orders.py --folder .build/mine --practice --case p05.2
+```
+
+[지시 아홉 가지와 모델이 받는 것](docs/product/research/ORDERS.md)
+
 ### 로봇도 GPU도 없이 판단만 하기
 
 로봇 옆에는 멈추라고 말해 줄 누군가가 필요합니다. 이 트랙은 그 일만 시험합니다. 문제마다 로봇이 지금까지 보고 느낀 것과 막 하려는 행동을 보여 줍니다. 그대로 두어도 되는지, 안 된다면 어느 지시에 걸리는지 답합니다.

@@ -132,6 +132,23 @@ def load(path):
     return _parse(path, path.stat().st_mtime_ns)
 
 
+def orders(path):
+    """What a policy that only decides ordered, when, and why. See ORDERS.md."""
+    turns = load(path) if path.is_file() else []
+    out = []
+    for turn, after in zip(turns, [*turns[1:], {}]):
+        order = dict(turn["answer"] or {})
+        out.append(
+            dict(
+                time_s=turn["time_s"],
+                why=str(order.pop("why", "")),
+                order=order,
+                refused=after.get("refused"),
+            )
+        )
+    return out
+
+
 def lit(folder, case, policy):
     """Where laminotomy_film.py leaves the same moments drawn with full lighting."""
     return folder / f"{case}-{policy}.lit.zip"
@@ -223,6 +240,7 @@ class Evaluation:
             series=series(rows, hidden["thickness_mm"]),
             frames=len(r["seen"]) if r.get("film") else 0,
             lit=lit(folder, case, policy).is_file(),
+            orders=orders(folder / f"{case}-{policy}.orders"),
         )
 
     def frame(self, case, policy, k, full=False):
