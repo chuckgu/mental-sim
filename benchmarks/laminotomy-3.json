@@ -70,6 +70,36 @@
     "c09.3-force",
     "c09.3-tells"
    ]
+  },
+  {
+   "profile": {
+    "task": "l4-laminotomy/3",
+    "code": "aa1779cb92146eaa81cc9ede06113dac6c986d65485f0d07e7476f9b68fa2ad9",
+    "limits": {
+     "clear": 0.6,
+     "film": 0.14,
+     "open": 0.91,
+     "wide": 0.57,
+     "covered": 1.0,
+     "yellow": 0.3,
+     "share": 0.3,
+     "dry": 0.53,
+     "wet": 0.76
+    },
+    "warp": "1.13.0",
+    "device": "NVIDIA GB10"
+   },
+   "episodes": [
+    "c01.3-around",
+    "c01.3-force",
+    "c02.3-careful",
+    "c03.3-no_need",
+    "c08.3-careful",
+    "c10.3-careful",
+    "c11.3-careful",
+    "c13.3-no_wash",
+    "c15.3-around"
+   ]
   }
  ],
  "older": {

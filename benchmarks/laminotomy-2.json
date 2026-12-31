@@ -14205,6 +14205,30 @@
     "c02.2-careful",
     "c10.2-careful"
    ]
+  },
+  {
+   "profile": {
+    "task": "l4-laminotomy/2",
+    "code": "aa1779cb92146eaa81cc9ede06113dac6c986d65485f0d07e7476f9b68fa2ad9",
+    "limits": {
+     "clear": 0.6,
+     "film": 0.14,
+     "open": 0.91,
+     "wide": 0.57,
+     "covered": 1.0,
+     "yellow": 0.3,
+     "share": 0.3,
+     "dry": 0.53,
+     "wet": 0.76
+    },
+    "warp": "1.13.0",
+    "device": "NVIDIA GB10"
+   },
+   "episodes": [
+    "c01.2-force",
+    "c02.2-careful",
+    "c10.2-careful"
+   ]
   }
  ]
 }
