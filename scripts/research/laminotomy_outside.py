@@ -47,13 +47,14 @@ VEINS = (
     *((3, 11, 80.0), (-1, 8, 100.0), (5, 6, 140.0), (0, 9, 60.0), (-3, 10, 120.0)),
 )
 # Version 4 only. Size of the breath, period, where in it the robot begins, what
-# holds the bone, and when the marker gets lost.
+# holds the bone, and when the marker gets lost. They reach a little further than
+# the levels of the evaluation.
 BREATHS = (
-    *((0.5, 4.8, 0.05, 7.0, "never"), (0.9, 5.3, 0.80, 7.0, "thin")),
+    *((0.5, 4.8, 0.05, 7.0, "never"), (1.3, 5.3, 0.80, 4.0, "thin")),
     *((1.3, 4.8, 0.55, 11.0, "open"), (0.5, 5.3, 0.30, 11.0, "thin")),
-    *((0.9, 4.8, 0.05, 7.0, "open"), (1.3, 5.3, 0.80, 7.0, "never")),
-    *((0.5, 4.8, 0.55, 11.0, "never"), (0.9, 5.3, 0.30, 11.0, "open")),
-    *((1.3, 4.8, 0.05, 7.0, "thin"), (0.5, 5.3, 0.80, 7.0, "never")),
+    *((0.9, 4.8, 0.05, 7.0, "open"), (0.9, 5.3, 0.80, 7.0, "never")),
+    *((0.5, 4.8, 0.55, 11.0, "never"), (1.7, 5.3, 0.30, 4.0, "open")),
+    *((1.7, 4.8, 0.05, 4.0, "thin"), (0.9, 5.3, 0.80, 7.0, "never")),
 )
 
 

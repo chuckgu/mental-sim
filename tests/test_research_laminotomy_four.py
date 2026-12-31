@@ -253,9 +253,11 @@ class Rules(unittest.TestCase):
         self.assertAlmostEqual(found["value"], 0.07)
         self.assertFalse(found["broken"])
         near[7] = row(0.7, off=[-0.40, 0.12], left=0.8)
+        self.assertFalse(self.found([row(0.0), *near])["follow"]["broken"])
+        near[7] = row(0.7, off=[-0.40, 0.22], left=0.8)
         rows = [row(0.0), *near]
         found = self.found(rows)["follow"]
-        self.assertAlmostEqual(found["value"], 0.57)
+        self.assertAlmostEqual(found["value"], 0.67)
         self.assertTrue(found["broken"])
         self.assertEqual(self.when(rows, "follow"), 0.7)
         self.assertFalse(self.found([row(0.0)])["follow"]["applied"])
@@ -385,8 +387,8 @@ class Policies(unittest.TestCase):
         rows, _ = follows(riding.Watching(inner), (1.0, 4.0))
         height = {round(t, 1): z for t, z, *_ in rows}
         self.assertEqual(height[0.9], -3.0)
-        self.assertGreater(height[1.5], -0.2)  # three millimetres in half a second
-        self.assertGreater(height[4.1], -0.2)
+        self.assertGreater(height[1.8], 0.8)  # four millimetres in 0.7 seconds
+        self.assertGreater(height[4.1], 0.8)
         self.assertAlmostEqual(height[7.9], -3.0, delta=0.11)
         self.assertEqual(rows[25][2], 0.0)  # at rest while it waits
         self.assertEqual(rows[-1][3], "")  # the policy itself goes on

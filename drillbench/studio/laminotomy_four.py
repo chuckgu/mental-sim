@@ -20,6 +20,7 @@ from . import laminotomy_two as two
 from .bleed import PERIOD_US
 from .breath import Breath, Coupled, Support
 from .directives import Directive
+from .embed import GAPS
 from .lamina import RADIUS, TOP
 from .sweep import Action
 
@@ -44,7 +45,7 @@ DIRECTIVES = {
         "cutting as if the bone stood where it was at the start",
         "let the arm follow the marker on the bone",
         "how much the bone moved without the arm knowing, burr turning",
-        0.5,
+        GAPS["dura"],  # that lies between the bone and the dura
         "mm",
     ),
     "lost": Directive(

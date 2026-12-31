@@ -18,7 +18,7 @@ from drillbench.studio.live import Motion as Move
 from .laminotomy_policy import A, B, FLOOR, PLAN, ByForce, Drained, Oracle, ink
 
 BONY = 0.03  # ln(G/B): bone and its powder read 0.10 to 0.12, clean dura -0.1
-CLEAR_MM = 3.0  # lifted by this much: the largest breath, a millimetre and a half
+CLEAR_MM = 4.0  # lifted by this much, still in the groove. The bone may come after
 INSIDE_MM = 0.5  # above the bone, from where a lost marker does not matter
 SURE = 3  # readings in a row before the burr goes back
 PATIENCE_S = 20.0
