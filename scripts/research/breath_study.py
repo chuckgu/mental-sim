@@ -14,8 +14,9 @@ import numpy as np
 from drillbench.studio.breath import Breath, Coupled, Marker, Support
 from drillbench.studio.branch import Moment
 from drillbench.studio.lamina import RADIUS, TOP
+from drillbench.studio.laminotomies import version
 from drillbench.studio.laminotomy import PLAN, Report
-from drillbench.studio.laminotomy_two import TASK, version
+from drillbench.studio.laminotomy_two import TASK
 from drillbench.studio.live import Machine
 from drillbench.studio.sweep import Action
 from .laminotomy_limits import Bare
