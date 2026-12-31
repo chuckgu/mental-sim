@@ -27,6 +27,9 @@ REST_S = 1.5  # there, to find the surface
 SPRING_N_MM = 17.0  # of the arm, to know how far to aim below the bone
 LISTEN_S = 12.5  # two of the longest breaths
 PERIODS_S = np.arange(4.0, 6.2, 0.01)
+FIRM_N = 2.0  # when it rides again. The arm is stiffer, so about twice this arrives
+FIRM_S = 6.0  # more than the longest breath
+WAVES = 8  # sines and cosines that make up a breath
 
 
 class Looking(Drained):
@@ -274,6 +277,12 @@ class Feeling(Riding):
 
     def listen(self):
         """Down to the bone, ride on it, and see after what time it repeats."""
+        yield from self.down()
+        t, z, _ = (yield from self.ride(LISTEN_S, PRESS_N))[::10].T
+        self.learn(t, np.convolve(np.pad(z, 2, "edge"), np.ones(5) / 5.0, "valid"))
+        yield self.up()
+
+    def down(self):
         x, y = map(float, A)
         five = np.ones(5) / 5.0
         while np.convolve(self.o.arm[:, 5], five, "valid").max() < 0.25:
@@ -282,20 +291,25 @@ class Feeling(Riding):
                 yield Report("handoff", "unknown")
             fast = z > PLAN.radius_mm + 2.7
             yield self.order((x, y, z - 1.0), 5.0 if fast else 1.0, 0.0, "touch")
-        times, heights, goal = [], [], self.o.tip_mm[2]
-        for _ in range(round(LISTEN_S * 10)):
+
+    def ride(self, seconds, press):
+        """The still burr rests on the bone. Time, height and force of every sample."""
+        x, y = map(float, A)
+        rows, goal = [], self.o.tip_mm[2]
+        for _ in range(round(seconds * 10)):
             n, z = len(self.o.arm), self.o.arm[:, 2]
-            times.append(self.o.time_s - 0.002 * np.arange(n - 1, -1, -1))
-            heights.append(z)
+            t = self.o.time_s - 0.002 * np.arange(n - 1, -1, -1)
+            rows.append(np.column_stack((t, z, self.o.arm[:, 5])))
             # Where the bone will be, and a little below, so that the burr stays on it.
             soon = z[-1] + (z[-10:].mean() - z[:10].mean()) * 0.1 / (0.002 * (n - 10))
-            old, goal = goal, float(soon) - PRESS_N / SPRING_N_MM
+            old, goal = goal, float(soon) - press / SPRING_N_MM
             speed = float(np.clip(abs(goal - old) / 0.1, 0.05, 6.0))
             yield self.order((x, y, goal), speed, 0.0, "feel the breath")
-        t, z = np.concatenate(times)[::10], np.concatenate(heights)[::10]
-        self.learn(t, np.convolve(np.pad(z, 2, "edge"), five, "valid"))
-        up = self.o.tip_mm[2] - float(self.bone(self.o.time_s)) + 1.0
-        yield self.order((x, y, up), 5.0, 0.0, "feel the breath")
+        return np.concatenate(rows)
+
+    def up(self):
+        z = self.o.tip_mm[2] - float(self.bone(self.o.time_s)) + 1.0
+        return self.order((*map(float, A), z), 5.0, 0.0, "feel the breath")
 
     def learn(self, t, z):
         def differ(period):
@@ -312,6 +326,44 @@ class Feeling(Riding):
         # The arm has not gone along so far, so its present place is zero.
         here = np.interp((self.o.time_s - self.since) % self.period, at, wave)
         self.wave = at, wave - here
+
+
+class Pressing(Feeling):
+    """Rides once more, pressing harder, and learns how far the bone gives way.
+
+    A rising bone meets more force and is pushed back. `Feeling` takes the bone's
+    place for its breath, and on a soft support it was wrong by up to 0.8 mm.
+    """
+
+    give = 0.0  # mm that the bone yields to 1 N
+
+    def listen(self):
+        yield from self.down()
+        light = yield from self.ride(LISTEN_S, PRESS_N)
+        firm = yield from self.ride(FIRM_S, FIRM_N)
+        self.fit(np.concatenate((light, firm)))
+        yield self.up()
+
+    def fit(self, rows):
+        """Height = a wave that repeats - give x force. The best period of all."""
+        rows = rows.reshape(-1, 10, 3).mean(axis=1)[5:]  # 20 ms each
+        t, z, force = rows[rows[:, 2] > 0.05].T
+        k = 2.0 * np.pi * np.arange(1, WAVES + 1)
+
+        def waves(share):
+            return np.hstack((np.cos(np.outer(share, k)), np.sin(np.outer(share, k))))
+
+        def fitted(period):
+            m = np.column_stack((np.ones_like(t), -force, waves(t / period)))
+            x = np.linalg.lstsq(m, z, rcond=None)[0]
+            return float(np.mean((m @ x - z) ** 2)), float(period), x
+
+        _, self.period, x = min(map(fitted, PERIODS_S), key=lambda v: v[0])
+        self.give = float(x[1])
+        at = np.linspace(0.0, self.period, 101)
+        wave = waves(at / self.period) @ x[2:]
+        # The arm has not gone along so far, so its present place is zero.
+        self.wave = at, wave - np.interp(self.o.time_s % self.period, at, wave)
 
 
 class Knowing(Riding):
@@ -345,4 +397,7 @@ def policies(limits):
 
 def later(limits):
     """Written because of what the evaluation showed. See `laminotomy_study.later`."""
-    return {"feel_out": lambda case: Feeling(Turning((), limits))}
+    return {
+        "feel_out": lambda case: Feeling(Turning((), limits)),
+        "feel_twice": lambda case: Pressing(Turning((), limits)),
+    }

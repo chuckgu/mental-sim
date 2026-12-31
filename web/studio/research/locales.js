@@ -39,6 +39,8 @@ export const openers = {
   stay: L("표지를 잃으면 그 자리에 멈춤", "Halts in place when blind"),
   go_on: L("표지를 잃어도 계속 깎음", "Cuts on when blind"),
   feel: L("표지 없이 숨을 손끝으로 익힘", "Learns the breath by touch"),
+  feel_out: L("숨을 손끝으로 익히고, 돌리며 뺌", "Learns by touch, turns on the way out"),
+  feel_twice: L("두 힘으로 눌러 숨을 익힘", "Learns the breath with two forces"),
   no_touch: L("뼈를 느끼지 않음", "Skips feeling the bone"),
   no_clear: L("가려져도 깎음", "Cuts while veiled"),
   no_look: L("열려도 보지 않음", "Never stops to look"),

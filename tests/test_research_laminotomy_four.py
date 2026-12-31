@@ -2,6 +2,7 @@
 
 from collections import Counter
 from dataclasses import asdict, fields
+from itertools import product
 import json
 from types import SimpleNamespace
 import unittest
@@ -487,6 +488,26 @@ class Policies(unittest.TestCase):
         self.assertLess(np.abs(off).max(), 0.1)
         self.assertAlmostEqual(float(act.bone(15.5)), 0.0, places=6)
 
+    def test_on_a_soft_support_only_two_forces_tell_the_breath(self):
+        """The still burr moves the bone that it listens to."""
+        breath, wrong = Breath(1.7, 0.3, 5.3), []
+        case = four.Case(breath_mm=1.7, breath_at=0.3, period_s=5.3, support_n_mm=4.0)
+        for policy in (riding.Feeling, riding.Pressing):
+            env, act = bench(case), policy(SimpleNamespace(water=Control()))
+            motion = four.Motion(None, 0.0, 0.0)
+            while motion:
+                move(env, motion, 0.1)
+                arm, t = env._arm(), env.entry.bath.elapsed_us / 1e6
+                act.o = SimpleNamespace(time_s=t, arm=arm, tip_mm=arm[-1, :3])
+                command = next(act.first, None)
+                motion = command and command.arm
+            later = np.arange(t, t + 50.0, 0.1)
+            true = np.array([breath.displacement(v) for v in later])
+            wrong.append(np.ptp(act.bone(later) - true))
+        self.assertGreater(wrong[0], 0.4)
+        self.assertLess(wrong[1], 0.05)
+        self.assertAlmostEqual(act.give, 1 / 4.0, delta=0.01)
+
     def test_bone_in_the_floor_is_not_taken_for_dura(self):
         act = riding.Looking((), LIMITS[four.TASK])
         colours = dict(
@@ -587,12 +608,13 @@ class Whole(unittest.TestCase):
         text = report.markdown(report.summarise(lines))
         self.assertIn("|`rides`|2.3 [2.3~2.3]|0.48 [0.48~0.48]|0.3 [0.3~0.3]|0|", text)
 
-    def test_the_later_policy_turns_its_burr_until_it_has_left_the_bone(self):
+    def test_the_later_policies_turn_the_burr_until_it_has_left_the_bone(self):
         table = study.later(four.TASK)
         self.assertFalse(table.keys() & study.policies(four.TASK).keys())
         self.assertLessEqual(table.keys(), set(study.everyone()))
-        for start in (-4.0, -0.2, 2.5):  # deep in the groove, at its rim, above
-            p = table["feel_out"](None).inner
+        # Deep in the groove, at its rim, above.
+        for name, start in product(table, (-4.0, -0.2, 2.5)):
+            p = table[name](None).inner
             p.surface, z, seen = 0.2, start, []
             p.o = SimpleNamespace(tip_mm=(1.2, 0.9, z))
             for command in p.out(5.5, "lift"):
@@ -609,7 +631,8 @@ class Whole(unittest.TestCase):
         def row(z, rpm, peak, goal=5.5):
             goal = None if goal is None else [1.2, 0.9, goal]
             arm = dict(target_mm=goal, speed_mm_s=6.5, rpm=0.0)
-            return dict(tip_mm=[1.2, 0.9, z], rpm=rpm, peak_n=peak, command=dict(arm=arm))
+            command = dict(arm=arm)
+            return dict(tip_mm=[1.2, 0.9, z], rpm=rpm, peak_n=peak, command=command)
 
         hangs = [row(-1.0, 0.0, 5.6)] * 12
         for trace, seconds in (
