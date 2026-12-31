@@ -5,6 +5,7 @@ lesion. The caller supplies an actual contact on the remaining solid.
 """
 
 from dataclasses import dataclass
+from functools import lru_cache
 import math
 
 import numpy as np
@@ -70,6 +71,44 @@ class Face:
         return (*q, self.axis)
 
 
+@lru_cache(maxsize=8192)
+def _face(cell, side):
+    return Face(cell, side)
+
+
+def _surface(stock, pos, r, faces):
+    """Oriented squares exposed to void, with no information on material."""
+    if faces is not None:
+        keys = tuple(dict.fromkeys(faces))
+        if not all(isinstance(q, Face) for q in keys):
+            raise TypeError("Expected geometric face candidates")
+        cells = np.array([q.cell for q in keys], dtype=int).reshape(-1, 3)
+        sides = np.array([q.side for q in keys], dtype=int)
+        if ((cells < 1) | (cells >= np.array(stock.shape) - 1)).any():
+            raise ValueError("Expected interior faces")
+        other = cells.copy()
+        other[np.arange(len(cells)), abs(sides) - 1] += np.sign(sides)
+        ok = stock[tuple(cells.T)] & ~stock[tuple(other.T)]
+        return cells[ok], sides[ok]
+
+    lo = np.maximum(np.ceil(pos - r - 0.5), 1).astype(int)
+    hi = np.minimum(np.floor(pos + r + 0.5) + 1, np.array(stock.shape) - 1).astype(int)
+    if (lo >= hi).any():
+        return np.empty((0, 3), int), np.empty(0, int)
+    region = tuple(slice(a, b) for a, b in zip(lo, hi, strict=True))
+    local = stock[region]
+    cells = []
+    sides = []
+    for d in range(3):
+        for step in (-1, 1):
+            outside = list(region)
+            outside[d] = slice(lo[d] + step, hi[d] + step)
+            coords = np.argwhere(local & ~stock[tuple(outside)])
+            cells.append(coords + lo)
+            sides.append(np.full(len(coords), step * (d + 1), dtype=int))
+    return np.concatenate(cells), np.concatenate(sides)
+
+
 class Film:
     """Sparse patches keyed by material, so changing a tool pose never erases wax.
 
@@ -86,6 +125,7 @@ class Film:
         n = max(1, round(box.pitch * 96))
         self._offset = ((np.arange(n) + 0.5) / n - 0.5) * box.pitch
         self._patches = {}
+        self._packed_version = -1
         self.version = 0
 
     def copy(self):
@@ -263,6 +303,87 @@ class Film:
             clock[mask] += ticks
             a[mask] = np.minimum(self._full, a[mask] + ticks)
         self.version += 1
+
+    def smear(self, stock, center_mm, radius_mm, dt_s, faces=None):
+        """Deposit from a ball held at this pose for dt_s, in fluid coordinates.
+
+        Optional faces are geometric candidates only. Exposure is checked
+        against current stock even if the candidates predate a new cut.
+        """
+        self._check(stock)
+        ticks = _ticks(dt_s)
+        center = np.asarray(center_mm, float)
+        if (
+            center.shape != (3,)
+            or not np.isfinite(center).all()
+            or not math.isfinite(radius_mm)
+            or radius_mm <= 0
+        ):
+            raise ValueError("Expected a finite burr centre and a positive radius")
+        h = self.box.pitch
+        reach = radius_mm + self.wax.max_mm
+        pos = (center - self.box.lower) / h + 0.5
+        cells, sides = _surface(stock, pos, reach / h, faces)
+        self.recut(stock)
+        if not len(sides):
+            self.lift()
+            return
+        axis = abs(sides) - 1
+        i = np.arange(len(axis))
+        gap = (cells - pos) * h
+        gap[i, axis] += np.sign(sides) * (0.5 * h)
+        normal = gap[i, axis]
+        # Select the facing side, then bound the squared tangential radius
+        # left on this face. Voxel corners inside the sphere have zero gap.
+        u = gap[i, (axis == 0).astype(int)]
+        v = gap[i, 2 - (axis == 2).astype(int)]
+        r2 = reach**2 - normal**2
+        keep = (sides * normal < 0) & (
+            r2
+            >= np.maximum(abs(u) - 0.5 * h, 0) ** 2
+            + np.maximum(abs(v) - 0.5 * h, 0) ** 2
+        )
+        x = (u[keep, None] + self._offset) ** 2
+        y = (v[keep, None] + self._offset) ** 2
+        inside = x[:, :, None] + y[:, None, :] <= r2[keep, None, None]
+        active = inside.any(axis=(1, 2))
+        keys = [
+            _face(tuple(cell), side)
+            for cell, side in zip(
+                cells[keep][active].tolist(), sides[keep][active].tolist(), strict=True
+            )
+        ]
+        self._deposit(keys, inside[active], ticks)
+
+    def _deposit(self, keys, mask, ticks):
+        # Keep the sparse patches as views of two packed banks. A single
+        # update then handles every subcell of every touched face. Rebuild
+        # on a cut, burst or manual press, never cache the contact geometry.
+        new = [q for q in keys if q not in self._patches]
+        used = len(self._patches) + len(new)
+        if not used:
+            return
+        if self._packed_version != self.version or used > self._bank.shape[1]:
+            n = len(self._offset)
+            self._bank = np.zeros((2, used + used // 2, n, n), np.int64)
+            self._index = {}
+            for j, (q, data) in enumerate(self._patches.items()):
+                self._bank[:, j] = data
+                self._patches[q] = self._bank[:, j]
+                self._index[q] = j
+        for q in new:
+            j = len(self._patches)
+            self._index[q] = j
+            self._patches[q] = self._bank[:, j]
+        amount, clock = self._bank[:, :used]
+        footprint = np.zeros(amount.shape, bool)
+        footprint[[self._index[q] for q in keys]] = mask
+        clock += ticks
+        clock *= footprint
+        np.add(amount, ticks, out=amount, where=footprint)
+        np.minimum(amount, self._full, out=amount)
+        self.version += 1
+        self._packed_version = self.version
 
     def lift(self):
         for _, clock in self._patches.values():
