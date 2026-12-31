@@ -1,0 +1,89 @@
+"""A dry electrode must not keep delivering the commanded power at any load."""
+
+from unittest import TestCase
+import math
+
+
+class LowVoltage(TestCase):
+    def test_voltage_is_peak_and_power_is_time_average(self):
+        from drillbench.studio.rf_exchange import delivered
+
+        self.assertEqual(delivered(0, None), 0)
+        self.assertEqual(delivered(40, 427.31), 40)
+        self.assertEqual(delivered(20, 902.5), 20)
+        self.assertEqual(delivered(40, 451.25), 40)
+        for w, r in [(20, 16570), (40, 902.5), (20, 10246), (10, 2849)]:
+            p = delivered(w, r)
+            self.assertLess(p, w)
+            self.assertAlmostEqual(math.sqrt(2 * p * r), 190.0)
+        for r in (None, 0, -1, math.inf, math.nan):
+            with self.assertRaises(ValueError):
+                delivered(20, r)
+
+    def test_high_load_intervals_and_pauses(self):
+        from scripts.research.rf_study import power_record, Case
+
+        c = Case("test", pattern="short", second=False)
+        t = [
+            (0.1, 0.1, 451.25, False),
+            (0.12, 0.1, 1805.0, True),
+            (0.14, 0.4, 1805.0, False),
+            (0.16, 0.1, 1805.0, False),
+            (0.18, 0.1, 1805.0, False),
+        ]
+        q = power_record(c, t, 0.16)
+        self.assertAlmostEqual(q["commanded_j"], 1.2)
+        self.assertAlmostEqual(q["delivered_j"], 0.8)
+        self.assertAlmostEqual(q["limited_s"], 0.04)
+        q = power_record(c, t, 11.0)
+        self.assertAlmostEqual(q["commanded_j"], 2.0)
+        self.assertAlmostEqual(q["delivered_j"], 1.2)
+        self.assertAlmostEqual(q["limited_s"], 0.08)
+        self.assertEqual(q["peak_v"], 190.0)
+        self.assertEqual(q["max_ohm"], 1805.0)
+        self.assertAlmostEqual(q["tissue_j"], 0.18)
+        q = power_record(Case("test", watts=0), [], 11.0)
+        self.assertEqual(q["delivered_j"], 0)
+        self.assertIsNone(q["max_ohm"])
+
+    def test_independent_voltage_integral(self):
+        from scripts.research.rf_reconcile import integrate
+
+        pulses = [(0.1, 0.14, 20)]
+        history = [(0.10, 0.4, 1805.0, False), (0.12, 0.1, 200.0, True)]
+        actual, heated, _ = integrate(pulses, history, peak_v=190)
+        self.assertAlmostEqual(actual, 0.6)
+        self.assertAlmostEqual(heated, 0.12)
+        self.assertAlmostEqual(integrate(pulses, history)[0], 0.8)
+
+    def test_voltage_ceiling_reaches_tissue_and_total_energy(self):
+        from tests.test_research_rf_exchange import setup, advance
+        from unittest.mock import patch
+        from drillbench.studio.rf_exchange import Electrical
+
+        original = Electrical._solve
+
+        def high_load(obj):
+            original(obj)
+            obj.last_ohm = 1805.0
+
+        with patch.object(Electrical, "_solve", high_load):
+            t = setup(depth=0.88)
+            advance(t, 20)
+            energy = t.report()
+            self.assertAlmostEqual(t.field.input_j, 0.01)
+            self.assertAlmostEqual(energy.tissue_j, t.fraction * 0.01)
+            self.assertAlmostEqual(t.by_material.sum(), 0.01)
+            self.assertLess(energy.relative, 1e-6)
+            self.assertAlmostEqual(t.audit()["last_ohm"], 1805.0)
+
+    def test_both_history_identifiers_must_match(self):
+        from scripts.research.rf_study import confirm
+
+        a = dict(trace_digest="trace", updates_digest="electrical", supply={})
+        self.assertEqual(
+            confirm(a, a), dict(trace_digest="trace", updates_digest="electrical")
+        )
+        for k in a:
+            with self.subTest(field=k), self.assertRaises(ValueError):
+                confirm(a, dict(a, **{k: "changed"}))

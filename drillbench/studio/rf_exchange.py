@@ -1,6 +1,7 @@
 """Electrical source for a moving, perfused window.
 
-The command supplies total watts only. Interface currents determine which
+The command requests watts. A peak-voltage ceiling bounds delivery, then
+interface currents determine which
 fraction of each interval heats saline, stationary CSF and each tissue.
 """
 
@@ -14,6 +15,20 @@ from .rf_collar import Folding
 from .rf_contact import Projection
 from .rf_fast import NativeDrive
 from .rf_media import FAT_S_M, Tissue
+
+
+PEAK_V = 190.0
+
+
+def delivered(watts, ohm):
+    """Sinusoidal generator, resistive load and no arcs. No solve while off."""
+    if not math.isfinite(watts) or watts < 0:
+        raise ValueError("Invalid power request")
+    if watts == 0:
+        return 0.0
+    if ohm is None or not 0.0 < ohm < math.inf:
+        raise ValueError("Powered contact requires a finite positive impedance")
+    return min(watts, PEAK_V**2 / (2 * ohm))
 
 
 class Electrical(Folding):
@@ -40,6 +55,7 @@ class Electrical(Folding):
         self.portions = np.zeros_like(self.by_material)
         self.on = False
         self.history = []
+        self.plateaus = 0
 
     def attach(self, patch):
         super().attach(patch)
@@ -98,6 +114,7 @@ class Electrical(Folding):
         q.has_source = True
         self.error = max(self.error, status.error)
         self.last_ohm = status.impedance_ohm
+        self.plateaus += int(status.iterations == 4000)
         self.events += d.events - events
         self.evaluations += 1
         if self.first is None:
@@ -124,8 +141,11 @@ class Electrical(Folding):
                 self.drive.reset()
             self.on = False
 
+    def _delivered(self, watts):
+        return delivered(watts, self.last_ohm)
+
     def advance(self, dt, power_w):
-        super().advance(dt, power_w)
+        power_w = super().advance(dt, power_w)
         self.at_s += dt
         if power_w > 0:
             self.by_material += dt * power_w * self.portions
@@ -141,6 +161,7 @@ class Electrical(Folding):
             raise ArithmeticError("Power allocation drift")
         return dict(
             evaluations=self.evaluations,
+            plateau_solves=self.plateaus,
             events=self.events,
             pulses=self.pulses,
             electrical_pitch_mm=self.field.dx / self.factor,

@@ -102,6 +102,8 @@ struct Level {
         Vec d(len), ad(len);
         double norm=residual(b,x,res);
         double last=0, target=0;
+        double best=1e-8;
+        int stale=0;
         for (int n=0; n<4000; ++n) {
             if(n==0 || norm<=target) {
                 // Verify using a freshly evaluated residual. A warm start
@@ -132,6 +134,28 @@ struct Level {
                 norm+=std::abs(res[p]);
             }
             if(!std::isfinite(norm)) return -3;
+            // Sample the entire last 1% of the iteration budget, not only
+            // restart iterations. The two sets can alternate near roundoff.
+            if(n>=3960) {
+                double current=0;
+                for(int p=sx;p<end;++p) current+=b[p]*(1.-x[p]);
+                double full=residual(b,x,ad);
+                if(current>0 && full<1e-8*current) {
+                    double ratio=full/current;
+                    if(ratio<best) { best=ratio; stale=0; }
+                    else ++stale;
+                } else stale=0;
+            }
+        }
+        // A dry contact can reduce the physical current until rounding
+        // in the voltage differences dominates. At the iteration limit,
+        // reject a still-improving solve or one outside the plateau bound.
+        if(stale>=3) {
+            double current=0;
+            for(int p=sx;p<end;++p) current+=b[p]*(1.-x[p]);
+            norm=residual(b,x,res);
+            if(current>0 && norm<1e-8*current && norm/current>=best)
+                return 4000;
         }
         return -4;
     }

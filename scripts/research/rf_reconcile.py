@@ -47,7 +47,7 @@ def schedule(case, until_s):
     ]
 
 
-def integrate(pulses, history):
+def integrate(pulses, history, *, peak_v=None):
     index = 0
     durations = []
     tissue = []
@@ -68,8 +68,9 @@ def integrate(pulses, history):
                 "RF update spacing or impedance",
             )
             durations.append(dt)
-            tissue.append(w * share * dt)
-            energy.append(w * dt)
+            power = w if peak_v is None else min(w, (peak_v / math.sqrt(2))**2 / ohm)
+            tissue.append(power * share * dt)
+            energy.append(power * dt)
     require(index == len(history), "Current update with power off")
     return math.fsum(energy), math.fsum(tissue), max(durations, default=0.0)
 

@@ -1,4 +1,4 @@
-"""Prespecified RF window trials. One build, four matched resolution pairs.
+"""Prespecified RF trials. One documented supply change, four resolution pairs.
 
 A policy knows its power schedule and pressure command. Its final decision
 uses only the public views after releasing pressure. It never sees the hidden
@@ -27,7 +27,10 @@ from .occult_fit import frozen
 from .wash_runner import digest
 from .laminotomy_study import sources
 
-PROTOCOL = "submerged-release/1"
+PROTOCOL = "submerged-release/1-190V"
+PRIOR_SOURCE = "2fecc1abe0f5cd9c5d268cd9c0f8474cb5bdf8e1d4c3f1d0fae00cb4e139a2c7"
+PRIOR_DIGEST = "cf3c37c99143b853ad76633ce6484d62a816f1560096f0a8863c621c9038db31"
+PRIOR_COUNT = 19
 PATTERNS = {
     "single": (0, 1, 2),
     "three": (0, 4, 8),
@@ -198,6 +201,58 @@ def run(access, c, rule):
     )
 
 
+def power_record(c, updates, until_s):
+    """Power history from the policy clock and the native impedance updates."""
+    from drillbench.studio.rf_exchange import delivered
+
+    requested = actual = tissue = seconds = peak = 0.0
+    maximum = None
+    clipped = []
+    pulses = []
+    if c.watts:
+        for origin in (1, 20) if c.second else (1,):
+            for tick in PATTERNS[c.pattern]:
+                t = (origin + tick) / 10
+                if t >= until_s - 1.0e-9:
+                    break
+                end = min(until_s, (origin + tick + 1) / 10)
+                if pulses and pulses[-1][1] == t:
+                    pulses[-1][1] = end
+                else:
+                    pulses.append([t, end])
+    i = 0
+    for onset, stop in pulses:
+        requested += (stop - onset) * c.watts
+        if i >= len(updates) or abs(updates[i][0] - onset) > 1e-9:
+            raise ValueError("Missing electrical solution at turn-on")
+        while i < len(updates) and updates[i][0] < stop - 1e-9:
+            t, share, r, _ = updates[i]
+            i += 1
+            end = min(stop, updates[i][0]) if i < len(updates) else stop
+            span = end - t
+            if not (0 < span <= 0.020000001 and 0 <= share <= 1):
+                raise ValueError("Missing or reversed electrical update")
+            p = delivered(c.watts, r)
+            maximum = max(maximum or 0.0, r)
+            peak = max(peak, math.sqrt(2 * p * r))
+            if p < c.watts:
+                clipped.append([t, end, r])
+                seconds += span
+            actual += p * span
+            tissue += p * span * share
+    if i < len(updates) and updates[i][0] < until_s - 1.0e-9:
+        raise ValueError("Unexpected solve between pulses")
+    return dict(
+        commanded_j=requested,
+        delivered_j=actual,
+        tissue_j=tissue,
+        max_ohm=maximum,
+        peak_v=peak,
+        limited_s=seconds,
+        limited=clipped,
+    )
+
+
 def _same(x, y):
     if not math.isclose(x, y, rel_tol=1.0e-9, abs_tol=1.0e-8):
         raise ValueError(f"Inconsistent RF ledger {x} vs {y}")
@@ -232,7 +287,9 @@ def audit(c, row, rule):
             if not -1.0e-10 <= period <= 0.1 + 1e-10:
                 raise ValueError("Bad decision interval")
             joules += last.power_w * min(0.001 * last.pulse_ms, period)
-        _same(r["electrical_j"], joules)
+        power = power_record(c, updates, r["time_s"])
+        _same(power["commanded_j"], joules)
+        _same(r["electrical_j"], power["delivered_j"])
         if i == len(log) - 1 and s["stop_reason"] == "air_ingress":
             break
         a = r["action"] or {}
@@ -261,6 +318,9 @@ def audit(c, row, rule):
         _same(joules, c.scheduled_j)
     elif s["stop_reason"] != "air_ingress" or s["finish"] != "unchecked":
         raise ValueError("Unexpected termination")
+    supply = power_record(c, updates, s["report_s"])
+    joules = supply["delivered_j"]
+    _same(d["energy"]["tissue_j"], supply["tissue_j"])
     _same(d["latent_bleed_ml_min"], log[-1]["latent_bleed_ml_min"])
     marks = pilot.score(
         s["finish"], d["latent_bleed_ml_min"], log[-1]["station"] == "lift"
@@ -331,20 +391,52 @@ def collect(folder, version, c, rule):
         raise ValueError("Do not mix RF builds")
     row = saved["trial"]
     audit(c, row, rule)
-    return {k: v for k, v in row.items() if k not in ("trace", "updates")}
+    out = {k: v for k, v in row.items() if k not in ("trace", "updates")}
+    out["supply"] = power_record(c, row["updates"], row["summary"]["report_s"])
+    out["source"] = version["source"]
+    return out
 
 
-def study(folder, *, out=None, grids=(3, 6)):
+def originals(folder, version, rule):
+    """Only the 19 pre-amendment trials, for which the limiter never engages."""
+    plan = list(design())[:PRIOR_COUNT]
+    previous = dict(version, protocol="submerged-release/1", source=PRIOR_SOURCE)
+    old = [collect(folder, previous, c, rule) for c in plan]
+    key = [
+        [c.label, r["trace_digest"], r["updates_digest"]]
+        for c, r in zip(plan, old, strict=True)
+    ]
+    if digest(key) != PRIOR_DIGEST or any(r["supply"]["limited"] for r in old):
+        raise ValueError("Changed or voltage-limited pre-amendment record")
+    return old
+
+
+def confirm(original, rerun):
+    keys = ("trace_digest", "updates_digest")
+    if (
+        any(original[k] != rerun[k] for k in keys)
+        or original["supply"] != rerun["supply"]
+    ):
+        raise ValueError("Base replay disagrees with original trace or source")
+    return {k: rerun[k] for k in keys}
+
+
+def study(folder, *, out=None, grids=(3, 6), before_limit=None):
     version = profile()
     rule = frozen()
     plan = list(design())
-    if out and set(grids) != {3, 6}:
+    if (out or before_limit is not None) and set(grids) != {3, 6}:
         raise ValueError("Publish the complete plan only")
     folder.mkdir(exist_ok=True, parents=True)
     cache = {}
     public = []
+    old = originals(before_limit, version, rule) if before_limit is not None else []
+    replay = None
     for i, c in enumerate(plan, 1):
         if c.n not in grids:
+            continue
+        if 1 < i <= len(old):
+            public.append(old[i - 1])
             continue
         path = folder / (c.label + ".json")
         if not out and not path.exists():
@@ -356,6 +448,10 @@ def study(folder, *, out=None, grids=(3, 6)):
             row = run(cache[c.n], c, rule)
             _write(path, dict(profile=version, trial=row))
         a = collect(folder, version, c, rule)
+        if i == 1 and old:
+            replay = confirm(old[0], a)
+            print("base replay agreed", replay, flush=True)
+            a = old[0]
         public.append(a)
         print(
             "checked",
@@ -367,16 +463,26 @@ def study(folder, *, out=None, grids=(3, 6)):
             flush=True,
         )
     if out:
-        _write(out, dict(profile=version, rows=public))
+        _write(
+            out,
+            dict(
+                profile=version, rows=public, prior_count=len(old), base_replay=replay
+            ),
+        )
 
 
 def main():
     p = ArgumentParser(description=__doc__)
     p.add_argument("folder", type=Path)
     p.add_argument("--out", type=Path)
+    p.add_argument(
+        "--before-limit",
+        type=Path,
+        help="Pinned original prefix, kept in a separate directory",
+    )
     p.add_argument("--grids", type=int, choices=(3, 6), nargs="+", default=(3, 6))
     a = p.parse_args()
-    study(a.folder, out=a.out, grids=a.grids)
+    study(a.folder, out=a.out, grids=a.grids, before_limit=a.before_limit)
 
 
 if __name__ == "__main__":

@@ -324,9 +324,10 @@ class Exchange:
             q.faces,
             shape=q.shape,
         )
-        self._exchange(dt, power_w)
-        self.tissue_j += dt * power_w * (self.fraction or 0.0)
+        applied = self._exchange(dt, power_w)
+        self.tissue_j += dt * applied * (self.fraction or 0.0)
         self.steps += 1
+        return applied
 
     def _exchange(self, dt, power_w):
         q = self.field
@@ -342,6 +343,7 @@ class Exchange:
             b.heat.temperature,
             self.errors,
         )
+        return power_w
 
     def report(self):
         errors = self.errors.numpy()

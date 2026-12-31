@@ -209,6 +209,9 @@ class PhaseExchange(Exchange):
     def _excite(self, power_w):
         """An electrical drive can now read the decoded local state."""
 
+    def _delivered(self, watts):
+        return watts
+
     def _gather(self):
         """A deformed surface can transfer heat to reference parcels here."""
 
@@ -232,6 +235,7 @@ class PhaseExchange(Exchange):
             shape=q.shape,
         )
         self._excite(power_w)
+        power_w = self._delivered(power_w)
         self.above.zero_()
         # Use the same face stencil as the original solid assay. Delay
         # evaporation and dose until the remaining water is known.
@@ -281,6 +285,7 @@ class PhaseExchange(Exchange):
             shape=q.shape,
         )
         q.temperature, q.second = q.second, q.temperature
+        return power_w
 
     def report(self):
         error = self.errors.numpy()
