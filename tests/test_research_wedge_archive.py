@@ -8,6 +8,8 @@ import xml.etree.ElementTree as ET
 
 import numpy as np
 
+from drillbench.studio.laminar_window import Envelope, metrics
+from scripts.research import laminar_measure as measure
 from scripts.research import wedge_report as wr
 from scripts.research import wedge_dock as dock
 from scripts.research import wedge_passes as wp
@@ -17,7 +19,7 @@ from scripts.research.wedge_figure import draw, entry_map
 
 REPO = Path(__file__).resolve().parents[1]
 BENCH = REPO / "benchmarks"
-SPLITS = ("development",)
+SPLITS = ("development", "evaluation")
 
 
 class WedgeRecords(unittest.TestCase):
@@ -31,6 +33,89 @@ class WedgeRecords(unittest.TestCase):
             split: json.loads((BENCH / f"laminar-{split}.json").read_text())
             for split in SPLITS
         }
+
+    def test_evaluation_sites_have_one_complete_paired_design(self):
+        dev = self.surfaces["development"]
+        data = self.surfaces["evaluation"]
+        result = self.cuts["evaluation"]
+        a, b = ({r["case"] for r in t["scans"]} for t in (dev, data))
+        self.assertEqual((len(a), len(b)), (8, 4))
+        self.assertFalse(a & b)
+        self.assertEqual(data, measure.archive("evaluation", data["scans"]))
+        self.assertEqual(result["source"]["license"], data["source"]["license"])
+        self.assertEqual(set(result["sensor_drift"]), {"passes"})
+        angles = {(-0.5, -2), (-0.5, 2), (0.5, -2), (0.5, 2)}
+        poses = angles | {(z, 0) for z in (-0.5, -0.25, 0, 0.25, 0.5)}
+        for site in result["geometry"]["measured"]:
+            rows = [r for r in result["traces"] if r["job"]["site"] == site]
+            self.assertEqual(len(rows), 1 + 2 * len(poses))
+            (plate,) = [r for r in rows if r["job"]["kind"] == "plate"]
+            self.assertEqual(plate["job"]["group"], "nominal")
+            self.assertEqual(plate["job"]["mode"], "flat")
+            for mode in ("flat", "along"):
+                records = [
+                    r
+                    for r in rows
+                    if r["job"]["kind"] == "wedge" and r["job"]["mode"] == mode
+                ]
+                self.assertEqual(
+                    {
+                        (v["shift_mm"], v["pitch_deg"])
+                        for v in (r["job"]["offset"] for r in records)
+                    },
+                    poses,
+                )
+                for r in records:
+                    self.assertEqual(r["seed"], plate["seed"])
+                    self.assertEqual(
+                        r["job"]["sample"]["thickness"],
+                        plate["job"]["sample"]["thickness"],
+                    )
+                    self.assertEqual(r["job"]["inverse_pitch"], 3)
+                    self.assertEqual(
+                        set(r["results"]),
+                        {"flat", "plan", "mean", "alarm", "avoid"}
+                        if mode == "flat"
+                        else {
+                            "along",
+                            "anchor",
+                            "inspect02",
+                            "inspect10",
+                            "passes",
+                            "guard",
+                        },
+                    )
+
+    def test_evaluation_window_measurements_from_the_local_patches(self):
+        data = self.surfaces["evaluation"]
+        u, v = np.mgrid[-38:39, -66:67] * 0.05
+        for scan in data["scans"]:
+            for row in scan["windows"]:
+                self.assertNotIn("controls", row)
+                self.assertNotIn("quadrature_delta", row)
+                if row["status"] != "measured" or "patch" not in row:
+                    continue
+                self.assertGreater(row["entry_lateral_mm"], 0)
+                self.assertLessEqual(row["entry_arch_fraction"], 0.5)
+                sheet = Envelope(*Envelope.unpack(row["patch"]).at(u, v), 0.05)
+                for rect in (False, True):
+                    rec = row["rectangle"] if rect else row
+                    if "nominal" not in rec:
+                        continue
+                    m = metrics(sheet, rectangle=rect)
+                    for k, tol in (
+                        ("range_mm", 0.00201),
+                        ("median_mm", 0.00101),
+                        ("inner_span_mm", 0.00101),
+                        ("outer_deg", 0.05),
+                        ("between_deg", 0.10),
+                    ):
+                        self.assertAlmostEqual(
+                            m[k],
+                            rec["nominal"][k],
+                            delta=tol,
+                            msg=f"{row['site']}, {k}",
+                        )
 
     def test_archive_has_all_matched_placements_and_no_duplicates(self):
         self.assertEqual(len({d["physics"] for d in self.cuts.values()}), 1)
@@ -356,3 +441,35 @@ class WedgeRecords(unittest.TestCase):
         root = ET.fromstring(layout)
         n = len(self.cuts["development"]["geometry"]["measured"])
         self.assertEqual(len(root.findall(".//{*}circle")), 2 * n)
+
+    def test_withdrawal_plot_preserves_each_signal_and_its_paired_outcome(self):
+        from scripts.research.wedge_figure import withdrawal_plot
+
+        page = (REPO / "docs/product/research/WEDGE-FORCE.svg").read_text()
+        self.assertEqual(page, withdrawal_plot(*(self.cuts[k] for k in SPLITS)))
+        root = ET.fromstring(page)
+        for split, cut in self.cuts.items():
+            marks = root.findall(f".//{{*}}circle[@data-split='{split}']")
+            rows = [
+                r["results"]["passes"]
+                for r in cut["traces"]
+                if "passes" in r["results"]
+            ]
+            self.assertEqual(len(marks), len(rows))
+            self.assertEqual(
+                sum(t.get("data-lift") == "1" for t in marks),
+                cut["withdrawal"]["withdrew"],
+            )
+            actual = sorted(
+                (t.get("data-ratio"), t.get("data-peak"), t.get("data-limit"))
+                for t in marks
+            )
+            expected = sorted(
+                (
+                    f"{r['pass_ratio']:.6f}",
+                    f"{r['end_peak_mm']:.6f}",
+                    str(int(r["end_peak_mm"] >= 0.6)),
+                )
+                for r in rows
+            )
+            self.assertEqual(actual, expected)

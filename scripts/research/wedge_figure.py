@@ -1,4 +1,4 @@
-"""Two exact sphere sections and the recorded single-slope experiment."""
+"""Draw the mechanics, entry and force comparisons from the public archives."""
 
 import json
 import math
@@ -235,7 +235,114 @@ def entry_map(records):
     return "\n".join(svg) + "\n"
 
 
+def withdrawal_plot(training, evaluation):
+    """Show whether low relative force locates the cuts that cross the limit."""
+    title = "힘이 가장 크게 떨어진 곳과 버가 가장 깊게 지나간 곳"
+    description = (
+        "같은 방향으로 지나간 두 통과의 축력 비와 후퇴까지의 최대 돌출을 비교했다. "
+        "0.45 미만에서 바로 빼는 규칙이 어떤 경우에 적용되는지 옅은 배경으로 표시했다."
+    )
+    svg = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="530" viewBox="0 0 1080 530" role="img" aria-labelledby="title desc">',
+        f'<title id="title">{title}</title><desc id="desc">{description}</desc>',
+        '<style>text{font-family:"Noto Sans CJK KR","Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums}</style>',
+        '<rect width="1080" height="530" fill="white"/>',
+    ]
+
+    def text(x, y, label, color=INK, size=16, weight=400, align="middle"):
+        svg.append(
+            f'<text x="{x:g}" y="{y:g}" fill="{color}" font-size="{size}" font-weight="{weight}" text-anchor="{align}">{label}</text>'
+        )
+
+    text(36, 42, title, INK, 27, 700, "start")
+    text(
+        36,
+        76,
+        "점은 한 번 더 깎고 물러날 때까지의 최대 돌출이다. 기준선에 닿은 경우에는 판단 이후 늘어난 만큼 빨간 선으로 이었다.",
+        MUTED,
+        16,
+        400,
+        "start",
+    )
+
+    def y(mm):
+        return 390 - (mm - 0.2) * 460
+
+    for index, (data, name) in enumerate(((training, "개발"), (evaluation, "평가"))):
+        left = 78 + index * 520
+
+        def x(q):
+            return left + (q - 0.28) * 700
+
+        rows = [
+            t["results"]["passes"] for t in data["traces"] if "passes" in t["results"]
+        ]
+        if any(r["pass_ratio"] is None for r in rows):
+            raise ValueError("Unobserved force ratio in the paired study")
+        limits = [r for r in rows if r["end_peak_mm"] >= GAP]
+        before = sum(r["pass_ratio"] < 0.45 for r in limits)
+        text(left, 119, f"{name} {len(rows)}회", INK, 21, 700, "start")
+        text(
+            x(0.92),
+            119,
+            f"도달 {len(limits)}회 중 즉시 후퇴 대상 {before}회",
+            MUTED,
+            16,
+            400,
+            "end",
+        )
+        svg.append(
+            f'<rect x="{left}" y="145" width="{x(0.45) - left:g}" height="245" fill="{SEA}" opacity=".08"/>'
+        )
+        for v in (0.2, 0.3, 0.4, 0.5, 0.6, 0.7):
+            col = RED if v == GAP else RULE
+            svg.append(
+                f'<path d="M{left} {y(v):g}H{x(0.92):g}" stroke="{col}" stroke-width="1.4"/>'
+            )
+            text(
+                left - 10,
+                y(v) + 5,
+                f"{v:.1f}",
+                RED if v == GAP else MUTED,
+                15,
+                400,
+                "end",
+            )
+        for q in (0.3, 0.45, 0.6, 0.75, 0.9):
+            col = SEA if q == 0.45 else RULE
+            svg.append(
+                f'<path d="M{x(q):g} 145V390" stroke="{col}" stroke-dasharray="4 4"/>'
+            )
+            text(x(q), 414, f"{q:.2f}", SEA if q == 0.45 else MUTED, 15)
+        text(x(0.365), 166, "바로 뺄 구간", SEA, 14, 600)
+        for r in sorted(rows, key=lambda a: a["end_peak_mm"]):
+            q, peak = r["pass_ratio"], r["end_peak_mm"]
+            crossed = peak >= GAP
+            if not (0.28 <= q <= 0.92 and 0.2 <= peak <= 0.73):
+                raise ValueError("Force or excursion outside plot bounds")
+            if crossed:
+                svg.append(
+                    f'<path d="M{x(q):.3f} {y(r["decision_peak_mm"]):.3f}V{y(peak):.3f}" stroke="{RED}" stroke-width="2.5"/>'
+                )
+            c = RED if crossed else BLUE
+            svg.append(
+                f'<circle cx="{x(q):.3f}" cy="{y(peak):.3f}" r="{5.3 if crossed else 4.3}" stroke="{c}" fill="{c}" fill-opacity="{1 if crossed else 0.34}"'
+                f' data-split="{data["split"]}" data-lift="{int(q < 0.45)}" data-ratio="{q:.6f}" data-peak="{peak:.6f}" data-limit="{int(crossed)}">'
+                f"<title>{name} · 축력 비율 {q:.3f} · 최대 돌출 {peak:.3f} mm</title></circle>"
+            )
+    text(540, 454, "현재 축력 ÷ 두 층 전 같은 방향의 축력", INK, 17, 600)
+    text(
+        540,
+        497,
+        "세로축은 후퇴까지의 최대 돌출(mm)이다. 가로 기준선 0.6 mm에 닿은 경우를 빨간색으로 표시했다.",
+        MUTED,
+    )
+    return "\n".join([*svg, "</svg>", ""])
+
+
 if __name__ == "__main__":
     src = json.loads(Path("benchmarks/wedge-development.json").read_text())
     Path("docs/product/research/WEDGE.svg").write_text(draw(src["traces"]))
     Path("docs/product/research/WEDGE-ENTRY.svg").write_text(entry_map(src["traces"]))
+    held = json.loads(Path("benchmarks/wedge-evaluation.json").read_text())
+    Path("docs/product/research/WEDGE-FORCE.svg").write_text(withdrawal_plot(src, held))
