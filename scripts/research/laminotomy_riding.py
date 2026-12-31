@@ -36,6 +36,9 @@ class Looking(Drained):
     cortex is still shut, and version 2 would take what it sees for dura.
     """
 
+    depth = 0.0  # goal of the layer under way
+    thinning = False  # every layer may be the last, and nobody has seen the floor
+
     def touch_off(self):
         """Stays on the bone for a while. One reading of the marker is too rough."""
         yield from super().touch_off()
@@ -59,14 +62,38 @@ class Looking(Drained):
                 tissue = "bone"
         return tissue, yellow
 
-    def inspect(self, patience=6.0):
+    def layer(self, start, end, depth, speed=2.5):
+        self.depth = depth
+        return (yield from super().layer(start, end, depth, speed))
+
+    def thin(self, ratio):
+        self.thinning = True
+        return (yield from super().thin(ratio))
+
+    def look(self, patience=6.0):
         tissue = yield from super().inspect(patience)
+        self.thinning = tissue == "bone"
+        return tissue
+
+    def inspect(self, patience=6.0):
+        tissue = yield from self.look(patience)
         while tissue == "bone":
             if self.bottom >= PLAN.thickness_mm + PLAN.thickness_error_mm + 0.6:
                 yield Report("handoff", "unknown")
             yield from self.layer(B, A, self.bottom + 0.3, 2.0)
-            tissue = yield from super().inspect(patience)
+            tissue = yield from self.look(patience)
         return tissue
+
+    def skip(self, tissue):
+        """Goes on behind `inspect`. The floor was named in a break of the layer."""
+        self.bottom = self.depth
+
+        def rest():
+            if tissue == "dura":
+                yield Report("handoff", "dura")
+            yield from self.finish((B, A))
+
+        self._steps = rest()
 
 
 class Riding:
@@ -111,7 +138,11 @@ class Riding:
 
 
 class Watching(Riding):
-    """Gets out when the marker is lost, and goes back when it is there again."""
+    """Gets out when the marker is lost, and goes back when it is there again.
+
+    Meanwhile it looks at the floor. The marker may be lost just as the bone opens,
+    and then there may be nothing left to go back for.
+    """
 
     def __init__(self, inner):
         super().__init__(inner)
@@ -142,10 +173,29 @@ class Watching(Riding):
         x, y, z = self.tip()
         rpm, up = self.rpm(), z + CLEAR_MM
         yield from self.move((x, y, up), 6.5, rpm, "marker lost: up")
+        if self.inner.thinning:
+            tissue = yield from self.through(self.inner.look())
+            if tissue != "bone":
+                self.inner.skip(tissue)
+                if tissue != "dura":
+                    yield from self.wait(None, 0.0)
+                return
+            up = self.tip()[2]
+            yield from self.move((x, y, up), 6.5, 0.0, "marker lost: back")
         yield from self.wait((x, y, up), 0.0)
         yield from self.spin(rpm)
         yield from self.move((x, y, z + 0.3), 5.0, rpm, "go back")
         yield from self.move((x, y, z), 1.0, rpm, "go back")
+
+    def through(self, steps):
+        """Moves of the policy itself, while its own sequence stands still."""
+        while True:
+            self.inner.o = self.relative()
+            try:
+                command = next(steps)
+            except StopIteration as done:
+                return done.value
+            yield self.carry(command)
 
     def move(self, goal, speed, rpm, note):
         for _ in range(30):

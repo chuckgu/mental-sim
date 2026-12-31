@@ -425,6 +425,9 @@ class Careful(Script):
             if tissue == "dura" and self.on["dura"]:
                 yield Report("handoff", "dura")
             ends = (B, A)
+        yield from self.finish(ends)
+
+    def finish(self, ends):
         yield from self.widen(ends)
         yield from self.leave()
         if self.on["release"]:

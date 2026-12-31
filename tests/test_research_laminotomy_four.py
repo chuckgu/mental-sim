@@ -26,7 +26,7 @@ from scripts.research import laminotomy_outside as outside
 from scripts.research import laminotomy_report as report
 from scripts.research import laminotomy_riding as riding
 from scripts.research import laminotomy_study as study
-from scripts.research.laminotomy_policy import A, BESIDE, FLOOR, LIMITS
+from scripts.research.laminotomy_policy import A, B, BESIDE, FLOOR, LIMITS
 
 DEEP = Breath(1.5, 0.2, 5.0)
 
@@ -343,8 +343,19 @@ class Still:
 
     surface, water = 0.0, Control()
 
-    def __init__(self):
+    def __init__(self, floor=None):
         self.seen = []
+        self.floor, self.thinning, self.named = floor, floor is not None, None
+
+    def look(self):
+        """Aside, and then the floor has a name."""
+        for _ in range(20):
+            aside = Motion((*map(float, B), 5.5), 6.5, 0.0)
+            yield Command(aside, self.water, "look")
+        return self.floor
+
+    def skip(self, tissue):
+        self.named = tissue
 
     def __call__(self, o):
         self.seen.append(o)
@@ -393,6 +404,20 @@ class Policies(unittest.TestCase):
         self.assertEqual(rows[25][2], 0.0)  # at rest while it waits
         self.assertEqual(rows[-1][3], "")  # the policy itself goes on
         self.assertTrue(all(r[4] for r in rows))
+
+    def test_while_it_waits_it_sees_whether_there_is_bone_left(self):
+        for floor, back in (("bone", True), ("ligament", False), ("dura", False)):
+            with self.subTest(floor):
+                inner = Still(floor)
+                rows, _ = follows(riding.Watching(inner), (1.0, 4.0))
+                notes = [r[3] for r in rows]
+                self.assertEqual(notes.count("look"), 20)
+                self.assertEqual("go back" in notes, back)
+                self.assertEqual(inner.named, None if back else floor)
+                # Dura ends the task, so there is nothing to wait for.
+                self.assertEqual("marker lost: wait" in notes, floor != "dura")
+                deep = [t for t, z, *_ in rows if 1.7 < t < 4.0 and z < 0.0]
+                self.assertEqual(deep, [])
 
     def test_the_other_one_halts_where_it_is(self):
         rows, _ = follows(riding.Staying(Still()), (1.0, 4.0))
