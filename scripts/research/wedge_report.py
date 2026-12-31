@@ -22,7 +22,10 @@ from .wedge_cut import AREA, GAP, Recorder
 from .wedge_pose import Mount, Curved
 from .wedge_study import (
     ROOT,
+    controller_stamp,
     curve_path,
+    extended_input,
+    targets,
     fingerprint,
     jobs,
     paths,
@@ -102,6 +105,9 @@ def assess(rows):
         stalled=sum(r["reason"] == "stalled" for r in rows),
         gaps=[hits("peak_mm", g) for g in STOP_GAPS],
         end_hit=hits("end_peak_mm"),
+        end_joint=sum(
+            r["target_s"] is not None and r["end_peak_mm"] < GAP for r in rows
+        ),
         joint=sum(good(r) for r in rows),
         blocked=sum(not clearance(r) for r in rows),
         unresolved=sum(r.get("near_boundary", False) for r in rows),
@@ -120,6 +126,11 @@ def assess(rows):
         first=sum(r["first_s"] is not None for r in rows),
         median_peak_mm=float(np.median([r["peak_mm"] for r in rows])),
         median_s=float(np.median([r["elapsed_s"] for r in rows])),
+        median_total_s=float(
+            np.median([r.get("total_s", r["elapsed_s"]) for r in rows])
+        ),
+        resets=sum(r.get("reset_mm") is not None for r in rows),
+        inspections=sum(len(r.get("checks", [])) for r in rows),
     )
 
 
@@ -166,7 +177,9 @@ def sensitivity(records):
         error = j["offset"]
         key = f"{abs(error['shift_mm']):g}/{abs(error['pitch_deg']):g}"
         for name, r in item["results"].items():
-            groups[key][name].append(r)
+            # The 0.45 mm cross-check covers only three development settings.
+            if not name.endswith("45"):
+                groups[key][name].append(r)
     return {
         key: {k: assess(v) for k, v in group.items()} for key, group in groups.items()
     }
@@ -200,7 +213,7 @@ def robustness(metrics):
                     z = tuple(map(float, q.split("/")))
                     if z[1 - i] == 0:
                         counts.append((z[i], d[name][check], d[name]["n"]))
-                trial[tag + k] = limits(counts)
+                trial[tag + k] = limits(counts) if len(counts) > 1 else None
         out[name] = trial
     return out
 
@@ -238,6 +251,35 @@ def _verify(record, data, face):
             raise ValueError("Inconsistent score " + key)
 
 
+def _clock(record, name, motion, mount):
+    """Reconstruct every optical bit at the observed instant of withdrawal."""
+    from .wedge_anchor import INSPECTIONS, INSPECTION_SECONDS
+    from drillbench.studio.lamina import RADIUS
+
+    wait = 0.0
+    seen = False
+    key = name.removesuffix("_45")
+    for check in record["checks"]:
+        if key not in INSPECTIONS or seen:
+            raise ValueError("Invalid inspection sequence")
+        t = check["at_s"] - wait
+        i = int(np.argmin(abs(motion[:, 3] - t)))
+        x, y, z = motion[i, :3]
+        if abs(motion[i, 3] - t) > 1e-7 or check["motion_s"] <= 0:
+            raise ValueError("Invalid observation clock")
+        top, _, nz, _ = mount.profile(x, y)
+        if z < top + RADIUS / nz:
+            raise ValueError("Inspection below the exterior")
+        seen = bool(motion[i, 4] + 1e-9 >= INSPECTIONS[key])
+        if check["seen"] != seen:
+            raise ValueError("Inconsistent aperture bit")
+        wait += max(0.0, INSPECTION_SECONDS - check["motion_s"])
+    if record["wait_s"] != wait or record["total_s"] != record["elapsed_s"] + wait:
+        raise ValueError("Inconsistent inspection clock")
+    if record["reason"] == "inspected" and not seen:
+        raise ValueError("Height reset without an opening")
+
+
 def audit(root, job):
     path, raw = paths(root, job)
     item = json.loads(path.read_text())
@@ -249,25 +291,41 @@ def audit(root, job):
         with np.load(extra, allow_pickle=False) as f:
             face = Curved(f["top"], f["base"], float(f["pitch"]))
             cfg["surface"] = fingerprint(np.stack([f["top"], f["base"]]))
-    if item["input"] != cfg or item["angle_deg"] != mount.turn_deg:
-        raise ValueError("Wrong input or mechanics")
+
+    def check(src, filename, modes, expected, adjusted=False):
+        if src["input"] != expected or src["angle_deg"] != mount.turn_deg:
+            raise ValueError("Wrong input or mechanics")
+        with np.load(filename, allow_pickle=False) as archive:
+            if set(archive.files) != modes or set(src["results"]) != modes:
+                raise ValueError("Missing policy")
+            for name, record in src["results"].items():
+                trace = archive[name]
+                _verify(record, trace, face)
+                if adjusted:
+                    _clock(record, name, trace, mount)
+                if job.kind == "curved":
+                    record["on_plane_mm"] = replay_depth(trace, mount)["peak_mm"]
+                record["monitor"] = name in ("alarm", "avoid", "anchor", "anchor45")
+                record["access"] = None
+                if job.kind in ("wedge", "curved"):
+                    record["access"] = {
+                        k: (
+                            None
+                            if points is None
+                            else screen(points, trace[:, :3], mount)
+                        )
+                        for k, points in _cloud(extra).items()
+                    }
+
     modes = MULTI if job.mode == "flat" else {job.mode}
-    with np.load(raw, allow_pickle=False) as archive:
-        if set(archive.files) != modes or set(item["results"]) != modes:
-            raise ValueError("Missing policy")
-        for name, record in item["results"].items():
-            trace = archive[name]
-            _verify(record, trace, face)
-            if job.kind == "curved":
-                # Separate the local residual from a change in arm motion.
-                record["on_plane_mm"] = replay_depth(trace, mount)["peak_mm"]
-            record["monitor"] = name in ("alarm", "avoid")
-            record["access"] = None
-            if job.kind in ("wedge", "curved"):
-                record["access"] = {
-                    k: (None if points is None else screen(points, trace[:, :3], mount))
-                    for k, points in _cloud(extra).items()
-                }
+    check(item, raw, modes, cfg)
+    if targets(job):
+        path, raw = paths(root / "height", job)
+        controls = json.loads(path.read_text())
+        if controls["parent"] != item["results"]["along"]["trace"]:
+            raise ValueError("Different parent trajectory")
+        check(controls, raw, targets(job), extended_input(cfg, job), adjusted=True)
+        item["results"].update(controls["results"])
     return dict(
         key=job.key,
         job=asdict(job),
@@ -340,6 +398,7 @@ def archive(doc, root):
             "adaptation": "Two fitted planes, projected openings and CPU mechanics derived from the laminar windows.",
         },
         physics=stamp(),
+        controller=controller_stamp(),
         windows_sha256=digest(doc),
         trace_list_sha256=digest(records),
         gap_mm=GAP,

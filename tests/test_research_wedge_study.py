@@ -64,3 +64,32 @@ class Protocol(TestCase):
         self.assertTrue(
             all(j.site in bank or j.group in ("angle", "pitch") for j in self.plan)
         )
+
+    def test_only_requested_offset_pairs_and_no_held_out_tilt(self):
+        from scripts.research.wedge_study import modes
+
+        expected = {(s * m, 0) for m in (0.25, 0.5) for s in (-1, 1)}
+        expected.update((s * 0.5, r * 2) for s in (-1, 1) for r in (-1, 1))
+        self.assertEqual(set(OFFSETS), expected)
+        self.assertEqual(len(OFFSETS), 8)
+        self.assertEqual(modes("development"), ("flat", "along", "normal"))
+        self.assertEqual(modes("evaluation"), ("flat", "along"))
+        self.assertEqual(len(self.plan), 479)
+
+    def test_height_observers_do_not_get_the_evaluation_labels(self):
+        from scripts.research.wedge_study import correction, targets, controller_stamp
+
+        corrected = [j for j in self.plan if correction(j)]
+        self.assertEqual(len(corrected), 14 * 9)
+        self.assertTrue(all(j.kind == "wedge" and j.mode == "along" for j in corrected))
+        self.assertEqual(sum("anchor45" in targets(j) for j in corrected), 14 * 3)
+        for key in ("inspect02_45", "inspect10_45"):
+            self.assertEqual(
+                [j for j in corrected if key in targets(j)],
+                [j for j in corrected if "anchor45" in targets(j)],
+            )
+        self.assertTrue(
+            all({"anchor", "inspect02", "inspect10"} <= targets(j) for j in corrected)
+        )
+        self.assertTrue(all(not targets(j) for j in self.plan if not correction(j)))
+        self.assertEqual(len(controller_stamp()), 64)

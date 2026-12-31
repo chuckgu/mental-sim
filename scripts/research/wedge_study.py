@@ -25,14 +25,11 @@ from .wedge_cut import Trial, Track, compare
 ROOT = Path(".build/wedge")
 SURFACES = ("008-L4-R", "031-L4-R")
 ANGLES = (5, 10, 15, 20, 25)
-# Standalone shifts and pitch, plus both signs of pitch at the requested shift.
+# Preserve the signed height errors and both pitch signs at 0.5 mm.
 OFFSETS = tuple(
     (z, pitch)
-    for z in (0.0, 0.125, -0.125, 0.25, -0.25, 0.50, -0.50)
-    for pitch in (0.0, 1.0, -1.0, 2.0, -2.0)
-    if (z == 0.0 and pitch != 0.0)
-    or (z != 0.0 and pitch == 0.0)
-    or (abs(z) == 0.50 and abs(pitch) == 2.0)
+    for z in (0.25, -0.25, 0.50, -0.50)
+    for pitch in ((0.0,) if abs(z) == 0.25 else (0.0, 2.0, -2.0))
 )
 MODES = ("flat", "along", "normal")
 GROUPS = ("nominal", "angle", "curved", "pitch", "offset")
@@ -125,6 +122,12 @@ class Job:
         return 8100 + self.sample.net
 
 
+def modes(split):
+    if split not in SPLITS:
+        raise ValueError("Unknown specimen set")
+    return MODES if split == "development" else ("flat", "along")
+
+
 def jobs(data):
     design = []
     for site, row in sites(data).items():
@@ -133,7 +136,7 @@ def jobs(data):
         sample = f.wedge
         plate = Wedge(thickness=sample.thickness, net=net)
         design.append(Job("nominal", site, "flat", plate, "plate"))
-        for mode in MODES:
+        for mode in modes(data["split"]):
             design.append(Job("nominal", site, mode, sample))
             for shift, pitch in OFFSETS:
                 design.append(
@@ -176,29 +179,55 @@ def curve_path(root, job):
     )
 
 
-def simulate(root, job):
+def correction(job):
+    return (
+        job.kind == "wedge"
+        and job.mode == "along"
+        and job.group in {"nominal", "offset"}
+    )
+
+
+def targets(job):
+    if not correction(job):
+        return set()
+    result = {"anchor", "inspect02", "inspect10"}
+    if (
+        job.site[:3] in SPLITS["development"]
+        and job.offset.pitch_deg == 0
+        and abs(job.offset.shift_mm) in (0.0, 0.50)
+    ):
+        result.update({"anchor45", "inspect02_45", "inspect10_45"})
+    return result
+
+
+@lru_cache(maxsize=1)
+def controller_stamp():
+    return sha256(Path(__file__).with_name("wedge_anchor.py").read_bytes()).hexdigest()
+
+
+def extended_input(cfg, job):
+    return {
+        **cfg,
+        "controller": controller_stamp(),
+        "reference": "anchor45" in targets(job),
+    }
+
+
+def _read(root, job, cfg):
     path, raw = paths(root, job)
-    cfg = dict(job=asdict(job), seed=job.seed, physics=stamp())
-    curve = None
-    if job.kind == "curved":
-        with np.load(curve_path(root, job), allow_pickle=False) as f:
-            cfg["surface"] = fingerprint(np.stack([f["top"], f["base"]]))
-            curve = Curved(f["top"], f["base"], float(f["pitch"]))
-    if path.exists():
-        old = json.loads(path.read_text())
-        if not raw.exists() or old["input"] != cfg:
-            raise ValueError("Conflicting cached run " + job.key)
-        return False
-    mount = Mount(job.sample, normal=job.mode == "normal", error=job.offset)
-    world = Machine(mount, curve=curve, h=1 / job.inverse_pitch)
-    trial = Trial(world, job.seed)
-    traces = {}
-    results = compare(trial, Track(job.sample, job.mode), trace=traces.__setitem__)
-    if set(traces) != set(results):
-        raise AssertionError("Missing mechanical branch")
-    for name, v in results.items():
-        v["trace"] = fingerprint(traces[name])
-    row = dict(input=cfg, angle_deg=mount.turn_deg, results=results)
+    if not path.exists():
+        return None
+    old = json.loads(path.read_text())
+    if not raw.exists() or old["input"] != cfg:
+        raise ValueError("Conflicting cached run " + job.key)
+    return old
+
+
+def _write(root, job, row, traces):
+    path, raw = paths(root, job)
+    root.mkdir(exist_ok=True, parents=True)
+    if set(traces) != set(row["results"]):
+        raise ValueError("Incomplete traces")
     with raw.with_suffix(".tmp").open("wb") as handle:
         np.savez_compressed(handle, **traces)
     raw.with_suffix(".tmp").replace(raw)
@@ -206,6 +235,59 @@ def simulate(root, job):
         json.dumps(row, allow_nan=False, sort_keys=True) + "\n"
     )
     path.with_suffix(".tmp").replace(path)
+
+
+def simulate(root, job):
+    cfg = dict(job=asdict(job), seed=job.seed, physics=stamp())
+    curve = None
+    if job.kind == "curved":
+        with np.load(curve_path(root, job), allow_pickle=False) as f:
+            cfg["surface"] = fingerprint(np.stack([f["top"], f["base"]]))
+            curve = Curved(f["top"], f["base"], float(f["pitch"]))
+    old = _read(root, job, cfg)
+    extras = targets(job)
+    if old is not None and (
+        not extras or _read(root / "height", job, extended_input(cfg, job)) is not None
+    ):
+        return False
+    mount = Mount(job.sample, normal=job.mode == "normal", error=job.offset)
+    world = Machine(mount, curve=curve, h=1 / job.inverse_pitch)
+    trial = Trial(world, job.seed)
+    traces = {}
+    track = Track(job.sample, job.mode)
+    if extras:
+        from .wedge_anchor import compare_heights
+
+        results = compare_heights(
+            trial, track, reference="anchor45" in extras, trace=traces.__setitem__
+        )
+        if set(results) != extras | {"along"}:
+            raise ValueError("Missing height control")
+    else:
+        results = compare(trial, track, trace=traces.__setitem__)
+    if set(traces) != set(results):
+        raise AssertionError("Missing mechanical branch")
+    for name, v in results.items():
+        v["trace"] = fingerprint(traces[name])
+
+    # Preserve the original independent record and check every state sample
+    # via its digest before saving any new forks from that history.
+    other = {name: results.pop(name) for name in sorted(extras)}
+    motions = {name: traces.pop(name) for name in sorted(extras)}
+    row = dict(input=cfg, angle_deg=mount.turn_deg, results=results)
+    if old is not None:
+        if old != row:
+            raise ValueError("Height branch changed the common history " + job.key)
+    else:
+        _write(root, job, row, traces)
+    if extras:
+        extra = dict(
+            input=extended_input(cfg, job),
+            angle_deg=mount.turn_deg,
+            parent=results["along"]["trace"],
+            results=other,
+        )
+        _write(root / "height", job, extra, motions)
     return True
 
 
