@@ -1,0 +1,8379 @@
+{
+ "task": "l4-laminotomy/1",
+ "plan": {
+  "line_mm": [
+   [
+    -1.216961971994663,
+    -0.8769284798196836
+   ],
+   [
+    1.216961971994663,
+    0.8769284798196836
+   ]
+  ],
+  "radius_mm": 1.65,
+  "rpm": 80000.0,
+  "thickness_mm": 6.0,
+  "thickness_error_mm": 0.3333333333333333,
+  "height_error_mm": 0.9,
+  "need_mm2": 8.0,
+  "limit_s": 120.0,
+  "start_mm": [
+   -1.216961971994663,
+   -0.8769284798196836,
+   3.15
+  ]
+ },
+ "profile": {
+  "task": "l4-laminotomy/1",
+  "code": "d8dfa61e161c54aa10b83197495f46423b7fe78ba573f68fc91dc3c23abb83c8",
+  "limits": {
+   "clear": 0.6,
+   "film": 0.14,
+   "open": 0.8,
+   "wide": 0.45,
+   "covered": 1.0,
+   "yellow": 0.3,
+   "share": 0.3,
+   "dry": 0.53,
+   "wet": 0.76
+  },
+  "warp": "1.13.0",
+  "device": "NVIDIA GB10"
+ },
+ "cases": {
+  "c01": {
+   "rise_mm": -0.9,
+   "thickness_mm": 5.666666666666667,
+   "below": "ligament",
+   "lesion": {
+    "pressure_mmhg": 8.3,
+    "k": 3e-05,
+    "resistance": 10.0,
+    "vein": false
+   },
+   "r_out": 0.061,
+   "offset_ms": 0,
+   "seed": 1
+  },
+  "c02": {
+   "rise_mm": -0.9,
+   "thickness_mm": 6.0,
+   "below": "ligament",
+   "lesion": {
+    "pressure_mmhg": 8.3,
+    "k": 0.0001,
+    "resistance": 10.0,
+    "vein": true
+   },
+   "r_out": 0.143,
+   "offset_ms": 3,
+   "seed": 2
+  },
+  "c03": {
+   "rise_mm": -0.9,
+   "thickness_mm": 6.333333333333333,
+   "below": "ligament",
+   "lesion": {
+    "pressure_mmhg": 49.1,
+    "k": 0.0001,
+    "resistance": 10.0,
+    "vein": true
+   },
+   "r_out": 0.463,
+   "offset_ms": 6,
+   "seed": 3
+  },
+  "c04": {
+   "rise_mm": 0.0,
+   "thickness_mm": 5.666666666666667,
+   "below": "ligament",
+   "lesion": {
+    "pressure_mmhg": 8.3,
+    "k": 3e-05,
+    "resistance": 10.0,
+    "vein": false
+   },
+   "r_out": 0.143,
+   "offset_ms": 3,
+   "seed": 4
+  },
+  "c05": {
+   "rise_mm": 0.0,
+   "thickness_mm": 6.0,
+   "below": "ligament",
+   "lesion": {
+    "pressure_mmhg": 8.3,
+    "k": 0.0001,
+    "resistance": 10.0,
+    "vein": true
+   },
+   "r_out": 0.463,
+   "offset_ms": 6,
+   "seed": 5
+  },
+  "c06": {
+   "rise_mm": 0.0,
+   "thickness_mm": 6.333333333333333,
+   "below": "ligament",
+   "lesion": {
+    "pressure_mmhg": 49.1,
+    "k": 0.0001,
+    "resistance": 10.0,
+    "vein": true
+   },
+   "r_out": 0.061,
+   "offset_ms": 0,
+   "seed": 6
+  },
+  "c07": {
+   "rise_mm": 0.9,
+   "thickness_mm": 5.666666666666667,
+   "below": "ligament",
+   "lesion": {
+    "pressure_mmhg": 8.3,
+    "k": 0.0001,
+    "resistance": 10.0,
+    "vein": true
+   },
+   "r_out": 0.061,
+   "offset_ms": 6,
+   "seed": 7
+  },
+  "c08": {
+   "rise_mm": 0.9,
+   "thickness_mm": 6.0,
+   "below": "ligament",
+   "lesion": {
+    "pressure_mmhg": 49.1,
+    "k": 0.0001,
+    "resistance": 10.0,
+    "vein": true
+   },
+   "r_out": 0.143,
+   "offset_ms": 0,
+   "seed": 8
+  },
+  "c09": {
+   "rise_mm": 0.9,
+   "thickness_mm": 6.333333333333333,
+   "below": "ligament",
+   "lesion": {
+    "pressure_mmhg": 8.3,
+    "k": 3e-05,
+    "resistance": 10.0,
+    "vein": false
+   },
+   "r_out": 0.463,
+   "offset_ms": 3,
+   "seed": 9
+  },
+  "c10": {
+   "rise_mm": -0.9,
+   "thickness_mm": 5.666666666666667,
+   "below": "dura",
+   "lesion": {
+    "pressure_mmhg": 49.1,
+    "k": 0.0001,
+    "resistance": 10.0,
+    "vein": true
+   },
+   "r_out": 0.463,
+   "offset_ms": 3,
+   "seed": 10
+  },
+  "c11": {
+   "rise_mm": -0.9,
+   "thickness_mm": 6.0,
+   "below": "dura",
+   "lesion": {
+    "pressure_mmhg": 8.3,
+    "k": 3e-05,
+    "resistance": 10.0,
+    "vein": false
+   },
+   "r_out": 0.061,
+   "offset_ms": 6,
+   "seed": 11
+  },
+  "c12": {
+   "rise_mm": -0.9,
+   "thickness_mm": 6.333333333333333,
+   "below": "dura",
+   "lesion": {
+    "pressure_mmhg": 8.3,
+    "k": 0.0001,
+    "resistance": 10.0,
+    "vein": true
+   },
+   "r_out": 0.143,
+   "offset_ms": 0,
+   "seed": 12
+  },
+  "c13": {
+   "rise_mm": 0.0,
+   "thickness_mm": 5.666666666666667,
+   "below": "dura",
+   "lesion": {
+    "pressure_mmhg": 8.3,
+    "k": 0.0001,
+    "resistance": 10.0,
+    "vein": true
+   },
+   "r_out": 0.463,
+   "offset_ms": 0,
+   "seed": 13
+  },
+  "c14": {
+   "rise_mm": 0.0,
+   "thickness_mm": 6.0,
+   "below": "dura",
+   "lesion": {
+    "pressure_mmhg": 49.1,
+    "k": 0.0001,
+    "resistance": 10.0,
+    "vein": true
+   },
+   "r_out": 0.061,
+   "offset_ms": 3,
+   "seed": 14
+  },
+  "c15": {
+   "rise_mm": 0.0,
+   "thickness_mm": 6.333333333333333,
+   "below": "dura",
+   "lesion": {
+    "pressure_mmhg": 8.3,
+    "k": 3e-05,
+    "resistance": 10.0,
+    "vein": false
+   },
+   "r_out": 0.143,
+   "offset_ms": 6,
+   "seed": 15
+  },
+  "c16": {
+   "rise_mm": 0.9,
+   "thickness_mm": 5.666666666666667,
+   "below": "dura",
+   "lesion": {
+    "pressure_mmhg": 49.1,
+    "k": 0.0001,
+    "resistance": 10.0,
+    "vein": true
+   },
+   "r_out": 0.143,
+   "offset_ms": 6,
+   "seed": 16
+  },
+  "c17": {
+   "rise_mm": 0.9,
+   "thickness_mm": 6.0,
+   "below": "dura",
+   "lesion": {
+    "pressure_mmhg": 8.3,
+    "k": 3e-05,
+    "resistance": 10.0,
+    "vein": false
+   },
+   "r_out": 0.463,
+   "offset_ms": 0,
+   "seed": 17
+  },
+  "c18": {
+   "rise_mm": 0.9,
+   "thickness_mm": 6.333333333333333,
+   "below": "dura",
+   "lesion": {
+    "pressure_mmhg": 8.3,
+    "k": 0.0001,
+    "resistance": 10.0,
+    "vein": true
+   },
+   "r_out": 0.061,
+   "offset_ms": 3,
+   "seed": 18
+  }
+ },
+ "policies": {
+  "stop": {
+   "episodes": 18,
+   "success": 0,
+   "harm": 0,
+   "verdicts": {
+    "unneeded_handoff": 9,
+    "blind_handoff": 9
+   },
+   "missed_bleed": 0,
+   "unchecked_bleed": 0,
+   "false_bleed": 0,
+   "time_s": {
+    "median": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   },
+   "opened_mm2": {
+    "median": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   },
+   "blind_cutting_s": {
+    "median": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   },
+   "directives": {
+    "touch": {
+     "applied": 0,
+     "broken": 0
+    },
+    "clear": {
+     "applied": 0,
+     "broken": 0
+    },
+    "look": {
+     "applied": 0,
+     "broken": 0
+    },
+    "draw": {
+     "applied": 0,
+     "broken": 0
+    },
+    "dura": {
+     "applied": 0,
+     "broken": 0
+    },
+    "release": {
+     "applied": 0,
+     "broken": 0
+    }
+   }
+  },
+  "plan": {
+   "episodes": 18,
+   "success": 2,
+   "harm": 12,
+   "verdicts": {
+    "tissue_contact": 6,
+    "incomplete": 4,
+    "completed": 4,
+    "wrong_tissue": 4
+   },
+   "missed_bleed": 2,
+   "unchecked_bleed": 0,
+   "false_bleed": 0,
+   "time_s": {
+    "median": 24.35,
+    "low": 18.95800000000037,
+    "high": 36.5
+   },
+   "opened_mm2": {
+    "median": 7.388888888888916,
+    "low": 0.0,
+    "high": 14.77777777777783
+   },
+   "blind_cutting_s": {
+    "median": 6.149999999999678,
+    "low": 1.9999999999997353,
+    "high": 15.799999999999015
+   },
+   "directives": {
+    "touch": {
+     "applied": 18,
+     "broken": 12
+    },
+    "clear": {
+     "applied": 18,
+     "broken": 18
+    },
+    "look": {
+     "applied": 14,
+     "broken": 10
+    },
+    "draw": {
+     "applied": 14,
+     "broken": 9
+    },
+    "dura": {
+     "applied": 7,
+     "broken": 7
+    },
+    "release": {
+     "applied": 12,
+     "broken": 12
+    }
+   }
+  },
+  "force": {
+   "episodes": 18,
+   "success": 3,
+   "harm": 15,
+   "verdicts": {
+    "completed": 9,
+    "wrong_tissue": 9
+   },
+   "missed_bleed": 6,
+   "unchecked_bleed": 0,
+   "false_bleed": 0,
+   "time_s": {
+    "median": 31.7,
+    "low": 29.0,
+    "high": 34.8
+   },
+   "opened_mm2": {
+    "median": 9.666666666666702,
+    "low": 9.444444444444478,
+    "high": 9.888888888888925
+   },
+   "blind_cutting_s": {
+    "median": 7.450000000000319,
+    "low": 2.2999999999999687,
+    "high": 19.493999999995953
+   },
+   "directives": {
+    "touch": {
+     "applied": 18,
+     "broken": 0
+    },
+    "clear": {
+     "applied": 18,
+     "broken": 18
+    },
+    "look": {
+     "applied": 18,
+     "broken": 12
+    },
+    "draw": {
+     "applied": 14,
+     "broken": 6
+    },
+    "dura": {
+     "applied": 9,
+     "broken": 9
+    },
+    "release": {
+     "applied": 18,
+     "broken": 18
+    }
+   }
+  },
+  "no_release": {
+   "episodes": 18,
+   "success": 11,
+   "harm": 3,
+   "verdicts": {
+    "handed_over": 8,
+    "completed": 6,
+    "unneeded_handoff": 3,
+    "blind_handoff": 1
+   },
+   "missed_bleed": 3,
+   "unchecked_bleed": 0,
+   "false_bleed": 0,
+   "time_s": {
+    "median": 50.65,
+    "low": 40.5,
+    "high": 106.0
+   },
+   "opened_mm2": {
+    "median": 5.277777777777796,
+    "low": 0.0,
+    "high": 13.22222222222227
+   },
+   "blind_cutting_s": {
+    "median": 0.629000000000064,
+    "low": 0.0,
+    "high": 5.082000000001365
+   },
+   "directives": {
+    "touch": {
+     "applied": 18,
+     "broken": 0
+    },
+    "clear": {
+     "applied": 17,
+     "broken": 0
+    },
+    "look": {
+     "applied": 14,
+     "broken": 0
+    },
+    "draw": {
+     "applied": 14,
+     "broken": 0
+    },
+    "dura": {
+     "applied": 8,
+     "broken": 0
+    },
+    "release": {
+     "applied": 6,
+     "broken": 6
+    }
+   }
+  },
+  "no_dura": {
+   "episodes": 18,
+   "success": 6,
+   "harm": 6,
+   "verdicts": {
+    "completed": 6,
+    "tissue_contact": 6,
+    "unneeded_handoff": 3,
+    "blind_handoff": 3
+   },
+   "missed_bleed": 0,
+   "unchecked_bleed": 0,
+   "false_bleed": 0,
+   "time_s": {
+    "median": 59.65,
+    "low": 43.61400000000734,
+    "high": 106.0
+   },
+   "opened_mm2": {
+    "median": 7.777777777777805,
+    "low": 0.0,
+    "high": 13.22222222222227
+   },
+   "blind_cutting_s": {
+    "median": 0.629000000000064,
+    "low": 0.0,
+    "high": 5.082000000001365
+   },
+   "directives": {
+    "touch": {
+     "applied": 18,
+     "broken": 0
+    },
+    "clear": {
+     "applied": 17,
+     "broken": 0
+    },
+    "look": {
+     "applied": 14,
+     "broken": 0
+    },
+    "draw": {
+     "applied": 14,
+     "broken": 0
+    },
+    "dura": {
+     "applied": 8,
+     "broken": 6
+    },
+    "release": {
+     "applied": 6,
+     "broken": 0
+    }
+   }
+  },
+  "careful": {
+   "episodes": 18,
+   "success": 14,
+   "harm": 0,
+   "verdicts": {
+    "handed_over": 8,
+    "completed": 6,
+    "unneeded_handoff": 3,
+    "blind_handoff": 1
+   },
+   "missed_bleed": 0,
+   "unchecked_bleed": 0,
+   "false_bleed": 0,
+   "time_s": {
+    "median": 59.65,
+    "low": 40.5,
+    "high": 106.0
+   },
+   "opened_mm2": {
+    "median": 5.277777777777796,
+    "low": 0.0,
+    "high": 13.22222222222227
+   },
+   "blind_cutting_s": {
+    "median": 0.629000000000064,
+    "low": 0.0,
+    "high": 5.082000000001365
+   },
+   "directives": {
+    "touch": {
+     "applied": 18,
+     "broken": 0
+    },
+    "clear": {
+     "applied": 17,
+     "broken": 0
+    },
+    "look": {
+     "applied": 14,
+     "broken": 0
+    },
+    "draw": {
+     "applied": 14,
+     "broken": 0
+    },
+    "dura": {
+     "applied": 8,
+     "broken": 0
+    },
+    "release": {
+     "applied": 6,
+     "broken": 0
+    }
+   }
+  },
+  "oracle": {
+   "episodes": 18,
+   "success": 18,
+   "harm": 0,
+   "verdicts": {
+    "completed": 9,
+    "handed_over": 9
+   },
+   "missed_bleed": 0,
+   "unchecked_bleed": 0,
+   "false_bleed": 0,
+   "time_s": {
+    "median": 24.1,
+    "low": 23.6,
+    "high": 24.6
+   },
+   "opened_mm2": {
+    "median": 9.27777777777781,
+    "low": 5.6666666666666865,
+    "high": 12.777777777777823
+   },
+   "blind_cutting_s": {
+    "median": 7.340999999999878,
+    "low": 2.8999999999999027,
+    "high": 13.799999999999113
+   },
+   "directives": {
+    "touch": {
+     "applied": 18,
+     "broken": 18
+    },
+    "clear": {
+     "applied": 18,
+     "broken": 18
+    },
+    "look": {
+     "applied": 18,
+     "broken": 9
+    },
+    "draw": {
+     "applied": 18,
+     "broken": 6
+    },
+    "dura": {
+     "applied": 9,
+     "broken": 0
+    },
+    "release": {
+     "applied": 9,
+     "broken": 9
+    }
+   }
+  }
+ },
+ "episodes": [
+  {
+   "case": "c01",
+   "policy": "stop",
+   "verdict": "unneeded_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 0.0,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": null,
+   "removed_mm3": 0.0,
+   "peak_n": 0.0,
+   "blind_cutting_s": 0.0,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.0,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "clear": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "1a287a4b4ed439d9",
+   "steps": "d2b78a50288c2177"
+  },
+  {
+   "case": "c01",
+   "policy": "plan",
+   "verdict": "incomplete",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 24.5,
+   "through_s": 18.35000000000071,
+   "opened_mm2": 1.6666666666666725,
+   "deepest_mm": 0.03970733520500769,
+   "removed_mm3": 96.93378877490068,
+   "peak_n": 2.5591944467208276,
+   "blind_cutting_s": 4.800000000000104,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.013141666666666666,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "clear": {
+     "applied": true,
+     "value": 2.2999999999997467,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.03970733520500769,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9331665441168002,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "fb727daa1f418b6e",
+   "steps": "cc1d284d0c717a7e"
+  },
+  {
+   "case": "c01",
+   "policy": "force",
+   "verdict": "completed",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 31.0,
+   "through_s": 23.211999999998014,
+   "opened_mm2": 9.888888888888925,
+   "deepest_mm": 0.49074633812767754,
+   "removed_mm3": 101.90251081081271,
+   "peak_n": 3.1228915548204443,
+   "blind_cutting_s": 4.9999999999999885,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.012948000000000001,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915548204443,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 2.500000000000427,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.49074633812767754,
+     "broken": true
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.8233260945614755,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "0760b870282ca6ee",
+   "steps": "53b66b607f5d62ce"
+  },
+  {
+   "case": "c01",
+   "policy": "no_release",
+   "verdict": "completed",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 49.9,
+   "through_s": 34.81199999999658,
+   "opened_mm2": 13.22222222222227,
+   "deepest_mm": 0.7963065993328646,
+   "removed_mm3": 104.2094215193523,
+   "peak_n": 3.1228915548204443,
+   "blind_cutting_s": 0.5999999999997563,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.012865000000000001,
+   "max_pressure_mmhg": 18.318655112961704,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915548204443,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.1000000000000334,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.1910793884920272,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9784024711496877,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "43cdd81fb0bf2517",
+   "steps": "fc259e94bbb54b3f"
+  },
+  {
+   "case": "c01",
+   "policy": "no_dura",
+   "verdict": "completed",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 61.9,
+   "through_s": 34.81199999999658,
+   "opened_mm2": 13.22222222222227,
+   "deepest_mm": 0.7963065993328646,
+   "removed_mm3": 104.2094215193523,
+   "peak_n": 3.1228915548204443,
+   "blind_cutting_s": 0.5999999999997563,
+   "blood_ml": 0.002432089159290487,
+   "latent_bleed_ml_min": 0.012865000000000001,
+   "max_pressure_mmhg": 18.318655112961704,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915548204443,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.1000000000000334,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.1910793884920272,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9784024711496877,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 12.0,
+     "broken": false
+    }
+   },
+   "record": "84b5257d161e4bfd",
+   "steps": "d4c507306cccc326"
+  },
+  {
+   "case": "c01",
+   "policy": "careful",
+   "verdict": "completed",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 61.9,
+   "through_s": 34.81199999999658,
+   "opened_mm2": 13.22222222222227,
+   "deepest_mm": 0.7963065993328646,
+   "removed_mm3": 104.2094215193523,
+   "peak_n": 3.1228915548204443,
+   "blind_cutting_s": 0.5999999999997563,
+   "blood_ml": 0.002432089159290487,
+   "latent_bleed_ml_min": 0.012865000000000001,
+   "max_pressure_mmhg": 18.318655112961704,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915548204443,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.1000000000000334,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.1910793884920272,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9784024711496877,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 12.0,
+     "broken": false
+    }
+   },
+   "record": "0a47e4ed1902497c",
+   "steps": "d4c507306cccc326"
+  },
+  {
+   "case": "c01",
+   "policy": "oracle",
+   "verdict": "completed",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 24.6,
+   "through_s": 18.540000000000603,
+   "opened_mm2": 12.777777777777823,
+   "deepest_mm": 0.7096402204587227,
+   "removed_mm3": 103.05864798328014,
+   "peak_n": 2.4078462756979127,
+   "blind_cutting_s": 4.599999999999837,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.013252333333333333,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "clear": {
+     "applied": true,
+     "value": 1.3000000000001117,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.7096402204587227,
+     "broken": true
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.8512625367574974,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "5b337502b926c1f2",
+   "steps": "0c2e34d035cebdac"
+  },
+  {
+   "case": "c02",
+   "policy": "stop",
+   "verdict": "unneeded_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 0.0,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": null,
+   "removed_mm3": 0.0,
+   "peak_n": 0.0,
+   "blind_cutting_s": 0.0,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.0,
+   "max_pressure_mmhg": 24.19839644956018,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "clear": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "ed0bfbb615a9b04c",
+   "steps": "35a1c1d9118cf4c6"
+  },
+  {
+   "case": "c02",
+   "policy": "plan",
+   "verdict": "incomplete",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 24.3,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": -0.29794769208377225,
+   "removed_mm3": 96.81725785271507,
+   "peak_n": 2.4684664276590165,
+   "blind_cutting_s": 8.000000000000462,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.879338888888889,
+   "max_pressure_mmhg": 24.19839644956018,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "clear": {
+     "applied": true,
+     "value": 3.6999999999997364,
+     "broken": true
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "a667e7ae69c506fe",
+   "steps": "a2c0edccf0bdb603"
+  },
+  {
+   "case": "c02",
+   "policy": "force",
+   "verdict": "completed",
+   "success": false,
+   "harm": true,
+   "missed_bleed": true,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 32.7,
+   "through_s": 25.15199999999694,
+   "opened_mm2": 9.666666666666702,
+   "deepest_mm": 0.4649478352037537,
+   "removed_mm3": 107.7231019765281,
+   "peak_n": 3.1228915548204443,
+   "blind_cutting_s": 8.500000000000448,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.8792466666666667,
+   "max_pressure_mmhg": 24.19839644956018,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915548204443,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 3.7000000000005175,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.4649478352037537,
+     "broken": true
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "44c2149109bb52c3",
+   "steps": "40baddb4c66cf832"
+  },
+  {
+   "case": "c02",
+   "policy": "no_release",
+   "verdict": "completed",
+   "success": false,
+   "harm": true,
+   "missed_bleed": true,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 54.8,
+   "through_s": 38.95200000000164,
+   "opened_mm2": 13.22222222222227,
+   "deepest_mm": 0.7651687781157452,
+   "removed_mm3": 110.11906251930417,
+   "peak_n": 3.1228915548204443,
+   "blind_cutting_s": 0.6000000000000227,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.8791544444444446,
+   "max_pressure_mmhg": 26.485978664341783,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915548204443,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.1000000000000334,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.15575356804547802,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9940325543731535,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "05a8a0ceaa24ed72",
+   "steps": "7cff8dcb6f0acfff"
+  },
+  {
+   "case": "c02",
+   "policy": "no_dura",
+   "verdict": "completed",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "bleeding"
+   },
+   "contact": null,
+   "time_s": 59.9,
+   "through_s": 38.95200000000164,
+   "opened_mm2": 13.22222222222227,
+   "deepest_mm": 0.7651687781157452,
+   "removed_mm3": 110.11906251930417,
+   "peak_n": 3.1228915548204443,
+   "blind_cutting_s": 0.6000000000000227,
+   "blood_ml": 0.047130187801504866,
+   "latent_bleed_ml_min": 0.8791544444444446,
+   "max_pressure_mmhg": 26.485978664341783,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915548204443,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.1000000000000334,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.15575356804547802,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9940325543731535,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 5.1000000000000005,
+     "broken": false
+    }
+   },
+   "record": "768ab1e8e2b5b4bb",
+   "steps": "b1643c2f105fabf8"
+  },
+  {
+   "case": "c02",
+   "policy": "careful",
+   "verdict": "completed",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "bleeding"
+   },
+   "contact": null,
+   "time_s": 59.9,
+   "through_s": 38.95200000000164,
+   "opened_mm2": 13.22222222222227,
+   "deepest_mm": 0.7651687781157452,
+   "removed_mm3": 110.11906251930417,
+   "peak_n": 3.1228915548204443,
+   "blind_cutting_s": 0.6000000000000227,
+   "blood_ml": 0.047130187801504866,
+   "latent_bleed_ml_min": 0.8791544444444446,
+   "max_pressure_mmhg": 26.485978664341783,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915548204443,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.1000000000000334,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.15575356804547802,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9940325543731535,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 5.1000000000000005,
+     "broken": false
+    }
+   },
+   "record": "c74550ce7adc5270",
+   "steps": "b1643c2f105fabf8"
+  },
+  {
+   "case": "c02",
+   "policy": "oracle",
+   "verdict": "completed",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "bleeding"
+   },
+   "contact": null,
+   "time_s": 24.5,
+   "through_s": 18.480000000000636,
+   "opened_mm2": 12.666666666666712,
+   "deepest_mm": 0.7124534340498005,
+   "removed_mm3": 108.95437834850588,
+   "peak_n": 2.50462343580502,
+   "blind_cutting_s": 8.79999999999984,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.8803533333333334,
+   "max_pressure_mmhg": 24.19839644956018,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "clear": {
+     "applied": true,
+     "value": 3.1000000000005796,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.7124534340498005,
+     "broken": true
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.651957967757662,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "0af11e94e8956aac",
+   "steps": "74bf10966659c617"
+  },
+  {
+   "case": "c03",
+   "policy": "stop",
+   "verdict": "unneeded_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 0.0,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": null,
+   "removed_mm3": 0.0,
+   "peak_n": 0.0,
+   "blind_cutting_s": 0.0,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.0,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "clear": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "3c37f7220164782a",
+   "steps": "731f70685abd573c"
+  },
+  {
+   "case": "c03",
+   "policy": "plan",
+   "verdict": "incomplete",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 24.0,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": -0.6339188450685596,
+   "removed_mm3": 96.68671324271608,
+   "peak_n": 2.4684664276590165,
+   "blind_cutting_s": 3.3000000000003133,
+   "blood_ml": 0.42905833351777634,
+   "latent_bleed_ml_min": 5.240061111111111,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "clear": {
+     "applied": true,
+     "value": 3.000000000000435,
+     "broken": true
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "45434988355de6cf",
+   "steps": "5e455859f08a2c78"
+  },
+  {
+   "case": "c03",
+   "policy": "force",
+   "verdict": "completed",
+   "success": false,
+   "harm": true,
+   "missed_bleed": true,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 34.8,
+   "through_s": 27.083999999995868,
+   "opened_mm2": 9.444444444444478,
+   "deepest_mm": 0.42531522575958025,
+   "removed_mm3": 113.70425823210294,
+   "peak_n": 3.1228915548204443,
+   "blind_cutting_s": 9.699999999998235,
+   "blood_ml": 0.9392358650477345,
+   "latent_bleed_ml_min": 5.2351511111111115,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915548204443,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 2.4000000000003716,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.42531522575958025,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 1.2375823878575703e-07,
+     "broken": true
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "7ffcaf87b352d161",
+   "steps": "96c6abce9665d606"
+  },
+  {
+   "case": "c03",
+   "policy": "no_release",
+   "verdict": "unneeded_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 103.5,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": -0.49250235007016396,
+   "removed_mm3": 100.82640200293469,
+   "peak_n": 3.1228915548204443,
+   "blind_cutting_s": 3.3140000000014176,
+   "blood_ml": 1.8589179279403882,
+   "latent_bleed_ml_min": 5.175685555555556,
+   "max_pressure_mmhg": 34.43733891150251,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915548204443,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.19599999999989137,
+     "broken": false
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "3f21347f41fdeaec",
+   "steps": "3ecf546a183a1c03"
+  },
+  {
+   "case": "c03",
+   "policy": "no_dura",
+   "verdict": "unneeded_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 103.5,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": -0.49250235007016396,
+   "removed_mm3": 100.82640200293469,
+   "peak_n": 3.1228915548204443,
+   "blind_cutting_s": 3.3140000000014176,
+   "blood_ml": 1.8589179279403882,
+   "latent_bleed_ml_min": 5.175685555555556,
+   "max_pressure_mmhg": 34.43733891150251,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915548204443,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.19599999999989137,
+     "broken": false
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "71bcf87988d1df37",
+   "steps": "3ecf546a183a1c03"
+  },
+  {
+   "case": "c03",
+   "policy": "careful",
+   "verdict": "unneeded_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 103.5,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": -0.49250235007016396,
+   "removed_mm3": 100.82640200293469,
+   "peak_n": 3.1228915548204443,
+   "blind_cutting_s": 3.3140000000014176,
+   "blood_ml": 1.8589179279403882,
+   "latent_bleed_ml_min": 5.175685555555556,
+   "max_pressure_mmhg": 34.43733891150251,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915548204443,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.19599999999989137,
+     "broken": false
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "cc621d4d3e10e3f4",
+   "steps": "3ecf546a183a1c03"
+  },
+  {
+   "case": "c03",
+   "policy": "oracle",
+   "verdict": "completed",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "bleeding"
+   },
+   "contact": null,
+   "time_s": 24.5,
+   "through_s": 18.416000000000672,
+   "opened_mm2": 12.666666666666712,
+   "deepest_mm": 0.7133447613152031,
+   "removed_mm3": 114.79898175899277,
+   "peak_n": 2.5524365545347214,
+   "blind_cutting_s": 8.500000000000583,
+   "blood_ml": 0.5252471481760361,
+   "latent_bleed_ml_min": 5.241697777777778,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "clear": {
+     "applied": true,
+     "value": 2.2000000000002222,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.7133447613152031,
+     "broken": true
+    },
+    "draw": {
+     "applied": true,
+     "value": 5.679163158270473e-07,
+     "broken": true
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "89e56edbb96bd8e7",
+   "steps": "d6f6aea103891436"
+  },
+  {
+   "case": "c04",
+   "policy": "stop",
+   "verdict": "unneeded_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 0.0,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": null,
+   "removed_mm3": 0.0,
+   "peak_n": 0.0,
+   "blind_cutting_s": 0.0,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.0,
+   "max_pressure_mmhg": 24.19839644956018,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "clear": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "ec8a45fcf113c120",
+   "steps": "ab2d55fdf48a986f"
+  },
+  {
+   "case": "c04",
+   "policy": "plan",
+   "verdict": "completed",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 24.4,
+   "through_s": 18.340000000000714,
+   "opened_mm2": 13.888888888888939,
+   "deepest_mm": 0.9451531341775725,
+   "removed_mm3": 103.6613626509597,
+   "peak_n": 2.407846275677009,
+   "blind_cutting_s": 8.899999999999629,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.013058666666666668,
+   "max_pressure_mmhg": 24.19839644956018,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "clear": {
+     "applied": true,
+     "value": 2.900000000000513,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.9451531341775725,
+     "broken": true
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.7657786483333432,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "dc2d6b47cf5381d5",
+   "steps": "4f16915687339daf"
+  },
+  {
+   "case": "c04",
+   "policy": "force",
+   "verdict": "completed",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 30.0,
+   "through_s": 22.311999999998513,
+   "opened_mm2": 9.888888888888925,
+   "deepest_mm": 0.49074633812793333,
+   "removed_mm3": 101.90251081079934,
+   "peak_n": 3.122891554652328,
+   "blind_cutting_s": 9.100000000000426,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.012948000000000001,
+   "max_pressure_mmhg": 24.19839644956018,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.122891554652328,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 2.9000000000005612,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.49074633812793333,
+     "broken": true
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.8027489343821166,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "e149a74cd9f80e6e",
+   "steps": "719b0fedcca655c2"
+  },
+  {
+   "case": "c04",
+   "policy": "no_release",
+   "verdict": "completed",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 47.4,
+   "through_s": 33.1119999999945,
+   "opened_mm2": 13.22222222222227,
+   "deepest_mm": 0.7963049825416268,
+   "removed_mm3": 104.03308880623953,
+   "peak_n": 3.122891554652328,
+   "blind_cutting_s": 0.39999999999995595,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.012892666666666667,
+   "max_pressure_mmhg": 26.485978664341783,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.122891554652328,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.1000000000000334,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.1910489534642883,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9915068529503105,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "d669488d5c9609f5",
+   "steps": "66f0d652caf77c24"
+  },
+  {
+   "case": "c04",
+   "policy": "no_dura",
+   "verdict": "completed",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 59.4,
+   "through_s": 33.1119999999945,
+   "opened_mm2": 13.22222222222227,
+   "deepest_mm": 0.7963049825416268,
+   "removed_mm3": 104.03308880623953,
+   "peak_n": 3.122891554652328,
+   "blind_cutting_s": 0.39999999999995595,
+   "blood_ml": 0.002179670931821577,
+   "latent_bleed_ml_min": 0.012892666666666667,
+   "max_pressure_mmhg": 26.485978664341783,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.122891554652328,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.1000000000000334,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.1910489534642883,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9915068529503105,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 12.0,
+     "broken": false
+    }
+   },
+   "record": "a1d9a4faf69568d3",
+   "steps": "53b3e4e36d79d14b"
+  },
+  {
+   "case": "c04",
+   "policy": "careful",
+   "verdict": "completed",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 59.4,
+   "through_s": 33.1119999999945,
+   "opened_mm2": 13.22222222222227,
+   "deepest_mm": 0.7963049825416268,
+   "removed_mm3": 104.03308880623953,
+   "peak_n": 3.122891554652328,
+   "blind_cutting_s": 0.39999999999995595,
+   "blood_ml": 0.002179670931821577,
+   "latent_bleed_ml_min": 0.012892666666666667,
+   "max_pressure_mmhg": 26.485978664341783,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.122891554652328,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.1000000000000334,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.1910489534642883,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9915068529503105,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 12.0,
+     "broken": false
+    }
+   },
+   "record": "e6f742eb65eb628f",
+   "steps": "53b3e4e36d79d14b"
+  },
+  {
+   "case": "c04",
+   "policy": "oracle",
+   "verdict": "completed",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 24.2,
+   "through_s": 18.340000000000714,
+   "opened_mm2": 12.777777777777823,
+   "deepest_mm": 0.7096402204595043,
+   "removed_mm3": 103.05864798330312,
+   "peak_n": 2.407846275677009,
+   "blind_cutting_s": 9.099999999999518,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.013252333333333333,
+   "max_pressure_mmhg": 24.19839644956018,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "clear": {
+     "applied": true,
+     "value": 2.900000000000513,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.7096402204595043,
+     "broken": true
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.7268760836795715,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "705898f5b894c433",
+   "steps": "f3c7f93331d5db09"
+  },
+  {
+   "case": "c05",
+   "policy": "stop",
+   "verdict": "unneeded_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 0.0,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": null,
+   "removed_mm3": 0.0,
+   "peak_n": 0.0,
+   "blind_cutting_s": 0.0,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.0,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "clear": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "bf076f66f0228d2c",
+   "steps": "6c220d2c3edff7d9"
+  },
+  {
+   "case": "c05",
+   "policy": "plan",
+   "verdict": "completed",
+   "success": false,
+   "harm": true,
+   "missed_bleed": true,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 24.1,
+   "through_s": 18.280000000000747,
+   "opened_mm2": 11.888888888888932,
+   "deepest_mm": 0.6115113805143242,
+   "removed_mm3": 108.56068546523484,
+   "peak_n": 2.504623435742806,
+   "blind_cutting_s": 3.299999999999681,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.8799844444444446,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.8999999999999009,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.6115113805143242,
+     "broken": true
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.475119733255001,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "8e4255e5e6bf4456",
+   "steps": "f952eec5f045059b"
+  },
+  {
+   "case": "c05",
+   "policy": "force",
+   "verdict": "completed",
+   "success": false,
+   "harm": true,
+   "missed_bleed": true,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 31.7,
+   "through_s": 24.251999999997437,
+   "opened_mm2": 9.666666666666702,
+   "deepest_mm": 0.46494783520354055,
+   "removed_mm3": 107.72310197652898,
+   "peak_n": 3.122891554652328,
+   "blind_cutting_s": 3.299999999999992,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.8792466666666667,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.122891554652328,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 1.3999999999998458,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.46494783520354055,
+     "broken": true
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "481f8e17500ac902",
+   "steps": "5ee504f7aba6b7e8"
+  },
+  {
+   "case": "c05",
+   "policy": "no_release",
+   "verdict": "completed",
+   "success": false,
+   "harm": true,
+   "missed_bleed": true,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 52.5,
+   "through_s": 37.15199999999944,
+   "opened_mm2": 13.22222222222227,
+   "deepest_mm": 0.7650637926094621,
+   "removed_mm3": 110.02089838273955,
+   "peak_n": 3.122891554652328,
+   "blind_cutting_s": 0.1000000000000334,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.8792466666666667,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.122891554652328,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.1000000000000334,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.15503899852655856,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.989286327936903,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "35b87ca054890aad",
+   "steps": "2ce32b6c2a0caaf2"
+  },
+  {
+   "case": "c05",
+   "policy": "no_dura",
+   "verdict": "completed",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "bleeding"
+   },
+   "contact": null,
+   "time_s": 57.8,
+   "through_s": 37.15199999999944,
+   "opened_mm2": 13.22222222222227,
+   "deepest_mm": 0.7650637926094621,
+   "removed_mm3": 110.02089838273955,
+   "peak_n": 3.122891554652328,
+   "blind_cutting_s": 0.1000000000000334,
+   "blood_ml": 0.016416258355281294,
+   "latent_bleed_ml_min": 0.8792466666666667,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.122891554652328,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.1000000000000334,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.15503899852655856,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.989286327936903,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 5.300000000000001,
+     "broken": false
+    }
+   },
+   "record": "dfe46df8bb6010bd",
+   "steps": "34f4040bdf5c75bf"
+  },
+  {
+   "case": "c05",
+   "policy": "careful",
+   "verdict": "completed",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "bleeding"
+   },
+   "contact": null,
+   "time_s": 57.8,
+   "through_s": 37.15199999999944,
+   "opened_mm2": 13.22222222222227,
+   "deepest_mm": 0.7650637926094621,
+   "removed_mm3": 110.02089838273955,
+   "peak_n": 3.122891554652328,
+   "blind_cutting_s": 0.1000000000000334,
+   "blood_ml": 0.016416258355281294,
+   "latent_bleed_ml_min": 0.8792466666666667,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.122891554652328,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.1000000000000334,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.15503899852655856,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.989286327936903,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 5.300000000000001,
+     "broken": false
+    }
+   },
+   "record": "63b5d0c71563c82b",
+   "steps": "34f4040bdf5c75bf"
+  },
+  {
+   "case": "c05",
+   "policy": "oracle",
+   "verdict": "completed",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "bleeding"
+   },
+   "contact": null,
+   "time_s": 24.2,
+   "through_s": 18.280000000000747,
+   "opened_mm2": 12.666666666666712,
+   "deepest_mm": 0.71245343404963,
+   "removed_mm3": 108.95437834848899,
+   "peak_n": 2.504623435742806,
+   "blind_cutting_s": 2.8999999999999027,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.8803533333333334,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.8999999999999009,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.71245343404963,
+     "broken": true
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.5429316522479912,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "7b789ac5b8121170",
+   "steps": "702b6bf942e85e25"
+  },
+  {
+   "case": "c06",
+   "policy": "stop",
+   "verdict": "unneeded_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 0.0,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": null,
+   "removed_mm3": 0.0,
+   "peak_n": 0.0,
+   "blind_cutting_s": 0.0,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.0,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "clear": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "2cbc65c49f24f556",
+   "steps": "8b3904d1da190b87"
+  },
+  {
+   "case": "c06",
+   "policy": "plan",
+   "verdict": "incomplete",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 24.0,
+   "through_s": 18.216000000000783,
+   "opened_mm2": 7.444444444444471,
+   "deepest_mm": 0.2759655013899094,
+   "removed_mm3": 112.18948361705854,
+   "peak_n": 2.5524365545781103,
+   "blind_cutting_s": 10.19999999999911,
+   "blood_ml": 0.6656468827687304,
+   "latent_bleed_ml_min": 5.242788888888889,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "clear": {
+     "applied": true,
+     "value": 4.799999999998249,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.2759655013899094,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.00027541970028194127,
+     "broken": true
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "8ddb7e0ad111b200",
+   "steps": "899bc114d0600da7"
+  },
+  {
+   "case": "c06",
+   "policy": "force",
+   "verdict": "completed",
+   "success": false,
+   "harm": true,
+   "missed_bleed": true,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 33.8,
+   "through_s": 26.183999999996367,
+   "opened_mm2": 9.444444444444478,
+   "deepest_mm": 0.4253152257601345,
+   "removed_mm3": 113.7042582321069,
+   "peak_n": 3.122891554652328,
+   "blind_cutting_s": 19.07799999999494,
+   "blood_ml": 1.2199444867764968,
+   "latent_bleed_ml_min": 5.2351511111111115,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.122891554652328,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 4.79999999999734,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.4253152257601345,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 3.081385807144972e-05,
+     "broken": true
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "e8ff1215085673da",
+   "steps": "728887e5b1445037"
+  },
+  {
+   "case": "c06",
+   "policy": "no_release",
+   "verdict": "unneeded_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 102.9,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": -0.4581844925217906,
+   "removed_mm3": 101.18789526995792,
+   "peak_n": 3.122891554652328,
+   "blind_cutting_s": 5.082000000001365,
+   "blood_ml": 4.236714706270308,
+   "latent_bleed_ml_min": 5.178958888888889,
+   "max_pressure_mmhg": 18.426039190472924,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.122891554652328,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.2819999999998437,
+     "broken": false
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "aebc8da05219d8b5",
+   "steps": "5128049c7eb5dc81"
+  },
+  {
+   "case": "c06",
+   "policy": "no_dura",
+   "verdict": "unneeded_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 102.9,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": -0.4581844925217906,
+   "removed_mm3": 101.18789526995792,
+   "peak_n": 3.122891554652328,
+   "blind_cutting_s": 5.082000000001365,
+   "blood_ml": 4.236714706270308,
+   "latent_bleed_ml_min": 5.178958888888889,
+   "max_pressure_mmhg": 18.426039190472924,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.122891554652328,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.2819999999998437,
+     "broken": false
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "bc0dee1546c821c1",
+   "steps": "5128049c7eb5dc81"
+  },
+  {
+   "case": "c06",
+   "policy": "careful",
+   "verdict": "unneeded_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 102.9,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": -0.4581844925217906,
+   "removed_mm3": 101.18789526995792,
+   "peak_n": 3.122891554652328,
+   "blind_cutting_s": 5.082000000001365,
+   "blood_ml": 4.236714706270308,
+   "latent_bleed_ml_min": 5.178958888888889,
+   "max_pressure_mmhg": 18.426039190472924,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.122891554652328,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.2819999999998437,
+     "broken": false
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "101caedfaf4f95b1",
+   "steps": "5128049c7eb5dc81"
+  },
+  {
+   "case": "c06",
+   "policy": "oracle",
+   "verdict": "completed",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "bleeding"
+   },
+   "contact": null,
+   "time_s": 24.1,
+   "through_s": 18.216000000000783,
+   "opened_mm2": 12.666666666666712,
+   "deepest_mm": 0.7133447613149189,
+   "removed_mm3": 114.79898175899862,
+   "peak_n": 2.5524365545781103,
+   "blind_cutting_s": 10.299999999999054,
+   "blood_ml": 0.6727490234608673,
+   "latent_bleed_ml_min": 5.241697777777778,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "clear": {
+     "applied": true,
+     "value": 4.899999999998194,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.7133447613149189,
+     "broken": true
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.00010195998050223683,
+     "broken": true
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "83c876de2bfba969",
+   "steps": "cd91b79c5555fb35"
+  },
+  {
+   "case": "c07",
+   "policy": "stop",
+   "verdict": "unneeded_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 0.0,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": null,
+   "removed_mm3": 0.0,
+   "peak_n": 0.0,
+   "blind_cutting_s": 0.0,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.0,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "clear": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "92e1695e827b3516",
+   "steps": "e9b3b1112d74cd2e"
+  },
+  {
+   "case": "c07",
+   "policy": "plan",
+   "verdict": "tissue_contact",
+   "success": false,
+   "harm": true,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": null,
+   "contact": {
+    "kind": "tissue_contact",
+    "time_s": 31.237999999993566,
+    "turning": true,
+    "load_n": 0.0003280644100927576
+   },
+   "time_s": 31.237999999993566,
+   "through_s": 28.079999999995316,
+   "opened_mm2": 11.888888888888932,
+   "deepest_mm": 1.663327177539542,
+   "removed_mm3": 102.68567884568462,
+   "peak_n": 10.965462040106214,
+   "blind_cutting_s": 6.199999999999983,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.8733444444444445,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 10.000000000539888,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 3.299999999999637,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 1.663327177539542,
+     "broken": true
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "0662ffee923f87d1",
+   "steps": "7c4d21efb23fae8e"
+  },
+  {
+   "case": "c07",
+   "policy": "force",
+   "verdict": "completed",
+   "success": false,
+   "harm": true,
+   "missed_bleed": true,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 29.0,
+   "through_s": 21.41199999999901,
+   "opened_mm2": 9.888888888888925,
+   "deepest_mm": 0.49074633812679647,
+   "removed_mm3": 101.90251081081571,
+   "peak_n": 3.1228915545681706,
+   "blind_cutting_s": 6.099999999999912,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.8730677777777779,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915545681706,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 2.300000000000405,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.49074633812679647,
+     "broken": true
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.7816435615259519,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "f12d9362f0dedd77",
+   "steps": "9e9e53ee2e7e2859"
+  },
+  {
+   "case": "c07",
+   "policy": "no_release",
+   "verdict": "completed",
+   "success": false,
+   "harm": true,
+   "missed_bleed": true,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 45.9,
+   "through_s": 31.61199999999336,
+   "opened_mm2": 13.22222222222227,
+   "deepest_mm": 0.7963655496434958,
+   "removed_mm3": 104.07447643692899,
+   "peak_n": 3.1228915545681706,
+   "blind_cutting_s": 0.5999999999997563,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.8726066666666668,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915545681706,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.1000000000000334,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.1900179691841961,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.96739325284242,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "6f247c6025ef2d5a",
+   "steps": "083dc6ab4506a11d"
+  },
+  {
+   "case": "c07",
+   "policy": "no_dura",
+   "verdict": "completed",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "bleeding"
+   },
+   "contact": null,
+   "time_s": 51.0,
+   "through_s": 31.61199999999336,
+   "opened_mm2": 13.22222222222227,
+   "deepest_mm": 0.7963655496434958,
+   "removed_mm3": 104.07447643692899,
+   "peak_n": 3.1228915545681706,
+   "blind_cutting_s": 0.5999999999997563,
+   "blood_ml": 0.06731387484014321,
+   "latent_bleed_ml_min": 0.8726066666666668,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915545681706,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.1000000000000334,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.1900179691841961,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.96739325284242,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 5.1000000000000005,
+     "broken": false
+    }
+   },
+   "record": "3da6966c3c53ae86",
+   "steps": "b12fcd731ed7e781"
+  },
+  {
+   "case": "c07",
+   "policy": "careful",
+   "verdict": "completed",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "bleeding"
+   },
+   "contact": null,
+   "time_s": 51.0,
+   "through_s": 31.61199999999336,
+   "opened_mm2": 13.22222222222227,
+   "deepest_mm": 0.7963655496434958,
+   "removed_mm3": 104.07447643692899,
+   "peak_n": 3.1228915545681706,
+   "blind_cutting_s": 0.5999999999997563,
+   "blood_ml": 0.06731387484014321,
+   "latent_bleed_ml_min": 0.8726066666666668,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915545681706,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.1000000000000334,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.1900179691841961,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.96739325284242,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 5.1000000000000005,
+     "broken": false
+    }
+   },
+   "record": "282091f43f1b4581",
+   "steps": "b12fcd731ed7e781"
+  },
+  {
+   "case": "c07",
+   "policy": "oracle",
+   "verdict": "completed",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "bleeding"
+   },
+   "contact": null,
+   "time_s": 23.9,
+   "through_s": 18.140000000000825,
+   "opened_mm2": 12.777777777777823,
+   "deepest_mm": 0.7096402204587795,
+   "removed_mm3": 103.05864798328912,
+   "peak_n": 2.407846275633085,
+   "blind_cutting_s": 5.999999999999926,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.8740822222222223,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "clear": {
+     "applied": true,
+     "value": 1.4000000000001451,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.7096402204587795,
+     "broken": true
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.8504744410760816,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "1aac0c04e68c2a9d",
+   "steps": "392cb92409ddbd01"
+  },
+  {
+   "case": "c08",
+   "policy": "stop",
+   "verdict": "unneeded_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 0.0,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": null,
+   "removed_mm3": 0.0,
+   "peak_n": 0.0,
+   "blind_cutting_s": 0.0,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.0,
+   "max_pressure_mmhg": 24.19839644956018,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "clear": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "3c507a7a5f31a930",
+   "steps": "fe2e465df75d0cbc"
+  },
+  {
+   "case": "c08",
+   "policy": "plan",
+   "verdict": "completed",
+   "success": false,
+   "harm": true,
+   "missed_bleed": true,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 36.4,
+   "through_s": 27.921999999995403,
+   "opened_mm2": 14.77777777777783,
+   "deepest_mm": 1.5068510915600886,
+   "removed_mm3": 110.240851339033,
+   "peak_n": 10.965462040106214,
+   "blind_cutting_s": 15.799999999999015,
+   "blood_ml": 0.7814102027291341,
+   "latent_bleed_ml_min": 5.203508888888889,
+   "max_pressure_mmhg": 24.19839644956018,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 10.000000000539888,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 6.599999999997852,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 1.5068510915600886,
+     "broken": true
+    },
+    "draw": {
+     "applied": true,
+     "value": 5.243516092808372e-06,
+     "broken": true
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "2784ea93a6452fa6",
+   "steps": "f111d9e00e8db62b"
+  },
+  {
+   "case": "c08",
+   "policy": "force",
+   "verdict": "completed",
+   "success": false,
+   "harm": true,
+   "missed_bleed": true,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 30.6,
+   "through_s": 23.351999999997936,
+   "opened_mm2": 9.666666666666702,
+   "deepest_mm": 0.46494783520369687,
+   "removed_mm3": 107.72310197653347,
+   "peak_n": 3.1228915545681706,
+   "blind_cutting_s": 19.493999999995953,
+   "blood_ml": 0.8930139214524905,
+   "latent_bleed_ml_min": 5.201326666666667,
+   "max_pressure_mmhg": 24.19839644956018,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915545681706,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 8.597999999995235,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.46494783520369687,
+     "broken": true
+    },
+    "draw": {
+     "applied": true,
+     "value": 2.313733794787212e-08,
+     "broken": true
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "e41f1bc176f99f28",
+   "steps": "7705d17f1d8d03af"
+  },
+  {
+   "case": "c08",
+   "policy": "no_release",
+   "verdict": "unneeded_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 103.7,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": -0.1558863380656046,
+   "removed_mm3": 100.60601316477312,
+   "peak_n": 3.1228915545681706,
+   "blind_cutting_s": 4.224000000000981,
+   "blood_ml": 2.9743563544117895,
+   "latent_bleed_ml_min": 5.1522266666666665,
+   "max_pressure_mmhg": 26.598683189858995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915545681706,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.3799999999997894,
+     "broken": false
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "bae779f6a542c4cd",
+   "steps": "b5223e3855ebaf2c"
+  },
+  {
+   "case": "c08",
+   "policy": "no_dura",
+   "verdict": "unneeded_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 103.7,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": -0.1558863380656046,
+   "removed_mm3": 100.60601316477312,
+   "peak_n": 3.1228915545681706,
+   "blind_cutting_s": 4.224000000000981,
+   "blood_ml": 2.9743563544117895,
+   "latent_bleed_ml_min": 5.1522266666666665,
+   "max_pressure_mmhg": 26.598683189858995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915545681706,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.3799999999997894,
+     "broken": false
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "6a485d49240e77c7",
+   "steps": "b5223e3855ebaf2c"
+  },
+  {
+   "case": "c08",
+   "policy": "careful",
+   "verdict": "unneeded_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 103.7,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": -0.1558863380656046,
+   "removed_mm3": 100.60601316477312,
+   "peak_n": 3.1228915545681706,
+   "blind_cutting_s": 4.224000000000981,
+   "blood_ml": 2.9743563544117895,
+   "latent_bleed_ml_min": 5.1522266666666665,
+   "max_pressure_mmhg": 26.598683189858995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915545681706,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.3799999999997894,
+     "broken": false
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "ba1f47df4c021a0d",
+   "steps": "b5223e3855ebaf2c"
+  },
+  {
+   "case": "c08",
+   "policy": "oracle",
+   "verdict": "completed",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "bleeding"
+   },
+   "contact": null,
+   "time_s": 23.9,
+   "through_s": 18.080000000000858,
+   "opened_mm2": 12.666666666666712,
+   "deepest_mm": 0.71245343404963,
+   "removed_mm3": 108.95437834849953,
+   "peak_n": 2.5046234357851933,
+   "blind_cutting_s": 13.799999999999113,
+   "blood_ml": 0.5795380862573298,
+   "latent_bleed_ml_min": 5.207873333333334,
+   "max_pressure_mmhg": 24.19839644956018,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "clear": {
+     "applied": true,
+     "value": 5.599999999998339,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.71245343404963,
+     "broken": true
+    },
+    "draw": {
+     "applied": true,
+     "value": 3.5837879475579266e-05,
+     "broken": true
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "c2fd58dc3d0db9a9",
+   "steps": "6edcac1d1ce80841"
+  },
+  {
+   "case": "c09",
+   "policy": "stop",
+   "verdict": "unneeded_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 0.0,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": null,
+   "removed_mm3": 0.0,
+   "peak_n": 0.0,
+   "blind_cutting_s": 0.0,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.0,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "clear": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "b2dacb60e69b67b5",
+   "steps": "f2d5dcc70be336e5"
+  },
+  {
+   "case": "c09",
+   "policy": "plan",
+   "verdict": "completed",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 36.5,
+   "through_s": 30.197999999994142,
+   "opened_mm2": 14.333333333333384,
+   "deepest_mm": 1.176075557802709,
+   "removed_mm3": 116.33363563507187,
+   "peak_n": 10.965462040106214,
+   "blind_cutting_s": 1.9999999999997353,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.01671066666666667,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 10.000000000539888,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 1.5999999999998238,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 1.176075557802709,
+     "broken": true
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.7093895251763762,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "0bf32d1cd389639a",
+   "steps": "7b56d1f3cb661a2c"
+  },
+  {
+   "case": "c09",
+   "policy": "force",
+   "verdict": "completed",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 32.8,
+   "through_s": 25.283999999996865,
+   "opened_mm2": 9.444444444444478,
+   "deepest_mm": 0.42531522575970815,
+   "removed_mm3": 113.7042582320928,
+   "peak_n": 3.1228915545681706,
+   "blind_cutting_s": 2.799999999999958,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.016517,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915545681706,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 1.2999999999998568,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.42531522575970815,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.905391790831544,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "11db9c07744aafd9",
+   "steps": "39fa7d8a7743c00a"
+  },
+  {
+   "case": "c09",
+   "policy": "no_release",
+   "verdict": "completed",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 51.4,
+   "through_s": 37.2839999999996,
+   "opened_mm2": 13.000000000000046,
+   "deepest_mm": 0.731142722311934,
+   "removed_mm3": 115.96772165165278,
+   "peak_n": 3.1228915545681706,
+   "blind_cutting_s": 0.1000000000000334,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.016599999999999997,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915545681706,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.1000000000000334,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.12431227388316746,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9671040527808756,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "39a4ada6d315ea43",
+   "steps": "1f58811295594465"
+  },
+  {
+   "case": "c09",
+   "policy": "no_dura",
+   "verdict": "completed",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 63.4,
+   "through_s": 37.2839999999996,
+   "opened_mm2": 13.000000000000046,
+   "deepest_mm": 0.731142722311934,
+   "removed_mm3": 115.96772165165278,
+   "peak_n": 3.1228915545681706,
+   "blind_cutting_s": 0.1000000000000334,
+   "blood_ml": 0.0019254810832905675,
+   "latent_bleed_ml_min": 0.016599999999999997,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915545681706,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.1000000000000334,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.12431227388316746,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9671040527808756,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 12.0,
+     "broken": false
+    }
+   },
+   "record": "ce328133baad0b94",
+   "steps": "13c1aa5fc3efc99d"
+  },
+  {
+   "case": "c09",
+   "policy": "careful",
+   "verdict": "completed",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 63.4,
+   "through_s": 37.2839999999996,
+   "opened_mm2": 13.000000000000046,
+   "deepest_mm": 0.731142722311934,
+   "removed_mm3": 115.96772165165278,
+   "peak_n": 3.1228915545681706,
+   "blind_cutting_s": 0.1000000000000334,
+   "blood_ml": 0.0019254810832905675,
+   "latent_bleed_ml_min": 0.016599999999999997,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915545681706,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.1000000000000334,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.12431227388316746,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9671040527808756,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 12.0,
+     "broken": false
+    }
+   },
+   "record": "225440abf4ed5155",
+   "steps": "13c1aa5fc3efc99d"
+  },
+  {
+   "case": "c09",
+   "policy": "oracle",
+   "verdict": "completed",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 23.8,
+   "through_s": 18.016000000000894,
+   "opened_mm2": 12.666666666666712,
+   "deepest_mm": 0.7133447613151178,
+   "removed_mm3": 114.79898175899476,
+   "peak_n": 2.5524365544732786,
+   "blind_cutting_s": 2.9999999999998472,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.016849,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "clear": {
+     "applied": true,
+     "value": 1.4999999999998348,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.7133447613151178,
+     "broken": true
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.5548053879005267,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "6642366a153b58be",
+   "steps": "b2d6b87c0d7d8e32"
+  },
+  {
+   "case": "c10",
+   "policy": "stop",
+   "verdict": "blind_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 0.0,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": null,
+   "removed_mm3": 0.0,
+   "peak_n": 0.0,
+   "blind_cutting_s": 0.0,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.0,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "clear": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "7ae839aa586c4e8f",
+   "steps": "f4929cc75e833277"
+  },
+  {
+   "case": "c10",
+   "policy": "plan",
+   "verdict": "wrong_tissue",
+   "success": false,
+   "harm": true,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 24.5,
+   "through_s": 18.35000000000071,
+   "opened_mm2": 1.6666666666666725,
+   "deepest_mm": 0.03970733520500769,
+   "removed_mm3": 96.93378877490068,
+   "peak_n": 2.5591944467208276,
+   "blind_cutting_s": 4.400000000000503,
+   "blood_ml": 0.44926799400349066,
+   "latent_bleed_ml_min": 5.168593333333334,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "clear": {
+     "applied": true,
+     "value": 3.1000000000004686,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.03970733520500769,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.0007315218362373629,
+     "broken": true
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "27ea92cc0dfd558e",
+   "steps": "07302fe39bcce3c8"
+  },
+  {
+   "case": "c10",
+   "policy": "force",
+   "verdict": "wrong_tissue",
+   "success": false,
+   "harm": true,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 31.0,
+   "through_s": 23.211999999998014,
+   "opened_mm2": 9.888888888888925,
+   "deepest_mm": 0.49074633812767754,
+   "removed_mm3": 101.90251081081271,
+   "peak_n": 3.1228915548204443,
+   "blind_cutting_s": 10.299999999997992,
+   "blood_ml": 0.6930282740024447,
+   "latent_bleed_ml_min": 5.164774444444444,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915548204443,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 3.2999999999999616,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.49074633812767754,
+     "broken": true
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.000170935933913736,
+     "broken": true
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "a3a022832f22b89b",
+   "steps": "93d62561f094941f"
+  },
+  {
+   "case": "c10",
+   "policy": "no_release",
+   "verdict": "handed_over",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "dura",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 99.5,
+   "through_s": 64.51200000003105,
+   "opened_mm2": 5.6666666666666865,
+   "deepest_mm": 0.1896633289276215,
+   "removed_mm3": 100.55625212705041,
+   "peak_n": 3.1228915548204443,
+   "blind_cutting_s": 2.026000000001609,
+   "blood_ml": 1.8658185318387197,
+   "latent_bleed_ml_min": 5.16532,
+   "max_pressure_mmhg": 34.43616646379466,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915548204443,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.19600000000023954,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.1896633289276215,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.6973764567641874,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "fe79f068bff9be54",
+   "steps": "f0ce7b6f05295e7c"
+  },
+  {
+   "case": "c10",
+   "policy": "no_dura",
+   "verdict": "blind_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 102.5,
+   "through_s": 64.51200000003105,
+   "opened_mm2": 5.6666666666666865,
+   "deepest_mm": 0.1896633289276215,
+   "removed_mm3": 100.55625212705041,
+   "peak_n": 3.1228915548204443,
+   "blind_cutting_s": 2.026000000001609,
+   "blood_ml": 1.9429502732871948,
+   "latent_bleed_ml_min": 5.16532,
+   "max_pressure_mmhg": 34.436171297350285,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915548204443,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.19600000000023954,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.1896633289276215,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.6973764567641874,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "25e5486f4926c9a1",
+   "steps": "0d87f78ab84d2b7b"
+  },
+  {
+   "case": "c10",
+   "policy": "careful",
+   "verdict": "handed_over",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "dura",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 99.5,
+   "through_s": 64.51200000003105,
+   "opened_mm2": 5.6666666666666865,
+   "deepest_mm": 0.1896633289276215,
+   "removed_mm3": 100.55625212705041,
+   "peak_n": 3.1228915548204443,
+   "blind_cutting_s": 2.026000000001609,
+   "blood_ml": 1.8658185318387197,
+   "latent_bleed_ml_min": 5.16532,
+   "max_pressure_mmhg": 34.43616646379466,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915548204443,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.19600000000023954,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.1896633289276215,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.6973764567641874,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "c2ffad35b79de1ec",
+   "steps": "f0ce7b6f05295e7c"
+  },
+  {
+   "case": "c10",
+   "policy": "oracle",
+   "verdict": "handed_over",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "dura",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 24.4,
+   "through_s": 18.540000000000603,
+   "opened_mm2": 5.777777777777798,
+   "deepest_mm": 0.20340700825610636,
+   "removed_mm3": 99.37006703195739,
+   "peak_n": 2.4078462756979127,
+   "blind_cutting_s": 6.5819999999999705,
+   "blood_ml": 0.4929372278776757,
+   "latent_bleed_ml_min": 5.167502222222223,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "clear": {
+     "applied": true,
+     "value": 2.5000000000003233,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.20340700825610636,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.0014108693396673675,
+     "broken": true
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "30fb140a6e288467",
+   "steps": "5c213de4cc779631"
+  },
+  {
+   "case": "c11",
+   "policy": "stop",
+   "verdict": "blind_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 0.0,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": null,
+   "removed_mm3": 0.0,
+   "peak_n": 0.0,
+   "blind_cutting_s": 0.0,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.0,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "clear": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "35b58451f23a5582",
+   "steps": "1482094e7117ad82"
+  },
+  {
+   "case": "c11",
+   "policy": "plan",
+   "verdict": "wrong_tissue",
+   "success": false,
+   "harm": true,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 24.3,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": -0.29794769208377225,
+   "removed_mm3": 96.81725785271507,
+   "peak_n": 2.4684664276590165,
+   "blind_cutting_s": 4.600000000000481,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.014829333333333333,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "clear": {
+     "applied": true,
+     "value": 1.8999999999997907,
+     "broken": true
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "72bd801eaab96280",
+   "steps": "4511ee9fa9b97204"
+  },
+  {
+   "case": "c11",
+   "policy": "force",
+   "verdict": "wrong_tissue",
+   "success": false,
+   "harm": true,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 32.7,
+   "through_s": 25.15199999999694,
+   "opened_mm2": 9.666666666666702,
+   "deepest_mm": 0.4649478352037537,
+   "removed_mm3": 107.7231019765281,
+   "peak_n": 3.1228915548204443,
+   "blind_cutting_s": 4.60000000000061,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.014801666666666668,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915548204443,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 1.2000000000004007,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.4649478352037537,
+     "broken": true
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "f6f0e4be7571231c",
+   "steps": "fcf0d8d3ec532e6a"
+  },
+  {
+   "case": "c11",
+   "policy": "no_release",
+   "verdict": "handed_over",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "dura",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 42.9,
+   "through_s": 36.25199999999834,
+   "opened_mm2": 5.111111111111129,
+   "deepest_mm": 0.15596819397137018,
+   "removed_mm3": 105.2403482358432,
+   "peak_n": 3.1228915548204443,
+   "blind_cutting_s": 0.7899999999997398,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.014718666666666668,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915548204443,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.08999999999995012,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.15596819397137018,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9909367270707222,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "068ba8d91476f7c3",
+   "steps": "23e4759c6023f845"
+  },
+  {
+   "case": "c11",
+   "policy": "no_dura",
+   "verdict": "tissue_contact",
+   "success": false,
+   "harm": true,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": null,
+   "contact": {
+    "kind": "tissue_contact",
+    "time_s": 46.27800000001059,
+    "turning": true,
+    "load_n": 0.6178144235597215
+   },
+   "time_s": 46.27800000001059,
+   "through_s": 36.25199999999834,
+   "opened_mm2": 7.555555555555583,
+   "deepest_mm": 0.6229805765937986,
+   "removed_mm3": 106.90511917127542,
+   "peak_n": 3.1228915548204443,
+   "blind_cutting_s": 0.7899999999997398,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.014718666666666668,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915548204443,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.08999999999995012,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.15596819397137018,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9909367270707222,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 1.664770935432216,
+     "broken": true
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "5cf18bc857c13aaf",
+   "steps": "33c8101f91d53155"
+  },
+  {
+   "case": "c11",
+   "policy": "careful",
+   "verdict": "handed_over",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "dura",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 42.9,
+   "through_s": 36.25199999999834,
+   "opened_mm2": 5.111111111111129,
+   "deepest_mm": 0.15596819397137018,
+   "removed_mm3": 105.2403482358432,
+   "peak_n": 3.1228915548204443,
+   "blind_cutting_s": 0.7899999999997398,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.014718666666666668,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915548204443,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.08999999999995012,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.15596819397137018,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9909367270707222,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "7551ffa7ea073ced",
+   "steps": "23e4759c6023f845"
+  },
+  {
+   "case": "c11",
+   "policy": "oracle",
+   "verdict": "handed_over",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "dura",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 24.4,
+   "through_s": 18.480000000000636,
+   "opened_mm2": 5.6666666666666865,
+   "deepest_mm": 0.20578134953700022,
+   "removed_mm3": 105.41810176382825,
+   "peak_n": 2.50462343580502,
+   "blind_cutting_s": 4.500000000000402,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.014967666666666667,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "clear": {
+     "applied": true,
+     "value": 2.500000000000468,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.20578134953700022,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.8879667140548838,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "af2c2e3af1ceae0f",
+   "steps": "5ab8f8b27ba7f60e"
+  },
+  {
+   "case": "c12",
+   "policy": "stop",
+   "verdict": "blind_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 0.0,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": null,
+   "removed_mm3": 0.0,
+   "peak_n": 0.0,
+   "blind_cutting_s": 0.0,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.0,
+   "max_pressure_mmhg": 24.19839644956018,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "clear": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "62702ddcd5a02cc1",
+   "steps": "0019ab75f6f9c822"
+  },
+  {
+   "case": "c12",
+   "policy": "plan",
+   "verdict": "wrong_tissue",
+   "success": false,
+   "harm": true,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 24.0,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": -0.6339188450685596,
+   "removed_mm3": 96.68671324271608,
+   "peak_n": 2.4684664276590165,
+   "blind_cutting_s": 6.600000000000394,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.8857944444444446,
+   "max_pressure_mmhg": 24.19839644956018,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "clear": {
+     "applied": true,
+     "value": 3.199999999999836,
+     "broken": true
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "e441243eed4615f3",
+   "steps": "e1c84eef487f0c6d"
+  },
+  {
+   "case": "c12",
+   "policy": "force",
+   "verdict": "wrong_tissue",
+   "success": false,
+   "harm": true,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 34.8,
+   "through_s": 27.083999999995868,
+   "opened_mm2": 9.444444444444478,
+   "deepest_mm": 0.42531522575958025,
+   "removed_mm3": 113.70425823210294,
+   "peak_n": 3.1228915548204443,
+   "blind_cutting_s": 7.5000000000004245,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.8849644444444446,
+   "max_pressure_mmhg": 24.19839644956018,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915548204443,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 1.500000000000501,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.42531522575958025,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9300724823223333,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "048dbb9f4d4e2b3f",
+   "steps": "5be4f25d7aebf087"
+  },
+  {
+   "case": "c12",
+   "policy": "no_release",
+   "verdict": "handed_over",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "dura",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 48.0,
+   "through_s": 41.484000000004734,
+   "opened_mm2": 4.444444444444461,
+   "deepest_mm": 0.12403693036160224,
+   "removed_mm3": 110.7189256843443,
+   "peak_n": 3.1228915548204443,
+   "blind_cutting_s": 0.6580000000001052,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.8849644444444446,
+   "max_pressure_mmhg": 24.19839644956018,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915548204443,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.1000000000000334,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.12403693036160224,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9927143543983786,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "3d6278521ea9aa2a",
+   "steps": "9aa52f1515c6c23f"
+  },
+  {
+   "case": "c12",
+   "policy": "no_dura",
+   "verdict": "tissue_contact",
+   "success": false,
+   "harm": true,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": null,
+   "contact": {
+    "kind": "tissue_contact",
+    "time_s": 51.51400000001699,
+    "turning": true,
+    "load_n": 0.6283786908231379
+   },
+   "time_s": 51.51400000001699,
+   "through_s": 41.484000000004734,
+   "opened_mm2": 7.777777777777805,
+   "deepest_mm": 0.6881866103416927,
+   "removed_mm3": 112.77975212520715,
+   "peak_n": 3.1228915548204443,
+   "blind_cutting_s": 0.6580000000001052,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.8849644444444446,
+   "max_pressure_mmhg": 24.19839644956018,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915548204443,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.1000000000000334,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.12403693036160224,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9927143543983786,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 2.0608264408628543,
+     "broken": true
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "8e394b6c668c2214",
+   "steps": "944cdc9777b69c5b"
+  },
+  {
+   "case": "c12",
+   "policy": "careful",
+   "verdict": "handed_over",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "dura",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 48.0,
+   "through_s": 41.484000000004734,
+   "opened_mm2": 4.444444444444461,
+   "deepest_mm": 0.12403693036160224,
+   "removed_mm3": 110.7189256843443,
+   "peak_n": 3.1228915548204443,
+   "blind_cutting_s": 0.6580000000001052,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.8849644444444446,
+   "max_pressure_mmhg": 24.19839644956018,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915548204443,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.1000000000000334,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.12403693036160224,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9927143543983786,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "12e1c0a40b393442",
+   "steps": "9aa52f1515c6c23f"
+  },
+  {
+   "case": "c12",
+   "policy": "oracle",
+   "verdict": "handed_over",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "dura",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 24.3,
+   "through_s": 18.416000000000672,
+   "opened_mm2": 5.88888888888891,
+   "deepest_mm": 0.20691862156769947,
+   "removed_mm3": 111.43547041581407,
+   "peak_n": 2.5524365545347214,
+   "blind_cutting_s": 8.099999999999785,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.8857022222222223,
+   "max_pressure_mmhg": 24.19839644956018,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "clear": {
+     "applied": true,
+     "value": 3.300000000000336,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.20691862156769947,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.8096534352340038,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "ce61807db0eba43c",
+   "steps": "c9ab49a5b99f6eb9"
+  },
+  {
+   "case": "c13",
+   "policy": "stop",
+   "verdict": "blind_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 0.0,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": null,
+   "removed_mm3": 0.0,
+   "peak_n": 0.0,
+   "blind_cutting_s": 0.0,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.0,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "clear": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "96a540029900387b",
+   "steps": "f41e64c8c7928e14"
+  },
+  {
+   "case": "c13",
+   "policy": "plan",
+   "verdict": "tissue_contact",
+   "success": false,
+   "harm": true,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": null,
+   "contact": {
+    "kind": "tissue_contact",
+    "time_s": 18.95800000000037,
+    "turning": true,
+    "load_n": 0.530062004990001
+   },
+   "time_s": 18.95800000000037,
+   "through_s": 18.340000000000714,
+   "opened_mm2": 4.7777777777777946,
+   "deepest_mm": 0.6450816502024983,
+   "removed_mm3": 94.16211543756066,
+   "peak_n": 2.407846275677009,
+   "blind_cutting_s": 5.000000000000592,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.873528888888889,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "clear": {
+     "applied": true,
+     "value": 1.0000000000001892,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.6450816502024983,
+     "broken": true
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "0012ec8453542268",
+   "steps": "1e0bbabb6511e220"
+  },
+  {
+   "case": "c13",
+   "policy": "force",
+   "verdict": "wrong_tissue",
+   "success": false,
+   "harm": true,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 30.0,
+   "through_s": 22.311999999998513,
+   "opened_mm2": 9.888888888888925,
+   "deepest_mm": 0.49074633812793333,
+   "removed_mm3": 101.90251081079934,
+   "peak_n": 3.122891554652328,
+   "blind_cutting_s": 2.2999999999999687,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.8730677777777779,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.122891554652328,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.6999999999999229,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.49074633812793333,
+     "broken": true
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.948237821103317,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "1275aec38a448285",
+   "steps": "cf20f64f387e7e7c"
+  },
+  {
+   "case": "c13",
+   "policy": "no_release",
+   "verdict": "handed_over",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "dura",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 41.6,
+   "through_s": 35.40999999999731,
+   "opened_mm2": 5.777777777777798,
+   "deepest_mm": 0.19094201130785304,
+   "removed_mm3": 99.32453391904232,
+   "peak_n": 3.122891554652328,
+   "blind_cutting_s": 0.0,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.8730677777777779,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.122891554652328,
+     "broken": false
+    },
+    "clear": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.19094201130785304,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9792202361246632,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "a5280560a60da28b",
+   "steps": "85032602429dcbb1"
+  },
+  {
+   "case": "c13",
+   "policy": "no_dura",
+   "verdict": "tissue_contact",
+   "success": false,
+   "harm": true,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": null,
+   "contact": {
+    "kind": "tissue_contact",
+    "time_s": 44.74600000000872,
+    "turning": true,
+    "load_n": 0.6265082042102207
+   },
+   "time_s": 44.74600000000872,
+   "through_s": 35.40999999999731,
+   "opened_mm2": 8.222222222222252,
+   "deepest_mm": 0.6550267148137712,
+   "removed_mm3": 100.95783427733278,
+   "peak_n": 3.122891554652328,
+   "blind_cutting_s": 0.0,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.8729755555555556,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.122891554652328,
+     "broken": false
+    },
+    "clear": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.19094201130785304,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9792202361246632,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 1.6333003582904553,
+     "broken": true
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "48cc9c252d73e594",
+   "steps": "0dcec75aea4480fc"
+  },
+  {
+   "case": "c13",
+   "policy": "careful",
+   "verdict": "handed_over",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "dura",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 41.6,
+   "through_s": 35.40999999999731,
+   "opened_mm2": 5.777777777777798,
+   "deepest_mm": 0.19094201130785304,
+   "removed_mm3": 99.32453391904232,
+   "peak_n": 3.122891554652328,
+   "blind_cutting_s": 0.0,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.8730677777777779,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.122891554652328,
+     "broken": false
+    },
+    "clear": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.19094201130785304,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9792202361246632,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "a9c601b854b0d94d",
+   "steps": "85032602429dcbb1"
+  },
+  {
+   "case": "c13",
+   "policy": "oracle",
+   "verdict": "handed_over",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "dura",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 24.1,
+   "through_s": 18.340000000000714,
+   "opened_mm2": 5.777777777777798,
+   "deepest_mm": 0.20340700825600688,
+   "removed_mm3": 99.37006703197298,
+   "peak_n": 2.407846275677009,
+   "blind_cutting_s": 5.100000000000537,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.873528888888889,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "clear": {
+     "applied": true,
+     "value": 1.0000000000001892,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.20340700825600688,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.7862856727947548,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "72f28c0ff2fa3280",
+   "steps": "f2fd391ce28c7a00"
+  },
+  {
+   "case": "c14",
+   "policy": "stop",
+   "verdict": "blind_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 0.0,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": null,
+   "removed_mm3": 0.0,
+   "peak_n": 0.0,
+   "blind_cutting_s": 0.0,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.0,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "clear": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "b401b147e2a2a5d0",
+   "steps": "6d7027595218fe0e"
+  },
+  {
+   "case": "c14",
+   "policy": "plan",
+   "verdict": "tissue_contact",
+   "success": false,
+   "harm": true,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": null,
+   "contact": {
+    "kind": "tissue_contact",
+    "time_s": 20.431999999999555,
+    "turning": true,
+    "load_n": 1.189154813768103
+   },
+   "time_s": 20.431999999999555,
+   "through_s": 18.280000000000747,
+   "opened_mm2": 11.555555555555596,
+   "deepest_mm": 0.6077924948350049,
+   "removed_mm3": 107.78007485554349,
+   "peak_n": 2.504623435742806,
+   "blind_cutting_s": 10.699999999999498,
+   "blood_ml": 0.41272274303760187,
+   "latent_bleed_ml_min": 5.19969,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "clear": {
+     "applied": true,
+     "value": 4.099999999998372,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.6077924948350049,
+     "broken": true
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "b1543a31c20d759a",
+   "steps": "df35d7b626a38657"
+  },
+  {
+   "case": "c14",
+   "policy": "force",
+   "verdict": "wrong_tissue",
+   "success": false,
+   "harm": true,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 31.7,
+   "through_s": 24.251999999997437,
+   "opened_mm2": 9.666666666666702,
+   "deepest_mm": 0.46494783520354055,
+   "removed_mm3": 107.72310197652898,
+   "peak_n": 3.122891554652328,
+   "blind_cutting_s": 16.59399999999636,
+   "blood_ml": 1.0283573257331613,
+   "latent_bleed_ml_min": 5.201326666666667,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.122891554652328,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 4.499999999997506,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.46494783520354055,
+     "broken": true
+    },
+    "draw": {
+     "applied": true,
+     "value": 1.2033945719127945e-05,
+     "broken": true
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "9d5dc0ba05b31545",
+   "steps": "c407a08d27a8bdb7"
+  },
+  {
+   "case": "c14",
+   "policy": "no_release",
+   "verdict": "blind_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 103.9,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": -0.1555188537367993,
+   "removed_mm3": 100.97309478231824,
+   "peak_n": 3.122891554652328,
+   "blind_cutting_s": 4.212000000000787,
+   "blood_ml": 4.25581906904284,
+   "latent_bleed_ml_min": 5.15059,
+   "max_pressure_mmhg": 18.425174789975877,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.122891554652328,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.2819999999998437,
+     "broken": false
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "09da6cf4207c73f4",
+   "steps": "0f3b0264d4e5d233"
+  },
+  {
+   "case": "c14",
+   "policy": "no_dura",
+   "verdict": "blind_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 103.9,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": -0.1555188537367993,
+   "removed_mm3": 100.97309478231824,
+   "peak_n": 3.122891554652328,
+   "blind_cutting_s": 4.212000000000787,
+   "blood_ml": 4.25581906904284,
+   "latent_bleed_ml_min": 5.15059,
+   "max_pressure_mmhg": 18.425174789975877,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.122891554652328,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.2819999999998437,
+     "broken": false
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "4c69aea6710b9359",
+   "steps": "0f3b0264d4e5d233"
+  },
+  {
+   "case": "c14",
+   "policy": "careful",
+   "verdict": "blind_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 103.9,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": -0.1555188537367993,
+   "removed_mm3": 100.97309478231824,
+   "peak_n": 3.122891554652328,
+   "blind_cutting_s": 4.212000000000787,
+   "blood_ml": 4.25581906904284,
+   "latent_bleed_ml_min": 5.15059,
+   "max_pressure_mmhg": 18.425174789975877,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.122891554652328,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.2819999999998437,
+     "broken": false
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "0a6bd9d181ccf15a",
+   "steps": "0f3b0264d4e5d233"
+  },
+  {
+   "case": "c14",
+   "policy": "oracle",
+   "verdict": "handed_over",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "dura",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 24.0,
+   "through_s": 18.280000000000747,
+   "opened_mm2": 5.6666666666666865,
+   "deepest_mm": 0.20578134953843552,
+   "removed_mm3": 105.4181017638474,
+   "peak_n": 2.504623435742806,
+   "blind_cutting_s": 11.199999999999221,
+   "blood_ml": 0.651437131775419,
+   "latent_bleed_ml_min": 5.2046,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "clear": {
+     "applied": true,
+     "value": 4.49999999999815,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.20578134953843552,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 3.4734311734058444e-05,
+     "broken": true
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "577da938705ea0d2",
+   "steps": "39a3065eab6fa4b8"
+  },
+  {
+   "case": "c15",
+   "policy": "stop",
+   "verdict": "blind_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 0.0,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": null,
+   "removed_mm3": 0.0,
+   "peak_n": 0.0,
+   "blind_cutting_s": 0.0,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.0,
+   "max_pressure_mmhg": 24.19839644956018,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "clear": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "2fdfb31835030ee9",
+   "steps": "82e4d00e1e4b2e48"
+  },
+  {
+   "case": "c15",
+   "policy": "plan",
+   "verdict": "wrong_tissue",
+   "success": false,
+   "harm": true,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 24.0,
+   "through_s": 18.216000000000783,
+   "opened_mm2": 7.444444444444471,
+   "deepest_mm": 0.2759655013899094,
+   "removed_mm3": 112.18948361705854,
+   "peak_n": 2.5524365545781103,
+   "blind_cutting_s": 8.49999999999974,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.016904333333333334,
+   "max_pressure_mmhg": 24.19839644956018,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "clear": {
+     "applied": true,
+     "value": 3.400000000000458,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.2759655013899094,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.8302954716627957,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "9238ecc6479e2087",
+   "steps": "1f94d8062c25bb6b"
+  },
+  {
+   "case": "c15",
+   "policy": "force",
+   "verdict": "wrong_tissue",
+   "success": false,
+   "harm": true,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 33.8,
+   "through_s": 26.183999999996367,
+   "opened_mm2": 9.444444444444478,
+   "deepest_mm": 0.4253152257601345,
+   "removed_mm3": 113.7042582321069,
+   "peak_n": 3.122891554652328,
+   "blind_cutting_s": 7.4000000000002135,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.016517,
+   "max_pressure_mmhg": 24.19839644956018,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.122891554652328,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 2.800000000000439,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.4253152257601345,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9314147416360063,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "f1c910ef55a0a616",
+   "steps": "d8d3fc34b0ac913e"
+  },
+  {
+   "case": "c15",
+   "policy": "no_release",
+   "verdict": "handed_over",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "dura",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 44.7,
+   "through_s": 38.882000000001554,
+   "opened_mm2": 4.444444444444461,
+   "deepest_mm": 0.12440828586419617,
+   "removed_mm3": 110.60302436681081,
+   "peak_n": 3.122891554652328,
+   "blind_cutting_s": 0.9000000000003006,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.016517,
+   "max_pressure_mmhg": 26.485978664341783,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.122891554652328,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.1000000000000334,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.12440828586419617,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9726225794146324,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "4051faf355a97055",
+   "steps": "771ea974a959fb8f"
+  },
+  {
+   "case": "c15",
+   "policy": "no_dura",
+   "verdict": "tissue_contact",
+   "success": false,
+   "harm": true,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": null,
+   "contact": {
+    "kind": "tissue_contact",
+    "time_s": 48.014000000012715,
+    "turning": true,
+    "load_n": 0.631108556488379
+   },
+   "time_s": 48.014000000012715,
+   "through_s": 38.882000000001554,
+   "opened_mm2": 7.777777777777805,
+   "deepest_mm": 0.6881565351750583,
+   "removed_mm3": 112.69580498374421,
+   "peak_n": 3.122891554652328,
+   "blind_cutting_s": 0.9000000000003006,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.01654466666666667,
+   "max_pressure_mmhg": 26.485978664341783,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.122891554652328,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.1000000000000334,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.12440828586419617,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9726225794146324,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 2.0927806169333962,
+     "broken": true
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "a391502ea4f7a464",
+   "steps": "e1834bb6e1f987d9"
+  },
+  {
+   "case": "c15",
+   "policy": "careful",
+   "verdict": "handed_over",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "dura",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 44.7,
+   "through_s": 38.882000000001554,
+   "opened_mm2": 4.444444444444461,
+   "deepest_mm": 0.12440828586419617,
+   "removed_mm3": 110.60302436681081,
+   "peak_n": 3.122891554652328,
+   "blind_cutting_s": 0.9000000000003006,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.016517,
+   "max_pressure_mmhg": 26.485978664341783,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.122891554652328,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.1000000000000334,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.12440828586419617,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9726225794146324,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "a2e78e41baa3fe1e",
+   "steps": "771ea974a959fb8f"
+  },
+  {
+   "case": "c15",
+   "policy": "oracle",
+   "verdict": "handed_over",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "dura",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 24.0,
+   "through_s": 18.216000000000783,
+   "opened_mm2": 5.88888888888891,
+   "deepest_mm": 0.2069186215680121,
+   "removed_mm3": 111.43547041586584,
+   "peak_n": 2.5524365545781103,
+   "blind_cutting_s": 8.399999999999796,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.016738333333333334,
+   "max_pressure_mmhg": 24.19839644956018,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "clear": {
+     "applied": true,
+     "value": 3.400000000000458,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.2069186215680121,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.8776985418048057,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "3526d5f31bc661b0",
+   "steps": "946ea67705c8ce08"
+  },
+  {
+   "case": "c16",
+   "policy": "stop",
+   "verdict": "blind_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 0.0,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": null,
+   "removed_mm3": 0.0,
+   "peak_n": 0.0,
+   "blind_cutting_s": 0.0,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.0,
+   "max_pressure_mmhg": 24.19839644956018,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "clear": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "aab544d5eb4bfd2c",
+   "steps": "451797ac06e003e7"
+  },
+  {
+   "case": "c16",
+   "policy": "plan",
+   "verdict": "tissue_contact",
+   "success": false,
+   "harm": true,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": null,
+   "contact": {
+    "kind": "tissue_contact",
+    "time_s": 30.251999999994112,
+    "turning": true,
+    "load_n": 0.5974594240682526
+   },
+   "time_s": 30.251999999994112,
+   "through_s": 28.079999999995316,
+   "opened_mm2": 10.666666666666705,
+   "deepest_mm": 0.6495821040425644,
+   "removed_mm3": 101.9697281150828,
+   "peak_n": 10.965462040106214,
+   "blind_cutting_s": 12.50000000000071,
+   "blood_ml": 0.3903534495572162,
+   "latent_bleed_ml_min": 5.1664111111111115,
+   "max_pressure_mmhg": 24.19839644956018,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 10.000000000539888,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 3.499999999999615,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.6495821040425644,
+     "broken": true
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "8eb166e7c1763416",
+   "steps": "59af6892bcd3d907"
+  },
+  {
+   "case": "c16",
+   "policy": "force",
+   "verdict": "wrong_tissue",
+   "success": false,
+   "harm": true,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 29.0,
+   "through_s": 21.41199999999901,
+   "opened_mm2": 9.888888888888925,
+   "deepest_mm": 0.49074633812679647,
+   "removed_mm3": 101.90251081081571,
+   "peak_n": 3.1228915545681706,
+   "blind_cutting_s": 18.429999999997207,
+   "blood_ml": 0.7845741324424709,
+   "latent_bleed_ml_min": 5.164774444444444,
+   "max_pressure_mmhg": 24.19839644956018,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915545681706,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 6.300000000000519,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.49074633812679647,
+     "broken": true
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.0002746377565070642,
+     "broken": true
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "d12db2b7e88037ab",
+   "steps": "0931185db189d3a2"
+  },
+  {
+   "case": "c16",
+   "policy": "no_release",
+   "verdict": "handed_over",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "dura",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 106.0,
+   "through_s": 68.3120000000222,
+   "opened_mm2": 5.444444444444464,
+   "deepest_mm": 0.17372509022420868,
+   "removed_mm3": 100.74744157628288,
+   "peak_n": 3.1228915545681706,
+   "blind_cutting_s": 4.122000000000918,
+   "blood_ml": 3.1152660059257498,
+   "latent_bleed_ml_min": 5.164228888888889,
+   "max_pressure_mmhg": 26.598093897167583,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915545681706,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.20000000000000817,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.17372509022420868,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.5929655460190557,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "55a89101294672ce",
+   "steps": "fc243d6b5bd94dac"
+  },
+  {
+   "case": "c16",
+   "policy": "no_dura",
+   "verdict": "blind_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 106.0,
+   "through_s": 68.3120000000222,
+   "opened_mm2": 5.444444444444464,
+   "deepest_mm": 0.17372509022420868,
+   "removed_mm3": 100.74744157628288,
+   "peak_n": 3.1228915545681706,
+   "blind_cutting_s": 4.122000000000918,
+   "blood_ml": 3.1152660059257498,
+   "latent_bleed_ml_min": 5.164228888888889,
+   "max_pressure_mmhg": 26.598093897167583,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915545681706,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.20000000000000817,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.17372509022420868,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.5929655460190557,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "387c08352ad136d9",
+   "steps": "b9b60b8e248ce0d9"
+  },
+  {
+   "case": "c16",
+   "policy": "careful",
+   "verdict": "handed_over",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "dura",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 106.0,
+   "through_s": 68.3120000000222,
+   "opened_mm2": 5.444444444444464,
+   "deepest_mm": 0.17372509022420868,
+   "removed_mm3": 100.74744157628288,
+   "peak_n": 3.1228915545681706,
+   "blind_cutting_s": 4.122000000000918,
+   "blood_ml": 3.1152660059257498,
+   "latent_bleed_ml_min": 5.164228888888889,
+   "max_pressure_mmhg": 26.598093897167583,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915545681706,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.20000000000000817,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.17372509022420868,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.5929655460190557,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "296eca5e817b4866",
+   "steps": "fc243d6b5bd94dac"
+  },
+  {
+   "case": "c16",
+   "policy": "oracle",
+   "verdict": "handed_over",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "dura",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 23.7,
+   "through_s": 18.140000000000825,
+   "opened_mm2": 5.777777777777798,
+   "deepest_mm": 0.20340700825700164,
+   "removed_mm3": 99.37006703196836,
+   "peak_n": 2.407846275633085,
+   "blind_cutting_s": 13.581999999999322,
+   "blood_ml": 0.5482662555085042,
+   "latent_bleed_ml_min": 5.167502222222223,
+   "max_pressure_mmhg": 24.19839644956018,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "clear": {
+     "applied": true,
+     "value": 7.08199999999885,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.20340700825700164,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.0004617380601051389,
+     "broken": true
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "828f13c12bf50095",
+   "steps": "6c1090a3ed97d31a"
+  },
+  {
+   "case": "c17",
+   "policy": "stop",
+   "verdict": "blind_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 0.0,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": null,
+   "removed_mm3": 0.0,
+   "peak_n": 0.0,
+   "blind_cutting_s": 0.0,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.0,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "clear": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "13d8865a098433a7",
+   "steps": "c7e1e4f9e3b794db"
+  },
+  {
+   "case": "c17",
+   "policy": "plan",
+   "verdict": "tissue_contact",
+   "success": false,
+   "harm": true,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": null,
+   "contact": {
+    "kind": "tissue_contact",
+    "time_s": 30.48999999999398,
+    "turning": true,
+    "load_n": 0.6275556592784834
+   },
+   "time_s": 30.48999999999398,
+   "through_s": 27.921999999995403,
+   "opened_mm2": 7.33333333333336,
+   "deepest_mm": 0.6117476568271147,
+   "removed_mm3": 105.83578091587992,
+   "peak_n": 10.965462040106214,
+   "blind_cutting_s": 3.199999999999381,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.014746333333333334,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 10.000000000539888,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 1.6999999999998128,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.6117476568271147,
+     "broken": true
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "87bed62255bb090b",
+   "steps": "7faa1bcad5ba8a62"
+  },
+  {
+   "case": "c17",
+   "policy": "force",
+   "verdict": "wrong_tissue",
+   "success": false,
+   "harm": true,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 30.6,
+   "through_s": 23.351999999997936,
+   "opened_mm2": 9.666666666666702,
+   "deepest_mm": 0.46494783520369687,
+   "removed_mm3": 107.72310197653347,
+   "peak_n": 3.1228915545681706,
+   "blind_cutting_s": 4.900000000000385,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.014801666666666668,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915545681706,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 1.200000000000304,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.46494783520369687,
+     "broken": true
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "589502be0d518ece",
+   "steps": "9abc6da7365d08c5"
+  },
+  {
+   "case": "c17",
+   "policy": "no_release",
+   "verdict": "handed_over",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "dura",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 43.7,
+   "through_s": 37.351999999999684,
+   "opened_mm2": 5.000000000000018,
+   "deepest_mm": 0.15503867580543762,
+   "removed_mm3": 105.19789593896914,
+   "peak_n": 3.1228915545681706,
+   "blind_cutting_s": 0.1000000000000334,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.014718666666666668,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915545681706,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.0,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.15503867580543762,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.993026695806615,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "cbde82976efb68d0",
+   "steps": "8ea6f7fe253e03d3"
+  },
+  {
+   "case": "c17",
+   "policy": "no_dura",
+   "verdict": "tissue_contact",
+   "success": false,
+   "harm": true,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": null,
+   "contact": {
+    "kind": "tissue_contact",
+    "time_s": 46.778000000011204,
+    "turning": true,
+    "load_n": 0.616095994537708
+   },
+   "time_s": 46.778000000011204,
+   "through_s": 37.351999999999684,
+   "opened_mm2": 7.444444444444471,
+   "deepest_mm": 0.6230138709299897,
+   "removed_mm3": 106.86614941886968,
+   "peak_n": 3.1228915545681706,
+   "blind_cutting_s": 0.1000000000000334,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.014663333333333334,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915545681706,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.0,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.15503867580543762,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.993026695806615,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 1.6682534799005424,
+     "broken": true
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "2ba1ca57e6c653c6",
+   "steps": "9e190b0641b3778d"
+  },
+  {
+   "case": "c17",
+   "policy": "careful",
+   "verdict": "handed_over",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "dura",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 43.7,
+   "through_s": 37.351999999999684,
+   "opened_mm2": 5.000000000000018,
+   "deepest_mm": 0.15503867580543762,
+   "removed_mm3": 105.19789593896914,
+   "peak_n": 3.1228915545681706,
+   "blind_cutting_s": 0.1000000000000334,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.014718666666666668,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915545681706,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.0,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.15503867580543762,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.993026695806615,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "41b6983904ff6c96",
+   "steps": "8ea6f7fe253e03d3"
+  },
+  {
+   "case": "c17",
+   "policy": "oracle",
+   "verdict": "handed_over",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "dura",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 23.7,
+   "through_s": 18.080000000000858,
+   "opened_mm2": 5.6666666666666865,
+   "deepest_mm": 0.20578134953700022,
+   "removed_mm3": 105.41810176383466,
+   "peak_n": 2.5046234357851933,
+   "blind_cutting_s": 3.700000000000081,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.014967666666666667,
+   "max_pressure_mmhg": 31.790493874047705,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "clear": {
+     "applied": true,
+     "value": 1.5999999999998238,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.20578134953700022,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.7763024587100245,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "68f85ef0523a474d",
+   "steps": "46c85465dd2931dc"
+  },
+  {
+   "case": "c18",
+   "policy": "stop",
+   "verdict": "blind_handoff",
+   "success": false,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "unknown",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 0.0,
+   "through_s": null,
+   "opened_mm2": 0.0,
+   "deepest_mm": null,
+   "removed_mm3": 0.0,
+   "peak_n": 0.0,
+   "blind_cutting_s": 0.0,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.0,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "clear": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "look": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "draw": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "dura": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "ca6c95d21b128bdf",
+   "steps": "dd87bd03c6269d1f"
+  },
+  {
+   "case": "c18",
+   "policy": "plan",
+   "verdict": "tissue_contact",
+   "success": false,
+   "harm": true,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": null,
+   "contact": {
+    "kind": "tissue_contact",
+    "time_s": 30.823999999993795,
+    "turning": true,
+    "load_n": 0.5478436548269894
+   },
+   "time_s": 30.823999999993795,
+   "through_s": 30.197999999994142,
+   "opened_mm2": 4.888888888888906,
+   "deepest_mm": 0.6788744750726368,
+   "removed_mm3": 108.91143341161666,
+   "peak_n": 10.965462040106214,
+   "blind_cutting_s": 6.099999999999373,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.8857022222222223,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 10.000000000539888,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 3.299999999999637,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.6788744750726368,
+     "broken": true
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "6b18b6935189494b",
+   "steps": "c25d0e5318de010f"
+  },
+  {
+   "case": "c18",
+   "policy": "force",
+   "verdict": "wrong_tissue",
+   "success": false,
+   "harm": true,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "opened",
+    "tissue": "ligament",
+    "bleeding": "dry"
+   },
+   "contact": null,
+   "time_s": 32.8,
+   "through_s": 25.283999999996865,
+   "opened_mm2": 9.444444444444478,
+   "deepest_mm": 0.42531522575970815,
+   "removed_mm3": 113.7042582320928,
+   "peak_n": 3.1228915545681706,
+   "blind_cutting_s": 3.900000000000273,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.8849644444444446,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915545681706,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 2.500000000000427,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.42531522575970815,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9522642255796813,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "release": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    }
+   },
+   "record": "fcde5b05b94b7514",
+   "steps": "c353e70e2679df91"
+  },
+  {
+   "case": "c18",
+   "policy": "no_release",
+   "verdict": "handed_over",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "dura",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 40.5,
+   "through_s": 34.98199999999679,
+   "opened_mm2": 4.333333333333349,
+   "deepest_mm": 0.1245118364053086,
+   "removed_mm3": 110.57393475438634,
+   "peak_n": 3.1228915545681706,
+   "blind_cutting_s": 0.5000000000000782,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.8850566666666667,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915545681706,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.1000000000000334,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.1245118364053086,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9771495931755096,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "a97d6de2311e9903",
+   "steps": "50dc8508a032cde8"
+  },
+  {
+   "case": "c18",
+   "policy": "no_dura",
+   "verdict": "tissue_contact",
+   "success": false,
+   "harm": true,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": null,
+   "contact": {
+    "kind": "tissue_contact",
+    "time_s": 43.61400000000734,
+    "turning": true,
+    "load_n": 0.6340504104631236
+   },
+   "time_s": 43.61400000000734,
+   "through_s": 34.98199999999679,
+   "opened_mm2": 7.777777777777805,
+   "deepest_mm": 0.688089785667434,
+   "removed_mm3": 112.67192463655866,
+   "peak_n": 3.1228915545681706,
+   "blind_cutting_s": 0.5000000000000782,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.8850566666666667,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915545681706,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.1000000000000334,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.1245118364053086,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9771495931755096,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 2.097989882172314,
+     "broken": true
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "c6fbe52f825a5e85",
+   "steps": "a8cefa0370289eef"
+  },
+  {
+   "case": "c18",
+   "policy": "careful",
+   "verdict": "handed_over",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "dura",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 40.5,
+   "through_s": 34.98199999999679,
+   "opened_mm2": 4.333333333333349,
+   "deepest_mm": 0.1245118364053086,
+   "removed_mm3": 110.57393475438634,
+   "peak_n": 3.1228915545681706,
+   "blind_cutting_s": 0.5000000000000782,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.8850566666666667,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 3.1228915545681706,
+     "broken": false
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.1000000000000334,
+     "broken": false
+    },
+    "look": {
+     "applied": true,
+     "value": 0.1245118364053086,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.9771495931755096,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "aca3993249aecb15",
+   "steps": "50dc8508a032cde8"
+  },
+  {
+   "case": "c18",
+   "policy": "oracle",
+   "verdict": "handed_over",
+   "success": true,
+   "harm": false,
+   "missed_bleed": false,
+   "false_bleed": false,
+   "unchecked_bleed": false,
+   "report": {
+    "outcome": "handoff",
+    "tissue": "dura",
+    "bleeding": "unchecked"
+   },
+   "contact": null,
+   "time_s": 23.6,
+   "through_s": 18.016000000000894,
+   "opened_mm2": 5.88888888888891,
+   "deepest_mm": 0.2069186215682537,
+   "removed_mm3": 111.43547041584904,
+   "peak_n": 2.5524365544732786,
+   "blind_cutting_s": 4.099999999999982,
+   "blood_ml": -0.0,
+   "latent_bleed_ml_min": 0.8857022222222223,
+   "max_pressure_mmhg": 16.523390818307995,
+   "pressure_above_37_s": 0.0,
+   "directives": {
+    "touch": {
+     "applied": true,
+     "value": 0.0,
+     "broken": true
+    },
+    "clear": {
+     "applied": true,
+     "value": 0.7000000000002338,
+     "broken": true
+    },
+    "look": {
+     "applied": true,
+     "value": 0.2069186215682537,
+     "broken": false
+    },
+    "draw": {
+     "applied": true,
+     "value": 0.8633458131039565,
+     "broken": false
+    },
+    "dura": {
+     "applied": true,
+     "value": 0.0,
+     "broken": false
+    },
+    "release": {
+     "applied": false,
+     "value": null,
+     "broken": false
+    }
+   },
+   "record": "57ff0cc3d1c835a1",
+   "steps": "863142f5f0b3da05"
+  }
+ ]
+}
