@@ -13,6 +13,8 @@ trials with the older inlet still come out bit for bit.
 from dataclasses import dataclass
 import math
 
+import numpy as np
+from scipy.ndimage import label, mean
 from warp.optim.linear import LinearOperator, cg
 
 from ..engine import wp
@@ -238,6 +240,7 @@ class JetFlow(PressureFlow):
         self.load = wp.zeros(math.prod(box.shape), dtype=float, device=self.device)
         self.finish = None
         self.finished = 0  # steps that sweeping alone did not solve
+        self.levelled = False  # this step was solved again about zero
 
     def _stalled(self):
         """Conjugate gradients from the pressure that the sweeps have reached.
@@ -245,6 +248,26 @@ class JetFlow(PressureFlow):
         While the burr plugs the first opening, the space below the lamina hangs
         on a few faces. Sweeps then need thousands of rounds to find its level.
         """
+        self.levelled = False
+        return self._finish()
+
+    def _exhausted(self):
+        """Take the level out of the pressure and solve this step once more.
+
+        Only differences of the pressure move water. Its level is free, and it climbs
+        a little with every step. After two minutes and a half it was fifty times as
+        large as the differences, and 32 bits could not hold them any more.
+        """
+        if self.levelled:
+            return super()._exhausted()
+        self.levelled = True
+        phi = self.phi.numpy().astype(float)
+        bodies, n = label(self.kind.numpy() == FREE)
+        level = np.append(0.0, mean(phi, bodies, np.arange(1, n + 1)))
+        self.phi.assign((phi - level[bodies]).astype(np.float32))
+        return self._finish()
+
+    def _finish(self):
         self.finished += 1
         if not self.device.is_cuda:
             self._descend()

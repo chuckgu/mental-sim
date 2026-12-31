@@ -10,6 +10,8 @@ volume and the total was off by more than the millionth that `Blood.report` allo
 Here a cell settles with the compliant part of the circuit, as a cell does that the
 burr uncovers, and what rounding let in or out goes back in the next step. The
 circuit does not notice, and the velocities change by millionths of the largest.
+When the valves shut, the next flow is much smaller than the one that was rounded.
+It then takes several steps to give everything back.
 """
 
 import numpy as np
@@ -20,6 +22,7 @@ from .current import FREE
 
 EVERY_S = 0.1  # between two settlements, less than the water needs through the view
 SETTLE_S = 1.0  # in which a cell makes up for most of what it is off
+AT_ONCE = 5.0e-7  # of the largest flow, half of what `PressureFlow` may be off
 
 
 class Steady:
@@ -31,7 +34,8 @@ class Steady:
         told = super()._told(requested, dt).copy()
         port = int(np.argmax(np.abs(told[:3])))  # the largest hardly notices
         if told[port]:
-            told[port] -= self.slip_ml * 60.0 / dt
+            most = AT_ONCE * float(np.abs(requested).max())
+            told[port] -= min(most, max(-most, self.slip_ml * 60.0 / dt))
         return told
 
     def advance(self, flow):

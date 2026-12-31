@@ -575,7 +575,7 @@ class Fluid:
                 self.restarted = True
                 blocks = self._stalled()
             elif self.iterations >= round(450 / h):
-                raise FloatingPointError(f"Unresolved flow divergence {self.peak:g} /s")
+                blocks = self._exhausted()
             else:
                 blocks = more
             values, peaks = attempt([blocks])
@@ -588,6 +588,10 @@ class Fluid:
         self._iterations(initial=True)
         self.iterations += 2
         return math.ceil(100 / self.box.pitch / self.block)
+
+    def _exhausted(self):
+        """The sweeps have run out. Returns the blocks of the next round, if any."""
+        raise FloatingPointError(f"Unresolved flow divergence {self.peak:g} /s")
 
     def _balance(self, bc, reset, iterations):
         h = self.box.pitch

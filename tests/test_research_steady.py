@@ -85,6 +85,20 @@ class Ports(unittest.TestCase):
         a, b = plain.face.numpy(), even.face.numpy()
         self.assertLess(np.abs(a - b).max(), 1.0e-4 * np.abs(a).max())
 
+    def test_a_small_flow_takes_its_time_to_give_back_what_a_large_one_let_in(self):
+        """As when both valves shut while hardly any pressure is left."""
+        f = Even()
+        f.geometry(None, OPEN)
+        f.advance(controlled(20.0, 0.001))
+        f.slip_ml = owed = 1.0e-9  # 0.06 mL/min in this step, 3 millionths
+        left = []
+        for _ in range(12):
+            f.advance(controlled(20.0, 0.001))
+            self.assertLess(f.flux_error, 1.0e-6)
+            left.append(f.slip_ml)
+        self.assertGreater(left[0], 0.7 * owed)
+        self.assertLess(abs(left[-1]), 0.05 * owed)
+
     def test_nothing_is_forced_through_a_shut_port(self):
         f = Even()
         f.geometry(None, EMPTY)
