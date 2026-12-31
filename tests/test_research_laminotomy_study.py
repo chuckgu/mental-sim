@@ -304,14 +304,14 @@ class Sharing(unittest.TestCase):
             "long": lambda c: Waiting(4),
             "other": lambda c: Waiting(4, lift=0.1),
         }
-        film = []
-        done, left = study.together(case, group, film)
+        (done, film), (parted, other) = study.courses(case, group, True)
         self.assertEqual(set(done), {"short", "long"})
-        self.assertEqual(set(left), {"other"})
-        self.assertAlmostEqual(left["other"], 0.1)
+        self.assertEqual(set(parted), {"other"})
+        self.assertEqual(len(other), len(parted["other"]["seen"]))
+        self.assertNotEqual(parted["other"]["trace"], done["long"]["trace"])
+        done.update(parted)
         for name in done:
-            alone, rest = study.together(case, {name: group[name]}, [])
-            self.assertFalse(rest)
+            ((alone, _),) = study.courses(case, {name: group[name]}, True)
             for key in ("trace", "seen"):
                 self.assertEqual(
                     study.digest(alone[name][key]), study.digest(done[name][key])
@@ -330,7 +330,8 @@ class Sharing(unittest.TestCase):
         self.assertAlmostEqual(done["long"]["summary"]["time_s"], 0.4)
 
         # Without a film nobody looked, and the other signals stay the same.
-        bare, _ = study.together(case, {"short": group["short"]})
+        bare, none = next(study.courses(case, {"short": group["short"]}))
+        self.assertEqual(none, [])
         signals = [x.split(":")[0] for x in done["short"]["seen"]]
         self.assertEqual(bare["short"]["seen"], signals)
         self.assertEqual(len(film), len(done["long"]["seen"]))
@@ -343,7 +344,8 @@ class Sharing(unittest.TestCase):
             shown = cv.imdecode(last, cv.IMREAD_COLOR)[..., ::-1].astype(int)
             self.assertLess(np.abs(shown - film[-1]).mean(), 3.0)
             body = done["short"]
-            study.record(folder, "c00", case, "short", version, body, done)
+            pair = "short", "long"
+            study.record(folder, "c00", case, "short", version, body, pair)
             r = study.read(folder, "c00", "short", version)
             self.assertEqual(r["shared"], ["long", "short"])
             self.assertIsNone(study.read(folder, "c00", "long", version))

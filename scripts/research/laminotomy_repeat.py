@@ -35,7 +35,8 @@ def again(name, task):
     label, _, policy = name.partition("-")
     make = study.policies(task)[policy]
     # With a film every picture is drawn and enters the digest, as it did then.
-    done, _ = study.together(dict(study.cases(task))[label], {policy: make}, [])
+    case = dict(study.cases(task))[label]
+    done, _ = next(study.courses(case, {policy: make}, True))
     return report.steps(done[policy])
 
 

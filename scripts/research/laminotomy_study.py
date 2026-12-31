@@ -4,9 +4,9 @@ The cases are an L18 orthogonal array, so every level of every hidden factor
 meets every level of the others equally often. Version 2 keeps the cases of
 version 1 and adds the size of the powder and another net of struts for each, so
 the two can be compared case by case. Policies that answer alike share one
-episode. A different command splits them, and whoever leaves starts
-again from the beginning. A report moves nothing, so a policy that reports is
-scored on the spot and the others go on.
+episode. Where their commands part, one side goes on and the other returns to
+that moment later. A report moves nothing, so a policy that reports is scored on
+the spot and the others go on.
 """
 
 from argparse import ArgumentParser
@@ -22,6 +22,7 @@ from zipfile import ZipFile
 import cv2 as cv
 
 from drillbench.studio import laminotomy_two as two
+from drillbench.studio.branch import Moment
 from drillbench.studio.laminotomy import TASK, Case, Report
 from drillbench.studio.wound import Lesion
 
@@ -73,16 +74,18 @@ def policies(task=TASK):
     return table
 
 
-def together(case, group, film=None, **settings):
-    """Run policies as one while they answer alike.
+def courses(case, group, filmed=False, **settings):
+    """Every distinct course of events under these policies.
 
-    Returns the finished records and the names of those who must start again.
-    `film` collects what the endoscope showed at every decision.
+    They run as one while they answer alike. Yields the finished records by
+    policy, and with `filmed` what the endoscope showed at every decision.
     """
+    if not group:
+        return
     env = two.begin(case, **settings)
     crew = {name: make(case) for name, make in group.items()}
-    done, left = {}, {}
     notes = {name: [""] for name in crew}  # each policy's own words
+    film, seen, waiting, o = [], [], [], env.observe()
 
     def close(name, report=None):
         rows = [
@@ -91,31 +94,37 @@ def together(case, group, film=None, **settings):
         ]
         if report is not None:
             rows[-1]["report"] = asdict(report)
-        done[name] = dict(summary=env.result(report), trace=rows, seen=list(seen))
+        return dict(summary=env.result(report), trace=rows, seen=list(seen))
 
-    o, seen = env.observe(), []
-    while crew and not env.done:
-        if film is not None:
-            film.append(o.image)
-        said = {name: act(o) for name, act in crew.items()}
-        seen.append(env.fingerprint())
-        for name, command in said.items():
-            if isinstance(command, Report):
-                close(name, command)
-                del crew[name]
-        if not crew:
-            break
-        lead = said[next(iter(crew))]
-        for name in list(crew):
-            if (said[name].arm, said[name].water) != (lead.arm, lead.water):
-                left[name] = env.time_s
-                del crew[name]
-            else:
-                notes[name].append(said[name].note)
-        o = env.step(lead)
-    for name in crew:
-        close(name)
-    return done, left
+    while True:
+        done = {}
+        while crew and not env.done:
+            if filmed:
+                film.append(o.image)
+            said = {name: act(o) for name, act in crew.items()}
+            seen.append(env.fingerprint())
+            sides = {}
+            for name, answer in said.items():
+                if isinstance(answer, Report):
+                    done[name] = close(name, answer)
+                else:
+                    notes[name].append(answer.note)
+                    side = sides.setdefault((answer.arm, answer.water), {})
+                    side[name] = crew[name]
+            crew, *others = sides.values() or [{}]
+            if others:
+                here = Moment(env)
+                waiting += [(here, side, said, len(seen)) for side in others]
+            if crew:
+                o = env.step(said[next(iter(crew))])
+        done.update({name: close(name) for name in crew})
+        yield done, list(film)
+        if not waiting:
+            return
+        here, crew, said, decisions = waiting.pop()
+        here.back()
+        del here, seen[decisions:], film[decisions:]
+        o = env.step(said[next(iter(crew))])
 
 
 def sources(start):
@@ -200,13 +209,8 @@ def run(folder, label, case, version, names=None, filmed=False):
     """All missing policies of one hidden case."""
     table = policies(version["task"])
     todo = [n for n in names or table if read(folder, label, n, version) is None]
-    # Start with the policy that shares most of its path with others.
-    first = "careful", "drained", "no_release", "no_dura", "no_clear"
-    todo.sort(key=lambda n: n not in first)
     lines = []
-    while todo:
-        film = [] if filmed else None
-        done, left = together(case, {n: table[n] for n in todo}, film)
+    for done, film in courses(case, {n: table[n] for n in todo}, filmed):
         reel = f"{label}-{min(done)}.zip" if film else None
         if reel:
             develop(folder / reel, film)
@@ -218,7 +222,6 @@ def run(folder, label, case, version, names=None, filmed=False):
                 f" open {s['opened_mm2']:5.1f} blind {s['blind_cutting_s']:.1f}"
                 f" {'success' if s['success'] else 'harm' if s['harm'] else '-'}"
             )
-        todo = [n for n in todo if n in left]
     return lines
 
 

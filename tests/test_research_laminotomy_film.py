@@ -27,7 +27,7 @@ def short(case):
 class Redrawing(unittest.TestCase):
     def test_a_record_is_drawn_again_from_its_commands(self):
         case = Case(rise_mm=0.3, below="dura", seed=3)
-        done, _ = study.together(case, {"short": short})
+        done, _ = next(study.courses(case, {"short": short}))
         record = dict(case="c99", policy="short", hidden=asdict(case), **done["short"])
         record = json.loads(json.dumps(record))
         self.assertEqual(recall(record["hidden"]), case)

@@ -214,7 +214,8 @@ class Pipe(unittest.TestCase):
         ((label, given, body, film, waits),) = kept
         self.assertEqual((label, given), ("d", case))
         self.assertEqual(len(film), len(waits))
-        inside, _ = study.together(case, {"short": lambda case: Short()}, film=[])
+        short = {"short": lambda case: Short()}
+        inside, _ = next(study.courses(case, short, True))
         inside = inside["short"]
         for b in (body, inside):
             b["summary"].pop("wall_s")

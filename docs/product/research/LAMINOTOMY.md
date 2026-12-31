@@ -352,8 +352,9 @@ python -m scripts.research.laminotomy_study --out .build/laminotomy --workers 3
 python -m scripts.research.laminotomy_report .build/laminotomy --out .build/laminotomy.json
 ```
 
-실행기는 같은 지령을 내는 정책들을 한 계산으로 묶고, 갈라지면 처음부터 다시
-돌린다. 끝난 기록은 다시 읽고, 과제가 쓰는 파일이 하나라도 바뀌었으면 거부한다.
+실행기는 같은 지령을 내는 정책들을 한 계산으로 묶는다. 갈라지면 한쪽을 끝까지
+돌리고, [그 순간으로 돌아가](LIVE.md#같은-순간으로-돌아가기) 다른 쪽을 잇는다. 끝난
+기록은 다시 읽고, 과제가 쓰는 파일이 하나라도 바뀌었으면 거부한다.
 결과표 도구는 판정과 지시 위반을 기록에서 새로 계산해, 저장된 판정과 다르면 멈춘다.
 
 `--film`을 붙여 남긴 기록은 화면으로 다시 볼 수 있다. 폴더를 지정하고 Studio를 연다.
