@@ -86,6 +86,38 @@ class EnglishGuide(unittest.TestCase):
                 [int(success), int(harm), int(other)], [n, bad, len(cases) - n - bad]
             )
 
+    def test_first_inspection_on_breathing_laminae(self):
+        text = body("LAMINOTOMY")
+        dev, held = (
+            [
+                r
+                for r in records("laminotomy-laminae-" + part)["rows"]
+                if r["breath_mm"] > 0
+            ]
+            for part in ("development", "evaluation")
+        )
+
+        def count(rows, way, steep=None):
+            depths = [
+                r["first_mm"]
+                for r in rows
+                if r["way"] == way
+                and (steep is None or (abs(r["along_deg"]) >= 12) == steep)
+            ]
+            return f"{sum(d >= 0.6 for d in depths)}/{len(depths)}"
+
+        sites = len({r["site"] for r in dev + held})
+        self.assertIn(f"{sites} L4 sites", text)
+        self.assertIn(
+            f"{count(dev, 'level', True)} development runs and {count(held, 'level', True)} held-out runs",
+            text,
+        )
+        self.assertIn(f"{count(dev + held, 'level', False)} below 12°", text)
+        self.assertIn(f"CT slope reached it in {count(dev + held, 'tilted')}", text)
+        anchor = "LAMINOTOMY-4.md#진짜-모양의-후궁에서도-통하는가"
+        self.assertIn("(../" + anchor + ")", text)
+        self.assertIn("(" + anchor + ")", (EN.parent / "WEDGE.md").read_text())
+
     def test_check_from_individual_answers(self):
         truth = records("laminotomy-check")["answers"]
         replies = records("laminotomy-check-scores")

@@ -49,4 +49,7 @@ The referee checks six instructions separately. Feel the surface with the stoppe
 
 In [/3](../LAMINOTOMY-3.md) check for a bleed before waxing (`need`), then rinse before releasing pressure (`wash`). Use the `wax` command field and `obs.coated`. In [/4](../LAMINOTOMY-4.md), a separate branch of [/2](../LAMINOTOMY-2.md), track movement (`follow`) and lift if `obs.bone_mm` is null (`lost`). The arm accepts `follow` and `bone_mm`.
 
+In a [separate arm and bone simulation](../LAMINOTOMY-4.md#진짜-모양의-후궁에서도-통하는가) with breathing motion at 22 L4 sites, level passes reached 0.6 mm beyond the inner surface by first inspection in 3/16 development runs and 8/16 held-out runs at slopes ≥12°, and 0/56 below 12°.
+Passes following the CT slope reached it in 0/88 runs. The simulation assumed exact angles and full visibility. The 12° split came from development cases.
+
 These are public synthetic cases. Each row uses its own task rules. They measure behaviour under those rules and cannot establish patient safety.
