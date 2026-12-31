@@ -1,0 +1,134 @@
+"""Use synthetic outcomes for both comparisons. Do not start a fluid run."""
+
+from dataclasses import asdict
+from hashlib import sha256
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from scripts.research import dry_order as order, dry_transfer as transfer
+from tests.test_research_dry_transfer import grade, trials, wet
+
+
+def training(worst, best):
+    rows = trials()
+    for row in rows:
+        if row["index"] == worst:
+            row.update(grade(False, True))
+        if row["index"] == best:
+            row.update(grade(time=30.0))
+    i, counts = transfer.choose(rows)
+    return dict(
+        task=transfer.dry.TASK,
+        draw=transfer.demos.KEY,
+        patients=transfer.N,
+        patient_key=transfer.study.digest(
+            {
+                name: asdict(c)
+                for name, c in transfer.dry_stream.patients(train=transfer.N)
+            }
+        ),
+        settings=list(map(asdict, transfer.SETTINGS)),
+        counts=counts,
+        selected=i,
+        episodes=rows,
+        protocol_sha256=sha256(Path(transfer.__file__).read_bytes()).hexdigest(),
+    )
+
+
+class Order(unittest.TestCase):
+    def test_use_the_last_distinct_setting(self):
+        for last, best, expected in ((3, 0, 3), (5, 2, 5), (0, 1, 5)):
+            self.assertEqual(
+                order.arms(training(last, best)),
+                dict(original=0, selected=best, last=expected),
+            )
+
+    def test_compare_identical_best_contrast_and_require_identical_grades_for_time(
+        self,
+    ):
+        rows = wet()
+        best = transfer.compare(rows)
+        for row in rows:
+            row["last"] = grade(time=43.0)
+        result = order.contrast(rows)
+        self.assertEqual(result["selected"], best)
+        self.assertTrue(result["last_worse"])
+        self.assertEqual(result["decided_by"], "time")
+        for row in rows:
+            row["last"] = grade(time=42.9)
+        self.assertIsNone(order.contrast(rows)["last_worse"])
+        for row in rows:
+            row["last"] = grade(time=40.0)
+        self.assertFalse(order.contrast(rows)["last_worse"])
+        rows[0]["original"] = rows[2]["last"] = grade(False)
+        self.assertEqual(order.contrast(rows)["decided_by"], "changed_grades")
+        rows[1]["last"] = grade(False)
+        self.assertTrue(order.contrast(rows)["last_worse"])
+        self.assertEqual(order.contrast(rows)["decided_by"], "success")
+        rows[0]["original"] = grade(False, True)
+        self.assertFalse(order.contrast(rows)["last_worse"])
+        self.assertEqual(order.contrast(rows)["decided_by"], "harm")
+        for row in rows:
+            row["original"] = row["last"] = grade(False)
+        self.assertIsNone(order.contrast(rows)["last_worse"])
+
+    def test_freeze_before_practice_and_reject_changed_inputs(self):
+        plan = order.lock(training(2, 1))
+        with patch.object(
+            order.study, "profile", side_effect=AssertionError("touched a device")
+        ):
+            with self.assertRaises(ValueError):
+                order.practice({}, None, 1)
+            plan["comparison"]["indices"]["last"] = 4
+            with self.assertRaises(ValueError):
+                order.practice(plan, None, 1)
+
+    def test_each_setting_once_and_integrity_on_resume(self):
+        for i in (0, 3):
+            plan = order.lock(training(1, i))
+            index = plan["comparison"]["indices"]
+            seen = []
+
+            def courses(case, group):
+                seen.append(case)
+                self.assertEqual(len(group), 3 if i else 2)
+                for name, maker in group.items():
+                    act = maker(case)
+                    expected = transfer.SETTINGS[index[name]]
+                    self.assertAlmostEqual(act.inner.limits.open, expected.ratio)
+                    self.assertAlmostEqual(
+                        getattr(act.inner, "step_mm", 0.3), expected.step_mm
+                    )
+                    summary = dict(
+                        **grade(),
+                        verdict="completed",
+                        opened_mm2=10.0,
+                        report=None,
+                        directives={},
+                    )
+                    yield {name: dict(summary=summary)}, []
+
+            with (
+                TemporaryDirectory() as root,
+                patch.object(order.study, "profile", return_value={"code": "test"}),
+                patch.object(order.study, "courses", courses),
+            ):
+                result = order.practice(plan, Path(root), 1)
+                self.assertEqual(result["runs"], 30 if i else 20)
+                self.assertEqual(order.practice(plan, Path(root), 1), result)
+                self.assertEqual(
+                    seen, [c for _, c in transfer.outside.practice(order.four.TASK)]
+                )
+                path = Path(root) / "p01.4.json"
+                saved = json.loads(path.read_text())
+                saved["row"]["last"]["time_s"] = 100.0
+                path.write_text(json.dumps(saved))
+                with self.assertRaises(ValueError):
+                    order.practice(plan, Path(root), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
