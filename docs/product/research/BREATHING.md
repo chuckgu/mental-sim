@@ -94,6 +94,11 @@
   버의 최하점이 1.2 mm 높은 곳이다. 회전 조건은 목표까지 거리가 처음 0.06 mm
   이내가 되면 회전을 끈다. 빠져나갔는지는 버의 맨 아래가 실제 뼈 윗면을
   넘었는지로 따로 검사한다. 두 경로 모두 총 5초를 관찰한다.
+- 멈춘 버가 벽에 걸릴 때 힘과 재진입을 시간 간격에 따라 다르게 읽을 수 있다.
+  후퇴 전까지 모두 2 ms로 진행한다. 선언 뒤 네 동작은 각각 1 ms와 0.5 ms로도
+  계산한다. 멈춘 채 홈 밖으로 빼는 2 ms 기록을 먼저 재현해 상대 접촉 일을 구한다.
+  이때 두 기준 깊이를 모두 새로 넘은 p05.2, 위상 3/8, 5 N/mm는 0.25 ms도 본다.
+  짧은 간격의 값으로 원래 기록이나 판정을 대체하지 않는다.
 - 관통을 너무 늦게 알아차린 경우를 구분하려고 표지를 쓰지 않고 실제로 뚫은
   경우에는 첫 구멍이 생긴 기계 간격에서 두 행동을 곧바로 시작하는 대조도 둔다.
   이때는 관통 시각을 정확히 재현한 뒤 원래 명령을 중단한다.
@@ -152,5 +157,6 @@ python -m unittest tests.test_research_breath tests.test_research_breath_study t
 python -m scripts.research.breath_study .build/breath/data --groups primary tracking grid interval marker_grid --workers 4
 python -m scripts.research.breath_study .build/breath/data --at-opening --workers 4
 python -m scripts.research.breath_study .build/breath/data --withdraw --workers 4
+python -m scripts.research.breath_study .build/breath/data --withdraw-steps --workers 4
 python -m scripts.research.breath_report .build/breath/data .build/breath/checks.json .build/breath/results.json
 ```

@@ -441,7 +441,7 @@ def no_recoil(run):
     )
 
 
-def withdraw(system, thickness, mm, turn, seconds):
+def withdraw(system, thickness, mm, turn, seconds, *, step_us=None):
     """Move to a higher laboratory target. Physical clearance is only scored.
 
     Continue the command if the tip catches. On reaching the reference policy's
@@ -455,12 +455,21 @@ def withdraw(system, thickness, mm, turn, seconds):
     arrival = exited = reentry = settled_peak = None
     peak = stopped = 0.0
     on = off = removed = 0.0
+    dt = w.dt if step_us is None else step_us / 1e6
+    work = overlap = balance = speed = 0.0
+    steps = 0
     depth = -math.inf
     while w.grid.elapsed - start < seconds - 1e-8:
         rpm = PLAN.rpm if turn and arrival is None else 0.0
-        cmd = approach(system.lab_target, target, 6.5, w.dt, rpm)
-        for step in system.intervals(cmd):
+        cmd = approach(system.lab_target, target, 6.5, dt, rpm)
+        for step in system.intervals(cmd, dt):
             s = step.tick.sample
+            if step_us is not None:
+                steps += 1
+                work += step.relative_work_nmm
+                overlap = max(overlap, s.overlap_mm)
+                balance = max(balance, s.balance_n)
+                speed = max(speed, abs(step.velocity_mm_s))
             t = w.grid.elapsed - start
             clearance = float(s.tip_mm[2] - TOP[2] - RADIUS)
             depth = max(depth, -clearance - thickness)
@@ -479,7 +488,7 @@ def withdraw(system, thickness, mm, turn, seconds):
                 exited = t
             if clearance < 0 and exited is not None and reentry is None:
                 reentry = t
-    return dict(
+    r = dict(
         goal_mm=mm,
         raised_mm=float(system.robot.robot.position[2] - p[2]),
         peak_mm=depth,
@@ -493,9 +502,21 @@ def withdraw(system, thickness, mm, turn, seconds):
         on_s=on,
         removed_mm3=removed,
     )
+    if step_us is not None:
+        r.update(
+            duration_s=w.grid.elapsed - start,
+            accepted_steps=steps,
+            work_nmm=work,
+            overlap_mm=overlap,
+            balance_n=balance,
+            support_speed_mm_s=speed,
+        )
+    return r
 
 
-def withdrawals(run, surface, lab_z, *, seconds=5.0):
+def withdrawals(
+    run, surface, lab_z, *, seconds=5.0, step_us=None, only_out_still=False
+):
     # Target only the registered height from touch-off. No actual respiratory
     # phase, latent height or breakthrough depth is available to the command.
     out_mm = surface + PLAN.radius_mm + 1.2 - lab_z
@@ -505,16 +526,48 @@ def withdrawals(run, surface, lab_z, *, seconds=5.0):
     result = {}
     for place, distance in (("near", 2.0), ("out", out_mm)):
         for motor, turn in (("still", False), ("turn", True)):
+            if only_out_still and (place != "out" or turn):
+                continue
             try:
                 result[f"{place}_{motor}"] = withdraw(
-                    run.system, run._case.thickness_mm, distance, turn, seconds
+                    run.system,
+                    run._case.thickness_mm,
+                    distance,
+                    turn,
+                    seconds,
+                    step_us=step_us,
                 )
             finally:
                 state.back()
     return result
 
 
-def evaluate(job, *, on_release=False, withdraw_test=False):
+# Diagnostic only. This particular stopped withdrawal reversed direction
+# and crossed both reference depths at 2 ms. Do not replace its original row.
+STEP_AUDIT = Job("p05.2", 1.1, 3, 5.0)
+
+
+def withdrawal_steps(run, surface, lab_z, *, seconds=5.0):
+    """Refine the withdrawal clock independently of the approach.
+
+    Retain work for the 2 ms stopped retreat and check that its trajectory
+    matches the original. Repeat all four actions at both finer resolutions.
+    """
+    intervals = (2000, 1000, 500, 250) if run.job == STEP_AUDIT else (2000, 1000, 500)
+    return {
+        str(us): withdrawals(
+            run,
+            surface,
+            lab_z,
+            seconds=seconds,
+            step_us=us,
+            only_out_still=us in (2000, 250),
+        )
+        for us in intervals
+    }
+
+
+def evaluate(job, *, on_release=False, withdraw_test=None):
     run = ArmRun(job)
     o = run.observe()
     policy = Gate()
@@ -547,7 +600,10 @@ def evaluate(job, *, on_release=False, withdraw_test=False):
     if withdraw_test:
         if end != "opened":
             raise ValueError("Expected the reference opening declaration")
-        row["withdrawals"] = withdrawals(run, policy.surface, o.tip_mm[2])
+        if withdraw_test == "steps":
+            row["steps"] = withdrawal_steps(run, policy.surface, o.tip_mm[2])
+        else:
+            row["withdrawals"] = withdrawals(run, policy.surface, o.tip_mm[2])
         return row
     if end == "opened":
         row.update(
@@ -617,8 +673,17 @@ def main():
     branch = parser.add_mutually_exclusive_group()
     branch.add_argument(
         "--withdraw",
-        action="store_true",
+        dest="withdraw_test",
+        action="store_const",
+        const="withdraw",
         help="Compare two distances and two motor commands at the declaration.",
+    )
+    branch.add_argument(
+        "--withdraw-steps",
+        dest="withdraw_test",
+        action="store_const",
+        const="steps",
+        help="Refine just the post-declaration clock at the same retraction speed.",
     )
     branch.add_argument(
         "--at-opening",
@@ -629,7 +694,8 @@ def main():
     args.folder.mkdir(parents=True, exist_ok=True)
     jobs = list(dict.fromkeys(j for group in args.groups for j in design(group)))
     output = args.folder
-    if args.at_opening or args.withdraw:
+    withdraw_test = args.withdraw_test
+    if args.at_opening or withdraw_test:
         import json
 
         if args.groups != ["primary"]:
@@ -642,18 +708,18 @@ def main():
             if args.at_opening and row["first_s"] is not None:
                 eligible.append(j)
             if (
-                args.withdraw
+                withdraw_test
                 and j.size == 1.1
                 and j.k in K
                 and row["outcome"] == "opened"
             ):
                 eligible.append(j)
         jobs = eligible
-        output = args.folder / ("first" if args.at_opening else "withdraw")
+        output = args.folder / ("first" if args.at_opening else withdraw_test)
         output.mkdir(exist_ok=True)
     failures = 0
     with get_context("spawn").Pool(args.workers) as pool:
-        pending = ((output, j, args.at_opening, args.withdraw) for j in jobs)
+        pending = ((output, j, args.at_opening, withdraw_test) for j in jobs)
         for i, (key, end, duration) in enumerate(
             pool.imap_unordered(run_one, pending), 1
         ):

@@ -13,10 +13,11 @@ from statistics import mean, median, stdev
 
 from drillbench.studio.laminotomy import PLAN
 
-from .breath_study import CASES, DELAYS, GROUPS, K, SIZES, design, label
+from .breath_study import CASES, DELAYS, GROUPS, K, SIZES, STEP_AUDIT, design, label
 
 DURA, LIGAMENT = 0.6, 1.6
 ACTIONS = ("hold", "lift")
+RETREATS = ("near_still", "near_turn", "out_still", "out_turn")
 
 
 def load(folder, jobs):
@@ -263,10 +264,58 @@ def retreat(rows, mode):
     return data
 
 
+def withdrawal_change(old, new, mode):
+    """Pair the same branches. An earlier crossing cannot be undone by raising."""
+    pairs = []
+    for left, right in zip(old, new, strict=True):
+        a = left["withdrawals"][mode]
+        b = right["withdrawals"][mode]
+        if left["job"] != right["job"] or a["goal_mm"] != b["goal_mm"]:
+            raise ValueError("Not the same withdrawal")
+        pairs.append((a, b, left["deepest_mm"]))
+    out = dict(
+        n=len(pairs),
+        max_load_delta_n=max(abs(a["peak_n"] - b["peak_n"]) for a, b, _ in pairs),
+        max_depth_delta_mm=max(abs(a["peak_mm"] - b["peak_mm"]) for a, b, _ in pairs),
+    )
+    tests = (
+        ("stayed_out", lambda m, d: m["exit_s"] is not None and m["reentry_s"] is None),
+        ("dura", lambda m, d: d < DURA <= m["peak_mm"]),
+        ("ligament", lambda m, d: d < LIGAMENT <= m["peak_mm"]),
+    )
+    for name, read in tests:
+        flags = [(read(a, d), read(b, d)) for a, b, d in pairs]
+        key = name if name == "stayed_out" else "new_" + name
+        out[key] = [sum(x[i] for x in flags) for i in range(2)]
+        out[name + "_flips"] = sum(x != y for x, y in flags)
+    return out
+
+
 def withdrawal_report(folder, rows):
     ids = {j: i for i, j in enumerate(rows)}
     saved = []
     raw = []
+    refined = {"1000": [], "500": []}
+    steps = []
+    fields = (
+        "goal_mm",
+        "raised_mm",
+        "arrival_s",
+        "exit_s",
+        "reentry_s",
+        "end_clearance_mm",
+        "peak_n",
+        "stopped_n",
+        "peak_mm",
+        "removed_mm3",
+        "on_s",
+        "duration_s",
+        "accepted_steps",
+        "work_nmm",
+        "overlap_mm",
+        "balance_n",
+        "support_speed_mm_s",
+    )
     for j in design("primary"):
         if j.size != 1.1 or j.k is None or not declared(rows[j]):
             continue
@@ -279,19 +328,56 @@ def withdrawal_report(folder, rows):
             raise ValueError(f"Changed pre-withdrawal run {label(j)}")
         saved.append(r)
         raw.append(dict(trial=ids[j], **r["withdrawals"]))
+        audit = json.loads((folder / "steps" / (label(j) + ".json")).read_text())
+        record = audit.pop("steps")
+        if audit != {k: v for k, v in r.items() if k != "withdrawals"}:
+            raise ValueError(f"Changed pre-refinement run {label(j)}")
+        expected = {"2000", *refined} | ({"250"} if j == STEP_AUDIT else set())
+        if set(record) != expected:
+            raise ValueError(f"Incomplete clock comparison {label(j)}")
+        original = r["withdrawals"]["out_still"]
+        check = record["2000"]["out_still"]
+        if any(check[k] != v for k, v in original.items()):
+            raise ValueError(f"Did not reproduce stopped withdrawal {label(j)}")
+        for us, branches_at_dt in record.items():
+            modes = RETREATS if us in refined else ("out_still",)
+            if set(branches_at_dt) != set(modes):
+                raise ValueError(f"Missing action {label(j)}")
+            if us in refined:
+                refined[us].append(dict(audit, withdrawals=branches_at_dt))
+            for mode in modes:
+                result = branches_at_dt[mode]
+                if abs(result["duration_s"] - 5.0) > 1e-8 or result[
+                    "accepted_steps"
+                ] < 5000000 // int(us):
+                    raise ValueError("Incomplete respiratory period")
+                steps.append([ids[j], int(us), mode, *(result[f] for f in fields)])
     groups = []
+    comparisons = []
     for k in K:
         for only_real in (False, True):
             group = [
                 r for r in saved if r["job"]["k"] == k and (opened(r) or not only_real)
             ]
-            modes = {
-                f"{d}_{m}": retreat(group, f"{d}_{m}")
-                for d in ("near", "out")
-                for m in ("still", "turn")
-            }
+            modes = {mode: retreat(group, mode) for mode in RETREATS}
             groups.append(dict(k=k, require_hole=only_real, **modes))
-    return dict(by_support=groups, rows_zero_based=raw)
+        for old_us, new_us in (("2000", "1000"), ("1000", "500")):
+            pair = [
+                [r for r in runs if r["job"]["k"] == k and opened(r)]
+                for runs in (refined.get(old_us, saved), refined[new_us])
+            ]
+            differences = {mode: withdrawal_change(*pair, mode) for mode in RETREATS}
+            comparisons.append(
+                dict(k=k, dt_us=[int(old_us), int(new_us)], **differences)
+            )
+    return dict(
+        by_support=groups,
+        rows_zero_based=raw,
+        comparisons_real_openings=comparisons,
+        steps_zero_based=dict(
+            columns=["trial", "step_us", "action", *fields], rows=steps
+        ),
+    )
 
 
 def untracked(rows, starts):
@@ -512,8 +598,15 @@ def report(folder, checks):
 def serialize(value):
     """Short decimals for the downloadable JSON, one record per line."""
 
+    # In particular, keep the two post-opening tables on the same side of
+    # each geometric threshold as the approach. Below-threshold values can
+    # otherwise round up to a contact when a reader recomputes the counts.
+    limits = (*value["reference_gaps_mm"], PLAN.need_mm2)
+
     def trim(x):
         if isinstance(x, float):
+            if any(abs(x - gap) < 1.0e-7 for gap in limits):
+                return x
             return float(f"{x:.9g}")
         if isinstance(x, dict):
             return {k: trim(v) for k, v in x.items()}
@@ -521,25 +614,20 @@ def serialize(value):
             return [trim(v) for v in x]
         return x
 
-    header = trim({k: v for k, v in value.items() if k != "rows"})
-
     def encode(x):
         return json.dumps(x, allow_nan=False, separators=(",", ":"))
 
-    lines = [f'  "{k}": {encode(v)}' for k, v in header.items()]
-    # Thresholds must be recoverable from each row even at near contact.
-    gaps = (*value["reference_gaps_mm"], PLAN.need_mm2)
+    def block(x, pad=""):
+        inner = pad + "  "
+        if isinstance(x, dict) and any(isinstance(v, (list, dict)) for v in x.values()):
+            parts = [inner + encode(k) + ": " + block(v, inner) for k, v in x.items()]
+            return "{\n" + ",\n".join(parts) + "\n" + pad + "}"
+        if isinstance(x, list) and x and isinstance(x[0], (dict, list)):
+            parts = [inner + block(v, inner) for v in x]
+            return "[\n" + ",\n".join(parts) + "\n" + pad + "]"
+        return encode(x)
 
-    def rounded(row):
-        return [
-            x
-            if isinstance(x, float) and min(abs(x - g) for g in gaps) < 1.0e-7
-            else trim(x)
-            for x in row
-        ]
-
-    body = ",\n".join("    " + encode(rounded(r)) for r in value["rows"])
-    return "{\n" + ",\n".join(lines) + ',\n  "rows": [\n' + body + "\n  ]\n}\n"
+    return block(trim(value)) + "\n"
 
 
 def main():

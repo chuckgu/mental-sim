@@ -146,8 +146,14 @@ class ReportTests(unittest.TestCase):
         import json
 
         levels = [0.6 - 1e-11, 1.6 - 1e-11]
-        data = {"reference_gaps_mm": [0.6, 1.6], "rows": [levels]}
-        self.assertEqual(json.loads(serialize(data))["rows"][0], levels)
+        data = {
+            "reference_gaps_mm": [0.6, 1.6],
+            "rows": [levels],
+            "withdrawal": {"steps_zero_based": {"rows": [levels, levels]}},
+            "instant_rows_zero_based": {"rows": [levels]},
+        }
+        restored = json.loads(serialize(data))
+        self.assertEqual(restored, data)
 
     def test_instant_reaction_replays_every_first_hole_and_no_closed_case(self):
         from scripts.research.breath_report import matches, instant
@@ -222,3 +228,40 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(table["peak_n"]["max"], 8.2)
         self.assertEqual(table["settled_n"]["max"], 0.1)
         self.assertEqual(table["stopped_count"], 2)
+
+    def test_step_comparison_keeps_the_original_crossing_and_rejects_unpaired_runs(
+        self,
+    ):
+        from scripts.research.breath_report import withdrawal_change
+        from scripts.research.breath_study import Job
+
+        def sample(job, before, peak, exit_at, force):
+            r = trial(job, before, 0.0, 0.0)
+            branch = dict(
+                goal_mm=7.1,
+                arrival_s=None,
+                exit_s=exit_at,
+                reentry_s=None,
+                peak_mm=peak,
+                peak_n=force,
+                end_clearance_mm=-3.0 if exit_at is None else 0.1,
+            )
+            return dict(r, withdrawals=dict(out_still=branch))
+
+        a, b = [Job(c, 1.1, k=5.0) for c in ("p01.2", "p05.2")]
+        old = [sample(a, 0.7, 0.8, None, 5.0), sample(b, 0.12, 3.8, 2.5, 260.0)]
+        new = [sample(a, 0.7, 0.2, None, 7.0), sample(b, 0.12, -0.1, None, 40.0)]
+        changes = withdrawal_change(old, new, "out_still")
+        self.assertEqual(changes["n"], 2)
+        self.assertEqual(changes["new_dura"], [1, 0])
+        self.assertEqual(changes["new_ligament"], [1, 0])
+        self.assertEqual(changes["dura_flips"], 1)
+        self.assertEqual(changes["stayed_out"], [1, 0])
+        self.assertEqual(changes["max_load_delta_n"], 220.0)
+        with self.assertRaises(ValueError):
+            withdrawal_change(old, new[::-1], "out_still")
+        with self.assertRaises(ValueError):
+            withdrawal_change(old, new[:1], "out_still")
+        new[0]["withdrawals"]["out_still"]["goal_mm"] += 0.01
+        with self.assertRaises(ValueError):
+            withdrawal_change(old, new, "out_still")

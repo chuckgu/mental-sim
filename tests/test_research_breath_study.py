@@ -183,3 +183,45 @@ class StudyTests(unittest.TestCase):
         np.testing.assert_allclose(
             run.system.lab_target - start, [0.0, 0.0, run.taken], atol=1e-12
         )
+
+    def test_refining_the_return_changes_only_the_clock_after_the_decision(self):
+        from scripts.research.breath_study import (
+            ArmRun,
+            Job,
+            withdrawal_steps,
+            withdrawals,
+        )
+        from drillbench.studio.live import Motion
+
+        for case, has_extra in [("p01.2", False), ("p05.2", True)]:
+            run = ArmRun(Job(case, 1.1, 3, 5.0))
+            for _ in range(3):
+                o = run.step(Motion((0.0, 0.0, 2.3), 4.0, 0.0))
+            w = run.system.world
+            state = (w.grid.elapsed, w.dt, run.system.speed, run.system.retries)
+            support = (run.system.support.x, run.system.support.v)
+            target = run.system.lab_target.copy()
+            tip = run.system.robot.robot.position.copy()
+            main = withdrawals(run, 0.2, o.tip_mm[2], seconds=0.006)
+            levels = withdrawal_steps(run, 0.2, o.tip_mm[2], seconds=0.006)
+            self.assertEqual(
+                set(levels), {"2000", "1000", "500"} | ({"250"} if has_extra else set())
+            )
+            self.assertEqual(set(levels["2000"]), {"out_still"})
+            ref = levels["2000"]["out_still"]
+            self.assertEqual(main["out_still"], {k: ref[k] for k in main["out_still"]})
+            for us, branches in levels.items():
+                if us in ("500", "1000"):
+                    self.assertEqual(set(branches), set(main))
+                for mode, item in branches.items():
+                    self.assertEqual(item["goal_mm"], main[mode]["goal_mm"])
+                    self.assertEqual(item["accepted_steps"], 6000 // int(us))
+                    self.assertAlmostEqual(item["duration_s"], 0.006)
+                    self.assertEqual(item["work_nmm"], 0.0)
+                    self.assertEqual(item["overlap_mm"], 0.0)
+            self.assertEqual(
+                state, (w.grid.elapsed, w.dt, run.system.speed, run.system.retries)
+            )
+            self.assertEqual(support, (run.system.support.x, run.system.support.v))
+            np.testing.assert_array_equal(run.system.lab_target, target)
+            np.testing.assert_array_equal(run.system.robot.robot.position, tip)
