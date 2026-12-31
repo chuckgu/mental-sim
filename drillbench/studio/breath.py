@@ -333,11 +333,13 @@ class Marker:
         self.predict = predict
         self.wave = breath
         self.previous = 0.0
+        self.visible = True
         self.time = 0.0
         self.samples = [0.0]
         self.bias = self._estimate(0.0) if delay_s is not None else 0.0
 
-    def record(self, t, shift):
+    def record(self, t, shift, *, visible=True):
+        """A lost sample has no value. The caller chooses when visibility is lost."""
         if not self.time < t < math.inf or not math.isfinite(shift):
             raise ValueError("Marker observations must advance")
         if self.delay is not None:
@@ -345,7 +347,11 @@ class Marker:
                 fraction = min(
                     1.0, (len(self.samples) / self.rate - self.time) / (t - self.time)
                 )
-                self.samples.append(self.previous + fraction * (shift - self.previous))
+                ok = visible and (self.visible or fraction >= 1.0 - 1.0e-10)
+                self.samples.append(
+                    self.previous + fraction * (shift - self.previous) if ok else None
+                )
+        self.visible = visible
         self.previous, self.time = shift, t
 
     def _get(self, frame):
@@ -357,8 +363,13 @@ class Marker:
     def _estimate(self, t):
         frame = math.floor((t - self.delay) * self.rate + 1.0e-9)
         x = self._get(frame)
+        if x is None:
+            return None
         if self.predict:
-            x += (x - self._get(frame - 3)) * (t - frame / self.rate) / 0.1
+            prev = self._get(frame - 3)
+            if prev is None:
+                return None
+            x += (x - prev) * (t - frame / self.rate) / 0.1
         return x
 
     def read(self, t):
@@ -366,4 +377,5 @@ class Marker:
             return 0.0
         if not 0 <= t <= self.time + 1.0e-9:
             raise ValueError("No future marker samples")
-        return self._estimate(t) - self.bias
+        value = self._estimate(t)
+        return None if value is None else value - self.bias

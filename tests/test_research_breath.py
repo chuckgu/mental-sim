@@ -234,3 +234,14 @@ class MarkerTests(unittest.TestCase):
         for delay in (0.0, 0.1, 0.2, 0.3):
             b = Marker(Breath(1.1, 0.1), delay, False)
             self.assertEqual(b.read(0.0), 0.0)
+
+    def test_unseen_frame_is_missing_even_after_a_later_visible_sample(self):
+        from drillbench.studio.breath import Breath, Marker
+
+        for predict in (False, True):
+            t = Marker(Breath(), 0.1, predict)
+            for j in range(1, 7):
+                t.record(j / 30, 42.0 if j == 1 else 0.0, visible=j != 1)
+            self.assertEqual(t.read(0.1), 0.0)
+            self.assertIsNone(t.read(0.14))
+            self.assertEqual(t.read(0.2), 0.0)
