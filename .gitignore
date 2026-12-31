@@ -54,6 +54,10 @@
 /examples/*
 !/examples/policy.py
 !/examples/research/
+!/examples/learning/
+/examples/learning/*
+!/examples/learning/*.py
+!/examples/learning/requirements.txt
 /scripts/*
 !/scripts/__init__.py
 !/scripts/*studio*.py

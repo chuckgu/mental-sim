@@ -249,6 +249,10 @@ def run(args):
         from scripts.research.laminotomy_outside import evaluate
 
         evaluate(args)
+    elif action == "demos":
+        from scripts.research.demos import generate
+
+        generate(args.folder, args.task, args.policy, args.patients, args.workers)
     elif action == "exam":
         from scripts.research.laminotomy_exam import hold
 
@@ -577,6 +581,16 @@ def parser():
         help="2 lets the saline in around the lens, 3 has bone wax, 4 a breath",
     )
     cmd.add_argument("--timeout", type=float, default=60.0, help="Seconds per answer")
+    cmd = sub("demos", "Record teacher decisions on a public training draw")
+    cmd.add_argument("folder", type=Path, help="Local episodes and separate outcomes")
+    cmd.add_argument("--task", choices=versions, default=versions[1])
+    cmd.add_argument(
+        "--policy", default="careful", help="Reference policy, without privileged state"
+    )
+    cmd.add_argument("--patients", type=int, default=100)
+    cmd.add_argument(
+        "--workers", type=int, default=1, help="Concurrent simulator processes"
+    )
     cmd = sub("exam", "Hold a ranked round of laminotomy on patients nobody has seen")
     cmd.add_argument(
         "step",
