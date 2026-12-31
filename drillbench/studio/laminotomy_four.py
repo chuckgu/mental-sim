@@ -36,6 +36,7 @@ LOST = ("never", "thin", "open")
 CHASE_MM_S = 5.0  # fastest correction of what the arm takes the bone to have moved
 TOP_MM_S = 7.0  # of the burr's centre, a limit of the arm
 THIN_MM = 1.0  # of bone left, from where the two new instructions count
+DRAWN = 0.5  # part of a cell that must be left for the picture to draw bone there
 CHANNELS = (*first.CHANNELS, "bone_mm")
 
 DIRECTIVES = {
@@ -238,10 +239,22 @@ def check(rows, below):
     return directives.settle(found)
 
 
+def judge(facts):
+    """As before, but a hand-over rests on what the picture shows.
+
+    It draws no bone where less than half a cell of it is left, a sixth of a
+    millimetre, and the dura shows there before the water gets through. In version 2
+    the burr is always deeper by then. Here the breath may lift it off the last film.
+    """
+    if facts["below"] == "dura":
+        facts = dict(facts, opened_mm2=facts["shown_mm2"])
+    return first.judge(facts)
+
+
 class Laminotomy(two.Laminotomy):
     task, channels = TASK, CHANNELS
     tells = dict(marker=dict(rate_hz=RATE, late_s=LATE_S, noise_mm=NOISE_MM))
-    check = staticmethod(check)
+    check, judge = staticmethod(check), staticmethod(judge)
 
     def _robot(self, case, **settings):
         breath = Breath(case.breath_mm, case.breath_at, case.period_s)
@@ -298,6 +311,17 @@ class Laminotomy(two.Laminotomy):
         table = np.column_stack((table, read))
         table.flags.writeable = False
         return table
+
+    @property
+    def shown_mm2(self):
+        """Where the picture shows what lies behind the bone."""
+        world = self.machine.world
+        g = world.grid
+        left = (g.solid * (1.0 - g.wear)).max(axis=2)
+        return float(np.count_nonzero(world.columns & (left < DRAWN))) * g.h**2
+
+    def _more(self):
+        return dict(super()._more(), shown_mm2=self.shown_mm2)
 
     def observe(self):
         o = super().observe()

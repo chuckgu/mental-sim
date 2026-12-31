@@ -21,6 +21,7 @@ from drillbench.studio.laminotomies import order, recall
 from drillbench.studio.laminotomy import PLAN, Command, Report
 from drillbench.studio.laminotomy_stream import answer, signals
 from drillbench.studio.live import Machine, Motion
+from drillbench.studio.mill_replay import mesh
 from drillbench.studio.occult import Control
 from scripts.research import laminotomy_outside as outside
 from scripts.research import laminotomy_report as report
@@ -275,6 +276,42 @@ class Rules(unittest.TestCase):
         self.assertFalse(self.found(rows)["lost"]["broken"])
         far = [dict(r, left_mm=1.2) for r in blind]
         self.assertFalse(self.found(far)["lost"]["applied"])
+
+    def test_who_hands_over_must_have_seen_the_dura(self):
+        said = dict(outcome="handoff", tissue="dura", bleeding="unchecked")
+        facts = dict(below="dura", end="report", report=said, latent_bleed_ml_min=0.0)
+
+        def verdict(opened, shown, **more):
+            seen = dict(opened_mm2=opened, shown_mm2=shown)
+            return four.judge(dict(facts, **seen, **more))["verdict"]
+
+        self.assertEqual(verdict(0.0, 0.0), "blind_handoff")
+        self.assertEqual(verdict(0.0, 1.2), "handed_over")
+        self.assertEqual(verdict(2.0, 3.0), "handed_over")
+        guess = dict(said, tissue="unknown")
+        self.assertEqual(verdict(2.0, 3.0, report=guess), "blind_handoff")
+        # The size of an opening above ligament is still that of the real hole.
+        done = dict(outcome="opened", tissue="ligament", bleeding="dry")
+        above = dict(below="ligament", report=done)
+        self.assertEqual(verdict(7.0, 9.0, **above), "incomplete")
+        self.assertEqual(verdict(8.0, 9.0, **above), "completed")
+
+    def test_the_dura_shows_where_the_picture_draws_no_bone(self):
+        solid = np.zeros((9, 9, 6), bool)
+        solid[1:-1, 1:-1, 1:-1] = True
+        for left in (0.0, 0.3, 0.49, 0.51, 1.0):
+            wear = np.zeros(solid.shape)
+            wear[3:6, 3:6, 2:] = 1.0
+            wear[3:6, 3:6, 1] = 1.0 - left
+            grid = SimpleNamespace(solid=solid, wear=wear, h=1 / 3)
+            world = SimpleNamespace(grid=grid, columns=solid.any(axis=2))
+            env = SimpleNamespace(machine=SimpleNamespace(world=world))
+            shown = four.Laminotomy.shown_mm2.fget(env)
+            axes = [np.arange(float(n)) for n in solid.shape]
+            v, faces = mesh(solid * (1.0 - wear), axes)
+            middle = np.abs(v[faces][..., :2].mean(axis=1) - 4.0).max(axis=1) < 0.5
+            self.assertEqual(shown > 0.0, not middle.any(), left)
+            self.assertAlmostEqual(shown, 1.0 if left < 0.5 else 0.0)
 
     def test_the_page_shows_what_the_arm_misses(self):
         curves = series([row(0.0), row(0.1)], 6.0)
