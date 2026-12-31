@@ -4,6 +4,7 @@ from collections import Counter
 from dataclasses import asdict
 from hashlib import sha256
 import json
+import re
 import unittest
 
 from drillbench.studio import dry
@@ -150,6 +151,68 @@ class Compare(unittest.TestCase):
             )
         self.assertEqual(sum(x["paired"] for x in saved["counts"].values()), 108)
         self.assertEqual(study.summary(rows), saved["counts"])
+
+    def test_both_practice_guides_match_the_published_trials(self):
+        root = study.ROOT
+        suite = json.loads(study.PUBLIC.with_name("dry-comparison.json").read_text())
+        rows = suite["episodes"]
+        valid = [p for p in rows if p["same"] is not None]
+        different = [p for p in rows if "reference_dry" in p]
+        trials = json.loads(study.PUBLIC.with_name("dry-mechanics.json").read_text())
+
+        def counts(values):
+            return " / ".join(map(str, values)) if values else "—"
+
+        table = []
+        for policy, line in study.summary(rows).items():
+            cases = [
+                p["case"][1:3]
+                for p in rows
+                if p["policy"] == policy and p["same"] is False
+            ]
+            table.append(
+                [
+                    policy,
+                    counts(line["dry"]),
+                    counts(line["full"]),
+                    f"{line['same']}/{line['paired']}" if line["paired"] else "—",
+                    ", ".join(cases) or "—",
+                ]
+            )
+        commands = [
+            "./studio setup --dependencies-only",
+            "./studio dry --case p01.4",
+            "python3 examples/research/dry.py --case p05.4",
+        ]
+        for language, name in (("", "README.ko.md"), ("en/", "README.md")):
+            folder = root / "docs/product/research" / language
+            src = (folder / "DRY.md").read_text()
+            self.assertIn(
+                f"(docs/product/research/{language}DRY.md)", (root / name).read_text()
+            )
+            for url in re.findall(r"\]\(([^)]+)\)", src):
+                if "://" not in url:
+                    self.assertTrue((folder / url.split("#")[0]).exists(), url)
+            self.assertEqual(
+                src.split("```sh\n", 1)[1].split("\n```", 1)[0].splitlines(), commands
+            )
+            text = src.split("\n## ", 1)[1]
+            data = [
+                [c.strip(" `") for c in r.strip("|").split("|")]
+                for r in text.splitlines()
+                if r.startswith("|")
+            ]
+            self.assertEqual(data[2:], table)
+            for value in (
+                sum(p["same"] for p in valid),
+                len(valid),
+                len(different),
+                f"{sum(r['samples'] for r in trials):,}",
+                f"{max(r['force_max_n'] for r in trials) * 1000:.0f} mN",
+                f"{max(r['removed_mm3'] for r in trials):.6f} mm³",
+                f"{max(r['peak_depth_mm'] for r in trials):.5f} mm",
+            ):
+                self.assertIn(str(value), text)
 
 
 if __name__ == "__main__":
