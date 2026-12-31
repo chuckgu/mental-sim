@@ -210,6 +210,13 @@ def _cloud(path):
         }
 
 
+def replay_depth(data, face):
+    """Change only the reference surface. Keep the recorded motion and area clock."""
+    r = Recorder(face)
+    r.append(data[:, :3], *data[:, 3:].T)
+    return r.finish()
+
+
 def _verify(record, data, face):
     if (
         fingerprint(data) != record["trace"]
@@ -222,9 +229,7 @@ def _verify(record, data, face):
         raise ValueError("Invalid trace")
     # Re-count both areas at each individual step, retaining shortened
     # steps after a rejected contact trial and any position after 8 mm².
-    r = Recorder(face)
-    r.append(data[:, :3], *data[:, 3:].T)
-    for key, value in r.finish().items():
+    for key, value in replay_depth(data, face).items():
         if record[key] != value:
             raise ValueError("Inconsistent score " + key)
 
@@ -249,6 +254,9 @@ def audit(root, job):
         for name, record in item["results"].items():
             trace = archive[name]
             _verify(record, trace, face)
+            if job.kind == "curved":
+                # Separate the local residual from a change in arm motion.
+                record["on_plane_mm"] = replay_depth(trace, mount)["peak_mm"]
             record["monitor"] = name in ("alarm", "avoid")
             record["access"] = None
             if job.kind in ("wedge", "curved"):

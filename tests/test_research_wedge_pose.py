@@ -117,3 +117,37 @@ class Planes(unittest.TestCase):
         np.testing.assert_allclose(
             a.drive.robot.position, TOP + m.start, rtol=0.0, atol=1e-8
         )
+
+
+class AngularControl(unittest.TestCase):
+    def test_transverse_and_longitudinal_heights_have_different_effects(self):
+        from scripts.research.wedge_cut import Track
+
+        r = RADIUS
+        for d in [5, 10, 15, 20, 25]:
+            angle = np.deg2rad(d)
+            for axis in ["x", "y"]:
+                w = Wedge(thickness=9.34, **{f"inner_{axis}_deg": d})
+                horizontal = Track(w, "flat")
+                along = Track(w, "along")
+                normal = Track(w, "normal")
+                m = Mount(w)
+                aligned = Mount(w, normal=True)
+                extent = 0 if axis == "x" else 1.5
+                expected = r - (r - 0.45) * np.cos(angle) + extent * np.sin(angle)
+                self.assertAlmostEqual(m.depth(horizontal.pose(1.5, -0.45)), expected)
+                self.assertAlmostEqual(
+                    m.depth(along.pose(1.5, -0.45)), expected if axis == "x" else 0.45
+                )
+                self.assertAlmostEqual(aligned.depth(normal.pose(1.5, -0.45)), 0.45)
+
+    def test_analytic_end_vs_area_target_cannot_be_swapped(self):
+        # The full centreline segment swept at a constant normal depth d
+        # intersects a flat floor in a capsule of radius sqrt(2Rd-d²).
+        a = (math.sqrt(36 + 32 * math.pi) - 6) / (2 * math.pi)
+        depth = RADIUS - math.sqrt(RADIUS**2 - a**2)
+        self.assertAlmostEqual(math.pi * a * a + 6 * a, 8.0)
+        self.assertAlmostEqual(depth, 0.2701644081464296)
+        self.assertGreater(0.45 - 0.125, depth)
+        self.assertLess(0.45 - 0.25, depth)
+        self.assertGreater(0.45 + 0.25, 0.6)

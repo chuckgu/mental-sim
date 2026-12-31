@@ -210,3 +210,29 @@ class ThresholdChecks(TestCase):
         r = robustness(metrics)["normal"]
         self.assertEqual(r["shift_mm"], 0.0)
         self.assertEqual(r["pitch_deg"], 1.0)
+
+
+class SameMotion(TestCase):
+    def test_surface_effect_is_scored_only_through_the_same_opening(self):
+        from scripts.research.wedge_report import replay_depth
+
+        # Two profiles separated by 0.2 mm. This motion crosses the area
+        # criterion at 4 ms and grazes the floor elsewhere after 6 ms.
+        a = np.array(
+            [
+                [0.0, 0.0, -4.7, 0.002, 6.0, 5.0],
+                [0.0, 0.1, -4.8, 0.004, 8.0, 7.0],
+                [0.0, 0.2, -5.4, 0.006, 9.0, 8.0],
+            ]
+        )
+        fitted = Mount(Wedge(thickness=6))
+        measured = Mount(Wedge(thickness=5.8))
+        kept = a.copy()
+        ref = replay_depth(a, fitted)
+        candidate = replay_depth(a, measured)
+        self.assertAlmostEqual(ref["peak_mm"], 0.45)
+        self.assertAlmostEqual(candidate["peak_mm"], 0.65)
+        self.assertAlmostEqual(ref["fixed_peak_mm"], 1.05)
+        self.assertEqual(candidate["target_s"], ref["target_s"])
+        self.assertEqual(candidate["target_s"], 0.004)
+        np.testing.assert_array_equal(a, kept)
