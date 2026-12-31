@@ -23,9 +23,11 @@ FOLDER = BASE / "runs/laminotomy"
 SHIPPED = BASE / "benchmarks/replay"  # from laminotomy_sample.py
 # Sets of cases in the order of the page, with the published table if there is one.
 SETS = {
+    "evaluation-4": BASE / "benchmarks/laminotomy-4.json",
     "evaluation-3": BASE / "benchmarks/laminotomy-3.json",
     "evaluation-2": BASE / "benchmarks/laminotomy-2.json",
     "evaluation": BASE / "benchmarks/laminotomy.json",
+    "practice-4": None,
     "practice-3": None,
     "practice-2": None,
     "practice": None,
@@ -79,14 +81,17 @@ def series(rows, thickness_mm):
     def water(r, key):
         return r["command"]["water"][key]
 
-    wax = {}
+    more = {}
     if "film_mm3" in rows[0]:
-        wax = dict(
+        more = dict(
             latent_ml_min=column(rows, 2, lambda r: r["latent_ml_min"]),
             film_mm3=column(rows, 1, lambda r: r["film_mm3"]),
         )
+    if "taken_mm" in rows[0]:
+        # How far the bone has moved without the arm knowing.
+        more = dict(missed_mm=column(rows, 2, lambda r: r["bone_mm"] - r["taken_mm"]))
     return dict(
-        wax,
+        more,
         time_s=column(rows, 1, lambda r: r["time_s"]),
         depth_mm=column(rows, 2, lambda r: RADIUS_MM - r["tip_mm"][2]),
         left_mm=column(rows, 2, lambda r: thickness_mm - RADIUS_MM + r["tip_mm"][2]),

@@ -196,6 +196,7 @@ class Laminotomy:
     """Interactive episode. A policy only ever receives `Observation` objects."""
 
     task, plan, sees = TASK, PLAN, Eye
+    channels, tells = CHANNELS, {}  # of the arm, and more that a policy may know
     check, judge = staticmethod(check), staticmethod(judge)
 
     def __init__(self, case=Case(), *, device=None, scope=None):
@@ -205,10 +206,8 @@ class Laminotomy:
         self._case = case
         self._shift = np.array([0.0, 0.0, case.rise_mm])
         self._phantom = phantom = Phantom(case.thickness_mm, case.below)
-        self.machine = Machine(
-            self._specimen(case),
-            start_mm=np.array(PLAN.start_mm) - self._shift,
-            rpm=0.0,
+        self.machine = self._robot(
+            case, start_mm=np.array(PLAN.start_mm) - self._shift, rpm=0.0
         )
         self.entry = live.Entry(
             self.machine,
@@ -232,6 +231,14 @@ class Laminotomy:
     def _specimen(case):
         """The bone block and the law by which the burr cuts it."""
         return Experiment(lamina=Lamina(thickness=case.thickness_mm))
+
+    def _robot(self, case, **settings):
+        """The arm with its burr, and the bone in front of it."""
+        return Machine(self._specimen(case), **settings)
+
+    def _moves(self, arm):
+        """What the arm does with a command until the next one."""
+        return arm
 
     @staticmethod
     def _water(case):
@@ -329,7 +336,7 @@ class Laminotomy:
         if arm.target_mm is not None:
             goal = np.asarray(arm.target_mm, float) - self._shift
             arm = replace(arm, target_mm=tuple(map(float, goal)))
-        self.entry.step(command.water, arm)
+        self.entry.step(command.water, self._moves(arm))
         self._watch()
         self.trace.append(self._row(command))
         return self.observe()

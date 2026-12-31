@@ -14,7 +14,12 @@ import subprocess
 FORMAT = "drillbench.laminotomy-stream/1"
 # How much of the resistance is left once the burr is through. The versions cut
 # the bone by different laws, and a real drill needs a value of its own.
-THROUGH = {"l4-laminotomy/1": 0.45, "l4-laminotomy/2": 0.57, "l4-laminotomy/3": 0.57}
+THROUGH = {
+    "l4-laminotomy/1": 0.45,
+    "l4-laminotomy/2": 0.57,
+    "l4-laminotomy/3": 0.57,
+    "l4-laminotomy/4": 0.57,
+}
 
 
 def connect(command, start):

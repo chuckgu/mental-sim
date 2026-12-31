@@ -21,6 +21,7 @@ from zipfile import ZipFile
 
 import cv2 as cv
 
+from drillbench.studio import laminotomy_four as four
 from drillbench.studio import laminotomy_three as three
 from drillbench.studio import laminotomy_two as two
 from drillbench.studio.branch import Moment
@@ -29,6 +30,7 @@ from drillbench.studio.laminotomy import TASK, Case, Report
 from drillbench.studio.wound import Lesion
 
 from . import laminotomy_policy as policy
+from . import laminotomy_riding as riding
 from . import laminotomy_sealing as sealing
 from .wash_runner import digest
 
@@ -64,7 +66,22 @@ PLACES = (
     ("deep", (-13 / 6, -19 / 6, -23 / 6)),
     *(LEVELS[k] for k in (1, 2, 4, 5, 6)),
 )
-TASKS = {TASK: "", two.TASK: ".2", three.TASK: ".3"}  # after the number of a case
+# Version 4 lets the patients of version 2 breathe. Digits: size of the breath,
+# when the marker gets lost, stiffness, period. Every size meets every loss once
+# above ligament and once above dura, and is even over all factors of version 2.
+# The loss is even over all but the height of the bone.
+BREATHS = """
+0112 1101 2110 2201 0210 1202 2000 0002 1011
+0001 1010 2012 1102 2111 0100 1210 2202 0211
+""".split()
+BREATHING = (
+    ("breath_mm", (0.65, 1.1, 1.5)),
+    ("lost", four.LOST),
+    ("support_n_mm", (5.0, 9.27)),
+    ("period_s", (4.6, 5.0, 5.5)),
+)
+# After the number of a case.
+TASKS = {TASK: "", two.TASK: ".2", three.TASK: ".3", four.TASK: ".4"}
 
 
 def waxed():
@@ -87,6 +104,12 @@ def cases(task=TASK):
         label = f"c{i:02d}{TASKS[task]}"
         if task == two.TASK:
             yield label, two.Case(**chosen, net=i - 1, seed=i)
+        elif task == four.TASK:
+            for (name, v), d in zip(BREATHING, BREATHS[i - 1], strict=True):
+                chosen[name] = v[int(d)]
+            # Where in the breath the robot begins, spread evenly.
+            at = round(0.381966 * i % 1.0, 3)
+            yield label, four.Case(**chosen, breath_at=at, net=i - 1, seed=i)
         else:
             del chosen["powder"]
             yield label, Case(**chosen, seed=i)
@@ -97,6 +120,8 @@ def policies(task=TASK):
     limits = policy.LIMITS[task]
     if task == three.TASK:
         return sealing.policies(limits)
+    if task == four.TASK:
+        return riding.policies(limits)
     table = {
         "stop": lambda case: policy.Stop(),
         "plan": lambda case: policy.ByPlan(),

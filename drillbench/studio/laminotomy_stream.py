@@ -15,7 +15,9 @@ from ..scope.optics import FOCAL, K, SIZE
 from .eye import WIDTH
 from .lamina import TOP
 from .laminotomies import TASKS
-from .laminotomy import CHANNELS, SAMPLES, TASK, Command, Report
+from .laminotomy import SAMPLES, TASK, Command, Report
+from .laminotomy_four import TASK as BREATHING
+from .laminotomy_four import Motion as RidingMotion
 from .laminotomy_three import TASK as WAXED
 from .laminotomy_three import Command as WaxCommand
 from .live import Motion
@@ -28,6 +30,7 @@ FORMAT = "drillbench.laminotomy-stream/1"
 ARM = ("target_mm", "speed_mm_s", "rpm")
 WATER = ("mouth_mm", "height_cm", "valve", "vacuum_mmhg", "irrigation")
 REPORT = ("outcome", "tissue", "bleeding")
+RIDE = dict(follow=False, bone_mm=0.0)  # more for the arm if the bone moves
 NOTE = 80  # characters, shown in the replay
 # Specimen point p to pixel: q = axes (p - origin), u = focal q_xy / max(1, q_z),
 # m = 1, then five times m = 1 / (1 + k |u|^2 / (size / 2)^2 m^2),
@@ -43,7 +46,7 @@ CAMERA = dict(
 
 def signals(o):
     """Everything in an observation except the picture, without rounding."""
-    coat = dict(coated=o.coated) if hasattr(o, "coated") else {}
+    more = {k: getattr(o, k) for k in ("coated", "bone_mm") if hasattr(o, k)}
     return dict(
         time_s=o.time_s,
         tip_mm=list(o.tip_mm),
@@ -53,7 +56,7 @@ def signals(o):
         irrigation=o.irrigation,
         valve=o.valve,
         vacuum_mmhg=o.vacuum_mmhg,
-        **coat,
+        **more,
     )
 
 
@@ -87,12 +90,15 @@ def answer(line, expected, task=TASK):
         _part(v, ("id", "arm", "water", "note"))
         if type(note) is not str or len(note) > NOTE:
             raise ValueError(f"a note has at most {NOTE} characters")
-        arm, water = dict(_part(v["arm"], ARM)), dict(_part(v["water"], WATER))
+        arm, water = v["arm"], dict(_part(v["water"], WATER))
+        ride = RIDE if task == BREATHING else {}
+        arm = dict(_part({**ride, **arm} if type(arm) is dict else arm, (*ARM, *ride)))
         if arm["target_mm"] is not None:
             arm["target_mm"] = _point(arm["target_mm"])
         water["mouth_mm"] = _point(water["mouth_mm"])
         kind = WaxCommand if wax else Command
-        return kind(Motion(**arm), Control(**water), note, **wax)
+        moves = RidingMotion if ride else Motion
+        return kind(moves(**arm), Control(**water), note, **wax)
     except (TypeError, ValueError, RecursionError) as fault:
         raise ValueError(f"Invalid policy reply for id {expected}: {fault}") from None
 
@@ -116,7 +122,7 @@ def session(cases, make, keep, *, fd, output, task=TASK, timeout=60.0):
         output.write(raw + b"\n")
         output.flush()
 
-    start = asdict(Control())
+    start, rules = asdict(Control()), TASKS[task]
     emit(
         "hello",
         format=FORMAT,
@@ -124,10 +130,11 @@ def session(cases, make, keep, *, fd, output, task=TASK, timeout=60.0):
         episodes=len(cases),
         hz=10,
         timeout_s=timeout,
-        plan=asdict(TASKS[task].plan),
+        plan=asdict(rules.plan),
         camera=CAMERA,
-        arm=dict(channels=CHANNELS, rows=SAMPLES, step_s=0.002),
+        arm=dict(channels=rules.channels, rows=SAMPLES, step_s=0.002),
         water={k: start[k] for k in WATER},
+        **rules.tells,
     )
     for slot, (label, case) in enumerate(cases):
         env = make(case)

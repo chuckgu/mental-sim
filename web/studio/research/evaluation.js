@@ -14,6 +14,8 @@ const known = {
   release: [directives.release, L("두 밸브를 잠근 시간", "Both valves shut"), "≥", 1, "s", 0],
   need: [directives.need, L("바르기 전 출혈", "Bleeding before the wax"), ">", 1, "mL/min", 2],
   wash: [directives.wash, L("잠글 때 드러난 바닥", "Floor in view when shut"), "≥", 100, "%", 0],
+  follow: [directives.follow, L("모르고 지나간 움직임", "Motion it missed"), "≤", 1, "mm", 2],
+  lost: [directives.lost, L("잃고도 머문 시간", "Stayed there blind"), "≤", 1, "s", 1],
 };
 const verdicts = {
   completed: L("열고 보고함", "Opened and reported"),
@@ -41,6 +43,9 @@ const said = [
   [/^wax/, () => L("밖에서 버에 왁스를 묻힘", "Coats the burr outside")],
   [/^press/, () => L("왁스를 눌러 바름", "Presses the wax on")],
   [/^wash/, () => L("고인 피를 씻음", "Washes the old blood out")],
+  [/^marker lost: up/, () => L("표지를 잃어 물러남", "Marker lost, lifts")],
+  [/^marker lost/, () => L("표지를 기다림", "Waits for the marker")],
+  [/^feel the breath/, () => L("뼈에 얹혀 숨을 익힘", "Rides on the bone, learns the breath")],
 ];
 const curves = [
   {
@@ -73,6 +78,17 @@ const curves = [
     digits: 2,
     range: () => [0, 6],
   },
+  {
+    key: "missed_mm",
+    title: L("팔이 모르는 뼈의 움직임", "Bone motion the arm misses"),
+    unit: "mm",
+    digits: 2,
+    range: () => {
+      const most = Math.max(1, ...sides().flatMap((x) => x.series.missed_mm.map(Math.abs)));
+      return [-1.05 * most, 1.05 * most];
+    },
+    limit: [0, L("뼈와 함께", "With the bone")],
+  },
 ];
 
 let board,
@@ -86,13 +102,14 @@ const shown = { a: null, b: null };
 const episodes = new Map();
 const pictures = new Map();
 const sides = () => [shown.a, shown.b].filter(Boolean);
-// The last curve and two instructions belong to the version with wax.
+// The last two curves and some instructions belong to one version each.
 const lanes = () => curves.filter((x) => sides().every((e) => e.series[x.key]));
 const rules = () => Object.entries(known).filter(([name]) => board.directives[name]);
 const tissue = (t) =>
   ({
     ligament: L("황색인대", "ligamentum flavum"),
     dura: L("경막", "dura"),
+    bone: L("아직 뼈", "still bone"),
     hidden: L("안 보임", "hidden"),
     unknown: L("모름", "unknown"),
   })[t] || t;
@@ -134,6 +151,7 @@ const special = () =>
     "l4-laminotomy/1": L("식염수가 옆벽에서 들어온다", "Saline enters at a side wall"),
     "l4-laminotomy/2": L("식염수가 내시경에서 들어온다", "Saline enters around the lens"),
     "l4-laminotomy/3": L("왁스로 피를 막고 확인한다", "Stops the bleed with wax and checks"),
+    "l4-laminotomy/4": L("환자가 숨을 쉰다", "The patient breathes"),
   })[board.task];
 const powder = (x) =>
   ({
@@ -361,6 +379,23 @@ function truth() {
             `${fmt(-c.vein_mm[1], 1)} mm <small>${L("깊이", "deep")}</small>`,
           ],
           [L("왁스가 버티는 압력", "Wax holds"), fmt(c.hold_mmhg, 0) + " mmHg"],
+        ]
+      : []),
+    ...(c.breath_mm
+      ? [
+          [
+            L("숨에 움직이는 거리", "Moved by the breath"),
+            `${fmt(c.breath_mm)} mm <small>${L("한 번", "every")} ${fmt(c.period_s, 1)} s</small>`,
+          ],
+          [L("뼈를 받치는 강성", "Bone held by"), fmt(c.support_n_mm, 1) + " N/mm"],
+          [
+            L("표지가 가려지는 때", "Marker lost"),
+            {
+              never: L("없음", "never"),
+              thin: L("뼈가 0.6 mm 남았을 때", "0.6 mm of bone left"),
+              open: L("뚫리는 순간", "as the bone opens"),
+            }[c.lost],
+          ],
         ]
       : []),
   ];
@@ -703,9 +738,11 @@ async function start() {
   $("sets").innerHTML = board.sets
     .map((s) => {
       const text = {
+        "evaluation-4": L("4판 평가", "Evaluation 4"),
         "evaluation-3": L("3판 평가", "Evaluation 3"),
         "evaluation-2": L("2판 평가", "Evaluation 2"),
         evaluation: L("1판 평가", "Evaluation 1"),
+        "practice-4": L("4판 연습", "Practice 4"),
         "practice-3": L("3판 연습", "Practice 3"),
         "practice-2": L("2판 연습", "Practice 2"),
         practice: L("1판 연습", "Practice 1"),

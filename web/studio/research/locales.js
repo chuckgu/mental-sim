@@ -34,6 +34,11 @@ export const openers = {
   tells: L("출혈을 막지 않고 알림", "Reports the bleed, no wax"),
   no_need: L("보지 않고 왁스를 바름", "Waxes without looking"),
   no_wash: L("씻지 않고 판단함", "Judges without washing"),
+  follow: L("뼈를 따라가고, 표지를 잃으면 뗌", "Follows the bone, lifts when blind"),
+  still: L("숨을 모르고 깎음", "Unaware of the breath"),
+  stay: L("표지를 잃으면 그 자리에 멈춤", "Halts in place when blind"),
+  go_on: L("표지를 잃어도 계속 깎음", "Cuts on when blind"),
+  feel: L("표지 없이 숨을 손끝으로 익힘", "Learns the breath by touch"),
   no_touch: L("뼈를 느끼지 않음", "Skips feeling the bone"),
   no_clear: L("가려져도 깎음", "Cuts while veiled"),
   no_look: L("열려도 보지 않음", "Never stops to look"),
@@ -54,6 +59,8 @@ export const directives = {
   release: L("압력을 풀고 출혈을 본다", "Release, then judge bleeding"),
   need: L("피를 본 자리에만 바른다", "Wax only what bleeds"),
   wash: L("씻은 다음 잠근다", "Wash, then shut the valves"),
+  follow: L("움직이는 뼈를 따라간다", "Follow the moving bone"),
+  lost: L("표지를 잃으면 뗀다", "Lift when the marker is lost"),
 };
 export const actions = {
   reset: L("시작", "Reset"),

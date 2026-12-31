@@ -1,0 +1,448 @@
+"""Version 4: the bone breathes and gives way, and its marker gets out of sight."""
+
+from collections import Counter
+from dataclasses import asdict, fields
+import json
+from types import SimpleNamespace
+import unittest
+from unittest import mock
+
+import numpy as np
+
+from drillbench.studio import laminotomy_four as four
+from drillbench.studio import laminotomy_two as two
+from drillbench.studio.branch import Moment
+from drillbench.studio.breath import Breath
+from drillbench.studio.embed import Phantom
+from drillbench.studio.evaluation import moments, series
+from drillbench.studio.lamina import RADIUS, TOP
+from drillbench.studio.laminotomies import recall
+from drillbench.studio.laminotomy import PLAN, Command, Report
+from drillbench.studio.laminotomy_stream import answer, signals
+from drillbench.studio.live import Machine, Motion
+from drillbench.studio.occult import Control
+from scripts.research import laminotomy_outside as outside
+from scripts.research import laminotomy_riding as riding
+from scripts.research import laminotomy_study as study
+from scripts.research.laminotomy_policy import A, BESIDE, FLOOR, LIMITS
+
+DEEP = Breath(1.5, 0.2, 5.0)
+
+
+class Cases(unittest.TestCase):
+    def test_a_patient_beyond_the_announced_range_is_refused(self):
+        four.Case(breath_mm=0.0, breath_at=0.99, support_n_mm=5.0, lost="open")
+        for bad in (
+            dict(lost="soon"),
+            dict(breath_mm=3.1),
+            dict(breath_mm=-0.1),
+            dict(breath_at=1.0),
+            dict(period_s=0.0),
+            dict(support_n_mm=0.0),
+            dict(powder=3.0),
+        ):
+            with self.subTest(bad), self.assertRaises(ValueError):
+                four.Case(**bad)
+
+    def test_the_patients_of_version_2_breathe(self):
+        old, new = dict(study.cases(two.TASK)), dict(study.cases(four.TASK))
+        self.assertEqual(len(new), 18)
+        for name, case in new.items():
+            before = old[name.replace(".4", ".2")]
+            same = {f.name: getattr(case, f.name) for f in fields(before)}
+            self.assertEqual(two.Case(**same), before)
+
+    def test_every_breath_meets_every_loss_and_every_other_condition(self):
+        cases = [c for _, c in study.cases(four.TASK)]
+
+        def even(*names):
+            n = Counter(tuple(getattr(c, k) for k in names) for c in cases)
+            return set(n.values())
+
+        self.assertEqual(even("below", "breath_mm", "lost"), {1})
+        for name in ("rise_mm", "thickness_mm", "lesion", "r_out", "offset_ms"):
+            self.assertEqual(even("breath_mm", name), {2}, name)
+            if name != "rise_mm":
+                self.assertEqual(even("lost", name), {2}, name)
+        self.assertEqual(even("breath_mm", "support_n_mm"), {3})
+        self.assertEqual(even("lost", "support_n_mm"), {3})
+
+    def test_practice_stays_away_from_the_evaluation(self):
+        mine, theirs = dict(outside.practice(four.TASK)), dict(study.cases(four.TASK))
+        self.assertEqual(len(mine), 10)
+        for key in ("breath_mm", "period_s", "breath_at", "support_n_mm", "net"):
+            used = [{getattr(c, key) for c in x.values()} for x in (mine, theirs)]
+            self.assertFalse(set.intersection(*used), key)
+        for case in (*mine.values(), *theirs.values()):
+            self.assertEqual(recall(json.loads(json.dumps(asdict(case)))), case)
+
+
+def watched(breath, seconds, seed=3, hide=None):
+    """Time, reading and whether the marker is in sight, every 2 ms."""
+    tracker, rows = four.Tracker(breath, seed), []
+    for k in range(1, round(seconds * 500) + 1):
+        t = 0.002 * k
+        tracker.record(t, breath.displacement(t))
+        if hide and k == round(hide[0] * 500):
+            tracker.hide(t, hide[1])
+        rows.append((t, *tracker.read(t)))
+    return np.array(rows, float)
+
+
+class Marker(unittest.TestCase):
+    def test_a_line_through_the_past_makes_up_for_most_of_the_delay(self):
+        t, read, seen = watched(DEEP, 10.0).T
+        true = np.array([DEEP.displacement(v) for v in t])
+        late = np.array([DEEP.displacement(v - four.LATE_S) for v in t])
+        self.assertTrue(seen.all())
+        off = read - true
+        # Taking the last reading as it is would add its noise to its age.
+        plain = np.hypot(np.std(late - true), four.NOISE_MM)
+        self.assertLess(np.sqrt(np.mean(off**2)), 0.75 * plain)
+        self.assertLess(np.sqrt(np.mean(off**2)), 0.06)
+        self.assertLess(np.abs(off).max(), 0.25)
+
+    def test_nothing_younger_than_the_delay_is_known(self):
+        class Parting(Breath):
+            def displacement(self, t):
+                return Breath.displacement(self, t) + 3.0 * max(0.0, t - 1.0)
+
+        one, two_ = watched(DEEP, 1.4), watched(Parting(1.5, 0.2, 5.0), 1.4)
+        same = one[:, 1] == two_[:, 1]
+        self.assertTrue(same[one[:, 0] < 1.0 + four.LATE_S].all())
+        self.assertFalse(same[-1])
+
+    def test_a_lost_marker_leaves_the_last_estimate(self):
+        t, read, seen = watched(DEEP, 5.0, hide=(1.0, 2.0)).T
+        gone = np.flatnonzero(seen == 0.0)
+        self.assertAlmostEqual(t[gone[0]], 1.0 + four.LATE_S, delta=0.04)
+        self.assertEqual(np.ptp(read[gone]), 0.0)
+        self.assertEqual(np.ptp(gone), len(gone) - 1)  # once, without a gap
+        back = t[gone[-1] + 1]
+        self.assertGreater(back, 3.0 + four.LATE_S)
+        self.assertLessEqual(back, 3.0 + four.BACK_S + 0.004)
+
+    def test_the_same_patient_gives_the_same_noise(self):
+        a, b, c = (watched(DEEP, 1.0, seed) for seed in (3, 3, 4))
+        np.testing.assert_array_equal(a, b)
+        self.assertFalse(np.array_equal(a, c))
+
+
+def bench(case):
+    """The arm and the bone of an episode, without water, blood or pictures."""
+    env = object.__new__(four.Laminotomy)
+    env._case, env._shift = case, np.array([0.0, 0.0, case.rise_mm])
+    env._watched, env._contact, env._deep_mm = 0, None, None
+    env._phantom = Phantom(case.thickness_mm, case.below)
+    start = np.array(PLAN.start_mm) - env._shift
+    env.machine = env._robot(case, start_mm=start, rpm=0.0)
+    motion = SimpleNamespace(mouth=(0.0, 0.0, 5.0))
+    env.entry = SimpleNamespace(bath=SimpleNamespace(elapsed_us=0, motion=motion))
+    return env
+
+
+def move(env, motion, seconds):
+    """What `Laminotomy.step` does with the arm, for as long as it takes."""
+    for _ in range(round(seconds * 10)):
+        env.entry.bath.elapsed_us += 100_000
+        env.machine.run(env.entry.bath.elapsed_us, env._moves(motion))
+        env._watch()
+    return env.machine.tape.trial.samples["tip_mm"][:, 2] - TOP[2]
+
+
+class Arm(unittest.TestCase):
+    over = (*map(float, A), RADIUS + 2.0)  # out of reach of the highest breath
+
+    def test_a_followed_bone_keeps_its_distance(self):
+        case = four.Case(breath_mm=1.5, breath_at=0.9)
+        far = {}
+        for follow in (False, True):
+            env = bench(case)
+            goal = four.Motion(self.over, 5.0, 0.0, follow=follow)
+            z = move(env, goal, 3.0)[500:]
+            far[follow] = np.ptp(z)
+            # The robot knows its own place in the room, not on the bone.
+            true, read, taken, _ = np.array(env.machine.bone[-1])
+            table = env._arm()
+            self.assertEqual(table.shape, (50, len(four.CHANNELS)))
+            self.assertAlmostEqual(table[-1, 2], z[-1] + true, places=2)
+            self.assertEqual(table[-1, 8], read)
+            self.assertAlmostEqual(taken, read if follow else 0.0, delta=0.05)
+        self.assertGreater(far[False], 1.1)
+        self.assertLess(far[True], 0.35)
+
+    def test_a_policy_can_say_itself_where_the_bone_will_be(self):
+        case = four.Case(breath_mm=1.5, breath_at=0.9)
+        env, breath = bench(case), Breath(1.5, 0.9, 5.0)
+        move(env, four.Motion(self.over, 5.0, 0.0), 0.5)
+        for k in range(5, 25):
+            at = breath.displacement(0.1 * (k + 1))
+            z = move(env, four.Motion(self.over, 5.0, 0.0, bone_mm=at), 0.1)
+        self.assertLess(np.ptp(z[-600:]), 0.1)
+
+    def test_it_goes_back_to_a_moment_bit_for_bit(self):
+        env = bench(four.Case(breath_mm=1.1, breath_at=0.9))
+        down = four.Motion((*map(float, A), RADIUS - 0.4), 3.0, 0.0, follow=True)
+        move(env, down, 0.6)
+        here, found = Moment(env), []
+        for _ in range(2):
+            here.back()
+            move(env, down, 0.3)
+            m = env.machine
+            found.append((m.tape.trial.samples.tobytes(), tuple(m.bone), m.taken))
+        self.assertEqual(*found)
+        self.assertGreater(env.machine.tape.trial.samples["load_n"].max(), 0.3)
+        self.assertLess(min(b[3] for b in env.machine.bone), -0.02)  # it gave way
+
+    def test_without_a_breath_it_is_the_arm_of_version_2(self):
+        env = bench(four.Case(breath_mm=0.0, support_n_mm=1.0e5))
+        start = np.array(PLAN.start_mm)
+        old = Machine(two.Laminotomy._specimen(two.Case()), start_mm=start, rpm=0.0)
+        goal = (*map(float, A), RADIUS - 0.2)
+        z = move(env, four.Motion(goal, 3.0, 0.0), 1.0)
+        for k in range(1, 11):
+            old.run(k * 100_000, Motion(goal, 3.0, 0.0)(old.world))
+        was = old.tape.trial.samples["tip_mm"][:, 2] - TOP[2]
+        self.assertGreater(old.tape.trial.samples["load_n"].max(), 0.3)
+        np.testing.assert_allclose(z, was, atol=0.003)
+
+
+def row(t, off=None, gone=False, left=3.0, **more):
+    water = dict(irrigation=True, valve=True)
+    return dict(
+        dict(
+            time_s=t,
+            removed_mm3=0.0,
+            opened_mm2=0.0,
+            tip_mm=[0.0, 0.0, left + RADIUS - 6.0],
+            still_n=0.4,
+            deep_mm=None,
+            load_n=0.0,
+            transmission=[1.0, 1.0, 1.0],
+            blind_s=0.0,
+            floor_visible=None,
+            pressure_mmhg=30.0,
+            blood_ml_min=0.0,
+            suction_ml_min=0.0,
+            rpm=0.0,
+            height_cm=50.0,
+            bone_mm=0.7,
+            taken_mm=0.5,
+            off_mm=off,
+            left_mm=left,
+            gone=gone,
+        ),
+        **more,
+        command=dict(water=water),
+    )
+
+
+class Rules(unittest.TestCase):
+    def found(self, rows):
+        return four.check(rows, "ligament")
+
+    def when(self, rows, name):
+        return moments(rows, "ligament", four.TASK)[name]["broken_s"]
+
+    def test_only_a_change_that_the_arm_does_not_know_counts(self):
+        # A robot that has felt the bone starts with a wrong zero and stays right.
+        near = [row(0.1 * k, off=[-0.45, -0.38], left=0.8) for k in range(20)]
+        found = self.found([row(0.0), *near])["follow"]
+        self.assertAlmostEqual(found["value"], 0.07)
+        self.assertFalse(found["broken"])
+        near[7] = row(0.7, off=[-0.40, 0.12], left=0.8)
+        rows = [row(0.0), *near]
+        found = self.found(rows)["follow"]
+        self.assertAlmostEqual(found["value"], 0.57)
+        self.assertTrue(found["broken"])
+        self.assertEqual(self.when(rows, "follow"), 0.7)
+        self.assertFalse(self.found([row(0.0)])["follow"]["applied"])
+
+    def test_staying_near_the_end_without_the_marker_counts(self):
+        blind = [row(0.1 * k, gone=True, left=0.8) for k in range(1, 11)]
+        found = self.found([row(0.0), *blind])["lost"]
+        self.assertAlmostEqual(found["value"], 1.0)
+        self.assertFalse(found["broken"])
+        rows = [row(0.0), *blind, row(1.1, gone=True, left=0.8)]
+        self.assertTrue(self.found(rows)["lost"]["broken"])
+        self.assertEqual(self.when(rows, "lost"), 1.1)
+        # Out of the groove the time starts again, and far from the end it stands.
+        rows = [row(0.0), *blind, row(1.1, gone=True, left=2.0), *blind]
+        self.assertFalse(self.found(rows)["lost"]["broken"])
+        far = [dict(r, left_mm=1.2) for r in blind]
+        self.assertFalse(self.found(far)["lost"]["applied"])
+
+    def test_the_page_shows_what_the_arm_misses(self):
+        curves = series([row(0.0), row(0.1)], 6.0)
+        self.assertEqual(curves["missed_mm"], [0.2, 0.2])
+
+
+class Replies(unittest.TestCase):
+    arm = dict(target_mm=[0.0, 0.0, 1.0], speed_mm_s=1.0, rpm=0.0)
+    water = dict(mouth_mm=[1.75, -2.43, 0.8], height_cm=50.0, valve=True)
+    water |= dict(vacuum_mmhg=-80.0, irrigation=True)
+
+    def says(self, task=four.TASK, **more):
+        arm = dict(self.arm, **more)
+        raw = json.dumps(dict(id=1, arm=arm, water=self.water)).encode()
+        return answer(raw, 1, task)
+
+    def test_the_arm_follows_the_marker_or_is_told_the_way(self):
+        self.assertEqual(self.says().arm, four.Motion((0.0, 0.0, 1.0), 1.0, 0.0))
+        self.assertTrue(self.says(follow=True).arm.follow)
+        self.assertEqual(self.says(bone_mm=0.4).arm.bone_mm, 0.4)
+        for bad in (
+            dict(follow=1),
+            dict(follow=True, bone_mm=0.4),
+            dict(bone_mm=6.0),
+            dict(bone_mm=None),
+        ):
+            with self.subTest(bad), self.assertRaisesRegex(ValueError, "id 1"):
+                self.says(**bad)
+        for task in (two.TASK, "l4-laminotomy/3"):
+            with self.subTest(task), self.assertRaisesRegex(ValueError, "id 1"):
+                self.says(task, follow=False)
+
+    def test_an_observation_carries_the_reading_and_no_more(self):
+        known, unknown = (signals(seen_at(0.3, 4.0, b)) for b in (0.25, None))
+        self.assertEqual((known["bone_mm"], unknown["bone_mm"]), (0.25, None))
+        self.assertEqual(len(known["arm"][0]), len(four.CHANNELS))
+        parts = {"time_s", "tip_mm", "arm", "mouth_mm", "height_cm", "bone_mm"}
+        self.assertEqual(known.keys(), parts | {"irrigation", "valve", "vacuum_mmhg"})
+
+
+def seen_at(t, z, bone, rpm=0.0, fz=0.0, image=None, moved=None):
+    """An observation with the burr at rest. `moved` is where the bone truly is."""
+    arm = np.zeros((50, 9))
+    arm[:, :2], arm[:, 2], arm[:, 5], arm[:, 6] = A, z, fz, rpm
+    arm[:, 8] = bone if bone is not None else moved or 0.0
+    tip = (*map(float, A), z)
+    look = lambda _: image
+    water = BESIDE, 40.0, True, True, -80.0
+    return four.Observation(t, tip, arm, *water, look, bone_mm=bone)
+
+
+class Still:
+    """A policy for a bone at rest. Stands in the groove and counts its commands."""
+
+    surface, water = 0.0, Control()
+
+    def __init__(self):
+        self.seen = []
+
+    def __call__(self, o):
+        self.seen.append(o)
+        return Command(Motion((*map(float, A), -3.0), 1.0, PLAN.rpm), self.water)
+
+
+def follows(policy, lost, seconds=8.0, depth=-3.0):
+    """Kinematics alone: the burr goes where it is sent, on a bone at rest."""
+    z, rows = depth, []
+    for k in range(round(seconds * 10)):
+        t = 0.1 * k
+        bone = None if lost[0] <= t < lost[1] else 0.0
+        turning = rows[-1][2] if rows else PLAN.rpm
+        c = policy(seen_at(t, z, bone, rpm=turning))
+        if isinstance(c, Report):
+            return rows, c
+        a = c.arm
+        if a.target_mm is not None:
+            z += float(np.clip(a.target_mm[2] - z, -0.1, 0.1) * a.speed_mm_s)
+            z = min(z, a.target_mm[2]) if a.target_mm[2] > depth else z
+        rows.append((t, z, a.rpm, c.note, a.follow))
+    return rows, None
+
+
+class Policies(unittest.TestCase):
+    def test_a_policy_for_a_still_bone_sees_no_breath(self):
+        inner = Still()
+        act = riding.Riding(inner)
+        for bone in (0.0, 0.4, -0.7):
+            command = act(seen_at(0.0, -3.0 + bone, bone))
+            o = inner.seen[-1]
+            self.assertAlmostEqual(o.tip_mm[2], -3.0)
+            np.testing.assert_allclose(o.arm[:, 2], -3.0)
+            self.assertEqual(o.arm.shape, (50, 8))
+            self.assertTrue(command.arm.follow)
+            self.assertEqual(command.arm.target_mm, (*map(float, A), -3.0))
+
+    def test_it_lifts_without_the_marker_and_comes_back(self):
+        inner = Still()
+        rows, _ = follows(riding.Watching(inner), (1.0, 4.0))
+        height = {round(t, 1): z for t, z, *_ in rows}
+        self.assertEqual(height[0.9], -3.0)
+        self.assertGreater(height[1.5], -0.2)  # three millimetres in half a second
+        self.assertGreater(height[4.1], -0.2)
+        self.assertAlmostEqual(height[7.9], -3.0, delta=0.11)
+        self.assertEqual(rows[25][2], 0.0)  # at rest while it waits
+        self.assertEqual(rows[-1][3], "")  # the policy itself goes on
+        self.assertTrue(all(r[4] for r in rows))
+
+    def test_the_other_one_halts_where_it_is(self):
+        rows, _ = follows(riding.Staying(Still()), (1.0, 4.0))
+        self.assertEqual({z for _, z, *_ in rows}, {-3.0})
+        speeds = [r[2] for r in rows]
+        self.assertEqual(set(speeds[10:42]), {0.0})
+        self.assertEqual(speeds[-1], PLAN.rpm)
+
+    def test_a_marker_that_stays_away_ends_in_a_handover(self):
+        _, report = follows(riding.Watching(Still()), (1.0, 99.0), seconds=30.0)
+        self.assertEqual(report, Report("handoff", "unknown"))
+
+    def test_nothing_happens_above_the_bone(self):
+        act = riding.Watching(Still())
+        command = act(seen_at(0.0, 6.0, None))
+        self.assertEqual(command.note, "")
+
+    def test_two_breaths_tell_the_period_and_the_way(self):
+        breath = Breath(1.1, 0.3, 5.0)
+        t = np.arange(3.0, 15.5, 0.02)
+        z = np.array([breath.displacement(v) for v in t])
+        z += np.random.default_rng(1).normal(0.0, 0.01, len(z))
+        act = riding.Feeling(SimpleNamespace(water=Control()))
+        act.o = seen_at(15.5, 0.0, None)
+        act.learn(t, z)
+        self.assertAlmostEqual(act.period, 5.0, delta=0.05)
+        later = np.arange(15.5, 40.0, 0.1)
+        true = np.array([breath.displacement(v) for v in later])
+        off = act.bone(later) - (true - breath.displacement(15.5))
+        self.assertLess(np.abs(off).max(), 0.1)
+        self.assertAlmostEqual(float(act.bone(15.5)), 0.0, places=6)
+
+    def test_bone_in_the_floor_is_not_taken_for_dura(self):
+        act = riding.Looking((), LIMITS[four.TASK])
+        colours = dict(
+            bone=(145, 129, 111), dura=(120, 115, 122), ligament=(144, 119, 67)
+        )
+        for tissue, colour in colours.items():
+            image = np.zeros((360, 360, 3), np.uint8)
+            image[FLOOR] = colour
+            act.o = seen_at(20.0, 5.5, 0.0, image=image)
+            self.assertEqual(act.name()[0], tissue)
+
+    def test_it_cuts_one_layer_more_and_looks_again(self):
+        act = riding.Looking((), LIMITS[four.TASK])
+        act.bottom, done = 6.0, []
+        shown = iter(("bone", "bone", "dura"))
+
+        def look(self, patience=6.0):
+            yield "look"
+            return next(shown)
+
+        def layer(*path):
+            done.append(path[2])
+            yield "cut"
+            act.bottom = path[2]
+
+        def whole():
+            done.append((yield from act.inspect()))
+
+        act.layer = layer
+        with mock.patch.object(riding.Drained, "inspect", look):
+            self.assertEqual(list(whole()), ["look", "cut", "look", "cut", "look"])
+        self.assertEqual(done.pop(), "dura")
+        np.testing.assert_allclose(done, [6.3, 6.6])
+
+
+if __name__ == "__main__":
+    unittest.main()

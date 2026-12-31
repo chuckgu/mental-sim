@@ -13,6 +13,7 @@ import sys
 
 import numpy as np
 
+from drillbench.studio import laminotomy_four as four
 from drillbench.studio import laminotomy_three as three
 from drillbench.studio import laminotomy_two as two
 from drillbench.studio.laminotomies import TASKS, begin
@@ -45,6 +46,15 @@ VEINS = (
     *((0, 9, 70.0), (2, 8, 120.0), (4, 10, 110.0), (-2, 7, 60.0), (1, 9, 130.0)),
     *((3, 11, 80.0), (-1, 8, 100.0), (5, 6, 140.0), (0, 9, 60.0), (-3, 10, 120.0)),
 )
+# Version 4 only. Size of the breath, period, where in it the robot begins, what
+# holds the bone, and when the marker gets lost.
+BREATHS = (
+    *((0.5, 4.8, 0.05, 7.0, "never"), (0.9, 5.3, 0.80, 7.0, "thin")),
+    *((1.3, 4.8, 0.55, 11.0, "open"), (0.5, 5.3, 0.30, 11.0, "thin")),
+    *((0.9, 4.8, 0.05, 7.0, "open"), (1.3, 5.3, 0.80, 7.0, "never")),
+    *((0.5, 4.8, 0.55, 11.0, "open"), (0.9, 5.3, 0.30, 11.0, "never")),
+    *((1.3, 4.8, 0.05, 7.0, "thin"), (0.5, 5.3, 0.80, 7.0, "never")),
+)
 
 
 def practice(task=TASK):
@@ -58,6 +68,10 @@ def practice(task=TASK):
             yield label, three.Case(*case, **more, vein_mm=vein, hold_mmhg=hold)
         elif task == two.TASK:
             yield label, two.Case(*case, **more)
+        elif task == four.TASK:
+            names = "breath_mm", "period_s", "breath_at", "support_n_mm", "lost"
+            more |= zip(names, BREATHS[i - 1], strict=True)
+            yield label, four.Case(*case, **more)
         else:
             yield label, Case(*case)
 
