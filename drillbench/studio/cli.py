@@ -245,6 +245,10 @@ def run(args):
         if args.evaluation:
             options += ["--evaluation", str(args.evaluation)]
         serve.main(options)
+    elif action == "dry":
+        from .dry_stream import run as practice
+
+        practice(args)
     elif action == "laminotomy":
         from scripts.research.laminotomy_outside import evaluate
 
@@ -576,6 +580,30 @@ def parser():
     cmd.add_argument("--port", type=int, default=8780)
     cmd.add_argument(
         "--evaluation", type=Path, help="Folder with recorded laminotomy episodes"
+    )
+    cmd = sub("dry", "Practise on a breathing lamina using only the CPU")
+    mode = cmd.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--policy",
+        choices=("force", "still", "follow", "stay", "go_on", "feel", "feel_twice"),
+        default="follow",
+    )
+    mode.add_argument(
+        "--stdio", action="store_true", help="Exchange JSON Lines with your policy"
+    )
+    cmd.add_argument(
+        "--train",
+        type=int,
+        metavar="N",
+        help="Draw N training cases instead of practice",
+    )
+    cmd.add_argument(
+        "--case",
+        nargs="+",
+        help="Practice p01.4 (default) to p10.4, or labels from --train",
+    )
+    cmd.add_argument(
+        "--timeout", type=float, default=60.0, help="Seconds per external answer"
     )
     cmd = sub("laminotomy", "Score an outside policy that opens a lamina by sight")
     cmd.add_argument("--agent", required=True, help="Name of the policy in the table")
