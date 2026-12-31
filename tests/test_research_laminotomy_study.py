@@ -12,6 +12,8 @@ import cv2 as cv
 import numpy as np
 
 from drillbench.studio import cannula
+from drillbench.studio import laminotomy_four as four
+from drillbench.studio import laminotomy_three as three
 from drillbench.studio import laminotomy_two as two
 from drillbench.studio.directives import DIRECTIVES
 from drillbench.studio.laminotomy import PLAN, Case, Command, Motion, Report
@@ -85,11 +87,15 @@ class Repeating(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "whole sample"):
                 repeat.note(table, found, dict(code="two"))
 
-        # Version 2 is sampled at the same numbers under its own labels.
-        second = repeat.sample(dict(task=two.TASK))
-        self.assertEqual(second[0], "c02.2-careful")
-        for name in second:
-            self.assertIn(name.partition("-")[0], dict(study.cases(two.TASK)))
+        # The others are sampled at the same numbers under their own labels.
+        lead = {two.TASK: "c02.2-careful", three.TASK: "c02.3-careful"}
+        for task, first in {**lead, four.TASK: "c02.4-follow"}.items():
+            names = repeat.sample(dict(task=task))
+            self.assertEqual(names[0], first)
+            for name in names:
+                label, _, policy_ = name.partition("-")
+                self.assertIn(label, dict(study.cases(task)))
+                self.assertIn(policy_, study.policies(task))
         with self.assertRaisesRegex(ValueError, "whole sample"):
             repeat.note(dict(table, task=two.TASK), good, dict(code="two"))
 
@@ -107,15 +113,45 @@ class Collecting(unittest.TestCase):
                 for label in labels[: 17 if name == "careful" else 18]:
                     body = dict(case=label, policy=name, profile=profile)
                     (folder / f"{label}-{name}.json").write_text(json.dumps(body))
-            lines, version = report.collect(folder, ["stop"])
+            lines, origin = report.collect(folder, ["stop"])
             self.assertEqual([x["case"] for x in lines], labels)
-            self.assertEqual(version, profile)
+            self.assertEqual(origin, dict(profile=profile))
             with self.assertRaises(FileNotFoundError):  # none of version 2 yet
                 report.collect(folder, ["stop"], two.TASK)
             for names in (["stop", "careful"], None):
                 with self.assertRaises(FileNotFoundError):
                     report.collect(folder, names)
 
+    def test_older_episodes_count_if_the_code_still_does_the_same(self):
+        labels = [label for label, _ in study.cases()]
+        one, two_ = (dict(task=study.TASK, code=x) for x in ("one", "two"))
+        with (
+            TemporaryDirectory() as folder,
+            mock.patch.object(report, "episode", lambda record: record),
+        ):
+            old, new = Path(folder, "old"), Path(folder, "new")
+
+            def put(place, profile, labels, steps="as before"):
+                place.mkdir(exist_ok=True)
+                for label in labels:
+                    body = dict(case=label, profile=profile, steps=steps)
+                    (place / f"{label}-stop.json").write_text(json.dumps(body))
+
+            put(old, one, labels[:15])
+            put(new, two_, labels[15:])
+            with self.assertRaisesRegex(ValueError, "the same"):  # none in both
+                report.collect(new, ["stop"], older=old)
+            put(new, two_, labels[14:15])
+            lines, origin = report.collect(new, ["stop"], older=old)
+            self.assertEqual([x["case"] for x in lines], labels)
+            self.assertEqual([x["profile"]["code"] for x in lines].count("two"), 4)
+            both, only = [f"{labels[14]}-stop"], [f"{x}-stop" for x in labels[:14]]
+            repeated = [dict(profile=one, episodes=both)]
+            older = dict(profile=one, episodes=only)
+            self.assertEqual(origin, dict(profile=two_, repeated=repeated, older=older))
+            put(new, two_, labels[13:14], "otherwise")
+            with self.assertRaisesRegex(ValueError, "the same"):
+                report.collect(new, ["stop"], older=old)
 
     def test_two_versions_are_compared_case_by_case(self):
         def table(tail, ends):

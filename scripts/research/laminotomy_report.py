@@ -91,17 +91,43 @@ def episode(record):
     )
 
 
-def collect(folder, names=None, task=TASK):
-    """All episodes of these policies, which must come from one version of the code."""
-    lines, versions = [], {}
+def finished(folder, names, task):
+    """Episodes by name, as far as they are there, and the code they come from."""
+    lines, versions = {}, {}
     for label, _ in study.cases(task):
         for name in names or study.policies(task):
-            record = json.loads((folder / f"{label}-{name}.json").read_text())
-            versions[digest(record["profile"])] = record["profile"]
-            lines.append(episode(record))
-    if len(versions) != 1:
+            path = folder / f"{label}-{name}.json"
+            if path.is_file():
+                record = json.loads(path.read_text())
+                versions[digest(record["profile"])] = record["profile"]
+                lines[path.stem] = episode(record)
+    if len(versions) > 1:
         raise ValueError("Episodes come from different versions of the code")
-    return lines, versions.popitem()[1]
+    return lines, next(iter(versions.values()), None)
+
+
+def collect(folder, names=None, task=TASK, older=None):
+    """All episodes of these policies, and the code that they come from.
+
+    What an older version of the code finished counts too, if some episodes were
+    run with both and none of them differs in a command, a measurement or a signal.
+    """
+    lines, version = finished(folder, names, task)
+    origin = dict(profile=version)
+    if older:
+        before, then = finished(older, names, task)
+        both = sorted(before.keys() & lines)
+        if not both or any(before[k]["steps"] != lines[k]["steps"] for k in both):
+            raise ValueError("The older code did not do the same")
+        only = sorted(before.keys() - lines)
+        origin["repeated"] = [dict(profile=then, episodes=both)]
+        origin["older"] = dict(profile=then, episodes=only)
+        lines = before | lines
+    policies = names or study.policies(task)
+    order = [f"{c}-{name}" for c, _ in study.cases(task) for name in policies]
+    if missing := [k for k in order if k not in lines]:
+        raise FileNotFoundError(f"Not finished: {', '.join(missing)}")
+    return [lines[k] for k in order], origin
 
 
 def spread(values):
@@ -251,14 +277,17 @@ def main():
     p.add_argument(
         "--beside", type=Path, help="published table of the other version to compare"
     )
+    p.add_argument(
+        "--older", type=Path, help="episodes finished before the code changed"
+    )
     args = p.parse_args()
-    lines, version = collect(args.folder, args.policy, args.task)
+    lines, origin = collect(args.folder, args.policy, args.task, args.older)
     table = summarise(lines)
     if args.out:
         body = dict(
             task=args.task,
             plan=asdict(TASKS[args.task].plan),
-            profile=version,
+            **origin,
             cases={label: asdict(case) for label, case in study.cases(args.task)},
             policies=table,
             episodes=lines,

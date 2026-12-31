@@ -22,8 +22,11 @@ SAMPLE = ("c02-careful", "c10-careful", "c01-force")
 
 
 def sample(table):
-    tail = study.TASKS[table["task"]]
-    return [name.replace("-", tail + "-") for name in SAMPLE]
+    task = table["task"]
+    names = [name.replace("-", study.TASKS[task] + "-") for name in SAMPLE]
+    if "careful" in study.policies(task):
+        return names
+    return [name.replace("careful", "follow") for name in names]
 
 
 def published(table):
