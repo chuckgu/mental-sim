@@ -29,6 +29,14 @@ SUCTION = "none", "portal", "beside", "inside"
 BESIDE = (3.0, 0.0, 0.8)
 VACUUM = -80.0
 SHIFTS = tuple(range(8))  # ms
+NAMES = dict(
+    side="옆벽",
+    lens="렌즈 둘레",
+    none="잠금",
+    portal="포털",
+    beside="홈 옆",
+    inside="홈 옆, 나중에 홈 안",
+)
 CLEAR = 0.9  # of the light from the floor
 CUTS = 1.0e-3  # mm3 in 0.1 s
 
@@ -88,7 +96,7 @@ def trial(folder, inlet, suction, shift, cells=3):
 
 
 def measure(body):
-    """View while the burr cuts, and how the floor comes back once it is out."""
+    """View while the burr cuts, how the floor comes back, where the powder went."""
     rows = body["rows"]
     bone = np.diff([0.0, *(r["removed_mm3"] for r in rows)])
     wash = [r for r in rows if r["floor"] is not None]
@@ -100,6 +108,8 @@ def measure(body):
         clear_after_s=round(seen[0], 1) if seen else None,
         floor_end=wash[-1]["floor"],
         aspirated=m["aspirated"] / m["released"],
+        exited=m["exited"] / m["released"],
+        left=(m["deposited"] + m["suspended"]) / m["released"],
         inflow_ml_min=rows[-1]["flow_ml_min"][0],
         pressure_mmhg=rows[-1]["pressure_mmhg"],
     )
@@ -119,25 +129,49 @@ def collect(folder, cells=3, shifts=SHIFTS):
 def markdown(table):
     def cell(values, digits=0, scale=1.0):
         v = scale * np.array(values, float)
-        return f"{v.mean():.{digits}f}±{v.std(ddof=1):.{digits}f}"
+        spread = f"±{v.std(ddof=1):.{digits}f}" if len(v) > 1 else ""
+        return f"{v.mean():.{digits}f}{spread}"
 
     out = [
         "|식염수 입구|흡인관|깎는 동안 시야 %|바닥이 90 % 보이기까지 s"
-        "|끝에 보이는 바닥 %|가져간 가루 %|",
-        "|---|---|---:|---:|---:|---:|",
+        "|끝에 보이는 바닥 %|관으로 간 가루 %|물과 함께 나간 가루 %|남은 가루 %|",
+        "|---|---|---:|---:|---:|---:|---:|---:|",
     ]
     for row in table:
         runs = row["runs"]
         times = [r["clear_after_s"] for r in runs if r["clear_after_s"] is not None]
         late = len(runs) - len(times)
-        when = cell(times, 1) if len(times) > 1 else "–"
-        when += f" ({late}회는 못 미침)" if late else ""
+        when = cell(times, 1) if times else ""
+        if late:
+            when += f" ({late}회는 못 미침)" if when else "못 미침"
+        went = [
+            cell([r[k] for r in runs], 0, 100) for k in ("aspirated", "exited", "left")
+        ]
         out.append(
-            f"|{row['inlet']}|{row['suction']}"
+            f"|{NAMES[row['inlet']]}|{NAMES[row['suction']]}"
             f"|{cell([r['view_cutting'] for r in runs], 1, 100)}|{when}"
-            f"|{cell([r['floor_end'] for r in runs], 1, 100)}"
-            f"|{cell([r['aspirated'] for r in runs], 0, 100)}|"
+            f"|{cell([r['floor_end'] for r in runs], 1, 100)}|{'|'.join(went)}|"
         )
+    return "\n".join(out)
+
+
+def grids(coarse, fine):
+    """The same conditions on a grid with half the spacing. The means of both."""
+    out = [
+        "|식염수 입구|흡인관|깎는 동안 시야 %: 1/3 mm|1/6 mm"
+        "|끝에 보이는 바닥 %: 1/3 mm|1/6 mm|",
+        "|---|---|---:|---:|---:|---:|",
+    ]
+    for pair in zip(coarse, fine, strict=True):
+        (inlet, suction), other = ((r["inlet"], r["suction"]) for r in pair)
+        if other != (inlet, suction):
+            raise ValueError("Both grids need the same conditions in the same order")
+        cells = (
+            f"{100 * np.mean([r[key] for r in row['runs']]):.1f}"
+            for key in ("view_cutting", "floor_end")
+            for row in pair
+        )
+        out.append(f"|{NAMES[inlet]}|{NAMES[suction]}|{'|'.join(cells)}|")
     return "\n".join(out)
 
 
