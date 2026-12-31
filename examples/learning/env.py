@@ -23,11 +23,12 @@ from .convert import rgb
 CLOSE_TIMEOUT_S = 30.0
 STUDIO = Path(__file__).resolve().parents[2] / "studio"
 FORMAT = "drillbench.laminotomy-stream/1"
+# The arm limits speed, not target position. The suction tube has its own box.
 LOW = np.array(
-    [0, -7, -7, -7, 0, 0, -7, -7, -7, 0, 0, 0, -120] + [0] * 8, dtype=np.float64
+    [0] + [-np.inf] * 3 + [0, 0, -7, -7, -7, 0, 0, 0, -120] + [0] * 8, dtype=np.float64
 )
 HIGH = np.array(
-    [1, 7, 7, 7, 7, 80000, 7, 7, 7, 100, 1, 1, 0] + [1] * 8, dtype=np.float64
+    [1] + [np.inf] * 3 + [7, 80000, 7, 7, 7, 100, 1, 1, 0] + [1] * 8, dtype=np.float64
 )
 
 

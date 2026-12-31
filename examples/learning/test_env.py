@@ -13,7 +13,7 @@ import cv2
 import numpy as np
 
 from . import features as f
-from .env import LaminotomyEnv
+from .env import LaminotomyEnv, bounded
 from .test_dataset import REPORT, motion, observation
 
 
@@ -163,6 +163,18 @@ class Environment(unittest.TestCase):
                 self.assertEqual(events.read_text(), "eof\nterm\n")
                 self.assertEqual(len(log.output), 1)
                 self.assertIn("MPS", log.output[0])
+
+    def test_withdrawal_target_is_not_clipped_to_the_suction_workspace(self):
+        # The reference policy lifts the burr to z=9 before moving aside.
+        withdraw = motion(1)
+        withdraw["arm"].update(target_mm=[1.5, 0.0, 9.0], speed_mm_s=6.5, rpm=0.0)
+        with LaminotomyEnv("practice", studio=process(1)) as env:
+            values = f.action(withdraw)
+            self.assertTrue(env.action_space.contains(values))
+            self.assertEqual(f.reply(bounded(values)), withdraw)
+            values[4] = values[6] = 12.0
+            self.assertEqual(bounded(values)[4], 7.0)
+            self.assertEqual(bounded(values)[6], 7.0)
 
     def test_input_guards(self):
         with self.assertRaises(ValueError):
