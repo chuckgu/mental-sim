@@ -9,7 +9,7 @@ volume and the total was off by more than the millionth that `Blood.report` allo
 
 Here a cell settles with the compliant part of the circuit, as a cell does that the
 burr uncovers, and what rounding let in or out goes back in the next step. The
-velocities stay what they were to one part in ten million.
+circuit does not notice, and the velocities change by millionths of the largest.
 """
 
 import numpy as np

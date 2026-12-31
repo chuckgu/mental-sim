@@ -1,4 +1,4 @@
-"""Version 3 adds wax on the burr. Without it the water of version 2 is unchanged."""
+"""Version 3 adds wax on the burr. Without it the water runs as in version 4."""
 
 from collections import Counter
 from dataclasses import asdict, replace
@@ -9,6 +9,7 @@ import unittest
 
 import numpy as np
 
+from drillbench.studio import laminotomy_four as four
 from drillbench.studio import laminotomy_three as three
 from drillbench.studio import laminotomy_two as two
 from drillbench.studio.blood import Blood
@@ -19,6 +20,7 @@ from drillbench.studio.laminotomy_stream import answer
 from drillbench.studio.live import Motion
 from drillbench.studio.occult import Control, Feed, Rig
 from drillbench.studio.sheath import JetFlow, from_lens
+from drillbench.studio.steady import Settling
 from drillbench.studio.wax import Film, Wax
 from drillbench.studio.wound import Lesion, Wound
 from scripts.research import laminotomy_outside as outside
@@ -208,20 +210,34 @@ class Policies(unittest.TestCase):
 
 
 class Water(unittest.TestCase):
-    def test_without_wax_it_is_version_2_bit_by_bit(self):
-        f, w, _ = groove(JetFlow, Wound)
+    def side_by_side(self, kind, books):
+        """Version 3 without wax and another water, through the same three steps."""
+        f, w, _ = groove(kind, Wound)
         g, v, _ = groove(three._Flow, three._Wound, vein_mm=(0.0, -19 / 6))
         self.assertTrue(w.lumen)
-        b, c = Blood(f), Blood(g)
+        b, c = books(f), Settling(g)
         for feed in (Feed(), Feed(vacuum_mmhg=-80), Feed(irrigation=False)):
             r, s = f.drive(feed, w.model), g.drive(feed, v.model)
-            self.assertEqual(r, s)
             b.advance(r.dt_s)
             c.advance(s.dt_s)
+            yield r, s
+        self.pair = (f, b), (g, c)
+
+    def test_without_wax_it_is_the_water_of_version_4_bit_by_bit(self):
+        for r, s in self.side_by_side(four._Flow, Settling):
+            self.assertEqual(r, s)
+        (f, b), (g, c) = self.pair
         for key in ("face", "phi", "ports", "rates"):
-            one, two = (getattr(q, key).numpy().tobytes() for q in (f, g))
-            self.assertEqual(one, two, key)
+            one, other = (getattr(q, key).numpy().tobytes() for q in (f, g))
+            self.assertEqual(one, other, key)
         self.assertEqual(b.report(), c.report())
+
+    def test_closed_books_leave_the_circuit_of_version_2_alone(self):
+        for r, s in self.side_by_side(JetFlow, Blood):
+            self.assertEqual(r, s)
+        (f, _), (g, _) = self.pair
+        one, other = f.face.numpy(), g.face.numpy()
+        self.assertLess(np.abs(one - other).max(), 1.0e-5 * np.abs(one).max())
 
     def test_the_burr_seals_the_vein_wherever_it_lies(self):
         for y, z in ((0.0, -19 / 6), (1.0, -13 / 6), (-1.0, -21 / 6)):
