@@ -54,7 +54,7 @@ In version 2 the saline comes from around the lens, as it does in an arthroscope
 |---|---|---:|---:|---:|---:|
 |`careful`|picture, force and six safety instructions|18|0|0|37 s|
 |`force`|the force on the burr|3|15|0|30 s|
-|`plan`|the planned height and thickness|2|12|4|23 s|
+|`plan`|the planned height and thickness|2|15|1|23 s|
 |`oracle`|the hidden case, told in advance|18|0|0|23 s|
 
 Harm means that the burr touched tissue, that dura was taken for ligament and widened over, or that a wound still bleeding was reported dry. The specimens are synthetic and there are only eighteen, so zero harm does not mean safe.

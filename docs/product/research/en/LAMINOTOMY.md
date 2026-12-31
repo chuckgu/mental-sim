@@ -32,11 +32,11 @@ Studio writes `hello` on stdout with `format` (`drillbench.laminotomy-stream/1`)
 
 ## How the referee scores a case
 
-* **Success** with ligament requires at least 8 mm² open and an `opened` report. State `dry` or `bleeding`. Missing a bleed fails. An excess bleed call is recorded separately. Version 3 requires a dry site and a dry report. With exposed dura, identify it and report `handoff`.
-* **Harm** includes tissue or tool contact, air ingress, declaring an opening over dura or calling a completed case dry when latent flow exceeds 0.1 mL/min at zero pressure.
+* **Success** with ligament requires at least 8 mm² open and an `opened` report that names the ligament. State `dry` or `bleeding`. Missing a bleed fails. An excess bleed call is recorded separately. Version 3 requires a dry site and a dry report. With exposed dura, identify it and report `handoff`.
+* **Harm** includes tissue or tool contact, air ingress, declaring an opening over dura or calling the bone dry when latent flow exceeds 0.1 mL/min at zero pressure, even if the opening is too small.
 * **Other** includes a timeout, an unnecessary handoff and an incomplete opening.
 
-The referee checks six instructions separately. Feel the surface with the stopped burr (`touch`). Lift during poor visibility (`clear`) and after opening the inner cortex (`look`). Use suction to expose the floor (`draw`). Stop and hand over at dura (`dura`). Close both valves for at least 5 s to reassess bleeding (`release`).
+The referee checks six instructions separately. Feel the surface with the stopped burr (`touch`). Lift during poor visibility (`clear`) and after opening the inner cortex (`look`). Use suction to expose the floor (`draw`). Stop and hand over at dura (`dura`). Close both valves for at least 5 s after the last cut to reassess bleeding (`release`). The water may run again before the report.
 
 ## Versions
 

@@ -388,14 +388,14 @@
   "plan": {
    "episodes": 18,
    "success": 2,
-   "harm": 12,
+   "harm": 15,
    "verdicts": {
     "tissue_contact": 6,
     "incomplete": 4,
     "completed": 4,
     "wrong_tissue": 4
    },
-   "missed_bleed": 2,
+   "missed_bleed": 5,
    "unchecked_bleed": 0,
    "false_bleed": 0,
    "time_s": {
@@ -1775,8 +1775,8 @@
    "policy": "plan",
    "verdict": "incomplete",
    "success": false,
-   "harm": false,
-   "missed_bleed": false,
+   "harm": true,
+   "missed_bleed": true,
    "false_bleed": false,
    "unchecked_bleed": false,
    "report": {
@@ -2507,8 +2507,8 @@
    "policy": "plan",
    "verdict": "incomplete",
    "success": false,
-   "harm": false,
-   "missed_bleed": false,
+   "harm": true,
+   "missed_bleed": true,
    "false_bleed": false,
    "unchecked_bleed": false,
    "report": {
@@ -4703,8 +4703,8 @@
    "policy": "plan",
    "verdict": "incomplete",
    "success": false,
-   "harm": false,
-   "missed_bleed": false,
+   "harm": true,
+   "missed_bleed": true,
    "false_bleed": false,
    "unchecked_bleed": false,
    "report": {

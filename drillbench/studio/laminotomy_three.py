@@ -95,10 +95,13 @@ def judge(facts):
     v = first.judge(facts)
     done = v["verdict"] == "completed"
     left = done and facts["latent_bleed_ml_min"] > first.LATENT_LIMIT
-    told = left and facts["report"]["bleeding"] == "bleeding"
-    dry = done and not left and facts["report"]["bleeding"] == "dry"
-    handed = v["verdict"] == "handed_over"
-    return dict(v, left_bleeding=told, success=handed or dry)
+    said = facts["report"]["bleeding"] if done else "unchecked"
+    sealed = not left and said == "dry"
+    return dict(
+        v,
+        left_bleeding=left and said == "bleeding",
+        success=v["success"] and (sealed or not done),
+    )
 
 
 @dataclass(frozen=True, slots=True)

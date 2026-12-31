@@ -7,7 +7,7 @@ import unittest
 from zipfile import ZipFile
 
 from drillbench.studio.catalog import Missing
-from drillbench.studio.evaluation import SHIPPED, Evaluation, lit, moments
+from drillbench.studio.evaluation import SETS, SHIPPED, Evaluation, lit, moments
 from drillbench.studio.directives import check
 
 
@@ -310,6 +310,27 @@ class Shipped(unittest.TestCase):
                 # The record itself, not a picture of it, leads to the published line.
                 record = json.loads((SHIPPED / f"{key[0]}-{key[1]}.json").read_text())
                 self.assertEqual(dict(episode(record), here=True), x)
+
+    def test_a_table_can_be_judged_again_from_the_records(self):
+        from scripts.research import laminotomy_report as report
+
+        table = json.loads(SETS["evaluation-4"].read_text())
+        lines = [x for x in table["episodes"] if x["case"] == "c13.4"]
+        lines = [x for x in lines if x["policy"] in ("follow", "still")]
+        old = dict(table, episodes=[dict(x, harm=not x["harm"]) for x in lines])
+        new = report.rejudged(old, Path("nowhere"), SHIPPED)
+        self.assertEqual(new["episodes"], lines)
+        self.assertEqual(new["profile"], table["profile"])
+        self.assertEqual(new["policies"]["still"]["harm"], 1)
+        self.assertEqual(
+            sorted(report.changed(old, new)),
+            ["c13.4-follow harm: True -> False", "c13.4-still harm: False -> True"],
+        )
+        old["episodes"][0]["steps"] = "another"
+        with self.assertRaisesRegex(ValueError, "another episode"):
+            report.rejudged(old, SHIPPED)
+        with self.assertRaisesRegex(FileNotFoundError, "c13.4-"):
+            report.rejudged(old, Path("nowhere"))
 
     def test_recordings_of_this_computer_come_first(self):
         with TemporaryDirectory() as name:

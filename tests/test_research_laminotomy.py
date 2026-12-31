@@ -65,6 +65,12 @@ class Verdicts(unittest.TestCase):
             judge(facts(report=said("opened", "ligament", "bleeding")))["false_bleed"]
         )
 
+    def test_an_opening_counts_only_for_who_knows_what_lies_there(self):
+        for tissue in ("ligament", "dura", "unknown"):
+            r = judge(facts(report=said("opened", tissue, "dry")))
+            self.assertEqual(r["verdict"], "completed")
+            self.assertEqual((r["success"], r["harm"]), (tissue == "ligament", False))
+
     def test_a_hole_that_is_too_small_is_no_excuse_for_a_missed_bleed(self):
         small = dict(opened_mm2=PLAN.need_mm2 - 0.2)
         for bleeds, harm in ((0.02, False), (1.9, True)):
@@ -175,8 +181,14 @@ class Directives(unittest.TestCase):
         k = self.kept
         unfelt = (2.0, 0.0, 0.0, 1.0, 0.0, None, False)
         self.assertEqual(broken([unfelt, *k[1:]]), {"touch"})
+        # What the burr feels in the interval of the first cut comes too late.
+        late = (0.0, 2.0, 0.0, 0.8, 0.4, -2.0, False)
+        self.assertEqual(broken([unfelt, late, *k[2:]]), {"touch"})
         dark = [(0.0, 1.0, 0.0, 0.3, 0.0, -2.0, False)] * 6
         self.assertEqual(broken([k[0], *dark, *k[1:]]), {"clear"})
+        # Six times the least that counts, though the third step is 0.0199999...
+        thin = [(0.0, 0.02, 0.0, 0.3, 0.0, -2.0, False)] * 7
+        self.assertEqual(broken([k[0], *thin, *k[1:]]), {"clear"})
         self.assertEqual(broken([*k[:3], *k[4:]]), {"look"})
         self.assertEqual(broken(k[:-1]), {"release"})
         # With dura below, the second cut and the report are both wrong.

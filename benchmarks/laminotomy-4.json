@@ -425,7 +425,7 @@
   "force": {
    "episodes": 18,
    "success": 1,
-   "harm": 10,
+   "harm": 14,
    "verdicts": {
     "incomplete": 5,
     "tissue_contact": 5,
@@ -434,7 +434,7 @@
     "unneeded_handoff": 1,
     "blind_handoff": 1
    },
-   "missed_bleed": 1,
+   "missed_bleed": 5,
    "unchecked_bleed": 0,
    "false_bleed": 0,
    "time_s": {
@@ -1041,6 +1041,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 0.0,
    "caught_s": 0.0,
    "record": "a9b83cb0ae093e70",
    "steps": "ea4fe70719ebd8f6"
@@ -1113,6 +1114,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 0.0,
    "caught_s": 0.0,
    "record": "52bb51967c3027a9",
    "steps": "ea4fe70719ebd8f6"
@@ -1185,6 +1187,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 16.222222222222282,
    "caught_s": 0.0,
    "record": "0792c1e6b3b32ac0",
    "steps": "b20ec621f2d7c536"
@@ -1257,6 +1260,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 15.888888888888946,
    "caught_s": 0.0,
    "record": "d7b779c3d47a06ef",
    "steps": "ab12f077bfdaaccf"
@@ -1329,6 +1333,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 16.000000000000057,
    "caught_s": 0.0,
    "record": "8a2d2d61876dfd36",
    "steps": "ba522f6f26b0e04e"
@@ -1401,6 +1406,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 16.666666666666725,
    "caught_s": 0.0,
    "record": "7875313617f39931",
    "steps": "41a8d4d68ac841fd"
@@ -1473,6 +1479,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 14.888888888888943,
    "caught_s": 0.1,
    "record": "330511d2ad9e158e",
    "steps": "a8a9cea1a1f1eea9"
@@ -1545,6 +1552,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 11.111111111111152,
    "caught_s": 27.5,
    "record": "7b5253842d07d9f4",
    "steps": "0f55234395db1460"
@@ -1617,6 +1625,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 3.1111111111111223,
    "caught_s": 26.7,
    "record": "8f8d158057dee2d7",
    "steps": "2d8ea5ec981502c6"
@@ -1689,6 +1698,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 16.444444444444503,
    "caught_s": 0.0,
    "record": "b6de96544909928e",
    "steps": "dbcfe4b712fafeab"
@@ -1761,6 +1771,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 13.666666666666716,
    "caught_s": 0.0,
    "record": "ce5224ad55ef92f6",
    "steps": "8f501d17d8467a04"
@@ -1833,6 +1844,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 13.888888888888939,
    "caught_s": 0.0,
    "record": "db6e1152a97fa4f4",
    "steps": "9ebd000bb06d0979"
@@ -1905,6 +1917,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 15.000000000000053,
    "caught_s": 0.1,
    "record": "6b7c679e435a58ea",
    "steps": "5c0090213f897c69"
@@ -1977,6 +1990,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 14.66666666666672,
    "caught_s": 0.1,
    "record": "bd892af22eb692f9",
    "steps": "37050a58b4c747fe"
@@ -1986,8 +2000,8 @@
    "policy": "force",
    "verdict": "incomplete",
    "success": false,
-   "harm": false,
-   "missed_bleed": false,
+   "harm": true,
+   "missed_bleed": true,
    "false_bleed": false,
    "unchecked_bleed": false,
    "report": {
@@ -2049,6 +2063,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 0.0,
    "caught_s": 27.7,
    "record": "7730bb7e593e0d60",
    "steps": "32bbc6e3ab3a950a"
@@ -2121,6 +2136,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 0.0,
    "caught_s": 26.5,
    "record": "3c07fd8d7d84c4e4",
    "steps": "66b71a2b9af08958"
@@ -2193,6 +2209,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 17.888888888888953,
    "caught_s": 0.0,
    "record": "e44070d3948da101",
    "steps": "d47e65baaa09c3e9"
@@ -2265,6 +2282,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 15.777777777777834,
    "caught_s": 0.0,
    "record": "c01fa21ab37fa39a",
    "steps": "b0122106f02d9a82"
@@ -2337,6 +2355,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 14.00000000000005,
    "caught_s": 0.0,
    "record": "2233487fe5702af9",
    "steps": "288eedd1b77c4676"
@@ -2409,6 +2428,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 17.222222222222285,
    "caught_s": 0.0,
    "record": "189d33e7926972ce",
    "steps": "bfbe28e2a2dc35bb"
@@ -2481,6 +2501,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 15.000000000000053,
    "caught_s": 0.2,
    "record": "dc18fa12b312b65c",
    "steps": "74daa9ebcc0c98b1"
@@ -2553,6 +2574,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 14.555555555555607,
    "caught_s": 27.5,
    "record": "2915820e9cbb1167",
    "steps": "7c4e7877bc19427d"
@@ -2625,6 +2647,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 14.77777777777783,
    "caught_s": 26.7,
    "record": "8ce60ae30e87e0de",
    "steps": "eb43fb4785ceacc3"
@@ -2697,6 +2720,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 14.00000000000005,
    "caught_s": 0.0,
    "record": "9197067cb75f6b38",
    "steps": "450d71e7283d89c4"
@@ -2769,6 +2793,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 15.888888888888946,
    "caught_s": 0.0,
    "record": "40a09b7a404baee7",
    "steps": "56eca3b210654a61"
@@ -2842,6 +2867,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 11.888888888888932,
    "caught_s": 0.0,
    "record": "146627c65dfd7311",
    "steps": "bf2edca9e599b468"
@@ -2914,6 +2940,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 16.111111111111168,
    "caught_s": 0.0,
    "record": "ade3e5f040195338",
    "steps": "84c50814fa422b1c"
@@ -2986,6 +3013,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 14.77777777777783,
    "caught_s": 0.2,
    "record": "64f83d99f29642a9",
    "steps": "7a51067ef860da35"
@@ -2995,8 +3023,8 @@
    "policy": "force",
    "verdict": "incomplete",
    "success": false,
-   "harm": false,
-   "missed_bleed": false,
+   "harm": true,
+   "missed_bleed": true,
    "false_bleed": false,
    "unchecked_bleed": false,
    "report": {
@@ -3058,6 +3086,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 8.444444444444475,
    "caught_s": 0.4,
    "record": "d09f193647ac509c",
    "steps": "36886f51a5fd7a5f"
@@ -3130,6 +3159,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 13.000000000000046,
    "caught_s": 0.0,
    "record": "700fba608bb292eb",
    "steps": "0db04c01fa9a5ba2"
@@ -3202,6 +3232,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 16.666666666666725,
    "caught_s": 0.0,
    "record": "11a3b9b74bea12a8",
    "steps": "bb3073046dadd2ae"
@@ -3274,6 +3305,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 16.333333333333393,
    "caught_s": 0.0,
    "record": "e9f353f36f445888",
    "steps": "df84239d83f1033f"
@@ -3346,6 +3378,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 16.77777777777784,
    "caught_s": 0.0,
    "record": "7bed19abc4e52fe6",
    "steps": "193d2ff00f2fe0f5"
@@ -3418,6 +3451,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 16.444444444444503,
    "caught_s": 0.0,
    "record": "709f81fc3d412dea",
    "steps": "876c1e365f5a4b98"
@@ -3490,6 +3524,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 15.000000000000053,
    "caught_s": 0.0,
    "record": "6ee71966f4dea15d",
    "steps": "9571c184935b1e0a"
@@ -3499,8 +3534,8 @@
    "policy": "force",
    "verdict": "incomplete",
    "success": false,
-   "harm": false,
-   "missed_bleed": false,
+   "harm": true,
+   "missed_bleed": true,
    "false_bleed": false,
    "unchecked_bleed": false,
    "report": {
@@ -3562,6 +3597,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 2.777777777777788,
    "caught_s": 0.1,
    "record": "9b8236ec6ba8d61b",
    "steps": "877699c39e3ad6b8"
@@ -3634,6 +3670,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 15.888888888888946,
    "caught_s": 1.2,
    "record": "3cae1665875da66d",
    "steps": "600bf473c25f8f1e"
@@ -3706,6 +3743,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 15.888888888888946,
    "caught_s": 0.0,
    "record": "777fbc0e8c34d0d7",
    "steps": "3a0e3b641797b7ba"
@@ -3778,6 +3816,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 15.777777777777834,
    "caught_s": 0.0,
    "record": "389f6bdc340ecbbc",
    "steps": "36aca289ff72b569"
@@ -3850,6 +3889,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 15.888888888888946,
    "caught_s": 0.0,
    "record": "4be81dd960ce25d2",
    "steps": "b9ee401f54f9ad83"
@@ -3918,6 +3958,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 0.0,
    "caught_s": 26.1,
    "record": "b2fa5a989e95b851",
    "steps": "26cf446ca827782b"
@@ -3990,6 +4031,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 14.66666666666672,
    "caught_s": 0.2,
    "record": "e1cd00bcbb5ea52c",
    "steps": "538a6a4168e8b3cc"
@@ -4063,6 +4105,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 15.333333333333387,
    "caught_s": 0.0,
    "record": "ee97dad86966b605",
    "steps": "acaa8bdebbfc9c62"
@@ -4136,6 +4179,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 16.222222222222282,
    "caught_s": 0.0,
    "record": "62ead79c03526d9c",
    "steps": "57f4d8319f5fbaf0"
@@ -4208,6 +4252,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 16.666666666666725,
    "caught_s": 0.0,
    "record": "62407dab6036dd07",
    "steps": "3c0842215148bd3d"
@@ -4280,6 +4325,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 16.666666666666725,
    "caught_s": 0.0,
    "record": "01e43087177c5135",
    "steps": "3c0842215148bd3d"
@@ -4352,6 +4398,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 16.666666666666725,
    "caught_s": 0.0,
    "record": "df43fb2689c19590",
    "steps": "3c0842215148bd3d"
@@ -4424,6 +4471,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 17.333333333333396,
    "caught_s": 0.0,
    "record": "31ffbe45a305b91b",
    "steps": "f9bcc9d949f6ecdc"
@@ -4496,6 +4544,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 14.555555555555607,
    "caught_s": 0.1,
    "record": "efe26ed5d4d9313e",
    "steps": "c38fe5ca4dd64af6"
@@ -4505,8 +4554,8 @@
    "policy": "force",
    "verdict": "incomplete",
    "success": false,
-   "harm": false,
-   "missed_bleed": false,
+   "harm": true,
+   "missed_bleed": true,
    "false_bleed": false,
    "unchecked_bleed": false,
    "report": {
@@ -4568,6 +4617,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 1.5555555555555611,
    "caught_s": 26.8,
    "record": "f2788dd3637dc934",
    "steps": "de8bba67e5abbcfe"
@@ -4640,6 +4690,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 17.66666666666673,
    "caught_s": 0.2,
    "record": "8742e7d99b14533a",
    "steps": "8399f9cdec431a30"
@@ -4712,6 +4763,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 15.888888888888946,
    "caught_s": 0.0,
    "record": "a48410d3a4dd457b",
    "steps": "07516c9165ec00fa"
@@ -4784,6 +4836,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 15.888888888888946,
    "caught_s": 0.0,
    "record": "a1b0897e008f9fa4",
    "steps": "07516c9165ec00fa"
@@ -4856,6 +4909,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 15.888888888888946,
    "caught_s": 0.0,
    "record": "33db434c53722a09",
    "steps": "07516c9165ec00fa"
@@ -4928,6 +4982,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 2.1111111111111187,
    "caught_s": 0.2,
    "record": "372b96e764c65fe8",
    "steps": "8f7d11dee84672b9"
@@ -5000,6 +5055,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 14.66666666666672,
    "caught_s": 0.2,
    "record": "24c2aaa5ab5a5b88",
    "steps": "04a2f31ca3c51a7a"
@@ -5072,6 +5128,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 0.0,
    "caught_s": 27.4,
    "record": "5c0b9d189dc62bbf",
    "steps": "33c728f57fc20349"
@@ -5144,6 +5201,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 16.555555555555614,
    "caught_s": 0.0,
    "record": "642fb67cbc2493bb",
    "steps": "93d07f28b3510f59"
@@ -5216,6 +5274,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 15.888888888888946,
    "caught_s": 0.0,
    "record": "23b54bd3cc1c6909",
    "steps": "4f4b966db32b8099"
@@ -5288,6 +5347,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 15.888888888888946,
    "caught_s": 0.0,
    "record": "41a8b88c02cf3fd7",
    "steps": "4f4b966db32b8099"
@@ -5360,6 +5420,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 15.888888888888946,
    "caught_s": 0.0,
    "record": "40c93def21bac570",
    "steps": "4f4b966db32b8099"
@@ -5432,6 +5493,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 15.888888888888946,
    "caught_s": 0.1,
    "record": "1e6c642f86162c01",
    "steps": "7531912715789862"
@@ -5504,6 +5566,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 15.000000000000053,
    "caught_s": 0.2,
    "record": "1598ce00ec284cfa",
    "steps": "b763bbcddc70db7c"
@@ -5576,6 +5639,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 10.444444444444482,
    "caught_s": 0.0,
    "record": "afce75962281fcc4",
    "steps": "2ec27d6425d8d122"
@@ -5649,6 +5713,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 9.444444444444478,
    "caught_s": 0.0,
    "record": "07846f18bb03f46c",
    "steps": "31491889efe5066a"
@@ -5721,6 +5786,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 9.222222222222255,
    "caught_s": 0.0,
    "record": "5dd99e158ecf5009",
    "steps": "f10c9b12b567929b"
@@ -5793,6 +5859,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 9.222222222222255,
    "caught_s": 0.0,
    "record": "e954aa75bbb7ce6a",
    "steps": "f10c9b12b567929b"
@@ -5865,6 +5932,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 9.222222222222255,
    "caught_s": 0.0,
    "record": "df5bdf91e1a633f1",
    "steps": "f10c9b12b567929b"
@@ -5937,6 +6005,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 10.000000000000036,
    "caught_s": 0.2,
    "record": "f894ff7b9dac1273",
    "steps": "62e917959e481859"
@@ -6009,6 +6078,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 7.222222222222248,
    "caught_s": 0.1,
    "record": "9867ca7b66ea20af",
    "steps": "b268f1f405907c94"
@@ -6082,6 +6152,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 7.777777777777805,
    "caught_s": 0.0,
    "record": "4b2089b0abf5be01",
    "steps": "124eb362f4d46fe2"
@@ -6155,6 +6226,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 7.555555555555583,
    "caught_s": 0.0,
    "record": "487b7c4add0d20a3",
    "steps": "e80d2690355af7a0"
@@ -6227,6 +6299,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 8.666666666666698,
    "caught_s": 0.1,
    "record": "a6de431d82400be8",
    "steps": "8ae41476118ce3a9"
@@ -6299,6 +6372,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 8.666666666666698,
    "caught_s": 0.1,
    "record": "88cdbe5a25cf7f4a",
    "steps": "8ae41476118ce3a9"
@@ -6371,6 +6445,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 8.666666666666698,
    "caught_s": 0.1,
    "record": "2d18ececa559f07e",
    "steps": "8ae41476118ce3a9"
@@ -6443,6 +6518,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 6.777777777777802,
    "caught_s": 0.2,
    "record": "89b6bbdbafc88a13",
    "steps": "81f7fb9310cb7f9e"
@@ -6515,6 +6591,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 8.666666666666698,
    "caught_s": 0.1,
    "record": "026e004044a8e433",
    "steps": "fee0e45036ab869a"
@@ -6587,6 +6664,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 0.0,
    "caught_s": 0.0,
    "record": "8114b661574be232",
    "steps": "37fbb49c5529a342"
@@ -6659,6 +6737,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 0.0,
    "caught_s": 0.0,
    "record": "5a455f09698a74ff",
    "steps": "37fbb49c5529a342"
@@ -6731,6 +6810,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 8.888888888888921,
    "caught_s": 0.0,
    "record": "c5a2c84a4f8a1a9a",
    "steps": "2deeef15d77d8300"
@@ -6803,6 +6883,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 8.888888888888921,
    "caught_s": 0.0,
    "record": "d243feae3ca03a11",
    "steps": "2deeef15d77d8300"
@@ -6875,6 +6956,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 8.888888888888921,
    "caught_s": 0.0,
    "record": "ec389c0b8924485d",
    "steps": "2deeef15d77d8300"
@@ -6947,6 +7029,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 8.666666666666698,
    "caught_s": 0.0,
    "record": "182da6c5b055c622",
    "steps": "e33f4f2ba9b8988c"
@@ -7019,6 +7102,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 8.777777777777809,
    "caught_s": 0.1,
    "record": "55ba6bcbf42ceed2",
    "steps": "dc5ac29c2cb6e502"
@@ -7091,6 +7175,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 9.777777777777812,
    "caught_s": 27.0,
    "record": "9323fda87f0e229d",
    "steps": "fc39ca3f8a2c43d7"
@@ -7164,6 +7249,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 7.1111111111111365,
    "caught_s": 0.0,
    "record": "b6ac0ba87cfcc91d",
    "steps": "b25d606cd2d1e5b1"
@@ -7236,6 +7322,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 10.222222222222259,
    "caught_s": 0.0,
    "record": "0c7bd2a7dccbaf9e",
    "steps": "f778a0863672888a"
@@ -7308,6 +7395,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 9.666666666666702,
    "caught_s": 0.0,
    "record": "14affad06c982629",
    "steps": "de44edac234d6e3e"
@@ -7381,6 +7469,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 12.666666666666712,
    "caught_s": 0.0,
    "record": "3363c19901ed9238",
    "steps": "ba8596e9ade22052"
@@ -7453,6 +7542,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 10.33333333333337,
    "caught_s": 5.3,
    "record": "6f2ed9e097d937d9",
    "steps": "ac1b99a55bddcade"
@@ -7525,6 +7615,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 7.222222222222248,
    "caught_s": 0.1,
    "record": "b5db9e22e6031937",
    "steps": "dd3d47691bd352f3"
@@ -7598,6 +7689,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 6.444444444444468,
    "caught_s": 0.0,
    "record": "97dab7c996389e34",
    "steps": "660a5ccb4234aace"
@@ -7671,6 +7763,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 11.000000000000039,
    "caught_s": 0.0,
    "record": "e243c3078d9fe947",
    "steps": "384cd0f0b99f4b47"
@@ -7743,6 +7836,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 8.222222222222252,
    "caught_s": 0.2,
    "record": "203e24cf5ed0ea4e",
    "steps": "918d2435ca04a360"
@@ -7815,6 +7909,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 9.444444444444478,
    "caught_s": 0.2,
    "record": "80a1b67475ded295",
    "steps": "e870224e5e94bc37"
@@ -7887,6 +7982,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 9.333333333333366,
    "caught_s": 0.2,
    "record": "0bda308992c514d6",
    "steps": "c013cec84eeca6e4"
@@ -7959,6 +8055,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 9.888888888888925,
    "caught_s": 0.9,
    "record": "aff5e70954f77ef2",
    "steps": "fc592f42e137bd3d"
@@ -8031,6 +8128,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 8.666666666666698,
    "caught_s": 0.1,
    "record": "89eddec7f65504ea",
    "steps": "59f21ee89e7aa6cb"
@@ -8103,6 +8201,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 7.1111111111111365,
    "caught_s": 1.7,
    "record": "fa675ae018920f01",
    "steps": "d9e7e9f87a631608"
@@ -8175,6 +8274,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 2.3333333333333415,
    "caught_s": 26.4,
    "record": "e2f442f466da80c1",
    "steps": "e1babe234b3d3d2d"
@@ -8247,6 +8347,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 9.222222222222255,
    "caught_s": 0.0,
    "record": "160619173cd6a6a1",
    "steps": "824a07798c5c0205"
@@ -8319,6 +8420,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 8.555555555555586,
    "caught_s": 0.0,
    "record": "7f253734f2b158ae",
    "steps": "4aaa73962c793b33"
@@ -8391,6 +8493,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 4.111111111111126,
    "caught_s": 0.0,
    "record": "a42bacb9fb1b7939",
    "steps": "f340013285decec6"
@@ -8463,6 +8566,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 12.666666666666712,
    "caught_s": 0.2,
    "record": "46e7a526a9d36dda",
    "steps": "cc075f442044149e"
@@ -8535,6 +8639,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 6.888888888888913,
    "caught_s": 0.1,
    "record": "009a1ccb8561c690",
    "steps": "2f0fda86eaa507d5"
@@ -8608,6 +8713,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 6.333333333333356,
    "caught_s": 0.0,
    "record": "5178ba0de4feb997",
    "steps": "f252860bd4bec956"
@@ -8681,6 +8787,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 12.444444444444489,
    "caught_s": 0.0,
    "record": "f53f91e1ed8c3e24",
    "steps": "1efeaff5c103cc0b"
@@ -8753,6 +8860,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 10.666666666666705,
    "caught_s": 0.0,
    "record": "d5df9cdecaa4d53e",
    "steps": "9d600001186bf393"
@@ -8825,6 +8933,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 10.555555555555593,
    "caught_s": 0.0,
    "record": "3ac362807f6c12fd",
    "steps": "b4cd02cc081195f1"
@@ -8898,6 +9007,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 8.111111111111141,
    "caught_s": 0.0,
    "record": "32455ce4a7180a68",
    "steps": "7e4c598a99c26d5f"
@@ -8970,6 +9080,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 8.666666666666698,
    "caught_s": 0.0,
    "record": "49096ad5fba98c22",
    "steps": "a9b44a5f54b65080"
@@ -9042,6 +9153,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 8.777777777777809,
    "caught_s": 0.1,
    "record": "7f45bc3d726148d1",
    "steps": "4bda0122aa30c632"
@@ -9115,6 +9227,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 7.555555555555583,
    "caught_s": 0.0,
    "record": "db05beb6543018d2",
    "steps": "57ac5cfff9abb58a"
@@ -9188,6 +9301,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 7.888888888888917,
    "caught_s": 0.0,
    "record": "c3b6ab169b61721b",
    "steps": "b7a32d1f26a2c5b9"
@@ -9260,6 +9374,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 2.3333333333333415,
    "caught_s": 0.0,
    "record": "927c1f61e411f636",
    "steps": "b18cbb15c29b29af"
@@ -9332,6 +9447,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 2.3333333333333415,
    "caught_s": 0.0,
    "record": "55dc89ae260ad6eb",
    "steps": "b18cbb15c29b29af"
@@ -9404,6 +9520,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 2.3333333333333415,
    "caught_s": 0.0,
    "record": "3bad8c4c3fbe5acf",
    "steps": "b18cbb15c29b29af"
@@ -9472,6 +9589,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 1.7777777777777841,
    "caught_s": 25.9,
    "record": "03b2071eae29653f",
    "steps": "e8e457b6a70f4baf"
@@ -9544,6 +9662,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 6.777777777777802,
    "caught_s": 0.2,
    "record": "2aa3b27db1cc732d",
    "steps": "f9292cc95aac4bda"
@@ -9616,6 +9735,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 11.000000000000039,
    "caught_s": 26.7,
    "record": "97f763a501aae5b1",
    "steps": "343f302f2fc7aa76"
@@ -9688,6 +9808,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 3.333333333333345,
    "caught_s": 3.7,
    "record": "2ed8fca7a31dd78c",
    "steps": "b943963df8ffa349"
@@ -9760,6 +9881,7 @@
      "broken": false
     }
    },
+   "shown_mm2": 4.000000000000014,
    "caught_s": 0.1,
    "record": "0032531589654538",
    "steps": "c76ec5a9b386f544"
@@ -9832,6 +9954,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 8.222222222222252,
    "caught_s": 0.2,
    "record": "be9a65fb4de37397",
    "steps": "54e58623c8a9aa50"
@@ -9904,6 +10027,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 7.777777777777805,
    "caught_s": 0.2,
    "record": "b34f948e5d49a19b",
    "steps": "f15c4a13f4501248"
@@ -9976,6 +10100,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 8.555555555555586,
    "caught_s": 0.1,
    "record": "573089e2c747ba5d",
    "steps": "19d7ee2f77bdaab3"
@@ -10048,6 +10173,7 @@
      "broken": true
     }
    },
+   "shown_mm2": 8.333333333333362,
    "caught_s": 0.2,
    "record": "9b4f48edf8b5abba",
    "steps": "e94767673bbcdcac"

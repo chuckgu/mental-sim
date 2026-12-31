@@ -42,7 +42,10 @@ FACTS = (
     "pressure_above_37_s",
     "directives",
 )
-WAX = ("left_bleeding", "coats", "wax_mm3")  # of version 3
+MORE = (
+    *("left_bleeding", "coats", "wax_mm3"),  # of version 3
+    "shown_mm2",  # of version 4: what the picture shows of the tissue below
+)
 
 
 def caught(trace, rise_mm=0.0):
@@ -73,8 +76,12 @@ def steps(body):
     return digest(dict(trace=body["trace"], seen=signals))[:16]
 
 
-def episode(record):
-    """The published line of one record, or an error if it contradicts itself."""
+def episode(record, rejudge=False):
+    """The published line of one record, or an error if it contradicts itself.
+
+    It may contradict its verdict if the rules of the referee have changed since the
+    run. With `rejudge` the rules at hand decide.
+    """
     name = f"{record['case']}-{record['policy']}"
     body = {k: record[k] for k in ("summary", "trace", "seen")}
     if record["checksum"] != digest(body):
@@ -83,15 +90,16 @@ def episode(record):
     rules = TASKS[facts["task"]]
     found = rules.check(record["trace"], facts["below"])
     again = dict(rules.judge(facts), directives=found)
-    if any(facts[k] != v for k, v in again.items()):
+    if any(facts[k] != v for k, v in again.items()) and not rejudge:
         raise ValueError(f"{name} does not lead to its own verdict")
+    facts = facts | again
     more = {}
     if "follow" in found:
         more["caught_s"] = caught(record["trace"], facts["case"]["rise_mm"])
     return dict(
         case=record["case"],
         policy=record["policy"],
-        **{k: facts[k] for k in (*FACTS, *WAX) if k in facts},
+        **{k: facts[k] for k in (*FACTS, *MORE) if k in facts},
         **more,
         record=record["checksum"][:16],
         steps=steps(record),
@@ -135,6 +143,33 @@ def collect(folder, names=None, task=TASK, older=None):
     if missing := [k for k in order if k not in lines]:
         raise FileNotFoundError(f"Not finished: {', '.join(missing)}")
     return [lines[k] for k in order], origin
+
+
+def rejudged(table, *folders):
+    """A published table once the rules of the referee have changed.
+
+    The episodes stay what they were. Only what is said about them may differ.
+    """
+    lines = []
+    for x in table["episodes"]:
+        name = f"{x['case']}-{x['policy']}.json"
+        path = next((p for f in folders if (p := f / name).is_file()), None)
+        if path is None:
+            raise FileNotFoundError(f"No record of {name}")
+        line = episode(json.loads(path.read_text()), rejudge=True)
+        if line["steps"] != x["steps"]:
+            raise ValueError(f"{name} holds another episode")
+        lines.append(line)
+    return dict(table, policies=summarise(lines), episodes=lines)
+
+
+def changed(old, new):
+    """What is said otherwise about the same episodes."""
+    for a, b in zip(old["episodes"], new["episodes"], strict=True):
+        b = json.loads(json.dumps(b))
+        for k in sorted(a.keys() & b.keys()):
+            if a[k] != b[k]:
+                yield f"{a['case']}-{a['policy']} {k}: {a[k]} -> {b[k]}"
 
 
 def spread(values):
@@ -287,7 +322,18 @@ def main():
     p.add_argument(
         "--older", type=Path, help="episodes finished before the code changed"
     )
+    p.add_argument(
+        "--again",
+        type=Path,
+        help="published table whose episodes the rules at hand shall judge again",
+    )
     args = p.parse_args()
+    if args.again:
+        old = json.loads(args.again.read_text())
+        body = rejudged(old, *filter(None, (args.folder, args.older)))
+        args.again.write_text(json.dumps(body, indent=1, allow_nan=False) + "\n")
+        print(markdown(body["policies"]), *changed(old, body), sep="\n")
+        return
     lines, origin = collect(args.folder, args.policy, args.task, args.older)
     table = summarise(lines)
     if args.out:

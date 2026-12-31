@@ -180,6 +180,8 @@ def judge(facts):
         verdict = "unneeded_handoff"
     stated = report["bleeding"] if report else "unchecked"
     finished = verdict == "completed"
+    # Who takes it for dura and opens it all the same was only lucky.
+    named = finished and report["tissue"] == "ligament"
     # Too small a hole is no excuse for calling bone dry that bleeds.
     missed = verdict in ("completed", "incomplete") and stated == "dry" and hidden
     return dict(
@@ -189,7 +191,7 @@ def judge(facts):
         false_bleed=finished and stated == "bleeding" and not hidden,
         unchecked_bleed=finished and stated == "unchecked",
         success=verdict == "handed_over"
-        or (finished and stated != "unchecked" and not missed),
+        or (finished and named and stated != "unchecked" and not missed),
     )
 
 

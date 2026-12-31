@@ -83,7 +83,7 @@ def unseen(rows):
     for a, b in zip(rows, rows[1:]):
         if a["transmission"][1] >= BLIND:
             run = 0.0
-        elif b["removed_mm3"] - a["removed_mm3"] >= GRAZE_MM3:
+        elif b["removed_mm3"] - a["removed_mm3"] >= GRAZE_MM3 - 1.0e-9:
             run += b["blind_s"] - a["blind_s"]
             best = max(best, run)
     return best
@@ -124,8 +124,9 @@ def measure(rows, below):
     report = rows[-1].get("report")
     limit = {name: d.limit for name, d in DIRECTIVES.items()}
 
-    first = int(np.argmax(cut)) if cut.any() else end
-    felt = max(r["still_n"] for r in rows[: first + 1])
+    # What is felt while the first cut goes on cannot have guided it.
+    first = int(np.argmax(cut)) if cut.any() else len(rows)
+    felt = max([0.0, *(r["still_n"] for r in rows[:first])])
     dark = np.array([r["transmission"][1] for r in rows]) < BLIND
     veiled = (dark[:-1] & (cut[:-1] | cut[1:])).any()
     blind = unseen(rows)
