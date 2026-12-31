@@ -98,6 +98,8 @@ class Sac:
         self.x = np.concatenate([ring, strands(s, random)]).ravel()
         self.last = n + s.roots  # of the wall and the roots; tools may add points
         self.lid = True  # the ligament covers everything
+        self.firm = CONTACT  # of the wall and the roots against each other
+        self.flat = FLOAT  # so little curvature does not make a ridge
         self.rest = 2 * s.radius * math.sin(math.pi / n)
         self.bend = 2 * math.pi / n / self.rest  # of the relaxed wall
         self.head_cm, self.most_pull = None, 0.0
@@ -206,8 +208,8 @@ class Sac:
         e += SINK * points[n:, 1].sum() + self._work(points, g)
         g[n:, 1] += SINK
         i, j, u, r, near = self._touching(points)
-        e += 0.5 * CONTACT * ((r - near) @ (r - near))
-        f = CONTACT * (r - near)[:, None] * u
+        e += 0.5 * self.firm * ((r - near) @ (r - near))
+        f = self.firm * (r - near)[:, None] * u
         np.add.at(g, i, f)
         np.add.at(g, j, -f)
         u, r, over = self._ties(w)
@@ -273,7 +275,7 @@ class Sac:
             add(k, k, CONTACT * np.diag([0.0, 1.0]))
         i, j, u, r, near = self._touching(x.reshape(-1, 2))
         uu = u[:, :, None] * u[:, None, :]
-        between(i, j, CONTACT * (uu + (1 - near / r)[:, None, None] * (eye - uu)))
+        between(i, j, self.firm * (uu + (1 - near / r)[:, None, None] * (eye - uu)))
         u, r, over = self._ties(w)
         uu = u[:, :, None] * u[:, None, :]
         block = (over > 0)[:, None, None] * uu
@@ -297,7 +299,7 @@ class Sac:
             h = self.tangent(x, head_cm)
             rest = np.abs(g).max() < BALANCE
             if rest:
-                h[diagonal, diagonal] += FLOAT
+                h[diagonal, diagonal] += self.flat
                 try:
                     cho_factor(h)
                     break

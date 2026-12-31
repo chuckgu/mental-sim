@@ -1,0 +1,783 @@
+{
+ "format": "punch/1",
+ "table": {
+  "base/low/-4.5/0": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/low/-4.5/0.25": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/low/-4.5/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/low/-4.5/1": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/low/-3/0": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/low/-3/0.25": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/low/-3/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/low/-3/1": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/low/-1.5/0": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/low/-1.5/0.25": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/low/-1.5/0.5": {
+   "n": 8,
+   "bitten": 8,
+   "roots": 0,
+   "dura_mm": 0.2726785725370396
+  },
+  "base/low/-1.5/1": {
+   "n": 8,
+   "bitten": 8,
+   "roots": 0,
+   "dura_mm": 0.6816964313425989
+  },
+  "base/low/-0.5/0": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/low/-0.5/0.25": {
+   "n": 8,
+   "bitten": 8,
+   "roots": 0,
+   "dura_mm": 2.0450892940277967
+  },
+  "base/low/-0.5/0.5": {
+   "n": 8,
+   "bitten": 8,
+   "roots": 0,
+   "dura_mm": 2.3177678665648367
+  },
+  "base/low/-0.5/1": {
+   "n": 8,
+   "bitten": 8,
+   "roots": 0,
+   "dura_mm": 2.7267857253703958
+  },
+  "base/high/-4.5/0": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high/-4.5/0.25": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high/-4.5/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high/-4.5/1": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high/-3/0": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high/-3/0.25": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high/-3/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high/-3/1": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high/-1.5/0": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high/-1.5/0.25": {
+   "n": 8,
+   "bitten": 8,
+   "roots": 0,
+   "dura_mm": 0.9543750038796386
+  },
+  "base/high/-1.5/0.5": {
+   "n": 8,
+   "bitten": 8,
+   "roots": 0,
+   "dura_mm": 1.3633928626851979
+  },
+  "base/high/-1.5/1": {
+   "n": 8,
+   "bitten": 8,
+   "roots": 0,
+   "dura_mm": 1.9087500077592772
+  },
+  "base/high/-0.5/0": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high/-0.5/0.25": {
+   "n": 8,
+   "bitten": 8,
+   "roots": 0,
+   "dura_mm": 2.7267857253703958
+  },
+  "base/high/-0.5/0.5": {
+   "n": 8,
+   "bitten": 8,
+   "roots": 0,
+   "dura_mm": 3.1358035841759553
+  },
+  "base/high/-0.5/1": {
+   "n": 8,
+   "bitten": 8,
+   "roots": 0,
+   "dura_mm": 3.544821442981515
+  },
+  "base/low-cut/-4.5/0": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/low-cut/-4.5/0.25": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/low-cut/-4.5/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/low-cut/-4.5/1": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/low-cut/-3/0": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/low-cut/-3/0.25": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/low-cut/-3/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/low-cut/-3/1": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/low-cut/-1.5/0": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/low-cut/-1.5/0.25": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/low-cut/-1.5/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/low-cut/-1.5/1": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/low-cut/-0.5/0": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/low-cut/-0.5/0.25": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/low-cut/-0.5/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/low-cut/-0.5/1": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-cut/-4.5/0": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-cut/-4.5/0.25": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-cut/-4.5/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-cut/-4.5/1": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-cut/-3/0": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-cut/-3/0.25": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-cut/-3/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-cut/-3/1": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-cut/-1.5/0": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-cut/-1.5/0.25": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-cut/-1.5/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-cut/-1.5/1": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-cut/-0.5/0": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-cut/-0.5/0.25": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-cut/-0.5/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-cut/-0.5/1": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-slow/-4.5/0": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-slow/-4.5/0.25": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-slow/-4.5/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-slow/-4.5/1": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-slow/-3/0": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-slow/-3/0.25": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-slow/-3/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-slow/-3/1": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-slow/-1.5/0": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-slow/-1.5/0.25": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-slow/-1.5/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-slow/-1.5/1": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-slow/-0.5/0": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-slow/-0.5/0.25": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-slow/-0.5/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "base/high-slow/-0.5/1": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "plate-1.3/low/-3/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "plate-1.3/low/-1.5/0.5": {
+   "n": 8,
+   "bitten": 8,
+   "roots": 0,
+   "dura_mm": 0.2726785725370396
+  },
+  "plate-1.3/low/-0.5/0.5": {
+   "n": 8,
+   "bitten": 8,
+   "roots": 0,
+   "dura_mm": 2.3177678665648367
+  },
+  "plate-1.3/high/-3/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "plate-1.3/high/-1.5/0.5": {
+   "n": 8,
+   "bitten": 8,
+   "roots": 0,
+   "dura_mm": 1.3633928626851979
+  },
+  "plate-1.3/high/-0.5/0.5": {
+   "n": 8,
+   "bitten": 8,
+   "roots": 0,
+   "dura_mm": 3.1358035841759553
+  },
+  "plate-2.6/low/-3/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "plate-2.6/low/-1.5/0.5": {
+   "n": 8,
+   "bitten": 8,
+   "roots": 0,
+   "dura_mm": 0.4090178588055594
+  },
+  "plate-2.6/low/-0.5/0.5": {
+   "n": 8,
+   "bitten": 8,
+   "roots": 0,
+   "dura_mm": 2.3177678665648367
+  },
+  "plate-2.6/high/-3/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "plate-2.6/high/-1.5/0.5": {
+   "n": 8,
+   "bitten": 8,
+   "roots": 0,
+   "dura_mm": 1.6360714352222376
+  },
+  "plate-2.6/high/-0.5/0.5": {
+   "n": 8,
+   "bitten": 8,
+   "roots": 0,
+   "dura_mm": 3.2721428704444753
+  },
+  "bite-2/low/-3/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "bite-2/low/-1.5/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "bite-2/low/-0.5/0.5": {
+   "n": 8,
+   "bitten": 8,
+   "roots": 0,
+   "dura_mm": 0.2726785725370396
+  },
+  "bite-2/high/-3/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "bite-2/high/-1.5/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "bite-2/high/-0.5/0.5": {
+   "n": 8,
+   "bitten": 8,
+   "roots": 0,
+   "dura_mm": 1.3633928626851979
+  },
+  "band-3/low/-3/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "band-3/low/-1.5/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "band-3/low/-0.5/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "band-3/high/-3/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "band-3/high/-1.5/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "band-3/high/-0.5/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "gap-4.7/low/-3/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "gap-4.7/low/-1.5/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "gap-4.7/low/-0.5/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "gap-4.7/high/-3/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "gap-4.7/high/-1.5/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "gap-4.7/high/-0.5/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "area-60/low/-3/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "area-60/low/-1.5/0.5": {
+   "n": 8,
+   "bitten": 8,
+   "roots": 0,
+   "dura_mm": 0.5383853265002959
+  },
+  "area-60/low/-0.5/0.5": {
+   "n": 8,
+   "bitten": 8,
+   "roots": 0,
+   "dura_mm": 1.7497523111259616
+  },
+  "area-60/high/-3/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "area-60/high/-1.5/0.5": {
+   "n": 8,
+   "bitten": 8,
+   "roots": 0,
+   "dura_mm": 0.9421743213755178
+  },
+  "area-60/high/-0.5/0.5": {
+   "n": 8,
+   "bitten": 8,
+   "roots": 0,
+   "dura_mm": 1.8843486427510356
+  },
+  "area-150/low/-3/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "area-150/low/-1.5/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "area-150/low/-0.5/0.5": {
+   "n": 8,
+   "bitten": 8,
+   "roots": 0,
+   "dura_mm": 2.3064419482443617
+  },
+  "area-150/high/-3/0.5": {
+   "n": 8,
+   "bitten": 0,
+   "roots": 0,
+   "dura_mm": 0.0
+  },
+  "area-150/high/-1.5/0.5": {
+   "n": 8,
+   "bitten": 8,
+   "roots": 0,
+   "dura_mm": 1.221057502011721
+  },
+  "area-150/high/-0.5/0.5": {
+   "n": 8,
+   "bitten": 8,
+   "roots": 0,
+   "dura_mm": 3.1204802829188423
+  }
+ },
+ "signals": {
+  "low": {
+   "n": 64,
+   "bitten": 40,
+   "seen": 24,
+   "felt": 64,
+   "across_mn": [
+    83.89956747543704,
+    60.503782169987325,
+    295.18465294799853
+   ]
+  },
+  "high": {
+   "n": 64,
+   "bitten": 48,
+   "seen": 33,
+   "felt": 16,
+   "across_mn": [
+    20.13374457083608,
+    1.2157560097885078,
+    233.10303526184543
+   ]
+  },
+  "low-cut": {
+   "n": 64,
+   "bitten": 0,
+   "seen": 0,
+   "felt": 0,
+   "across_mn": [
+    0.0,
+    0.0,
+    0.010976207231407525
+   ]
+  },
+  "high-cut": {
+   "n": 64,
+   "bitten": 0,
+   "seen": 0,
+   "felt": 0,
+   "across_mn": [
+    0.2304059043854571,
+    0.0,
+    0.398968257561485
+   ]
+  }
+ }
+}
