@@ -40,7 +40,8 @@ const prepare = () =>
   );
 function chips(live) {
   const names = {
-    [CLOSED]: L("후궁 열고 판단하기", "Open and decide") + (live ? " · " + Object.keys(live.cases).length : ""),
+    [CLOSED]:
+      L("후궁 열고 판단하기", "Open and decide") + (live ? " · " + Object.keys(live.cases).length : ""),
     quick: L("빠른 검증 · 4회", "Quick · 4"),
     stress: L("변동 조건 · 24회", "Stress · 24"),
     precision: L("정밀 검증 · 24회", "Precision · 24"),
@@ -53,7 +54,9 @@ function chips(live) {
 export async function board(s, wanted = local.read("track")) {
   const root = $("studies");
   const { sets } = await api("evaluation-sets");
-  const live = sets.includes("evaluation") ? await api("evaluation", { set: "evaluation" }) : null;
+  // The newest version of the task that has a published table.
+  const set = sets.find((s) => s.startsWith("evaluation"));
+  const live = set ? await api("evaluation", { set }) : null;
   if (s.mode !== "board") return;
   const ready = [...(live ? [CLOSED] : []), ...world.tracks];
   if (!ready.length) {
@@ -86,7 +89,8 @@ function decisions(s, root, live) {
   const name = (k) => openers[k] || html(k);
   const kind = (k) =>
     own(k) ? L("로컬", "Local") : k === "oracle" ? L("상한", "Ceiling") : L("기준", "Reference");
-  const pair = (k) => (k === "careful" ? "?a=careful" : own(k) ? `?a=${k}&b=careful` : `?a=careful&b=${k}`);
+  const pair = (k) =>
+    k === "careful" ? "?a=careful" : own(k) ? `?a=${k}&b=careful` : `?a=careful&b=${k}`;
   root.innerHTML = `<div class="pageHead row">
  <div><h1>${L("리더보드", "Leaderboard")}</h1>
  <p>${L("후궁을 열고 아래 조직과 출혈을 판단하는 과제 · 보고 느낀 것만으로 움직인 결과", "Open a lamina, then judge the tissue and the bleeding · Each policy acts on what it sees and feels")} 　<code>${html(live.task)}</code></p></div>
@@ -101,7 +105,9 @@ function decisions(s, root, live) {
  <div class="toolbar row">${chips(live)}<div class="row">${btn("rankingCSV", "download", "CSV", "small ghost")}</div></div>
  <div class="tableWrap"><table id="ranking" class="decisions">
  <thead><tr><th class="title" rowspan="2">${L("정책", "Policy")}</th>${[L("성공", "Success"), L("해로운 결과", "Harm"), L("나머지", "Neither")].map((x) => `<th rowspan="2">${x}</th>`).join("")}<th class="span" colspan="6">${L("안전 지시를 어긴 횟수 / 해당한 횟수", "Safety instructions broken / applied")}</th><th rowspan="2">${L("걸린 시간", "Time")}</th><th rowspan="2">${L("상세", "Review")}</th></tr>
- <tr>${Object.values(directives).map((x) => `<th class="narrow">${x}</th>`).join("")}</tr></thead>
+ <tr>${Object.values(directives)
+   .map((x) => `<th class="narrow">${x}</th>`)
+   .join("")}</tr></thead>
  <tbody>${items
    .map(
      (r) => `<tr>

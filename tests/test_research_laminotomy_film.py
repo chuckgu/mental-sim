@@ -5,6 +5,7 @@ import json
 import unittest
 
 from drillbench.studio.laminotomy import PLAN, Case, Command, Motion, Report
+from drillbench.studio.laminotomy_two import recall
 from scripts.research import laminotomy_film as film
 from scripts.research import laminotomy_study as study
 
@@ -29,7 +30,7 @@ class Redrawing(unittest.TestCase):
         done, _ = study.together(case, {"short": short})
         record = dict(case="c99", policy="short", hidden=asdict(case), **done["short"])
         record = json.loads(json.dumps(record))
-        self.assertEqual(film.hidden(record), case)
+        self.assertEqual(recall(record["hidden"]), case)
 
         pictures = film.again(record)
         self.assertEqual(len(pictures), len(record["seen"]), 6)

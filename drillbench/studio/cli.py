@@ -564,6 +564,13 @@ def parser():
         "--practice", action="store_true", help="Ten other cases, for development"
     )
     cmd.add_argument("--case", nargs="*", help="Labels such as c01, all by default")
+    versions = [f"l4-laminotomy/{k}" for k in (1, 2)]
+    cmd.add_argument(
+        "--task",
+        choices=versions,
+        default=versions[0],
+        help="Version 2 lets the saline in around the lens",
+    )
     cmd.add_argument("--timeout", type=float, default=60.0, help="Seconds per answer")
     sub("rig", "Write the default editable rig configuration", out="required")
     sub("protocol", "Write a benchmark protocol", out="required", track=True)

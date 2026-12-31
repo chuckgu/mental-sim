@@ -2,14 +2,18 @@
 
 import json
 import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from threading import Thread
 from types import SimpleNamespace
 import unittest
+from unittest import mock
 
 import numpy as np
 
 from drillbench.studio.eye import pixel
-from drillbench.studio.laminotomy import Case, Command, Laminotomy, Report
+from drillbench.studio import laminotomy_two as two
+from drillbench.studio.laminotomy import TASK, Case, Command, Laminotomy, Report
 from drillbench.studio.laminotomy_stream import CAMERA, FORMAT, answer, session
 from drillbench.studio.wound import Lesion
 from examples.research import laminotomy as client
@@ -89,6 +93,28 @@ class Replies(unittest.TestCase):
                     for k in ("rise_mm", "r_out", "offset_ms", "seed")
                 )
                 self.assertEqual(same, 0)
+
+    def test_results_say_which_version_they_belong_to(self):
+        def play(folder, agent, cases, labels, *, task, **pipes):
+            return dict(task=task, policies={}, cases=sorted(cases))
+
+        for task, name, first in (
+            (TASK, "lab.practice.json", "p01"),
+            (two.TASK, "lab.practice-2.json", "p01.2"),
+        ):
+            with (
+                self.subTest(task),
+                TemporaryDirectory() as folder,
+                mock.patch.object(outside, "play", play),
+                mock.patch.object(outside.report, "markdown", lambda rows: ""),
+            ):
+                args = dict(agent="lab", practice=True, case=None, timeout=60.0)
+                with open(os.devnull) as source, mock.patch("sys.stdin", source):
+                    outside.evaluate(
+                        SimpleNamespace(folder=Path(folder), task=task, **args)
+                    )
+                body = json.loads((Path(folder) / name).read_text())
+                self.assertEqual((body["task"], body["cases"][0]), (task, first))
 
     def test_a_reference_name_cannot_be_taken(self):
         for name in ("careful", "Mine", "../x", "", "a" * 41):

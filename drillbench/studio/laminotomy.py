@@ -195,6 +195,8 @@ def judge(facts):
 class Laminotomy:
     """Interactive episode. A policy only ever receives `Observation` objects."""
 
+    task = TASK
+
     def __init__(self, case=Case(), *, device=None, scope=None):
         if not isinstance(case, Case):
             raise ValueError("Expected a hidden case")
@@ -203,13 +205,13 @@ class Laminotomy:
         self._shift = np.array([0.0, 0.0, case.rise_mm])
         self._phantom = phantom = Phantom(case.thickness_mm, case.below)
         self.machine = Machine(
-            Experiment(lamina=Lamina(thickness=case.thickness_mm)),
+            self._specimen(case),
             start_mm=np.array(PLAN.start_mm) - self._shift,
             rpm=0.0,
         )
         self.entry = live.Entry(
             self.machine,
-            build=partial(_Run, phantom=phantom),
+            build=partial(self._water(case), phantom=phantom),
             lesion=case.lesion,
             circuit=Rig(r_out=case.r_out),
             resolution=replace(bleed.DEFAULT_ACCESS, offset_s=case.offset_ms * 1.0e-3),
@@ -224,6 +226,16 @@ class Laminotomy:
         self._deep_mm = None
         self._felt = None, 0.0
         self.trace = [self._row(Command())]
+
+    @staticmethod
+    def _specimen(case):
+        """The bone block and the law by which the burr cuts it."""
+        return Experiment(lamina=Lamina(thickness=case.thickness_mm))
+
+    @staticmethod
+    def _water(case):
+        """What builds the water, the powder and the blood around the block."""
+        return _Run
 
     @property
     def time_s(self):
@@ -425,7 +437,7 @@ class Laminotomy:
             cuts = (s["removed_mm3"] > 0.0) & (s["rpm"] > 0.0)
             late = cuts & (s["time_s"] > through)
         facts = dict(
-            task=TASK,
+            task=self.task,
             case=asdict(case),
             below=case.below,
             end=end,

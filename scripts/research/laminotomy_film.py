@@ -1,4 +1,4 @@
-"""Draw recorded l4-laminotomy/1 episodes again, lit the way an endoscope lights.
+"""Draw recorded l4-laminotomy episodes again, lit the way an endoscope lights.
 
 The policy saw a plainer picture. This runs the commands of its record once more
 and draws every decision with endoscope.py. The pictures are kept only if each
@@ -19,22 +19,17 @@ from drillbench.studio.endoscope import Lens
 from drillbench.studio.evaluation import FOLDER, lit
 from drillbench.studio.eye import snapshot
 from drillbench.studio.facies import powder
-from drillbench.studio.laminotomy import Case, Command, Laminotomy, Report
+from drillbench.studio.laminotomy import Command, Report
+from drillbench.studio.laminotomy_two import begin, recall
 from drillbench.studio.live import Motion
 from drillbench.studio.mill_replay import surface
 from drillbench.studio.occult import Control
 from drillbench.studio.wet_replay import cannula, settlement
-from drillbench.studio.wound import Lesion
 
 from . import laminotomy_report as report
 from . import laminotomy_study as study
 
 WIDTH = 540
-
-
-def hidden(record):
-    case = record["hidden"]
-    return Case(**dict(case, lesion=Lesion(**case["lesion"])))
 
 
 def command(row):
@@ -84,7 +79,7 @@ class View:
 
 def again(record, view=View):
     """Pictures of a record, one per decision, from the same commands."""
-    env = Laminotomy(hidden(record))
+    env = begin(recall(record["hidden"]))
     look = view(env)
     env.observe()
     film, seen = [], []

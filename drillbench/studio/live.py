@@ -25,7 +25,7 @@ from .sweep import DT, Action, Recorder, SAMPLES, Sweep, Trial
 from .visibility import FACTOR, SEED, Aperture
 from .wet import Openings, Tape
 
-PACKETS = 2_000_000
+PACKETS = 4_000_000  # room for twice the bone of the widest reference opening
 LATER = np.iinfo(np.int32).max  # a tick or cell event that has not happened
 UNRELEASED_S = 2000.0  # beyond every horizon, and still a 32-bit microsecond
 
@@ -209,9 +209,13 @@ class LiveRun(ChamberRun):
         m.times = self.times
         m.xyz = np.vstack((self.tip0, self.tape.trial.samples["tip_mm"] - TOP))
         m.gates = np.unique(self.tape.unsealed)
-        raw = release(part)
+        raw = self._release(part)
         if len(raw.time_s):
             self._issue(raw)
+
+    def _release(self, part):
+        """Packets that this part of the cut hands to the liquid."""
+        return release(part)
 
     def _issue(self, raw):
         r = self.resolution
@@ -225,7 +229,7 @@ class LiveRun(ChamberRun):
         cloud, packing = self.cloud, self.packing
         weight = np.ceil(new.volume_mm3 * packing.scale).astype(np.int64)
         if b > self.room:
-            raise ValueError("Transport packet budget exceeded")
+            raise ValueError("More powder than this model can follow, cut less bone")
         if (
             np.any(np.abs(new.position_mm) >= np.abs(self.fluid.box.lower))
             or weight.max() > CAP

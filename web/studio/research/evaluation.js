@@ -133,6 +133,17 @@ const listed = () => [
 ];
 const named = (p) => policies[p] || html(p);
 const line = (c, p) => board.episodes.find((e) => e.case === c && e.policy === p);
+// What separates the two versions of the task for whoever watches.
+const inlet = () =>
+  board.task.endsWith("/1")
+    ? L("식염수가 옆벽에서 들어온다", "Saline enters at a side wall")
+    : L("식염수가 내시경에서 들어온다", "Saline enters around the lens");
+const powder = (x) =>
+  ({
+    0.5: L("가정의 절반", "half the assumed"),
+    1: L("가정한 크기", "as assumed"),
+    2: L("가정의 두 배", "twice the assumed"),
+  })[x] || `× ${x}`;
 const bleed = (c) => {
   const x = board.cases[c].lesion;
   return x.vein ? x.pressure_mmhg : 0;
@@ -338,6 +349,7 @@ function truth() {
       bleed(chosen.case) ? fmt(bleed(chosen.case), 1) + " mmHg" : L("없음", "none"),
     ],
     [L("포털 저항", "Portal resistance"), fmt(c.r_out, 3) + " mmHg·min/mL"],
+    ...(c.powder ? [[L("가루 크기", "Powder size"), powder(c.powder)]] : []),
   ];
   $("truth").innerHTML = items.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("");
 }
@@ -682,12 +694,17 @@ async function start() {
   }
   const n = Object.keys(board.cases).length;
   $("context").innerHTML =
-    `${L("내시경 화면과 팔의 힘만 받는다", "Only the endoscope picture and the forces of the arm")}<i></i>${L("정책", "Policies")} ${Object.keys(board.policies).length}<i></i>${L("숨은 조건", "Hidden cases")} ${n}`;
+    `${L("내시경 화면과 팔의 힘만 받는다", "Only the endoscope picture and the forces of the arm")}<i></i>${inlet()}<i></i>${L("정책", "Policies")} ${Object.keys(board.policies).length}<i></i>${L("숨은 조건", "Hidden cases")} ${n}`;
   $("build").textContent = board.task;
   $("sets").hidden = board.sets.length < 2;
   $("sets").innerHTML = board.sets
     .map((s) => {
-      const text = { evaluation: L("평가 조건", "Evaluation"), practice: L("연습 조건", "Practice") }[s];
+      const text = {
+        "evaluation-2": L("2판 평가", "Evaluation 2"),
+        evaluation: L("1판 평가", "Evaluation 1"),
+        "practice-2": L("2판 연습", "Practice 2"),
+        practice: L("1판 연습", "Practice 1"),
+      }[s];
       return `<button data-set="${s}" class="${s === board.set ? "on" : ""}" aria-pressed="${s === board.set}">${text}</button>`;
     })
     .join("");

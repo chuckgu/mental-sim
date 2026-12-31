@@ -1,4 +1,4 @@
-"""Score an outside policy on l4-laminotomy/1.
+"""Score an outside policy on l4-laminotomy.
 
 `./studio laminotomy` calls this. The policy runs in its own process and speaks
 JSON Lines over standard input and output. LAMINOTOMY.md describes the messages.
@@ -8,13 +8,13 @@ Finished cases are kept, so an interrupted run goes on where it stopped.
 from contextlib import redirect_stdout
 from dataclasses import asdict
 import json
-from pathlib import Path
 import re
 import sys
 
 import numpy as np
 
-from drillbench.studio.laminotomy import PLAN, TASK, Case, Laminotomy
+from drillbench.studio import laminotomy_two as two
+from drillbench.studio.laminotomy import PLAN, TASK, Case
 from drillbench.studio.laminotomy_stream import session
 from drillbench.studio.wound import Lesion
 
@@ -36,11 +36,19 @@ PRACTICE = (
     ("ligament", 18, 0.3, Lesion(49.1), 0.09, 4),
     ("ligament", 17, -0.6, Lesion(8.3), 0.4, 7),
 )
+POWDER = (2.0, 1.0, 0.5, 1.0, 0.5, 2.0, 0.5, 2.0, 0.5, 1.0)  # version 2 only
+NETS = 20  # and later pieces of the strut net are for practice
 
 
-def practice():
+def practice(task=TASK):
     for i, (below, cells, rise, lesion, r_out, offset) in enumerate(PRACTICE, 1):
-        yield f"p{i:02d}", Case(rise, cells / 3, below, lesion, r_out, offset, 100 + i)
+        case = rise, cells / 3, below, lesion, r_out, offset, 100 + i
+        label = f"p{i:02d}{study.TASKS[task]}"
+        if task == two.TASK:
+            more = dict(net=NETS + i - 1, powder=POWDER[i - 1])
+            yield label, two.Case(*case, **more)
+        else:
+            yield label, Case(*case)
 
 
 def named(text):
@@ -54,7 +62,7 @@ def table(folder, agent, cases, version):
     found = (study.read(folder, label, agent, version) for label in cases)
     lines = [report.episode(r) for r in found if r]
     return dict(
-        task=TASK,
+        task=version["task"],
         plan=asdict(PLAN),
         profile=version,
         cases={label: asdict(case) for label, case in cases.items()},
@@ -63,11 +71,13 @@ def table(folder, agent, cases, version):
     )
 
 
-def play(folder, agent, cases, labels=None, *, fd, output, timeout=60.0):
+def play(
+    folder, agent, cases, labels=None, *, fd, output, task=TASK, timeout=60.0
+):
     """All chosen cases that are still missing. Returns the table so far."""
     named(agent)
     folder.mkdir(parents=True, exist_ok=True)
-    version = study.profile()
+    version = study.profile(task)
     if set(labels or ()) - set(cases):
         raise ValueError(f"Choose from {', '.join(cases)}")
     todo = [
@@ -91,7 +101,7 @@ def play(folder, agent, cases, labels=None, *, fd, output, timeout=60.0):
             flush=True,
         )
 
-    session(todo, Laminotomy, keep, fd=fd, output=output, timeout=timeout)
+    session(todo, two.begin, keep, fd=fd, output=output, task=task, timeout=timeout)
     return table(folder, agent, cases, version)
 
 
@@ -102,13 +112,15 @@ def evaluate(args):
         body = play(
             args.folder,
             args.agent,
-            dict(practice() if args.practice else study.cases()),
+            dict((practice if args.practice else study.cases)(args.task)),
             args.case,
             fd=sys.stdin.fileno(),
             output=channel,
+            task=args.task,
             timeout=args.timeout,
         )
         kind = "practice" if args.practice else "evaluation"
+        kind += "-2" if args.task == two.TASK else ""
         path = args.folder / f"{args.agent}.{kind}.json"
         path.write_text(json.dumps(body, indent=1, allow_nan=False) + "\n")
         print(report.markdown(body["policies"]))

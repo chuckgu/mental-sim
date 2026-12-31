@@ -11,6 +11,7 @@ from zipfile import ZipFile
 import cv2 as cv
 import numpy as np
 
+from drillbench.studio import laminotomy_two as two
 from drillbench.studio.directives import DIRECTIVES
 from drillbench.studio.laminotomy import PLAN, Case, Command, Motion, Report
 from scripts.research import laminotomy_policy as policy
@@ -69,7 +70,7 @@ class Repeating(unittest.TestCase):
             self.assertIn(label, dict(study.cases()))
             self.assertIn(name, study.policies())
         lines = [dict(case=c, policy=p, steps=c + p) for c, p in names]
-        table = dict(profile=dict(code="one"), episodes=lines)
+        table = dict(task=study.TASK, profile=dict(code="one"), episodes=lines)
         good = {f"{c}-{p}": c + p for c, p in names}
         self.assertEqual(repeat.compare(table, good), [])
         after = repeat.note(table, good, dict(code="two"))
@@ -82,6 +83,14 @@ class Repeating(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "whole sample"):
                 repeat.note(table, found, dict(code="two"))
 
+        # Version 2 is sampled at the same numbers under its own labels.
+        second = repeat.sample(dict(task=two.TASK))
+        self.assertEqual(second[0], "c02.2-careful")
+        for name in second:
+            self.assertIn(name.partition("-")[0], dict(study.cases(two.TASK)))
+        with self.assertRaisesRegex(ValueError, "whole sample"):
+            repeat.note(dict(table, task=two.TASK), good, dict(code="two"))
+
 
 class Collecting(unittest.TestCase):
     def test_a_policy_is_published_only_after_every_case(self):
@@ -91,13 +100,16 @@ class Collecting(unittest.TestCase):
             mock.patch.object(report, "episode", lambda record: record),
         ):
             folder = Path(folder)
+            profile = dict(task=study.TASK, code="one")
             for name in ("stop", "careful"):
                 for label in labels[: 17 if name == "careful" else 18]:
-                    body = dict(case=label, policy=name, profile=dict(code="one"))
+                    body = dict(case=label, policy=name, profile=profile)
                     (folder / f"{label}-{name}.json").write_text(json.dumps(body))
             lines, version = report.collect(folder, ["stop"])
             self.assertEqual([x["case"] for x in lines], labels)
-            self.assertEqual(version, dict(code="one"))
+            self.assertEqual(version, profile)
+            with self.assertRaises(FileNotFoundError):  # none of version 2 yet
+                report.collect(folder, ["stop"], two.TASK)
             for names in (["stop", "careful"], None):
                 with self.assertRaises(FileNotFoundError):
                     report.collect(folder, names)

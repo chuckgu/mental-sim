@@ -1,4 +1,4 @@
-"""Does the code at hand still compute the published episodes of l4-laminotomy/1?
+"""Does the code at hand still compute the published episodes of l4-laminotomy?
 
 The table keeps a digest of every command, measurement and signal, so an episode
 can be run again and compared bit for bit without the old record. With `--note`
@@ -12,7 +12,7 @@ import json
 from multiprocessing import get_context
 from pathlib import Path
 
-from drillbench.studio.evaluation import TABLE
+from drillbench.studio.evaluation import SETS
 
 from . import laminotomy_report as report
 from . import laminotomy_study as study
@@ -21,16 +21,21 @@ from . import laminotomy_study as study
 SAMPLE = ("c02-careful", "c10-careful", "c01-force")
 
 
+def sample(table):
+    tail = study.TASKS[table["task"]]
+    return [name.replace("-", tail + "-") for name in SAMPLE]
+
+
 def published(table):
     return {f"{x['case']}-{x['policy']}": x["steps"] for x in table["episodes"]}
 
 
-def again(name):
+def again(name, task):
     """The digest of an episode, computed with the code at hand."""
     label, _, policy = name.partition("-")
-    make = study.policies()[policy]
+    make = study.policies(task)[policy]
     # With a film every picture is drawn and enters the digest, as it did then.
-    done, _ = study.together(dict(study.cases())[label], {policy: make}, [])
+    done, _ = study.together(dict(study.cases(task))[label], {policy: make}, [])
     return report.steps(done[policy])
 
 
@@ -42,7 +47,7 @@ def compare(table, found):
 
 def note(table, found, version):
     """The table with this state of the code added, if the whole sample agrees."""
-    if set(SAMPLE) - set(found) or compare(table, found):
+    if set(sample(table)) - set(found) or compare(table, found):
         raise ValueError("Repeat the whole sample first, without a difference")
     old = [x for x in table.get("repeated", []) if x["profile"] != version]
     if version != table["profile"]:
@@ -53,17 +58,18 @@ def note(table, found, version):
 def main():
     p = ArgumentParser(description=__doc__)
     p.add_argument("episode", nargs="*", help="such as c02-careful")
-    p.add_argument("--table", type=Path, default=TABLE)
+    p.add_argument("--table", type=Path, default=SETS["evaluation"])
     p.add_argument("--workers", type=int, default=3)
     p.add_argument("--note", action="store_true", help="list this code in the table")
     args = p.parse_args()
     table = json.loads(args.table.read_text())
-    names = args.episode or list(SAMPLE)
+    names = args.episode or sample(table)
     if set(names) - set(published(table)):
         p.error("Choose episodes of the table")
-    version = study.profile()
+    task = table["task"]
+    version = study.profile(task)
     with ProcessPoolExecutor(args.workers, mp_context=get_context("spawn")) as pool:
-        found = dict(zip(names, pool.map(again, names)))
+        found = dict(zip(names, pool.map(again, names, [task] * len(names))))
     differ = compare(table, found)
     for name in names:
         print(name, "differs" if name in differ else "same")

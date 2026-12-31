@@ -1,8 +1,10 @@
-"""Main comparison for l4-laminotomy/1. Eighteen hidden cases, eleven policies.
+"""Main comparison for l4-laminotomy. Eighteen hidden cases, eleven policies.
 
 The cases are an L18 orthogonal array, so every level of every hidden factor
-meets every level of the others equally often. Policies that answer alike
-share one episode. A different command splits them, and whoever leaves starts
+meets every level of the others equally often. Version 2 keeps the cases of
+version 1 and adds the size of the powder and another net of struts for each, so
+the two can be compared case by case. Policies that answer alike share one
+episode. A different command splits them, and whoever leaves starts
 again from the beginning. A report moves nothing, so a policy that reports is
 scored on the spot and the others go on.
 """
@@ -19,15 +21,16 @@ from zipfile import ZipFile
 
 import cv2 as cv
 
-from drillbench.studio.laminotomy import TASK, Case, Laminotomy, Report
+from drillbench.studio import laminotomy_two as two
+from drillbench.studio.laminotomy import TASK, Case, Report
 from drillbench.studio.wound import Lesion
 
 from . import laminotomy_policy as policy
 from .wash_runner import digest
 
 L18 = """
-000000 001111 002222 010011 011122 012200 020102 021210 022021
-100221 101002 102110 110120 111201 112012 120212 121020 122101
+0000000 0011111 0022222 0100112 0111220 0122001 0201021 0212102 0220210
+1002211 1010022 1021100 1101202 1112010 1120121 1202120 1210201 1221012
 """.split()
 # No open vein, one that chamber pressure hides, and one that it cannot hold.
 DRY = Lesion(8.3, k=3.0e-5, vein=False)
@@ -38,25 +41,33 @@ LEVELS = (
     ("lesion", (DRY, Lesion(8.3), Lesion(49.1))),
     ("r_out", (0.061, 0.143, 0.463)),
     ("offset_ms", (0, 3, 6)),
+    ("powder", (two.FINER, 1.0, two.COARSER)),
 )
+TASKS = {TASK: "", two.TASK: ".2"}  # and what follows the number of a case
 
 
-def cases():
+def cases(task=TASK):
     for i, row in enumerate(L18, 1):
-        chosen = {name: v[int(d)] for (name, v), d in zip(LEVELS, row)}
-        yield f"c{i:02d}", Case(**chosen, seed=i)
+        chosen = {name: v[int(d)] for (name, v), d in zip(LEVELS, row, strict=True)}
+        label = f"c{i:02d}{TASKS[task]}"
+        if task == two.TASK:
+            yield label, two.Case(**chosen, net=i - 1, seed=i)
+        else:
+            del chosen["powder"]
+            yield label, Case(**chosen, seed=i)
 
 
-def policies():
+def policies(task=TASK):
     """Name to factory. Only the last one is told the hidden case."""
+    limits = policy.LIMITS[task]
     table = {
         "stop": lambda case: policy.Stop(),
         "plan": lambda case: policy.ByPlan(),
-        "force": lambda case: policy.ByForce(),
-        "careful": lambda case: policy.Careful(),
+        "force": lambda case: policy.ByForce(limits),
+        "careful": lambda case: policy.Careful((), limits),
     }
     for rule in policy.RULES:
-        table[f"no_{rule}"] = lambda case, rule=rule: policy.Careful((rule,))
+        table[f"no_{rule}"] = lambda case, rule=rule: policy.Careful((rule,), limits)
     table["oracle"] = policy.Oracle
     return table
 
@@ -67,7 +78,7 @@ def together(case, group, film=None, **settings):
     Returns the finished records and the names of those who must start again.
     `film` collects what the endoscope showed at every decision.
     """
-    env = Laminotomy(case, **settings)
+    env = two.begin(case, **settings)
     crew = {name: make(case) for name, make in group.items()}
     done, left = {}, {}
     notes = {name: [""] for name in crew}  # each policy's own words
@@ -130,15 +141,15 @@ def sources(start):
     return found
 
 
-def profile():
+def profile(task=TASK):
     """What a finished episode depends on. Unrelated new files do not count."""
     from drillbench.engine import wp
 
     files = sources(f"{__package__}.{Path(__file__).stem}")
     return dict(
-        task=TASK,
+        task=task,
         code=digest({k: sha256(v).hexdigest() for k, v in files.items()}),
-        limits=asdict(policy.Limits()),
+        limits=asdict(policy.LIMITS[task]),
         warp=wp.__version__,
         device=wp.get_device().name,
     )
@@ -186,7 +197,7 @@ def read(folder, label, name, version):
 
 def run(folder, label, case, version, names=None, filmed=False):
     """All missing policies of one hidden case."""
-    table = policies()
+    table = policies(version["task"])
     todo = [n for n in names or table if read(folder, label, n, version) is None]
     # Start with the policy that shares most of its path with others.
     todo.sort(key=lambda n: n not in ("careful", "no_release", "no_dura", "no_clear"))
@@ -213,13 +224,14 @@ def main():
     p = ArgumentParser(description=__doc__)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--workers", type=int, default=2)
+    p.add_argument("--task", choices=TASKS, default=TASK)
     p.add_argument("--case", nargs="*", help="labels such as c01, all by default")
     p.add_argument("--policy", nargs="*", choices=list(policies()), help="as above")
     p.add_argument("--film", action="store_true", help="keep the endoscope pictures")
     args = p.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    version = profile()
-    chosen = [(n, c) for n, c in cases() if not args.case or n in args.case]
+    version = profile(args.task)
+    chosen = [(n, c) for n, c in cases(args.task) if not args.case or n in args.case]
     spawn = get_context("spawn")
     with ProcessPoolExecutor(args.workers, mp_context=spawn) as pool:
         jobs = [

@@ -1,4 +1,4 @@
-"""Tables for l4-laminotomy/1 from the finished episodes.
+"""Tables for l4-laminotomy from the finished episodes.
 
 Every verdict and every instruction is judged again from the stored record.
 The published file holds one line of measurements per episode. Command
@@ -73,10 +73,10 @@ def episode(record):
     )
 
 
-def collect(folder, names=None):
+def collect(folder, names=None, task=TASK):
     """All episodes of these policies, which must come from one version of the code."""
     lines, versions = [], {}
-    for label, _ in study.cases():
+    for label, _ in study.cases(task):
         for name in names or study.policies():
             record = json.loads((folder / f"{label}-{name}.json").read_text())
             versions[digest(record["profile"])] = record["profile"]
@@ -154,6 +154,7 @@ def main():
     p = ArgumentParser(description=__doc__)
     p.add_argument("folder", type=Path)
     p.add_argument("--out", type=Path)
+    p.add_argument("--task", choices=study.TASKS, default=TASK)
     p.add_argument(
         "--policy",
         nargs="*",
@@ -161,14 +162,14 @@ def main():
         help="policies that met every case so far, all by default",
     )
     args = p.parse_args()
-    lines, version = collect(args.folder, args.policy)
+    lines, version = collect(args.folder, args.policy, args.task)
     table = summarise(lines)
     if args.out:
         body = dict(
-            task=TASK,
+            task=args.task,
             plan=asdict(PLAN),
             profile=version,
-            cases={label: asdict(case) for label, case in study.cases()},
+            cases={label: asdict(case) for label, case in study.cases(args.task)},
             policies=table,
             episodes=lines,
         )

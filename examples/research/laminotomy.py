@@ -1,4 +1,4 @@
-"""An outside policy for l4-laminotomy/1. Needs Python 3.10 and nothing else.
+"""An outside policy for l4-laminotomy. Needs Python 3.10 and nothing else.
 
 It feels the bone, cuts in layers and stops when the resistance is gone. It never
 looks at the picture, so it cannot tell ligament from dura. Replace `steps`.
@@ -12,6 +12,9 @@ from pathlib import Path
 import subprocess
 
 FORMAT = "drillbench.laminotomy-stream/1"
+# How much of the resistance is left once the burr is through. The two versions
+# cut the bone by different laws, and a real drill needs a value of its own.
+THROUGH = {"l4-laminotomy/1": 0.45, "l4-laminotomy/2": 0.57}
 
 
 def connect(command, start):
@@ -66,6 +69,7 @@ class ByForce:
 
     def __init__(self, hello):
         self.plan = hello["plan"]
+        self.through = THROUGH[hello["task"]]
         # Suction beside the groove, inflow and reservoir as at the start.
         water = dict(mouth_mm=[1.75, -2.43, 0.8], valve=True, vacuum_mmhg=-80.0)
         self.water = {**hello["water"], **water}
@@ -112,7 +116,7 @@ class ByForce:
                 yield command
                 loads.append(self.load())
             mean = sum(loads) / max(1, len(loads))
-            if depth > floor and mean < 0.45 * hardest:
+            if depth > floor and mean < self.through * hardest:
                 break
             hardest = max(hardest, mean) if depth > floor else 0.0
             a, b = b, a
@@ -128,11 +132,12 @@ def main():
     p.add_argument("--agent", default="example-force")
     p.add_argument("--folder", type=Path, required=True)
     p.add_argument("--studio", type=Path, default=root / "studio")
+    p.add_argument("--task", default="l4-laminotomy/1")
     p.add_argument("--practice", action="store_true")
     p.add_argument("--case", nargs="*", default=[])
     args = p.parse_args()
     command = [args.studio, "laminotomy", "--agent", args.agent]
-    command += ["--folder", args.folder.resolve()]
+    command += ["--folder", args.folder.resolve(), "--task", args.task]
     if args.practice:
         command += ["--practice"]
     if args.case:

@@ -1,4 +1,4 @@
-"""Reference policies for l4-laminotomy/1. They receive what every participant does.
+"""Reference policies for l4-laminotomy. They receive what every participant does.
 
 `Careful` follows the six instructions in `directives.py`. Each can be left
 out to see what it is worth. The others leave out more, and one is told the
@@ -12,11 +12,12 @@ import cv2 as cv
 import numpy as np
 
 from drillbench.scope.material import CAM
+from drillbench.studio import laminotomy_two as two
 from drillbench.studio.current import SHAFT
 from drillbench.studio.directives import DIRECTIVES
 from drillbench.studio.eye import WIDTH, inside, pixel
 from drillbench.studio.lamina import TOP
-from drillbench.studio.laminotomy import PLAN, Command, Motion, Report
+from drillbench.studio.laminotomy import PLAN, TASK, Command, Motion, Report
 from drillbench.studio.occult import Control
 
 RULES = tuple(DIRECTIVES)
@@ -55,6 +56,11 @@ class Limits:
     share: float = 0.30  # of the floor that must be yellow
     dry: float = 0.53  # covered share of the groove after pressure release
     wet: float = 0.76
+
+
+# The versions cut bone by different laws, and `open` and `wide` lie halfway
+# between the layers that must be told apart. See laminotomy_limits.py.
+LIMITS = {TASK: Limits(), two.TASK: Limits(open=0.91, wide=0.57)}
 
 
 def _patch(along, half, z):

@@ -1,4 +1,4 @@
-"""Finished l4-laminotomy/1 episodes for the evaluation page. Read only.
+"""Finished l4-laminotomy episodes for the evaluation page. Read only.
 
 The published table holds one line per episode. Records and endoscope pictures
 stay on the computer that computed them. Without them the page still shows the
@@ -16,9 +16,14 @@ from ..atlas import BASE
 from .catalog import Missing
 from .directives import DIRECTIVES, LIFT_MM, check
 
-TABLE = BASE / "benchmarks/laminotomy.json"
 FOLDER = BASE / "runs/laminotomy"
-KINDS = ("evaluation", "practice")
+# Sets of cases in the order of the page, with the published table if there is one.
+SETS = {
+    "evaluation-2": BASE / "benchmarks/laminotomy-2.json",
+    "evaluation": BASE / "benchmarks/laminotomy.json",
+    "practice-2": None,
+    "practice": None,
+}
 NAME = re.compile(r"[a-z0-9][a-z0-9._-]{0,39}")
 RADIUS_MM = 1.65
 
@@ -109,21 +114,22 @@ def lit(folder, case, policy):
 
 
 class Evaluation:
-    def __init__(self, folder=None, table=TABLE):
+    def __init__(self, folder=None, published=SETS):
         self.folder = Path(folder or FOLDER)
-        self.table = Path(table)
+        self.published = published
 
     def _own(self, kind):
         """Tables that `./studio laminotomy` left beside the recordings."""
         return [load(path) for path in sorted(self.folder.glob(f"*.{kind}.json"))]
 
     def _tables(self, kind):
-        public = kind == "evaluation" and self.table.is_file()
-        return ([load(self.table)] if public else []) + self._own(kind)
+        table = self.published.get(kind)
+        public = [load(table)] if table and table.is_file() else []
+        return public + self._own(kind)
 
     def sets(self):
         """The kinds of cases that have a table here."""
-        return [k for k in KINDS if self._tables(k)]
+        return [k for k in SETS if self._tables(k)]
 
     def board(self, kind=None):
         """The published table with the policies of this computer beside it.
@@ -159,7 +165,7 @@ class Evaluation:
         )
 
     def _record(self, case, policy):
-        tables = [t for k in KINDS for t in self._tables(k)]
+        tables = [t for k in SETS for t in self._tables(k)]
         lines = {(x["case"], x["policy"]): x for t in tables for x in t["episodes"]}
         line = lines.get((case, policy))
         if line is None or not (NAME.fullmatch(case) and NAME.fullmatch(policy)):

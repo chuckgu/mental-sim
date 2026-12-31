@@ -1,4 +1,4 @@
-"""JSON Lines transport for an outside policy on l4-laminotomy/1.
+"""JSON Lines transport for an outside policy on l4-laminotomy.
 
 Runs no client code. The world waits for every answer. The policy receives the
 fields of `Observation` and nothing else, and from its own process it cannot
@@ -90,7 +90,7 @@ def answer(line, expected):
         raise ValueError(f"Invalid policy reply for id {expected}: {fault}") from None
 
 
-def session(cases, make, keep, *, fd, output, timeout=60.0):
+def session(cases, make, keep, *, fd, output, task=TASK, timeout=60.0):
     """Play labelled hidden cases with one policy on the other end of the pipe.
 
     `make(case)` starts an episode and `keep(label, case, body, film)` stores a
@@ -113,7 +113,7 @@ def session(cases, make, keep, *, fd, output, timeout=60.0):
     emit(
         "hello",
         format=FORMAT,
-        task=TASK,
+        task=task,
         episodes=len(cases),
         hz=10,
         timeout_s=timeout,

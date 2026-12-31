@@ -98,7 +98,11 @@ def results(folder):
     line = dict(case="c01", record="a" * 16)
     lines = [dict(line, policy=p) for p in ("careful", "force")]
     write(folder / "table.json", lines)
-    return body, Evaluation(folder, folder / "table.json")
+    return body, serving(folder)
+
+
+def serving(folder):
+    return Evaluation(folder, dict(evaluation=folder / "table.json"))
 
 
 def write(path, lines, code="one"):
@@ -145,7 +149,7 @@ class Folder(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "not the one in the table"):
                 e.episode("c01", "careful")
             with self.assertRaises(Missing):
-                Evaluation(folder, folder / "none.json").board()
+                Evaluation(folder, dict(evaluation=folder / "none.json")).board()
 
     def test_own_policies_stand_beside_the_published_ones(self):
         with TemporaryDirectory() as name:
@@ -188,6 +192,23 @@ class Folder(unittest.TestCase):
             self.assertEqual(e.sets(), [])
             with self.assertRaises(Missing):
                 e.board()
+
+    def test_the_newest_version_of_the_task_opens_first(self):
+        with TemporaryDirectory() as name:
+            folder = Path(name)
+            body, e = results(folder)
+            (folder / "c01.2-careful.json").write_text(
+                json.dumps(dict(body, case="c01.2", checksum="d" * 64))
+            )
+            line = dict(case="c01.2", policy="careful", record="d" * 16)
+            write(folder / "second.json", [line], code="two")
+            e.published = {**e.published, "evaluation-2": folder / "second.json"}
+            self.assertEqual(e.sets(), ["evaluation-2", "evaluation"])
+            self.assertEqual(list(e.board()["cases"]), ["c01.2"])
+            self.assertEqual(list(e.board("evaluation")["cases"]), ["c01"])
+            # One folder holds the records of both.
+            for case in ("c01", "c01.2"):
+                self.assertEqual(e.episode(case, "careful")["case"], case)
 
     def test_the_page_reads_them_over_http(self):
         from drillbench.studio.serve import Server, Service, StudioHTTP
