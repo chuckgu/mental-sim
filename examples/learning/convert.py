@@ -156,6 +156,9 @@ def export(src, dst):
         result = verify(src, root)
         # Keep provenance out of model features. The library owns the whole dataset layout.
         proof = dict(
+            task=spec["task"],
+            policy=spec["policy"],
+            key=spec["key"],
             manifest_sha256=records.hash_file(src / "manifest.json"),
             episodes=[
                 records.hash_file(records.episode(src, k)) for k in spec["episodes"]

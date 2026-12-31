@@ -66,7 +66,7 @@ def sample(root, episodes=2, steps=4):
                     0, 256, (360, 360, 3), dtype=np.uint8
                 )
                 add(
-                    observation(i),
+                    dict(observation(i), height_cm=50.0 + i / 2 + k),
                     REPORT if i == steps - 1 else motion(i),
                     cv2.imencode(".png", image)[1].tobytes(),
                 )

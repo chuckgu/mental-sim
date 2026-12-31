@@ -1,0 +1,93 @@
+"""CPU integration checks for ACT. Only generated test frames, no network access."""
+
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import base64
+import json
+import unittest
+
+import cv2
+import numpy as np
+import torch
+
+from . import act
+from . import features as f
+from .convert import export
+from .test_dataset import sample, observation
+
+
+class Training(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        torch.set_num_threads(2)
+        tmp = TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.root = Path(tmp.name)
+        cls.dataset = cls.root / "v3"
+        sample(cls.root / "raw", episodes=3, steps=5)
+        export(cls.root / "raw", cls.dataset)
+
+    def test_no_actions_or_statistics_from_outside_the_prefix(self):
+        data = act.Prefix(self.dataset, 2, chunk=4)
+        self.assertEqual(len(data), 10)
+        self.assertEqual(int(data[4]["action_is_pad"].sum()), 3)
+        self.assertEqual(int(data[5]["action_is_pad"].sum()), 0)
+        self.assertEqual(int(data[-1]["action_is_pad"].sum()), 3)
+        self.assertEqual(data[0][f.CAMERA].shape, (3, 360, 360))
+        self.assertEqual(data[0][f.STATE].shape, (411,))
+        self.assertEqual(data[0][f.ACTION].shape, (4, 21))
+        raw = np.stack(
+            [
+                f.state(dict(observation(i), height_cm=50.0 + i / 2 + k))
+                for k in range(2)
+                for i in range(5)
+            ]
+        )
+        np.testing.assert_allclose(
+            data.stats[f.STATE]["mean"], raw.mean(axis=0), rtol=1e-6, atol=1e-7
+        )
+        with self.assertRaises(ValueError):
+            act.Prefix(self.dataset, 4, chunk=4)
+
+    def test_offline_act_one_step_and_reload(self):
+        target = self.root / "model"
+        result = act.fit(
+            self.dataset,
+            target,
+            episodes=2,
+            steps=1,
+            batch_size=2,
+            device="cpu",
+            pretrained=False,
+        )
+        self.assertTrue(np.isfinite(result["last_loss"]))
+        self.assertEqual(result["frames"], 10)
+        self.assertEqual(result["n_obs_steps"], 1)
+        self.assertEqual(result["decisions"]["report"], 2)
+        self.assertEqual(result["decisions"]["handoff"], 2)
+        self.assertEqual(result["decisions"]["both_closed"], 0)
+        self.assertEqual(result["decisions"]["mouth_below_surface"], 0)
+        self.assertEqual(result["decisions"]["dura"], 2)
+        actor = act.TeacherClone(target, "cpu")
+        self.assertFalse(actor.policy.training)
+        self.assertFalse(actor.policy.config.push_to_hub)
+        self.assertEqual(actor.policy.config.n_obs_steps, 1)
+        self.assertEqual(actor.policy.config.chunk_size, 100)
+        self.assertEqual(actor.policy.config.n_action_steps, 1)
+        img = cv2.imencode(".png", np.zeros((360, 360, 3), np.uint8))[1]
+        obs = dict(observation(), rgb_png=base64.b64encode(img).decode())
+        a = actor(obs)
+        actor.reset()
+        self.assertEqual(a, actor(obs))
+        self.assertTrue(np.all(np.isfinite(f.action(a))))
+        self.assertNotIn("verdict", json.dumps(a))
+        with self.assertRaises(FileExistsError):
+            act.fit(
+                self.dataset,
+                target,
+                episodes=2,
+                steps=1,
+                batch_size=2,
+                device="cpu",
+                pretrained=False,
+            )
