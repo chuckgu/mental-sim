@@ -8375,5 +8375,31 @@
    "record": "57ff0cc3d1c835a1",
    "steps": "863142f5f0b3da05"
   }
+ ],
+ "repeated": [
+  {
+   "profile": {
+    "task": "l4-laminotomy/1",
+    "code": "81e812686aea5da027ab9554ae403cbd2421814e7e33d422189dac2155f356f1",
+    "limits": {
+     "clear": 0.6,
+     "film": 0.14,
+     "open": 0.8,
+     "wide": 0.45,
+     "covered": 1.0,
+     "yellow": 0.3,
+     "share": 0.3,
+     "dry": 0.53,
+     "wet": 0.76
+    },
+    "warp": "1.13.0",
+    "device": "NVIDIA GB10"
+   },
+   "episodes": [
+    "c01-force",
+    "c02-careful",
+    "c10-careful"
+   ]
+  }
  ]
 }
