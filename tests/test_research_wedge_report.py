@@ -281,3 +281,62 @@ class ApproachGeometry(TestCase):
             np.testing.assert_allclose(a["entry_xy_mm"], (x, 0.0), atol=1e-12)
             self.assertAlmostEqual(a["entry_shift_xy_mm"], abs(x))
             self.assertAlmostEqual(np.linalg.norm(a["axis_rsp"]), 1.0)
+
+
+class HeightReceipts(TestCase):
+    def test_previously_accepted_approach_and_binary_verdict_are_both_checked(self):
+        from scripts.research.wedge_study import _write, targets, extended_input
+
+        j = Job("offset", "004-L4-R", "along", Wedge(net=2))
+        r = Recorder(Mount(j.sample))
+        r.append(
+            np.array([[0, 0, -4.4], [0, 0, -4.6]]),
+            np.array([0.002, 0.004]),
+            np.array([0.20, 8.0]),
+        )
+        x = r.read()
+        entry = {**r.finish(), "trace": fingerprint(x), "reason": "planned"}
+        cfg = dict(job=asdict(j), seed=j.seed, physics=stamp())
+        plan = dict(input=cfg, angle_deg=0.0, results=dict(along=entry))
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "access").mkdir()
+            from scripts.research.wedge_study import curve_path
+            from scripts.research.wedge_access import STRUCTURES
+
+            np.savez(curve_path(root, j), **{k: np.zeros((0, 3)) for k in STRUCTURES})
+            _write(root, j, plan, dict(along=x))
+            tail = dict(
+                input=extended_input(cfg, j),
+                angle_deg=0.0,
+                parent="unrelated",
+                results={
+                    k: dict(entry, checks=[], wait_s=0.0, total_s=0.004, reset_mm=None)
+                    for k in targets(j)
+                },
+            )
+
+            def write():
+                _write(root / "height", j, tail, {k: x for k in targets(j)})
+
+            write()
+            self.assertRaisesRegex(ValueError, "parent", audit, root, j)
+            tail["parent"] = entry["trace"]
+            write()
+            out = audit(root, j)
+            self.assertEqual(set(out["results"]), {"along"} | targets(j))
+            self.assertTrue(out["results"]["anchor"]["monitor"])
+            self.assertFalse(out["results"]["inspect02"]["monitor"])
+            tail["results"]["inspect02"]["total_s"] = 7.0
+            write()
+            self.assertRaisesRegex(ValueError, "clock", audit, root, j)
+
+    def test_charged_time_missed_alarm_and_silent_fallback(self):
+        a, b, c = trial(), trial(), trial(0.71, 4)
+        for x, t, cal in ((a, 0.0, None), (b, 5.4, 0.1), (c, 6.3, 0.5)):
+            x.update(reset_mm=cal, total_s=t + x["elapsed_s"])
+        result = assess([a, b, c])
+        self.assertAlmostEqual(result["median_total_s"], 7.4)
+        self.assertEqual(result["resets"], 2)
+        self.assertEqual(result["joint"], 2)
+        self.assertEqual(result["hit_short"], 1)
