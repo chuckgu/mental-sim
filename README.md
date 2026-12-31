@@ -1,109 +1,107 @@
-# DrillBench Studio · mental-sim
+# DrillBench Studio
 
-A local research workbench for testing robot actions on an L4 spine fixture. A torque-driven six-joint arm, voxel removal, synthetic soft tissue, tracer transport and endoscope rendering share one simulated state. Use the same projects in Python and the browser.
+**A simulator and benchmark for robots that operate on the spine.** A policy sees through the endoscope, feels the forces of the arm and commands the burr, the suction tube and the water. Bone goes where the burr meets it. Powder and blood cloud the view. A referee that knows the hidden anatomy checks the outcome and every safety instruction.
 
-척추 로봇 연구용 시뮬레이터입니다. VerSe CT 12개에서 로봇 배치와 공구 형상을 바꾸고, 절삭·회수·탐침의 결과를 재현합니다. 같은 시점에서 다른 행동으로 분기하고 위치 오차와 명령 지연을 바꿔 실패를 비교할 수 있습니다.
+[한국어](README.ko.md) · [First run in the browser](docs/product/research/TOUR.md) · [Test your policy](#test-your-policy) · [What is simulated](#what-is-simulated) · [Known errors](docs/product/research/NUMERICS.md)
 
-[첫 실험 화면 안내](docs/product/research/TOUR.md) · [View the public baseline leaderboard](benchmarks/README.md) · [Inputs and outputs](docs/product/research/WORKFLOWS.md) · [Validation](docs/product/research/NUMERICS.md) · [0.16.0 release checks](docs/product/research/V016.md)
+![Two policies open the same lamina. The page shows what each one saw, how deep it was and which instructions it broke](docs/product/research/images/evaluation.jpg)
 
-For an interactive preview, download [the single-file precision leaderboard](benchmarks/precision.html) and open it locally. It contains only the public reference results. No Python, CT download or server is needed to inspect it.
+> **Research use only.** Forces, flow, bleeding and tissue response have no clinical calibration. The software plans no operation and drives no hardware.
 
-**Research use only.** Model forces, thermal response, flow and tissue deformation have no clinical calibration. No hardware interface, patient-specific planning or medical use is provided. The public tracks measure replay on known cases.
+## Install
 
-[![Live L4 playback with the robot tool, endoscope, CT section and reaction trace](docs/product/research/images/spine.png)](docs/product/research/TOUR.md)
-
-*Studio screen capture. Adapted VerSe 2020 spine under CC BY-SA 4.0 and MuJoCo Menagerie UR5e. See [sources and changes](NOTICE.md).*
-
-[합성 출혈 · 밸브 닫힘](http://127.0.0.1:8780/?lab=milling&preset=wet-sweep-closed) · [같은 절삭 · −80 mmHg](http://127.0.0.1:8780/?lab=milling&preset=wet-sweep-bleed) · [압력과 출혈 실험](docs/product/research/PERFUSION.md) · Studio에서 같은 시편의 공간 압력, 흡입 유량, 출혈량과 시야 변화를 대조합니다. 압력 눈금은 연구용 설정입니다.
-
-[홈 안 석션 재생](http://127.0.0.1:8780/?lab=milling&preset=wet-sweep-inside) · [좁은 진입 재생](http://127.0.0.1:8780/?lab=milling&preset=wet-narrow-inside) · [측정 방법](docs/product/research/LAVAGE.md) · Studio를 시작한 뒤 열면 합성 후궁에서 절삭, 버 후퇴, 세척, 석션을 볼 수 있습니다. 처음 열 때 물과 입자를 계산합니다.
-
-[M1 후궁 쓸기 실험](docs/product/research/LAMINA.md) · [Studio에서 재생](http://127.0.0.1:8780/?lab=milling) · `./studio mill --out lamina.npz`로 가상 후궁 시편의 절삭력, 관통 시점과 입자별 방출 조건을 기록합니다. 기존 순위에는 포함되지 않습니다.
-
-## Local setup
-
-The initial test platform is Ubuntu 24.04 on ARM64, CPython 3.12, a C++17 compiler, curl and a Chromium browser with WebGL. GPU rendering uses Warp when CUDA is available. Public CT files are provisioned separately. Consult [data and dependency notices](NOTICE.md) first.
+Ubuntu 24.04, CPython 3.12, a C++17 compiler, curl and a Chromium browser with WebGL. Water, powder and blood need an NVIDIA GPU.
 
 ```bash
 git clone https://github.com/chuckgu/mental-sim.git
 cd mental-sim
 ./studio setup --track quick
-./studio challenge --track quick --out submission.json
-./studio score submission.json --out results.json
 ./studio serve
 ```
 
-Open [Studio](http://127.0.0.1:8780/) or the [local leaderboard](http://127.0.0.1:8780/#leaderboard). Setup creates an isolated `.studio-env`, checks binary dependencies, builds public fixtures, compiles the numerical kernel and renders a frame. Select a CPython 3.12 interpreter with `STUDIO_PYTHON`. The [dependency lock](release/research/linux-cp312.lock) includes x86-64 wheels. [Cross-host measurements](docs/product/research/PORTABILITY.md) use x86-64 emulation. Run strict reference checks and publish rankings on the validated ARM64 configuration.
+Open [Studio](http://127.0.0.1:8780/). It answers on this computer only. Everything is installed into `.studio-env` inside the folder.
 
-The quick setup provisions two public fixtures for the simulator, four-trial benchmark and local standings. To enable all twelve fixtures and both 24-trial tracks, stop the server, run `./studio prepare` and restart it. Use `./studio setup` without options for a full installation.
+## Test your policy
 
-설치 후 **리더보드 → 보기**에서 예제 정책의 실행을 열어 보세요. **시험대**에서 공구·배치를 바꾸고, 재생 시점의 센서와 절삭 결과를 내보낼 수 있습니다. [입출력과 벤치마크 안내](docs/product/research/WORKFLOWS.md)에서 실제 파일 형식, 점수, 기록 복구 방법을 확인하세요.
+### Open a lamina and decide
 
-The server is loopback-only. `DRILLBENCH_WORKSPACE` or `--workspace` selects a separate local catalogue. No user files are published by the CLI.
+The policy has a planned line and a planned thickness. It is not told that the bone may lie up to 0.9 mm higher or lower, whether ligament or dura lies behind it, or that a vein may bleed only once the water pressure is gone. With ligament it opens 8 mm² and reports the bleeding. With dura it stops and hands over.
 
-For an isolated evaluation machine, follow the [offline kit instructions](docs/product/research/OFFLINE.md). Kits are built locally from a reviewed commit, checked wheels and public derived fixtures.
-
-## Policy example
-
-```python
-import json
-from pathlib import Path
-from drillbench.studio.sdk import make_entry, example_policy
-
-entry = make_entry("quick", "example-v1", example_policy)
-Path("submission.json").write_text(json.dumps(entry))
-```
-
-Start with [examples/policy.py](examples/policy.py). Use **Leaderboard → Submit actions** to recompute the entry. The quick protocol contains four trials on two CTs. The stress protocol contains 24 trials on four other CTs. Precision uses the same 24 inputs and additionally checks the tool envelope and guarded contact at 500 Hz. Each entry is a fixed sequence of 105 requests per trial. Server-side scoring never runs arbitrary participant code. An action replay cannot establish whether a participant used privileged information.
-
-### Use a separate model environment
-
-The [standard-library client](examples/research/client.py) launches the local simulator as a separate process. Replace `decide(obs)` with your own controller. [JSON Lines reference](docs/product/research/STREAM.md) covers timing, optional RGB frames, output hashes and single-case projects.
+|Every 0.1 s it receives|It commands|
+|---|---|
+|the endoscope picture, 360 × 360|burr position, speed and rpm|
+|pose, forces and motor power of the arm, 50 samples|suction position, vacuum and valve|
+|the water settings|water height and inflow|
 
 ```bash
-python3 examples/research/client.py --track quick --agent lab-v1 --out lab.json --receipt log.json
-./studio score lab.json
-python3 examples/research/client.py --case 005 --lag-ms 100 --rgb-every 5 --out local-run.json
-```
-
-A policy that sees and feels can take the closed-loop task instead. It receives the endoscope picture and the forces of the arm ten times a second, commands the burr, the suction tube and the water, and decides whether to go on or hand over. The [second client](examples/research/laminotomy.py) uses only the standard library. [Messages, ten practice cases and what is scored](docs/product/research/LAMINOTOMY.md)
-
-```bash
+# An example that cuts by force alone, on one of ten practice cases
 python3 examples/research/laminotomy.py --folder .build/mine --practice --case p05
+
+# The eighteen evaluation cases, once your policy is ready
+python3 examples/research/laminotomy.py --folder .build/mine --agent lab-v1
+
+# Replay it beside the reference policies
 ./studio serve --evaluation .build/mine
 ```
 
-Use the quick track to test integration. The same demonstration policy passed 4/4 quick trials and 2/24 precision trials. Evaluate the conditions and failure traces alongside the overall score.
+Your policy runs in its own process and exchanges JSON lines, so any language and any model environment will do. [Task, message format and scoring](docs/product/research/LAMINOTOMY.md)
 
-## Run an evaluation event
+Each reference policy met the eighteen hidden cases once.
 
-```bash
-./studio rank --track quick --out event submission.json
-./studio verify-ranking event
-```
+|Policy|Decides by|Success|Harm|Not finished|Median time|
+|---|---|---:|---:|---:|---:|
+|`careful`|picture, force and six safety instructions|14|0|4|60 s|
+|`force`|the force on the burr|3|15|0|32 s|
+|`plan`|the planned height and thickness|2|12|4|24 s|
+|`oracle`|the hidden case, told in advance|18|0|0|24 s|
 
-Pass multiple action files after the output path to compare teams. The command recomputes all reference and submitted actions. Share `event/index.html` for offline browsing or keep the whole folder to reproduce the ranking. The folder includes entrant names and submitted actions. [운영자용 안내](docs/product/research/RANKING.md)
+Harm means that the burr touched tissue, that dura was taken for ligament and widened over, or that a wound still bleeding was reported dry. The four cases that `careful` left unfinished all bled heavily. The specimens are synthetic and there are only eighteen, so zero harm does not mean safe. [What happens without each instruction](docs/product/research/LAMINOTOMY.md#결과)
 
-## What is included
+### Remove a lesion from CT anatomy
 
-- The Studio runtime, browser client, Python policy interface and reproducible baseline results. [Import aligned CT and labels locally](docs/product/research/WORKFLOWS.md#5-자체-ct와-분할을-로컬에서-사용하기) or [compare both import routes across 12 CTs](benchmarks/reimport.json).
-- Public source manifests and a builder for the CT fixtures. The repository contains no raw CT scans, real surgical footage, trained model weights or user workspaces.
-- [RGB-D reader and point clouds](docs/product/research/RGBD.md) load exported sequences with NumPy and OpenCV. Compare depth and labels with independent CPU ray intersections.
-- [Material fitting](docs/product/research/CALIBRATION.md) takes aligned measurement CSVs and fixed command tapes. The included example uses only synthetic observations.
-- [Matched controls](docs/product/research/RESPONSE.md) show the cut face, remaining target samples, synthetic tracer and heat at the measured tool plane. A no-heat branch preserves tool motion and rinse requests.
-- [Retraction tests](docs/product/research/INTERVENTION.md) show what happens between the decision and the actual motion. Reproduce 232 paired comparisons of missed events, unnecessary triggers and loss of task completion under delay and registration error.
-- [Inspect any 2 ms state](docs/product/research/ROBUSTNESS.md) with the simulated endoscope, CT section and coordinates of individual overlaps. In a 408-trial sweep, 42 starts were blocked. Of 16 runs with overlaps, two showed none at the 100 ms decision boundaries.
-- [Compare off-axis contact forces](docs/product/research/CONTACT.md) using the [quick CT 005 project](examples/research/shaft-005.json). The experimental response applies a force and moment to the robot. Published benchmark physics and scores stay fixed.
-- [Numerical controls and known errors](docs/product/research/NUMERICS.md) cover geometry, force, time refinement and 500 Hz replay. In 24 targeted runs the cutter passed the reference plane even though no out-of-bounds voxel was removed.
-- [Product plan](docs/product/research/PLAN.md) with validation work remaining. Cosmos-H Transfer remains a future optional visual comparison channel. The current optical path renders the simulation directly.
+These tracks replay a fixed list of 105 actions per trial on spines from public CT scans.
 
-## Developer checks
-
-Run these after a full setup. See [browser acceptance](docs/product/research/ACCEPTANCE.md) for the Chromium checks.
+|Track|Trials|Adds|
+|---|---|---|
+|`quick`|4 on two CTs|a first check of your files|
+|`stress`|24 on four CTs|registration error and command delay|
+|`precision`|the same 24|the tool envelope and guarded contact at 500 Hz|
 
 ```bash
-.studio-env/bin/python -m unittest discover -s tests -v
-./studio verify --workers 4
+./studio challenge --track quick --out submission.json
+./studio score submission.json --out results.json
 ```
 
-Do not commit recordings, credentials, patient information or exported workspaces. See [NOTICE.md](NOTICE.md) for attribution and reuse boundaries.
+[Published results](benchmarks/README.md) · [Write a policy](examples/policy.py) · [Run it in a separate environment](docs/product/research/STREAM.md) · [Compare several teams](docs/product/research/RANKING.md)
+
+## What is simulated
+
+|Part|Model|Checked against|
+|---|---|---|
+|Robot|UR5e driven by joint torques, 2 ms steps|[exact shapes, volumes and forces](docs/product/research/NUMERICS.md)|
+|Bone|force, torque and heat from what each flute removes; version 2 cuts spongy bone strut by strut; thin plates break|[14 measured conditions on human temporal bone](docs/product/research/MILLING-2.md): 8 % error with one left out, 10 % when the tool angle changes. Version 1, which the tasks use, has 6 % and 33 %|
+|Water and powder|3-D flow on a 1/3 mm grid; grains with drag, settling and crowding; a moving suction tube|[volume and mineral balance, finer grids and time steps](docs/product/research/WATER.md). How fast a narrow trough clears [still changes with the grid](docs/product/research/LAVAGE.md), so suction positions are not ranked|
+|Pressure and bleeding|supply, portal and suction form one circuit; a vein bleeds when its pressure exceeds the space|[circuit solutions and blood balance](docs/product/research/PERFUSION.md)|
+|Endoscope picture|light through powder and blood by colour channel; replays add the lamp around the lens and what steel mirrors|[the paths of the same rays](docs/product/research/WATER.md), [what is computed and what is assumed](docs/product/research/ENDOSCOPE.md)|
+|Soft tissue|springs fitted to a tetrahedral reference, lifted and pressed by suction|[the reference under loads that were not fitted](docs/product/research/TRACTION.md)|
+|Drill heat|heat of cutting shared by bone, chips and water, computed beside the tasks|[energy balance and finer grids](docs/product/research/DRILL_HEAT.md). It answers how soon the burr must stop once the water fails|
+|Coagulation|in development|[what the first source got wrong](docs/product/research/RF.md)|
+
+Assumed values are marked as such in each document. [What comes next](docs/product/research/PLAN.md)
+
+## More ways to use it
+
+- [Change the rig](docs/product/research/WORKFLOWS.md): place the robot, choose a burr, branch from any moment and compare.
+- [Import your own CT and labels](docs/product/research/WORKFLOWS.md#5-자체-ct와-분할을-로컬에서-사용하기). They stay on your computer.
+- [Export colour, depth and labels](docs/product/research/RGBD.md) for training.
+- [Fit material values](docs/product/research/CALIBRATION.md) to your own measurements.
+- [Install without internet](docs/product/research/OFFLINE.md).
+
+## Setup details
+
+- `./studio setup` without options installs all twelve CT fixtures. After a quick setup, stop the server, run `./studio prepare` and start it again.
+- `STUDIO_PYTHON` selects another CPython 3.12. `--workspace` or `DRILLBENCH_WORKSPACE` selects where projects are kept.
+- Reference results were computed on ARM64. The [lock file](release/research/linux-cp312.lock) also has x86-64 wheels. [Differences between the two](docs/product/research/PORTABILITY.md)
+- Developers run `.studio-env/bin/python -m unittest discover -s tests -v` and `./studio verify --workers 4` after a full setup. [Browser checks](docs/product/research/ACCEPTANCE.md)
+
+The repository holds no raw CT, no surgical footage and no patient data. Do not commit recordings, credentials or exported workspaces. [Sources and reuse](NOTICE.md)

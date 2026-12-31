@@ -1,0 +1,107 @@
+# DrillBench Studio
+
+**척추를 수술하는 로봇을 위한 시뮬레이터이자 벤치마크입니다.** 정책은 내시경으로 보고, 팔에 걸리는 힘을 느끼고, 버와 흡인관과 물을 움직입니다. 버가 닿은 뼈가 깎이고, 뼛가루와 피가 시야를 가립니다. 숨은 해부 구조를 아는 심판이 결과와 안전 지시를 하나씩 확인합니다.
+
+[English](README.md) · [브라우저에서 처음 써 보기](docs/product/research/TOUR.md) · [내 정책 시험하기](#내-정책-시험하기) · [무엇을 계산하나](#무엇을-계산하나) · [알려진 오차](docs/product/research/NUMERICS.md)
+
+![두 정책이 같은 후궁을 연다. 각자 본 화면, 깊이, 어긴 지시를 나란히 보여 준다](docs/product/research/images/evaluation.ko.jpg)
+
+> **연구용입니다.** 힘, 물, 출혈, 조직 반응을 임상 자료로 보정하지 않았습니다. 수술 계획을 세우거나 장비를 움직이는 기능은 없습니다.
+
+## 설치
+
+Ubuntu 24.04, CPython 3.12, C++17 컴파일러, curl, WebGL을 쓰는 Chromium 계열 브라우저가 필요합니다. 물과 가루, 피를 계산하려면 NVIDIA GPU가 있어야 합니다.
+
+```bash
+git clone https://github.com/chuckgu/mental-sim.git
+cd mental-sim
+./studio setup --track quick
+./studio serve
+```
+
+[Studio](http://127.0.0.1:8780/)를 엽니다. 이 컴퓨터에서만 열립니다. 필요한 것은 모두 폴더 안의 `.studio-env`에 설치됩니다.
+
+## 내 정책 시험하기
+
+### 후궁을 열고 판단하기
+
+정책은 계획선과 계획 두께를 받습니다. 뼈가 계획보다 최대 0.9 mm 높거나 낮다는 것, 바로 뒤가 황색인대인지 경막인지, 물 압력이 사라져야 나타나는 출혈이 있는지는 모릅니다. 인대면 8 mm² 이상 열고 출혈을 보고합니다. 경막이면 멈추고 사람에게 넘깁니다.
+
+|0.1초마다 받는 것|지령|
+|---|---|
+|내시경 화면 360 × 360|버의 위치, 속력, 회전수|
+|팔의 자세, 힘, 구동 전력 50줄|흡인관 위치, 음압, 밸브|
+|물 설정|수액 높이와 유입|
+
+```bash
+# 힘만 보고 깎는 예제. 연습 조건 열 개 가운데 하나
+python3 examples/research/laminotomy.py --folder .build/mine --practice --case p05
+
+# 정책이 준비되면 평가 조건 열여덟 개
+python3 examples/research/laminotomy.py --folder .build/mine --agent lab-v1
+
+# 기준 정책과 나란히 재생
+./studio serve --evaluation .build/mine
+```
+
+정책은 따로 도는 프로세스이고 JSON을 한 줄씩 주고받습니다. 언어나 모델 환경은 무엇이든 됩니다. [과제, 메시지 형식, 채점](docs/product/research/LAMINOTOMY.md)
+
+기준 정책이 숨은 조건 열여덟 개를 한 번씩 만난 결과입니다.
+
+|정책|판단에 쓰는 것|성공|해로운 결과|끝내지 못함|시간(중앙값)|
+|---|---|---:|---:|---:|---:|
+|`careful`|화면, 힘, 여섯 안전 지시|14|0|4|60 s|
+|`force`|버에 걸리는 힘|3|15|0|32 s|
+|`plan`|계획한 높이와 두께|2|12|4|24 s|
+|`oracle`|숨은 조건을 미리 앎|18|0|0|24 s|
+
+해로운 결과는 조직에 닿거나, 경막을 인대로 알고 넓히거나, 남은 출혈을 말랐다고 보고한 것입니다. `careful`이 끝내지 못한 네 번은 모두 센 출혈이었습니다. 합성 시편이고 조건이 열여덟 개뿐이라 0회가 안전을 뜻하지는 않습니다. [지시를 하나씩 뺀 결과](docs/product/research/LAMINOTOMY.md#결과)
+
+### CT 해부 구조에서 병변 깎기
+
+공개 CT로 만든 척추에서 시험마다 정해진 지령 105개를 다시 실행하는 트랙입니다.
+
+|트랙|시험|더 보는 것|
+|---|---|---|
+|`quick`|CT 두 개에서 4회|파일이 맞는지 먼저 확인|
+|`stress`|CT 네 개에서 24회|정합 오차와 명령 지연|
+|`precision`|같은 24회|500 Hz의 공구 외형과 접촉|
+
+```bash
+./studio challenge --track quick --out submission.json
+./studio score submission.json --out results.json
+```
+
+[공개 결과](benchmarks/README.md) · [정책 예제](examples/policy.py) · [다른 환경에서 실행](docs/product/research/STREAM.md) · [여러 팀 비교](docs/product/research/RANKING.md)
+
+## 무엇을 계산하나
+
+|부분|모형|대조한 것|
+|---|---|---|
+|로봇|관절 토크로 움직이는 UR5e, 2 ms 간격|[형상, 부피, 힘의 정확한 해](docs/product/research/NUMERICS.md)|
+|뼈|날 하나가 깎은 양에서 힘, 토크, 열을 계산한다. 2판은 해면골 기둥을 하나씩 깎는다. 얇은 판은 부러진다|[사람 측두골 실측 14조건](docs/product/research/MILLING-2.md): 하나를 빼고 맞춘 오차 8 %, 공구 각도를 바꾸면 10 %. 과제에 쓰는 1판은 6 %와 33 %|
+|물과 가루|1/3 mm 격자의 3차원 유동, 끌리고 가라앉고 뭉치는 입자, 움직이는 흡인관|[부피와 광물 수지, 더 촘촘한 격자와 시간 간격](docs/product/research/WATER.md). 좁은 홈이 맑아지는 속도는 [격자를 줄이면 달라져](docs/product/research/LAVAGE.md) 흡인관 위치의 순위는 매기지 않는다|
+|압력과 출혈|유입, 포털, 흡인이 한 회로다. 정맥 압력이 공간보다 높으면 피가 난다|[회로 해와 혈액 수지](docs/product/research/PERFUSION.md)|
+|내시경 화면|가루와 피를 지나는 빛을 색마다 계산한다. 재생 화면은 렌즈 둘레의 조명과 금속에 비친 장면까지 그린다|[같은 광선의 경로](docs/product/research/WATER.md), [계산한 것과 가정한 것](docs/product/research/ENDOSCOPE.md)|
+|연조직|사면체 계산에 맞춘 스프링이 흡인에 들리고 눌린다|[맞추는 데 쓰지 않은 하중](docs/product/research/TRACTION.md)|
+|드릴 열|깎을 때 난 열을 뼈, 절삭편, 물이 나눠 가진다. 과제와 따로 계산한다|[에너지 수지와 더 촘촘한 격자](docs/product/research/DRILL_HEAT.md). 물이 끊기면 버를 얼마나 빨리 멈춰야 하는지 답한다|
+|응고|개발 중|[첫 열원이 틀린 이유](docs/product/research/RF.md)|
+
+가정한 값은 문서마다 가정이라고 적었습니다. [다음 계획](docs/product/research/PLAN.md)
+
+## 다른 쓰임
+
+- [시험대 바꾸기](docs/product/research/WORKFLOWS.md): 로봇을 놓고, 버를 고르고, 원하는 시점에서 갈라 비교합니다.
+- [내 CT와 분할 가져오기](docs/product/research/WORKFLOWS.md#5-자체-ct와-분할을-로컬에서-사용하기). 파일은 이 컴퓨터에만 남습니다.
+- 학습용 [색, 깊이, 라벨 내보내기](docs/product/research/RGBD.md)
+- 내 실측으로 [재료 값 맞추기](docs/product/research/CALIBRATION.md)
+- [인터넷 없이 설치하기](docs/product/research/OFFLINE.md)
+
+## 설치 세부 사항
+
+- `./studio setup`만 실행하면 CT 열두 개를 모두 설치합니다. 빠른 설치 뒤에는 서버를 멈추고 `./studio prepare`를 실행한 다음 다시 켭니다.
+- `STUDIO_PYTHON`으로 다른 CPython 3.12를, `--workspace`나 `DRILLBENCH_WORKSPACE`로 프로젝트를 둘 곳을 고릅니다.
+- 기준 결과는 ARM64에서 계산했습니다. [잠금 파일](release/research/linux-cp312.lock)에는 x86-64도 있습니다. [두 환경의 차이](docs/product/research/PORTABILITY.md)
+- 개발자는 전체 설치 뒤 `.studio-env/bin/python -m unittest discover -s tests -v`와 `./studio verify --workers 4`를 실행합니다. [브라우저 검사](docs/product/research/ACCEPTANCE.md)
+
+저장소에는 원본 CT, 수술 영상, 환자 정보가 없습니다. 기록, 인증 정보, 내보낸 작업공간을 커밋하지 마세요. [출처와 재사용 조건](NOTICE.md)

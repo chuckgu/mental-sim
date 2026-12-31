@@ -421,6 +421,7 @@ circle.dot {
   min-width: 68px;
   line-height: 1.25;
   height: 42px;
+  word-break: keep-all;
 }
 #matrix thead td,
 #matrix th:first-child {
