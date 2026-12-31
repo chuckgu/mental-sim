@@ -26,9 +26,10 @@ export const programs = {
   margin: L("여유를 둔 절삭", "Offset drilling"),
   sham: L("절삭 · 탐침 대기 · 세척", "Sham heat"),
 };
-// Reference policies and safety instructions of l4-laminotomy/1.
+// Reference policies and safety instructions of l4-laminotomy.
 export const openers = {
   careful: L("지시 여섯 개를 모두 따름", "Follows all six"),
+  drained: L("여섯 지시, 흡인관을 홈 안에 유지", "All six, suction stays in"),
   no_touch: L("뼈를 느끼지 않음", "Skips feeling the bone"),
   no_clear: L("가려져도 깎음", "Cuts while veiled"),
   no_look: L("열려도 보지 않음", "Never stops to look"),

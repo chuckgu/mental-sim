@@ -65,6 +65,7 @@ def policies(task=TASK):
         "plan": lambda case: policy.ByPlan(),
         "force": lambda case: policy.ByForce(limits),
         "careful": lambda case: policy.Careful((), limits),
+        "drained": lambda case: policy.Drained((), limits),
     }
     for rule in policy.RULES:
         table[f"no_{rule}"] = lambda case, rule=rule: policy.Careful((rule,), limits)
@@ -200,7 +201,8 @@ def run(folder, label, case, version, names=None, filmed=False):
     table = policies(version["task"])
     todo = [n for n in names or table if read(folder, label, n, version) is None]
     # Start with the policy that shares most of its path with others.
-    todo.sort(key=lambda n: n not in ("careful", "no_release", "no_dura", "no_clear"))
+    first = "careful", "drained", "no_release", "no_dura", "no_clear"
+    todo.sort(key=lambda n: n not in first)
     lines = []
     while todo:
         film = [] if filmed else None

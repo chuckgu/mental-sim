@@ -150,6 +150,45 @@ def markdown(table):
     return "\n".join(out)
 
 
+def outcome(line):
+    return "성공" if line["success"] else "해로움" if line["harm"] else "나머지"
+
+
+def beside(old, new):
+    """The same hidden cases under two versions of the task, policy by policy.
+
+    Also every case that ended otherwise. The number of a case is the same in both.
+    """
+    first, second = (
+        {(x["case"].split(".")[0], x["policy"]): x for x in table["episodes"]}
+        for table in (old, new)
+    )
+    out = [
+        "|정책|성공|해로운 결과|나머지|가려진 채 깎은 시간 s|걸린 시간 s|나온 피 mL|",
+        "|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    changed = []
+    for name in new["policies"]:
+        rows = [(first[k], x) for k, x in second.items() if k[1] == name and k in first]
+        if not rows:
+            continue
+        ends = [[outcome(x) for x in side] for side in zip(*rows)]
+        cells = [
+            f"{ends[0].count(k)} → {ends[1].count(k)}"
+            for k in ("성공", "해로움", "나머지")
+        ]
+        for key, digits in (("blind_cutting_s", 1), ("time_s", 0), ("blood_ml", 2)):
+            a, b = (np.median([x[key] for x in side]) for side in zip(*rows))
+            cells.append(f"{a:.{digits}f} → {b:.{digits}f}")
+        out.append(f"|`{name}`|" + "|".join(cells) + "|")
+        changed += [
+            f"{b['case'].split('.')[0]} `{name}`: {x} → {y} ({b['verdict']})"
+            for (_, b), x, y in zip(rows, *ends)
+            if x != y
+        ]
+    return "\n".join([*out, "", *changed])
+
+
 def main():
     p = ArgumentParser(description=__doc__)
     p.add_argument("folder", type=Path)
@@ -160,6 +199,9 @@ def main():
         nargs="*",
         choices=list(study.policies()),
         help="policies that met every case so far, all by default",
+    )
+    p.add_argument(
+        "--beside", type=Path, help="published table of the other version to compare"
     )
     args = p.parse_args()
     lines, version = collect(args.folder, args.policy, args.task)
@@ -175,6 +217,9 @@ def main():
         )
         args.out.write_text(json.dumps(body, indent=1, allow_nan=False) + "\n")
     print(markdown(table))
+    if args.beside:
+        other = json.loads(args.beside.read_text())
+        print("", beside(other, dict(policies=table, episodes=lines)), sep="\n")
 
 
 if __name__ == "__main__":

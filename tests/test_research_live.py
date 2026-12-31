@@ -186,7 +186,7 @@ class Stages(unittest.TestCase):
         machine = live.Machine(THIN)
         e = live.Entry(machine, resolution=LIGHT, packets=100)
         down = tuple(e.bath.tip0 - (0.0, 0.0, 1.0))
-        with self.assertRaisesRegex(ValueError, "budget"):
+        with self.assertRaisesRegex(ValueError, "More powder"):
             for _ in range(20):
                 e.step(PARKED, live.Motion(down, 2.5, 80000.0))
         self.assertLessEqual(e.bath.issued, 100)

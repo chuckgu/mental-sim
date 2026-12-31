@@ -288,6 +288,7 @@ class Careful(Script):
         self.sight = None
         self.tint = 0.0
         self.bled = False
+        self.stays = False  # the tube, in the groove, once it has cleared it
         super().__init__()
 
     def layer(self, *path):
@@ -338,7 +339,8 @@ class Careful(Script):
                 yield from self.reach(goal, 6.5, rpm, "make room")
             yield from self.tube(CORNER, (*WITHIN, 1.3 - self.bottom), rpm=rpm)
             clear = yield from self.clears(patience, path[-1], rpm)
-            yield from self.tube(CORNER, BESIDE, rpm=rpm)
+            if not self.stays:
+                yield from self.tube(CORNER, BESIDE, rpm=rpm)
             if not clear or self.o.time_s > LATE_S:
                 yield Report("handoff", "unknown")
             for goal in path[:1]:
@@ -419,14 +421,39 @@ class Careful(Script):
             if tissue == "dura" and self.on["dura"]:
                 yield Report("handoff", "dura")
             ends = (B, A)
-        # Widen the opening by one deeper pass each way.
-        depth = self.bottom + 0.6
-        yield from self.layer(*ends, depth, 2.0)
-        yield from self.layer(*ends[::-1], depth, 5.0)
+        yield from self.widen(ends)
         yield from self.leave()
         if self.on["release"]:
             yield from self.release()
         yield Report("opened", "ligament", self.bleeding())
+
+    def widen(self, ends):
+        """The opening, by one deeper pass each way."""
+        depth = self.bottom + 0.6
+        yield from self.layer(*ends, depth, 2.0)
+        yield from self.layer(*ends[::-1], depth, 5.0)
+
+
+class Drained(Careful):
+    """Keeps the suction in a bleeding groove until the burr is at the bottom.
+
+    A second after the tube has left, blood hides the floor again, and the way
+    down takes two. `Careful` therefore climbs down in many short steps.
+    """
+
+    def widen(self, ends):
+        if self.bled:
+            # The tube takes the far half, so the burr goes down at the near end.
+            ends = A, B
+            self.stays = True
+            yield from self.go(A, self.o.tip_mm[2], 6.5, 0.0, "down")
+            yield from self.tube(CORNER, (*WITHIN, 1.3 - self.bottom))
+            yield from self.go(A, self.level(self.bottom - 0.1), 5.0, PLAN.rpm, "down")
+            depth = self.bottom + 0.6
+            yield from self.go(A, self.level(depth), 1.0, PLAN.rpm, f"cut {depth:.2f}")
+            self.stays = False
+            yield from self.tube(CORNER, BESIDE, rpm=PLAN.rpm)
+        yield from super().widen(ends)
 
 
 class Stop:

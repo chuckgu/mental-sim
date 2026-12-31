@@ -11,6 +11,7 @@ from zipfile import ZipFile
 import cv2 as cv
 import numpy as np
 
+from drillbench.studio import cannula
 from drillbench.studio import laminotomy_two as two
 from drillbench.studio.directives import DIRECTIVES
 from drillbench.studio.laminotomy import PLAN, Case, Command, Motion, Report
@@ -37,7 +38,8 @@ class Design(unittest.TestCase):
         for rule in DIRECTIVES:
             on = table[f"no_{rule}"](case).on
             self.assertEqual([k for k, v in on.items() if not v], [rule])
-        self.assertTrue(all(table["careful"](case).on.values()))
+        for name in ("careful", "drained"):
+            self.assertTrue(all(table[name](case).on.values()))
         self.assertIsInstance(table["stop"](case)(None), Report)
         with self.assertRaises(ValueError):
             policy.Careful(("hurry",))
@@ -113,6 +115,32 @@ class Collecting(unittest.TestCase):
             for names in (["stop", "careful"], None):
                 with self.assertRaises(FileNotFoundError):
                     report.collect(folder, names)
+
+
+    def test_two_versions_are_compared_case_by_case(self):
+        def table(tail, ends):
+            lines = [
+                dict(
+                    case=f"c{i:02d}{tail}",
+                    policy=name,
+                    verdict="completed" if end == "+" else "unneeded_handoff",
+                    success=end == "+",
+                    harm=end == "!",
+                    blind_cutting_s=0.5 * i,
+                    time_s=60.0 - len(tail),
+                    blood_ml=1.0,
+                )
+                for name, row in ends.items()
+                for i, end in enumerate(row, 1)
+            ]
+            return dict(policies=ends, episodes=lines)
+
+        old = table("", dict(careful="+.!", plan="..."))
+        text = report.beside(old, table(".2", dict(careful="++!", drained="+++")))
+        self.assertIn("|`careful`|1 → 2|1 → 1|1 → 0|1.0 → 1.0|60 → 58|", text)
+        self.assertIn("c02 `careful`: 나머지 → 성공 (completed)", text)
+        self.assertEqual(text.count("→"), 6 + 1)
+        self.assertNotIn("drained", text)  # version 1 has nothing to compare
 
 
 class Looking(unittest.TestCase):
@@ -204,6 +232,48 @@ class Moving(unittest.TestCase):
             seen, report = self.drive(path)
             self.assertIsNone(report)
             self.assertGreater(len(seen), 5)  # one interval is not enough for 7 mm
+
+    def widen(self, kind, bled):
+        """Burr and tube while the opening is widened, in water that stays clear."""
+        p = kind()
+        p.bottom, p.bled, p.sight = 6.45, bled, lambda image, tip: 1.0
+        p.water = replace(p.water, mouth_mm=policy.BESIDE)
+        tip = np.array((*policy.ASIDE, 5.5))
+        mouth = np.array(policy.BESIDE)
+        still = np.zeros((50, 8))
+        rows = []
+        p.o = SimpleNamespace(
+            time_s=40.0, tip_mm=tuple(tip), mouth_mm=tuple(mouth), arm=still, image=None
+        )
+        for command in p.widen((policy.B, policy.A)):
+            old = tip, mouth
+            if command.arm.target_mm is not None:
+                way = np.array(command.arm.target_mm) - tip
+                length = max(np.linalg.norm(way), 1.0e-9)
+                tip = tip + way * min(1.0, 0.1 * command.arm.speed_mm_s / length)
+            way = np.array(command.water.mouth_mm) - mouth
+            mouth = mouth + way * min(1.0, 5.0 / max(np.linalg.norm(way), 1.0e-9))
+            self.assertIsNone(cannula.intercept(old[1], mouth, old[0], tip))
+            rows.append((*tip, *mouth))
+            p.o.tip_mm, p.o.mouth_mm = tuple(tip), tuple(mouth)
+        return p, np.array(rows)
+
+    def test_suction_stays_in_a_bleeding_groove_until_the_burr_is_down(self):
+        for kind in (policy.Careful, policy.Drained):
+            for bled in (False, True):
+                p, rows = self.widen(kind, bled)
+                inside = np.hypot(*(rows[:, 3:5] - policy.WITHIN).T) < 0.05
+                kept = inside & (rows[:, 5] < 0.0)
+                keeps = bled and kind is policy.Drained
+                self.assertEqual(kept.any(), keeps)
+                self.assertAlmostEqual(p.bottom, 7.05)
+                low = rows[:, 2] < p.level(7.05) + 0.07
+                if keeps:  # the burr has reached its depth before the tube goes
+                    self.assertTrue(low[np.flatnonzero(kept)[-1]])
+                along = rows[low, :2] @ policy.ALONG
+                self.assertLess(along.min(), -1.4)  # both ends are cut
+                self.assertGreater(along.max(), 1.4)
+                self.assertAlmostEqual(rows[-1, 3], policy.BESIDE[0])
 
     def test_a_tube_that_does_not_arrive_ends_the_attempt(self):
         _, report = self.drive("out", stuck=True)
