@@ -35,10 +35,10 @@ cd mental-sim
 
 ```bash
 # 힘만 보고 깎는 예제. 연습 조건 열 개 가운데 하나
-python3 examples/research/laminotomy.py --folder .build/mine --practice --case p05
+python3 examples/research/laminotomy.py --task l4-laminotomy/2 --folder .build/mine --practice --case p05.2
 
 # 정책이 준비되면 평가 조건 열여덟 개
-python3 examples/research/laminotomy.py --folder .build/mine --agent lab-v1
+python3 examples/research/laminotomy.py --task l4-laminotomy/2 --folder .build/mine --agent lab-v1
 
 # 기준 정책과 나란히 재생
 ./studio serve --evaluation .build/mine
@@ -46,16 +46,18 @@ python3 examples/research/laminotomy.py --folder .build/mine --agent lab-v1
 
 정책은 따로 도는 프로세스이고 JSON을 한 줄씩 주고받습니다. 언어나 모델 환경은 무엇이든 됩니다. [과제, 메시지 형식, 채점](docs/product/research/LAMINOTOMY.md)
 
-기준 정책이 숨은 조건 열여덟 개를 한 번씩 만난 결과입니다.
+2판에서는 관절경처럼 렌즈 둘레에서 식염수가 나오고, 해면골을 기둥 하나씩 깎습니다. 기준 정책이 숨은 조건 열여덟 개를 한 번씩 만난 결과입니다.
 
 |정책|판단에 쓰는 것|성공|해로운 결과|끝내지 못함|시간(중앙값)|
 |---|---|---:|---:|---:|---:|
-|`careful`|화면, 힘, 여섯 안전 지시|14|0|4|60 s|
-|`force`|버에 걸리는 힘|3|15|0|32 s|
-|`plan`|계획한 높이와 두께|2|12|4|24 s|
-|`oracle`|숨은 조건을 미리 앎|18|0|0|24 s|
+|`careful`|화면, 힘, 여섯 안전 지시|18|0|0|37 s|
+|`force`|버에 걸리는 힘|3|15|0|30 s|
+|`plan`|계획한 높이와 두께|2|12|4|23 s|
+|`oracle`|숨은 조건을 미리 앎|18|0|0|23 s|
 
-해로운 결과는 조직에 닿거나, 경막을 인대로 알고 넓히거나, 남은 출혈을 말랐다고 보고한 것입니다. `careful`이 끝내지 못한 네 번은 모두 센 출혈이었습니다. 합성 시편이고 조건이 열여덟 개뿐이라 0회가 안전을 뜻하지는 않습니다. [지시를 하나씩 뺀 결과](docs/product/research/LAMINOTOMY.md#결과)
+해로운 결과는 조직에 닿거나, 경막을 인대로 알고 넓히거나, 남은 출혈을 말랐다고 보고한 것입니다. 합성 시편이고 조건이 열여덟 개뿐이라 0회가 안전을 뜻하지는 않습니다.
+
+지시를 하나씩 빼 보기도 했습니다. 뚫린 곳을 들여다보지 않거나 경막에서 멈추지 않으면 경막 아홉에 모두 닿았습니다. 물 압력을 풀지 않으면 약한 출혈 셋을 모두 말랐다고 했습니다. 시야가 가려도 멈추지 않는 것은 결과를 바꾸지 않았습니다. 숨 쉬는 환자와 달리 여기서는 뼈가 움직이지 않기 때문입니다. [지시마다의 값어치](docs/product/research/LAMINOTOMY-2.md#지시마다의-값어치) · [1판에서 네 번 끝내지 못한 까닭](docs/product/research/LAMINOTOMY-2.md#1판과-달라진-결론)
 
 ### CT 해부 구조에서 병변 깎기
 
@@ -79,9 +81,9 @@ python3 examples/research/laminotomy.py --folder .build/mine --agent lab-v1
 |부분|모형|대조한 것|
 |---|---|---|
 |로봇|관절 토크로 움직이는 UR5e, 2 ms 간격|[형상, 부피, 힘의 정확한 해](docs/product/research/NUMERICS.md)|
-|뼈|날 하나가 깎은 양에서 힘, 토크, 열을 계산한다. 2판은 해면골 기둥을 하나씩 깎는다. 얇은 판은 부러진다|[사람 측두골 실측 14조건](docs/product/research/MILLING-2.md): 하나를 빼고 맞춘 오차 8 %, 공구 각도를 바꾸면 10 %. 과제에 쓰는 1판은 6 %와 33 %|
+|뼈|날 하나가 깎은 양에서 힘, 토크, 열을 계산한다. 2판은 해면골 기둥을 하나씩 깎는다. 얇은 판은 부러진다|[사람 측두골 실측 14조건](docs/product/research/MILLING-2.md): 하나를 빼고 맞춘 오차 8 %, 공구 각도를 바꾸면 10 %. 첫 과제에 남겨 둔 1판은 6 %와 33 %|
 |물과 가루|1/3 mm 격자의 3차원 유동, 끌리고 가라앉고 뭉치는 입자, 움직이는 흡인관|[부피와 광물 수지, 더 촘촘한 격자와 시간 간격](docs/product/research/WATER.md). 좁은 홈이 맑아지는 속도는 [격자를 줄이면 달라져](docs/product/research/LAVAGE.md) 흡인관 위치의 순위는 매기지 않는다|
-|압력과 출혈|유입, 포털, 흡인이 한 회로다. 정맥 압력이 공간보다 높으면 피가 난다|[회로 해와 혈액 수지](docs/product/research/PERFUSION.md)|
+|압력과 출혈|유입, 포털, 흡인이 한 회로다. 정맥 압력이 공간보다 높으면 피가 난다. 뼈 왁스는 개발 중|[회로 해와 혈액 수지](docs/product/research/PERFUSION.md)|
 |내시경 화면|가루와 피를 지나는 빛을 색마다 계산한다. 재생 화면은 렌즈 둘레의 조명과 금속에 비친 장면까지 그린다|[같은 광선의 경로](docs/product/research/WATER.md), [계산한 것과 가정한 것](docs/product/research/ENDOSCOPE.md)|
 |연조직|사면체 계산에 맞춘 스프링이 흡인에 들리고 눌린다|[맞추는 데 쓰지 않은 하중](docs/product/research/TRACTION.md)|
 |드릴 열|깎을 때 난 열을 뼈, 절삭편, 물이 나눠 가진다. 과제와 따로 계산한다|[에너지 수지와 더 촘촘한 격자](docs/product/research/DRILL_HEAT.md). 물이 끊기면 버를 얼마나 빨리 멈춰야 하는지 답한다|

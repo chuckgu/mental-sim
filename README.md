@@ -35,10 +35,10 @@ The policy has a planned line and a planned thickness. It is not told that the b
 
 ```bash
 # An example that cuts by force alone, on one of ten practice cases
-python3 examples/research/laminotomy.py --folder .build/mine --practice --case p05
+python3 examples/research/laminotomy.py --task l4-laminotomy/2 --folder .build/mine --practice --case p05.2
 
 # The eighteen evaluation cases, once your policy is ready
-python3 examples/research/laminotomy.py --folder .build/mine --agent lab-v1
+python3 examples/research/laminotomy.py --task l4-laminotomy/2 --folder .build/mine --agent lab-v1
 
 # Replay it beside the reference policies
 ./studio serve --evaluation .build/mine
@@ -46,16 +46,18 @@ python3 examples/research/laminotomy.py --folder .build/mine --agent lab-v1
 
 Your policy runs in its own process and exchanges JSON lines, so any language and any model environment will do. [Task, message format and scoring](docs/product/research/LAMINOTOMY.md)
 
-Each reference policy met the eighteen hidden cases once.
+In version 2 the saline comes from around the lens, as it does in an arthroscope, and spongy bone is cut strut by strut. Each reference policy met the eighteen hidden cases once.
 
 |Policy|Decides by|Success|Harm|Not finished|Median time|
 |---|---|---:|---:|---:|---:|
-|`careful`|picture, force and six safety instructions|14|0|4|60 s|
-|`force`|the force on the burr|3|15|0|32 s|
-|`plan`|the planned height and thickness|2|12|4|24 s|
-|`oracle`|the hidden case, told in advance|18|0|0|24 s|
+|`careful`|picture, force and six safety instructions|18|0|0|37 s|
+|`force`|the force on the burr|3|15|0|30 s|
+|`plan`|the planned height and thickness|2|12|4|23 s|
+|`oracle`|the hidden case, told in advance|18|0|0|23 s|
 
-Harm means that the burr touched tissue, that dura was taken for ligament and widened over, or that a wound still bleeding was reported dry. The four cases that `careful` left unfinished all bled heavily. The specimens are synthetic and there are only eighteen, so zero harm does not mean safe. [What happens without each instruction](docs/product/research/LAMINOTOMY.md#결과)
+Harm means that the burr touched tissue, that dura was taken for ligament and widened over, or that a wound still bleeding was reported dry. The specimens are synthetic and there are only eighteen, so zero harm does not mean safe.
+
+Each instruction was also left out once. Without a look through the hole, or without the rule to stop at dura, the burr touched all nine durae. Without releasing the water pressure, all three weak bleeds were called dry. Without waiting for a clear view nothing changed, because the bone does not move here as it does in a breathing patient. [What each instruction is worth](docs/product/research/LAMINOTOMY-2.md#지시마다의-값어치) · [Why version 1 left four cases unfinished](docs/product/research/LAMINOTOMY-2.md#1판과-달라진-결론)
 
 ### Remove a lesion from CT anatomy
 
@@ -79,9 +81,9 @@ These tracks replay a fixed list of 105 actions per trial on spines from public 
 |Part|Model|Checked against|
 |---|---|---|
 |Robot|UR5e driven by joint torques, 2 ms steps|[exact shapes, volumes and forces](docs/product/research/NUMERICS.md)|
-|Bone|force, torque and heat from what each flute removes; version 2 cuts spongy bone strut by strut; thin plates break|[14 measured conditions on human temporal bone](docs/product/research/MILLING-2.md): 8 % error with one left out, 10 % when the tool angle changes. Version 1, which the tasks use, has 6 % and 33 %|
+|Bone|force, torque and heat from what each flute removes; version 2 cuts spongy bone strut by strut; thin plates break|[14 measured conditions on human temporal bone](docs/product/research/MILLING-2.md): 8 % error with one left out, 10 % when the tool angle changes. Version 1, kept for the first task, has 6 % and 33 %|
 |Water and powder|3-D flow on a 1/3 mm grid; grains with drag, settling and crowding; a moving suction tube|[volume and mineral balance, finer grids and time steps](docs/product/research/WATER.md). How fast a narrow trough clears [still changes with the grid](docs/product/research/LAVAGE.md), so suction positions are not ranked|
-|Pressure and bleeding|supply, portal and suction form one circuit; a vein bleeds when its pressure exceeds the space|[circuit solutions and blood balance](docs/product/research/PERFUSION.md)|
+|Pressure and bleeding|supply, portal and suction form one circuit; a vein bleeds when its pressure exceeds the space; bone wax is in development|[circuit solutions and blood balance](docs/product/research/PERFUSION.md)|
 |Endoscope picture|light through powder and blood by colour channel; replays add the lamp around the lens and what steel mirrors|[the paths of the same rays](docs/product/research/WATER.md), [what is computed and what is assumed](docs/product/research/ENDOSCOPE.md)|
 |Soft tissue|springs fitted to a tetrahedral reference, lifted and pressed by suction|[the reference under loads that were not fitted](docs/product/research/TRACTION.md)|
 |Drill heat|heat of cutting shared by bone, chips and water, computed beside the tasks|[energy balance and finer grids](docs/product/research/DRILL_HEAT.md). It answers how soon the burr must stop once the water fails|
