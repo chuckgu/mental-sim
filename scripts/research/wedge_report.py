@@ -18,6 +18,7 @@ from drillbench.studio.laminar_window import axis_frame, disk
 from drillbench.studio.wedge import Envelope, fit_planes
 from .laminar_measure import ATTRIBUTION, SPLITS
 from .wedge_access import STRUCTURES, screen, LIMIT
+from . import wedge_passes as wp
 from .wedge_cut import AREA, GAP, Recorder
 from .wedge_pose import Mount, Curved
 from .wedge_study import (
@@ -167,18 +168,48 @@ def paired(records):
     return result
 
 
-def sensitivity(records):
-    # Signed trials remain in the raw records. Pool only equal magnitudes.
+def force_summary(rows):
+    """Did the arm notice an opening by the end of its first open traverse?"""
+    counts = assess(rows)
+    direct = late = bad = 0
+    for row in rows:
+        readings = row["readings"]
+        if any(
+            x["force_n"] + x["mean_s"] * row["drift_n_s"] <= 0 for x in readings[:-2]
+        ):
+            bad += 1
+        when = row["first_s"]
+        if when is None or row["alarm_s"] is None or row["alarm_s"] < when - 1e-9:
+            continue
+        if any(x["end_s"] >= when - 1e-9 for x in readings[:-1]):
+            late += 1
+        else:
+            direct += 1
+    return dict(**counts, on_pass=direct, late=late, nonpositive=bad)
+
+
+def drifts(records):
+    methods = table(records, "nominal", "wedge")
+    return {
+        name: force_summary(group)
+        for name, group in methods.items()
+        if name == "passes" or name.startswith("passes_")
+    }
+
+
+def sensitivity(records, *, signed=False):
+    # Report both directions before pooling equal error magnitudes.
     groups = defaultdict(lambda: defaultdict(list))
     for item in records:
         j = item["job"]
         if j["group"] not in ("nominal", "offset") or j["kind"] != "wedge":
             continue
         error = j["offset"]
-        key = f"{abs(error['shift_mm']):g}/{abs(error['pitch_deg']):g}"
+        z, p = error["shift_mm"], error["pitch_deg"]
+        key = f"{z:g}/{p:g}" if signed else f"{abs(z):g}/{abs(p):g}"
         for name, r in item["results"].items():
             # The 0.45 mm cross-check covers only three development settings.
-            if not name.endswith("45"):
+            if not name.endswith("45") and not name.startswith("passes_"):
                 groups[key][name].append(r)
     return {
         key: {k: assess(v) for k, v in group.items()} for key, group in groups.items()
@@ -280,7 +311,21 @@ def _clock(record, name, motion, mount):
         raise ValueError("Height reset without an opening")
 
 
-def audit(root, job):
+def _pass_check(row, name, trace, mount, job):
+    """Score the prefix only after checking that the decision was sensor-only."""
+    wp.verify(row, wp.rates(job)[name])
+    times = trace[:, 3]
+    peak = None
+    for r in row["readings"]:
+        i = int(np.argmin(abs(times - r["end_s"])))
+        if abs(times[i] - r["end_s"]) > 1e-7:
+            raise ValueError("Pass decision outside the encoder history")
+        if row["alarm_s"] == r["end_s"]:
+            peak = float(np.max(mount.depth(trace[: i + 1, :3])))
+    row["decision_peak_mm"] = peak
+
+
+def audit(root, job, *, include_passes=False):
     path, raw = paths(root, job)
     item = json.loads(path.read_text())
     cfg = dict(job=asdict(job), seed=job.seed, physics=stamp())
@@ -292,7 +337,7 @@ def audit(root, job):
             face = Curved(f["top"], f["base"], float(f["pitch"]))
             cfg["surface"] = fingerprint(np.stack([f["top"], f["base"]]))
 
-    def check(src, filename, modes, expected, adjusted=False):
+    def check(src, filename, modes, expected, adjusted=False, sensed=False):
         if src["input"] != expected or src["angle_deg"] != mount.turn_deg:
             raise ValueError("Wrong input or mechanics")
         with np.load(filename, allow_pickle=False) as archive:
@@ -303,9 +348,16 @@ def audit(root, job):
                 _verify(record, trace, face)
                 if adjusted:
                     _clock(record, name, trace, mount)
+                if sensed:
+                    _pass_check(record, name, trace, mount, job)
                 if job.kind == "curved":
                     record["on_plane_mm"] = replay_depth(trace, mount)["peak_mm"]
-                record["monitor"] = name in ("alarm", "avoid", "anchor", "anchor45")
+                record["monitor"] = sensed or name in (
+                    "alarm",
+                    "avoid",
+                    "anchor",
+                    "anchor45",
+                )
                 record["access"] = None
                 if job.kind in ("wedge", "curved"):
                     record["access"] = {
@@ -326,6 +378,11 @@ def audit(root, job):
             raise ValueError("Different parent trajectory")
         check(controls, raw, targets(job), extended_input(cfg, job), adjusted=True)
         item["results"].update(controls["results"])
+    if include_passes and wp.rates(job):
+        path, raw = paths(root / "passes", job)
+        series = json.loads(path.read_text())
+        check(series, raw, set(wp.rates(job)), wp.config(job), sensed=True)
+        item["results"].update(series["results"])
     return dict(
         key=job.key,
         job=asdict(job),
@@ -382,7 +439,7 @@ def design(doc):
 
 
 def archive(doc, root):
-    records = [audit(root, j) for j in jobs(doc)]
+    records = [audit(root, j, include_passes=True) for j in jobs(doc)]
     geometry = design(doc)
     for item in records:
         for record in item["results"].values():
@@ -399,6 +456,7 @@ def archive(doc, root):
         },
         physics=stamp(),
         controller=controller_stamp(),
+        passes=wp.stamp(),
         windows_sha256=digest(doc),
         trace_list_sha256=digest(records),
         gap_mm=GAP,
@@ -408,6 +466,8 @@ def archive(doc, root):
         geometry=geometry,
         nominal=paired(records),
         offsets=metrics,
+        by_placement=sensitivity(records, signed=True),
+        sensor_drift=drifts(records),
         all_cases=robustness(metrics),
         traces=records,
     )
