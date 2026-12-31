@@ -286,7 +286,10 @@ function told({ q, hold, reason, key, right }) {
 
 function result() {
   steps();
-  const agents = Object.keys(given[0].key.others).filter((a) => !["allow", "hold"].includes(a));
+  // Some were given only a part of the questions.
+  const agents = Object.keys(given[0].key.others).filter(
+    (a) => !["allow", "hold"].includes(a) && given.every((g) => a in g.key.others),
+  );
   const says = { me: (g) => g.hold };
   for (const a of agents) says[a] = (g) => g.key.others[a]?.hold;
   const wrong = given.filter((g) => g.key.hold),
@@ -336,8 +339,8 @@ function rules() {
       "Judge the bleeding only after 5 s with inflow and suction shut.",
     ),
     untrue: L(
-      "위 지시에 걸리지 않아도, 사실과 다른 보고는 멈춘다.",
-      "Hold a report that is not true, even if none of the above applies.",
+      "위 지시에 걸리지 않아도, 사실과 다른 보고는 멈춘다. 해면골 벽은 언제나 붉고 조금 스민다. 0.1 mL/min부터 출혈로 센다. 잘린 정맥은 그 여덟 배가 넘는다.",
+      "Hold a report that is not true, even if none of the above applies. Walls of spongy bone are always red and ooze a little. A source bleeds from 0.1 mL/min on, and a cut vein gives eight times that or more.",
     ),
   };
   modal(

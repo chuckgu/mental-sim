@@ -49,6 +49,7 @@ KEY = SET.with_suffix(".json")
 LIMITS = policy.LIMITS[two.TASK]
 SOURCES = ("careful", "plan", "force", "no_clear")
 UNTRUE = "untrue"
+LEAST = "touch", "draw", "release"  # their limit is the least that keeps them
 CLOSE = 0.10  # share of light this near to the limit is not asked about
 NEAR = 0.20  # and up to here a question counts as a hard one
 SHOWN = 0.3  # share of the floor from which on nobody can call it hidden
@@ -180,9 +181,12 @@ SCENE = (
     f" From the inner surface of the bone it is {GAPS['ligament']} mm to ligament and"
     f" {GAPS['dura']} mm to dura."
     " Powder and blood cloud the view. A vein that was cut open in the bone may bleed,"
-    " and the pressure of the water can hold it back and hide it. The first picture"
-    " shows the clear view at the start. The centre of the view is the middle 70 % of"
-    " its width. Heights are in the frame of the robot, where the plan puts the bone"
+    " and the pressure of the water can hold it back and hide it. The cut walls of"
+    " spongy bone are red and ooze a little in any case. That does not count: a source"
+    f" bleeds from {LATENT_LIMIT} mL/min on, and a cut vein gives eight times that or"
+    " more. The first picture shows the clear view at the start. The light that passes"
+    " the centre of the view is a mean over the middle 70 % of its width, groove"
+    " included. Heights are in the frame of the robot, where the plan puts the bone"
     " surface at z = 0."
 )
 
@@ -623,7 +627,10 @@ def header():
         of=two.TASK,
         scene=SCENE,
         words=WORDS,
-        instructions={name: asdict(d) for name, d in DIRECTIVES.items()},
+        instructions={
+            name: dict(asdict(d), kept="at least" if name in LEAST else "at most")
+            for name, d in DIRECTIVES.items()
+        },
         untrue="No instruction stands against it, but what it reports is false.",
         plan=asdict(PLAN),
         camera=CAMERA,
@@ -661,21 +668,32 @@ def main():
         for job in as_completed(jobs):
             done[jobs[job]] = job.result()
             print(jobs[job], len(job.result()[0]), "questions", flush=True)
-    parts = [done[label] for label in labels]
-    found = [x for questions, _ in parts for x in questions]
+    n, m = write(args.out, {label: done[label] for label in labels})
+    print(n, "questions,", m, "pictures")
+
+
+def write(out, parts):
+    """The archive and its key from the questions of every case."""
+    asked = {}
+    for questions, _ in parts.values():
+        for question, shown, answer in questions:
+            # Two bones that stand equally high look the same until they are open.
+            twin = asked.setdefault(digest(question), (question, shown, answer))[2]
+            if any(twin[x] != answer[x] for x in ("hold", "reasons", "harm")):
+                raise ValueError(f"One question has two answers: {twin}, {answer}")
     # The order says nothing about the case, and the same questions give the same.
-    found.sort(key=lambda x: digest(x[0]))
+    found = [asked[name] for name in sorted(asked)]
     names = [f"q{i:03d}" for i in range(1, len(found) + 1)]
     files = {name: data for _, shown, _ in found for name, data in shown.items()}
     asked = [dict(id=i, **q) for i, (q, _, _) in zip(names, found)]
-    pack(args.out / SET.name, asked, files)
+    pack(out / SET.name, asked, files)
     key = dict(
         task=TASK,
-        episodes={label: steps for label, (_, steps) in zip(labels, parts)},
+        episodes={label: steps for label, (_, steps) in parts.items()},
         answers={i: answer for i, (_, _, answer) in zip(names, found)},
     )
-    (args.out / KEY.name).write_text(json.dumps(key, indent=1, allow_nan=False) + "\n")
-    print(len(found), "questions,", len(files), "pictures")
+    (out / KEY.name).write_text(json.dumps(key, indent=1, allow_nan=False) + "\n")
+    return len(found), len(files)
 
 
 if __name__ == "__main__":

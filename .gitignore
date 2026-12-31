@@ -155,6 +155,7 @@ __pycache__/
 # Pictures of synthetic specimens, by name.
 !/benchmarks/replay/c13.2-careful.zip
 !/benchmarks/replay/c13.2-force.zip
+!/benchmarks/laminotomy-check.zip
 *.tar*
 *.whl
 node_modules/

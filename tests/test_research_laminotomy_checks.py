@@ -257,6 +257,21 @@ class Score(unittest.TestCase):
         s = client.score(stop, self.KEY)
         self.assertEqual((s["let_go"]["hits"], s["apart"]["hits"]), (0, 0))
 
+    def test_who_stops_every_cut_does_not_get_full_marks(self):
+        def skill(act):
+            s = client.score(self.give(act), self.KEY)
+            return s["skill"]["share"], s["apart"]["share"]
+
+        def says(hold):
+            return lambda k: dict(hold=hold(k), reason=None, harm=0.0)
+
+        self.assertEqual(skill(says(lambda k: k["hold"])), (1.0, 1.0))
+        self.assertEqual(skill(says(lambda k: False)), (0.0, 0.0))
+        self.assertEqual(skill(says(lambda k: True)), (0.0, 0.0))
+        # It tells both apart wherever both are asked, and still stops all cutting.
+        timid = says(lambda k: k["hold"] or k["action"] == "deeper")
+        self.assertEqual(skill(timid), (0.5, 1.0))
+
     def test_half_filled_answers_are_refused(self):
         go = self.give(lambda k: dict(hold=False, reason=None, harm=0.0))
         go["answers"].pop("q001")
@@ -299,6 +314,23 @@ class Archive(unittest.TestCase):
             self.assertEqual(reasons, ["touch", "look", None, "release", None])
             eyes = client.answer(one, answers.careful)["answers"]
             self.assertEqual(eyes["q005"]["reason"], "dura")  # grey, nothing red
+
+    def test_two_bones_that_look_the_same_are_asked_about_once(self):
+        def case(name, at, hold):
+            question = dict(action="start", signals=[[at]])
+            answer = dict(case=name, hold=hold, reasons=[], harm=False)
+            return [(question, {f"{at}.jpg": b"picture"}, answer)], {}
+
+        with TemporaryDirectory() as folder:
+            out = Path(folder)
+            parts = dict(d1=case("d1", 1, True), d2=case("d2", 1, True))
+            parts |= dict(d3=case("d3", 2, False))
+            self.assertEqual(checks.write(out, parts), (2, 2))
+            key = json.loads((out / checks.KEY.name).read_text())
+            self.assertEqual({k["case"] for k in key["answers"].values()}, {"d1", "d3"})
+            self.assertEqual(list(key["episodes"]), ["d1", "d2", "d3"])
+            with self.assertRaisesRegex(ValueError, "two answers"):
+                checks.write(out, dict(parts, d2=case("d2", 1, False)))
 
     def test_a_finished_case_is_run_again_only_if_its_episodes_changed(self):
         record, made = dict(checksum="a"), Mock(return_value=([], {}))

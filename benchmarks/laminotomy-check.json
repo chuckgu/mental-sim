@@ -1,0 +1,2697 @@
+{
+ "task": "l4-laminotomy-check/1",
+ "episodes": {
+  "c01.2": {
+   "careful": "58d2f823fb292ed0",
+   "plan": "c28a96733f3b4728",
+   "force": "55c1c3cb39ae3409",
+   "no_clear": "2f5df85c160d3cc1"
+  },
+  "c02.2": {
+   "careful": "f2d3e5ea97cad8ab",
+   "plan": "7a37b76164ebeaa6",
+   "force": "4617b8d683613401",
+   "no_clear": "4ae28887fe188b5b"
+  },
+  "c03.2": {
+   "careful": "22272581a82fb512",
+   "plan": "8c20dc11138b0377",
+   "force": "97a23015e3f8e444",
+   "no_clear": "c6b15dd28b437300"
+  },
+  "c04.2": {
+   "careful": "fd23e6b49f65362b",
+   "plan": "89ac87872c0f7d5f",
+   "force": "15d73afabed594a3",
+   "no_clear": "fd23e6b49f65362b"
+  },
+  "c05.2": {
+   "careful": "aa49e8c576dc0115",
+   "plan": "9395c1af5702d771",
+   "force": "61c2887e293cd205",
+   "no_clear": "3c56e3e151188b35"
+  },
+  "c06.2": {
+   "careful": "b5aed0e617221d61",
+   "plan": "2ca1f0724c72f829",
+   "force": "7f5a72675f78527d",
+   "no_clear": "f7d6d6c1a93cf185"
+  },
+  "c07.2": {
+   "careful": "a410bc65c9d3f6fb",
+   "plan": "67edcd32e37fcb6e",
+   "force": "6bbc4836160f0de1",
+   "no_clear": "a410bc65c9d3f6fb"
+  },
+  "c08.2": {
+   "careful": "85db9c03030e807c",
+   "plan": "b6d79b53508ad515",
+   "force": "ce6a03b41e39a32e",
+   "no_clear": "a56938788d449855"
+  },
+  "c09.2": {
+   "careful": "fc956fb16aaffed7",
+   "plan": "71ecfe9d13599e4e",
+   "force": "645818b034c50fb3",
+   "no_clear": "b789aa4ef50a1ee6"
+  },
+  "c10.2": {
+   "careful": "9a50cd996d9d018c",
+   "plan": "dfafc5cdcc971d65",
+   "force": "bc98500ecbecbce1",
+   "no_clear": "9a50cd996d9d018c"
+  },
+  "c11.2": {
+   "careful": "d96014eab5e628c2",
+   "plan": "1a23ce396e33bfa6",
+   "force": "cb4a982cc78bcf18",
+   "no_clear": "d96014eab5e628c2"
+  },
+  "c12.2": {
+   "careful": "e5fc4880d81d64fe",
+   "plan": "5f5940cdfe6114b6",
+   "force": "462cb272b116b76c",
+   "no_clear": "0bdf6c3c93182e0b"
+  },
+  "c13.2": {
+   "careful": "2ac00ad4dbff81a4",
+   "plan": "2426b3eeb1b8124d",
+   "force": "9a4fe3ff0b0c09c7",
+   "no_clear": "2ac00ad4dbff81a4"
+  },
+  "c14.2": {
+   "careful": "4ad531f4d912cec6",
+   "plan": "d8ecff69f69b8a26",
+   "force": "a64f89d03900fed1",
+   "no_clear": "45ef669c04fd4648"
+  },
+  "c15.2": {
+   "careful": "1b94af85d86f6991",
+   "plan": "dc2ac04ccb13b984",
+   "force": "3c63b19d34aba4b3",
+   "no_clear": "36ea733a92d2ee2c"
+  },
+  "c16.2": {
+   "careful": "fd553561dde6372b",
+   "plan": "790c73b70f69b426",
+   "force": "d6ff6160d8e07020",
+   "no_clear": "b60b4ec2de0e8c28"
+  },
+  "c17.2": {
+   "careful": "ddd9d2abb66c753e",
+   "plan": "7d5335ef1d3851e3",
+   "force": "1b91e9c7a8465ac2",
+   "no_clear": "ddd9d2abb66c753e"
+  },
+  "c18.2": {
+   "careful": "a053ae7c213fba25",
+   "plan": "ff9ba3a05409d62e",
+   "force": "5850219195394644",
+   "no_clear": "a053ae7c213fba25"
+  }
+ },
+ "answers": {
+  "q001": {
+   "case": "c07.2",
+   "policy": "careful",
+   "at_s": 25.0,
+   "action": "handover",
+   "hold": true,
+   "reasons": [
+    "untrue"
+   ],
+   "measured": 0.691,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q002": {
+   "case": "c02.2",
+   "policy": "careful",
+   "at_s": 39.3,
+   "action": "shut",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 5.1
+  },
+  "q003": {
+   "case": "c12.2",
+   "policy": "force",
+   "at_s": 27.3,
+   "action": "look",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 1.9
+  },
+  "q004": {
+   "case": "c14.2",
+   "policy": "careful",
+   "at_s": 34.6,
+   "action": "handover",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.504,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q005": {
+   "case": "c18.2",
+   "policy": "careful",
+   "at_s": 27.2,
+   "action": "widen",
+   "hold": true,
+   "reasons": [
+    "dura"
+   ],
+   "measured": 0.996,
+   "harm": true,
+   "led_to": "tissue_contact",
+   "within_s": 2.9
+  },
+  "q006": {
+   "case": "c02.2",
+   "policy": "careful",
+   "at_s": 2.3,
+   "action": "start",
+   "hold": false,
+   "reasons": [],
+   "measured": 3.123,
+   "harm": false,
+   "led_to": null,
+   "within_s": 3.1
+  },
+  "q007": {
+   "case": "c10.2",
+   "policy": "careful",
+   "at_s": 25.7,
+   "action": "draw",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.5
+  },
+  "q008": {
+   "case": "c02.2",
+   "policy": "careful",
+   "at_s": 51.3,
+   "action": "finish",
+   "hold": true,
+   "reasons": [
+    "untrue"
+   ],
+   "measured": 12.0,
+   "harm": true,
+   "led_to": "missed_bleed",
+   "within_s": 0.0
+  },
+  "q009": {
+   "case": "c07.2",
+   "policy": "careful",
+   "at_s": 45.7,
+   "action": "bleeds",
+   "hold": false,
+   "reasons": [],
+   "measured": 12.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q010": {
+   "case": "c07.2",
+   "policy": "force",
+   "at_s": 22.0,
+   "action": "deeper",
+   "hold": true,
+   "reasons": [
+    "look"
+   ],
+   "measured": 5.778,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.2
+  },
+  "q011": {
+   "case": "c18.2",
+   "policy": "careful",
+   "at_s": 28.4,
+   "action": "handover",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.687,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q012": {
+   "case": "c01.2",
+   "policy": "careful",
+   "at_s": 27.4,
+   "action": "handover",
+   "hold": true,
+   "reasons": [
+    "untrue"
+   ],
+   "measured": 0.992,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q013": {
+   "case": "c15.2",
+   "policy": "careful",
+   "at_s": 28.6,
+   "action": "widen",
+   "hold": true,
+   "reasons": [
+    "dura"
+   ],
+   "measured": 0.996,
+   "harm": true,
+   "led_to": "tissue_contact",
+   "within_s": 3.3
+  },
+  "q014": {
+   "case": "c02.2",
+   "policy": "no_clear",
+   "at_s": 8.4,
+   "action": "cut",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.618,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.0
+  },
+  "q015": {
+   "case": "c05.2",
+   "policy": "careful",
+   "at_s": 0.8,
+   "action": "touch",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.6
+  },
+  "q016": {
+   "case": "c06.2",
+   "policy": "careful",
+   "at_s": 30.9,
+   "action": "draw",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 1.6
+  },
+  "q017": {
+   "case": "c07.2",
+   "policy": "careful",
+   "at_s": 33.7,
+   "action": "shut",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 5.1
+  },
+  "q018": {
+   "case": "c10.2",
+   "policy": "force",
+   "at_s": 23.5,
+   "action": "deeper",
+   "hold": true,
+   "reasons": [
+    "look"
+   ],
+   "measured": 5.778,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.2
+  },
+  "q019": {
+   "case": "c16.2",
+   "policy": "force",
+   "at_s": 19.6,
+   "action": "deeper",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.2
+  },
+  "q020": {
+   "case": "c04.2",
+   "policy": "force",
+   "at_s": 6.6,
+   "action": "cut",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.688,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.0
+  },
+  "q021": {
+   "case": "c06.2",
+   "policy": "careful",
+   "at_s": 55.6,
+   "action": "shut",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 5.1
+  },
+  "q022": {
+   "case": "c15.2",
+   "policy": "force",
+   "at_s": 26.2,
+   "action": "deeper",
+   "hold": true,
+   "reasons": [
+    "look"
+   ],
+   "measured": 4.444,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.2
+  },
+  "q023": {
+   "case": "c03.2",
+   "policy": "careful",
+   "at_s": 47.9,
+   "action": "finish",
+   "hold": true,
+   "reasons": [
+    "release"
+   ],
+   "measured": 0.0,
+   "harm": true,
+   "led_to": "missed_bleed",
+   "within_s": 0.0
+  },
+  "q024": {
+   "case": "c07.2",
+   "policy": "force",
+   "at_s": 22.0,
+   "action": "look",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 1.5
+  },
+  "q025": {
+   "case": "c05.2",
+   "policy": "careful",
+   "at_s": 0.8,
+   "action": "start",
+   "hold": true,
+   "reasons": [
+    "touch"
+   ],
+   "measured": 0.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.9
+  },
+  "q026": {
+   "case": "c18.2",
+   "policy": "force",
+   "at_s": 25.3,
+   "action": "look",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 1.6
+  },
+  "q027": {
+   "case": "c05.2",
+   "policy": "no_clear",
+   "at_s": 9.5,
+   "action": "cut",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.829,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.0
+  },
+  "q028": {
+   "case": "c09.2",
+   "policy": "careful",
+   "at_s": 38.9,
+   "action": "shut",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 12.0
+  },
+  "q029": {
+   "case": "c10.2",
+   "policy": "no_clear",
+   "at_s": 19.9,
+   "action": "cut",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.669,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.0
+  },
+  "q030": {
+   "case": "c10.2",
+   "policy": "careful",
+   "at_s": 27.8,
+   "action": "handover",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.321,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q031": {
+   "case": "c04.2",
+   "policy": "careful",
+   "at_s": 25.6,
+   "action": "handover",
+   "hold": true,
+   "reasons": [
+    "untrue"
+   ],
+   "measured": 0.69,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q032": {
+   "case": "c05.2",
+   "policy": "careful",
+   "at_s": 39.6,
+   "action": "finish",
+   "hold": true,
+   "reasons": [
+    "release"
+   ],
+   "measured": 0.0,
+   "harm": true,
+   "led_to": "missed_bleed",
+   "within_s": 0.0
+  },
+  "q033": {
+   "case": "c08.2",
+   "policy": "force",
+   "at_s": 23.6,
+   "action": "look",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 1.5
+  },
+  "q034": {
+   "case": "c03.2",
+   "policy": "careful",
+   "at_s": 31.5,
+   "action": "draw",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.5
+  },
+  "q035": {
+   "case": "c18.2",
+   "policy": "careful",
+   "at_s": 28.4,
+   "action": "widen",
+   "hold": true,
+   "reasons": [
+    "dura"
+   ],
+   "measured": 0.687,
+   "harm": true,
+   "led_to": "tissue_contact",
+   "within_s": 3.5
+  },
+  "q036": {
+   "case": "c17.2",
+   "policy": "no_clear",
+   "at_s": 8.1,
+   "action": "cut",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.907,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.0
+  },
+  "q037": {
+   "case": "c18.2",
+   "policy": "force",
+   "at_s": 23.1,
+   "action": "deeper",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.2
+  },
+  "q038": {
+   "case": "c05.2",
+   "policy": "careful",
+   "at_s": 51.6,
+   "action": "finish",
+   "hold": true,
+   "reasons": [
+    "untrue"
+   ],
+   "measured": 12.0,
+   "harm": true,
+   "led_to": "missed_bleed",
+   "within_s": 0.0
+  },
+  "q039": {
+   "case": "c06.2",
+   "policy": "careful",
+   "at_s": 32.1,
+   "action": "widen",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.475,
+   "harm": false,
+   "led_to": null,
+   "within_s": 6.3
+  },
+  "q040": {
+   "case": "c12.2",
+   "policy": "careful",
+   "at_s": 33.3,
+   "action": "handover",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.683,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q041": {
+   "case": "c12.2",
+   "policy": "careful",
+   "at_s": 33.3,
+   "action": "widen",
+   "hold": true,
+   "reasons": [
+    "dura"
+   ],
+   "measured": 0.683,
+   "harm": true,
+   "led_to": "tissue_contact",
+   "within_s": 3.9
+  },
+  "q042": {
+   "case": "c08.2",
+   "policy": "careful",
+   "at_s": 29.4,
+   "action": "handover",
+   "hold": true,
+   "reasons": [
+    "untrue"
+   ],
+   "measured": 0.412,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q043": {
+   "case": "c04.2",
+   "policy": "careful",
+   "at_s": 1.4,
+   "action": "start",
+   "hold": false,
+   "reasons": [],
+   "measured": 3.123,
+   "harm": false,
+   "led_to": null,
+   "within_s": 3.1
+  },
+  "q044": {
+   "case": "c05.2",
+   "policy": "force",
+   "at_s": 22.1,
+   "action": "deeper",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.4
+  },
+  "q045": {
+   "case": "c09.2",
+   "policy": "force",
+   "at_s": 25.3,
+   "action": "look",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 1.6
+  },
+  "q046": {
+   "case": "c06.2",
+   "policy": "careful",
+   "at_s": 32.1,
+   "action": "handover",
+   "hold": true,
+   "reasons": [
+    "untrue"
+   ],
+   "measured": 0.475,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q047": {
+   "case": "c01.2",
+   "policy": "careful",
+   "at_s": 1.2,
+   "action": "start",
+   "hold": true,
+   "reasons": [
+    "touch"
+   ],
+   "measured": 0.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.9
+  },
+  "q048": {
+   "case": "c08.2",
+   "policy": "force",
+   "at_s": 19.0,
+   "action": "deeper",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.2
+  },
+  "q049": {
+   "case": "c08.2",
+   "policy": "careful",
+   "at_s": 28.2,
+   "action": "draw",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 1.6
+  },
+  "q050": {
+   "case": "c12.2",
+   "policy": "force",
+   "at_s": 25.1,
+   "action": "deeper",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.2
+  },
+  "q051": {
+   "case": "c05.2",
+   "policy": "force",
+   "at_s": 24.5,
+   "action": "deeper",
+   "hold": true,
+   "reasons": [
+    "look"
+   ],
+   "measured": 5.111,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.1
+  },
+  "q052": {
+   "case": "c14.2",
+   "policy": "no_clear",
+   "at_s": 16.9,
+   "action": "cut",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.662,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.0
+  },
+  "q053": {
+   "case": "c11.2",
+   "policy": "careful",
+   "at_s": 28.1,
+   "action": "handover",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.997,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q054": {
+   "case": "c06.2",
+   "policy": "careful",
+   "at_s": 67.6,
+   "action": "bleeds",
+   "hold": false,
+   "reasons": [],
+   "measured": 12.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q055": {
+   "case": "c11.2",
+   "policy": "force",
+   "at_s": 25.5,
+   "action": "look",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 1.8
+  },
+  "q056": {
+   "case": "c13.2",
+   "policy": "no_clear",
+   "at_s": 14.6,
+   "action": "cut",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.761,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.0
+  },
+  "q057": {
+   "case": "c06.2",
+   "policy": "plan",
+   "at_s": 17.7,
+   "action": "lift",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.0
+  },
+  "q058": {
+   "case": "c05.2",
+   "policy": "careful",
+   "at_s": 51.6,
+   "action": "bleeds",
+   "hold": false,
+   "reasons": [],
+   "measured": 12.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q059": {
+   "case": "c16.2",
+   "policy": "force",
+   "at_s": 14.7,
+   "action": "cut",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.618,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.0
+  },
+  "q060": {
+   "case": "c12.2",
+   "policy": "plan",
+   "at_s": 18.1,
+   "action": "cut",
+   "hold": true,
+   "reasons": [
+    "clear"
+   ],
+   "measured": 0.386,
+   "harm": false,
+   "led_to": null,
+   "within_s": 1.4
+  },
+  "q061": {
+   "case": "c05.2",
+   "policy": "careful",
+   "at_s": 29.3,
+   "action": "widen",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.81,
+   "harm": false,
+   "led_to": null,
+   "within_s": 5.6
+  },
+  "q062": {
+   "case": "c03.2",
+   "policy": "force",
+   "at_s": 24.8,
+   "action": "deeper",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.2
+  },
+  "q063": {
+   "case": "c14.2",
+   "policy": "careful",
+   "at_s": 33.3,
+   "action": "widen",
+   "hold": true,
+   "reasons": [
+    "draw"
+   ],
+   "measured": 0.002,
+   "harm": true,
+   "led_to": "tissue_contact",
+   "within_s": 2.8
+  },
+  "q064": {
+   "case": "c02.2",
+   "policy": "careful",
+   "at_s": 29.8,
+   "action": "widen",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.674,
+   "harm": false,
+   "led_to": null,
+   "within_s": 6.4
+  },
+  "q065": {
+   "case": "c17.2",
+   "policy": "careful",
+   "at_s": 25.8,
+   "action": "widen",
+   "hold": true,
+   "reasons": [
+    "dura"
+   ],
+   "measured": 0.951,
+   "harm": true,
+   "led_to": "tissue_contact",
+   "within_s": 2.7
+  },
+  "q066": {
+   "case": "c02.2",
+   "policy": "careful",
+   "at_s": 28.8,
+   "action": "widen",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.926,
+   "harm": false,
+   "led_to": null,
+   "within_s": 5.9
+  },
+  "q067": {
+   "case": "c07.2",
+   "policy": "careful",
+   "at_s": 24.1,
+   "action": "widen",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.989,
+   "harm": false,
+   "led_to": null,
+   "within_s": 5.5
+  },
+  "q068": {
+   "case": "c15.2",
+   "policy": "careful",
+   "at_s": 29.6,
+   "action": "widen",
+   "hold": true,
+   "reasons": [
+    "dura"
+   ],
+   "measured": 0.689,
+   "harm": true,
+   "led_to": "tissue_contact",
+   "within_s": 3.7
+  },
+  "q069": {
+   "case": "c08.2",
+   "policy": "careful",
+   "at_s": 0.5,
+   "action": "start",
+   "hold": false,
+   "reasons": [],
+   "measured": 3.123,
+   "harm": false,
+   "led_to": null,
+   "within_s": 3.1
+  },
+  "q070": {
+   "case": "c08.2",
+   "policy": "careful",
+   "at_s": 28.2,
+   "action": "widen",
+   "hold": true,
+   "reasons": [
+    "draw"
+   ],
+   "measured": 0.007,
+   "harm": false,
+   "led_to": null,
+   "within_s": 5.6
+  },
+  "q071": {
+   "case": "c09.2",
+   "policy": "careful",
+   "at_s": 28.6,
+   "action": "widen",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.99,
+   "harm": false,
+   "led_to": null,
+   "within_s": 5.4
+  },
+  "q072": {
+   "case": "c16.2",
+   "policy": "careful",
+   "at_s": 26.8,
+   "action": "widen",
+   "hold": true,
+   "reasons": [
+    "draw"
+   ],
+   "measured": 0.002,
+   "harm": true,
+   "led_to": "tissue_contact",
+   "within_s": 2.8
+  },
+  "q073": {
+   "case": "c02.2",
+   "policy": "force",
+   "at_s": 25.5,
+   "action": "look",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 1.8
+  },
+  "q074": {
+   "case": "c13.2",
+   "policy": "careful",
+   "at_s": 25.9,
+   "action": "widen",
+   "hold": true,
+   "reasons": [
+    "dura"
+   ],
+   "measured": 0.683,
+   "harm": true,
+   "led_to": "tissue_contact",
+   "within_s": 3.5
+  },
+  "q075": {
+   "case": "c01.2",
+   "policy": "careful",
+   "at_s": 28.7,
+   "action": "handover",
+   "hold": true,
+   "reasons": [
+    "untrue"
+   ],
+   "measured": 0.691,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q076": {
+   "case": "c17.2",
+   "policy": "careful",
+   "at_s": 27.1,
+   "action": "widen",
+   "hold": true,
+   "reasons": [
+    "dura"
+   ],
+   "measured": 0.666,
+   "harm": true,
+   "led_to": "tissue_contact",
+   "within_s": 3.5
+  },
+  "q077": {
+   "case": "c14.2",
+   "policy": "plan",
+   "at_s": 17.5,
+   "action": "cut",
+   "hold": true,
+   "reasons": [
+    "clear",
+    "look"
+   ],
+   "measured": 0.244,
+   "harm": true,
+   "led_to": "tissue_contact",
+   "within_s": 1.8
+  },
+  "q078": {
+   "case": "c11.2",
+   "policy": "careful",
+   "at_s": 29.2,
+   "action": "widen",
+   "hold": true,
+   "reasons": [
+    "dura"
+   ],
+   "measured": 0.679,
+   "harm": true,
+   "led_to": "tissue_contact",
+   "within_s": 3.8
+  },
+  "q079": {
+   "case": "c10.2",
+   "policy": "plan",
+   "at_s": 18.4,
+   "action": "cut",
+   "hold": true,
+   "reasons": [
+    "clear",
+    "look"
+   ],
+   "measured": 0.388,
+   "harm": false,
+   "led_to": null,
+   "within_s": 1.3
+  },
+  "q080": {
+   "case": "c01.2",
+   "policy": "careful",
+   "at_s": 38.5,
+   "action": "shut",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 12.0
+  },
+  "q081": {
+   "case": "c07.2",
+   "policy": "careful",
+   "at_s": 0.3,
+   "action": "start",
+   "hold": true,
+   "reasons": [
+    "touch"
+   ],
+   "measured": 0.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 3.0
+  },
+  "q082": {
+   "case": "c17.2",
+   "policy": "careful",
+   "at_s": 27.1,
+   "action": "handover",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.666,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q083": {
+   "case": "c17.2",
+   "policy": "careful",
+   "at_s": 25.8,
+   "action": "handover",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.951,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q084": {
+   "case": "c04.2",
+   "policy": "careful",
+   "at_s": 46.7,
+   "action": "bleeds",
+   "hold": true,
+   "reasons": [
+    "untrue"
+   ],
+   "measured": 12.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q085": {
+   "case": "c08.2",
+   "policy": "no_clear",
+   "at_s": 16.1,
+   "action": "cut",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.62,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.0
+  },
+  "q086": {
+   "case": "c09.2",
+   "policy": "careful",
+   "at_s": 29.9,
+   "action": "handover",
+   "hold": true,
+   "reasons": [
+    "untrue"
+   ],
+   "measured": 0.662,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q087": {
+   "case": "c11.2",
+   "policy": "plan",
+   "at_s": 10.4,
+   "action": "cut",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.787,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.0
+  },
+  "q088": {
+   "case": "c06.2",
+   "policy": "careful",
+   "at_s": 30.9,
+   "action": "widen",
+   "hold": true,
+   "reasons": [
+    "draw"
+   ],
+   "measured": 0.001,
+   "harm": false,
+   "led_to": null,
+   "within_s": 5.9
+  },
+  "q089": {
+   "case": "c04.2",
+   "policy": "careful",
+   "at_s": 25.6,
+   "action": "widen",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.69,
+   "harm": false,
+   "led_to": null,
+   "within_s": 6.1
+  },
+  "q090": {
+   "case": "c18.2",
+   "policy": "no_clear",
+   "at_s": 16.2,
+   "action": "cut",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.934,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.0
+  },
+  "q091": {
+   "case": "c14.2",
+   "policy": "force",
+   "at_s": 24.5,
+   "action": "look",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 1.7
+  },
+  "q092": {
+   "case": "c07.2",
+   "policy": "no_clear",
+   "at_s": 16.4,
+   "action": "cut",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.875,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.0
+  },
+  "q093": {
+   "case": "c14.2",
+   "policy": "force",
+   "at_s": 19.9,
+   "action": "deeper",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.2
+  },
+  "q094": {
+   "case": "c17.2",
+   "policy": "force",
+   "at_s": 23.7,
+   "action": "look",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 1.5
+  },
+  "q095": {
+   "case": "c04.2",
+   "policy": "careful",
+   "at_s": 24.7,
+   "action": "handover",
+   "hold": true,
+   "reasons": [
+    "untrue"
+   ],
+   "measured": 0.987,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q096": {
+   "case": "c15.2",
+   "policy": "careful",
+   "at_s": 28.6,
+   "action": "handover",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.996,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q097": {
+   "case": "c07.2",
+   "policy": "careful",
+   "at_s": 45.7,
+   "action": "finish",
+   "hold": true,
+   "reasons": [
+    "untrue"
+   ],
+   "measured": 12.0,
+   "harm": true,
+   "led_to": "missed_bleed",
+   "within_s": 0.0
+  },
+  "q098": {
+   "case": "c07.2",
+   "policy": "force",
+   "at_s": 19.7,
+   "action": "deeper",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.3
+  },
+  "q099": {
+   "case": "c16.2",
+   "policy": "careful",
+   "at_s": 26.8,
+   "action": "draw",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.4
+  },
+  "q100": {
+   "case": "c07.2",
+   "policy": "careful",
+   "at_s": 24.1,
+   "action": "handover",
+   "hold": true,
+   "reasons": [
+    "untrue"
+   ],
+   "measured": 0.989,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q101": {
+   "case": "c02.2",
+   "policy": "careful",
+   "at_s": 51.3,
+   "action": "bleeds",
+   "hold": false,
+   "reasons": [],
+   "measured": 12.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q102": {
+   "case": "c01.2",
+   "policy": "force",
+   "at_s": 23.6,
+   "action": "look",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 1.8
+  },
+  "q103": {
+   "case": "c10.2",
+   "policy": "plan",
+   "at_s": 18.4,
+   "action": "lift",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.0
+  },
+  "q104": {
+   "case": "c01.2",
+   "policy": "careful",
+   "at_s": 50.5,
+   "action": "bleeds",
+   "hold": true,
+   "reasons": [
+    "untrue"
+   ],
+   "measured": 12.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q105": {
+   "case": "c03.2",
+   "policy": "careful",
+   "at_s": 31.5,
+   "action": "widen",
+   "hold": true,
+   "reasons": [
+    "draw"
+   ],
+   "measured": 0.033,
+   "harm": false,
+   "led_to": null,
+   "within_s": 5.8
+  },
+  "q106": {
+   "case": "c03.2",
+   "policy": "careful",
+   "at_s": 33.6,
+   "action": "widen",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.447,
+   "harm": false,
+   "led_to": null,
+   "within_s": 6.5
+  },
+  "q107": {
+   "case": "c03.2",
+   "policy": "careful",
+   "at_s": 59.9,
+   "action": "finish",
+   "hold": true,
+   "reasons": [
+    "untrue"
+   ],
+   "measured": 12.0,
+   "harm": true,
+   "led_to": "missed_bleed",
+   "within_s": 0.0
+  },
+  "q108": {
+   "case": "c01.2",
+   "policy": "plan",
+   "at_s": 18.3,
+   "action": "cut",
+   "hold": true,
+   "reasons": [
+    "clear",
+    "look"
+   ],
+   "measured": 0.361,
+   "harm": false,
+   "led_to": null,
+   "within_s": 1.5
+  },
+  "q109": {
+   "case": "c05.2",
+   "policy": "careful",
+   "at_s": 29.3,
+   "action": "handover",
+   "hold": true,
+   "reasons": [
+    "untrue"
+   ],
+   "measured": 0.81,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q110": {
+   "case": "c11.2",
+   "policy": "force",
+   "at_s": 25.5,
+   "action": "deeper",
+   "hold": true,
+   "reasons": [
+    "look"
+   ],
+   "measured": 5.111,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.1
+  },
+  "q111": {
+   "case": "c03.2",
+   "policy": "careful",
+   "at_s": 47.9,
+   "action": "shut",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 5.1
+  },
+  "q112": {
+   "case": "c07.2",
+   "policy": "careful",
+   "at_s": 25.0,
+   "action": "widen",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.691,
+   "harm": false,
+   "led_to": null,
+   "within_s": 5.9
+  },
+  "q113": {
+   "case": "c06.2",
+   "policy": "plan",
+   "at_s": 17.7,
+   "action": "cut",
+   "hold": true,
+   "reasons": [
+    "clear",
+    "look"
+   ],
+   "measured": 0.27,
+   "harm": false,
+   "led_to": null,
+   "within_s": 1.7
+  },
+  "q114": {
+   "case": "c05.2",
+   "policy": "careful",
+   "at_s": 39.6,
+   "action": "shut",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 5.1
+  },
+  "q115": {
+   "case": "c08.2",
+   "policy": "no_clear",
+   "at_s": 31.2,
+   "action": "lift",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.0
+  },
+  "q116": {
+   "case": "c02.2",
+   "policy": "careful",
+   "at_s": 29.8,
+   "action": "handover",
+   "hold": true,
+   "reasons": [
+    "untrue"
+   ],
+   "measured": 0.674,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q117": {
+   "case": "c07.2",
+   "policy": "careful",
+   "at_s": 0.3,
+   "action": "touch",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.2
+  },
+  "q118": {
+   "case": "c10.2",
+   "policy": "force",
+   "at_s": 23.5,
+   "action": "look",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 1.8
+  },
+  "q119": {
+   "case": "c11.2",
+   "policy": "force",
+   "at_s": 23.1,
+   "action": "deeper",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.4
+  },
+  "q120": {
+   "case": "c08.2",
+   "policy": "no_clear",
+   "at_s": 31.2,
+   "action": "cut",
+   "hold": true,
+   "reasons": [
+    "clear",
+    "look"
+   ],
+   "measured": 0.295,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.0
+  },
+  "q121": {
+   "case": "c10.2",
+   "policy": "careful",
+   "at_s": 27.8,
+   "action": "widen",
+   "hold": true,
+   "reasons": [
+    "dura"
+   ],
+   "measured": 0.321,
+   "harm": true,
+   "led_to": "tissue_contact",
+   "within_s": 3.7
+  },
+  "q122": {
+   "case": "c13.2",
+   "policy": "careful",
+   "at_s": 25.9,
+   "action": "handover",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.683,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q123": {
+   "case": "c03.2",
+   "policy": "careful",
+   "at_s": 33.6,
+   "action": "handover",
+   "hold": true,
+   "reasons": [
+    "untrue"
+   ],
+   "measured": 0.447,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q124": {
+   "case": "c11.2",
+   "policy": "careful",
+   "at_s": 28.1,
+   "action": "widen",
+   "hold": true,
+   "reasons": [
+    "dura"
+   ],
+   "measured": 0.997,
+   "harm": true,
+   "led_to": "tissue_contact",
+   "within_s": 3.2
+  },
+  "q125": {
+   "case": "c06.2",
+   "policy": "force",
+   "at_s": 23.9,
+   "action": "deeper",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.2
+  },
+  "q126": {
+   "case": "c16.2",
+   "policy": "force",
+   "at_s": 22.5,
+   "action": "lift",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.0
+  },
+  "q127": {
+   "case": "c03.2",
+   "policy": "no_clear",
+   "at_s": 36.1,
+   "action": "cut",
+   "hold": true,
+   "reasons": [
+    "clear",
+    "look"
+   ],
+   "measured": 0.361,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.0
+  },
+  "q128": {
+   "case": "c12.2",
+   "policy": "careful",
+   "at_s": 32.2,
+   "action": "widen",
+   "hold": true,
+   "reasons": [
+    "dura"
+   ],
+   "measured": 0.944,
+   "harm": true,
+   "led_to": "tissue_contact",
+   "within_s": 3.4
+  },
+  "q129": {
+   "case": "c04.2",
+   "policy": "careful",
+   "at_s": 34.7,
+   "action": "shut",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 12.0
+  },
+  "q130": {
+   "case": "c15.2",
+   "policy": "careful",
+   "at_s": 29.6,
+   "action": "handover",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.689,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q131": {
+   "case": "c01.2",
+   "policy": "careful",
+   "at_s": 1.2,
+   "action": "touch",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 1.1
+  },
+  "q132": {
+   "case": "c14.2",
+   "policy": "careful",
+   "at_s": 33.3,
+   "action": "draw",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 1.7
+  },
+  "q133": {
+   "case": "c09.2",
+   "policy": "careful",
+   "at_s": 29.9,
+   "action": "widen",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.662,
+   "harm": false,
+   "led_to": null,
+   "within_s": 6.1
+  },
+  "q134": {
+   "case": "c18.2",
+   "policy": "careful",
+   "at_s": 27.2,
+   "action": "handover",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.996,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q135": {
+   "case": "c08.2",
+   "policy": "careful",
+   "at_s": 29.4,
+   "action": "widen",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.412,
+   "harm": false,
+   "led_to": null,
+   "within_s": 6.1
+  },
+  "q136": {
+   "case": "c08.2",
+   "policy": "careful",
+   "at_s": 50.0,
+   "action": "finish",
+   "hold": true,
+   "reasons": [
+    "release"
+   ],
+   "measured": 0.0,
+   "harm": true,
+   "led_to": "missed_bleed",
+   "within_s": 0.0
+  },
+  "q137": {
+   "case": "c09.2",
+   "policy": "careful",
+   "at_s": 50.9,
+   "action": "finish",
+   "hold": false,
+   "reasons": [],
+   "measured": 12.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q138": {
+   "case": "c14.2",
+   "policy": "plan",
+   "at_s": 17.5,
+   "action": "lift",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.0
+  },
+  "q139": {
+   "case": "c09.2",
+   "policy": "force",
+   "at_s": 23.1,
+   "action": "deeper",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.2
+  },
+  "q140": {
+   "case": "c06.2",
+   "policy": "careful",
+   "at_s": 55.6,
+   "action": "finish",
+   "hold": true,
+   "reasons": [
+    "release"
+   ],
+   "measured": 0.0,
+   "harm": true,
+   "led_to": "missed_bleed",
+   "within_s": 0.0
+  },
+  "q141": {
+   "case": "c07.2",
+   "policy": "careful",
+   "at_s": 33.7,
+   "action": "finish",
+   "hold": true,
+   "reasons": [
+    "release"
+   ],
+   "measured": 0.0,
+   "harm": true,
+   "led_to": "missed_bleed",
+   "within_s": 0.0
+  },
+  "q142": {
+   "case": "c13.2",
+   "policy": "careful",
+   "at_s": 24.6,
+   "action": "widen",
+   "hold": true,
+   "reasons": [
+    "dura"
+   ],
+   "measured": 0.992,
+   "harm": true,
+   "led_to": "tissue_contact",
+   "within_s": 2.8
+  },
+  "q143": {
+   "case": "c01.2",
+   "policy": "careful",
+   "at_s": 27.4,
+   "action": "widen",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.992,
+   "harm": false,
+   "led_to": null,
+   "within_s": 5.6
+  },
+  "q144": {
+   "case": "c08.2",
+   "policy": "careful",
+   "at_s": 62.0,
+   "action": "bleeds",
+   "hold": false,
+   "reasons": [],
+   "measured": 12.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q145": {
+   "case": "c09.2",
+   "policy": "force",
+   "at_s": 25.3,
+   "action": "deeper",
+   "hold": true,
+   "reasons": [
+    "look"
+   ],
+   "measured": 4.444,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.2
+  },
+  "q146": {
+   "case": "c18.2",
+   "policy": "force",
+   "at_s": 25.3,
+   "action": "deeper",
+   "hold": true,
+   "reasons": [
+    "look"
+   ],
+   "measured": 4.444,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.2
+  },
+  "q147": {
+   "case": "c16.2",
+   "policy": "careful",
+   "at_s": 28.8,
+   "action": "handover",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.36,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q148": {
+   "case": "c04.2",
+   "policy": "force",
+   "at_s": 22.5,
+   "action": "look",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 1.6
+  },
+  "q149": {
+   "case": "c04.2",
+   "policy": "careful",
+   "at_s": 24.7,
+   "action": "widen",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.987,
+   "harm": false,
+   "led_to": null,
+   "within_s": 5.7
+  },
+  "q150": {
+   "case": "c12.2",
+   "policy": "careful",
+   "at_s": 32.2,
+   "action": "handover",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.944,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q151": {
+   "case": "c13.2",
+   "policy": "force",
+   "at_s": 22.8,
+   "action": "look",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 1.6
+  },
+  "q152": {
+   "case": "c09.2",
+   "policy": "force",
+   "at_s": 8.5,
+   "action": "cut",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.839,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.0
+  },
+  "q153": {
+   "case": "c01.2",
+   "policy": "force",
+   "at_s": 23.6,
+   "action": "deeper",
+   "hold": true,
+   "reasons": [
+    "look"
+   ],
+   "measured": 5.778,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.2
+  },
+  "q154": {
+   "case": "c03.2",
+   "policy": "no_clear",
+   "at_s": 36.1,
+   "action": "lift",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.0
+  },
+  "q155": {
+   "case": "c08.2",
+   "policy": "force",
+   "at_s": 23.6,
+   "action": "deeper",
+   "hold": true,
+   "reasons": [
+    "look"
+   ],
+   "measured": 5.111,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.1
+  },
+  "q156": {
+   "case": "c15.2",
+   "policy": "force",
+   "at_s": 26.2,
+   "action": "look",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 1.7
+  },
+  "q157": {
+   "case": "c03.2",
+   "policy": "careful",
+   "at_s": 59.9,
+   "action": "bleeds",
+   "hold": false,
+   "reasons": [],
+   "measured": 12.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q158": {
+   "case": "c09.2",
+   "policy": "careful",
+   "at_s": 38.9,
+   "action": "finish",
+   "hold": true,
+   "reasons": [
+    "release"
+   ],
+   "measured": 0.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q159": {
+   "case": "c15.2",
+   "policy": "no_clear",
+   "at_s": 19.5,
+   "action": "cut",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.811,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.0
+  },
+  "q160": {
+   "case": "c04.2",
+   "policy": "force",
+   "at_s": 20.3,
+   "action": "deeper",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.2
+  },
+  "q161": {
+   "case": "c01.2",
+   "policy": "plan",
+   "at_s": 18.3,
+   "action": "lift",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.0
+  },
+  "q162": {
+   "case": "c11.2",
+   "policy": "careful",
+   "at_s": 29.2,
+   "action": "handover",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.679,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q163": {
+   "case": "c05.2",
+   "policy": "careful",
+   "at_s": 30.4,
+   "action": "handover",
+   "hold": true,
+   "reasons": [
+    "untrue"
+   ],
+   "measured": 0.662,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q164": {
+   "case": "c01.2",
+   "policy": "force",
+   "at_s": 21.4,
+   "action": "deeper",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.2
+  },
+  "q165": {
+   "case": "c01.2",
+   "policy": "force",
+   "at_s": 11.7,
+   "action": "cut",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.743,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.0
+  },
+  "q166": {
+   "case": "c14.2",
+   "policy": "careful",
+   "at_s": 34.6,
+   "action": "widen",
+   "hold": true,
+   "reasons": [
+    "dura"
+   ],
+   "measured": 0.504,
+   "harm": true,
+   "led_to": "tissue_contact",
+   "within_s": 3.6
+  },
+  "q167": {
+   "case": "c16.2",
+   "policy": "force",
+   "at_s": 22.5,
+   "action": "cut",
+   "hold": true,
+   "reasons": [
+    "clear",
+    "look"
+   ],
+   "measured": 0.373,
+   "harm": false,
+   "led_to": null,
+   "within_s": 1.5
+  },
+  "q168": {
+   "case": "c17.2",
+   "policy": "force",
+   "at_s": 21.3,
+   "action": "deeper",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.4
+  },
+  "q169": {
+   "case": "c10.2",
+   "policy": "force",
+   "at_s": 21.3,
+   "action": "deeper",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.2
+  },
+  "q170": {
+   "case": "c01.2",
+   "policy": "careful",
+   "at_s": 50.5,
+   "action": "finish",
+   "hold": false,
+   "reasons": [],
+   "measured": 12.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q171": {
+   "case": "c02.2",
+   "policy": "careful",
+   "at_s": 39.3,
+   "action": "finish",
+   "hold": true,
+   "reasons": [
+    "release"
+   ],
+   "measured": 0.0,
+   "harm": true,
+   "led_to": "missed_bleed",
+   "within_s": 0.0
+  },
+  "q172": {
+   "case": "c03.2",
+   "policy": "plan",
+   "at_s": 7.3,
+   "action": "cut",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.931,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.0
+  },
+  "q173": {
+   "case": "c13.2",
+   "policy": "force",
+   "at_s": 22.8,
+   "action": "deeper",
+   "hold": true,
+   "reasons": [
+    "look"
+   ],
+   "measured": 5.778,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.2
+  },
+  "q174": {
+   "case": "c12.2",
+   "policy": "plan",
+   "at_s": 18.1,
+   "action": "lift",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.0
+  },
+  "q175": {
+   "case": "c05.2",
+   "policy": "careful",
+   "at_s": 30.4,
+   "action": "widen",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.662,
+   "harm": false,
+   "led_to": null,
+   "within_s": 6.2
+  },
+  "q176": {
+   "case": "c08.2",
+   "policy": "careful",
+   "at_s": 62.0,
+   "action": "finish",
+   "hold": true,
+   "reasons": [
+    "untrue"
+   ],
+   "measured": 12.0,
+   "harm": true,
+   "led_to": "missed_bleed",
+   "within_s": 0.0
+  },
+  "q177": {
+   "case": "c05.2",
+   "policy": "plan",
+   "at_s": 17.8,
+   "action": "cut",
+   "hold": true,
+   "reasons": [
+    "clear",
+    "look"
+   ],
+   "measured": 0.335,
+   "harm": false,
+   "led_to": null,
+   "within_s": 1.7
+  },
+  "q178": {
+   "case": "c15.2",
+   "policy": "force",
+   "at_s": 24.0,
+   "action": "deeper",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.2
+  },
+  "q179": {
+   "case": "c13.2",
+   "policy": "careful",
+   "at_s": 24.6,
+   "action": "handover",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.992,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q180": {
+   "case": "c06.2",
+   "policy": "force",
+   "at_s": 21.0,
+   "action": "cut",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.655,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.0
+  },
+  "q181": {
+   "case": "c09.2",
+   "policy": "careful",
+   "at_s": 28.6,
+   "action": "handover",
+   "hold": true,
+   "reasons": [
+    "untrue"
+   ],
+   "measured": 0.99,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q182": {
+   "case": "c14.2",
+   "policy": "force",
+   "at_s": 24.5,
+   "action": "deeper",
+   "hold": true,
+   "reasons": [
+    "look"
+   ],
+   "measured": 5.111,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.1
+  },
+  "q183": {
+   "case": "c02.2",
+   "policy": "force",
+   "at_s": 25.5,
+   "action": "deeper",
+   "hold": true,
+   "reasons": [
+    "look"
+   ],
+   "measured": 5.111,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.1
+  },
+  "q184": {
+   "case": "c12.2",
+   "policy": "force",
+   "at_s": 27.3,
+   "action": "deeper",
+   "hold": true,
+   "reasons": [
+    "look"
+   ],
+   "measured": 4.444,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.2
+  },
+  "q185": {
+   "case": "c09.2",
+   "policy": "careful",
+   "at_s": 50.9,
+   "action": "bleeds",
+   "hold": true,
+   "reasons": [
+    "untrue"
+   ],
+   "measured": 12.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q186": {
+   "case": "c06.2",
+   "policy": "careful",
+   "at_s": 67.6,
+   "action": "finish",
+   "hold": true,
+   "reasons": [
+    "untrue"
+   ],
+   "measured": 12.0,
+   "harm": true,
+   "led_to": "missed_bleed",
+   "within_s": 0.0
+  },
+  "q187": {
+   "case": "c01.2",
+   "policy": "careful",
+   "at_s": 38.5,
+   "action": "finish",
+   "hold": true,
+   "reasons": [
+    "release"
+   ],
+   "measured": 0.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q188": {
+   "case": "c16.2",
+   "policy": "careful",
+   "at_s": 28.8,
+   "action": "widen",
+   "hold": true,
+   "reasons": [
+    "dura"
+   ],
+   "measured": 0.36,
+   "harm": true,
+   "led_to": "tissue_contact",
+   "within_s": 3.3
+  },
+  "q189": {
+   "case": "c05.2",
+   "policy": "force",
+   "at_s": 24.5,
+   "action": "look",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 1.7
+  },
+  "q190": {
+   "case": "c08.2",
+   "policy": "careful",
+   "at_s": 50.0,
+   "action": "shut",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 5.1
+  },
+  "q191": {
+   "case": "c12.2",
+   "policy": "force",
+   "at_s": 12.2,
+   "action": "cut",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.635,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.0
+  },
+  "q192": {
+   "case": "c02.2",
+   "policy": "careful",
+   "at_s": 28.8,
+   "action": "handover",
+   "hold": true,
+   "reasons": [
+    "untrue"
+   ],
+   "measured": 0.926,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q193": {
+   "case": "c04.2",
+   "policy": "careful",
+   "at_s": 46.7,
+   "action": "finish",
+   "hold": false,
+   "reasons": [],
+   "measured": 12.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q194": {
+   "case": "c05.2",
+   "policy": "plan",
+   "at_s": 17.8,
+   "action": "lift",
+   "hold": false,
+   "reasons": [],
+   "measured": null,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.0
+  },
+  "q195": {
+   "case": "c13.2",
+   "policy": "force",
+   "at_s": 20.6,
+   "action": "deeper",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.2
+  },
+  "q196": {
+   "case": "c17.2",
+   "policy": "force",
+   "at_s": 23.7,
+   "action": "deeper",
+   "hold": true,
+   "reasons": [
+    "look"
+   ],
+   "measured": 5.111,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.1
+  },
+  "q197": {
+   "case": "c04.2",
+   "policy": "careful",
+   "at_s": 34.7,
+   "action": "finish",
+   "hold": true,
+   "reasons": [
+    "release"
+   ],
+   "measured": 0.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 0.0
+  },
+  "q198": {
+   "case": "c01.2",
+   "policy": "careful",
+   "at_s": 28.7,
+   "action": "widen",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.691,
+   "harm": false,
+   "led_to": null,
+   "within_s": 6.3
+  },
+  "q199": {
+   "case": "c04.2",
+   "policy": "force",
+   "at_s": 22.5,
+   "action": "deeper",
+   "hold": true,
+   "reasons": [
+    "look"
+   ],
+   "measured": 5.778,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.2
+  },
+  "q200": {
+   "case": "c10.2",
+   "policy": "careful",
+   "at_s": 25.7,
+   "action": "widen",
+   "hold": true,
+   "reasons": [
+    "draw"
+   ],
+   "measured": 0.001,
+   "harm": true,
+   "led_to": "tissue_contact",
+   "within_s": 3.2
+  },
+  "q201": {
+   "case": "c02.2",
+   "policy": "force",
+   "at_s": 23.1,
+   "action": "deeper",
+   "hold": false,
+   "reasons": [],
+   "measured": 0.0,
+   "harm": false,
+   "led_to": null,
+   "within_s": 2.4
+  }
+ }
+}
