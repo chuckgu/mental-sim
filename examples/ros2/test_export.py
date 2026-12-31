@@ -1,6 +1,7 @@
 """Read back every field with the official MCAP reader. No ROS installation."""
 
 from collections import Counter
+import json
 import math
 from pathlib import Path
 import tempfile
@@ -66,7 +67,12 @@ class Export(unittest.TestCase):
                 self.assertTrue(topic.startswith("/drillbench/"))
                 self.assertEqual(schema.encoding, "ros2msg")
                 self.assertEqual(channel.message_encoding, "cdr")
-                self.assertEqual(channel.metadata["offered_qos_profiles"], "[]")
+                (profile,) = json.loads(channel.metadata["offered_qos_profiles"])
+                self.assertEqual(profile["durability"], 1)
+                self.assertEqual(profile["reliability"], 1)
+                self.assertEqual(
+                    profile["depth"], 50 if topic.startswith("/drillbench/arm/") else 1
+                )
                 self.assertEqual(msg.sequence, seq[topic])
                 seq[topic] += 1
                 self.assertGreaterEqual(msg.log_time, last)

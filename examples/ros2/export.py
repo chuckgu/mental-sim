@@ -3,13 +3,14 @@
 from argparse import ArgumentParser
 from collections import Counter
 from itertools import chain
+import json
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from mcap_ros2.writer import Writer
 
 from examples.learning import records
-from .messages import check_layout, observation, command
+from .messages import check_layout, command, history_depth, observation
 
 # Standard .msg fields, including the dependencies normally supplied by ROS.
 # See https://github.com/ros2/common_interfaces and ros2/rcl_interfaces.
@@ -68,6 +69,28 @@ def definition(kind):
     )
 
 
+def qos(topic):
+    # Standalone bags lack rosbag2 metadata. Jazzy reads their QoS as v8
+    # numeric RMW enums. JSON is a YAML subset. The three 1s are KEEP_LAST,
+    # RELIABLE and TRANSIENT_LOCAL, matching the live bridge.
+    default = {"sec": 0, "nsec": 0}
+    return json.dumps(
+        [
+            dict(
+                history=1,
+                depth=history_depth(topic),
+                reliability=1,
+                durability=1,
+                deadline=default,
+                lifespan=default,
+                liveliness=0,
+                liveliness_lease_duration=default,
+                avoid_ros_namespace_conventions=False,
+            )
+        ]
+    )
+
+
 def _write(output, task, decisions):
     schemas = {}
     counts = Counter()
@@ -86,7 +109,7 @@ def _write(output, task, decisions):
                         topic=topic,
                         message_encoding="cdr",
                         schema_id=schema.id,
-                        metadata={"offered_qos_profiles": "[]"},
+                        metadata={"offered_qos_profiles": qos(topic)},
                     )
                 writer.write_message(
                     topic,

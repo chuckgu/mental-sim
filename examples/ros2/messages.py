@@ -39,6 +39,11 @@ class Message(NamedTuple):
     body: dict
 
 
+def history_depth(topic):
+    """Cache exactly one decision for subscribers joining while time is paused."""
+    return 50 if topic.startswith(PREFIX + "/arm/") else 1
+
+
 def check_layout(task, arm, hz):
     columns = ARM + (["bone_mm"] if task == MOVING else [])
     if (
