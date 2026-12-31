@@ -129,6 +129,21 @@ class SameDirectionPlan(TestCase):
             wp.compare(NoScoreArm(arm.loads), self.track, {"a": 0.0})["a"], a
         )
 
+    def test_recording_the_zero_drift_traversals_cannot_change_any_motion(self):
+        arm = NoScoreArm([0.55, 1.2, 0.43, 0.3])
+        conditions = {"passes": 0.0, "passes_p30": 0.03}
+        without = wp.compare(deepcopy(arm), self.track, conditions)
+        views = []
+
+        def record(arm, level):
+            views.append((arm.count, level))
+            return "the controller must ignore this"
+
+        recorded = wp.compare(arm, self.track, conditions, observe=record)
+        self.assertEqual(recorded, without)
+        self.assertEqual([c for c, _ in views], [1, 2, 3, 3])
+        self.assertAlmostEqual(views[-1][1], recorded["passes"]["reset_mm"] - 0.45)
+
     def test_full_horizon_does_not_imply_success(self):
         record = wp.compare(NoScoreArm([0.7] * 14), self.track, {"a": 0.0})["a"]
         self.assertEqual(len(record["readings"]), 14)

@@ -14,6 +14,7 @@ import os
 import numpy as np
 
 from . import wedge_study as study
+from . import wedge_sight as sight
 from .wedge_cut import Archive, DT, Motion, Timeout, Track, Trial
 from .wedge_pose import Machine, Mount
 
@@ -105,7 +106,7 @@ def _traverse(arm, track, y, height, feed, sense=False):
         return arm.archive.finish()
 
 
-def compare(root, track, variants, *, trace=None):
+def compare(root, track, variants, *, trace=None, observe=None):
     """Identical plant and noise until drift changes the commanded motion."""
     if track.mode != "along":
         raise ValueError("Expected the longitudinal CT slope")
@@ -141,6 +142,8 @@ def compare(root, track, variants, *, trace=None):
         for k in range(PASSES):
             margin = level(k)
             readings.append(_traverse(root, track, y, margin, 2.0, True))
+            if observe is not None and "passes" in pending:
+                observe(root, margin)
             y = -y
             for key, drift in list(pending.items()):
                 hit = detect(readings, drift)
@@ -149,7 +152,10 @@ def compare(root, track, variants, *, trace=None):
                 branch = root.fork()
                 reason = "pass_drop"
                 try:
-                    _traverse(branch, track, y, margin - (LAST - hit.depth_mm), 2.0)
+                    final = margin - (LAST - hit.depth_mm)
+                    _traverse(branch, track, y, final, 2.0)
+                    if observe is not None and key == "passes":
+                        observe(branch, final)
                     lift(branch)
                 except Timeout:
                     reason = "stalled"
@@ -221,28 +227,49 @@ def config(job):
     )
 
 
+def snapshot(root, job):
+    return root / "sight" / (job.key + ".npz")
+
+
 def simulate(root, job):
     dest = root / "passes"
     cfg = config(job)
     if not cfg["rates"]:
         raise ValueError("Unpaired same-direction case")
-    if study._read(dest, job, cfg) is not None:
+    old = study._read(dest, job, cfg)
+    capture = sight.Capture() if job.group == "nominal" else None
+    if old is not None:
+        if capture is not None:
+            sight.load(snapshot(root, job), old["grid"])
         return False
     m = Mount(job.sample, error=job.offset)
     arm = Trial(Machine(m, h=1 / job.inverse_pitch), job.seed)
     arm.archive = Axial(job.seed)
     traces = {}
+
+    def record(branch, level):
+        g = branch.world.grid
+        capture.record(g, level, g.elapsed)
+
     branches = compare(
-        arm, Track(job.sample, "along"), cfg["rates"], trace=traces.__setitem__
+        arm,
+        Track(job.sample, "along"),
+        cfg["rates"],
+        trace=traces.__setitem__,
+        observe=record if capture is not None else None,
     )
     if branches.keys() != cfg["rates"].keys():
         raise ValueError("Missing reference drift")
     for name, r in branches.items():
         verify(r, cfg["rates"][name])
         r["trace"] = study.fingerprint(traces[name])
-    study._write(
-        dest, job, dict(input=cfg, angle_deg=m.turn_deg, results=branches), traces
-    )
+    receipt = dict(input=cfg, angle_deg=m.turn_deg, results=branches)
+    if capture is not None:
+        if capture.frame is None:
+            record(arm, START)
+        sight.verify(capture.frame, branches["passes"], traces["passes"])
+        receipt["grid"] = capture.save(snapshot(root, job))
+    study._write(dest, job, receipt, traces)
     return True
 
 

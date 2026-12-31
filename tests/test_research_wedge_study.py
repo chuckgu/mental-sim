@@ -82,14 +82,73 @@ class Protocol(TestCase):
         corrected = [j for j in self.plan if correction(j)]
         self.assertEqual(len(corrected), 14 * 9)
         self.assertTrue(all(j.kind == "wedge" and j.mode == "along" for j in corrected))
-        self.assertEqual(sum("anchor45" in targets(j) for j in corrected), 14 * 3)
-        for key in ("inspect02_45", "inspect10_45"):
+        self.assertEqual(sum("anchor55" in targets(j) for j in corrected), 14 * 3)
+        for key in ("inspect02_55", "inspect10_55"):
             self.assertEqual(
                 [j for j in corrected if key in targets(j)],
-                [j for j in corrected if "anchor45" in targets(j)],
+                [j for j in corrected if "anchor55" in targets(j)],
             )
         self.assertTrue(
             all({"anchor", "inspect02", "inspect10"} <= targets(j) for j in corrected)
         )
         self.assertTrue(all(not targets(j) for j in self.plan if not correction(j)))
         self.assertEqual(len(controller_stamp()), 64)
+
+    def test_only_the_dual_development_receipts_can_supply_both_depths(self):
+        from scripts.research import wedge_study as ws
+
+        j = next(j for j in self.plan if "anchor55" in ws.targets(j))
+        cfg = ws.extended_input({"physics": "unchanged"}, j)
+        prior = dict(cfg, controller=ws.PAIRED_STAMP)
+        old = {
+            "anchor",
+            "anchor45",
+            "inspect02",
+            "inspect02_45",
+            "inspect10",
+            "inspect10_45",
+        }
+        raw = {k: dict(trace=k) for k in old}
+        names = ws.height_names({"input": prior, "results": raw}, j, cfg)
+        self.assertEqual(names["anchor45"], "anchor")
+        self.assertEqual(names["anchor"], "anchor55")
+        self.assertEqual(names["inspect10_45"], "inspect10")
+        self.assertEqual(names["inspect02"], "inspect02_55")
+        self.assertEqual(set(names.values()), ws.targets(j))
+        for mismatch in [
+            dict(prior, physics="different"),
+            dict(prior, controller="unknown"),
+            dict(prior, reference=False),
+        ]:
+            with self.assertRaises(ValueError):
+                ws.height_names({"input": mismatch, "results": raw}, j, cfg)
+        with self.assertRaises(ValueError):
+            ws.height_names({"input": prior, "results": {"anchor": {}}}, j, cfg)
+        offset = next(
+            x for x in self.plan if ws.correction(x) and "anchor55" not in ws.targets(x)
+        )
+        with self.assertRaises(ValueError):
+            ws.height_names(
+                {"input": dict(prior, reference=False), "results": raw},
+                offset,
+                dict(cfg, reference=False),
+            )
+
+    def test_pre_045_pairs_are_not_a_fallback_for_a_future_controller(self):
+        from scripts.research import wedge_study as ws
+
+        j = next(x for x in self.plan if "anchor55" in ws.targets(x))
+        cfg = ws.extended_input({"physics": "unchanged"}, j)
+        old = {
+            "anchor",
+            "anchor45",
+            "inspect02",
+            "inspect02_45",
+            "inspect10",
+            "inspect10_45",
+        }
+        receipt = dict(
+            input=dict(cfg, controller=ws.PAIRED_STAMP), results=dict.fromkeys(old, {})
+        )
+        with self.assertRaises(ValueError):
+            ws.height_names(receipt, j, dict(cfg, controller="future"))

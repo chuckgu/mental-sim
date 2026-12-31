@@ -196,7 +196,7 @@ def targets(job):
         and job.offset.pitch_deg == 0
         and abs(job.offset.shift_mm) in (0.0, 0.50)
     ):
-        result.update({"anchor45", "inspect02_45", "inspect10_45"})
+        result.update({"anchor55", "inspect02_55", "inspect10_55"})
     return result
 
 
@@ -209,8 +209,45 @@ def extended_input(cfg, job):
     return {
         **cfg,
         "controller": controller_stamp(),
-        "reference": "anchor45" in targets(job),
+        "reference": "anchor55" in targets(job),
     }
+
+
+# The first 42 development pairs recorded both last layers. Only the labels
+# changed when 0.45 mm became the primary method. Never relabel a single run.
+PAIRED_STAMP = "a62ea72c623ee06a616d4aba1907320da0b9efad09f8046aa30a8a785557c38f"
+
+FIXED_STAMP = "d3354389b3a3a95133c014c9a1822dd44126f64e706105d647679d73f0304465"
+
+
+def height_names(row, job, expected):
+    names = targets(job)
+    if row["input"] == expected and set(row["results"]) == names:
+        return {k: k for k in names}
+    if (
+        "anchor55" in names
+        and expected["reference"]
+        and expected["controller"] == FIXED_STAMP
+        and row["input"] == dict(expected, controller=PAIRED_STAMP)
+    ):
+        both = {"anchor45": "anchor", "anchor": "anchor55"}
+        for k in ("inspect02", "inspect10"):
+            both[k + "_45"] = k
+            both[k] = k + "_55"
+        if set(row["results"]) == set(both) and set(both.values()) == names:
+            return both
+    raise ValueError("Incompatible height record " + job.key)
+
+
+def _paired(root, job, cfg, parent):
+    path, raw = paths(root / "height", job)
+    if not path.exists():
+        return False
+    row = json.loads(path.read_text())
+    height_names(row, job, extended_input(cfg, job))
+    if not raw.exists() or row["parent"] != parent["results"]["along"]["trace"]:
+        raise ValueError("Different parent trajectory " + job.key)
+    return True
 
 
 def _read(root, job, cfg):
@@ -246,9 +283,7 @@ def simulate(root, job):
             curve = Curved(f["top"], f["base"], float(f["pitch"]))
     old = _read(root, job, cfg)
     extras = targets(job)
-    if old is not None and (
-        not extras or _read(root / "height", job, extended_input(cfg, job)) is not None
-    ):
+    if old is not None and (not extras or _paired(root, job, cfg, old)):
         return False
     mount = Mount(job.sample, normal=job.mode == "normal", error=job.offset)
     world = Machine(mount, curve=curve, h=1 / job.inverse_pitch)
@@ -259,7 +294,7 @@ def simulate(root, job):
         from .wedge_anchor import compare_heights
 
         results = compare_heights(
-            trial, track, reference="anchor45" in extras, trace=traces.__setitem__
+            trial, track, reference="anchor55" in extras, trace=traces.__setitem__
         )
         if set(results) != extras | {"along"}:
             raise ValueError("Missing height control")

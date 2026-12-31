@@ -11,7 +11,8 @@ from drillbench.studio.lamina import RADIUS
 from .wedge_cut import FINE, Motion, Timeout, Watch
 
 BELIEVE_MM = 1.0
-FINAL_MM = 0.55
+FINAL_MM = 0.45
+DEVELOPMENT_MM = 0.55
 INSPECTION_SECONDS = 5.4
 INSPECTIONS = {"inspect02": 0.2, "inspect10": 1.0}
 
@@ -57,7 +58,7 @@ def reset(root, track, save, *, reference=False):
     opposite = -1.5 if center[1] > 0 else 1.5
     finals = {"anchor": FINAL_MM}
     if reference:
-        finals["anchor45"] = 0.45
+        finals["anchor55"] = DEVELOPMENT_MM
     branch = root.fork()
     try:
         lift(branch)
@@ -87,7 +88,7 @@ def _read(r, threshold):
 
 
 def inspection_depths(final_mm, reference):
-    return (("", final_mm), ("_45", 0.45)) if reference else (("", final_mm),)
+    return (("", final_mm), ("_55", DEVELOPMENT_MM)) if reference else (("", final_mm),)
 
 
 def inspections(
@@ -172,7 +173,7 @@ def compare_heights(root, track, *, reference=False, trace=None):
         raise ValueError("Height correction requires the CT longitudinal slope")
     root.watch = NearWall(track)
     results = {}
-    alarm_names = ("anchor", "anchor45") if reference else ("anchor",)
+    alarm_names = ("anchor", "anchor55") if reference else ("anchor",)
 
     def save(r, name, reason, *, reset_mm=None, checks=(), wait_s=0.0):
         if name in results:
