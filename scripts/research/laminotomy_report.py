@@ -101,12 +101,18 @@ def summarise(lines):
     table = {}
     for name in dict.fromkeys(x["policy"] for x in lines):
         mine = [x for x in lines if x["policy"] == name]
-        wax = {}
+        more = {}
         if "coats" in mine[0]:
-            wax = dict(
+            more = dict(
                 left_bleeding=sum(x["left_bleeding"] for x in mine),
                 coats=spread([x["coats"] for x in mine]),
                 wax_mm3=spread([x["wax_mm3"] for x in mine]),
+            )
+        if "follow" in mine[0]["directives"]:
+            more = dict(
+                peak_n=spread([x["peak_n"] for x in mine]),
+                missed_mm=spread([x["directives"]["follow"]["value"] for x in mine]),
+                lost_s=spread([x["directives"]["lost"]["value"] for x in mine]),
             )
         table[name] = dict(
             episodes=len(mine),
@@ -126,13 +132,13 @@ def summarise(lines):
                 )
                 for rule in mine[0]["directives"]
             },
-            **wax,
+            **more,
         )
     return table
 
 
 def markdown(table):
-    """The two tables of LAMINOTOMY.md. With wax a third one."""
+    """The two tables of LAMINOTOMY.md. With wax or a breath a third one."""
 
     def span(x, digits=0):
         if x is None:
@@ -163,6 +169,14 @@ def markdown(table):
         out.append("|---|---:|---:|---:|")
         out += [
             f"|`{name}`|{r['left_bleeding']}|{span(r['coats'])}|{span(r['wax_mm3'])}|"
+            for name, r in table.items()
+        ]
+    if any("missed_mm" in r for r in table.values()):
+        head = "가장 큰 힘 N|모르고 지나간 움직임 mm|표지를 잃고 머문 시간 s"
+        out += ["", f"|정책|{head}|", "|---|---:|---:|---:|"]
+        out += [
+            f"|`{name}`|{span(r['peak_n'], 1)}|{span(r['missed_mm'], 2)}"
+            f"|{span(r['lost_s'], 1)}|"
             for name, r in table.items()
         ]
     return "\n".join(out)

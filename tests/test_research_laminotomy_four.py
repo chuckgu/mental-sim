@@ -536,6 +536,20 @@ class Whole(unittest.TestCase):
             again = [order(r["command"]) for r in body["trace"][1:]]
             self.assertEqual([c.arm.follow for c in again][:5], [True] * 5)
 
+        def line(name):
+            body = {k: found[name][k] for k in ("summary", "trace", "seen")}
+            seal = dict(checksum=study.digest(body))
+            return report.episode(dict(body, case="p01.4", policy=name, **seal))
+
+        lines = [line("rides"), line("stops")]
+        # Nothing was cut, so there was nothing to follow and nothing to lose.
+        self.assertEqual(report.summarise(lines)["rides"]["missed_mm"], None)
+        rule = dict(applied=True, value=0.48, broken=False)
+        lines[0]["directives"] |= dict(follow=rule, lost=dict(rule, value=0.3))
+        lines[0]["peak_n"] = 2.31
+        text = report.markdown(report.summarise(lines))
+        self.assertIn("|`rides`|2.3 [2.3~2.3]|0.48 [0.48~0.48]|0.3 [0.3~0.3]|", text)
+
 
 if __name__ == "__main__":
     unittest.main()
