@@ -1,0 +1,14 @@
+# CPython 3.12. Use a dedicated learning environment, never .studio-env.
+lerobot==0.4.4
+gymnasium==1.2.3
+torch==2.10.0
+torchvision==0.25.0
+torchcodec==0.10.0 ; sys_platform == "linux" and platform_machine == "x86_64"
+datasets==4.5.0
+huggingface-hub==0.35.3
+pyarrow==23.0.1
+numpy==2.2.6
+av==15.1.0
+pillow==12.1.1
+opencv-python-headless==4.12.0.88
+safetensors==0.7.0
