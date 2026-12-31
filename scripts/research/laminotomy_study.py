@@ -1,12 +1,13 @@
-"""Main comparison for l4-laminotomy. Eighteen hidden cases, eleven policies.
+"""Main comparison for l4-laminotomy. Every policy meets every hidden case.
 
-The cases are an L18 orthogonal array, so every level of every hidden factor
-meets every level of the others equally often. Version 2 keeps the cases of
-version 1 and adds the size of the powder and another net of struts for each, so
-the two can be compared case by case. Policies that answer alike share one
-episode. Where their commands part, one side goes on and the other returns to
-that moment later. A report moves nothing, so a policy that reports is scored on
-the spot and the others go on.
+The eighteen cases are an L18 orthogonal array, so every level of every hidden
+factor meets every level of the others equally often. Version 2 keeps the cases
+of version 1 and adds the size of the powder and another net of struts for each,
+and version 4 lets those patients breathe, so they can be compared case by case.
+Version 3 has fifteen of its own. Policies that answer alike share one episode.
+Where their commands part, one side goes on and the other returns to that moment
+later. A report moves nothing, so a policy that reports is scored on the spot and
+the others go on.
 """
 
 from argparse import ArgumentParser
