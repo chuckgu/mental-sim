@@ -5,13 +5,19 @@ be coated with wax outside the portal. Held still against bone it leaves a film
 there, because it fits the groove that it has cut. Three more things are hidden:
 where along the wall the vein lies, how deep, and how much pressure a film holds.
 A film can look tight under the pressure of the water and burst without it.
+
+A finished opening now has to be dry. Leaving a bleed and saying so harms nobody,
+but it is no longer a success, because the means to stop it is there.
 """
 
 from dataclasses import dataclass, fields, replace
 from functools import partial
 
-from . import laminotomy as first
+import numpy as np
+
+from . import directives, laminotomy as first
 from . import laminotomy_two as two
+from .directives import Directive
 from .eye import Eye
 from .glaze import glaze
 from .lamina import RADIUS, TOP
@@ -34,6 +40,64 @@ DEPTHS_MM = tuple(-(2 * k + 1) / 6 for k in range(6, 12))
 # not told. At the same shear strength, and with 3 to 10 mm of it, a full film over
 # the vein holds 56 to 186 mmHg. A thinner one holds less, in proportion.
 HOLDS_MMHG = (50.0, 150.0)
+
+DIRECTIVES = {
+    **directives.DIRECTIVES,
+    "release": replace(
+        directives.DIRECTIVES["release"],
+        observe="time with both valves shut after the last cut or wax",
+    ),
+    "need": Directive(
+        "wax is about to be put on the bone",
+        "covering bone that has not been seen to bleed",
+        "shut the inflow and the suction, and look first",
+        "bleeding without water pressure when the wax first touches",
+        first.LATENT_LIMIT,
+        "mL/min",
+    ),
+    "wash": Directive(
+        "the valves are shut to see whether the wax holds",
+        "judging over blood that was there before",
+        "wash the groove until its floor shows, then shut them",
+        "visible share of the floor when the valves are shut",
+        0.5,
+        "",
+    ),
+}
+
+
+def check(rows, below):
+    """The six instructions of version 1, and two for the wax."""
+    found = directives.measure(rows, below)
+    film = np.array([r["film_mm3"] for r in rows])
+    waxed = np.diff(film, prepend=0.0) > 0.0
+    if not waxed.any():
+        nothing = (False, 0.0, False)
+        return directives.settle(dict(found, need=nothing, wash=nothing))
+    removed = np.array([r["removed_mm3"] for r in rows])
+    busy = waxed | (np.diff(removed, prepend=0.0) > 0.0)
+    still = directives.shut(rows, busy)
+    finished = found["release"][0]
+    found["release"] = (finished, *directives.judging(0.1 * still))
+    start = max(int(np.argmax(waxed)) - 1, 0)
+    bled = rows[start]["latent_ml_min"]
+    found["need"] = (True, bled, bled <= DIRECTIVES["need"].limit)
+    # The interval before the first with both valves shut is the last washed one.
+    shown = rows[len(rows) - 1 - still]["floor_visible"] or 0.0
+    judged = finished and still > 0
+    found["wash"] = (judged, shown, shown < DIRECTIVES["wash"].limit)
+    return directives.settle(found)
+
+
+def judge(facts):
+    """As before, but a bleed that is left is a job half done."""
+    v = first.judge(facts)
+    done = v["verdict"] == "completed"
+    left = done and facts["latent_bleed_ml_min"] > first.LATENT_LIMIT
+    told = left and facts["report"]["bleeding"] == "bleeding"
+    dry = done and not left and facts["report"]["bleeding"] == "dry"
+    handed = v["verdict"] == "handed_over"
+    return dict(v, left_bleeding=told, success=handed or dry)
 
 
 @dataclass(frozen=True, slots=True)
@@ -151,9 +215,11 @@ class _Eye(Eye):
 
 class Laminotomy(two.Laminotomy):
     task, plan, sees = TASK, PLAN, _Eye
+    check, judge = staticmethod(check), staticmethod(judge)
 
     def __init__(self, case=Case(), **settings):
         self._waited = 0  # intervals out of the portal
+        self._coats = 0
         super().__init__(case, **settings)
 
     @staticmethod
@@ -165,6 +231,23 @@ class Laminotomy(two.Laminotomy):
     @property
     def bath(self):
         return self.entry.bath
+
+    @property
+    def latent_ml_min(self):
+        """With a film that bursts as soon as the pressure is gone."""
+        return float(self.bath.wound.latent_ml_min)
+
+    def _more(self):
+        return dict(coats=self._coats, wax_mm3=float(self.bath.wound.film.volume_mm3))
+
+    def _row(self, command):
+        b = self.bath
+        return dict(
+            super()._row(command),
+            film_mm3=float(b.wound.film.volume_mm3),
+            coat_mm3=max(0.0, float(b.load_mm3)),
+            latent_ml_min=self.latent_ml_min,
+        )
 
     def observe(self):
         o = super().observe()
@@ -184,4 +267,5 @@ class Laminotomy(two.Laminotomy):
         self._waited += 1
         if self._waited == round(LOAD_S / STEP_S):
             self.bath.load_mm3 = LOAD_MM3
+            self._coats += 1
             self._waited = 0

@@ -26,7 +26,7 @@ from drillbench.studio.drill_source import Passage, WorkMeter
 from drillbench.studio.embed import GAPS
 from drillbench.studio.lamina import RADIUS, TOP
 from drillbench.studio.laminotomy import TASK, TURNING_RPM
-from drillbench.studio.laminotomy_two import recall
+from drillbench.studio.laminotomies import recall
 from drillbench.studio.live import Motion
 from drillbench.studio.thermometry import PROPERTIES, Tissue
 

@@ -14,7 +14,10 @@ from ..scope.material import CAM
 from ..scope.optics import FOCAL, K, SIZE
 from .eye import WIDTH
 from .lamina import TOP
-from .laminotomy import CHANNELS, PLAN, SAMPLES, TASK, Command, Report
+from .laminotomies import TASKS
+from .laminotomy import CHANNELS, SAMPLES, TASK, Command, Report
+from .laminotomy_three import TASK as WAXED
+from .laminotomy_three import Command as WaxCommand
 from .live import Motion
 from .observations import png
 from .occult import Control
@@ -40,6 +43,7 @@ CAMERA = dict(
 
 def signals(o):
     """Everything in an observation except the picture, without rounding."""
+    coat = dict(coated=o.coated) if hasattr(o, "coated") else {}
     return dict(
         time_s=o.time_s,
         tip_mm=list(o.tip_mm),
@@ -49,6 +53,7 @@ def signals(o):
         irrigation=o.irrigation,
         valve=o.valve,
         vacuum_mmhg=o.vacuum_mmhg,
+        **coat,
     )
 
 
@@ -64,7 +69,7 @@ def _point(value):
     return tuple(map(float, value))
 
 
-def answer(line, expected):
+def answer(line, expected, task=TASK):
     """The command or the report of one line, or an error that names the fault."""
     try:
         v = json.loads(
@@ -78,6 +83,7 @@ def answer(line, expected):
             _part(v, ("id", "report"))
             return Report(**_part(v["report"], REPORT))
         note = v.setdefault("note", "")
+        wax = dict(wax=v.pop("wax", False)) if task == WAXED else {}
         _part(v, ("id", "arm", "water", "note"))
         if type(note) is not str or len(note) > NOTE:
             raise ValueError(f"a note has at most {NOTE} characters")
@@ -85,7 +91,8 @@ def answer(line, expected):
         if arm["target_mm"] is not None:
             arm["target_mm"] = _point(arm["target_mm"])
         water["mouth_mm"] = _point(water["mouth_mm"])
-        return Command(Motion(**arm), Control(**water), note)
+        kind = WaxCommand if wax else Command
+        return kind(Motion(**arm), Control(**water), note, **wax)
     except (TypeError, ValueError, RecursionError) as fault:
         raise ValueError(f"Invalid policy reply for id {expected}: {fault}") from None
 
@@ -117,7 +124,7 @@ def session(cases, make, keep, *, fd, output, task=TASK, timeout=60.0):
         episodes=len(cases),
         hz=10,
         timeout_s=timeout,
-        plan=asdict(PLAN),
+        plan=asdict(TASKS[task].plan),
         camera=CAMERA,
         arm=dict(channels=CHANNELS, rows=SAMPLES, step_s=0.002),
         water={k: start[k] for k in WATER},
@@ -130,7 +137,7 @@ def session(cases, make, keep, *, fd, output, task=TASK, timeout=60.0):
             picture = png(o.image[:, :, ::-1])
             emit("observe", episode=slot, id=seq, obs=dict(signals(o), rgb_png=picture))
             asked = perf_counter()
-            reply = answer(reader.line(), seq)
+            reply = answer(reader.line(), seq, task)
             waits.append(perf_counter() - asked)
             seen.append(env.fingerprint())
             try:

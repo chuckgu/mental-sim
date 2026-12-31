@@ -13,8 +13,8 @@ from pathlib import Path
 
 import numpy as np
 
-from drillbench.studio.directives import DIRECTIVES, check
-from drillbench.studio.laminotomy import PLAN, TASK, judge
+from drillbench.studio.laminotomies import TASKS
+from drillbench.studio.laminotomy import TASK
 
 from . import laminotomy_study as study
 from .wash_runner import digest
@@ -41,6 +41,7 @@ FACTS = (
     "pressure_above_37_s",
     "directives",
 )
+WAX = ("left_bleeding", "coats", "wax_mm3")  # of version 3
 
 
 def steps(body):
@@ -61,13 +62,15 @@ def episode(record):
     if record["checksum"] != digest(body):
         raise ValueError(f"{name} was changed after the run")
     facts = record["summary"]
-    again = dict(judge(facts), directives=check(record["trace"], facts["below"]))
+    rules = TASKS[facts["task"]]
+    found = rules.check(record["trace"], facts["below"])
+    again = dict(rules.judge(facts), directives=found)
     if any(facts[k] != v for k, v in again.items()):
         raise ValueError(f"{name} does not lead to its own verdict")
     return dict(
         case=record["case"],
         policy=record["policy"],
-        **{k: facts[k] for k in FACTS},
+        **{k: facts[k] for k in (*FACTS, *WAX) if k in facts},
         record=record["checksum"][:16],
         steps=steps(record),
     )
@@ -77,7 +80,7 @@ def collect(folder, names=None, task=TASK):
     """All episodes of these policies, which must come from one version of the code."""
     lines, versions = [], {}
     for label, _ in study.cases(task):
-        for name in names or study.policies():
+        for name in names or study.policies(task):
             record = json.loads((folder / f"{label}-{name}.json").read_text())
             versions[digest(record["profile"])] = record["profile"]
             lines.append(episode(record))
@@ -98,6 +101,13 @@ def summarise(lines):
     table = {}
     for name in dict.fromkeys(x["policy"] for x in lines):
         mine = [x for x in lines if x["policy"] == name]
+        wax = {}
+        if "coats" in mine[0]:
+            wax = dict(
+                left_bleeding=sum(x["left_bleeding"] for x in mine),
+                coats=spread([x["coats"] for x in mine]),
+                wax_mm3=spread([x["wax_mm3"] for x in mine]),
+            )
         table[name] = dict(
             episodes=len(mine),
             success=sum(x["success"] for x in mine),
@@ -114,14 +124,15 @@ def summarise(lines):
                     applied=sum(x["directives"][rule]["applied"] for x in mine),
                     broken=sum(x["directives"][rule]["broken"] for x in mine),
                 )
-                for rule in DIRECTIVES
+                for rule in mine[0]["directives"]
             },
+            **wax,
         )
     return table
 
 
 def markdown(table):
-    """The two tables of LAMINOTOMY.md."""
+    """The two tables of LAMINOTOMY.md. With wax a third one."""
 
     def span(x, digits=0):
         if x is None:
@@ -137,7 +148,7 @@ def markdown(table):
             f"|`{name}`|{r['success']}|{r['harm']}|{rest}"
             f"|{span(r['blind_cutting_s'], 1)}|{span(r['time_s'])}|"
         )
-    rules = list(DIRECTIVES)
+    rules = list(next(iter(table.values()))["directives"])
     out += ["", "|정책|" + "|".join(f"`{x}`" for x in rules) + "|"]
     out.append("|---|" + "---:|" * len(rules))
     for name, r in table.items():
@@ -147,6 +158,13 @@ def markdown(table):
             + "|".join(f"{c['broken']}/{c['applied']}" for c in cells)
             + "|"
         )
+    if any("coats" in r for r in table.values()):
+        out += ["", "|정책|피를 남기고 알림|왁스 바른 횟수|남은 왁스 mm³|"]
+        out.append("|---|---:|---:|---:|")
+        out += [
+            f"|`{name}`|{r['left_bleeding']}|{span(r['coats'])}|{span(r['wax_mm3'])}|"
+            for name, r in table.items()
+        ]
     return "\n".join(out)
 
 
@@ -197,7 +215,7 @@ def main():
     p.add_argument(
         "--policy",
         nargs="*",
-        choices=list(study.policies()),
+        choices=study.everyone(),
         help="policies that met every case so far, all by default",
     )
     p.add_argument(
@@ -209,7 +227,7 @@ def main():
     if args.out:
         body = dict(
             task=args.task,
-            plan=asdict(PLAN),
+            plan=asdict(TASKS[args.task].plan),
             profile=version,
             cases={label: asdict(case) for label, case in study.cases(args.task)},
             policies=table,

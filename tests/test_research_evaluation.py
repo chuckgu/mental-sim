@@ -85,7 +85,7 @@ def results(folder):
         policy="careful",
         checksum="a" * 64,
         hidden=dict(below="dura", thickness_mm=6.0),
-        summary=dict(verdict="wrong_tissue"),
+        summary=dict(verdict="wrong_tissue", task="l4-laminotomy/1"),
         trace=dura(),
         seen=["x"] * 9,
         film="c01-careful.zip",
@@ -108,6 +108,7 @@ def serving(folder):
 def write(path, lines, code="one"):
     """A table with the parts that the page merges."""
     table = dict(
+        task="l4-laminotomy/1",
         profile=dict(code=code),
         cases={x["case"]: dict(below="dura") for x in lines},
         policies={x["policy"]: dict(success=0) for x in lines},

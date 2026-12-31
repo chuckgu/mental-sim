@@ -13,8 +13,10 @@ import sys
 
 import numpy as np
 
+from drillbench.studio import laminotomy_three as three
 from drillbench.studio import laminotomy_two as two
-from drillbench.studio.laminotomy import PLAN, TASK, Case
+from drillbench.studio.laminotomies import TASKS, begin
+from drillbench.studio.laminotomy import TASK, Case
 from drillbench.studio.laminotomy_stream import session
 from drillbench.studio.wound import Lesion
 
@@ -36,23 +38,32 @@ PRACTICE = (
     ("ligament", 18, 0.3, Lesion(49.1), 0.09, 4),
     ("ligament", 17, -0.6, Lesion(8.3), 0.4, 7),
 )
-POWDER = (2.0, 1.0, 0.5, 1.0, 0.5, 2.0, 0.5, 2.0, 0.5, 1.0)  # version 2 only
-NETS = 20  # and later pieces of the strut net are for practice
+POWDER = (2.0, 1.0, 0.5, 1.0, 0.5, 2.0, 0.5, 2.0, 0.5, 1.0)  # from version 2 on
+NETS = 20  # to 29, pieces of the strut net for practice
+# Version 3 only. Where the vein lies in 1/3 mm steps, and what a film holds.
+VEINS = (
+    *((0, 9, 70.0), (2, 8, 120.0), (4, 10, 110.0), (-2, 7, 60.0), (1, 9, 130.0)),
+    *((3, 11, 80.0), (-1, 8, 100.0), (5, 6, 140.0), (0, 9, 60.0), (-3, 10, 120.0)),
+)
 
 
 def practice(task=TASK):
     for i, (below, cells, rise, lesion, r_out, offset) in enumerate(PRACTICE, 1):
         case = rise, cells / 3, below, lesion, r_out, offset, 100 + i
         label = f"p{i:02d}{study.TASKS[task]}"
-        if task == two.TASK:
-            more = dict(net=NETS + i - 1, powder=POWDER[i - 1])
+        more = dict(net=NETS + i - 1, powder=POWDER[i - 1])
+        if task == three.TASK:
+            along, deep, hold = VEINS[i - 1]
+            vein = along / 3, -(2 * deep + 1) / 6
+            yield label, three.Case(*case, **more, vein_mm=vein, hold_mmhg=hold)
+        elif task == two.TASK:
             yield label, two.Case(*case, **more)
         else:
             yield label, Case(*case)
 
 
 def named(text):
-    if not NAME.fullmatch(text) or text in study.policies():
+    if not NAME.fullmatch(text) or text in study.everyone():
         raise ValueError("Choose a new name of small letters, digits and . _ -")
     return text
 
@@ -63,7 +74,7 @@ def table(folder, agent, cases, version):
     lines = [report.episode(r) for r in found if r]
     return dict(
         task=version["task"],
-        plan=asdict(PLAN),
+        plan=asdict(TASKS[version["task"]].plan),
         profile=version,
         cases={label: asdict(case) for label, case in cases.items()},
         policies=report.summarise(lines),
@@ -101,7 +112,7 @@ def play(
             flush=True,
         )
 
-    session(todo, two.begin, keep, fd=fd, output=output, task=task, timeout=timeout)
+    session(todo, begin, keep, fd=fd, output=output, task=task, timeout=timeout)
     return table(folder, agent, cases, version)
 
 
@@ -120,7 +131,7 @@ def evaluate(args):
             timeout=args.timeout,
         )
         kind = "practice" if args.practice else "evaluation"
-        kind += "-2" if args.task == two.TASK else ""
+        kind += study.TASKS[args.task].replace(".", "-")
         path = args.folder / f"{args.agent}.{kind}.json"
         path.write_text(json.dumps(body, indent=1, allow_nan=False) + "\n")
         print(report.markdown(body["policies"]))

@@ -31,6 +31,7 @@ from drillbench.studio.bleed import BLIND, GREEN
 from drillbench.studio.branch import Moment
 from drillbench.studio.directives import DIRECTIVES, GRAZE_MM3
 from drillbench.studio.embed import GAPS
+from drillbench.studio.laminotomies import begin, recall
 from drillbench.studio.laminotomy import HARM, LATENT_LIMIT, PLAN, judge
 from drillbench.studio.laminotomy import Command, Motion, Report
 from drillbench.studio.laminotomy_stream import CAMERA
@@ -434,7 +435,7 @@ def replay(record, chosen):
 
     Returns all rows, the pictures after its end, and how each action ended.
     """
-    env = two.begin(two.recall(record["hidden"]))
+    env = begin(recall(record["hidden"]))
     rows, seen = record["trace"], record["seen"]
     last = max(p.at for p in chosen)
     more, ends, o = [], {}, env.observe()

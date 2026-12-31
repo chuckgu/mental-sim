@@ -15,14 +15,18 @@ from zipfile import ZipFile
 
 from ..atlas import BASE
 from .catalog import Missing
-from .directives import DIRECTIVES, LIFT_MM, check
+from .directives import LIFT_MM
+from .laminotomies import DIRECTIVES, TASKS
+from .laminotomy import TASK
 
 FOLDER = BASE / "runs/laminotomy"
 SHIPPED = BASE / "benchmarks/replay"  # from laminotomy_sample.py
 # Sets of cases in the order of the page, with the published table if there is one.
 SETS = {
+    "evaluation-3": BASE / "benchmarks/laminotomy-3.json",
     "evaluation-2": BASE / "benchmarks/laminotomy-2.json",
     "evaluation": BASE / "benchmarks/laminotomy.json",
+    "practice-3": None,
     "practice-2": None,
     "practice": None,
 }
@@ -30,8 +34,9 @@ NAME = re.compile(r"[a-z0-9][a-z0-9._-]{0,39}")
 RADIUS_MM = 1.65
 
 
-def moments(rows, below):
+def moments(rows, below, task=TASK):
     """When each instruction began to apply and when it was broken, if it was."""
+    check = TASKS[task].check
     final = check(rows, below)
 
     def first(name, key):
@@ -74,7 +79,14 @@ def series(rows, thickness_mm):
     def water(r, key):
         return r["command"]["water"][key]
 
+    wax = {}
+    if "film_mm3" in rows[0]:
+        wax = dict(
+            latent_ml_min=column(rows, 2, lambda r: r["latent_ml_min"]),
+            film_mm3=column(rows, 1, lambda r: r["film_mm3"]),
+        )
     return dict(
+        wax,
         time_s=column(rows, 1, lambda r: r["time_s"]),
         depth_mm=column(rows, 2, lambda r: RADIUS_MM - r["tip_mm"][2]),
         left_mm=column(rows, 2, lambda r: thickness_mm - RADIUS_MM + r["tip_mm"][2]),
@@ -164,7 +176,8 @@ class Evaluation:
             for x in t["episodes"]:
                 here = self._home(x["case"], x["policy"]) is not None
                 body["episodes"].append(dict(x, here=here))
-        limits = {k: dict(limit=d.limit, unit=d.unit) for k, d in DIRECTIVES.items()}
+        rules = DIRECTIVES[first["task"]]
+        limits = {k: dict(limit=d.limit, unit=d.unit) for k, d in rules.items()}
         return dict(
             body,
             directives=limits,
@@ -196,7 +209,7 @@ class Evaluation:
             policy=r["policy"],
             summary=r["summary"],
             hidden=hidden,
-            directives=moments(rows, hidden["below"]),
+            directives=moments(rows, hidden["below"], r["summary"]["task"]),
             series=series(rows, hidden["thickness_mm"]),
             frames=len(r["seen"]) if r.get("film") else 0,
             lit=lit(folder, case, policy).is_file(),

@@ -564,7 +564,7 @@ def parser():
         "--practice", action="store_true", help="Ten other cases, for development"
     )
     cmd.add_argument("--case", nargs="*", help="Labels such as c01, all by default")
-    versions = [f"l4-laminotomy/{k}" for k in (1, 2)]
+    versions = [f"l4-laminotomy/{k}" for k in (1, 2, 3)]
     cmd.add_argument(
         "--task",
         choices=versions,

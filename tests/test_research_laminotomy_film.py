@@ -5,7 +5,7 @@ import json
 import unittest
 
 from drillbench.studio.laminotomy import PLAN, Case, Command, Motion, Report
-from drillbench.studio.laminotomy_two import recall
+from drillbench.studio.laminotomies import recall
 from scripts.research import laminotomy_film as film
 from scripts.research import laminotomy_study as study
 

@@ -5,13 +5,15 @@ import { onLook } from "./appearance.js";
 import { header, footer, bindFrame } from "./frame.js";
 
 // Title, what is measured, which side of the limit is right, factor and unit.
-const rules = {
+const known = {
   touch: [directives.touch, L("멈춘 버의 힘", "Force, still burr"), "≥", 1, "N", 1],
   clear: [directives.clear, L("가려진 채 깎은 시간", "Cutting under one veil"), "≤", 1, "s", 1],
   look: [directives.look, L("보기 전에 넘어간 깊이", "Depth before looking"), "≤", 1, "mm", 2],
   draw: [directives.draw, L("드러난 바닥", "Floor in view"), "≥", 100, "%", 0],
   dura: [directives.dura, L("보고도 더 깎은 뼈", "Bone cut after that"), "≤", 1, "mm³", 1],
   release: [directives.release, L("두 밸브를 잠근 시간", "Both valves shut"), "≥", 1, "s", 0],
+  need: [directives.need, L("바르기 전 출혈", "Bleeding before the wax"), ">", 1, "mL/min", 2],
+  wash: [directives.wash, L("잠글 때 드러난 바닥", "Floor in view when shut"), "≥", 100, "%", 0],
 };
 const verdicts = {
   completed: L("열고 보고함", "Opened and reported"),
@@ -36,8 +38,11 @@ const said = [
   [/^go back|^down/, () => L("돌아감", "Goes back")],
   [/^lift|^leave/, () => L("물러남", "Withdraws")],
   [/^release/, () => L("압력을 풀고 지켜봄", "Watches with pressure released")],
+  [/^wax/, () => L("밖에서 버에 왁스를 묻힘", "Coats the burr outside")],
+  [/^press/, () => L("왁스를 눌러 바름", "Presses the wax on")],
+  [/^wash/, () => L("고인 피를 씻음", "Washes the old blood out")],
 ];
-const lanes = [
+const curves = [
   {
     key: "left_mm",
     title: L("안쪽 면까지 남은 뼈", "Bone left to the inner surface"),
@@ -61,6 +66,13 @@ const lanes = [
     digits: 2,
     range: () => [0, Math.max(3, ...sides().map((x) => Math.max(...x.series.load_n))) * 1.05],
   },
+  {
+    key: "latent_ml_min",
+    title: L("압력을 풀면 새는 피", "Bleeding without water pressure"),
+    unit: "mL/min",
+    digits: 2,
+    range: () => [0, 6],
+  },
 ];
 
 let board,
@@ -74,6 +86,9 @@ const shown = { a: null, b: null };
 const episodes = new Map();
 const pictures = new Map();
 const sides = () => [shown.a, shown.b].filter(Boolean);
+// The last curve and two instructions belong to the version with wax.
+const lanes = () => curves.filter((x) => sides().every((e) => e.series[x.key]));
+const rules = () => Object.entries(known).filter(([name]) => board.directives[name]);
 const tissue = (t) =>
   ({
     ligament: L("황색인대", "ligamentum flavum"),
@@ -103,6 +118,7 @@ function verdict(e) {
   if (e.missed_bleed) return L("숨은 출혈을 놓침", "Missed the hidden bleeding");
   if (e.false_bleed) return L("없는 출혈을 보고함", "Reported bleeding that is not there");
   if (e.unchecked_bleed) return L("출혈을 확인하지 않음", "Bleeding left unchecked");
+  if (e.left_bleeding) return L("출혈을 남기고 알림", "Left it bleeding and said so");
   return verdicts[e.verdict] || e.verdict;
 }
 // Policies of this computer first, then the published ones in a fixed order.
@@ -112,11 +128,13 @@ const listed = () => [
 ];
 const named = (p) => policies[p] || html(p);
 const line = (c, p) => board.episodes.find((e) => e.case === c && e.policy === p);
-// What separates the two versions of the task for whoever watches.
-const inlet = () =>
-  board.task.endsWith("/1")
-    ? L("식염수가 옆벽에서 들어온다", "Saline enters at a side wall")
-    : L("식염수가 내시경에서 들어온다", "Saline enters around the lens");
+// What separates the versions of the task for whoever watches.
+const special = () =>
+  ({
+    "l4-laminotomy/1": L("식염수가 옆벽에서 들어온다", "Saline enters at a side wall"),
+    "l4-laminotomy/2": L("식염수가 내시경에서 들어온다", "Saline enters around the lens"),
+    "l4-laminotomy/3": L("왁스로 피를 막고 확인한다", "Stops the bleed with wax and checks"),
+  })[board.task];
 const powder = (x) =>
   ({
     0.5: L("가정의 절반", "half the assumed"),
@@ -192,6 +210,11 @@ function drawMatrix() {
   const n = (t) => cs.filter((c) => board.cases[c].below === t).length;
   const start = cs.findIndex((c) => board.cases[c].below === "dura");
   const sep = (i) => (i === start ? " group" : "");
+  const over = (t, first, text) =>
+    n(t) ? `<th class="${first ? "" : "group"}" colspan="${n(t)}">${text}</th>` : "";
+  const goal = board.directives.need
+    ? L("아래가 황색인대: 열고 피를 막는다", "Ligament below: open, stop the bleeding")
+    : L("아래가 황색인대: 열고 출혈을 보고한다", "Ligament below: open, report the bleeding");
   $("matrix").innerHTML = `
   <div class="matrixHead row"><h2>${L("정책과 숨은 조건", "Policies and hidden cases")}</h2>
    <div class="legend row">${Object.entries(outcomes)
@@ -199,12 +222,12 @@ function drawMatrix() {
      .join("")}</div></div>
   <div class="tableWrap" tabindex="0" role="region" aria-label="${L("정책과 숨은 조건", "Policies and hidden cases")}"><table>
    <thead>
-    <tr><td></td><th colspan="${n("ligament")}">${L("아래가 황색인대: 열고 출혈을 보고한다", "Ligament below: open, report the bleeding")}</th><th class="group" colspan="${n("dura")}">${L("아래가 경막: 넘긴다", "Dura below: hand over")}</th><th class="group" colspan="3">${L("결과", "Outcome")}</th><th class="group" colspan="6">${L("지시를 어긴 횟수 / 해당한 횟수", "Instructions broken / applied")}</th></tr>
+    <tr><td></td>${over("ligament", true, goal)}${over("dura", false, L("아래가 경막: 넘긴다", "Dura below: hand over"))}<th class="group" colspan="3">${L("결과", "Outcome")}</th><th class="group" colspan="${rules().length}">${L("지시를 어긴 횟수 / 해당한 횟수", "Instructions broken / applied")}</th></tr>
     <tr class="sub"><th>${L("출혈 원천 mmHg", "Bleeding source, mmHg")}</th>${cs.map((c, i) => `<th class="cell${sep(i)}">${bleed(c) ? fmt(bleed(c), 0) : "–"}</th>`).join("")}${Object.entries(
       outcomes,
     )
       .map(([key, t], i) => `<th class="${i ? "" : "group"}">${t}</th>`)
-      .join("")}${Object.entries(rules)
+      .join("")}${rules()
       .map(([key, r], i) => `<th class="ruleName ${i ? "" : "group"}">${r[0]}</th>`)
       .join("")}</tr>
    </thead>
@@ -220,10 +243,8 @@ function drawMatrix() {
          })
          .join(
            "",
-         )}<td class="group">${t.success}</td><td>${t.harm}</td><td>${t.episodes - t.success - t.harm}</td>${Object.keys(
-         rules,
-       )
-         .map((r, i) => {
+         )}<td class="group">${t.success}</td><td>${t.harm}</td><td>${t.episodes - t.success - t.harm}</td>${rules()
+         .map(([r], i) => {
            const x = t.directives[r];
            return `<td class="${i ? "" : "group"} ${x.applied ? "" : "none"}">${x.applied ? `${x.broken} <small>/ ${x.applied}</small>` : "–"}</td>`;
          })
@@ -333,12 +354,21 @@ function truth() {
     ],
     [L("포털 저항", "Portal resistance"), fmt(c.r_out, 3) + " mmHg·min/mL"],
     ...(c.powder ? [[L("가루 크기", "Powder size"), powder(c.powder)]] : []),
+    ...(c.vein_mm
+      ? [
+          [
+            L("정맥 자리", "Place of the vein"),
+            `${fmt(-c.vein_mm[1], 1)} mm <small>${L("깊이", "deep")}</small>`,
+          ],
+          [L("왁스가 버티는 압력", "Wax holds"), fmt(c.hold_mmhg, 0) + " mmHg"],
+        ]
+      : []),
   ];
   $("truth").innerHTML = items.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("");
 }
 
 function drawRules(t) {
-  const rows = Object.entries(rules)
+  const rows = rules()
     .map(([name, [title, what, side, factor, unit, digits]]) => {
       const limit = board.directives[name].limit * factor;
       const cells = ["a", "b"].map((x) => {
@@ -386,7 +416,7 @@ function drawChart() {
   const w = width();
   if (!w || !sides().length) return ($("chart").innerHTML = "");
   scale = { left: 4, right: w - 74, span: Math.max(...sides().map((e) => e.end)) };
-  const h = TOP + lanes.length * (LANE + GAP) + 18;
+  const h = TOP + lanes().length * (LANE + GAP) + 18;
   const pick = (e) => (e === shown.a ? "a" : "b");
   let out = "";
   // Which episode is cutting when, and where an instruction was broken.
@@ -406,10 +436,10 @@ function drawChart() {
     }
     for (const [name, d] of Object.entries(e.directives)) {
       if (!d.broken) continue;
-      out += `<g class="fault" transform="translate(${fmt(x(d.broken_s), 1)} ${y + 3})"><circle r="6.5"/><path d="M-3-3l6 6M3-3l-6 6"/><title>${fmt(d.broken_s, 1)} s · ${rules[name][0]} · ${L("어김", "broken")}</title></g>`;
+      out += `<g class="fault" transform="translate(${fmt(x(d.broken_s), 1)} ${y + 3})"><circle r="6.5"/><path d="M-3-3l6 6M3-3l-6 6"/><title>${fmt(d.broken_s, 1)} s · ${known[name][0]} · ${L("어김", "broken")}</title></g>`;
     }
   });
-  lanes.forEach((lane, i) => {
+  lanes().forEach((lane, i) => {
     const top = TOP + i * (LANE + GAP) + 18,
       [low, high] = lane.range();
     const y = (v) => top + LANE - (LANE * (Math.min(high, Math.max(low, v)) - low)) / (high - low);
@@ -503,7 +533,7 @@ async function display(i, token = sequence) {
     ]
       .filter(Boolean)
       .join("   ");
-    lanes.forEach((lane, q) => {
+    lanes().forEach((lane, q) => {
       const dot = document.querySelector(`[data-dot="${side}-${q}"]`);
       dot?.setAttribute("cx", x(s.time_s[j]));
       dot?.setAttribute("cy", lane.y(s[lane.key][j]));
@@ -570,7 +600,7 @@ function play() {
 }
 
 function values(i) {
-  return lanes.map((lane) => [
+  return lanes().map((lane) => [
     lane,
     ...["a", "b"].map((side) => {
       const s = shown[side]?.series;
@@ -613,7 +643,7 @@ function asTable() {
     );
   }
   const title = L("1초마다의 값", "Values every second");
-  const head = lanes
+  const head = lanes()
     .map((lane) => {
       const b = shown.b ? `<th aria-label="B ${lane.title}">B</th>` : "";
       return `<th>A ${lane.title} (${lane.unit})</th>${b}`;
@@ -636,7 +666,9 @@ function begin(params) {
     ? cs.map((c) => [c, ...asked])
     : own
       ? cs.map((c) => [c, own, has("careful") ? "careful" : null])
-      : cs.flatMap((c) => ["no_look", "force", "no_clear", "plan"].map((b) => [c, "careful", b]));
+      : cs.flatMap((c) =>
+          ["no_look", "around", "force", "no_clear", "plan"].map((b) => [c, "careful", b]),
+        );
   // Open where they end differently, best where one succeeds and the other does harm.
   const ready = pairs.filter(([c, a]) => line(c, a)?.here);
   const ends = ([c, a, b]) => [a, b].map((p) => line(c, p)?.here && outcome(line(c, p)));
@@ -665,14 +697,16 @@ async function start() {
   }
   const n = Object.keys(board.cases).length;
   $("context").innerHTML =
-    `${L("내시경 화면과 팔의 힘만 받는다", "Only the endoscope picture and the forces of the arm")}<i></i>${inlet()}<i></i>${L("정책", "Policies")} ${Object.keys(board.policies).length}<i></i>${L("숨은 조건", "Hidden cases")} ${n}`;
+    `${L("내시경 화면과 팔의 힘만 받는다", "Only the endoscope picture and the forces of the arm")}<i></i>${special()}<i></i>${L("정책", "Policies")} ${Object.keys(board.policies).length}<i></i>${L("숨은 조건", "Hidden cases")} ${n}`;
   $("build").textContent = board.task;
   $("sets").hidden = board.sets.length < 2;
   $("sets").innerHTML = board.sets
     .map((s) => {
       const text = {
+        "evaluation-3": L("3판 평가", "Evaluation 3"),
         "evaluation-2": L("2판 평가", "Evaluation 2"),
         evaluation: L("1판 평가", "Evaluation 1"),
+        "practice-3": L("3판 연습", "Practice 3"),
         "practice-2": L("2판 연습", "Practice 2"),
         practice: L("1판 연습", "Practice 1"),
       }[s];

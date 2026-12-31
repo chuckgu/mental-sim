@@ -15,7 +15,7 @@ from types import SimpleNamespace
 import numpy as np
 
 from drillbench.studio.laminotomy import PLAN, Laminotomy
-from drillbench.studio.laminotomy_two import version
+from drillbench.studio.laminotomies import version
 from drillbench.studio.live import Machine
 
 from .laminotomy_outside import practice

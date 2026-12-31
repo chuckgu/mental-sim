@@ -21,12 +21,15 @@ from zipfile import ZipFile
 
 import cv2 as cv
 
+from drillbench.studio import laminotomy_three as three
 from drillbench.studio import laminotomy_two as two
 from drillbench.studio.branch import Moment
+from drillbench.studio.laminotomies import begin
 from drillbench.studio.laminotomy import TASK, Case, Report
 from drillbench.studio.wound import Lesion
 
 from . import laminotomy_policy as policy
+from . import laminotomy_sealing as sealing
 from .wash_runner import digest
 
 L18 = """
@@ -44,10 +47,41 @@ LEVELS = (
     ("offset_ms", (0, 3, 6)),
     ("powder", (two.FINER, 1.0, two.COARSER)),
 )
-TASKS = {TASK: "", two.TASK: ".2"}  # and what follows the number of a case
+# Version 3 asks what is done about a bleed, so there is ligament below and most
+# cases bleed hard. Digits: strength of the film, where the vein lies along the
+# groove and how deep, height, thickness, portal, phase, powder. Every level meets
+# every strength once, and no two factors run together.
+STRONG = """
+00000002 01112111 02221220
+12102202 10211011 11020120
+21222012 22001121 20110200
+""".split()
+WEAK = "00120110 11201221 22012002".split()
+QUIET = "02101020 10212101 21020212".split()
+PLACES = (
+    ("hold_mmhg", (50.0, 90.0, 150.0)),
+    ("along", (-1.0, 1 / 3, 5 / 3)),
+    ("deep", (-13 / 6, -19 / 6, -23 / 6)),
+    *(LEVELS[k] for k in (1, 2, 4, 5, 6)),
+)
+TASKS = {TASK: "", two.TASK: ".2", three.TASK: ".3"}  # after the number of a case
+
+
+def waxed():
+    """The hidden cases of version 3."""
+    rows = [(Lesion(49.1), r) for r in STRONG]
+    rows += [(Lesion(8.3), r) for r in WEAK] + [(DRY, r) for r in QUIET]
+    for i, (lesion, row) in enumerate(rows, 1):
+        chosen = {name: v[int(d)] for (name, v), d in zip(PLACES, row, strict=True)}
+        vein = chosen.pop("along"), chosen.pop("deep")
+        more = dict(lesion=lesion, vein_mm=vein, net=i - 1, seed=200 + i)
+        yield f"c{i:02d}{TASKS[three.TASK]}", three.Case(**chosen, **more)
 
 
 def cases(task=TASK):
+    if task == three.TASK:
+        yield from waxed()
+        return
     for i, row in enumerate(L18, 1):
         chosen = {name: v[int(d)] for (name, v), d in zip(LEVELS, row, strict=True)}
         label = f"c{i:02d}{TASKS[task]}"
@@ -61,6 +95,8 @@ def cases(task=TASK):
 def policies(task=TASK):
     """Name to factory. Only the last one is told the hidden case."""
     limits = policy.LIMITS[task]
+    if task == three.TASK:
+        return sealing.policies(limits)
     table = {
         "stop": lambda case: policy.Stop(),
         "plan": lambda case: policy.ByPlan(),
@@ -74,6 +110,16 @@ def policies(task=TASK):
     return table
 
 
+def everyone():
+    """Names of the policies of all versions."""
+    return list(dict.fromkeys(name for task in TASKS for name in policies(task)))
+
+
+def deed(command):
+    """What a command does, without the policy's own words about it."""
+    return command.arm, command.water, getattr(command, "wax", False)
+
+
 def courses(case, group, filmed=False, **settings):
     """Every distinct course of events under these policies.
 
@@ -82,7 +128,7 @@ def courses(case, group, filmed=False, **settings):
     """
     if not group:
         return
-    env = two.begin(case, **settings)
+    env = begin(case, **settings)
     crew = {name: make(case) for name, make in group.items()}
     notes = {name: [""] for name in crew}  # each policy's own words
     film, seen, waiting, o = [], [], [], env.observe()
@@ -109,8 +155,7 @@ def courses(case, group, filmed=False, **settings):
                     done[name] = close(name, answer)
                 else:
                     notes[name].append(answer.note)
-                    side = sides.setdefault((answer.arm, answer.water), {})
-                    side[name] = crew[name]
+                    sides.setdefault(deed(answer), {})[name] = crew[name]
             crew, *others = sides.values() or [{}]
             if others:
                 here = Moment(env)
@@ -231,7 +276,7 @@ def main():
     p.add_argument("--workers", type=int, default=2)
     p.add_argument("--task", choices=TASKS, default=TASK)
     p.add_argument("--case", nargs="*", help="labels such as c01, all by default")
-    p.add_argument("--policy", nargs="*", choices=list(policies()), help="as above")
+    p.add_argument("--policy", nargs="*", choices=everyone(), help="as above")
     p.add_argument("--film", action="store_true", help="keep the endoscope pictures")
     args = p.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)

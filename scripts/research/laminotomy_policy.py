@@ -12,6 +12,7 @@ import cv2 as cv
 import numpy as np
 
 from drillbench.scope.material import CAM
+from drillbench.studio import laminotomy_three as three
 from drillbench.studio import laminotomy_two as two
 from drillbench.studio.current import SHAFT
 from drillbench.studio.directives import DIRECTIVES
@@ -61,6 +62,7 @@ class Limits:
 # The versions cut bone by different laws, and `open` and `wide` lie halfway
 # between the layers that must be told apart. See laminotomy_limits.py.
 LIMITS = {TASK: Limits(), two.TASK: Limits(open=0.91, wide=0.57)}
+LIMITS[three.TASK] = LIMITS[two.TASK]  # the same bone and the same burr
 
 
 def _patch(along, half, z):

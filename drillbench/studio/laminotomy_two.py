@@ -18,7 +18,6 @@ from .cloud import MINERAL
 from .fluted import SPACED
 from .lamina import Experiment, Lamina
 from .sheath import from_lens
-from .wound import Lesion
 
 TASK = "l4-laminotomy/2"
 POWDER_MM = (0.015, 0.035, 0.055)  # what rubbing leaves, see fragments.py
@@ -64,19 +63,3 @@ class Laminotomy(first.Laminotomy):
     @staticmethod
     def _water(case):
         return partial(_Run, jet=from_lens(), powder=case.powder)
-
-
-def version(case):
-    """The version of the task that this hidden case belongs to."""
-    return Laminotomy if isinstance(case, Case) else first.Laminotomy
-
-
-def begin(case, **settings):
-    """An episode of that version."""
-    return version(case)(case, **settings)
-
-
-def recall(stored):
-    """The hidden case of a record, of either version."""
-    kind = Case if "powder" in stored else first.Case
-    return kind(**dict(stored, lesion=Lesion(**stored["lesion"])))

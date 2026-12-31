@@ -196,6 +196,7 @@ class Laminotomy:
     """Interactive episode. A policy only ever receives `Observation` objects."""
 
     task, plan, sees = TASK, PLAN, Eye
+    check, judge = staticmethod(check), staticmethod(judge)
 
     def __init__(self, case=Case(), *, device=None, scope=None):
         if not isinstance(case, Case):
@@ -413,6 +414,15 @@ class Laminotomy:
         away = np.hypot(x - a[0] - t * (b - a)[0], y - a[1] - t * (b - a)[1])
         return float(g.wear[away > RADIUS + g.h].sum() * g.h**3)
 
+    @property
+    def latent_ml_min(self):
+        """What would bleed with no pressure in the chamber."""
+        return float(sum(self.entry.bath.wound.model.flows(0.0)))
+
+    def _more(self):
+        """Measurements that only some versions of the task have."""
+        return {}
+
     def result(self, report=None):
         """Measurements and verdict once the episode is over.
 
@@ -459,12 +469,13 @@ class Laminotomy:
             pressure_above_37_s=ledger["pressure_above_37_s"],
             max_pressure_mmhg=ledger["max_pressure_mmhg"],
             blood_ml=ledger["blood_ml"],
-            latent_bleed_ml_min=float(sum(b.wound.model.flows(0.0))),
-            directives=check(rows, case.below),
+            latent_bleed_ml_min=self.latent_ml_min,
+            directives=self.check(rows, case.below),
             ledger=ledger,
             wall_s=perf_counter() - self._start,
+            **self._more(),
         )
-        return dict(facts, **judge(facts))
+        return dict(facts, **self.judge(facts))
 
 
 @dataclass(slots=True)

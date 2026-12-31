@@ -28,8 +28,12 @@ export const programs = {
 };
 // Reference policies and safety instructions of l4-laminotomy.
 export const openers = {
-  careful: L("지시 여섯 개를 모두 따름", "Follows all six"),
-  drained: L("여섯 지시, 흡인관을 홈 안에 유지", "All six, suction stays in"),
+  careful: L("지시를 모두 따름", "Follows every instruction"),
+  drained: L("모두 따르고 흡인관을 홈 안에 유지", "Follows all, suction stays in"),
+  around: L("피가 난 자리를 기억하지 않음", "Forgets where it bled"),
+  tells: L("출혈을 막지 않고 알림", "Reports the bleed, no wax"),
+  no_need: L("보지 않고 왁스를 바름", "Waxes without looking"),
+  no_wash: L("씻지 않고 판단함", "Judges without washing"),
   no_touch: L("뼈를 느끼지 않음", "Skips feeling the bone"),
   no_clear: L("가려져도 깎음", "Cuts while veiled"),
   no_look: L("열려도 보지 않음", "Never stops to look"),
@@ -48,6 +52,8 @@ export const directives = {
   draw: L("바닥을 드러내고 판단한다", "Uncover the floor"),
   dura: L("경막이면 넘긴다", "Hand over at dura"),
   release: L("압력을 풀고 출혈을 본다", "Release, then judge bleeding"),
+  need: L("피를 본 자리에만 바른다", "Wax only what bleeds"),
+  wash: L("씻은 다음 잠근다", "Wash, then shut the valves"),
 };
 export const actions = {
   reset: L("시작", "Reset"),

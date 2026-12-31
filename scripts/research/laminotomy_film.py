@@ -20,7 +20,7 @@ from drillbench.studio.evaluation import FOLDER, lit
 from drillbench.studio.eye import snapshot
 from drillbench.studio.facies import powder
 from drillbench.studio.laminotomy import Command, Report
-from drillbench.studio.laminotomy_two import begin, recall
+from drillbench.studio.laminotomies import begin, recall
 from drillbench.studio.live import Motion
 from drillbench.studio.mill_replay import surface
 from drillbench.studio.occult import Control
