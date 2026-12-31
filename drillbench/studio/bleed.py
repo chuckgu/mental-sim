@@ -53,12 +53,18 @@ class Entry:
         sensor=False,
         circuit=Circuit(),
         resolution=DEFAULT_ACCESS,
+        jet=None,
         device=None,
     ):
         if type(sensor) is not bool:
             raise ValueError("Select a pressure sensor condition")
         self.bath = ChamberRun(
-            tape, lesion=lesion, circuit=circuit, resolution=resolution, device=device
+            tape,
+            lesion=lesion,
+            circuit=circuit,
+            resolution=resolution,
+            jet=jet,
+            device=device,
         )
         self.sensor = sensor
         self.meter = Aperture(self.bath.cloud)
