@@ -1,6 +1,6 @@
 # Learn a laminotomy policy
 
-[한국어](../LEARN.md) · [Export a demonstration to ROS 2 MCAP](ROS2.md) · [Task and JSON protocol](LAMINOTOMY.md) · [Learning code](../../../../examples/learning/)
+[한국어](../LEARN.md) · [ROS 2 replay and policy tests](ROS2.md) · [Task and JSON protocol](LAMINOTOMY.md) · [Learning code](../../../../examples/learning/)
 
 **Does giving the robot its observation history help more than quadrupling the demonstrations? Which instructions fail without history?** Compare six [ACT](https://huggingface.co/docs/lerobot/v0.4.4/act) policies imitating `careful` on `l4-laminotomy/2`. All cases are synthetic. Recordings and models stay local.
 

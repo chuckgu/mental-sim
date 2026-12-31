@@ -175,9 +175,42 @@ class Guides(unittest.TestCase):
             self.assertEqual(
                 play,
                 [
-                    "ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST ROS_DOMAIN_ID=89 ros2 bag play .build/d01.mcap"
+                    "ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST ROS_DOMAIN_ID=89 ros2 bag play .build/d01.mcap --delay 3"
                 ],
             )
             self.assertIn("/drillbench/", text)
         for path in ("requirements-studio.txt", "examples/learning/requirements.txt"):
             self.assertNotIn("mcap", (root / path).read_text().lower())
+
+    def test_topic_tables_and_submission_fields_cover_all_versions(self):
+        from examples.ros2.protocol import parameters
+
+        topics = {}
+        fields = set()
+        for v in (1, 2, 3, 4):
+            task = manifest(v)["task"]
+            obs, motion, png = frame(v, 0)
+            report = dict(
+                report=dict(outcome="handoff", tissue="dura", bleeding="unchecked")
+            )
+            for item in messages.observation(task, 0, obs, png):
+                topics[item.topic] = item.kind
+            for action in (motion, report):
+                for item in messages.command(task, 0, action):
+                    topics[item.topic] = item.kind
+                fields.update(dict(parameters("ticket", action)))
+        docs = Path(__file__).resolve().parents[1] / "docs/product/research"
+        for folder in (docs, docs / "en"):
+            source = (folder / "ROS2.md").read_text()
+            rows = [s for s in source.splitlines() if s.startswith("|")]
+            for topic, kind in topics.items():
+                path = "`" + topic.removeprefix("/drillbench/") + "`"
+                self.assertTrue(
+                    any(path in r and kind.split("/")[-1] in r for r in rows), path
+                )
+            for name in fields:
+                self.assertTrue(any("`" + name + "`" in r for r in rows), name)
+            self.assertIn("command/target.point.x = 0.0012", source)
+            self.assertIn("arm.target_mm[0] = 1.2", source)
+            self.assertIn("Missing or stale decision ticket", source)
+            self.assertIn("/clock:=/drillbench/clock", source)
