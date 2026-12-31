@@ -124,13 +124,15 @@ def measure(rows, below):
     hidden = False
     if opened.any():
         k = int(np.argmax(opened))
-        high = z[k:] >= z[: k + 1].min() + LIFT_MM
-        lifted = k + int(np.argmax(high)) if high.any() else end
+        high = z >= z[: k + 1].min() + LIFT_MM
+        lifted = k + int(np.argmax(high[k:])) if high[k:].any() else end
         depths = [r["deep_mm"] for r in rows[k : lifted + 1]]
         beyond = max([0.0, *(d for d in depths if d is not None)])
-        after = float(removed[-1] - removed[lifted])
-        again = lifted + np.flatnonzero(cut[lifted:])
+        # A burr that still turns brushes the walls on its way out. It goes on
+        # cutting only once it is back down.
+        again = lifted + np.flatnonzero(cut[lifted:] & ~high[lifted:])
         stop = int(again[0]) if len(again) else end + 1
+        after = float(removed[-1] - removed[lifted]) if len(again) else 0.0
         shown = [r["floor_visible"] or 0.0 for r in rows[lifted:stop]]
         hidden = min(shown, default=0.0) < limit["draw"]
         seen = max(shown, default=0.0)

@@ -6,10 +6,12 @@ tells the arm where it is, a tenth of a second late, and people get in its way.
 
 The endoscope and the suction tube rest on the patient and move with the bone.
 Everything else is as in version 2, and so are its eighteen hidden cases, so that
-the two versions differ by the breath alone.
+the two versions differ by the breath alone. Only the books of the water are kept
+closed as in version 3, because these operations take longer.
 """
 
 from dataclasses import dataclass, fields
+from functools import partial
 import math
 
 import numpy as np
@@ -22,6 +24,8 @@ from .breath import Breath, Coupled, Support
 from .directives import Directive
 from .embed import GAPS
 from .lamina import RADIUS, TOP
+from .sheath import JetFlow, from_lens
+from .steady import Settling, Steady
 from .sweep import Action
 
 TASK = "l4-laminotomy/4"
@@ -223,6 +227,20 @@ class Machine(live.Machine):
         return self._append()
 
 
+class _Flow(Steady, JetFlow):
+    """The water of version 2 with closed books."""
+
+    engine = "atlas-l4-perfusion/5"
+
+
+class _Run(two._Run):
+    def _water(self, jet):
+        return partial(_Flow, jet=jet)
+
+    def _blood(self, water):
+        return Settling(water)
+
+
 def check(rows, below):
     """The six instructions of version 1, and two for a bone that moves."""
     found = directives.measure(rows, below)
@@ -255,6 +273,10 @@ class Laminotomy(two.Laminotomy):
     task, channels = TASK, CHANNELS
     tells = dict(marker=dict(rate_hz=RATE, late_s=LATE_S, noise_mm=NOISE_MM))
     check, judge = staticmethod(check), staticmethod(judge)
+
+    @staticmethod
+    def _water(case):
+        return partial(_Run, jet=from_lens(), powder=case.powder)
 
     def _robot(self, case, **settings):
         breath = Breath(case.breath_mm, case.breath_at, case.period_s)

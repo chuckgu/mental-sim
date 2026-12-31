@@ -122,7 +122,7 @@ class ChamberRun(Bath):
         self.cloud.water = f
         self.fluid.bind(self.packing.concentration)
         self.wound = self._source(f, tape, lesion)
-        self.blood = Blood(f)
+        self.blood = self._blood(f)
         self.motion = Path(self)
         self.motion.command(PORTAL, 0)
         self.height_cm = 50.0
@@ -148,6 +148,10 @@ class ChamberRun(Bath):
     def _water(self, jet):
         """The kind of liquid, by where it enters."""
         return partial(JetFlow, jet=jet) if jet else PressureFlow
+
+    def _blood(self, water):
+        """What carries the blood in it."""
+        return Blood(water)
 
     def _source(self, water, tape, lesion):
         """What bleeds into it."""

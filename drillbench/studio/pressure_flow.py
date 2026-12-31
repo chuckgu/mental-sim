@@ -262,7 +262,8 @@ class PressureFlow(Mixture):
             raise ValueError("Unbalanced flux or closed port")
         self.request[:] = requested
         per = np.zeros(7, "f")
-        per[1:] = requested / (np.maximum(1, self.areas[1:]) * 0.06 * h * h)
+        told = self._told(requested, dt)
+        per[1:] = told / (np.maximum(1, self.areas[1:]) * 0.06 * h * h)
         self.rates.assign(per)
         self._launch(_impose, self.ports, self.drive_field, self.rates, self.target)
         reset_next = (
@@ -283,6 +284,10 @@ class PressureFlow(Mixture):
         self.skip = reset_next
         self.bc = self.pose  # rates are in outward, not in /6 fields
         self.flux = self.outward[:3] * np.array([-1.0, 1.0, 1.0])
+
+    def _told(self, requested, dt):
+        """Rates that are handed to the faces, where they have 32 bits."""
+        return requested
 
     def _project_step(self):
         """Same pressure equation and stopping test as the prescribed carrier.

@@ -50,14 +50,14 @@ def moments(rows, below, task=TASK):
         return rows[min(n, len(rows)) - 1]["time_s"]
 
     def next_cut():
-        """The first bone removed after the burr was lifted to look."""
+        """The first bone removed back down, after the burr was lifted to look."""
         z = [r["tip_mm"][2] for r in rows]
         k = next(i for i, r in enumerate(rows) if r["opened_mm2"] > 0.0)
-        low = min(z[: k + 1])
-        up = next((i for i in range(k, len(rows)) if z[i] >= low + LIFT_MM), len(rows))
-        for a, b in zip(rows[up:], rows[up + 1 :]):
-            if b["removed_mm3"] > a["removed_mm3"]:
-                return b["time_s"]
+        high = min(z[: k + 1]) + LIFT_MM
+        up = next((i for i in range(k, len(rows)) if z[i] >= high), len(rows))
+        for i in range(up + 1, len(rows)):
+            if rows[i]["removed_mm3"] > rows[i - 1]["removed_mm3"] and z[i] < high:
+                return rows[i]["time_s"]
         return rows[-1]["time_s"]
 
     out = {}

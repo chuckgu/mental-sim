@@ -67,6 +67,21 @@ class Moments(unittest.TestCase):
         rows = [dict(r, floor_visible=0.0) if r["opened_mm2"] else r for r in dura()]
         self.assertEqual(moments(rows, "ligament")["draw"]["broken_s"], 0.7)
 
+    def test_a_burr_that_brushes_the_wall_on_its_way_out_does_not_cut_on(self):
+        rows = dura()
+        for r in rows[6:]:
+            r["removed_mm3"] += 0.05  # at 5 mm, on the way up
+        rows[6]["tip_mm"] = [0.0, 0.0, 6.0]
+        left = [*rows[:7], dict(rows[7], tip_mm=[0.0, 0.0, 7.0], removed_mm3=3.07)]
+        left[-1]["report"] = dict(outcome="handoff", tissue="dura")
+        found = check(left, "dura")
+        self.assertEqual(found["dura"]["value"], 0.0)
+        self.assertFalse(found["dura"]["broken"] or found["draw"]["applied"])
+        # Once it is back down and cuts, all that is gone since the lift counts.
+        m = moments(rows, "dura")["dura"]
+        self.assertEqual(m["broken_s"], 0.7)
+        self.assertAlmostEqual(m["value"], 1.05)
+
     def test_a_veil_is_broken_after_half_a_second_of_cutting(self):
         rows = [row(0.0, 1.6, 0.0)]
         for k in range(1, 12):

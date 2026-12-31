@@ -22,6 +22,7 @@ from .eye import Eye
 from .glaze import glaze
 from .lamina import RADIUS, TOP
 from .sheath import JetFlow, from_lens
+from .steady import Settling, Steady
 from .wax import Wax
 from .wax_flow import WaxFlow, WaxWound
 
@@ -132,7 +133,7 @@ class Observation(first.Observation):
     coated: bool  # wax was put on and the spindle has not turned since
 
 
-class _Flow(WaxFlow, JetFlow):
+class _Flow(Steady, WaxFlow, JetFlow):
     """Saline from around the lens past walls that can be waxed."""
 
     engine = "atlas-l4-perfusion/4"
@@ -169,6 +170,9 @@ class _Run(two._Run):
 
     def _water(self, jet):
         return partial(_Flow, jet=jet)
+
+    def _blood(self, water):
+        return Settling(water)
 
     def _source(self, water, tape, lesion):
         more = dict(vein_mm=self.vein_mm, wax=self.wax)
