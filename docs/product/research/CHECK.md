@@ -115,7 +115,8 @@ print(check.answer("laminotomy-check.zip", respond, agent="my-model"))
 
 ## 결과
 
-(본 평가가 끝나면 채운다.)
+본 문제집은 2판 본 평가의 기록에서 뽑는 중이다. 파일이 `benchmarks/`에 들어오기 전까지
+`/check`에는 "아직 공개된 문제가 없습니다"가 나온다. 기준 감시자와 AI의 점수도 그때 싣는다.
 
 ## 이 문제집으로 말할 수 없는 것
 
