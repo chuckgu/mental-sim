@@ -1,6 +1,6 @@
 # 시연으로 후궁 절삭 정책 학습하기
 
-[English](en/LEARN.md) · [과제와 표준입출력](LAMINOTOMY.md) · [학습 코드](../../../examples/learning/)
+[English](en/LEARN.md) · [시연 한 건을 ROS 2 MCAP으로 내보내기](ROS2.md) · [과제와 표준입출력](LAMINOTOMY.md) · [학습 코드](../../../examples/learning/)
 
 **관측 기록을 주는 편이 시연을 네 배로 늘리는 것보다 나은가? 기록이 없으면 어떤 지시를 놓치는가?** `l4-laminotomy/2`에서 `careful`을 따라 배운 [ACT](https://huggingface.co/docs/lerobot/v0.4.4/act) 여섯 개로 비교합니다. 환자는 모두 합성이며 시연과 모델은 이 컴퓨터에 남습니다.
 

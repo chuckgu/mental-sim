@@ -58,6 +58,10 @@
 /examples/learning/*
 !/examples/learning/*.py
 !/examples/learning/requirements.txt
+!/examples/ros2/
+/examples/ros2/*
+!/examples/ros2/*.py
+!/examples/ros2/requirements.txt
 /scripts/*
 !/scripts/__init__.py
 !/scripts/*studio*.py
@@ -155,6 +159,7 @@ __pycache__/
 *.mov
 *.avi
 *.mkv
+*.mcap
 *.zip
 # Pictures of synthetic specimens, by name.
 !/benchmarks/replay/c13.2-careful.zip
