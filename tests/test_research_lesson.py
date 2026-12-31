@@ -8,6 +8,7 @@ from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest import mock
 
 from drillbench.studio import cli
 from drillbench.studio.laminotomy_two import TASK
@@ -46,6 +47,39 @@ class Lessons(unittest.TestCase):
         self.assertEqual(lesson.reward(dict(success=False, harm=False)), 0)
         self.assertEqual(lesson.reward(dict(success=True, harm=False)), 1)
         self.assertEqual(lesson.reward(dict(success=False, harm=True)), -1)
+
+    def test_eof_cancels_a_lesson_without_a_receipt_or_a_partial_grade(self):
+        read, write = os.pipe()
+        report = dict(outcome="handoff", tissue="dura", bleeding="unchecked")
+        with os.fdopen(write, "wb") as file:
+            file.write(json.dumps(dict(id=0, report=report)).encode() + b"\n")
+        out = io.BytesIO()
+        with TemporaryDirectory() as folder, os.fdopen(read, "rb") as source:
+            path = Path(folder) / "reward.json"
+            args = cli.parser().parse_args(["lesson", "p01.2", "--receipt", str(path)])
+            with (
+                mock.patch("warp.synchronize") as sync,
+                self.assertRaises(SystemExit) as stop,
+            ):
+                lesson.play(args, source.fileno(), out, make=ShortLesson)
+            self.assertEqual(stop.exception.code, 20)
+            sync.assert_called_once_with()
+            self.assertFalse(path.exists())
+            self.assertEqual(
+                [json.loads(line)["type"] for line in out.getvalue().splitlines()],
+                ["hello", "observe", "observe"],
+            )
+
+    def test_invalid_command_is_still_an_error(self):
+        read, write = os.pipe()
+        with os.fdopen(write, "wb") as file:
+            file.write(b"{}\n")
+        with TemporaryDirectory() as folder, os.fdopen(read, "rb") as source:
+            path = Path(folder) / "reward.json"
+            args = cli.parser().parse_args(["lesson", "p01.2", "--receipt", str(path)])
+            with self.assertRaises(ValueError):
+                lesson.play(args, source.fileno(), io.BytesIO(), make=ShortLesson)
+            self.assertFalse(path.exists())
 
     def test_reward_outside_studio_stream_only(self):
         read, write = os.pipe()

@@ -3,8 +3,11 @@
 import base64
 import json
 from pathlib import Path
+import signal
 import sys
+from tempfile import TemporaryDirectory
 import unittest
+from unittest import mock
 
 import cv2
 import numpy as np
@@ -16,6 +19,14 @@ from .test_dataset import REPORT, motion, observation
 
 def peer(result):
     """A two-decision line peer, including the real stream's image-less terminal."""
+    if result in ("drain", "stuck"):
+        log = Path(sys.argv[2])
+
+        def terminate(sig, frame):
+            log.write_text(log.read_text() + "term\n")
+            raise SystemExit(22)
+
+        signal.signal(signal.SIGTERM, terminate)
     demo = "lesson" in sys.argv
     episodes = 1 if demo else 2
 
@@ -43,6 +54,14 @@ def peer(result):
             )
             line = sys.stdin.readline()
             if not line:
+                if result in ("drain", "stuck"):
+                    log.write_text("eof\n")
+                    if result == "stuck":
+                        signal.pause()
+                    # A frame already in flight can exceed the pipe buffer.
+                    sys.stdout.buffer.write(b"x" * (2 * 1024 * 1024))
+                    sys.stdout.flush()
+                    raise SystemExit(20)
                 return
             r = json.loads(line)
             assert r.pop("id") == seq
@@ -114,6 +133,36 @@ class Environment(unittest.TestCase):
                 env.reset()
             with self.assertRaises(ValueError):
                 env.step(np.full(21, np.nan))
+
+    def test_close_drains_after_eof_without_a_signal(self):
+        with TemporaryDirectory() as folder:
+            events = Path(folder) / "events"
+            with LaminotomyEnv("train", studio=process("drain") + [str(events)]) as env:
+                env.reset()
+                child = env.proc
+                with self.assertNoLogs("examples.learning.env", "WARNING"):
+                    env.close()
+                self.assertEqual(child.returncode, 20)
+                self.assertEqual(events.read_text(), "eof\n")
+                self.assertTrue(child.stdout.closed)
+
+    def test_only_signal_after_a_shutdown_timeout(self):
+        with TemporaryDirectory() as folder:
+            events = Path(folder) / "events"
+            with LaminotomyEnv(
+                "practice", studio=process("stuck") + [str(events)]
+            ) as env:
+                env.reset()
+                child = env.proc
+                with (
+                    mock.patch("examples.learning.env.CLOSE_TIMEOUT_S", 0.25),
+                    self.assertLogs("examples.learning.env", "WARNING") as log,
+                ):
+                    env.close()
+                self.assertEqual(child.returncode, 22)
+                self.assertEqual(events.read_text(), "eof\nterm\n")
+                self.assertEqual(len(log.output), 1)
+                self.assertIn("MPS", log.output[0])
 
     def test_input_guards(self):
         with self.assertRaises(ValueError):

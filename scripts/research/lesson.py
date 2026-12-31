@@ -8,11 +8,15 @@ from contextlib import redirect_stdout
 import json
 import sys
 
+from drillbench.engine import wp
 from drillbench.studio.laminotomies import begin
 from drillbench.studio.laminotomy_stream import session
 
 from .demos import training
 from .laminotomy_outside import practice
+
+
+CANCELLED = 20
 
 
 def select(task, label, patients):
@@ -40,15 +44,23 @@ def play(args, fd, output, *, make=begin):
         with args.receipt.open("x") as dest:
             json.dump(reward(body["summary"]), dest)
 
-    session(
-        [(args.case, case)],
-        make,
-        keep,
-        task=args.task,
-        fd=fd,
-        output=output,
-        timeout=args.timeout,
-    )
+    try:
+        session(
+            [(args.case, case)],
+            make,
+            keep,
+            task=args.task,
+            fd=fd,
+            output=output,
+            timeout=args.timeout,
+        )
+    except ValueError as error:
+        # The shared reader treats early EOF as an error for scored policies.
+        # Only a local lesson can be cancelled without a terminal record.
+        if str(error) != "Policy input closed before a full reply":
+            raise
+        wp.synchronize()
+        raise SystemExit(CANCELLED) from None
 
 
 def run(args):

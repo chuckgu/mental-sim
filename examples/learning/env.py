@@ -7,6 +7,7 @@ a constant zero and the end reason, and never read a grade or a replay.
 
 import base64
 import json
+import logging
 import os
 from pathlib import Path
 import subprocess
@@ -19,6 +20,7 @@ from . import features as f
 from .convert import rgb
 
 
+CLOSE_TIMEOUT_S = 30.0
 STUDIO = Path(__file__).resolve().parents[2] / "studio"
 FORMAT = "drillbench.laminotomy-stream/1"
 LOW = np.array(
@@ -218,17 +220,22 @@ class LaminotomyEnv(gym.Env):
         if self.proc is not None:
             if not self.feedback:
                 self.exhausted = True
-            # reset() may cancel a local lesson before its first command. Stop
-            # the child before closing its input so this is not a malformed reply.
-            if self.proc.poll() is None:
+            # communicate with no input sends EOF and drains any frame still
+            # being written. Waiting on the child alone can block on a full pipe.
+            try:
+                self.proc.communicate(timeout=CLOSE_TIMEOUT_S)
+            except subprocess.TimeoutExpired:
+                logging.getLogger(__name__).warning(
+                    "Studio did not exit within %g s after EOF. Forced shutdown "
+                    "may interrupt other NVIDIA MPS clients.",
+                    CLOSE_TIMEOUT_S,
+                )
                 self.proc.terminate()
                 try:
-                    self.proc.wait(timeout=5)
+                    self.proc.communicate(timeout=5)
                 except subprocess.TimeoutExpired:
                     self.proc.kill()
-                    self.proc.wait()
-            self.proc.stdin.close()
-            self.proc.stdout.close()
+                    self.proc.communicate()
             self.proc = None
         if self.work is not None:
             self.work.cleanup()
