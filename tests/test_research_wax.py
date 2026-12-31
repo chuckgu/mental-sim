@@ -156,3 +156,89 @@ class Coating(unittest.TestCase):
             layer.lift()
             self.assertEqual(layer.load(20), 0)
             self.assertGreater(layer.load(math.nextafter(20, 21)), 0)
+
+
+class RenderThickness(unittest.TestCase):
+    def test_a_thin_wall_hides_the_film_on_its_other_side(self):
+        b, s, face = plate()
+        layer = Film(b)
+        p = face.center(b)
+        layer.press(s, face, p, 0.15)
+        layer.lift()
+        z = np.array([0.0, 0.0, 1.0])
+        mid = p - z * b.pitch * 0.5
+        points = np.array(
+            [
+                p + z * b.pitch * 0.5,
+                mid,
+                mid,
+                p - z * b.pitch,
+                p + z * (b.pitch + 0.001),
+            ]
+        )
+        normals = [z, z, -z, -z, z]
+        self.assertTrue(np.allclose(layer.cover(points, normals), [0.1, 0.1, 0, 0, 0]))
+        back = Face(face.cell, -3)
+        layer.press(s, back, back.center(b), 0.3)
+        np.testing.assert_allclose(
+            layer.cover(points, normals), [0.1, 0.1, 0.2, 0.2, 0]
+        )
+        np.testing.assert_allclose(layer.cover([mid, mid], [[1, 0, 0], [0, 0, 0]]), 0)
+
+    def test_nearest_face_and_local_patch_follow_the_cut(self):
+        b, s, face = plate()
+        layer = Film(b, Wax(radius_mm=2 / 3))
+        p = face.center(b)
+        points = np.array([p, p + [0.6, 0, 0], p + [0.72, 0, 0]])
+        normals = [0.02, 0.1, 1]
+        np.testing.assert_array_equal(layer.cover(points, normals), 0)
+        layer.press(s, face, p, 0.15)
+        layer.lift()
+        np.testing.assert_allclose(layer.cover(points, normals), [0.1, 0.1, 0])
+        # Queries have no effect on mechanics.
+        volume = layer.volume_mm3
+        before = layer.version
+        self.assertTrue(
+            np.allclose(layer.cover(points.reshape(1, 3, 3), normals), [[0.1, 0.1, 0]])
+        )
+        self.assertEqual(layer.version, before)
+        self.assertEqual(layer.volume_mm3, volume)
+        layer.load(25)
+        np.testing.assert_array_equal(layer.cover(points, normals), 0)
+
+    def test_select_nearer_sheet_and_correct_axis(self):
+        b, s, face = plate()
+        x, y, z = face.cell
+        # Stand two plates facing -x with a one-cell slot.
+        s.fill(False)
+        s[x, :, :] = s[x + 2, :, :] = True
+        left = Face((x, y, z), -1)
+        right = Face((x + 2, y, z), -1)
+        layer = Film(b)
+        layer.press(s, left, left.center(b), 0.1)
+        layer.press(s, right, right.center(b), 0.3)
+        p = left.center(b)
+        q = right.center(b)
+        norm = (-1.0, 0.1, 0.1)
+        np.testing.assert_allclose(
+            layer.cover([p + [b.pitch * 0.9, 0, 0], q - [b.pitch * 0.9, 0, 0]], norm),
+            [0.2 / 3, 0.2],
+        )
+        self.assertAlmostEqual(float(layer.cover(p, norm)), 0.2 / 3)
+        s[x, :, :] = False
+        layer.recut(s)
+        self.assertEqual(float(layer.cover(p, norm)), 0.0)
+        with self.assertRaises(ValueError):
+            layer.cover([[1, 2]], norm)
+
+    def test_normal_direction_and_pitch_cutoff(self):
+        b, s, face = plate(6)
+        layer = Film(b)
+        p = face.center(b)
+        layer.press(s, face, p, 0.3)
+        z = np.array([0.0, 0.0, 1.0])
+        points = np.stack([p + b.pitch * z, p + (b.pitch + 1.0e-5) * z])
+        np.testing.assert_allclose(layer.cover(points, z), [0.2, 0])
+        with self.assertRaises(ValueError):
+            layer.cover(p, 1.0)
+        self.assertEqual(layer.cover(np.zeros((0, 3)), z).shape, (0,))

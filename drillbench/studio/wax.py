@@ -125,6 +125,74 @@ class Film:
             / self._full
         )
 
+    def cover(self, points_mm, normals):
+        """Display-only thickness (mm) on a smoothed surface, shape (..., 3).
+
+        Use distance to the finite square, not its centre or infinite plane.
+        Project onto the nearest matching face before looking for a local hole.
+        """
+        points = np.asarray(points_mm, dtype=float)
+        if points.shape[-1:] != (3,):
+            raise ValueError("Expected xyz surface samples")
+        normals = np.asarray(normals, float)
+        if normals.shape[-1:] != (3,):
+            raise ValueError("Expected xyz normals")
+        directions = np.broadcast_to(normals, points.shape)
+        if not np.isfinite(points).all() or not np.isfinite(directions).all():
+            raise ValueError("Expected finite surface geometry")
+        out = np.zeros(points.shape[:-1])
+        if not self._patches or not out.size:
+            return out
+        # Cull the remote mesh once. The sparse face list usually occupies
+        # only a few mm of the field. Never build a vertex-by-face matrix.
+        faces = sorted(self.faces, key=lambda q: (q.cell, q.side))
+        centers = np.array([q.center(self.box) for q in faces])
+        h = self.box.pitch
+        xyz = points.reshape(-1, 3)
+        sel = np.flatnonzero(
+            (
+                (xyz >= centers.min(axis=0) - 1.5 * h)
+                & (xyz <= centers.max(axis=0) + 1.5 * h)
+            ).all(axis=1)
+        )
+        if not len(sel):
+            return out
+        x = xyz[sel]
+        n = directions.reshape(-1, 3)[sel]
+        best = np.full(len(sel), np.inf)
+        facing = np.zeros(len(sel))
+        size = len(self._offset)
+        for q, c in zip(faces, centers, strict=True):
+            d = q.axis
+            u, v = [i for i in range(3) if i != d]
+            a = x[:, u] - c[u]
+            b = x[:, v] - c[v]
+            r2 = (
+                (x[:, d] - c[d]) ** 2
+                + np.maximum(abs(a) - 0.5 * h, 0) ** 2
+                + np.maximum(abs(b) - 0.5 * h, 0) ** 2
+            )
+            cos = n[:, d] if q.side > 0 else -n[:, d]
+            # Ties at seams favour the best aligned face, then stable order.
+            take = (
+                (cos > 0)
+                & (r2 <= h * h + 1.0e-14)
+                & (
+                    (r2 < best - 1.0e-14)
+                    | ((abs(r2 - best) <= 1.0e-14) & (cos > facing))
+                )
+            )
+            if not take.any():
+                continue
+            best[take] = r2[take]
+            facing[take] = cos[take]
+            i = np.clip((a[take] / h + 0.5) * size, 0, size - 1).astype(int)
+            j = np.clip((b[take] / h + 0.5) * size, 0, size - 1).astype(int)
+            out.flat[sel[take]] = self.wax.max_mm * (
+                self._patches[q][0, i, j] / self._full
+            )
+        return out
+
     def _check(self, stock):
         if stock.shape != self.box.shape or stock.dtype != np.bool_:
             raise ValueError("Expected a boolean solid mask on the fluid grid")
