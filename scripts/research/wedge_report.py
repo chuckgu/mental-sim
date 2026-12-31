@@ -200,6 +200,35 @@ def drifts(records):
     }
 
 
+def withdrawal(records):
+    """Count switches on paired trials. Keep failures on both sides."""
+    pairs = [
+        (m["passes"], m["guard"]) for row in records if "guard" in (m := row["results"])
+    ]
+    changed = [(a, b) for a, b in pairs if b["lift_early"]]
+    saved = [a["elapsed_s"] - b["elapsed_s"] for a, b in changed]
+
+    def change(criterion):
+        avoided = sum(criterion(a) and not criterion(b) for a, b in pairs)
+        incurred = sum(not criterion(a) and criterion(b) for a, b in pairs)
+        return avoided, incurred
+
+    hit, added = change(lambda r: r["peak_mm"] >= GAP)
+    late, added_late = change(lambda r: r["end_peak_mm"] >= GAP)
+    lost, gained = change(lambda r: r["target_s"] is not None)
+    return dict(
+        n=len(pairs),
+        withdrew=len(changed),
+        avoided_hit=hit,
+        new_hit=added,
+        avoided_end_hit=late,
+        new_end_hit=added_late,
+        lost_goal=lost,
+        new_goal=gained,
+        median_saved_s=float(np.median(saved)) if saved else None,
+    )
+
+
 def sensitivity(records, *, signed=False):
     # Report both directions before pooling equal error magnitudes.
     groups = defaultdict(lambda: defaultdict(list))
@@ -521,6 +550,7 @@ def archive(doc, root):
         offsets=metrics,
         by_placement=sensitivity(records, signed=True),
         sensor_drift=drifts(records),
+        withdrawal=withdrawal(records),
         all_cases=robustness(metrics),
         traces=records,
     )
