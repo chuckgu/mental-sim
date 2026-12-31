@@ -11,11 +11,12 @@ import json
 import math
 from pathlib import Path
 
-from .rf_study import design
+from .rf_study import PRIOR_DIGEST, design
 from .wash_runner import digest
 
 # The source of the declared 31 trials. Do not substitute a later checkout.
 SOURCE = "2fecc1abe0f5cd9c5d268cd9c0f8474cb5bdf8e1d4c3f1d0fae00cb4e139a2c7"
+AMENDED_SOURCE = "8055e2187f364add0c688977e5a16958c68c8e7d9370e7f2eaac50401c5be65b"
 EPS = 1.0e-9
 
 
@@ -68,11 +69,80 @@ def integrate(pulses, history, *, peak_v=None):
                 "RF update spacing or impedance",
             )
             durations.append(dt)
-            power = w if peak_v is None else min(w, (peak_v / math.sqrt(2))**2 / ohm)
+            power = w if peak_v is None else min(w, (peak_v / math.sqrt(2)) ** 2 / ohm)
             tissue.append(power * share * dt)
             energy.append(power * dt)
     require(index == len(history), "Current update with power off")
     return math.fsum(energy), math.fsum(tissue), max(durations, default=0.0)
+
+
+def supply_energy(pulses, supply, *, at_s=math.inf):
+    """Rebuild energy from commands minus intervals above the peak voltage."""
+    total = math.fsum((b - a) * w for a, b, w in pulses)
+    same(supply["commanded_j"], total, "Commanded energy")
+    delivered = math.fsum(max(0, min(at_s, b) - a) * w for a, b, w in pulses)
+    clipped = supply["limited"]
+    maximum = supply["max_ohm"]
+    if not pulses:
+        require(maximum is None and not clipped, "Powered interval without command")
+        same(supply["peak_v"], 0, "Voltage while off")
+    else:
+        require(maximum is not None and 0 < maximum < math.inf, "Peak impedance")
+        peak = math.sqrt(2 * pulses[0][2] * maximum)
+        same(supply["peak_v"], min(190, peak), "Peak voltage")
+        if clipped:
+            same(max(t[2] for t in clipped), maximum, "Maximum limited resistance")
+        else:
+            require(peak <= 190 + EPS, "Unlogged voltage limit")
+    previous = -math.inf
+    duration = 0.0
+    for a, b, r in clipped:
+        require(
+            a >= previous - EPS and 0 < b - a <= 0.02 + EPS and 0 < r < math.inf,
+            "Invalid voltage-limited interval",
+        )
+        w = next(
+            (w for start, end, w in pulses if start - EPS <= a and b <= end + EPS), 0
+        )
+        actual = 190**2 / (2 * r)
+        require(w > actual, "Out of pulse or below the limit")
+        delivered -= max(0, min(b, at_s) - a) * (w - actual)
+        previous = b
+        duration += b - a
+    same(supply["limited_s"], duration, "Limited time")
+    if at_s == math.inf:
+        same(supply["delivered_j"], delivered, "Delivered energy")
+    return delivered
+
+
+def amendment(bundle, plan):
+    """Either one limited build or exactly the preserved, unaffected prefix."""
+    n = bundle["prior_count"]
+    records = bundle["rows"]
+    require(type(n) is int and n in (0, 19), "Wrong amendment boundary")
+    for index, row in enumerate(records):
+        require(
+            row["source"] == (SOURCE if index < n else AMENDED_SOURCE),
+            "Mixed RF builds",
+        )
+    if not n:
+        require(bundle["base_replay"] is None, "Unexpected replay")
+        return 0
+    prefix = [
+        [c.label, r["trace_digest"], r["updates_digest"]]
+        for c, r in zip(plan[:n], records[:n], strict=True)
+    ]
+    require(digest(prefix) == PRIOR_DIGEST, "Changed pre-amendment histories")
+    require(
+        not any(row["supply"]["limited"] for row in records[:n]),
+        "Voltage-limited history cannot be carried forward",
+    )
+    require(
+        bundle["base_replay"]
+        == {k: records[0][k] for k in ("trace_digest", "updates_digest")},
+        "Mismatched base replay",
+    )
+    return n
 
 
 def balance(e, joules):
@@ -169,7 +239,8 @@ def detailed(row, c, profile, folder):
     cur = d["current"]
     require(
         record["profile"] == profile
-        and {k: v for k, v in a.items() if k not in ("updates", "trace")} == row,
+        and {k: v for k, v in a.items() if k not in ("updates", "trace")}
+        == {k: v for k, v in row.items() if k not in ("supply", "source")},
         "Mixed local records",
     )
     require(
@@ -187,7 +258,17 @@ def detailed(row, c, profile, folder):
         )
     require(counts == row["readout"]["final_dark_cells"], "Dark bins")
     pulses = schedule(c, s["report_s"])
-    j, body, gap = integrate(pulses, updates)
+    q = row.get("supply")
+    j, body, gap = integrate(pulses, updates, peak_v=190 if q else None)
+    if q:
+        end_points = iter([u[0] for u in updates[1:]] + [math.inf])
+        expected = []
+        for t, _, r, _ in updates:
+            end = min(next(end_points), next(b for _, b, _ in pulses if t < b - EPS))
+            if c.watts > 190**2 / (2 * r):
+                expected.append([t, end, r])
+        require(q["limited"] == expected, "Changed limited intervals")
+        require(q["max_ohm"] == max((u[2] for u in updates), default=None), "Peak load")
     same(j, d["electrical_j"], "Integrated input")
     same(body, d["energy"]["tissue_j"], "Integrated tissue share")
     require(
@@ -200,7 +281,9 @@ def detailed(row, c, profile, folder):
         t = r["time_s"]
         same(
             r["electrical_j"],
-            sum(w * max(0, min(t, b) - a) for a, b, w in pulses),
+            supply_energy(pulses, q, at_s=t)
+            if q
+            else sum(w * max(0, min(t, b) - a) for a, b, w in pulses),
             "Current clock",
         )
         if i:
@@ -240,7 +323,13 @@ def check(c, row, profile, folder=None):
         air=air,
     )
     require(all(s[k] == v for k, v in expected.items()), "Score was changed")
-    joules = sum(w * (stop - start) for start, stop, w in schedule(c, s["report_s"]))
+    pulses = schedule(c, s["report_s"])
+    if "supply" in row:
+        require(row["source"] == profile["source"], "Inconsistent row build")
+        joules = supply_energy(pulses, row["supply"])
+        same(row["supply"]["tissue_j"], d["energy"]["tissue_j"], "Tissue delivery")
+    else:
+        joules = sum(w * (stop - start) for start, stop, w in pulses)
     require(
         d["nerve_dose"] <= f["nerve_dose"] + EPS
         and latent + EPS >= f["latent_bleed_ml_min"],
@@ -298,7 +387,7 @@ def check(c, row, profile, folder=None):
     return errors
 
 
-def reconcile(bundle, folder=None):
+def reconcile(bundle, folder=None, before_limit=None):
     profile = bundle["profile"]
     rows = bundle["rows"]
     plan = list(design())
@@ -310,10 +399,37 @@ def reconcile(bundle, folder=None):
         engine="atlas-l4-hemostasis/2",
         rule=dict(dry_max=64, vein_min=322),
     )
+    prior = dict(profile, source=SOURCE, protocol=expected["protocol"])
+    prefix = 0
+    if profile["source"] == AMENDED_SOURCE:
+        expected.update(protocol="submerged-release/1-190V", source=AMENDED_SOURCE)
+        prefix = amendment(bundle, plan)
+        require(all(row.get("supply") for row in rows), "Missing supply record")
+    else:
+        require(
+            not any("supply" in row or "source" in row for row in rows)
+            and "prior_count" not in bundle
+            and "base_replay" not in bundle,
+            "Unexpected amendment",
+        )
     require(all(profile[k] == v for k, v in expected.items()), "Incompatible profile")
+    require(
+        (folder is not None and prefix > 0) == (before_limit is not None),
+        "Both record sets are required after amendment",
+    )
+    if before_limit is not None:
+        # The rerun has its own timings and diagnostic fields. Compare both
+        # histories, then check its raw ledger against the original supply.
+        replay = json.loads((folder / (plan[0].label + ".json")).read_text())["trial"]
+        key = bundle["base_replay"]
+        require(all(replay[k] == v for k, v in key.items()), "Changed replay histories")
+        rerun = {k: v for k, v in replay.items() if k not in ("trace", "updates")}
+        rerun.update(supply=rows[0]["supply"], source=AMENDED_SOURCE)
+        check(plan[0], rerun, profile, folder)
     errors = {}
-    for c, row in zip(plan, rows, strict=True):
-        for k, v in check(c, row, profile, folder).items():
+    for i, (c, row) in enumerate(zip(plan, rows, strict=True)):
+        build, root = (prior, before_limit) if i < prefix else (profile, folder)
+        for k, v in check(c, row, build, root).items():
             errors[k] = max(errors.get(k, 0.0), v)
     return dict(trials=len(rows), checked_traces=folder is not None, maxima=errors)
 
@@ -322,10 +438,13 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("bundle", type=Path)
     parser.add_argument("--records", type=Path)
+    parser.add_argument("--before-limit", type=Path)
     args = parser.parse_args()
     print(
         json.dumps(
-            reconcile(json.loads(args.bundle.read_text()), args.records),
+            reconcile(
+                json.loads(args.bundle.read_text()), args.records, args.before_limit
+            ),
             indent=2,
             allow_nan=False,
         )

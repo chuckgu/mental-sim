@@ -87,3 +87,54 @@ class LowVoltage(TestCase):
         for k in a:
             with self.subTest(field=k), self.assertRaises(ValueError):
                 confirm(a, dict(a, **{k: "changed"}))
+
+    def test_reject_unsupported_clipping_and_unlogged_power(self):
+        from scripts.research.rf_reconcile import supply_energy
+        from scripts.research.rf_study import power_record, Case
+
+        c = Case("test", pattern="short", second=False)
+        history = [(0.1 + i / 50, 0.4, 1805 if i == 1 else 200, True) for i in range(5)]
+        q = power_record(c, history, 11)
+        pulses = [(0.1, 0.2, 20)]
+        self.assertAlmostEqual(supply_energy(pulses, q), 1.8)
+        self.assertAlmostEqual(supply_energy(pulses, q, at_s=0.13), 0.5)
+        self.assertEqual(
+            supply_energy([], power_record(Case("off", watts=0), [], 11)), 0
+        )
+        for change in [
+            dict(delivered_j=2),
+            dict(commanded_j=1.8),
+            dict(limited_s=0),
+            dict(peak_v=180),
+            dict(max_ohm=1500),
+            dict(limited=[]),
+            dict(limited=[[0.09, 0.11, 1805]]),
+            dict(limited=q["limited"] * 2),
+            dict(limited=[[0.11, 0.13, 451.25]]),
+        ]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                supply_energy(pulses, dict(q, **change))
+
+    def test_change_is_limited_to_the_locked_records(self):
+        from scripts.research.rf_reconcile import amendment
+        from scripts.research.rf_study import design
+        from unittest.mock import patch
+
+        plan = list(design())
+        key = dict(trace_digest="a", updates_digest="b")
+        records = [dict(key, supply=dict(limited=[])) for _ in plan]
+        import scripts.research.rf_reconcile as check
+
+        for i, r in enumerate(records):
+            r["source"] = check.SOURCE if i < 19 else check.AMENDED_SOURCE
+        batch = dict(prior_count=19, rows=records, base_replay=key)
+        with self.assertRaisesRegex(ValueError, "histories"):
+            amendment(batch, plan)
+        with patch.object(check, "digest", return_value=check.PRIOR_DIGEST):
+            self.assertEqual(amendment(batch, plan), 19)
+            for change in [dict(prior_count=18), dict(base_replay=None)]:
+                with self.assertRaises(ValueError):
+                    amendment(dict(batch, **change), plan)
+            records[18]["supply"]["limited"] = [[0.1, 0.11, 5000]]
+            with self.assertRaises(ValueError):
+                amendment(batch, plan)

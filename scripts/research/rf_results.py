@@ -25,6 +25,9 @@ def summarize(row):
     return dict(
         case=c,
         input_j=input_j,
+        commanded_j=row.get("supply", {}).get("commanded_j", input_j),
+        max_ohm=row.get("supply", {}).get("max_ohm"),
+        limited_s=row.get("supply", {}).get("limited_s", 0.0),
         tissue_fraction=heat["tissue_j"] / input_j if input_j else None,
         saline_fraction=heat["saline_j"] / input_j if input_j else None,
         phase_j=[heat[k + "_vapor_j"] for k in ("solid", "backing", "liquid")],
