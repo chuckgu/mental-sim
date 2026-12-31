@@ -2,7 +2,7 @@
 
 [English](en/ROS2.md) · [시연 만들기](LEARN.md) · [과제와 채점](LAMINOTOMY.md) · [예제 코드](../../../examples/ros2/)
 
-끝난 시연은 MCAP으로 열고, 정책이 내린 명령을 Studio에서 실행할 때는 다리를 씁니다. 두 경로의 관측 토픽과 메시지 형식은 같습니다. **실제 장비 노드가 없는 전용 도메인을 쓰세요. 명령을 실제 장비로 연결하지 마세요.** 다리는 시뮬레이터만 제어합니다.
+끝난 시연은 MCAP으로 열고, 정책이 내린 명령을 Studio에서 실행할 때는 브리지를 씁니다. 두 경로의 관측 토픽과 메시지 형식은 같습니다. **실제 장비 노드가 없는 전용 도메인을 쓰세요. 명령을 실제 장비로 연결하지 마세요.** 브리지는 시뮬레이터만 제어합니다.
 
 ## 시연 한 건 재생하기
 
@@ -38,7 +38,7 @@ ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST ROS_DOMAIN_ID=89 ros2 bag play .build/d0
 
 ## 정책을 Studio에서 시험하기
 
-CUDA 장치를 쓸 수 있는 컴퓨터에 [Studio](../../../README.ko.md)를 설치해 둡니다. 다리는 [기존 표준입출력 클라이언트](../../../examples/research/laminotomy.py)를 써서 Studio를 별도 프로세스로 띄웁니다. Jazzy의 파이썬 환경에서 실행합니다. MCAP 변환 환경은 필요 없습니다.
+CUDA 장치를 쓸 수 있는 컴퓨터에 [Studio](../../../README.ko.md)를 설치해 둡니다. 브리지는 [기존 표준입출력 클라이언트](../../../examples/research/laminotomy.py)를 써서 Studio를 별도 프로세스로 띄웁니다. Jazzy의 파이썬 환경에서 실행합니다. MCAP 변환 환경은 필요 없습니다.
 
 **첫째 터미널**에서 [힘 정책](../../../examples/ros2/force.py)을 실행합니다. `Waiting for /drillbench/decision`이 나오면 기다립니다.
 
@@ -46,14 +46,14 @@ CUDA 장치를 쓸 수 있는 컴퓨터에 [Studio](../../../README.ko.md)를 �
 python3 -m examples.ros2.force
 ```
 
-**둘째 터미널**에서 연습 환자 한 명을 엽니다. [다리](../../../examples/ros2/bridge.py)는 `--` 뒤를 시뮬레이터 실행 명령으로 받습니다.
+**둘째 터미널**에서 연습 환자 한 명을 엽니다. [브리지](../../../examples/ros2/bridge.py)는 `--` 뒤를 시뮬레이터 실행 명령으로 받습니다.
 
 ```sh
 python3 -m examples.ros2.bridge -- ./studio laminotomy --agent ros-force \
   --folder .build/ros --task l4-laminotomy/2 --practice --case p05.2
 ```
 
-Studio가 `p05.2`의 판정을 출력하고 `.build/ros`에 기록을 남깁니다. 다리에서 `complete`가 나오고 첫째 터미널에 제출 횟수가 나옵니다. 과제 성적과 별개로 제출 횟수가 0보다 크면 두 노드가 명령을 주고받은 것입니다. 이미 끝난 기록이 있다면 새 폴더 이름을 쓰세요.
+Studio가 `p05.2`의 판정을 출력하고 `.build/ros`에 기록을 남깁니다. 브리지에서 `complete`가 나오고 첫째 터미널에 제출 횟수가 나옵니다. 과제 성적과 별개로 제출 횟수가 0보다 크면 두 노드가 명령을 주고받은 것입니다. 이미 끝난 기록이 있다면 새 폴더 이름을 쓰세요.
 
 ### 한 번만 제출해 보기
 
@@ -74,7 +74,7 @@ with local_node("one_report") as node:
 
 ## 관측 토픽
 
-아래 이름은 모두 **`/drillbench/`** 뒤에 붙습니다. QoS는 reliable, transient local입니다. 다리는 `arm/` 토픽마다 최근 50개, 나머지는 한 개를 유지합니다. 초당 10번의 판단마다 시뮬레이션에서 2 ms 간격인 손목 표본을 묶어 보냅니다. 실제 컴퓨터에서는 한꺼번에 도착할 수 있습니다.
+아래 이름은 모두 **`/drillbench/`** 뒤에 붙습니다. QoS는 reliable, transient local입니다. 브리지는 `arm/` 토픽마다 최근 50개, 나머지는 한 개를 유지합니다. 초당 10번의 판단마다 시뮬레이션에서 2 ms 간격인 손목 표본을 묶어 보냅니다. 실제 컴퓨터에서는 한꺼번에 도착할 수 있습니다.
 
 |토픽|형식|단위|뜻|주기|
 |---|---|---|---|---|
@@ -102,7 +102,7 @@ with local_node("one_report") as node:
 
 첫 손목 표본은 0.002초, 첫 영상은 0.100초입니다. 첫 영상이 Studio의 0초입니다. 이렇게 0.100초를 옮기면 음수 시각 없이 처음 50개를 모두 기록할 수 있습니다. 마지막 손목 표본, 영상, 판단의 시각은 같습니다. 환자가 바뀌면 시계도 처음부터 시작합니다. 수신 노드에 `--ros-args -p use_sim_time:=true -r /clock:=/drillbench/clock`을 붙이면 이 시계를 따릅니다.
 
-다음 세 토픽은 실시간 다리에서만 나옵니다.
+다음 세 토픽은 실시간 브리지에서만 나옵니다.
 
 |토픽|형식|주기|뜻|
 |---|---|---|---|
@@ -171,7 +171,7 @@ with local_node("one_report") as node:
 |`Duplicate field`, `Unknown report value`|각 이름은 한 번만 쓰고 보고 내용은 표의 문자열에서 고릅니다.|
 |`Invalid speed or rpm`, `Invalid water control`, `Suction mouth outside portal`|범위와 z가 1 mm보다 낮을 때 더 좁아지는 흡인관 위치 제한을 확인합니다.|
 
-승인 응답은 다리가 명령을 받았다는 뜻입니다. Studio는 실제 상태도 따로 확인합니다. 예를 들어 왁스를 묻히려면 들어 올린 버가 정지해 있어야 합니다. 같은 도메인에 다른 정책을 함께 두지 마세요. Studio 응답 기한이 지나면 해당 시도는 끝납니다. GPU를 공유할 때는 `timeout`이나 강제 종료로 시뮬레이터를 끊지 마세요.
+승인 응답은 브리지가 명령을 받았다는 뜻입니다. Studio는 실제 상태도 따로 확인합니다. 예를 들어 왁스를 묻히려면 들어 올린 버가 정지해 있어야 합니다. 같은 도메인에 다른 정책을 함께 두지 마세요. Studio 응답 기한이 지나면 해당 시도는 끝납니다. GPU를 공유할 때는 `timeout`이나 강제 종료로 시뮬레이터를 끊지 마세요.
 
 ## 확인 범위
 
