@@ -31,6 +31,7 @@ class EnglishGuide(unittest.TestCase):
             ("CHECK", "CHECK"),
             ("EXAM", "EXAM"),
             ("LIMITS", "NUMERICS"),
+            ("LEARN", "LEARN"),
         ):
             with self.subTest(name=name):
                 self.assertIn(f"(docs/product/research/en/{name}.md)", readme)
@@ -39,6 +40,24 @@ class EnglishGuide(unittest.TestCase):
                 for url in re.findall(r"\]\(([^)]+)\)", body(name)):
                     if "://" not in url and not url.startswith("#"):
                         self.assertTrue((EN / url.split("#")[0]).exists(), url)
+
+    def test_learning_workflow_is_the_same_in_both_languages(self):
+        commands = [
+            "./studio demos .build/demos --task l4-laminotomy/2 --policy careful --patients 100 --workers 4",
+            "python -m examples.learning.convert .build/demos .build/lerobot",
+            "python -m examples.learning.study .build/lerobot .build/act",
+        ]
+        for guide in (EN.parent / "LEARN.md", EN / "LEARN.md"):
+            source = guide.read_text()
+            self.assertIn("MPS", source)
+            self.assertIn("examples/learning/requirements.txt", source)
+            self.assertIn("replays.json", source)
+            self.assertIn("\n".join(commands), source)
+        for language in ("README.md", "README.ko.md"):
+            self.assertIn("\n".join(commands), (ROOT / language).read_text())
+        self.assertIn(
+            "(docs/product/research/LEARN.md)", (ROOT / "README.ko.md").read_text()
+        )
 
     def test_versions_count_each_episode(self):
         rows = table("LAMINOTOMY")

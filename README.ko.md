@@ -109,6 +109,16 @@ python3 examples/research/laminotomy_check.py score mine.json benchmarks/laminot
 
 [답을 아는 방법과 이 점수로 말할 수 없는 것](docs/product/research/CHECK.md)
 
+### 시연으로 정책 학습하기
+
+[별도 학습 환경](docs/product/research/LEARN.md)을 준비하고 사용 가능한 NVIDIA GPU에서 실행합니다. 기준 정책의 시연을 기록하고 로컬 LeRobot v3 데이터셋을 검증한 뒤 같은 조건에서 ACT와 기준 정책을 비교합니다.
+
+```sh
+./studio demos .build/demos --task l4-laminotomy/2 --policy careful --patients 100 --workers 4
+python -m examples.learning.convert .build/demos .build/lerobot
+python -m examples.learning.study .build/lerobot .build/act
+```
+
 ### CT 해부 구조에서 병변 깎기
 
 공개 CT로 만든 척추에서 시험마다 정해진 지령 105개를 다시 실행하는 트랙입니다.

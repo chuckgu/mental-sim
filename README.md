@@ -109,6 +109,16 @@ python3 examples/research/laminotomy_check.py score mine.json benchmarks/laminot
 
 [How the answers are known, and what the scores leave open](docs/product/research/en/CHECK.md)
 
+### Learn from demonstrations
+
+Use [the separate learning environment](docs/product/research/en/LEARN.md) on an available NVIDIA GPU. These commands record the reference policy, verify a local LeRobot v3 dataset and compare ACT with the reference policies on the same cases.
+
+```sh
+./studio demos .build/demos --task l4-laminotomy/2 --policy careful --patients 100 --workers 4
+python -m examples.learning.convert .build/demos .build/lerobot
+python -m examples.learning.study .build/lerobot .build/act
+```
+
 ### Remove a lesion from CT anatomy
 
 These tracks replay a fixed list of 105 actions per trial on spines from public CT scans.
