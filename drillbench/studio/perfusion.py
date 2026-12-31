@@ -110,8 +110,9 @@ class ChamberRun(Bath):
         if not (tape.access and tape.withdraw and resolution.feedback):
             raise ValueError("Expected the full wet withdrawal and mixture")
         super().__init__(tape, resolution=resolution, device=device)
-        build = partial(JetFlow, jet=jet) if jet else PressureFlow
-        f = build(self.fluid.box, device=self.fluid.device, circuit=circuit)
+        f = self._water(jet)(
+            self.fluid.box, device=self.fluid.device, circuit=circuit
+        )
         if resolution.coupling_s > carrier_interval(f.box) + 1e-12:
             raise ValueError("High-resolution pressure transport needs shorter steps")
         # All inherited buffers are freshly allocated on this same grid.
@@ -120,7 +121,7 @@ class ChamberRun(Bath):
         self.inlet.water = f
         self.cloud.water = f
         self.fluid.bind(self.packing.concentration)
-        self.wound = Wound.from_tape(f, tape, lesion, inlet=self.inlet)
+        self.wound = self._source(f, tape, lesion)
         self.blood = Blood(f)
         self.motion = Path(self)
         self.motion.command(PORTAL, 0)
@@ -143,6 +144,14 @@ class ChamberRun(Bath):
         self.times = np.asarray(self.times, dtype=np.int64)
         self._milestones()
         self._refresh()
+
+    def _water(self, jet):
+        """The kind of liquid, by where it enters."""
+        return partial(JetFlow, jet=jet) if jet else PressureFlow
+
+    def _source(self, water, tape, lesion):
+        """What bleeds into it."""
+        return Wound.from_tape(water, tape, lesion, inlet=self.inlet)
 
     def _milestones(self):
         """Ticks of the finished cut at which the stages end."""

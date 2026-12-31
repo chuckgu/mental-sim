@@ -79,12 +79,12 @@ class Wound:
     """
 
     @classmethod
-    def from_tape(cls, water, tape, lesion=Lesion(), *, inlet=None):
+    def from_tape(cls, water, tape, lesion=Lesion(), *, inlet=None, **more):
         grid = tape.trial.world.grid
         mapping = water.box.index_map(grid)
         block = tape.solid(0, fluid=True)[mapping]
         tissue = block & (grid.layers[mapping] == Layer.TRABECULAR)
-        return cls(water, block, tissue, lesion, inlet=inlet)
+        return cls(water, block, tissue, lesion, inlet=inlet, **more)
 
     def __init__(self, water, stock, tissue, lesion=Lesion(), *, inlet=None):
         self.water = water
@@ -97,18 +97,22 @@ class Wound:
             or self.inlet.water is not water
         ):
             raise ValueError("Inconsistent fixture masks")
-        x, y, z = water.box.xyz
-        channel = (
-            lesion.vein
-            & (x + 0.5 * water.box.pitch >= 1.5 - 1e-6)
-            & (abs(y) < 1 / 6)
-            & (abs(z + 19 / 6) < 1 / 6)
-        )
+        channel = self._channel(water.box)
         self.channel = wp.array(
             channel.astype(np.int32), dtype=int, device=water.device
         )
         self.reference = wp.array(
             stock.astype(np.int32) + tissue, dtype=int, device=water.device
+        )
+
+    def _channel(self, box):
+        """Cells of the vein, whether or not it has been opened."""
+        x, y, z = box.xyz
+        return (
+            self.lesion.vein
+            & (x + 0.5 * box.pitch >= 1.5 - 1e-6)
+            & (abs(y) < 1 / 6)
+            & (abs(z + 19 / 6) < 1 / 6)
         )
 
     def tag(self, water):

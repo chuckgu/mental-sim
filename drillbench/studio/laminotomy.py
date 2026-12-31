@@ -195,7 +195,7 @@ def judge(facts):
 class Laminotomy:
     """Interactive episode. A policy only ever receives `Observation` objects."""
 
-    task = TASK
+    task, plan, sees = TASK, PLAN, Eye
 
     def __init__(self, case=Case(), *, device=None, scope=None):
         if not isinstance(case, Case):
@@ -215,11 +215,11 @@ class Laminotomy:
             lesion=case.lesion,
             circuit=Rig(r_out=case.r_out),
             resolution=replace(bleed.DEFAULT_ACCESS, offset_s=case.offset_ms * 1.0e-3),
-            horizon_s=PLAN.limit_s,
+            horizon_s=self.plan.limit_s,
             device=device,
         )
         self.entry.action = Control()
-        self._eye = Eye(self.entry.bath, phantom, scope=scope)
+        self._eye = self.sees(self.entry.bath, phantom, scope=scope)
         self._picture = None
         self._watched = 0
         self.report = self._contact = None
