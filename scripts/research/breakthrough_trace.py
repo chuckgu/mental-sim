@@ -139,12 +139,12 @@ class Recording(ArmRun):
         )
 
 
-def capture(job, reference, path):
+def capture(job, reference, path, *, recorder=None, observe=None, extra=None):
     path = Path(path)
     if path.is_file():
         read(path, job, reference)
         return "cached"
-    run = Recording(job)
+    run = (recorder or Recording)(job)
     policy = Gate()
     o = run.observe()
     end = "timeout"
@@ -154,6 +154,8 @@ def capture(job, reference, path):
             end = cmd.outcome
             break
         o = run.step(cmd.arm)
+        if observe is not None:
+            observe(run)
     state = run.record(policy, end)
     state.update(
         zip(("first_dura_s", "first_ligament_s"), state["gaps_s"], strict=True)
@@ -161,6 +163,8 @@ def capture(job, reference, path):
     check_against(state, reference)
     sample = run.capture()
     meta = dict(job=asdict(job), **{k: state[k] for k in READINGS}, version=1)
+    if extra is not None:
+        meta = dict(**meta, **extra(run, sample))
     tmp = path.with_suffix(".pending")
     with tmp.open("wb") as stream:
         np.savez_compressed(stream, meta=json.dumps(meta, allow_nan=False), **sample)
@@ -193,7 +197,9 @@ def read(path, job, reference):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
-    parser.add_argument("split", choices=("develop", "evaluate"))
+    # Held-out signals are written by breakthrough_response together with
+    # the physical withdrawal. Never spend a second run to recover them.
+    parser.add_argument("split", choices=("develop",))
     parser.add_argument("--workers", type=int, choices=range(1, 6), default=1)
     args = parser.parse_args()
     jobs = selected(args.split)
