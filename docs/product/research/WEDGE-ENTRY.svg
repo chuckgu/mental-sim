@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 667" width="1080" height="667" role="img" aria-labelledby="title desc">
+<title id="title">공구를 바깥면에 수직으로 세우면 축이 어디를 지나나</title><desc id="desc">개발 L4 14곳. 원래 창 안에 출구가 남는 곳은 3곳이다. 안쪽 중심을 유지할 경우 입구가 원래 창 안에 드는 곳은 3곳이다.</desc>
+<rect width="1080" height="667" fill="white"/>
+<style>text{font-family:"Noto Sans CJK KR","Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums}</style>
+<text x="36" y="41" fill="#0b1020" font-size="26" font-weight="700" text-anchor="start">공구를 바깥면에 수직으로 세우면 축이 어디를 지나나</text>
+<text x="36" y="73" fill="#505969" font-size="17" font-weight="400" text-anchor="start">점 하나가 개발 L4 한 곳이다. 옅은 영역은 원래 창이고 가로축의 양수는 척추 오른쪽이다. 거리는 mm로 표시했다.</text>
+<text x="286" y="117" fill="#0b1020" font-size="20" font-weight="600" text-anchor="middle">입구를 고정했을 때의 출구</text>
+<text x="286" y="144" fill="#505969" font-size="15" font-weight="400" text-anchor="middle">머리 쪽</text>
+<path d="M82.0 161v408 M82 569.0h408" fill="none" stroke="#d8dfe7"/>
+<text x="82" y="591" fill="#505969" font-size="14" font-weight="400" text-anchor="middle">-6</text>
+<text x="69" y="574" fill="#505969" font-size="14" font-weight="400" text-anchor="end">-6</text>
+<path d="M150.0 161v408 M82 501.0h408" fill="none" stroke="#d8dfe7"/>
+<text x="150" y="591" fill="#505969" font-size="14" font-weight="400" text-anchor="middle">-4</text>
+<text x="69" y="506" fill="#505969" font-size="14" font-weight="400" text-anchor="end">-4</text>
+<path d="M218.0 161v408 M82 433.0h408" fill="none" stroke="#d8dfe7"/>
+<text x="218" y="591" fill="#505969" font-size="14" font-weight="400" text-anchor="middle">-2</text>
+<text x="69" y="438" fill="#505969" font-size="14" font-weight="400" text-anchor="end">-2</text>
+<path d="M286.0 161v408 M82 365.0h408" fill="none" stroke="#505969"/>
+<text x="286" y="591" fill="#505969" font-size="14" font-weight="400" text-anchor="middle">0</text>
+<text x="69" y="370" fill="#505969" font-size="14" font-weight="400" text-anchor="end">0</text>
+<path d="M354.0 161v408 M82 297.0h408" fill="none" stroke="#d8dfe7"/>
+<text x="354" y="591" fill="#505969" font-size="14" font-weight="400" text-anchor="middle">2</text>
+<text x="69" y="302" fill="#505969" font-size="14" font-weight="400" text-anchor="end">2</text>
+<path d="M422.0 161v408 M82 229.0h408" fill="none" stroke="#d8dfe7"/>
+<text x="422" y="591" fill="#505969" font-size="14" font-weight="400" text-anchor="middle">4</text>
+<text x="69" y="234" fill="#505969" font-size="14" font-weight="400" text-anchor="end">4</text>
+<path d="M490.0 161v408 M82 161.0h408" fill="none" stroke="#d8dfe7"/>
+<text x="490" y="591" fill="#505969" font-size="14" font-weight="400" text-anchor="middle">6</text>
+<text x="69" y="166" fill="#505969" font-size="14" font-weight="400" text-anchor="end">6</text>
+<rect x="229.9" y="257.9" width="112.2" height="214.2" rx="56.1" fill="#1c3cff" fill-opacity=".08" stroke="#1c3cff" stroke-width="2"/>
+<circle cx="345.333" cy="403.489" r="5.7" fill="#1c3cff" fill-opacity=".48" stroke="#1c3cff"><title>(1.75, -1.13) mm</title></circle>
+<circle cx="258.224" cy="420.336" r="5.7" fill="#1c3cff" fill-opacity=".48" stroke="#1c3cff"><title>(-0.82, -1.63) mm</title></circle>
+<circle cx="371.307" cy="460.982" r="5.7" fill="#1c3cff" fill-opacity=".48" stroke="#1c3cff"><title>(2.51, -2.82) mm</title></circle>
+<circle cx="168.840" cy="458.010" r="5.7" fill="#1c3cff" fill-opacity=".48" stroke="#1c3cff"><title>(-3.45, -2.74) mm</title></circle>
+<circle cx="366.520" cy="477.168" r="5.7" fill="#1c3cff" fill-opacity=".48" stroke="#1c3cff"><title>(2.37, -3.30) mm</title></circle>
+<circle cx="159.659" cy="458.502" r="5.7" fill="#1c3cff" fill-opacity=".48" stroke="#1c3cff"><title>(-3.72, -2.75) mm</title></circle>
+<circle cx="382.311" cy="505.104" r="5.7" fill="#1c3cff" fill-opacity=".48" stroke="#1c3cff"><title>(2.83, -4.12) mm</title></circle>
+<circle cx="155.454" cy="419.819" r="5.7" fill="#1c3cff" fill-opacity=".48" stroke="#1c3cff"><title>(-3.84, -1.61) mm</title></circle>
+<circle cx="318.974" cy="404.293" r="5.7" fill="#1c3cff" fill-opacity=".48" stroke="#1c3cff"><title>(0.97, -1.16) mm</title></circle>
+<circle cx="190.808" cy="476.197" r="5.7" fill="#1c3cff" fill-opacity=".48" stroke="#1c3cff"><title>(-2.80, -3.27) mm</title></circle>
+<circle cx="291.136" cy="522.010" r="5.7" fill="#1c3cff" fill-opacity=".48" stroke="#1c3cff"><title>(0.15, -4.62) mm</title></circle>
+<circle cx="202.871" cy="486.725" r="5.7" fill="#1c3cff" fill-opacity=".48" stroke="#1c3cff"><title>(-2.44, -3.58) mm</title></circle>
+<circle cx="312.146" cy="429.962" r="5.7" fill="#1c3cff" fill-opacity=".48" stroke="#1c3cff"><title>(0.77, -1.91) mm</title></circle>
+<circle cx="172.115" cy="460.926" r="5.7" fill="#1c3cff" fill-opacity=".48" stroke="#1c3cff"><title>(-3.35, -2.82) mm</title></circle>
+<text x="286" y="616" fill="#505969" font-size="15" font-weight="400" text-anchor="middle">꼬리 쪽</text>
+<text x="286" y="647" fill="#1c3cff" font-size="19" font-weight="700" text-anchor="middle">창 안 3/14곳</text>
+<text x="801" y="117" fill="#0b1020" font-size="20" font-weight="600" text-anchor="middle">출구를 유지하려면 필요한 입구</text>
+<text x="801" y="144" fill="#505969" font-size="15" font-weight="400" text-anchor="middle">머리 쪽</text>
+<path d="M597.0 161v408 M597 569.0h408" fill="none" stroke="#d8dfe7"/>
+<text x="597" y="591" fill="#505969" font-size="14" font-weight="400" text-anchor="middle">-6</text>
+<text x="584" y="574" fill="#505969" font-size="14" font-weight="400" text-anchor="end">-6</text>
+<path d="M665.0 161v408 M597 501.0h408" fill="none" stroke="#d8dfe7"/>
+<text x="665" y="591" fill="#505969" font-size="14" font-weight="400" text-anchor="middle">-4</text>
+<text x="584" y="506" fill="#505969" font-size="14" font-weight="400" text-anchor="end">-4</text>
+<path d="M733.0 161v408 M597 433.0h408" fill="none" stroke="#d8dfe7"/>
+<text x="733" y="591" fill="#505969" font-size="14" font-weight="400" text-anchor="middle">-2</text>
+<text x="584" y="438" fill="#505969" font-size="14" font-weight="400" text-anchor="end">-2</text>
+<path d="M801.0 161v408 M597 365.0h408" fill="none" stroke="#505969"/>
+<text x="801" y="591" fill="#505969" font-size="14" font-weight="400" text-anchor="middle">0</text>
+<text x="584" y="370" fill="#505969" font-size="14" font-weight="400" text-anchor="end">0</text>
+<path d="M869.0 161v408 M597 297.0h408" fill="none" stroke="#d8dfe7"/>
+<text x="869" y="591" fill="#505969" font-size="14" font-weight="400" text-anchor="middle">2</text>
+<text x="584" y="302" fill="#505969" font-size="14" font-weight="400" text-anchor="end">2</text>
+<path d="M937.0 161v408 M597 229.0h408" fill="none" stroke="#d8dfe7"/>
+<text x="937" y="591" fill="#505969" font-size="14" font-weight="400" text-anchor="middle">4</text>
+<text x="584" y="234" fill="#505969" font-size="14" font-weight="400" text-anchor="end">4</text>
+<path d="M1005.0 161v408 M597 161.0h408" fill="none" stroke="#d8dfe7"/>
+<text x="1005" y="591" fill="#505969" font-size="14" font-weight="400" text-anchor="middle">6</text>
+<text x="584" y="166" fill="#505969" font-size="14" font-weight="400" text-anchor="end">6</text>
+<rect x="744.9" y="257.9" width="112.2" height="214.2" rx="56.1" fill="#037165" fill-opacity=".08" stroke="#037165" stroke-width="2"/>
+<circle cx="741.446" cy="326.368" r="5.7" fill="#037165" fill-opacity=".48" stroke="#037165"><title>(-1.75, 1.14) mm</title></circle>
+<circle cx="828.378" cy="310.457" r="5.7" fill="#037165" fill-opacity=".48" stroke="#037165"><title>(0.81, 1.60) mm</title></circle>
+<circle cx="718.900" cy="272.627" r="5.7" fill="#037165" fill-opacity=".48" stroke="#037165"><title>(-2.41, 2.72) mm</title></circle>
+<circle cx="911.912" cy="276.950" r="5.7" fill="#037165" fill-opacity=".48" stroke="#037165"><title>(3.26, 2.59) mm</title></circle>
+<circle cx="725.067" cy="259.222" r="5.7" fill="#037165" fill-opacity=".48" stroke="#037165"><title>(-2.23, 3.11) mm</title></circle>
+<circle cx="925.852" cy="272.600" r="5.7" fill="#037165" fill-opacity=".48" stroke="#037165"><title>(3.67, 2.72) mm</title></circle>
+<circle cx="717.475" cy="243.496" r="5.7" fill="#037165" fill-opacity=".48" stroke="#037165"><title>(-2.46, 3.57) mm</title></circle>
+<circle cx="927.503" cy="311.878" r="5.7" fill="#037165" fill-opacity=".48" stroke="#037165"><title>(3.72, 1.56) mm</title></circle>
+<circle cx="767.199" cy="324.721" r="5.7" fill="#037165" fill-opacity=".48" stroke="#037165"><title>(-0.99, 1.18) mm</title></circle>
+<circle cx="886.853" cy="264.712" r="5.7" fill="#037165" fill-opacity=".48" stroke="#037165"><title>(2.53, 2.95) mm</title></circle>
+<circle cx="796.640" cy="231.710" r="5.7" fill="#037165" fill-opacity=".48" stroke="#037165"><title>(-0.13, 3.92) mm</title></circle>
+<circle cx="877.410" cy="253.114" r="5.7" fill="#037165" fill-opacity=".48" stroke="#037165"><title>(2.25, 3.29) mm</title></circle>
+<circle cx="775.151" cy="300.776" r="5.7" fill="#037165" fill-opacity=".48" stroke="#037165"><title>(-0.76, 1.89) mm</title></circle>
+<circle cx="902.205" cy="279.754" r="5.7" fill="#037165" fill-opacity=".48" stroke="#037165"><title>(2.98, 2.51) mm</title></circle>
+<text x="801" y="616" fill="#505969" font-size="15" font-weight="400" text-anchor="middle">꼬리 쪽</text>
+<text x="801" y="647" fill="#037165" font-size="19" font-weight="700" text-anchor="middle">창 안 3/14곳</text>
+</svg>

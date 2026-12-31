@@ -45,6 +45,33 @@ def trial(peak=0.2, area=8.0, reason="planned", access=None):
 
 
 class Summary(TestCase):
+    def test_paired_guard_counts_under_opening_even_when_exposures_fall(self):
+        from scripts.research.wedge_report import withdrawal
+
+        def matched(a, b, lift=True):
+            return {"results": {"passes": a, "guard": dict(b, lift_early=lift)}}
+
+        late = trial()
+        late.update(end_peak_mm=0.601)
+        early = trial(0.7)
+        short = trial(0.3, area=7.0)
+        items = [
+            matched(late, short),
+            matched(early, early, False),
+            matched(early, trial(0.5)),
+        ]
+        items[2]["results"]["guard"]["elapsed_s"] = 1.5
+        items.append({"results": {"flat": trial()}})
+        stats = withdrawal(items)
+        self.assertEqual(stats["n"], 3)
+        self.assertEqual(stats["withdrew"], 2)
+        self.assertEqual(stats["avoided_hit"], 1)
+        self.assertEqual(stats["avoided_end_hit"], 2)
+        self.assertEqual(stats["lost_goal"], 1)
+        self.assertEqual(stats["new_goal"], 0)
+        self.assertEqual(stats["median_saved_s"], 0.25)
+        self.assertIsNone(withdrawal([matched(late, late, False)])["median_saved_s"])
+
     def test_undershoot_and_late_hit_are_both_visible(self):
         a = trial(0.4)
         a["end_peak_mm"] = 1.1
