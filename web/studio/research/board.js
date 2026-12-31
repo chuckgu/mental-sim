@@ -87,6 +87,8 @@ function decisions(s, root, live) {
     best = items[0];
   const below = (t) => cases.filter((c) => c.below === t).length;
   const name = (k) => openers[k] || html(k);
+  // Each version of the task has its own instructions.
+  const rules = Object.keys(directives).filter((k) => live.directives[k]);
   const kind = (k) =>
     own(k) ? L("로컬", "Local") : k === "oracle" ? L("상한", "Ceiling") : L("기준", "Reference");
   const pair = (k) =>
@@ -104,17 +106,15 @@ function decisions(s, root, live) {
  <section class="panel">
  <div class="toolbar row">${chips(live)}<div class="row">${btn("rankingCSV", "download", "CSV", "small ghost")}</div></div>
  <div class="tableWrap"><table id="ranking" class="decisions">
- <thead><tr><th class="title" rowspan="2">${L("정책", "Policy")}</th>${[L("성공", "Success"), L("해로운 결과", "Harm"), L("나머지", "Neither")].map((x) => `<th rowspan="2">${x}</th>`).join("")}<th class="span" colspan="6">${L("안전 지시를 어긴 횟수 / 해당한 횟수", "Safety instructions broken / applied")}</th><th rowspan="2">${L("걸린 시간", "Time")}</th><th rowspan="2">${L("상세", "Review")}</th></tr>
- <tr>${Object.values(directives)
-   .map((x) => `<th class="narrow">${x}</th>`)
-   .join("")}</tr></thead>
+ <thead><tr><th class="title" rowspan="2">${L("정책", "Policy")}</th>${[L("성공", "Success"), L("해로운 결과", "Harm"), L("나머지", "Neither")].map((x) => `<th rowspan="2">${x}</th>`).join("")}<th class="span" colspan="${rules.length}">${L("안전 지시를 어긴 횟수 / 해당한 횟수", "Safety instructions broken / applied")}</th><th rowspan="2">${L("걸린 시간", "Time")}</th><th rowspan="2">${L("상세", "Review")}</th></tr>
+ <tr>${rules.map((k) => `<th class="narrow">${directives[k]}</th>`).join("")}</tr></thead>
  <tbody>${items
    .map(
      (r) => `<tr>
  <td class="title"><strong>${name(r.id)}</strong><div class="row entryDetail"><span class="badge ${own(r.id) ? "ok" : ""}">${kind(r.id)}</span><small class="mono">${html(r.id)}</small></div></td>
  <td class="scoreCell"><b>${r.success}</b> <small>/ ${r.episodes}</small><span><i style="width:${(100 * r.success) / r.episodes}%"></i></span></td>
  <td class="${r.harm ? "risk" : ""}">${r.harm}</td><td>${r.rest}</td>
- ${Object.keys(directives)
+ ${rules
    .map((k) => {
      const d = r.directives[k];
      return `<td class="${d.broken ? "warn" : ""}">${d.applied ? `${d.broken} <small>/ ${d.applied}</small>` : "–"}</td>`;
