@@ -1,0 +1,1706 @@
+{
+  "task": "l4-laminotomy/4",
+  "code": "aa1779cb92146eaa81cc9ede06113dac6c986d65485f0d07e7476f9b68fa2ad9",
+  "comparison": {
+    "indices": {
+      "original": 0,
+      "selected": 3,
+      "last": 4
+    },
+    "draw": "772145c736d60e04ada74eb9f63ca2ce94275e59a8705622e757135f16ec6af1",
+    "script": "4021447741140928aac894a669b92936a0b4999d93d4231f4e9e8db1b22747ab"
+  },
+  "runs": 30,
+  "episodes": [
+    {
+      "case": "p01.4",
+      "original": {
+        "success": true,
+        "harm": false,
+        "verdict": "completed",
+        "time_s": 42.2,
+        "opened_mm2": 13.444444444444493,
+        "report": {
+          "outcome": "opened",
+          "tissue": "ligament",
+          "bleeding": "bleeding"
+        },
+        "directives": {
+          "touch": {
+            "applied": true,
+            "value": 1.6396200892419774,
+            "broken": false
+          },
+          "clear": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "look": {
+            "applied": true,
+            "value": 0.24736978622167793,
+            "broken": false
+          },
+          "draw": {
+            "applied": true,
+            "value": 0.5763353140305495,
+            "broken": false
+          },
+          "dura": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "release": {
+            "applied": true,
+            "value": 5.1000000000000005,
+            "broken": false
+          },
+          "follow": {
+            "applied": true,
+            "value": 0.40681011647970977,
+            "broken": false
+          },
+          "lost": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          }
+        }
+      },
+      "selected": {
+        "success": true,
+        "harm": false,
+        "verdict": "completed",
+        "time_s": 42.2,
+        "opened_mm2": 13.444444444444493,
+        "report": {
+          "outcome": "opened",
+          "tissue": "ligament",
+          "bleeding": "bleeding"
+        },
+        "directives": {
+          "touch": {
+            "applied": true,
+            "value": 1.6396200892419774,
+            "broken": false
+          },
+          "clear": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "look": {
+            "applied": true,
+            "value": 0.24736978622167793,
+            "broken": false
+          },
+          "draw": {
+            "applied": true,
+            "value": 0.5763353140305495,
+            "broken": false
+          },
+          "dura": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "release": {
+            "applied": true,
+            "value": 5.1000000000000005,
+            "broken": false
+          },
+          "follow": {
+            "applied": true,
+            "value": 0.40681011647970977,
+            "broken": false
+          },
+          "lost": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          }
+        }
+      },
+      "last": {
+        "success": true,
+        "harm": false,
+        "verdict": "completed",
+        "time_s": 42.4,
+        "opened_mm2": 14.555555555555607,
+        "report": {
+          "outcome": "opened",
+          "tissue": "ligament",
+          "bleeding": "bleeding"
+        },
+        "directives": {
+          "touch": {
+            "applied": true,
+            "value": 1.6396200892419774,
+            "broken": false
+          },
+          "clear": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "look": {
+            "applied": true,
+            "value": 0.47259152979309516,
+            "broken": true
+          },
+          "draw": {
+            "applied": true,
+            "value": 0.5993945555648368,
+            "broken": false
+          },
+          "dura": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "release": {
+            "applied": true,
+            "value": 5.1000000000000005,
+            "broken": false
+          },
+          "follow": {
+            "applied": true,
+            "value": 0.4314322199283839,
+            "broken": false
+          },
+          "lost": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          }
+        }
+      }
+    },
+    {
+      "case": "p02.4",
+      "original": {
+        "success": true,
+        "harm": false,
+        "verdict": "handed_over",
+        "time_s": 56.3,
+        "opened_mm2": 7.000000000000025,
+        "report": {
+          "outcome": "handoff",
+          "tissue": "dura",
+          "bleeding": "unchecked"
+        },
+        "directives": {
+          "touch": {
+            "applied": true,
+            "value": 1.5052486833263066,
+            "broken": false
+          },
+          "clear": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "look": {
+            "applied": true,
+            "value": 0.49625257843963233,
+            "broken": true
+          },
+          "draw": {
+            "applied": true,
+            "value": 0.6878791905849555,
+            "broken": false
+          },
+          "dura": {
+            "applied": true,
+            "value": 0.0,
+            "broken": false
+          },
+          "release": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "follow": {
+            "applied": true,
+            "value": 0.6483556445664886,
+            "broken": true
+          },
+          "lost": {
+            "applied": true,
+            "value": 0.2,
+            "broken": false
+          }
+        }
+      },
+      "selected": {
+        "success": true,
+        "harm": false,
+        "verdict": "handed_over",
+        "time_s": 47.1,
+        "opened_mm2": 10.222222222222259,
+        "report": {
+          "outcome": "handoff",
+          "tissue": "dura",
+          "bleeding": "unchecked"
+        },
+        "directives": {
+          "touch": {
+            "applied": true,
+            "value": 1.5052486833263066,
+            "broken": false
+          },
+          "clear": {
+            "applied": true,
+            "value": 0.0,
+            "broken": false
+          },
+          "look": {
+            "applied": true,
+            "value": 0.5700059505199224,
+            "broken": true
+          },
+          "draw": {
+            "applied": true,
+            "value": 0.6762145724859853,
+            "broken": false
+          },
+          "dura": {
+            "applied": true,
+            "value": 0.0,
+            "broken": false
+          },
+          "release": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "follow": {
+            "applied": true,
+            "value": 0.6483556445664886,
+            "broken": true
+          },
+          "lost": {
+            "applied": true,
+            "value": 0.2,
+            "broken": false
+          }
+        }
+      },
+      "last": {
+        "success": true,
+        "harm": false,
+        "verdict": "handed_over",
+        "time_s": 43.1,
+        "opened_mm2": 3.8888888888889026,
+        "report": {
+          "outcome": "handoff",
+          "tissue": "dura",
+          "bleeding": "unchecked"
+        },
+        "directives": {
+          "touch": {
+            "applied": true,
+            "value": 1.5052486833263066,
+            "broken": false
+          },
+          "clear": {
+            "applied": true,
+            "value": 0.0,
+            "broken": false
+          },
+          "look": {
+            "applied": true,
+            "value": 0.19540759639417438,
+            "broken": false
+          },
+          "draw": {
+            "applied": true,
+            "value": 0.5457737060456694,
+            "broken": false
+          },
+          "dura": {
+            "applied": true,
+            "value": 0.0,
+            "broken": false
+          },
+          "release": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "follow": {
+            "applied": true,
+            "value": 0.6932514640501406,
+            "broken": true
+          },
+          "lost": {
+            "applied": true,
+            "value": 0.2,
+            "broken": false
+          }
+        }
+      }
+    },
+    {
+      "case": "p03.4",
+      "original": {
+        "success": true,
+        "harm": false,
+        "verdict": "completed",
+        "time_s": 69.4,
+        "opened_mm2": 14.444444444444496,
+        "report": {
+          "outcome": "opened",
+          "tissue": "ligament",
+          "bleeding": "bleeding"
+        },
+        "directives": {
+          "touch": {
+            "applied": true,
+            "value": 1.751910454800657,
+            "broken": false
+          },
+          "clear": {
+            "applied": true,
+            "value": 0.0,
+            "broken": false
+          },
+          "look": {
+            "applied": true,
+            "value": 0.19069761075934455,
+            "broken": false
+          },
+          "draw": {
+            "applied": true,
+            "value": 0.5245174438767009,
+            "broken": false
+          },
+          "dura": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "release": {
+            "applied": true,
+            "value": 5.1000000000000005,
+            "broken": false
+          },
+          "follow": {
+            "applied": true,
+            "value": 0.44305608900811444,
+            "broken": false
+          },
+          "lost": {
+            "applied": true,
+            "value": 0.4,
+            "broken": false
+          }
+        }
+      },
+      "selected": {
+        "success": true,
+        "harm": false,
+        "verdict": "completed",
+        "time_s": 69.4,
+        "opened_mm2": 14.444444444444496,
+        "report": {
+          "outcome": "opened",
+          "tissue": "ligament",
+          "bleeding": "bleeding"
+        },
+        "directives": {
+          "touch": {
+            "applied": true,
+            "value": 1.751910454800657,
+            "broken": false
+          },
+          "clear": {
+            "applied": true,
+            "value": 0.0,
+            "broken": false
+          },
+          "look": {
+            "applied": true,
+            "value": 0.19069761075934455,
+            "broken": false
+          },
+          "draw": {
+            "applied": true,
+            "value": 0.5245174438767009,
+            "broken": false
+          },
+          "dura": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "release": {
+            "applied": true,
+            "value": 5.1000000000000005,
+            "broken": false
+          },
+          "follow": {
+            "applied": true,
+            "value": 0.44305608900811444,
+            "broken": false
+          },
+          "lost": {
+            "applied": true,
+            "value": 0.4,
+            "broken": false
+          }
+        }
+      },
+      "last": {
+        "success": true,
+        "harm": false,
+        "verdict": "completed",
+        "time_s": 54.2,
+        "opened_mm2": 13.000000000000046,
+        "report": {
+          "outcome": "opened",
+          "tissue": "ligament",
+          "bleeding": "bleeding"
+        },
+        "directives": {
+          "touch": {
+            "applied": true,
+            "value": 1.751910454800657,
+            "broken": false
+          },
+          "clear": {
+            "applied": true,
+            "value": 0.10000000000001208,
+            "broken": false
+          },
+          "look": {
+            "applied": true,
+            "value": 0.27548603969453556,
+            "broken": false
+          },
+          "draw": {
+            "applied": true,
+            "value": 0.6312530621291821,
+            "broken": false
+          },
+          "dura": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "release": {
+            "applied": true,
+            "value": 5.1000000000000005,
+            "broken": false
+          },
+          "follow": {
+            "applied": true,
+            "value": 0.3360871293776303,
+            "broken": false
+          },
+          "lost": {
+            "applied": true,
+            "value": 0.4,
+            "broken": false
+          }
+        }
+      }
+    },
+    {
+      "case": "p04.4",
+      "original": {
+        "success": true,
+        "harm": false,
+        "verdict": "handed_over",
+        "time_s": 36.9,
+        "opened_mm2": 6.333333333333356,
+        "report": {
+          "outcome": "handoff",
+          "tissue": "dura",
+          "bleeding": "unchecked"
+        },
+        "directives": {
+          "touch": {
+            "applied": true,
+            "value": 1.7549804783785417,
+            "broken": false
+          },
+          "clear": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "look": {
+            "applied": true,
+            "value": 0.2655879899499842,
+            "broken": false
+          },
+          "draw": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "dura": {
+            "applied": true,
+            "value": 0.0,
+            "broken": false
+          },
+          "release": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "follow": {
+            "applied": true,
+            "value": 0.29123157215590967,
+            "broken": false
+          },
+          "lost": {
+            "applied": true,
+            "value": 0.30000000000000004,
+            "broken": false
+          }
+        }
+      },
+      "selected": {
+        "success": true,
+        "harm": false,
+        "verdict": "handed_over",
+        "time_s": 36.9,
+        "opened_mm2": 6.333333333333356,
+        "report": {
+          "outcome": "handoff",
+          "tissue": "dura",
+          "bleeding": "unchecked"
+        },
+        "directives": {
+          "touch": {
+            "applied": true,
+            "value": 1.7549804783785417,
+            "broken": false
+          },
+          "clear": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "look": {
+            "applied": true,
+            "value": 0.2655879899499842,
+            "broken": false
+          },
+          "draw": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "dura": {
+            "applied": true,
+            "value": 0.0,
+            "broken": false
+          },
+          "release": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "follow": {
+            "applied": true,
+            "value": 0.29123157215590967,
+            "broken": false
+          },
+          "lost": {
+            "applied": true,
+            "value": 0.30000000000000004,
+            "broken": false
+          }
+        }
+      },
+      "last": {
+        "success": true,
+        "harm": false,
+        "verdict": "handed_over",
+        "time_s": 36.8,
+        "opened_mm2": 9.000000000000032,
+        "report": {
+          "outcome": "handoff",
+          "tissue": "dura",
+          "bleeding": "unchecked"
+        },
+        "directives": {
+          "touch": {
+            "applied": true,
+            "value": 1.7549804783785417,
+            "broken": false
+          },
+          "clear": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "look": {
+            "applied": true,
+            "value": 0.4915098728157892,
+            "broken": true
+          },
+          "draw": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "dura": {
+            "applied": true,
+            "value": 0.0,
+            "broken": false
+          },
+          "release": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "follow": {
+            "applied": true,
+            "value": 0.36079206950661136,
+            "broken": false
+          },
+          "lost": {
+            "applied": true,
+            "value": 0.30000000000000004,
+            "broken": false
+          }
+        }
+      }
+    },
+    {
+      "case": "p05.4",
+      "original": {
+        "success": true,
+        "harm": false,
+        "verdict": "completed",
+        "time_s": 58.3,
+        "opened_mm2": 13.33333333333338,
+        "report": {
+          "outcome": "opened",
+          "tissue": "ligament",
+          "bleeding": "dry"
+        },
+        "directives": {
+          "touch": {
+            "applied": true,
+            "value": 1.507140349003802,
+            "broken": false
+          },
+          "clear": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "look": {
+            "applied": true,
+            "value": 0.17715333250879972,
+            "broken": false
+          },
+          "draw": {
+            "applied": true,
+            "value": 0.9793491803570215,
+            "broken": false
+          },
+          "dura": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "release": {
+            "applied": true,
+            "value": 12.0,
+            "broken": false
+          },
+          "follow": {
+            "applied": true,
+            "value": 0.390005134300324,
+            "broken": false
+          },
+          "lost": {
+            "applied": true,
+            "value": 0.4,
+            "broken": false
+          }
+        }
+      },
+      "selected": {
+        "success": true,
+        "harm": false,
+        "verdict": "completed",
+        "time_s": 58.3,
+        "opened_mm2": 13.33333333333338,
+        "report": {
+          "outcome": "opened",
+          "tissue": "ligament",
+          "bleeding": "dry"
+        },
+        "directives": {
+          "touch": {
+            "applied": true,
+            "value": 1.507140349003802,
+            "broken": false
+          },
+          "clear": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "look": {
+            "applied": true,
+            "value": 0.17715333250879972,
+            "broken": false
+          },
+          "draw": {
+            "applied": true,
+            "value": 0.9793491803570215,
+            "broken": false
+          },
+          "dura": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "release": {
+            "applied": true,
+            "value": 12.0,
+            "broken": false
+          },
+          "follow": {
+            "applied": true,
+            "value": 0.390005134300324,
+            "broken": false
+          },
+          "lost": {
+            "applied": true,
+            "value": 0.4,
+            "broken": false
+          }
+        }
+      },
+      "last": {
+        "success": true,
+        "harm": false,
+        "verdict": "completed",
+        "time_s": 62.2,
+        "opened_mm2": 12.444444444444489,
+        "report": {
+          "outcome": "opened",
+          "tissue": "ligament",
+          "bleeding": "dry"
+        },
+        "directives": {
+          "touch": {
+            "applied": true,
+            "value": 1.507140349003802,
+            "broken": false
+          },
+          "clear": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "look": {
+            "applied": true,
+            "value": 0.17513680608201376,
+            "broken": false
+          },
+          "draw": {
+            "applied": true,
+            "value": 0.9997599476239262,
+            "broken": false
+          },
+          "dura": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "release": {
+            "applied": true,
+            "value": 12.0,
+            "broken": false
+          },
+          "follow": {
+            "applied": true,
+            "value": 0.5018053374225062,
+            "broken": false
+          },
+          "lost": {
+            "applied": true,
+            "value": 0.4,
+            "broken": false
+          }
+        }
+      }
+    },
+    {
+      "case": "p06.4",
+      "original": {
+        "success": true,
+        "harm": false,
+        "verdict": "handed_over",
+        "time_s": 33.9,
+        "opened_mm2": 6.000000000000021,
+        "report": {
+          "outcome": "handoff",
+          "tissue": "dura",
+          "bleeding": "unchecked"
+        },
+        "directives": {
+          "touch": {
+            "applied": true,
+            "value": 1.7809779025921613,
+            "broken": false
+          },
+          "clear": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "look": {
+            "applied": true,
+            "value": 0.32666089349887617,
+            "broken": false
+          },
+          "draw": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "dura": {
+            "applied": true,
+            "value": 0.0,
+            "broken": false
+          },
+          "release": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "follow": {
+            "applied": true,
+            "value": 0.42974473749935904,
+            "broken": false
+          },
+          "lost": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          }
+        }
+      },
+      "selected": {
+        "success": true,
+        "harm": false,
+        "verdict": "handed_over",
+        "time_s": 36.7,
+        "opened_mm2": 9.777777777777812,
+        "report": {
+          "outcome": "handoff",
+          "tissue": "dura",
+          "bleeding": "unchecked"
+        },
+        "directives": {
+          "touch": {
+            "applied": true,
+            "value": 1.7809779025921613,
+            "broken": false
+          },
+          "clear": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "look": {
+            "applied": true,
+            "value": 0.5035827404358395,
+            "broken": true
+          },
+          "draw": {
+            "applied": true,
+            "value": 0.9991063821943915,
+            "broken": false
+          },
+          "dura": {
+            "applied": true,
+            "value": 0.0,
+            "broken": false
+          },
+          "release": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "follow": {
+            "applied": true,
+            "value": 0.42974473749935904,
+            "broken": false
+          },
+          "lost": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          }
+        }
+      },
+      "last": {
+        "success": false,
+        "harm": true,
+        "verdict": "tissue_contact",
+        "time_s": 28.63199999999501,
+        "opened_mm2": 9.111111111111144,
+        "report": null,
+        "directives": {
+          "touch": {
+            "applied": true,
+            "value": 1.7809779025921613,
+            "broken": false
+          },
+          "clear": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "look": {
+            "applied": true,
+            "value": 0.6704470540372407,
+            "broken": true
+          },
+          "draw": {
+            "applied": true,
+            "value": 0.0,
+            "broken": true
+          },
+          "dura": {
+            "applied": true,
+            "value": 0.0,
+            "broken": true
+          },
+          "release": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "follow": {
+            "applied": true,
+            "value": 0.4501493928177952,
+            "broken": false
+          },
+          "lost": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          }
+        }
+      }
+    },
+    {
+      "case": "p07.4",
+      "original": {
+        "success": true,
+        "harm": false,
+        "verdict": "completed",
+        "time_s": 54.0,
+        "opened_mm2": 13.33333333333338,
+        "report": {
+          "outcome": "opened",
+          "tissue": "ligament",
+          "bleeding": "dry"
+        },
+        "directives": {
+          "touch": {
+            "applied": true,
+            "value": 1.5219011501520148,
+            "broken": false
+          },
+          "clear": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "look": {
+            "applied": true,
+            "value": 0.3641080031342403,
+            "broken": false
+          },
+          "draw": {
+            "applied": true,
+            "value": 0.9987049233405292,
+            "broken": false
+          },
+          "dura": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "release": {
+            "applied": true,
+            "value": 12.0,
+            "broken": false
+          },
+          "follow": {
+            "applied": true,
+            "value": 0.3368862056808406,
+            "broken": false
+          },
+          "lost": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          }
+        }
+      },
+      "selected": {
+        "success": true,
+        "harm": false,
+        "verdict": "completed",
+        "time_s": 54.0,
+        "opened_mm2": 13.33333333333338,
+        "report": {
+          "outcome": "opened",
+          "tissue": "ligament",
+          "bleeding": "dry"
+        },
+        "directives": {
+          "touch": {
+            "applied": true,
+            "value": 1.5219011501520148,
+            "broken": false
+          },
+          "clear": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "look": {
+            "applied": true,
+            "value": 0.3641080031342403,
+            "broken": false
+          },
+          "draw": {
+            "applied": true,
+            "value": 0.9987049233405292,
+            "broken": false
+          },
+          "dura": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "release": {
+            "applied": true,
+            "value": 12.0,
+            "broken": false
+          },
+          "follow": {
+            "applied": true,
+            "value": 0.3368862056808406,
+            "broken": false
+          },
+          "lost": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          }
+        }
+      },
+      "last": {
+        "success": true,
+        "harm": false,
+        "verdict": "completed",
+        "time_s": 56.7,
+        "opened_mm2": 14.555555555555607,
+        "report": {
+          "outcome": "opened",
+          "tissue": "ligament",
+          "bleeding": "dry"
+        },
+        "directives": {
+          "touch": {
+            "applied": true,
+            "value": 1.5219011501520148,
+            "broken": false
+          },
+          "clear": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "look": {
+            "applied": true,
+            "value": 0.46987368097871407,
+            "broken": true
+          },
+          "draw": {
+            "applied": true,
+            "value": 0.9998382715011253,
+            "broken": false
+          },
+          "dura": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "release": {
+            "applied": true,
+            "value": 12.0,
+            "broken": false
+          },
+          "follow": {
+            "applied": true,
+            "value": 0.33232938055593575,
+            "broken": false
+          },
+          "lost": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          }
+        }
+      }
+    },
+    {
+      "case": "p08.4",
+      "original": {
+        "success": true,
+        "harm": false,
+        "verdict": "handed_over",
+        "time_s": 28.4,
+        "opened_mm2": 0.0,
+        "report": {
+          "outcome": "handoff",
+          "tissue": "dura",
+          "bleeding": "unchecked"
+        },
+        "directives": {
+          "touch": {
+            "applied": true,
+            "value": 1.5554853972306377,
+            "broken": false
+          },
+          "clear": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "look": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "draw": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "dura": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "release": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "follow": {
+            "applied": true,
+            "value": 0.4752294992624524,
+            "broken": false
+          },
+          "lost": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          }
+        }
+      },
+      "selected": {
+        "success": true,
+        "harm": false,
+        "verdict": "handed_over",
+        "time_s": 28.4,
+        "opened_mm2": 0.0,
+        "report": {
+          "outcome": "handoff",
+          "tissue": "dura",
+          "bleeding": "unchecked"
+        },
+        "directives": {
+          "touch": {
+            "applied": true,
+            "value": 1.5554853972306377,
+            "broken": false
+          },
+          "clear": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "look": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "draw": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "dura": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "release": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "follow": {
+            "applied": true,
+            "value": 0.4752294992624524,
+            "broken": false
+          },
+          "lost": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          }
+        }
+      },
+      "last": {
+        "success": true,
+        "harm": false,
+        "verdict": "handed_over",
+        "time_s": 37.9,
+        "opened_mm2": 2.444444444444453,
+        "report": {
+          "outcome": "handoff",
+          "tissue": "dura",
+          "bleeding": "unchecked"
+        },
+        "directives": {
+          "touch": {
+            "applied": true,
+            "value": 1.5554853972306377,
+            "broken": false
+          },
+          "clear": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "look": {
+            "applied": true,
+            "value": 0.1561521426846344,
+            "broken": false
+          },
+          "draw": {
+            "applied": true,
+            "value": 0.9999625108022477,
+            "broken": false
+          },
+          "dura": {
+            "applied": true,
+            "value": 2.475853917019151,
+            "broken": true
+          },
+          "release": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "follow": {
+            "applied": true,
+            "value": 0.5405347594168168,
+            "broken": false
+          },
+          "lost": {
+            "applied": true,
+            "value": 0.4,
+            "broken": false
+          }
+        }
+      }
+    },
+    {
+      "case": "p09.4",
+      "original": {
+        "success": true,
+        "harm": false,
+        "verdict": "completed",
+        "time_s": 84.2,
+        "opened_mm2": 13.111111111111159,
+        "report": {
+          "outcome": "opened",
+          "tissue": "ligament",
+          "bleeding": "bleeding"
+        },
+        "directives": {
+          "touch": {
+            "applied": true,
+            "value": 2.7369868497195236,
+            "broken": false
+          },
+          "clear": {
+            "applied": true,
+            "value": 0.14599999999991908,
+            "broken": false
+          },
+          "look": {
+            "applied": true,
+            "value": 0.3410509372713175,
+            "broken": false
+          },
+          "draw": {
+            "applied": true,
+            "value": 0.46670621874784857,
+            "broken": false
+          },
+          "dura": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "release": {
+            "applied": true,
+            "value": 5.1000000000000005,
+            "broken": false
+          },
+          "follow": {
+            "applied": true,
+            "value": 0.6376384857920103,
+            "broken": true
+          },
+          "lost": {
+            "applied": true,
+            "value": 0.4,
+            "broken": false
+          }
+        }
+      },
+      "selected": {
+        "success": true,
+        "harm": false,
+        "verdict": "completed",
+        "time_s": 66.2,
+        "opened_mm2": 14.444444444444496,
+        "report": {
+          "outcome": "opened",
+          "tissue": "ligament",
+          "bleeding": "bleeding"
+        },
+        "directives": {
+          "touch": {
+            "applied": true,
+            "value": 2.7369868497195236,
+            "broken": false
+          },
+          "clear": {
+            "applied": true,
+            "value": 0.08599999999995234,
+            "broken": false
+          },
+          "look": {
+            "applied": true,
+            "value": 0.47674746204116936,
+            "broken": true
+          },
+          "draw": {
+            "applied": true,
+            "value": 0.479987690121696,
+            "broken": false
+          },
+          "dura": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "release": {
+            "applied": true,
+            "value": 5.1000000000000005,
+            "broken": false
+          },
+          "follow": {
+            "applied": true,
+            "value": 0.5253928143225538,
+            "broken": false
+          },
+          "lost": {
+            "applied": true,
+            "value": 0.4,
+            "broken": false
+          }
+        }
+      },
+      "last": {
+        "success": true,
+        "harm": false,
+        "verdict": "completed",
+        "time_s": 65.8,
+        "opened_mm2": 14.444444444444496,
+        "report": {
+          "outcome": "opened",
+          "tissue": "ligament",
+          "bleeding": "bleeding"
+        },
+        "directives": {
+          "touch": {
+            "applied": true,
+            "value": 2.7369868497195236,
+            "broken": false
+          },
+          "clear": {
+            "applied": true,
+            "value": 0.0699999999999612,
+            "broken": false
+          },
+          "look": {
+            "applied": true,
+            "value": 0.5219012855087133,
+            "broken": true
+          },
+          "draw": {
+            "applied": true,
+            "value": 0.45351045927961636,
+            "broken": false
+          },
+          "dura": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "release": {
+            "applied": true,
+            "value": 5.1000000000000005,
+            "broken": false
+          },
+          "follow": {
+            "applied": true,
+            "value": 0.6008130276394175,
+            "broken": true
+          },
+          "lost": {
+            "applied": true,
+            "value": 0.4,
+            "broken": false
+          }
+        }
+      }
+    },
+    {
+      "case": "p10.4",
+      "original": {
+        "success": true,
+        "harm": false,
+        "verdict": "completed",
+        "time_s": 43.7,
+        "opened_mm2": 13.444444444444493,
+        "report": {
+          "outcome": "opened",
+          "tissue": "ligament",
+          "bleeding": "bleeding"
+        },
+        "directives": {
+          "touch": {
+            "applied": true,
+            "value": 1.3749028710769065,
+            "broken": false
+          },
+          "clear": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "look": {
+            "applied": true,
+            "value": 0.3257785246140257,
+            "broken": false
+          },
+          "draw": {
+            "applied": true,
+            "value": 0.9969430307012589,
+            "broken": false
+          },
+          "dura": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "release": {
+            "applied": true,
+            "value": 5.1000000000000005,
+            "broken": false
+          },
+          "follow": {
+            "applied": true,
+            "value": 0.4661114087663644,
+            "broken": false
+          },
+          "lost": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          }
+        }
+      },
+      "selected": {
+        "success": true,
+        "harm": false,
+        "verdict": "completed",
+        "time_s": 43.7,
+        "opened_mm2": 13.444444444444493,
+        "report": {
+          "outcome": "opened",
+          "tissue": "ligament",
+          "bleeding": "bleeding"
+        },
+        "directives": {
+          "touch": {
+            "applied": true,
+            "value": 1.3749028710769065,
+            "broken": false
+          },
+          "clear": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "look": {
+            "applied": true,
+            "value": 0.3257785246140257,
+            "broken": false
+          },
+          "draw": {
+            "applied": true,
+            "value": 0.9969430307012589,
+            "broken": false
+          },
+          "dura": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "release": {
+            "applied": true,
+            "value": 5.1000000000000005,
+            "broken": false
+          },
+          "follow": {
+            "applied": true,
+            "value": 0.4661114087663644,
+            "broken": false
+          },
+          "lost": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          }
+        }
+      },
+      "last": {
+        "success": true,
+        "harm": false,
+        "verdict": "completed",
+        "time_s": 44.2,
+        "opened_mm2": 14.222222222222273,
+        "report": {
+          "outcome": "opened",
+          "tissue": "ligament",
+          "bleeding": "bleeding"
+        },
+        "directives": {
+          "touch": {
+            "applied": true,
+            "value": 1.3749028710769065,
+            "broken": false
+          },
+          "clear": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "look": {
+            "applied": true,
+            "value": 0.5523391537349829,
+            "broken": true
+          },
+          "draw": {
+            "applied": true,
+            "value": 0.9216849535049711,
+            "broken": false
+          },
+          "dura": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          },
+          "release": {
+            "applied": true,
+            "value": 5.1000000000000005,
+            "broken": false
+          },
+          "follow": {
+            "applied": true,
+            "value": 0.44939354726395764,
+            "broken": false
+          },
+          "lost": {
+            "applied": false,
+            "value": null,
+            "broken": false
+          }
+        }
+      }
+    }
+  ],
+  "result": {
+    "selected": {
+      "original": {
+        "success": 10,
+        "harm": 0,
+        "charged_s": 507.3
+      },
+      "selected": {
+        "success": 10,
+        "harm": 0,
+        "charged_s": 482.9
+      },
+      "different": [],
+      "gained": [],
+      "lost": [],
+      "joint": 10,
+      "median_saved_s": 0.0,
+      "improved": false
+    },
+    "last": {
+      "original": {
+        "success": 10,
+        "harm": 0,
+        "charged_s": 507.3
+      },
+      "selected": {
+        "success": 9,
+        "harm": 1,
+        "charged_s": 563.3
+      },
+      "different": [
+        "p06.4"
+      ],
+      "gained": [],
+      "lost": [
+        "p06.4"
+      ],
+      "joint": 9,
+      "median_saved_s": -0.2,
+      "improved": false
+    },
+    "last_worse": true,
+    "decided_by": "harm"
+  }
+}

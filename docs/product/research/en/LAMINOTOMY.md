@@ -38,7 +38,7 @@ Studio writes `hello` on stdout with `format` (`drillbench.laminotomy-stream/1`)
 
 The referee checks six instructions separately. Feel the surface with the stopped burr (`touch`). Lift during poor visibility (`clear`) and after opening the inner cortex (`look`). Use suction to expose the floor (`draw`). Stop and hand over at dura (`dura`). Close both valves for at least 5 s after the last cut to reassess bleeding (`release`). The water may run again before the report.
 
-For slower decisions, the [orders client](ORDERS.md) lets the controller execute a complete action before asking again. The [irrigation study](INLET.md) shows why the view changes between versions.
+For slower decisions, the [orders client](ORDERS.md) lets the controller execute a complete action before asking again. The [instruction comparisons](INSTRUCTIONS.md) show what happened when a policy omitted one check. The [irrigation study](INLET.md) shows why the view changes between versions.
 
 ## Versions
 
@@ -50,6 +50,8 @@ For slower decisions, the [orders client](ORDERS.md) lets the controller execute
 |/4|`follow`|18|0|0|Bone moves. Tracking the marker and lifting on loss restored performance.|
 
 In [/3](../LAMINOTOMY-3.md) check for a bleed before waxing (`need`), then rinse before releasing pressure (`wash`). Use the `wax` command field and `obs.coated`. In [/4](../LAMINOTOMY-4.md), a separate branch of [/2](../LAMINOTOMY-2.md), track movement (`follow`) and lift if `obs.bone_mm` is null (`lost`). The arm accepts `follow` and `bone_mm`.
+
+For [inaccurate CT readings and different lens positions](TILT.md), compare the separate tests on 66 sites from L3 to L5.
 
 In a [separate arm and bone simulation](../LAMINOTOMY-4.md#진짜-모양의-후궁에서도-통하는가) with breathing motion at 22 L4 sites, level passes reached 0.6 mm beyond the inner surface by first inspection in 3/16 development runs and 8/16 held-out runs at slopes ≥12°, and 0/56 below 12°.
 Passes following the CT slope reached it in 0/88 runs. The simulation assumed exact angles and full visibility. The 12° split came from development cases.

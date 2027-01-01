@@ -1,4 +1,4 @@
-"""Use synthetic outcomes for both comparisons. Do not start a fluid run."""
+"""Check both comparisons on saved and synthetic outcomes, without a fluid run."""
 
 from dataclasses import asdict
 from hashlib import sha256
@@ -69,6 +69,62 @@ class Order(unittest.TestCase):
                 self.assertIn(
                     f"{step:.2f} mm" + (", " if loc else "·") + f"{ratio:.2f}", doc
                 )
+
+    def test_full_practice_replays_the_declared_comparisons(self):
+        root = Path(__file__).resolve().parents[1]
+        folder = root / "benchmarks"
+        locked = json.loads((folder / "dry-training.json").read_text())
+        report = json.loads((folder / "dry-practice.json").read_text())
+        self.assertEqual(report["comparison"], locked["comparison"])
+        self.assertEqual(report["task"], order.four.TASK)
+        rows = report["episodes"]
+        self.assertEqual(
+            [r["case"] for r in rows], [f"p{i:02d}.4" for i in range(1, 11)]
+        )
+        names = set(locked["comparison"]["indices"])
+        self.assertEqual(report["runs"], len(rows) * len(names))
+        for row in rows:
+            self.assertEqual(set(row), {"case", *names})
+            for name in names:
+                self.assertEqual(set(row[name]), {*transfer.RESULTS, "directives"})
+        self.assertEqual(order.contrast(rows), report["result"])
+        for name in ("selected", "last"):
+            joint = [r for r in rows if r[name]["success"] and r["original"]["success"]]
+            delta = [r["original"]["time_s"] - r[name]["time_s"] for r in joint]
+            compared = report["result"][name]
+            self.assertEqual(compared["joint"], len(delta))
+            self.assertEqual(
+                compared["median_saved_s"], round(median(delta), 6) if delta else None
+            )
+        comparison = report["result"]
+        self.assertEqual(comparison["selected"]["median_saved_s"], 0)
+        self.assertFalse(comparison["selected"]["improved"])
+        self.assertTrue(comparison["last_worse"])
+        self.assertEqual(comparison["decided_by"], "harm")
+        self.assertEqual(comparison["last"]["different"], ["p06.4"])
+        self.assertEqual(
+            [r["case"] for r in rows if r["last"]["verdict"] == "tissue_contact"],
+            ["p06.4"],
+        )
+        self.assertEqual(
+            sorted(
+                round(r["original"]["time_s"] - r["selected"]["time_s"], 1)
+                for r in rows
+            ),
+            [-2.8, *([0.0] * 7), 9.2, 18.0],
+        )
+        # The order of results printed in either language follows the protocol.
+        rates = []
+        for name in ("original", "selected", "last"):
+            good = sum(r[name]["success"] for r in rows)
+            harms = sum(r[name]["harm"] for r in rows)
+            rates.append(f"{good}/{harms}/{len(rows) - good - harms}")
+        for loc in ("", "en"):
+            doc = (root / "docs/product/research" / loc / "DRY.md").read_text()
+            para = next(
+                line for line in doc.splitlines() if "dry-practice.json" in line
+            )
+            self.assertIn(" · ".join(rates), para)
 
     def test_use_the_last_distinct_setting(self):
         for last, best, expected in ((3, 0, 3), (5, 2, 5), (0, 1, 5)):

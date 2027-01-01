@@ -1,6 +1,6 @@
 # 후궁의 기울기를 잘못 알거나 모를 때
 
-[4판](LAMINOTOMY-4.md) · [지시 모음](INSTRUCTIONS.md) · [후궁의 모양](CT_LAMINA.md) · [층을 놓는 코드](../../../scripts/research/laminotomy_laminae.py) · [들여다보는 코드](../../../scripts/research/laminotomy_sight.py) · [새 후궁](../../../scripts/research/laminotomy_levels.py) · [검사](../../../tests/test_research_laminotomy_levels.py)
+[English](en/TILT.md) · [4판](LAMINOTOMY-4.md) · [지시 모음](INSTRUCTIONS.md) · [후궁의 모양](CT_LAMINA.md) · [층을 놓는 코드](../../../scripts/research/laminotomy_laminae.py) · [들여다보는 코드](../../../scripts/research/laminotomy_sight.py) · [새 후궁](../../../scripts/research/laminotomy_levels.py) · [검사](../../../tests/test_research_laminotomy_levels.py)
 
 **CT에서 본 기울기대로 층을 눕혀 깎고, 얇은 층은 0.63 mm 일찍 시작한다.** CT를 5°, 0.5 mm 틀리게
 읽어도 528번 중 1번만 경막의 높이까지 나갔다. CT를 그대로 믿으면 33번이다. **기울기를 모르면 얇은

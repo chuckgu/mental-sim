@@ -72,7 +72,7 @@ In version 2 [saline enters around the lens](docs/product/research/en/INLET.md) 
 
 Harm means that the burr touched tissue, that dura was taken for ligament and widened over, or that a wound still bleeding was reported dry. The specimens are synthetic and there are only eighteen, so zero harm does not mean safe.
 
-Each instruction was also left out once. Without a look through the hole, or without the rule to stop at dura, the burr touched all nine durae. Without releasing the water pressure, all three weak bleeds were called dry. Without waiting for a clear view nothing changed, because the bone does not move here as it does in a breathing patient. [Safety instructions and task versions](docs/product/research/en/LAMINOTOMY.md#versions)
+Each instruction was also left out once. Without a look through the hole, or without the rule to stop at dura, the burr touched all nine durae. Without releasing the water pressure, all three weak bleeds were called dry. Without waiting for a clear view nothing changed, because the bone does not move here as it does in a breathing patient. [Which safety instructions changed the outcome?](docs/product/research/en/INSTRUCTIONS.md) · [Task versions](docs/product/research/en/LAMINOTOMY.md#versions)
 
 **A patient who breathes.** In [version 4](docs/product/research/en/LAMINOTOMY.md#versions) the same eighteen breathe. The bone rises and falls by 0.65 to 1.5 mm, gives way when pressed, and the marker that tells where it is gets hidden on the way.
 
@@ -83,7 +83,7 @@ Each instruction was also left out once. Without a look through the hole, or wit
 |`go_on`|follows the bone by its marker, cuts on when the marker is lost|15|3|0|
 |`feel`|has no marker; rests the halted burr on the bone and learns the breath|15|2|1|
 
-The rules that never failed above harm seven patients once the bone moves. A burr halted in the groove of a moving bone also gets caught there and seldom comes out. Write `--task l4-laminotomy/4` to try it in the same way.
+The rules that never failed above harm seven patients once the bone moves. A burr halted in the groove of a moving bone also gets caught there and seldom comes out. Write `--task l4-laminotomy/4` to try it in the same way. See [what changes on sloping laminae when CT readings are uncertain](docs/product/research/en/TILT.md).
 
 **A patient whose bleeding has to be stopped.** In [version 3](docs/product/research/en/LAMINOTOMY.md#versions) the robot seals the vein with bone wax and has to find out for itself whether the wax holds. `careful`, which keeps all eight instructions, succeeded in eleven of fifteen patients and harmed none. A policy that never released the water pressure left five patients bleeding and called them dry. Of the four that `careful` could not finish, three were in fact sealed. It could not tell old blood flowing back into the groove from new blood, and that problem is still open.
 
