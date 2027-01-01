@@ -17,7 +17,7 @@ from time import perf_counter
 import numpy as np
 import torch
 
-from . import batches, convert, features as f, history, records, validation
+from . import batches, convert, countdown, features as f, history, records, validation
 from .batches import Prefix
 from .env import bounded
 
@@ -39,7 +39,7 @@ def configure(device):
         raise ValueError(f"Requested ACT device unavailable: {device}")
 
 
-def configuration(device, pretrained, past=False):
+def configuration(device, pretrained, past=False, *, timed=False):
     from lerobot.datasets.utils import dataset_to_policy_features
     from lerobot.policies.act.configuration_act import ACTConfig
 
@@ -47,6 +47,8 @@ def configuration(device, pretrained, past=False):
     if past:
         layout[f.STATE].shape = (len(f.STATE_NAMES) + history.WIDTH,)
     output = {f.ACTION: layout.pop(f.ACTION)}
+    if timed:
+        output[f.ACTION].shape = (countdown.WIDTH,)
     cfg = ACTConfig(
         input_features=layout,
         output_features=output,
@@ -63,7 +65,7 @@ def configuration(device, pretrained, past=False):
 class Trainer:
     """The timing run and the comparison perform the same ACT update."""
 
-    def __init__(self, device, pretrained, past):
+    def __init__(self, device, pretrained, past, *, timed=False):
         configure(device)
         from lerobot.policies.act.modeling_act import ACTPolicy
 
@@ -72,7 +74,7 @@ class Trainer:
         torch.manual_seed(SEED)
         self.rng = torch.Generator().manual_seed(SEED)
         self.device = device
-        cfg = configuration(device, pretrained, past)
+        cfg = configuration(device, pretrained, past, timed=timed)
         self.policy = ACTPolicy(cfg).train().to(device)
         # Saved checkpoints include the trained backbone. Reload fully offline.
         cfg.pretrained_backbone_weights = None
@@ -84,7 +86,7 @@ class Trainer:
         ids = dataset.sample(size, self.rng)
         batch = dataset.batch(ids, self.device)
         self.optimizer.zero_grad(set_to_none=True)
-        loss, _ = self.policy(batch)
+        loss, _ = countdown.loss(self.policy, batch)
         value = loss.detach().item()
         if not math.isfinite(value):
             raise ValueError("ACT loss is not finite")
@@ -117,7 +119,7 @@ def predict(policy, data, states, device, size):
 
 def validate(policy, data, states, actions, device, size):
     first = predict(policy, data, states, device, size)
-    commands = (first * actions["std"] + actions["mean"]).numpy()
+    commands = countdown.command((first * actions["std"] + actions["mean"]).numpy())
     return validation.metrics(
         [
             validation.trial(data.actions[a:b].numpy(), commands[a:b])
@@ -138,6 +140,7 @@ def fit(
     past=False,
     practice=None,
     keep_short=False,
+    timed=False,
 ):
     """Save the earliest best checkpoint, plus the pilot's best through 20k."""
     dst = Path(dst)
@@ -157,9 +160,9 @@ def fit(
     if min(steps, batch_size) < 1:
         raise ValueError("Choose a positive batch size and number of updates")
     configure(device)
-    trainer = Trainer(device, pretrained, past)
+    trainer = Trainer(device, pretrained, past, timed=timed)
     cfg = trainer.policy.config
-    dataset = Prefix(dataset, episodes, cfg.chunk_size, past=past)
+    dataset = Prefix(dataset, episodes, cfg.chunk_size, past=past, timed=timed)
     if practice is not None:
         states = batches.for_inference(practice, dataset.stats)
     checks = []
@@ -189,6 +192,10 @@ def fit(
                 elapsed_s=perf_counter() - start,
                 device=device,
             )
+            if timed:
+                result["report_seconds"] = dict(
+                    cap=countdown.CAP_S, below=countdown.REPORT_S
+                )
             stats = {
                 k: {n: x.tolist() for n, x in fields.items()}
                 for k, fields in dataset.stats.items()
@@ -256,7 +263,8 @@ class TeacherClone:
             for k, fields in stats.items()
         }
         self.state = batches.LiveState(self.stats)
-        cfg = configuration(device, False, batches.PAST in self.stats)
+        timed = self.stats[f.ACTION]["mean"].numel() == countdown.WIDTH
+        cfg = configuration(device, False, batches.PAST in self.stats, timed=timed)
         self.policy = ACTPolicy.from_pretrained(
             folder, config=cfg, local_files_only=True, strict=True
         ).eval()
@@ -275,4 +283,5 @@ class TeacherClone:
         }
         pred = self.policy.select_action(inputs)[0].cpu()
         stats = self.stats[f.ACTION]
-        return f.reply(bounded((pred * stats["std"] + stats["mean"]).numpy()))
+        raw = (pred * stats["std"] + stats["mean"]).numpy()
+        return f.reply(bounded(countdown.command(raw)))

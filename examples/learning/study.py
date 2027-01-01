@@ -16,7 +16,16 @@ import subprocess
 
 from examples.research.laminotomy import connect
 
-from . import act, batches, convert, curves, features as f, records, validation
+from . import (
+    act,
+    batches,
+    convert,
+    countdown,
+    curves,
+    features as f,
+    records,
+    validation,
+)
 from .env import STUDIO
 
 
@@ -228,7 +237,7 @@ def verify_draw(path, key, prefix, count):
     return set(proof["episodes"])
 
 
-def plan(data, device):
+def plan(data, device, *, timed=False):
     practice = convert.practice_path(data)
     train = verify_draw(data, "drillbench-train/1", "d", max(SIZES))
     held = verify_draw(practice, records.PRACTICE, "p", len(PRACTICE))
@@ -246,8 +255,19 @@ def plan(data, device):
         "validation.py",
         "batches.py",
         "curves.py",
+        "countdown.py",
     )
     return dict(
+        report_target=(
+            dict(
+                cap_s=countdown.CAP_S,
+                below_s=countdown.REPORT_S,
+                content="final ten seconds inclusive",
+                scope="pilot only",
+            )
+            if timed
+            else "sparse"
+        ),
         task=f.TASK,
         seed=act.SEED,
         sizes=list(SIZES),
@@ -332,8 +352,12 @@ def prefix(pilot, short):
         raise ValueError("Pilot prefix changed")
 
 
-def fit_all(data, folder, device, *, pilot_only=False):
+def fit_all(data, folder, device, *, pilot_only=False, timed=False):
     """Prove timing first. Run the history-100 pilot exactly once across both budgets."""
+    if timed and not pilot_only:
+        raise ValueError(
+            "Time-to-report experiment is restricted to the history-100 pilot"
+        )
     with TemporaryDirectory(dir=folder) as tmp:
         train = practice = None
 
@@ -357,6 +381,7 @@ def fit_all(data, folder, device, *, pilot_only=False):
                     past=past,
                     practice=practice,
                     keep_short=keep_short,
+                    timed=timed,
                 )
             fixed(seal, fingerprint(dst))
             return json.loads((dst / "training.json").read_text())
@@ -531,13 +556,17 @@ def review(folder, practice):
     print(f"Replay: ./studio serve --evaluation {folder}")
 
 
-def run(data, folder, device, through):
-    config = plan(data, device)
+def run(data, folder, device, through, *, timed=False):
+    if timed and through != "pilot":
+        raise ValueError("Use --through pilot with --countdown. No simulator trials.")
+    config = plan(data, device, timed=timed)
     folder.mkdir(parents=True, exist_ok=True)
     if not (folder / "protocol.json").exists() and any(folder.iterdir()):
         raise ValueError("Start a study in a fresh directory")
     fixed(folder / "protocol.json", config)
-    pilot, training = fit_all(data, folder, device, pilot_only=through == "pilot")
+    pilot, training = fit_all(
+        data, folder, device, pilot_only=through == "pilot", timed=timed
+    )
     if through == "pilot" and schedule(pilot)["passed"]:
         show_reports(
             dict(
@@ -614,8 +643,17 @@ def main():
         choices=("pilot", "train", "practice", "evaluation"),
         default="evaluation",
     )
+    p.add_argument(
+        "--countdown",
+        action="store_true",
+        help="Only the history-100 pilot, using time to first report",
+    )
     args = p.parse_args()
-    if not run(args.dataset, args.folder, args.device, args.through):
+    if args.countdown and args.through != "pilot":
+        p.error("--countdown requires --through pilot")
+    if not run(
+        args.dataset, args.folder, args.device, args.through, timed=args.countdown
+    ):
         raise SystemExit(3)
 
 
