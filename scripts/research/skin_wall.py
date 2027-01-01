@@ -44,6 +44,8 @@ def cylinders():
 
 def _map(run):
     result = dict(time_s=run.time_s)
+    face = run.surface_c()
+    result["interface_c"] = float(face[79:81, 79:81].mean())
     for u in (10, 15, 20):
         t = run.surface_c(u)
         ny, nx = t.shape
@@ -78,7 +80,16 @@ def network(device):
     np.testing.assert_allclose(
         counted.sum(axis=1), wall.fraction_over_one * cells.sum(axis=1), atol=1e-10
     )
+    samples = wall.samples
+    actual = np.isfinite(samples.omega)
+    count = np.zeros((len(skin.segments), 16), int)
+    events = np.zeros_like(count)
+    np.add.at(count, samples.segment, actual)
+    np.add.at(events, samples.segment, samples.omega >= 1.0)
     return dict(
+        geometry=dict(
+            rings=len(samples.segment), samples=count.tolist(), over_one=events.tolist()
+        ),
         incident_j_cm2=pulse().fluence_j_cm2,
         wavelength_nm=run.wavelength_nm,
         start_seed=96000,

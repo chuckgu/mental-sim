@@ -38,6 +38,7 @@ class Reflectance:
     diffuse: np.ndarray
     specular: float
     energy: tuple[dict, ...]
+    seed: int | None = None
 
     def integrated(self, width):
         """Combine square groups of detector pixels in linear spectral space.
@@ -55,7 +56,7 @@ class Reflectance:
         )
         pixel = tuple(h * width for h in self.pixel_mm)
         return Reflectance(
-            self.wavelengths_nm, pixel, bands, self.specular, self.energy
+            self.wavelengths_nm, pixel, bands, self.specular, self.energy, self.seed
         )
 
     @property
@@ -103,5 +104,5 @@ def picture(run, wavelengths_nm, rays, seed, *, paired=True):
         pixel_cm2 = np.prod(light.pixels_mm) * 0.01
         bands.append(light.reflected_j / pixel_cm2)
     return Reflectance(
-        nm, light.pixels_mm, np.stack(bands), ledger[0]["specular"], tuple(ledger)
+        nm, light.pixels_mm, np.stack(bands), ledger[0]["specular"], tuple(ledger), seed
     )

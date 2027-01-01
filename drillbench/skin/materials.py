@@ -111,7 +111,7 @@ THERMAL = {
 }
 
 
-# Tunnell at 585. Other bands use the oxy/deoxy blend (75/25 by assumption)
+# Tunnell at 585. Other bands use a reference oxy/deoxy blend (75/25)
 # of the compilation by Bosschaart et al., linearly interpolated and rounded.
 # Last coefficient: metHb extinction (Randeberg via Waterloo), converted
 # to inverse cm at 150 g/L. No extrapolation of that spectrum into the IR.
@@ -136,24 +136,55 @@ BANDS = {
 }
 
 
-def _scatter(nm):
-    return 2e5 * nm**-1.5 + 2e12 * nm**-4
+# Difference in blood absorption per unit oxygen saturation (cm^-1).
+# Bosschaart et al. 2014, table 1, oxy minus deoxy, interpolated linearly.
+# Use the slope about the original 75% reference, preserving its rounding
+# and in particular the separately measured 191 /cm at 585 nm.
+OXY_DELTA = {
+    460: 113.7,
+    500: 15.5,
+    532: 38.2,
+    550: -21.3,
+    585: 14.85,
+    595: -61.9,
+    600: -49.1,
+    630: -19.9,
+    650: -16.4,
+    694: -9.84,
+    1064: 2.5,
+}
 
 
-def pigment_cm(nm):
-    return 6.6e11 * nm**-3.33
+def pigment_cm(nm, exponent=4.0):
+    return (6.6e11 * 585**-3.33) * (nm / 585) ** -exponent
 
 
-def properties(name, nm, pigment=0.0, altered=False):
+def properties(
+    name,
+    nm,
+    pigment=0.0,
+    altered=False,
+    *,
+    dermal_blood=0.0131,
+    saturation=0.75,
+    melanin_exponent=4.0,
+):
     """Constitutive hypotheses, not a spectrophotometric calibration.
 
     For heat-altered material use measured optical changes at selected
     bands. Transferring the ratios between tissues and bands is an
     assumption. There is no conversion based on a visual target.
     """
-    if not (0 <= pigment <= 1) or nm not in BANDS:
+    if not (
+        0 <= pigment <= 1
+        and 0 <= dermal_blood <= 1
+        and 0 <= saturation <= 1
+        and 0 < melanin_exponent < float("inf")
+        and nm in BANDS
+    ):
         raise ValueError("Use a tabulated wavelength and a volume fraction")
     blood, met, fat, fat_s = BANDS[nm]
+    blood += (saturation - 0.75) * OXY_DELTA[nm]
     if name == "blood":
         # Scale the 585-nm scattering by the approximate whole-blood
         # wavelength dependence (Roggan et al. 1999). Keep g fixed.
@@ -165,20 +196,20 @@ def properties(name, nm, pigment=0.0, altered=False):
         return Optical(blood, scatter, 0.99)
     if name == "fat":
         return Optical(fat, fat_s / 0.1, 0.9)
-    scale = _scatter(nm) / _scatter(585)
     base = 0.244 + 85.3 * exp(-(nm - 154) / 66.2)
-    # Epidermal recipe excludes residual dermal blood. Anchor the bulk
-    # dermal background at Tunnell's 585-nm value, then vary with Hb.
+    # Salomatina et al. in Jacques 2013, table 1, rows 7 and 6.
+    # The fitted quantity is reduced scattering, not the collision rate.
+    g = 0.79
     if name == "epidermis":
-        absorption = (1 - pigment) * base + pigment * pigment_cm(nm)
-        scattering = 470 * scale
+        absorption = (1 - pigment) * base + pigment * pigment_cm(nm, melanin_exponent)
+        scattering = 68.7 * (nm / 500) ** -1.161 / (1 - g)
     elif name in ("dermis", "wall"):
-        b585 = 0.244 + 85.3 * exp(-(585 - 154) / 66.2)
-        vascularity = (2.4 - b585) / (191 - b585)
         absorption = (
-            (1 - vascularity) * base + vascularity * blood if name == "dermis" else base
+            (1 - dermal_blood) * base + dermal_blood * blood
+            if name == "dermis"
+            else base
         )
-        scattering = 129 * scale
+        scattering = 45.3 * (nm / 500) ** -1.292 / (1 - g)
     else:
         raise KeyError(f"Provide optical coefficients for {name!r}")
     if altered:
@@ -186,4 +217,4 @@ def properties(name, nm, pigment=0.0, altered=False):
         # epidermis and small-vessel wall changes are unknown.
         absorption *= 1.267
         scattering *= 1.409
-    return Optical(absorption, scattering, 0.79)
+    return Optical(absorption, scattering, g)

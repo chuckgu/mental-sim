@@ -5,7 +5,7 @@ Vessels sweep a ball along a polyline. Each point at a bifurcation has
 one owner, so two branches cannot both absorb the same energy.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import math
 from typing import Callable
 
@@ -68,10 +68,21 @@ class _Tag:
     optical: Spectrum | None
     region: int
     pigment: float = 0.0
+    dermal_blood: float = 0.0131
+    saturation: float = 0.47
+    melanin_exponent: float = 4.0
 
     def at(self, nm, altered=False):
         if self.optical is None:
-            return properties(self.name, nm, self.pigment, altered=altered)
+            return properties(
+                self.name,
+                nm,
+                self.pigment,
+                altered=altered,
+                dermal_blood=self.dermal_blood,
+                saturation=self.saturation,
+                melanin_exponent=self.melanin_exponent,
+            )
         return self.optical(nm) if callable(self.optical) else self.optical
 
 
@@ -111,7 +122,12 @@ class Patch:
         dz_mm=None,
         index=1.37,
         epidermis_mm=None,
-        melanin=0.035,
+        melanin=0.04,
+        dermal_blood=0.0131,
+        dermal_so2=0.47,
+        vessel_so2=0.85,
+        melanin_exponent=4.0,
+        optical_depth_mm=8.0,
         basal_ratio=3.0,
         basal_mm=0.01,
         segment_mm=0.5,
@@ -120,7 +136,21 @@ class Patch:
     ):
         layers = tuple(layers)
         self.vessels = tuple(vessels)
+        self.dermal_blood = dermal_blood
+        self.dermal_so2 = dermal_so2
+        self.vessel_so2 = vessel_so2
+        self.melanin_exponent = melanin_exponent
         self.index = index
+        self.extension = None
+        if optical_depth_mm is not None:
+            if not 0 < optical_depth_mm < math.inf:
+                raise ValueError("Expected a positive optical depth")
+            if (
+                layers
+                and layers[-1].name == "fat"
+                and optical_depth_mm > sum(q.thickness_mm for q in layers) + 1e-8
+            ):
+                self.extension = (optical_depth_mm, len(layers) - 1)
         self.xy = pitch_mm
         self.dz = dz_mm if dz_mm is not None else pitch_mm
         if not (
@@ -129,6 +159,8 @@ class Patch:
             and 0 < segment_mm < math.inf
             and 0 < basal_ratio < math.inf
             and 1 <= index < math.inf
+            and all(0 <= x <= 1 for x in (dermal_blood, dermal_so2, vessel_so2))
+            and 0 < melanin_exponent < math.inf
             and layers
         ):
             raise ValueError("Invalid mesh or optics")
@@ -197,6 +229,12 @@ class Patch:
         self.regions = np.array([t.region for t in self.tags], np.int32)
 
     def _add(self, tag):
+        tag = replace(
+            tag,
+            dermal_blood=self.dermal_blood,
+            saturation=self.vessel_so2 if tag.name == "blood" else self.dermal_so2,
+            melanin_exponent=self.melanin_exponent,
+        )
         if len(self.tags) >= 65535:
             raise ValueError("Too many material labels")
         self.tags.append(tag)
@@ -327,6 +365,7 @@ class Patch:
             [m.at(nm) for m in self.tags],
             index=self.index,
             regions=self.regions,
+            extension=self.extension,
             device=device,
             aggregate_xy=aggregate_xy,
             counts_z=counts_z,

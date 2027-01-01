@@ -206,7 +206,7 @@ class Evidence(TestCase):
             self.assertEqual({x["coefficient_m"] for x in data}, {mu})
             column = [x["epidermis_mm"] * x["fraction"] for x in data]
             np.testing.assert_allclose(column, column[0], atol=1e-8)
-        groups = record("spectrum")["groups"]
+        groups = record("spectrum-initial")["groups"]
         self.assertEqual([m["spectra"] for m in groups], [1193, 1068, 250])
         self.assertTrue(all(m["largest_error_nm"] == 694 for m in groups))
         self.assertGreater(groups[1]["mean_abs_error"], 0.13)
