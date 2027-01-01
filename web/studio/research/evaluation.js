@@ -59,10 +59,14 @@ const ordered = (v) => {
   return say ? say(v) : String(v.order ?? "–");
 };
 const outcome = (e) => (e.success ? "good" : e.harm ? "harm" : "rest");
+// A sealed round keeps its verdicts. What should have been said stands beside them.
+const corrected = (e) =>
+  e.corrected ? L("고친 판정: ", "Corrected: ") + task.verdict(e.corrected) : "";
 const glyph = {
   good: `<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5"/></svg>`,
   harm: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>`,
   rest: `<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4"/></svg>`,
+  late: `<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="3"/></svg>`,
 };
 const outcomes = {
   good: L("성공", "Success"),
@@ -146,9 +150,12 @@ function drawMatrix() {
   // With many patients these columns stay in view at the right side of the table.
   const totals = board.standings ? 4 : 3;
   const total = (i) => `total r${totals - 1 - i}${i ? "" : " group"}`;
+  const signs = Object.entries(outcomes);
+  if (board.episodes.some((e) => e.corrected))
+    signs.push(["late", L("뒤에 고친 판정", "Corrected later")]);
   $("matrix").innerHTML = `
   <div class="matrixHead row"><h2>${L("정책과 숨은 조건", "Policies and hidden cases")}</h2>
-   <div class="legend row">${Object.entries(outcomes)
+   <div class="legend row">${signs
      .map(([key, text]) => `<span class="sign ${key}">${glyph[key]}</span><span>${text}</span>`)
      .join("")}</div></div>
   <div class="tableWrap" tabindex="0" role="region" aria-label="${L("정책과 숨은 조건", "Policies and hidden cases")}"><table>
@@ -177,7 +184,7 @@ function drawMatrix() {
              return `<td class="cell${sep(i)}" ${left ? `title="${why}"` : ""}>${left ? "–" : ""}</td>`;
            }
            const o = outcome(e);
-           return `<td class="cell${sep(i)}"><button class="sign ${o}" data-cell="${c}/${p}" ${e.here ? "" : "data-away"}>${glyph[o]}</button></td>`;
+           return `<td class="cell${sep(i)}"><button class="sign ${o} ${e.corrected ? "late" : ""}" data-cell="${c}/${p}" ${e.here ? "" : "data-away"}>${glyph[o]}</button></td>`;
          })
          .join("")}${sums.map((v, i) => `<td class="${total(i)}">${v}</td>`).join("")}${rules()
          .map(([r], i) => {
@@ -190,7 +197,15 @@ function drawMatrix() {
   all("[data-cell]").forEach((el) => {
     const [c, p] = el.dataset.cell.split("/"),
       e = line(c, p);
-    const label = `${named(p)} · ${outcomes[outcome(e)]} · ${task.verdict(e)} · ${fmt(e.time_s, 1)} s`;
+    const label = [
+      named(p),
+      outcomes[outcome(e)],
+      task.verdict(e),
+      `${fmt(e.time_s, 1)} s`,
+      corrected(e),
+    ]
+      .filter(Boolean)
+      .join(" · ");
     el.title =
       label +
       (e.here ? "" : L("\n이 컴퓨터에 영상 기록이 없습니다.", "\nNo recording on this computer."));
@@ -243,7 +258,7 @@ async function choose(c, picks = {}, at = null) {
     $("eye-" + x).classList.toggle("vacant", !shown[x]);
     $("verdict-" + x).className = "verdict " + (e ? outcome(e) : "");
     $("verdict-" + x).innerHTML = e
-      ? `<span class="sign ${outcome(e)}">${glyph[outcome(e)]}</span>${html(task.verdict(e))}`
+      ? `<span class="sign ${outcome(e)}">${glyph[outcome(e)]}</span><span>${html(task.verdict(e))}<small>${html(corrected(e))}</small></span>`
       : "";
     $("blank-" + x).textContent = !e
       ? L("비교할 정책을 고르세요.", "Choose a policy to compare.")

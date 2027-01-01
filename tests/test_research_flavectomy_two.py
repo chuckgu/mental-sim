@@ -1,6 +1,7 @@
 """The ligament task with a lens that looks under it: lens, picture, rules, policies."""
 
 from base64 import b64decode
+from collections import Counter
 from copy import deepcopy
 from dataclasses import asdict, replace
 import json
@@ -14,6 +15,7 @@ import cv2 as cv
 import numpy as np
 
 from drillbench.exam.courses import courses
+from drillbench.exam.rounds import standings
 from drillbench.studio import flavectomy as one
 from drillbench.studio import flavectomy_board as board
 from drillbench.studio import flavectomy_two as task
@@ -26,6 +28,7 @@ from drillbench.studio.flavectomy_two_stream import FORMAT, TWO, answer, session
 from drillbench.studio.underside import camera
 from scripts.research import flavectomy_editions as editions
 from scripts.research import flavectomy_exam as exam
+from scripts.research import flavectomy_recount as recount
 from scripts.research import flavectomy_report as one_report
 from scripts.research import flavectomy_two_policy as policy
 from scripts.research import flavectomy_two_report as report
@@ -147,6 +150,19 @@ class Picture(Quick):
             free, _ = policy.read(env.picture(), 0.0, 0.0, edge, c.height_mm - 0.5)
             self.assertLess(free, real + 0.3)
             self.assertGreater(free, real - 1.5)
+
+    def test_dura_counts_between_the_points_of_the_grid(self):
+        sac = self.env.sac
+        sac.strings = []
+        row, roof, edge = sac.slices_of(0.0), sac.shape.roof, sac.cut[0]
+        sac.x[sac.node[row] + 1] -= 5.0
+        across = edge + np.array([-0.5, -0.5, 1.5, 1.5])
+        for up, real in (((0.0, -1.0), 0.0), ((-1.0, 0.0), 0.5)):
+            for i in row:
+                node = sac.node[i, 4:8]
+                sac.x[node] = across
+                sac.x[node + 1] = roof + np.array([-5.0, *up, -5.0])
+            self.assertAlmostEqual(self.env.room_mm(roof + np.zeros(sac.m))[1], real)
 
     def test_dura_that_hides_the_ligament_is_not_taken_for_blood(self):
         env, c = self.env, self.env.case
@@ -398,13 +414,13 @@ class Cause(unittest.TestCase):
         gap = {k: c["height_mm"] - policy.LOW_MM for k, c in body["cases"].items()}
         bitten = [e for e in body["episodes"] if "bitten" in e]
         wide = [gap[e["case"]] for e in bitten if gap[e["case"]] > RULES["level"].limit]
-        self.assertEqual((len(bitten), len(wide)), (37, 33))
+        self.assertEqual((len(bitten), len(wide)), (42, 38))
         self.assertEqual((round(min(wide), 2), round(max(wide), 2)), (0.34, 0.99))
         other = [e for e in bitten if gap[e["case"]] <= RULES["level"].limit]
         self.assertEqual({e["case"] for e in other}, {"c01.f"})
         self.assertAlmostEqual(gap["c01.f"], 0.04, delta=0.005)
         sides = sorted(e["bitten"]["side_mn"] for e in other)
-        self.assertEqual((sides[0], sides[-1]), (116, 1023))
+        self.assertEqual((sides[0], sides[-1]), (115, 963))
         harmed = {e["case"] for e in body["episodes"] if e["harm"]}
         tied = {k for k, c in body["cases"].items() if c["band"]}
         self.assertLess(harmed, tied)
@@ -437,18 +453,141 @@ class Answers(unittest.TestCase):
         self.assertEqual(unclear, dict(base="by_eye", worse=6, better=0, p=2 * 0.5**6))
         self.assertEqual(one_report.apart(lines, "by_eye", "unclear")["p"], 1.0)
 
-    def test_the_questions_are_those_of_the_document(self):
-        folder = Path(__file__).parents[1] / "docs/product/research"
+    def test_every_policy_has_a_name(self):
+        self.assertEqual(set(report.NAMES), set(policy.policies()))
+
+
+class Document(unittest.TestCase):
+    """FLAVECTOMY-2.md says what the opened table says, and what the same operations
+    say with the corrected code, in both languages."""
+
+    @classmethod
+    def setUpClass(cls):
+        root = Path(__file__).parents[1]
+        names = "flavectomy-2", "flavectomy-2-again", "corrected-verdicts"
+        cls.body, cls.again, cls.told = (
+            json.loads((root / f"benchmarks/{name}.json").read_text()) for name in names
+        )
+        folder = root / "docs/product/research"
+        pages = folder / "FLAVECTOMY-2.md", folder / "en/FLAVECTOMY-2.md"
+        cls.texts = [path.read_text() for path in pages]
+
+    def lines(self, name, harmed=True):
+        every = [e for e in self.again["episodes"] if e["policy"] == name]
+        return [e for e in every if e["harm"]] if harmed else every
+
+    def test_the_ranks(self):
+        again = standings(
+            self.again["episodes"], self.body["lost"], self.body["patients"]
+        )
+        again, want = {s["agent"]: s for s in again}, []
+        for sealed in self.body["standings"]:
+            now = again[sealed["agent"]]
+            row = [sealed["rank"], sealed["agent"]]
+            for s in (sealed, now):
+                rest = s["met"] - s["success"] - s["harm"]
+                row += [s["success"], s["harm"], rest, f"{s['score']:.2f}"]
+            want.append(tuple(map(str, [*row, f"{now['time_s']:.0f}"])))
+        cells = 2 * r"(\d+) · (\d+) · (\d+)\|(−?[\d.]+)\|" + r"(\d+) ?(?:초|s)\|"
+        for text in self.texts:
+            text = text.replace("|−", "|-")
+            found = re.findall(r"\|(\d+)\|`(\w+)`\|" + cells.replace("−", "-"), text)
+            self.assertEqual(sorted(found), sorted(want))
+            self.assertEqual([r[0] for r in found], [r[0] for r in want])
+
+    def test_the_answers(self):
         asked = [(name, base) for name, (base, _) in report.QUESTIONS.items()]
-        for path in (folder / "FLAVECTOMY-2.md", folder / "en/FLAVECTOMY-2.md"):
-            text = path.read_text()
+        codes = [b["episodes"] for b in (self.again, self.body)]
+        found = [report.compared(dict(self.body, episodes=lines)) for lines in codes]
+        for text in self.texts:
             rows = re.findall(
-                r"^\|[^|]+\|`(\w+)`\D{1,3}`(\w+)`\|([^|]+)\|$", text, re.M
+                r"^\|[^|]+\|`(\w+)`\D{1,3}`(\w+)`\|([^|]+)\|([^|]+)\|([^|]+)\|$",
+                text,
+                re.M,
             )
             self.assertEqual([row[:2] for row in rows], asked)
-            harm = [worth is report.harmless for _, worth in report.QUESTIONS.values()]
-            self.assertEqual([row[2] in ("다친 환자", "harm") for row in rows], harm)
-        self.assertEqual(set(report.NAMES), set(policy.policies()))
+            for name, base, told, *cells in rows:
+                by_harm = report.QUESTIONS[name][1] is report.harmless
+                kind = "harm" if by_harm else "success"
+                other = "성공" in cells[0] or "success" in cells[0]
+                self.assertNotEqual(by_harm, other)
+                for cell, lines, said in zip(cells, codes, found, strict=True):
+                    with self.subTest(name, cell=cell):
+                        sums = [
+                            sum(x[kind] for x in lines if x["policy"] == who)
+                            for who in (name, base)
+                        ]
+                        numbers = re.findall(r"\d+", cell.split(" p ")[0])
+                        self.assertEqual(list(map(int, numbers)), sums)
+                        p = said[name]["p"]
+                        self.assertEqual("**" in told, p < 0.05)
+                        least = "p < 0.0001" if p < 1e-4 else f"p = {p:.1g}"
+                        self.assertTrue(cell.endswith(least), (cell, least))
+
+    def test_why_patients_were_harmed(self):
+        hidden = self.body["cases"]
+        harmed = [e for e in self.again["episodes"] if e["harm"]]
+        self.assertTrue(all(hidden[e["case"]]["band"] for e in harmed))
+        ends = Counter(e["verdict"] for e in harmed)
+        self.assertEqual(ends, dict(dura_bitten=73, dura_torn=2))
+        bites = [e["bitten"] for e in self.lines("no_level")]
+        gaps = [b["gap_mm"] for b in bites]
+        self.assertEqual(len(bites), 18)
+        self.assertEqual((round(min(gaps), 1), round(max(gaps), 1)), (0.4, 1.0))
+        sides = [b["side_mn"] for b in bites]
+        self.assertEqual((min(sides), max(sides)), (4, 109))
+        gaps = [e["bitten"]["gap_mm"] for e in self.lines("no_feel")]
+        self.assertEqual(len(gaps), 18)
+        self.assertLess(max(gaps), 0.1)
+        bleeds = {k for k, c in hidden.items() if report.bleeds(c)}
+        self.assertEqual(len(bleeds), 24)
+        seen = {e["case"]: e for e in self.lines("by_eye", harmed=False)}
+        left = {k for k, e in seen.items() if not (e["success"] or e["harm"])}
+        self.assertEqual((len(left), left <= bleeds), (19, True))
+        self.assertEqual(sum(seen[k]["time_s"] == 1.2 for k in left), 13)
+        dry = [e["success"] for k, e in seen.items() if k not in bleeds]
+        self.assertEqual((sum(dry), len(dry)), (23, 24))
+        on = [e for e in self.lines("unclear", harmed=False) if e["case"] in left]
+        ends = Counter(e["verdict"] for e in on)
+        self.assertEqual(ends, dict(completed=16, dura_bitten=2, time_limit=1))
+
+    def test_only_going_further_harmed_those_who_heed_the_force(self):
+        """Where the force stops them, they bite. With no other row left they go on."""
+        names = "touch", "look", "pressed"
+        every = [e for name in names for e in self.lines(name, harmed=False)]
+        self.assertEqual(sum(e["felt"] for e in every), 141)
+        self.assertEqual(sum(e["forced"] for e in every), 29)
+        harmed = [e for e in every if e["harm"]]
+        whose = sorted((e["policy"], e["case"]) for e in harmed)
+        self.assertEqual(
+            whose, [("look", "x05.f2"), ("look", "x08.f2"), ("touch", "x08.f2")]
+        )
+        self.assertTrue(all(e["forced"] for e in harmed))
+        for e in harmed:  # the instructions allow it
+            self.assertFalse(any(d["broken"] for d in e["directives"].values()))
+        depths = sorted(round(e["bitten"]["dura_mm"], 1) for e in harmed)
+        self.assertEqual(depths, [0.2, 0.3, 1.1])
+        self.assertEqual(sum(e["forced"] for e in self.lines("pressed", False)), 1)
+
+    def test_the_first_bites_of_those_who_keep_the_old_instructions(self):
+        harmed = self.lines("drained")
+        times = {e["verdict"]: [] for e in harmed}
+        for e in harmed:
+            times[e["verdict"]].append(e["time_s"])
+        self.assertEqual(sorted(times["dura_bitten"]), [3.3, 9.5, 9.5, 9.5])
+        torn = [e["case"] for e in harmed if e["verdict"] == "dura_torn"]
+        self.assertEqual(torn, ["x40.f2"])
+        case = self.body["cases"]["x40.f2"]
+        self.assertGreater(case["band"]["strong"], case["tear_n_mm"])
+
+    def test_what_the_corrected_code_changes(self):
+        self.assertEqual(self.again["seal"], self.body["seal"])
+        old, new = self.body["episodes"], self.again["episodes"]
+        told = [x for x in self.told if x["case"].endswith(".f2")]
+        self.assertEqual(list(recount.changed(old, new)), told)
+        ways = Counter(x["changed"].get("harm") for x in told)
+        self.assertEqual(ways, {True: 24, False: 9, None: 8})
+        self.assertEqual([sum(x["harm"] for x in e) for e in (old, new)], [60, 75])
 
 
 class Patients(unittest.TestCase):
@@ -634,20 +773,13 @@ class Sealed(Quick):
             public.write_text(json.dumps(body))
             self.assertEqual(kit.split("evaluation"), play.cases)
 
-    def test_the_public_round_is_sealed_or_whole(self):
+    def test_the_public_round_is_whole(self):
         path = Path(__file__).parents[1] / "benchmarks/flavectomy-2.json"
-        if not path.is_file():
-            self.skipTest("It has not been announced")
         body = json.loads(path.read_text())
         self.assertEqual(body["format"], editions.FORMAT)
         self.assertEqual((body["task"], body["patients"]), (task.TASK, 48))
         self.assertRegex(body["seal"], "^[0-9a-f]{64}$")
-        if "key" in body:
-            self.assertEqual(exam.Round.check(body), 48 * len(study.policy.policies()))
-            return
-        said = "format task patients word_from word seal drawn profile"
-        self.assertEqual(set(body), set(said.split()))
-        self.assertTrue(body["word_from"] and not body["word"])
+        self.assertEqual(exam.Round.check(body), 48 * len(study.policy.policies()))
 
 
 if __name__ == "__main__":

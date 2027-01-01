@@ -13,7 +13,9 @@ from drillbench.studio import flavectomy as task
 from drillbench.studio.flavectomy import PLAN, Case, Command, Flavectomy, Report
 from drillbench.studio.flavectomy_film import Film, pack, still
 from drillbench.studio.flavectomy_rules import RULES, bites, measure
-from drillbench.studio.flavum_view import DURA, LIGAMENT, STEEL
+from drillbench.studio.flavum_view import DURA, LIGAMENT, STEEL, Mesh
+from drillbench.studio.flavum_view import _hang as hang
+from drillbench.studio.rongeur import ROUGH
 from scripts.research import flavectomy_policy as policy
 from scripts.research import flavectomy_report as report
 from scripts.research import flavectomy_study as study
@@ -161,14 +163,24 @@ class Picture(Quick):
         sac.at = 0.0, 1.0, sac.shape.roof - 0.5
         sac.cut[:] = -2.0
         row = sac.slices_of(0.0)
-        fold = sac.node[row][:, [-1, 0, 1]] + 1
-        sac.x[fold] = sac.shape.roof - 0.1  # on the footplate
+        sac.x[sac.node + 1] -= 3.0
+        fold = sac.node[row][:, [-1, 0, 1]]  # drawn up, and onto the footplate
+        sac.x[fold], sac.x[fold + 1] = (0.4, 1.0, 0.1), sac.shape.roof - 0.1
         self.assertGreater(sac.jaws().max(), 5 * task.BITTEN_MM)
         self.assertEqual(view.shown(sac), 0.0)
         sac.cut[: row.min()] = 9.0
         side = view.shown(sac)
         sac.cut[:] = 9.0
         self.assertLess(side, 0.3 * view.shown(sac))
+
+    def test_the_band_hangs_from_the_ligament_that_a_fold_lifts(self):
+        sac, mesh = self.env.sac, Mesh()
+        i, _ = sac.hooked()[0]
+        sac.x[sac.node[i, :3] + 1] = sac.shape.roof + 0.2
+        up = sac.rise[i]
+        self.assertGreater(up, 0.1)
+        hang(mesh, sac)
+        self.assertAlmostEqual(mesh.at[0][0, 1], sac.shape.roof + up)
 
 
 class Replay(Quick):
@@ -223,6 +235,27 @@ class Referee(Quick):
             env.step(Command(close=True))
         self.assertEqual(env.result()["verdict"], "dura_bitten")
         self.assertEqual(env.trace[-1]["bite_mm"], 0.3)
+
+    def test_the_weaker_of_band_and_dura_gives_way(self):
+        for tear, strong, end in ((0.02, 0.01, None), (0.01, 0.02, "dura_torn")):
+            env = deepcopy(self.env)
+            band = replace(env.case.band, long_mm=0.2, strong=strong)
+            env.case = replace(env.case, tear_n_mm=tear, band=band)
+            env.sac.strings = [(i, band) for i, _ in env.sac.strings]
+            env.step(Command())
+            self.assertEqual(env.end, end)
+            self.assertEqual("bands_broken" in env.trace[-1], end is None)
+
+    def test_the_record_tells_when_the_sac_was_not_at_rest(self):
+        env, kind = self.env, type(self.env.sac)
+        env.step(Command())
+        self.assertFalse({"restless", "crossed"} & set(env.trace[-1]))
+        with mock.patch.object(kind, "creep", lambda *_: False):
+            with mock.patch.object(kind, "crossed", np.array([4, 5])):
+                env.sac.left = 1.5 * ROUGH
+                env.step(Command())
+        row = env.trace[-1]
+        self.assertEqual((row["restless"], row["crossed"]), (1.5, [4, 5]))
 
     def test_a_band_that_holds_more_than_the_dura_tears_it(self):
         env = self.env

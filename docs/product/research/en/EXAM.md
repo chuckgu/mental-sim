@@ -89,8 +89,14 @@ Before opening the round we found four places where the sealed grading code was 
 
 ## Round 2
 
-[Round 2](../../../../benchmarks/flavectomy-2.json) will put ten policies of this repository in front of 48 new patients of [version 2 of the ligament task](FLAVECTOMY-2.md). The seal was published at 19:00 KST on 2027-01-01. Together with the key, drand round 6778916, due at 19:15, decides who the patients are. The policies, the seven questions and what counts as an answer were fixed with the seal and stay as they are.
+[Round 2](../../../../benchmarks/flavectomy-2.json) put ten policies of this repository in front of 48 new patients of [version 2 of the ligament task](FLAVECTOMY-2.md) on 2027-01-01. We sealed the key at 19:00 KST, mixed in drand round 6778916 at 19:15 and finished at 21:16. The policies, the seven questions and what counts as an answer were fixed with the seal.
+
+`look` and `pressed` completed all 48 and share the first rank. `touch` harmed one and came third. `no_level`, which trusts the planned height, harmed 13 and came eighth. `plan` harmed 24 and came last. [All ranks and the seven answers](FLAVECTOMY-2.md#the-sealed-round) are on the page of the task.
+
+**After opening we found errors in the calculation of ligament and dura.** The first showed up in one patient that had ended strangely. Another AI, which had not written the code, found more. [What was wrong](FLAVECTOMY-2.md#errors-found-afterwards) is on the page of the task. With the corrected code 41 of the 480 operations end differently. 75 patients are harmed in place of 60, and `pressed` alone comes first. None of the seven answers changes.
+
+The ranking keeps the verdicts of the sealed code. The [corrected verdicts](../../../../benchmarks/corrected-verdicts.json) stand in a file of their own, and the replay page and the first page count with them. The sealed code is in commit `79179a0`. With it we computed 16 operations of all ten policies again from the start, and all came out bit for bit the same.
 
 ## Limits of the commitment
 
-After opening, anyone can verify that the released key matches the earlier commitment. A round may also mix in a future public draw that its notice names, as round 1 did. Neither measure prevents coaching, an entrant using multiple names or a host leaking cases. Publish host policies before the round. Retire opened cases and use fresh ones for any policy revised after seeing results.
+After opening, anyone can verify that the released key matches the earlier commitment. A round may also mix in a future public draw that its notice names, as both rounds did. Neither measure prevents coaching, an entrant using multiple names or a host leaking cases. Publish host policies before the round. Retire opened cases and use fresh ones for any policy revised after seeing results.

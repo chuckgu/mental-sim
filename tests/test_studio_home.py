@@ -83,9 +83,10 @@ class List(unittest.TestCase):
             self.assertEqual(list(first), ["l4-laminotomy"])
             result = first["l4-laminotomy"]
             self.assertEqual(result["set"], "exam-4")
-            self.assertEqual(
-                result["standings"], json.loads(exam.read_text())["standings"]
-            )
+            sealed = [
+                {k: r[k] for k in r if k != "corrected"} for r in result["standings"]
+            ]
+            self.assertEqual(sealed, json.loads(exam.read_text())["standings"])
             self.assertEqual(
                 set(result), {"task", "set", "standings", "drawn", "patients"}
             )
@@ -118,6 +119,24 @@ class List(unittest.TestCase):
                 published[kind].write_text(json.dumps(dict(opened, **change)))
             self.assertEqual(latest(published), second)
             self.assertEqual(latest(dict(reversed(published.items()))), second)
+
+    def test_a_corrected_verdict_is_counted_beside_the_sealed_ones(self):
+        """In the first round six bleeds that `force` missed were not seen as harm."""
+        rows = latest(SETS)["l4-laminotomy"]["standings"]
+        changed = {r["agent"]: r["corrected"] for r in rows if "corrected" in r}
+        self.assertEqual(changed, dict(force=dict(success=1, harm=25)))
+        sealed = next(r for r in rows if r["agent"] == "force")
+        self.assertEqual((sealed["success"], sealed["harm"]), (1, 19))
+
+    def test_what_two_policies_did_alike_is_corrected_for_each_of_them(self):
+        """`touch` and `no_nibble` treated patient x17 alike. Only one of them ends
+        otherwise in the corrected code."""
+        again = json.loads((ROOT / "benchmarks/flavectomy-2-again.json").read_text())
+        for r in latest(SETS)["l4-flavectomy"]["standings"]:
+            mine = [x for x in again["episodes"] if x["policy"] == r["agent"]]
+            right = {k: sum(x[k] for x in mine) for k in ("success", "harm")}
+            told = r.get("corrected", {k: r[k] for k in right})
+            self.assertEqual(told, right, r["agent"])
 
     def test_the_same_registered_file_can_change_from_notice_to_ranked_results(self):
         with TemporaryDirectory() as name:

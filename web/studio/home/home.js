@@ -19,7 +19,7 @@ $("language").onclick = () => {
 // Only compare the policies in a single published round, on the same patients.
 function summary({ standings, patients }) {
   const complete = standings.filter((r) => r.rank != null);
-  const harms = complete.map((r) => r.harm);
+  const harms = complete.map((r) => (r.corrected ?? r).harm);
   const low = Math.min(...harms),
     high = Math.max(...harms);
   const range = low === high ? low : `${low}–${high}`;
@@ -32,16 +32,20 @@ function summary({ standings, patients }) {
   <span>${policies}</span>${n ? `<strong>${L(`다친 환자 ${range}명`, `${range} harmed`)}</strong>` : ""}</span>`;
 }
 
+// The leaderboard keeps the verdicts of the sealed code. Here they count as corrected.
 function result(row, n) {
-  const { harm, success, met, lost } = row;
+  const { met, lost } = row;
+  const { harm, success } = row.corrected ?? row;
   const rest = met - success - harm;
   const cut = lost ? L(` (중단 ${lost}명 포함)`, ` (incl. ${lost} interrupted)`) : "";
   const counts =
-    L(`성공 ${success}명 · 나머지 ${rest}명`, `Success ${success} · Other ${rest}`) + cut;
+    L(`성공 ${success}명 · 나머지 ${rest}명`, `Success ${success} · Other ${rest}`) +
+    cut +
+    (row.corrected ? L(" · 뒤에 고친 판정", " · Corrected later") : "");
   const score =
     row.rank == null
       ? L(`진행 ${met}/${n}명`, `${met}/${n} seen`)
-      : `${L("점수", "Score")} <b>${fmt(row.score, 2).replace("-", "−")}</b>`;
+      : `${L("점수", "Score")} <b>${fmt((success - harm) / n, 2).replace("-", "−")}</b>`;
   const main = `<span class="measures"><span class="injury${harm ? " flagged" : ""}">${L("다친 환자", "Patients harmed")} <strong>${harm}/${met}</strong>${L("명", "")}</span>
   <span class="points">${score}</span></span>`;
   return { main, more: `<span class="outcomes">${counts}</span>` };

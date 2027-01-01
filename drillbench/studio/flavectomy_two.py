@@ -17,6 +17,7 @@ import numpy as np
 from . import flavectomy as one
 from .flavectomy import CHAMBER_ML, DIM_MM, DT, GLOW, PLAN, Flavectomy
 from .flavum_view import AWAY_MM
+from .rongeur import part
 from .underside import SIZE, Underside
 
 TASK = "l4-flavectomy/2"
@@ -118,10 +119,12 @@ class FlavectomyTwo(Flavectomy):
         hooks = {i: b.x_mm for i, b in sac.hooked()}
         for row in PLAN.rows_mm:
             i = sac.slices_of(row)
-            wall = sac.wall[i]
-            on = wall[..., 1] > under[i][:, None] - TOUCH_MM
-            right = wall[..., 0] > sac.cut[i][:, None]
-            first = [wall[..., 0][on & right].min(initial=np.inf)]
+            a = sac.wall[i][..., :2]
+            b = np.roll(a, -1, axis=1)
+            edge, low = sac.cut[i][:, None], under[i][:, None] - TOUCH_MM
+            there = part(a, b, (0, edge, 1), (1, low, 1))
+            ends = [a[..., 0] + t * (b - a)[..., 0] for t in there]
+            first = [np.minimum(*ends)[there[1] > there[0]].min(initial=np.inf)]
             first += [hooks[k] for k in i if k in hooks]
             out.append(float(min(first) - sac.cut[i].min()))
         return [round(v, 2) if v < 99 else None for v in out]

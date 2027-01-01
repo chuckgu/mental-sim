@@ -14,7 +14,6 @@ from functools import cached_property, lru_cache
 import math
 
 import numpy as np
-from scipy.linalg.blas import dsbmv
 from scipy.linalg.lapack import dpbtrf, spbtrf, spbtrs
 
 from .dura_fibers import G0
@@ -25,8 +24,23 @@ FIRM = 0.36  # N/mm3, pressure for each mm that two surfaces sink into each othe
 BALANCE = 1.0e-6  # N left over at a node. The water puts about 5e-4 on it.
 SINK = 1.0e-5  # N/mm, weight of a root in the liquid, see `sac.py`
 FLOAT = 1.0e-8  # N/mm, holds the roots that nothing touches
+SKIN = 0.01  # mm over which contact begins, on both sides of the surface
 STRIDE = 0.08  # mm at a time, less than half a wall: two never pass each other
-ROUGH = 3.0e-3  # of what is left of a step when it is taken
+ROLL = 4  # such strides for a root, which is that much thicker
+ROUGH = 0.03  # of a step is still wrong when it is taken
+
+
+def press(gap, stiff):
+    """Energy, force and stiffness of two surfaces this far apart, as in `tube.cpp`."""
+    d = np.maximum(SKIN - gap, 0.0)
+    deep = gap <= -SKIN
+    return (
+        np.where(
+            deep, stiff * (gap * gap / 2 + SKIN**2 / 6), stiff * d**3 / (12 * SKIN)
+        ),
+        np.where(deep, stiff * gap, -stiff * d * d / (4 * SKIN)),
+        np.where(deep, stiff, stiff * d / (2 * SKIN)),
+    )
 
 
 @dataclass(frozen=True)
@@ -77,15 +91,20 @@ class _Shape(ct.Structure):
         *((k, ct.c_int) for k in ("n", "m", "roots", "size", "band", "far")),
         *((k, ct.c_double) for k in ("rest", "along", "bend", "ring", "line", "shear")),
         *((k, ct.c_double) for k in ("fold", "firm", "soft", "wall", "root", "sink")),
+        ("skin", ct.c_double),
     ]
 
 
 @lru_cache(maxsize=1)
 def _kernel():
-    kernel = library("tube").tube
-    kernel.argtypes = [ct.POINTER(_Shape)] + [ct.c_void_p] * 6
-    kernel.restype = ct.c_double
-    return kernel
+    code = library("tube")
+    code.tube.argtypes = [ct.POINTER(_Shape)] + [ct.c_void_p] * 6
+    code.tube.restype = ct.c_double
+    code.gather.argtypes = [ct.c_void_p] + [ct.c_long] * 3 + [ct.c_void_p] * 4
+    code.gather.restype = ct.c_long
+    code.times.argtypes = [ct.c_long] + [ct.c_void_p] * 5
+    code.times.restype = None
+    return code
 
 
 class Sac3:
@@ -137,9 +156,12 @@ class Sac3:
             self.home[self.node[:, bed] + c] = ring[bed, c]
         self.firm = FIRM  # of everything but the bed and the roots
         self.head_cm, self.drag, self.steps = None, 1e-4, 0
+        self.room = None  # for `_step`, which needs it again and again
         self.enough = np.full_like(self.x, BALANCE)
+        self.stride = np.full_like(self.x, STRIDE)
         for c in range(2):  # the heap of roots rolls on for long and changes little
             self.enough[self.core + c] = 10 * BALANCE
+            self.stride[self.core + c] = ROLL * STRIDE
         self._steady(bed)
 
     def _steady(self, bed):
@@ -207,12 +229,12 @@ class Sac3:
 
     def _plane(self, into, out, push, block):
         """Nodes against a level plane. `into` is negative where one sinks in."""
-        i, j = np.nonzero(into < 0)
-        k, deep = self.firm * self.rest * self.weight[i], into[i, j]
+        i, j = np.nonzero(into < SKIN)
+        e, f, k = press(into[i, j], self.firm * self.rest * self.weight[i])
         at = self.node[i, j] + 1
-        push(at, (out * k * deep)[:, None])
+        push(at, (out * f)[:, None])
         block(at, k[:, None, None])
-        return 0.5 * (k * deep**2).sum()
+        return e.sum()
 
     def _around(self, wall, push, block, tie):
         """What surrounds the sac: here the floor and the ligament."""
@@ -224,11 +246,11 @@ class Sac3:
         s = self.shape
         return _Shape(
             *(self.n, self.m, s.roots, self.size, self.band),
-            int((3 * s.wall_mm + 0.3) / self.rest) + 1,
+            int((s.wall_mm + SKIN) / self.rest) + 1,
             *(self.rest, s.along_mm, 2 * math.pi / self.n / self.rest),
             *(k * s.wall_mm for k in (s.around_mpa, s.along_mpa, s.shear_mpa)),
             s.around_mpa * s.wall_mm**3 / 12,
-            *(self.firm, FIRM, s.wall_mm, s.root_mm, SINK),
+            *(self.firm, FIRM, s.wall_mm, s.root_mm, SINK, SKIN),
         )
 
     def energy(self, x, head_cm, stiffness=False):
@@ -238,7 +260,7 @@ class Sac3:
             k = np.zeros((self.band + 1) * x.size)
         water = self.pressure(head_cm)
         data = self.node, self.weight, water, x, g
-        e = _kernel()(
+        e = _kernel().tube(
             self._constants(),
             *(a.ctypes.data for a in data),
             k.ctypes.data if stiffness else None,
@@ -252,12 +274,14 @@ class Sac3:
             """Forces on the numbers that start at `at`."""
             np.add.at(g, at[:, None] + np.arange(f.shape[1]), f)
 
-        def block(at, v):
-            """And their own derivative."""
+        def block(at, v, to=None):
+            """And their own derivative, or that between them and an earlier place."""
             if stiffness:
+                to = at if to is None else to
                 for a in range(v.shape[1]):
-                    for b in range(a + 1):
-                        np.add.at(k, (at + b) * (self.band + 1) + a - b, v[:, a, b])
+                    for b in range(v.shape[1] if to is not at else a + 1):
+                        i = (to + b) * (self.band + 1) + at + a - to - b
+                        np.add.at(k, i, v[:, a, b])
 
         def tie(at, h, s):
             """`s` times the square of this row, on numbers of one slice."""
@@ -276,30 +300,44 @@ class Sac3:
     def creep(self, head_cm, most, rough=1.0):
         """At most this many steps downhill. True once everything is in balance.
 
-        `rough` is how many times as much as at rest may be left over.
+        `rough` is how many times as much as at rest may be left over. A step that leads
+        uphill is shortened along its own line.
         """
         x, drag = self.x, self.drag
         e, g, k = self.energy(x, head_cm, True)
-        for _ in range(most):
-            if (np.abs(g) < rough * self.enough).all():
-                break
-            while True:
-                step = self._step(k, g, drag)
-                if step is None:
-                    drag *= 4
-                    continue
-                far = np.abs(step).max() / STRIDE
-                if far > 1:
-                    drag *= 1.5 * far if far < 8 else 12
-                    continue
-                new = self.energy(x + step, head_cm, True)
-                if new[0] <= e + 1e-4 * (g @ step) or far < 1e-6:
-                    break
+        enough, left = rough * self.enough, most
+        while left and not (np.abs(g) < enough).all():
+            if not drag < 1e9:
+                raise RuntimeError("The sac finds no way down")
+            step = self._step(k, g, drag)
+            if step is None:
                 drag *= 4
-            x, (e, g, k) = x + step, new
-            self.steps += 1
-            # The more drag the shorter the step: aim at two thirds of the longest.
-            drag = max(drag * min(max(1.5 * far, 0.2), 1.5), FLOAT)
+                continue
+            far = np.abs(step / self.stride).max()
+            if far > 4:  # with so little drag not even its direction is right
+                drag *= min(1.5 * far, 12)
+                continue
+            size, slope = min(1.0, 1.0 / far), g @ step
+            for tries in range(5):
+                new = self.energy(x + size * step, head_cm, True)
+                if new[0] <= e + 1e-4 * size * slope or size * far < 1e-6:
+                    break
+                bend = (new[1] @ step - slope) / size
+                best = -slope / bend if bend > 0 else 0.0  # of the parabola
+                size *= min(max(best / size, 0.1), 0.6)
+            else:
+                drag *= 8
+                continue
+            x, (e, g, k), left = x + size * step, new, left - 1
+            # The more drag the shorter the step: aim at the longest that is right.
+            if far > 1:
+                drag *= far
+            elif size < 0.3:
+                drag *= 2
+            elif not tries:
+                drag *= 0.5
+            drag = max(drag, FLOAT)
+        self.steps += most - left
         self.x, self.drag, self.head_cm, self.tangent = x, drag, head_cm, k
         self.left = float(np.abs(g / self.enough).max())  # one at balance
         return self.left < rough
@@ -322,11 +360,24 @@ class Sac3:
         time, and lacks the ties between slices two apart. Conjugate gradients with the
         whole matrix make up for both in a few rounds.
         """
-        a = k.reshape(self.band + 1, -1, order="F").copy(order="F")
-        a[0] += drag + self.own
-        c, bad = spbtrf(np.asarray(a, np.float32), lower=1, overwrite_ab=1)
+        n, wide = g.size, self.band + 1
+        most, count = 0, 48 * n  # a guess at how many entries there are
+        while count > most:
+            if self.room is None or len(self.room[-1]) < count:
+                self.room = (
+                    np.zeros((wide, n), np.float32, order="F"),
+                    *(np.zeros(count, np.int32) for _ in range(2)),
+                    np.zeros(count),
+                )
+            most = len(self.room[-1])
+            at = [v.ctypes.data for v in self.room]
+            count = _kernel().gather(k.ctypes.data, n, wide, most, *at)
+        single = self.room[0]
+        single[0] += (drag + self.own).astype(np.float32)
+        c, bad = spbtrf(single, lower=1, overwrite_ab=1)
         if bad:
             return None
+        own = drag + self.own
 
         def solve(r):
             return spbtrs(c, r.astype(np.float32), lower=1)[0].ravel().astype(float)
@@ -336,7 +387,8 @@ class Sac3:
         p, size = z, r @ z
         enough = ROUGH**2 * size
         while size > enough:
-            kp = dsbmv(self.band, 1.0, a, p, lower=1) + self._tie(p)
+            kp = own * p + self._tie(p)
+            _kernel().times(count, *at[1:], p.ctypes.data, kp.ctypes.data)
             curve = p @ kp
             if curve <= 0:
                 return None
@@ -381,6 +433,16 @@ class Sac3:
         y = a[..., 1] + (at - a[..., 0]) / run * (b[..., 1] - a[..., 1])
         top = np.where(meets, y, -1.0).max(1) + self.shape.wall_mm / 2
         return self.shape.roof - np.maximum(top, 0.0)
+
+    @property
+    def crossed(self):
+        """Slices in which the wall runs through itself. There must never be any."""
+        a = self.wall[..., :2]
+        d = np.roll(a, -1, axis=1) - a
+        to = a[:, None] - a[:, :, None]  # from the start of every side to every node
+        left = d[:, :, None, 0] * to[..., 1] - d[:, :, None, 1] * to[..., 0]
+        apart = left * np.roll(left, -1, axis=2) < 0  # the ends of one beside the other
+        return np.flatnonzero((apart & apart.transpose(0, 2, 1)).any((1, 2)))
 
     @property
     def crest(self):

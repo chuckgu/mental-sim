@@ -440,7 +440,7 @@ class Sac {
     const v = f.values.subarray(k * f.width, (k + 1) * f.width),
       plane = f.planes[k],
       part = (i) => v.subarray(5 + i * m, 5 + (i + 1) * m);
-    const [cut, rise, held, hangs] = [0, 1, 2, 3].map(part);
+    const [cut, rise, hangs] = [0, 1, 3].map(part);
     const wall = v.subarray(5 + 4 * m, 5 + 4 * m + 3 * m * n),
       core = v.subarray(5 + 4 * m + 3 * m * n);
     // Slices behind the plane, and how far it stands between the last of them and the next.
@@ -458,7 +458,7 @@ class Sac {
     this.drawDura(wall, rings, last, next, mix, level, plane, tip, top);
     this.drawRoots(core, rings, last, next, mix, level, plane);
     this.drawLigament(cut, rise, last, plane, roof, thick);
-    this.drawBand(hangs, held, wall, last, plane, v);
+    this.drawBand(hangs, rise, wall, last, plane, v);
     this.drawBone(roof, thick, plane);
 
     const p = f.punch,
@@ -474,13 +474,13 @@ class Sac {
     this.push.position.set(x, y - p.plate_mm / 2, plane + 0.4);
     this.push.point(...force);
     this.middle = { x: 0.2, y: 0.52 * (roof + thick), z: plane };
-    this.anchors = this.places(wall, core, hangs, held, cut, last, plane);
+    this.anchors = this.places(wall, core, hangs, rise, cut, last, plane);
     this.k = k;
     this.paint();
   }
 
   /** Where the names of the parts stand: on what is seen of them in this moment. */
-  places(wall, core, hangs, held, cut, last, plane) {
+  places(wall, core, hangs, rise, cut, last, plane) {
     const { nodes: n, roots, step_mm: mm, roof_mm: roof, thick_mm: thick, band } = this.film;
     const from = 3 * n * last;
     // The outer side of the sac at the height of the nerve roots, left of the cut.
@@ -499,7 +499,7 @@ class Sac {
       ligament: open < FAR - 2 ? [(Math.max(open, 2) + FAR) / 2, roof + 0.55 * thick, plane] : null,
       roots: [x, y, plane],
       dura: [left + 0.6, 2.5, plane - 4.5],
-      band: hangs[last] ? [band.x_mm + 0.4, roof + mm * held[last] - 0.2, plane] : null,
+      band: hangs[last] ? [band.x_mm + 0.4, roof + mm * rise[last] - 0.2, plane] : null,
     };
   }
 
@@ -674,7 +674,7 @@ class Sac {
   }
 
   /** Every string runs from the ligament round the footplate to the midline of the sac. */
-  drawBand(hangs, held, wall, last, plane, v) {
+  drawBand(hangs, rise, wall, last, plane, v) {
     const { step_mm: mm, z_mm: z, along_mm: step, nodes: n, band, punch: p, roof_mm: roof } = this.film,
       part = this.m.band,
       count = 12;
@@ -683,7 +683,7 @@ class Sac {
       const a = z[i] - step / 2,
         b = Math.min(z[i] + step / 2, plane + 0.03);
       if (!hangs[i] || b <= a + 1e-6) continue;
-      const start = [band.x_mm, roof + mm * held[i]],
+      const start = [band.x_mm, roof + mm * rise[i]],
         end = [mm * wall[3 * n * i], mm * wall[3 * n * i + 1]],
         way = [start, end];
       if (v[0] !== AWAY && Math.abs(z[i] - v[0] * mm) < p.wide_mm / 2) {

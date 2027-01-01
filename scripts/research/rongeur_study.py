@@ -50,7 +50,6 @@ GRIDS = {  # the same sac once more in smaller pieces, whole ones of punch and b
     "along": dict(along_mm=1 / 3),
 }
 STEP_MM = 0.1
-GIVE = 30  # steps for the sac to follow each move of the punch
 BITTEN_MM = 0.2  # of dura in the jaws, as in `punch_study.py`
 LIMITS_MN = 60, 100, 150, 200  # side force at which a robot could stop
 TIP, ACROSS, UP, PULL, DURA = range(5)  # columns of a line
@@ -85,29 +84,32 @@ def rested(state, seed, sac={}, band={}, hold=HOLD_N_MM2):
 
 
 def slide(rest, row, edge, below):
-    """The footplate goes in under an edge here. One line for every 0.1 mm."""
+    """The footplate goes in under an edge here. One line for every 0.1 mm, and how many
+    of them were noted while the sac was not at rest. This band never breaks. Where it
+    draws the dura into the metal the sac may hover, and the punch goes on, as in the
+    task."""
     s = deepcopy(rest)
     s.cut[:] = edge
     s.enter(row, 0.0 if below == PRESSED else below)
     top = s.at[2]
     if below == PRESSED:  # under the edge first, then up
-        s.move(edge + s.punch.rim_mm, top, GIVE)
+        s.move(edge + s.punch.rim_mm, top)
         top += PRESS_N / s.hold[s.slices_of(row)].sum()
-        s.move(s.at[1], top, GIVE)
-    lines = []
+        s.move(s.at[1], top)
+    lines, hovers = [], 0
     for tip in np.arange(s.at[1], s.limit(row) + STEP_MM / 2, STEP_MM):
-        s.move(tip, top, GIVE)
+        hovers += not all([*s.strides(tip, top)])
         across, up = 1e3 * s.load
         line = tip, across, up, 1e3 * s.pull, s.jaws().max()
         lines.append([round(float(v), d) for v, d in zip(line, (1, 1, 1, 1, 2))])
-    return lines
+    return dict(lines=lines) | (dict(hovers=hovers) if hovers else {})
 
 
 def work(job, path):
     name, state, seed, change, rows, edges, heights = job
     s = rested(state, seed, **change)
     runs = [
-        dict(row=row, edge=edge, below=below, lines=slide(s, row, edge, below))
+        dict(row=row, edge=edge, below=below, **slide(s, row, edge, below))
         for row in rows
         for edge in edges
         for below in heights
@@ -277,7 +279,10 @@ def markdown(body):
 def facts(bodies):
     """What the slides say. Those on a finer grid count only for themselves."""
     once = [b for b in bodies if b["name"] not in GRIDS]
-    return dict(table=table(once), spans=spans(bodies), quiet=quiet(once))
+    runs = [r for b in bodies for r in b["runs"]]
+    hovers = [sum(len(r["lines"]) for r in runs), sum(r.get("hovers", 0) for r in runs)]
+    found = dict(table=table(once), spans=spans(bodies), quiet=quiet(once))
+    return found | dict(places_and_hovers=hovers)
 
 
 def read(folder):

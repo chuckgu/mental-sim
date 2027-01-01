@@ -1,5 +1,6 @@
 from http.client import HTTPConnection
 import json
+from operator import itemgetter
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
@@ -7,7 +8,8 @@ import unittest
 from zipfile import ZipFile
 
 from drillbench.studio.catalog import Missing
-from drillbench.studio.evaluation import SETS, SHIPPED, Evaluation, lit, moments
+from drillbench.studio.evaluation import CORRECTED, SETS, SHIPPED, Evaluation
+from drillbench.studio.evaluation import lit, moments
 from drillbench.studio.directives import check
 
 
@@ -334,6 +336,24 @@ class Shipped(unittest.TestCase):
                 self.assertEqual({k: now[k] for k in x}, x)
                 later = now.keys() - x.keys()
                 self.assertTrue(not later or key[0].startswith("x"), later)
+
+    def test_a_wrong_verdict_of_a_sealed_round_has_the_right_one_beside_it(self):
+        found = []
+        with TemporaryDirectory() as name:
+            e = Evaluation(name)
+            for kind in e.sets():
+                sealed = json.loads(SETS[kind].read_text())["episodes"]
+                lines = e.board(kind)["episodes"]
+                for old, x in zip(sealed, lines, strict=True):
+                    self.assertEqual({k: x[k] for k in old}, old)
+                    now = x.get("corrected", old)
+                    self.assertEqual(now.keys(), old.keys())
+                    if changed := {k: v for k, v in now.items() if v != old[k]}:
+                        whose = {k: x[k] for k in ("record", "case", "policy")}
+                        found.append(dict(whose, changed=changed))
+        key = itemgetter("record")
+        published = json.loads(CORRECTED.read_text())
+        self.assertEqual(sorted(found, key=key), sorted(published, key=key))
 
     def test_a_table_can_be_judged_again_from_the_records(self):
         from scripts.research import laminotomy_report as report

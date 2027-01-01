@@ -211,14 +211,14 @@ class EnglishGuide(unittest.TestCase):
             ("laminotomy-3", "careful", "no_release"),
             ("laminotomy-4", "follow", "still"),
             ("round-1", "follow", "go_on"),
+            ("flavectomy-2-again", "touch", "no_level no_feel"),
             ("flavectomy", "careful", "no_stop"),
             ("flavectomy", "plan", "press"),
-            ("flavectomy", "careful", "no_feel"),
             ("laminotomy-2", "careful", "no_clear"),
             ("laminotomy-3", "careful", "no_need no_wash"),
             ("round-1", "follow", "stay"),
             ("round-1", "feel_out", "feel"),
-            ("flavectomy", "careful", "no_nibble"),
+            ("flavectomy-2-again", "touch", "no_nibble"),
         )
         entries = iter(changed + uncertain)
         for source, baseline, omissions in pairs:
@@ -245,10 +245,11 @@ class EnglishGuide(unittest.TestCase):
                     if len(line) == 5
                     else re.search(r"p = ([0-9.]+)\)", line[3])[1]
                 )
-                self.assertEqual(
-                    number,
-                    f"{p:.4f}" if p < 0.001 else f"{p:.3f}".rstrip("0").rstrip("."),
-                )
+                digits = 3 + (p < 1e-3) + (p < 1e-4)
+                want = f"{p:.{digits}f}"
+                if digits == 3:
+                    want = want.rstrip("0").rstrip(".")
+                self.assertEqual(number, want)
         self.assertIsNone(next(entries, None))
 
     def test_ligament_table_agrees_with_the_published_results(self):

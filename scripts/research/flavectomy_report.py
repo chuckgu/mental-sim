@@ -178,9 +178,9 @@ def markdown(body):
         f"경막을 문 {len(bitten)}번 모두, 물기 직전 화면에 보인 경막은 "
         f"{dots:.0f}픽셀을 넘지 않았다.",
     ]
-    for case, (left, right) in body["folds"].items():
-        if left < SURE_MM:
-            ends = f"{left:.1f}~{right:.1f} mm".replace("-", "−")
+    for case, near in body["folds"].items():
+        if near and near[0] < SURE_MM:
+            ends = f"{near[0]:.1f}~{near[1]:.1f} mm".replace("-", "−")
             out.append(f"{case}의 주름은 {ends}")
     return "\n".join(out)
 

@@ -250,9 +250,9 @@ def _round(sac, i, start, end):
 
 def _hang(mesh, sac):
     """The band from the ligament round the footplate to the sac, sagging if slack."""
-    half, held = sac.shape.along_mm / 2, sac.held
+    half, rise = sac.shape.along_mm / 2, sac.rise
     for i, b in sac.hooked():
-        start = np.array([b.x_mm, sac.shape.roof + held[i]])
+        start = np.array([b.x_mm, sac.shape.roof + rise[i]])
         end = sac.wall[i, 0, :2]
         way = np.stack([start, *_round(sac, i, start, end), end])
         reach = np.linalg.norm(np.diff(way, axis=0), axis=1).sum()

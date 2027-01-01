@@ -45,6 +45,8 @@ SETS = {
     "flavectomy-2-practice": None,
     "flavectomy-practice": None,
 }
+# Operations of sealed rounds that the sealed code judged wrongly. See EXAM.md.
+CORRECTED = BASE / "benchmarks/corrected-verdicts.json"
 NAME = re.compile(r"[a-z0-9][a-z0-9._-]{0,39}")
 RADIUS_MM = 1.65
 
@@ -140,6 +142,12 @@ def load(path):
     return _parse(path, path.stat().st_mtime_ns)
 
 
+def corrections():
+    """What was wrong in sealed rounds. Two policies can have done the very same, and
+    that is one record. What they did in the corrected code may still differ."""
+    return {(x["record"], x["policy"]): x["changed"] for x in load(CORRECTED)}
+
+
 def announced(table):
     """Whether this is only the notice of a round. Once it is open, it has the key."""
     return "seal" in table and "key" not in table
@@ -206,8 +214,9 @@ class Evaluation:
 
         `mine` lists the latter, `other` those that met another device or code
         that has not repeated the published episodes, and `here` tells which
-        episodes can be replayed. Without a `kind` the first set that has a
-        table is shown.
+        episodes can be replayed. A sealed round keeps its verdicts, and
+        `corrected` tells what was wrong. Without a `kind` the first set that
+        has a table is shown.
         """
         sets = self.sets()
         kind = kind or next(iter(sets), None)
@@ -218,12 +227,16 @@ class Evaluation:
         same = [first["profile"], *(x["profile"] for x in first.get("repeated", []))]
         differ = [t for t in own if t["profile"] not in same]
         body = dict(first, cases={}, policies={}, episodes=[])
+        wrong = corrections()
         for t in tables:
             body["cases"].update(t["cases"])
             body["policies"].update(t["policies"])
             for x in t["episodes"]:
                 here = self._home(x["case"], x["policy"]) is not None
-                body["episodes"].append(dict(x, here=here))
+                line = dict(x, here=here)
+                if change := wrong.get((x["record"], x["policy"])):
+                    line["corrected"] = dict(x, **change)
+                body["episodes"].append(line)
         return dict(
             body,
             directives=limits(first["task"]),

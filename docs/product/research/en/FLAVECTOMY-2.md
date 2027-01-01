@@ -2,11 +2,13 @@
 
 [한국어](../FLAVECTOMY-2.md) · [Version 1](FLAVECTOMY.md) · [Task](../../../../drillbench/studio/flavectomy_two.py) · [Reference policies](../../../../scripts/research/flavectomy_two_policy.py) · [Example](../../../../examples/research/flavectomy.py)
 
-In version 1 the jaws caught dura 37 times, and 33 of those had one cause. **The footplate went in 0.3 to 1 mm below the ligament, and the dura climbed onto it through that gap.** The robot had trusted the height in its plan. In 28 of the 37, the force across was still below the 120 mN at which the robot stops when the dura came onto the footplate. Waiting for a force is too late.
+In version 1 the jaws caught dura 42 times, and 38 of those had one cause. **The footplate went in 0.3 to 1 mm below the ligament, and the dura climbed onto it through that gap.** The robot had trusted the height in its plan. In 28 of the 42, the force across was still below the 120 mN at which the robot stops when the dura came onto the footplate. Waiting for a force is too late.
 
 `l4-flavectomy/2` tests the instruction that closes the gap. The robot puts the footplate under the edge, raises it slowly until the ligament pushes back, and then goes in at that height.
 
-**The [seal](../../../../benchmarks/flavectomy-2.json) of a round with 48 new patients is public.** A public random number due at 19:15 KST on 2027-01-01 decides who they are. The questions and policies are written down here first.
+**It worked on 48 patients that no policy had met before.** A robot that measures the height and heeds the force completed 47 and harmed one. Without the height it harmed 18, without the force also 18, and by the plan alone 25. A robot that presses the footplate up against the ligament harmed nobody. The patients were [drawn under seal](../../../../benchmarks/flavectomy-2.json), and the policies and questions were written down first.
+
+After the round was opened we found [errors in our own calculation](#errors-found-afterwards), corrected them and computed all 480 operations again. The numbers on this page are the corrected ones, and the sealed results stand beside them in the tables. Of the 480 operations 41 end otherwise. None of the seven answers changed.
 
 ## What is new
 
@@ -47,25 +49,85 @@ The 1 mm of `by_eye` was chosen on the 16 practice patients with a band. With 0.
 
 ## The sealed round
 
+Every policy met the same 48 new patients once. A secret key and a public number that came out later decided who they were, so we did not know either. The [rules of a round](EXAM.md) tell how to check this and how the score works.
+
+|Rank|Policy|Sealed code|Score|Corrected code|Score|Median time|
+|---:|---|---:|---:|---:|---:|---:|
+|1|`look`|48 · 0 · 0|1.00|46 · 2 · 0|0.92|102 s|
+|1|`pressed`|48 · 0 · 0|1.00|48 · 0 · 0|1.00|109 s|
+|3|`touch`|47 · 1 · 0|0.96|47 · 1 · 0|0.96|99 s|
+|4|`no_nibble`|46 · 2 · 0|0.92|46 · 2 · 0|0.92|99 s|
+|5|`drained`|45 · 3 · 0|0.88|43 · 5 · 0|0.79|103 s|
+|5|`unclear`|45 · 3 · 0|0.88|44 · 3 · 1|0.85|167 s|
+|7|`by_eye`|25 · 1 · 22|0.50|28 · 1 · 19|0.56|104 s|
+|8|`no_feel`|35 · 13 · 0|0.46|30 · 18 · 0|0.25|98 s|
+|8|`no_level`|35 · 13 · 0|0.46|30 · 18 · 0|0.25|98 s|
+|10|`plan`|24 · 24 · 0|0.00|23 · 25 · 0|−0.04|71 s|
+
+The three numbers are patients completed, patients harmed and the rest, who were handed over or ran out of time. Ranks are those of the sealed code, times those of the corrected code.
+
 The questions were fixed before the round began. Each compares two policies on the same patients.
 
-|Question|Policies|What counts|
-|---|---|---|
-|Does trusting the planned height do more harm?|`no_level`, `touch`|harm|
-|Does going on against the force do more harm?|`no_feel`, `touch`|harm|
-|Do whole bites do more harm while the force stays?|`no_nibble`, `touch`|harm|
-|Is pressing up as good as measuring?|`pressed`, `touch`|score|
-|Does a picture add to the force?|`look`, `touch`|score|
-|Can a robot without a force sensor do as well by eye?|`by_eye`, `touch`|score|
-|Does going on through blood do more harm than handing over?|`unclear`, `by_eye`|harm|
+|Question|Policies|Answer|Corrected code|Sealed code|
+|---|---|---|---|---|
+|Does trusting the planned height do more harm?|`no_level`, `touch`|**Yes**|18 harmed against 1, p < 0.0001|13 against 1, p = 0.0005|
+|Does going on against the force do more harm?|`no_feel`, `touch`|**Yes**|18 harmed against 1, p < 0.0001|13 against 1, p = 0.0005|
+|Do whole bites do more harm while the force stays?|`no_nibble`, `touch`|Not found|2 harmed against 1, p = 1|2 against 1, p = 1|
+|Is pressing up as good as measuring?|`pressed`, `touch`|No patient did worse|48 successes against 47, p = 1|48 against 47, p = 1|
+|Does a picture add to the force?|`look`, `touch`|Not found|46 successes against 47, p = 1|48 against 47, p = 1|
+|Can a robot without a force sensor do as well by eye?|`by_eye`, `touch`|**No**|28 successes against 47, p = 0.0002|25 against 47, p < 0.0001|
+|Does going on through blood do more harm than handing over?|`unclear`, `by_eye`|Not found|3 harmed against 1, p = 0.5|3 against 1, p = 0.5|
 
-In the score a patient counts 1 for success, −1 for harm and 0 otherwise. An [exact paired test](EXAM.md) gives the chance that two equal policies end this far apart. Below 5 % we say that they differ.
+An [exact paired test](EXAM.md) gives p, the chance that two equal policies end this far apart. The questions about `pressed`, `look` and `by_eye` count the score, the others the patients harmed. Below 5 % we say that the policies differ.
 
-Practice set the number of patients. Without `feel`, four of 16 practice patients with a band were harmed. If that rate holds, a round of 24 patients would show the difference with a probability of 19 %, and one of 48 with 85 %. The effect of `level`, eight of 16 in practice, will almost certainly show.
+### Why patients were harmed
 
-Two questions stay hard to answer even so. Going on through blood harmed five of 16 in practice. Only 16 patients of this round have both a band and a bleeding artery, which gives a probability of 38 %. Without `nibble` only one was harmed, which gives 1 %. Finding no difference there would not mean that it is safe.
+All 75 harms fell on patients with a band. In 73 the jaws caught dura. In two the band tore it.
+
+**Without the height the force comes too late.** In all 18 bites of `no_level` that took dura there was a gap of 0.4 to 1.0 mm under the ligament. The force across was 4 to 109 mN and never reached the 120 mN at which the robot stops.
+
+![The first bite on one patient. On the left the footplate is 0.85 mm below the ligament and the dura has climbed into the gap. On the right the robot has measured the height, and the dura is pushed aside](../images/caught.en.svg)
+
+**With the height, ignoring the force still harms.** `no_feel` left less than 0.1 mm of gap. The band pushed its footplate aside, it went on, and the dura came along into the jaws.
+
+**Biting where the force comes was safe. Going a little further was not.** `touch`, `look` and `pressed` bit 141 times at the place where the force had stopped them and harmed nobody. When all three rows push back at once, these robots go 0.3 mm further and bite there. They did so 29 times, and three times the jaws took 0.2 to 1.1 mm of dura. That is the one harm of `touch` and both of `look`. The instruction allows 0.4 mm, so it is too loose. `pressed` needed this only once and harmed nobody. The next version will test pressing up and trying again, or handing over, in place of going further.
+
+**The instructions of version 1 do not protect the first bites.** `drained` kept all of them and harmed five. Four were first or second bites, at 3.3 s and 9.5 s, at the planned height and with the water on. Version 1 asks for the water to stop only near the midline. [Two of its own patients](FLAVECTOMY.md#the-patients-that-every-policy-harmed) were harmed in the same way. In the fifth patient the band was stronger than the dura, and the dura tore first.
+
+**Without a force sensor there is little to do once blood clouds the view.** Of the 24 patients who did not bleed `by_eye` completed 23 and harmed one. It handed over 19 of the 24 who bled, 13 of them after 1.2 s. `unclear` went on in those 19, completed 16, harmed two and ran out of time in one. Its score is higher, 0.85 against 0.56, because the score weighs one success and one harm alike. If one harm weighs more than eight successes, handing over is better.
+
+### Errors found afterwards
+
+One patient of the opened round, `x47.f2`, had ended strangely. That led to an error in how the band is computed. Another AI, which had not written the code, then reviewed all of it and found the rest. This is what was wrong:
+
+* **The band was sometimes taken to run once around the tip of the footplate** although the straight way was free. In `x47.f2` this made it 3 mm too long and pressed on the sac with 4 N. Corrected it is 0.02 N.
+* **Force and bite were read before the sac had come to rest.** Every move of the punch was followed by a fixed number of steps. Now the sac is solved until its forces balance.
+* **The band always broke before the dura.** Now the weaker of the two gives way first.
+* **Dura sunk a little into the footplate, or lying between two points of the grid, was not counted as bitten.**
+* **The pull of the band was part of the force on the sac.** The limit of 2 N is meant for pressing alone.
+* **The two layers of a fold could pass through each other at its crest.**
+* **The end of the band stayed behind when a fold of dura lifted the ligament.**
+* **Where the band had stretched the dura, its contact with itself was missed.** This happened only when a side of the mesh was more than 1.3 times its length at rest. It was found last. It touched four of the 642 operations of both versions and changed no verdict of version 2.
+
+All 480 operations were done again from the start with the corrected code. The policies are the same, and they choose other commands when they see or feel something else. 41 operations end otherwise: 24 that were safe now end in harm, nine the other way round, and eight only end in another way. Harm rose from 60 to 75.
+
+The sealed verdicts and ranks stay as they are. The 41 changes are in [one file](../../../../benchmarks/corrected-verdicts.json), and all 480 recomputed operations in [this table](../../../../benchmarks/flavectomy-2-again.json). The evaluation page marks a changed cell with a dot and shows both verdicts. Practice, which settled the policies and the number of patients, was not computed again. The practice numbers on this page are older than the correction.
+
+### What the round could not answer
+
+Practice set the number of patients. Without `feel`, four of 16 practice patients with a band were harmed. If that rate holds, a round of 24 patients would show the difference with a probability of 19 %, and one of 48 with 85 %.
+
+Two questions were known to be hard even so. Only 16 patients of the round have both a band and a bleeding artery, which gave a probability of 38 % for `unclear`. For `nibble` it was 1 %, and in this round the instruction changed the result of one patient. Finding no difference does not mean that it is safe.
 
 Keeping the three rows level was tried as a fourth instruction and dropped. A policy that finished one row before it began the next completed all 16 practice patients with a band.
+
+## What this means for a robot
+
+1. **Touch the ligament from below before biting.** The planned height can be 0.5 mm off. A robot that goes in lower by as much, so as not to run into the ligament, leaves a gap of up to 1 mm. Measuring takes about 2 s for each patient.
+2. **Pressing the footplate up against the ligament with 0.5 N and going in like that also works.** It harmed nobody and took 10 s longer.
+3. **When the footplate is pushed aside, bite there, from the first bite on.** Even with the height measured, leaving this out harmed 18. Do not go a little further first.
+4. **Measure the force at the tip of the tool.** At the wrist the [friction of the port](FLAVECTOMY.md#what-this-means-for-a-robot) hides 0.15 N.
+5. A robot without a force sensor needs a way to hand over when blood hides the view. In this round that was 19 of the 48 patients.
 
 ## Run your own policy
 
