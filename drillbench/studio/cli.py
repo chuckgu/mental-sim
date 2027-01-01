@@ -585,7 +585,18 @@ def parser():
     mode = cmd.add_mutually_exclusive_group()
     mode.add_argument(
         "--policy",
-        choices=("force", "still", "follow", "stay", "go_on", "feel", "feel_twice"),
+        choices=(
+            "force",
+            "still",
+            "follow",
+            "stay",
+            "go_on",
+            "feel",
+            "feel_twice",
+            "tilted",
+            "wary",
+            "peek",
+        ),
         default="follow",
     )
     mode.add_argument(
@@ -604,6 +615,28 @@ def parser():
     )
     cmd.add_argument(
         "--timeout", type=float, default=60.0, help="Seconds per external answer"
+    )
+    shape = cmd.add_mutually_exclusive_group()
+    shape.add_argument(
+        "--lamina",
+        metavar="SITE",
+        help="Use a CT-derived L3, L4 or L5 site, e.g. 034-L4-L",
+    )
+    shape.add_argument(
+        "--laminae",
+        action="store_true",
+        help="List practice sites. With --train, also draw the shape",
+    )
+    cmd.add_argument(
+        "--lens",
+        choices=("tail", "head"),
+        help="View from this end. By default wary and peek look from the thicker "
+        "end in the CT reading. Other policies start at the tail.",
+    )
+    cmd.add_argument(
+        "--area",
+        choices=("visible", "once", "estimate", "opposite"),
+        help="When to stop widening in CT practice (wary or peek)",
     )
     cmd = sub("laminotomy", "Score an outside policy that opens a lamina by sight")
     cmd.add_argument("--agent", required=True, help="Name of the policy in the table")

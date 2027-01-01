@@ -12,6 +12,8 @@ Get your agent name, task version, published `notice.json` and connection comman
 python3 examples/research/laminotomy.py --exam "./studio exam run .build/round --agent lab-v1"
 ```
 
+For a policy that chooses [one order at a time](ORDERS.md), use `python3 examples/research/orders.py --exam "./studio exam run .build/round --agent lab-v1 --orders"` after connecting your model. The same cases, grading and one-attempt rule apply.
+
 For a remote round, use the connection the host gives you, for example `--exam "ssh -T exam@host"`. CUDA is required on the simulator host. Your policy can run elsewhere. Reserve stdout for the protocol.
 
 **Your first reply uses the attempt.** If the connection drops later, the case counts as other. Reconnect with the same name to resume at the next case. You receive observations and an end reason. The per-case verdicts are released when the host opens the round.

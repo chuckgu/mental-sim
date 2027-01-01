@@ -1,0 +1,9 @@
+{
+  "format": "drillbench.dry-lamina/1",
+  "code": "7f8a5c297c7cb77efb7bd36ee5dbd0ada849dfead46fd2a6c08a762394066c7f",
+  "development": "de4b4d6d70d32c54b87c12d45c473e17f668b010cc49383f4ad959cf1ccd7ee3",
+  "choice": {
+    "wary": "once",
+    "peek": "estimate"
+  }
+}
