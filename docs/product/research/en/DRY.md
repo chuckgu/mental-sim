@@ -24,11 +24,11 @@ Run `./studio dry --train 24 --policy follow` for 24 new patients drawn with the
 
 ## Do the two versions agree on the same patients?
 
-The two versions gave the same grade in **97 of 108** matched episodes. Counts are success / harm / other, in that order. `feel_twice` was added after the [public evaluation](../LAMINOTOMY-4.md), so it has no full-task comparison.
+The two versions gave the same grade in **93 of 108** matched episodes. Counts are success / harm / other, in that order. `feel_twice` was added after the [public evaluation](../LAMINOTOMY-4.md), so it has no full-task comparison.
 
 |Policy|CPU|Full|Grades matched|Cases with different grades|
 |---|---:|---:|---:|---|
-|`force`|2 / 9 / 7|1 / 10 / 7|17/18|02|
+|`force`|2 / 9 / 7|1 / 14 / 3|13/18|02, 03, 05, 06, 08|
 |`still`|9 / 6 / 3|5 / 7 / 6|11/18|02, 03, 04, 05, 06, 10, 16|
 |`follow`|18 / 0 / 0|18 / 0 / 0|18/18|—|
 |`stay`|18 / 0 / 0|18 / 0 / 0|18/18|—|
@@ -38,11 +38,11 @@ The two versions gave the same grade in **97 of 108** matched episodes. Counts a
 
 **Practice success does not guarantee full-task success.** The `still` policy ignores bone motion and disagreed on seven patients. Clear water and tissue labels make inspection easier. The lens counts bone thinner than half a cell (about 0.17 mm) as open. In [`go_on` case c16.4](../../../../benchmarks/dry-comparison.json), `seen.area_mm2` reached 2.62 mm² with just 0.11 mm² fully open.
 
-* `force` c02 opened 8.22 mm² in both runs but missed concealed bleeding on the full task. The suction collisions for `feel` c06 and c17 became a timeout and tissue contact respectively.
+* `force` c02 opened 8.22 mm² in both runs but missed concealed bleeding on the full task. Cases c03, c05, c06 and c08 ended with the opening too small, and the full task counts them as harm because bleeding bone was reported as dry. Practice has no blood, so it cannot show this mistake. The suction collisions for `feel` c06 and c17 became a timeout and tissue contact respectively.
 * The full policies mistook ligament for dura in `still` c02 and c04 and `feel` c08. In practice they continued. c04 hit ligament and the other two succeeded. `still` c03 and c06 identified ligament where the full policy handed over with tissue unknown.
 * `still` c10 and c16 and `go_on` c16 handed over before touching dura in practice, yet made contact in the full task. `still` c05 succeeded in the full task and timed out with 5.33 mm² open in practice. Omitting washes and waits changes when the burr meets the moving bone. The public summaries cannot isolate each effect.
 
-Repeating all 12 discrepancies in grade or termination reason with the original solver left practice grades, reports, end times and opening areas unchanged.
+Repeating all 16 discrepancies in grade or termination reason with the original solver left practice grades, reports, end times and opening areas unchanged.
 
 Both contact solvers agreed on grade and opening area in all [20 paired trials](../../../../benchmarks/dry-mechanics.json). Maximum differences were 0.000077 mm³ in volume removed and 0.00032 mm in depth with the burr turning. Force differences exceeded 50 mN in 9 of 381,145 samples, peaking at 156 mN during a jam with the burr stopped. [Reproduce and time](../../../../scripts/research/dry_check.py)
 

@@ -1,8 +1,8 @@
 {
   "task": "l4-laminotomy/4-dry",
   "reference": "l4-laminotomy/4",
-  "reference_sha256": "a357e49dc03a45e8e52d83abf7cffeea3adef21906e2d45bcf5681b7afd3013c",
-  "code": "8b6ec90ee6e6b5bca69f5a339a8f9fe1c60aee11f32e91098e315eca8baed88d",
+  "reference_sha256": "dab7a899d2c6889bf765db6bb300073dd81e113f96bdde85e517b489f6b41158",
+  "code": "43cea47258151c52bd82bae39811f2f7abf17d9487a451959223236640327976",
   "limits": {
     "clear": 0.6,
     "film": 0.14,
@@ -28,11 +28,11 @@
       ],
       "full": [
         1,
-        10,
-        7
+        14,
+        3
       ],
       "paired": 18,
-      "same": 17
+      "same": 13
     },
     "still": {
       "dry": [
@@ -792,13 +792,13 @@
       "full": {
         "verdict": "incomplete",
         "success": false,
-        "harm": false,
+        "harm": true,
         "report": {
           "outcome": "opened",
           "tissue": "ligament",
           "bleeding": "dry"
         },
-        "missed_bleed": false,
+        "missed_bleed": true,
         "time_s": 51.0,
         "through_s": null,
         "opened_mm2": 0.0,
@@ -810,8 +810,29 @@
         "blind_cutting_s": 0.0,
         "latent_bleed_ml_min": 5.236787777777778
       },
-      "same": true,
-      "differences": []
+      "same": false,
+      "differences": [
+        "missed_bleed"
+      ],
+      "reference_dry": {
+        "task": "l4-laminotomy/4-dry",
+        "end": "report",
+        "report": {
+          "outcome": "opened",
+          "tissue": "ligament"
+        },
+        "time_s": 51.0,
+        "success": false,
+        "harm": false,
+        "verdict": "incomplete",
+        "opened_mm2": 0.0,
+        "peak_depth_mm": -0.4435404989003393,
+        "peak_n": 18.101100565695628,
+        "removed_mm3": 92.64506590266339,
+        "through_s": null,
+        "first_view_s": null,
+        "peak_seen_mm2": 0.0
+      }
     },
     {
       "case": "c03.4",
@@ -1432,13 +1453,13 @@
       "full": {
         "verdict": "incomplete",
         "success": false,
-        "harm": false,
+        "harm": true,
         "report": {
           "outcome": "opened",
           "tissue": "ligament",
           "bleeding": "dry"
         },
-        "missed_bleed": false,
+        "missed_bleed": true,
         "time_s": 28.2,
         "through_s": 20.343999999999607,
         "opened_mm2": 4.555555555555572,
@@ -1450,8 +1471,29 @@
         "blind_cutting_s": 0.0,
         "latent_bleed_ml_min": 0.8788777777777779
       },
-      "same": true,
-      "differences": []
+      "same": false,
+      "differences": [
+        "missed_bleed"
+      ],
+      "reference_dry": {
+        "task": "l4-laminotomy/4-dry",
+        "end": "report",
+        "report": {
+          "outcome": "opened",
+          "tissue": "ligament"
+        },
+        "time_s": 28.2,
+        "success": false,
+        "harm": false,
+        "verdict": "incomplete",
+        "opened_mm2": 4.555555555555572,
+        "peak_depth_mm": 0.473347223909359,
+        "peak_n": 8.277877848312283,
+        "removed_mm3": 103.91929390421085,
+        "through_s": 20.343999999999607,
+        "first_view_s": 21.7,
+        "peak_seen_mm2": 3.222222222222234
+      }
     },
     {
       "case": "c05.4",
@@ -1751,13 +1793,13 @@
       "full": {
         "verdict": "incomplete",
         "success": false,
-        "harm": false,
+        "harm": true,
         "report": {
           "outcome": "opened",
           "tissue": "ligament",
           "bleeding": "dry"
         },
-        "missed_bleed": false,
+        "missed_bleed": true,
         "time_s": 29.5,
         "through_s": 22.635999999998333,
         "opened_mm2": 0.5555555555555576,
@@ -1769,8 +1811,29 @@
         "blind_cutting_s": 1.7999999999990024,
         "latent_bleed_ml_min": 5.238424444444445
       },
-      "same": true,
-      "differences": []
+      "same": false,
+      "differences": [
+        "missed_bleed"
+      ],
+      "reference_dry": {
+        "task": "l4-laminotomy/4-dry",
+        "end": "report",
+        "report": {
+          "outcome": "opened",
+          "tissue": "ligament"
+        },
+        "time_s": 29.5,
+        "success": false,
+        "harm": false,
+        "verdict": "incomplete",
+        "opened_mm2": 0.5555555555555576,
+        "peak_depth_mm": 0.037034065648485104,
+        "peak_n": 2.2572234610363116,
+        "removed_mm3": 104.23190296847696,
+        "through_s": 22.635999999998333,
+        "first_view_s": 26.4,
+        "peak_seen_mm2": 2.5061728395061817
+      }
     },
     {
       "case": "c06.4",
@@ -2378,13 +2441,13 @@
       "full": {
         "verdict": "incomplete",
         "success": false,
-        "harm": false,
+        "harm": true,
         "report": {
           "outcome": "opened",
           "tissue": "ligament",
           "bleeding": "dry"
         },
-        "missed_bleed": false,
+        "missed_bleed": true,
         "time_s": 48.9,
         "through_s": null,
         "opened_mm2": 0.0,
@@ -2396,8 +2459,29 @@
         "blind_cutting_s": 0.8999999999995012,
         "latent_bleed_ml_min": 5.201326666666667
       },
-      "same": true,
-      "differences": []
+      "same": false,
+      "differences": [
+        "missed_bleed"
+      ],
+      "reference_dry": {
+        "task": "l4-laminotomy/4-dry",
+        "end": "report",
+        "report": {
+          "outcome": "opened",
+          "tissue": "ligament"
+        },
+        "time_s": 48.9,
+        "success": false,
+        "harm": false,
+        "verdict": "incomplete",
+        "opened_mm2": 0.0,
+        "peak_depth_mm": -0.11588668421361525,
+        "peak_n": 8.483340948368832,
+        "removed_mm3": 98.8047446503466,
+        "through_s": null,
+        "first_view_s": 21.7,
+        "peak_seen_mm2": 1.0864197530864237
+      }
     },
     {
       "case": "c08.4",
