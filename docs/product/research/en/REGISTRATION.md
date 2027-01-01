@@ -98,7 +98,7 @@ The robot believes the place that it found and touched, and cuts its groove. The
 - **If you can touch only one place, start 1.3 mm early.** Failures fell from 18 to 3 (p = 0.0015), for 7 seconds more.
 - A robot may also stay level, take the burr out after every thin layer and look, with the lens opposite to the thin end. After nine touches we cannot tell its 2 failures from the 6 above (p = 0.29).
 
-The four questions and what counts as a failure were written down beforehand. The p-values are raised for asking four times (Holm). In two of the 1,648 operations the hole was not wide enough after 120 seconds. One operation stopped with a division by zero. We mended [the formula](../../../../drillbench/studio/servo.py) that shares too little torque among the last crumbs of bone and repeated that operation. Another 48 gave the same values with the mended formula.
+The four questions and what counts as a failure were written down beforehand. The p-values are raised for asking four times (Holm). In two of the 1,648 operations the hole was not wide enough after 120 seconds. One operation stopped with a division by zero while sharing too little torque among the last crumbs of bone. In such an instant the calculation now [halves its time step](../../../../drillbench/studio/dry_native.py), and we repeated that operation.
 
 There is no water and no blood here. A real robot has to wait for the water to clear before each look.
 
