@@ -49,9 +49,9 @@ class Watched:
 
     def __getattr__(self, name):
         value = getattr(self._seen, name)
-        if name == "image":
+        if name in ("image", "heat"):
             print_ = sha256(np.ascontiguousarray(value).tobytes()).hexdigest()[:16]
-            self._album.append([self._seen.time_s, print_])
+            self._album.append([self._seen.time_s, name, print_])
         return value
 
 

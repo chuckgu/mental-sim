@@ -1,9 +1,12 @@
 """The film of an operation on the cheek: everything that a replay shows.
 
-The recorded commands are given once more to the same skin. What is kept besides changes
-nothing, so the operation goes as before, and that is checked. For every shot the film
-holds the heat in a cut through the middle of the beam, over the first 100 ms, and the
-heat in the walls of all vessels.
+The recorded commands are given once more to the same skin, and it has to end as before.
+What the film keeps besides:
+
+scenes   how the skin looks at the start, after every shot, and whenever new blood has
+         come to a vessel, with what is burnt and what is closed by then;
+shots    for each shot an upright cut through the middle of its beam, from the moment of
+         the light until the next shot, and the heat in the walls of all vessels.
 """
 
 import json
@@ -14,13 +17,17 @@ import zlib
 import numpy as np
 
 from .cheek import REACH_MM, SIZE_MM, skin
-from .cheek_vessels import BURNT, COLOURS, PLAN, Cheek, Command, Report, Shot
+from .cheek_vessels import BURNT, COLOURS, PLAN, ROUND, Cheek, Command, Report, Shot
 
 FORMAT = "mental-sim.cheek-film/1"
 WIDE_MM, DEEP_MM = 8.0, 1.6  # of the cut
 STEP_X, STEP_Z = 2, 2  # cells of the cut that make one of the film
 LOW_C, STEP_C = -40.0, 0.75  # of one byte of temperature
-AFTER_MS = 0, 10, 30, 100, 300  # the walls are read so long after the light
+WHITE = 320.0  # of a byte for all the light that came
+RAYS = 48 << 20  # for every colour of a scene
+# The cut is kept so long after the light began. The engine has more of them.
+EARLY_MS = *range(0, 20, 2), 20, 25, 30, 40, 50, 60, 80, 100
+LATER_S = 0.3, 1.0, 2.0, 4.0, 7.0, 11.0, 16.0, 25.0, 40.0
 
 
 def warmth(values):
@@ -28,21 +35,59 @@ def warmth(values):
     return np.clip(np.rint((values - LOW_C) / STEP_C), 0, 255).astype(np.uint8)
 
 
+def part(values):
+    """A share in one byte."""
+    return np.rint(255 * np.clip(values, 0, 1)).astype(np.uint8)
+
+
+def shrink(frames):
+    """Mean over small blocks of a cut, the last two axes."""
+    deep, long = frames.shape[-2] // STEP_Z, frames.shape[-1] // STEP_X
+    kept = frames[..., : deep * STEP_Z, : long * STEP_X].astype(float)
+    return kept.reshape(*frames.shape[:-2], deep, STEP_Z, long, STEP_X).mean((-3, -1))
+
+
 class Filmed(Cheek):
     """The same operation under a second camera."""
 
     def __init__(self, case, **more):
-        self.shots, self.stills = [], []
+        self.scenes, self.shots, self.later = [], [], []
         super().__init__(case, **more)
         rings = self.skin.damage()["wall"].samples
         self.rings = dict(segment=rings.segment, xyz_mm=rings.xyz_mm[:, ::2])
-        self._still()
+        self._scene()
 
-    def _still(self):
-        photo = self.skin.picture(COLOURS, rays=32 << 20, seed=11 + len(self.stills))
+    def _scene(self):
+        seed = 11 + len(self.scenes)
+        photo = self.skin.picture(COLOURS, rays=RAYS, seed=seed)
         width = round(0.1 / photo.pixel_mm[0])
         seen = np.moveaxis(photo.integrated(width).diffuse, 0, -1)
-        self.stills.append(np.clip(np.rint(seen * 320), 0, 255).astype(np.uint8))
+        self.scenes.append(
+            dict(
+                at_s=self.skin.time_s,
+                picture=np.clip(np.rint(seen * WHITE), 0, 255).astype(np.uint8),
+                around=part(self.around),
+                burnt=part(self.burnt),
+            )
+        )
+
+    def _refill(self, pieces):
+        super()._refill(pieces)
+        self._scene()
+
+    def _keep(self, ms, heat, cooked):
+        """Add cuts and the walls to the last shot."""
+        last = self.shots[-1]
+        deep = round(DEEP_MM / self.skin.patch.dz)
+        last["ms"] += [round(float(v), 1) for v in np.atleast_1d(ms)]
+        last["heat"].append(warmth(shrink(heat[..., :deep, :-1])))
+        last["cooked"].append(part(shrink(cooked[..., :deep, :-1] >= 1)))
+
+    def _walls(self, ms):
+        last = self.shots[-1]
+        rings = self.skin.damage()["wall"].samples
+        last["walls_ms"].append(ms)
+        last["walls"].append(warmth(np.nan_to_num(rings.temperature_c[:, ::2], nan=33)))
 
     def _light(self, beam, pulse_ms, spray):
         x, y = beam.center_mm
@@ -50,51 +95,42 @@ class Filmed(Cheek):
         x = min(max(x, half - edge), edge - half)
         line = (x - half, y), (x + half, y)
         pulse = self.skin.fire(beam, pulse_ms, spray, section=line)
-        self.shots.append(dict(pulse=pulse, line=line, walls=[], at=self.skin.time_s))
-        self._walls()
-
-    def _walls(self):
-        rings = self.skin.damage()["wall"].samples
-        self.shots[-1]["walls"].append(rings.temperature_c[:, ::2])
-
-    def _surface_c(self, at, film):
-        shots = self.shots
-        if shots and len(shots[-1]["walls"]) < len(AFTER_MS):
-            after = 1e3 * (self.skin.time_s - shots[-1]["at"])
-            if after >= AFTER_MS[len(shots[-1]["walls"])] - 1e-6:
-                self._walls()
-        return super()._surface_c(at, film)
+        self.shots.append(
+            dict(line=line, lit_s=pulse.start_s, ms=[], heat=[], cooked=[], walls_ms=[])
+        )
+        self.shots[-1]["walls"] = []
+        self.pulse = pulse
+        self._walls(pulse_ms)
 
     def _fire(self, shot):
         before = len(self.shots)
         told = super()._fire(shot)
         if len(self.shots) > before:
-            last = self.shots[-1]
-            cut = last["pulse"].section
-            deep = round(DEEP_MM / (cut.z_mm[1] - cut.z_mm[0]))
-            part = np.s_[:, : deep // STEP_Z * STEP_Z, :-1]
-            last["ms"] = cut.times_ms.round(3).tolist()
-            last["heat"] = warmth(shrink(cut.temperature_c[part]))
-            last["cooked"] = np.rint(255 * shrink(cut.omega[part] >= 1)).astype(
-                np.uint8
-            )
-            last["walls"] = warmth(np.nan_to_num(np.array(last["walls"]), nan=LOW_C))
-            last["shut"] = self.shut.copy()
-            last["burnt"] = np.rint(255 * self.burnt).astype(np.uint8)
-            del last["pulse"]
-            self._still()
+            cut = self.pulse.section
+            at = [int(abs(cut.times_ms - ms).argmin()) for ms in EARLY_MS]
+            self._keep(cut.times_ms[at], cut.temperature_c[at], cut.omega[at])
+            self.pulse = None
+            self._walls(round(1e3 * (self.skin.time_s - self.shots[-1]["lit_s"]), 1))
+            self.later = list(LATER_S)
+            self._scene()
         return told
 
+    def step(self, command):
+        seen = super().step(command)
+        if self.later and self.shots:
+            # Between two shots the skin cools, and that is kept as well.
+            lit = self.shots[-1]["lit_s"]
+            if self.skin.time_s + self.owed_s - lit >= self.later[0]:
+                self._live()
+                after = self.skin.time_s - lit
+                self.later = [s for s in self.later if s > after]
+                cut = self.skin.cut(self.shots[-1]["line"])
+                self._keep(1e3 * after, cut.temperature_c[None], cut.omega[None])
+                self._walls(round(1e3 * after, 1))
+        return seen
 
-def shrink(frames):
-    """Mean over small blocks of the cut."""
-    t, z, x = frames.shape
-    x = x // STEP_X * STEP_X
-    blocks = frames[:, :, :x].reshape(t, z // STEP_Z, STEP_Z, x // STEP_X, STEP_X)
-    return blocks.astype(float).mean((2, 4))
 
-
-def tissue(case, patch, line):
+def tissue(patch, line):
     """What lies in a cut: 0 epidermis, 1 dermis, 2 fat, 3 blood, 4 wall of a vessel."""
     names = ["epidermis", "dermis", "fat", "blood", "wall"]
     kind = np.array([names.index(t.name) for t in patch.tags], np.uint8)
@@ -118,8 +154,8 @@ def film(record, case, engine=None, **more):
         env.step(command(row))
     report = record["summary"]["report"]
     got = env.result(Report(**report) if report else None)
-    if got["verdict"] != record["summary"]["verdict"]:
-        raise ArithmeticError("It did not go as before")
+    if got != record["summary"]:
+        raise ArithmeticError(f"It did not end as before: {got}")
     return pack(env, got)
 
 
@@ -128,17 +164,22 @@ def pack(env, result):
     case, patch = env.case, env.skin.patch
     pigment, thick = skin(case, 0.1)
     arrays = dict(
-        stills=np.array(env.stills),
+        pictures=np.array([s["picture"] for s in env.scenes]),
+        around=np.array([s["around"] for s in env.scenes]),
+        burnt=np.array([s["burnt"] for s in env.scenes]),
         pigment=np.clip(np.rint(pigment * 1000), 0, 255).astype(np.uint8),
         rings=np.rint(env.rings["xyz_mm"] * 1000).astype("<i2"),
         ring_segment=env.rings["segment"].astype("<u2"),
     )
     shots = []
     for k, s in enumerate(env.shots):
-        for name in "heat", "cooked", "walls", "shut", "burnt":
-            arrays[f"{name}{k}"] = s[name].astype(np.uint8)
-        arrays[f"tissue{k}"] = tissue(case, patch, s["line"])
-        shots.append(dict(line=s["line"], ms=s["ms"]))
+        arrays[f"tissue{k}"] = tissue(patch, s["line"])
+        for name in "heat", "cooked":
+            arrays[f"{name}{k}"] = np.concatenate(
+                [a.reshape(-1, *a.shape[-2:]) for a in s[name]]
+            )
+        arrays[f"walls{k}"] = np.array(s["walls"])
+        shots.append({k: s[k] for k in ("line", "lit_s", "ms", "walls_ms")})
     head = dict(
         format=FORMAT,
         size_mm=SIZE_MM,
@@ -149,11 +190,13 @@ def pack(env, result):
         cut_mm=[WIDE_MM, DEEP_MM],
         low_c=LOW_C,
         step_c=STEP_C,
-        after_ms=AFTER_MS,
+        white=WHITE,
         burnt=BURNT,
+        round=ROUND,
         chart=case.chart,
         vessels=[dict(mm=v.diameter_mm, points=v.points_mm) for v in patch.vessels],
         segments=[[v, round(a, 3), round(b, 3)] for v, a, b in patch.segments],
+        scenes_s=[round(s["at_s"], 3) for s in env.scenes],
         shots=shots,
         result=result,
         trace=env.trace,

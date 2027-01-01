@@ -57,6 +57,7 @@ class Case:
     output: float = 1.0  # of the laser, as a share of what its display says
     zero_c: float = 0.0  # of the thermometer
     coolant: int | None = None  # so many sprays. Then the canister is empty.
+    clot_s: float = 6.0  # a clot stays so long in a vessel that is still open
 
     @property
     def chart(self):
@@ -72,6 +73,13 @@ def _smooth(random, n, waves):
     keep[0, 0] = 0.0
     field = np.fft.ifft2(np.fft.fft2(random.standard_normal((n, n))) * keep).real
     return field / field.std()
+
+
+def along(vessel, mm):
+    """The point of its axis so far from its beginning."""
+    points = np.array(vessel.points_mm, float)
+    way = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))]
+    return np.array([np.interp(mm, way, p) for p in points.T])
 
 
 def nest(random, middle, total_mm, above_mm=0.09):
@@ -233,6 +241,7 @@ def draw(n, source):
     each = spread(8.0, 14.0, 1)
     nests = [places(r, 3 if three[k] else 2) for k in range(n)]
     seeds = r.integers(2**31, size=n)
+    rest["clot_s"] = spread(3.0, 9.0, 1)
     return [
         Case(
             seed=int(seeds[k]),

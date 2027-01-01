@@ -9,6 +9,7 @@ import numpy as np
 
 from drillbench.face import cheek
 from drillbench.face.cheek import ROMAN, SIZE_MM, Case, Spot
+from drillbench.face.cheek_rules import RULES, measure, shared
 from drillbench.face.cheek_vessels import (
     DT,
     FILM_C,
@@ -20,6 +21,7 @@ from drillbench.face.cheek_vessels import (
     judge,
 )
 from scripts.research import cheek_policy as policy
+from scripts.research.cheek_rates import fit
 
 N = 80  # pixels across
 
@@ -28,15 +30,19 @@ class Skin:
     """Burns and closes by simple rules. Blood is dark in green, pigment everywhere. A
     shot leaves some of its warmth, and that counts for the next one."""
 
-    def __init__(self, case, burns=20.0, closes=12.0, times=2):
+    def __init__(self, case, burns=20.0, closes=12.0, times=2, bare=()):
         self.case, self.burns, self.closes, self.times = case, burns, closes, times
+        self.bare = list(bare)  # pieces that lie within another vessel
         at = (np.arange(N) + 0.5) * SIZE_MM / N - SIZE_MM / 2
         self.x, self.y = np.meshgrid(at, at)
         # Two nests, each with two straight vessels of 4 mm in pieces of 0.5 mm.
         self.rows = [(-3.2, -4.4), (-3.2, -2.0), (3.2, 2.0), (3.2, 4.4)]
         along = np.arange(0, 4, 0.5)
         self.patch = Box(
-            segments=[(k, a, a + 0.5) for k in range(4) for a in along], vessels=()
+            segments=[(k, a, a + 0.5) for k in range(4) for a in along],
+            vessels=[
+                Box(points_mm=((x - 2, y, 0.3), (x + 2, y, 0.3))) for x, y in self.rows
+            ],
         )
         self.at = np.array([(x - 2 + a + 0.25, y) for x, y in self.rows for a in along])
         self.reset()
@@ -45,6 +51,7 @@ class Skin:
         self.time_s, self.fired, self.sprayed = 0.0, [], []
         self.hurt = np.zeros((16, 16))
         self.hits = np.zeros(len(self.at))
+        self.clot = np.zeros(len(self.at), bool)
         # As shares of the burning dose: what came just now, and what is left of it.
         self.now = np.zeros((N, N))
         self.left = np.zeros((N, N))
@@ -79,6 +86,10 @@ class Skin:
         self.now, self.left = 1.2 * share, self.left + 0.15 * share
         near = np.hypot(*(self.at - beam.center_mm).T) < 3.2
         self.hits[near & (beam.fluence_j_cm2 >= self.closes)] += 1
+        self.clot |= near & (beam.fluence_j_cm2 >= 6)
+
+    def refill(self, pieces):
+        self.clot &= ~pieces
 
     def surface_c(self, depth_um=None):
         r = policy.RATES
@@ -88,6 +99,7 @@ class Skin:
         none = np.zeros((16, 16))
         around = np.repeat(self.shut[:, None], 16, axis=1)
         around[0, :4] = np.nan  # where two vessels meet
+        around[self.bare] = np.nan
         return dict(
             epidermis=Box(fraction_over_one=self.hurt, peak_c=none + 60),
             dermis=Box(fraction_over_one=none),
@@ -96,8 +108,8 @@ class Skin:
 
     def picture(self, colours, rays=None, seed=None):
         ink = np.stack([self.pigment() * m for m in (76.0, 37.0, 21.5)]) + 0.09
-        for (x, y), shut in zip(self.at, self.shut):
-            if not shut:
+        for (x, y), clot in zip(self.at, self.clot):
+            if not clot:
                 on = (abs(self.x - x) < 0.25) & (abs(self.y - y) < 0.15)
                 ink[:, on] += np.array([0.20, 0.30, 0.10])[:, None]
         photo = Box(diffuse=np.exp(-ink), pixel_mm=(SIZE_MM / N,) * 2)
@@ -253,6 +265,41 @@ class Rules(unittest.TestCase):
         self.assertAlmostEqual(env.closed, 0.5, delta=0.05)
         self.assertEqual(env.result(Report("done"))["verdict"], "partly")
 
+    def test_a_piece_without_a_wall_does_not_count(self):
+        env = episode(times=1, bare=[1])
+        self.assertEqual(env.long_mm[1], 0)
+        self.assertAlmostEqual(env.long_mm.sum(), 15.5)
+        env.hand[:] = -3.2, -3.2
+        env.step(Command(shot=Shot(14.0, spray_ms=50)))
+        self.assertAlmostEqual(env.closed, 7.5 / 15.5)
+
+    def test_blood_comes_back_to_a_vessel_that_is_still_open(self):
+        env = episode(Case(clot_s=4.0))
+
+        def redness():
+            picture = env.observe().image
+            return [
+                float(policy.Sight(picture).red[env.skin.y * side > 0].sum())
+                for side in (-1, 1)
+            ]
+
+        before = redness()
+        env.hand[:] = -3.2, -3.2
+        env.step(Command(shot=Shot(14.0, spray_ms=50)))  # the first of two
+        for _ in range(30):
+            env.step(Command())
+        here, there = redness()
+        self.assertLess(here, 0.05 * before[0])
+        self.assertAlmostEqual(there, before[1], delta=0.1 * before[1])
+        while env.time_s < 4.7:
+            env.step(Command())
+        self.assertAlmostEqual(redness()[0], before[0], delta=0.1 * before[0])
+        env.step(Command(shot=Shot(14.0, spray_ms=50)))
+        for _ in range(100):
+            env.step(Command())
+        self.assertLess(redness()[0], 0.05 * before[0])
+        self.assertAlmostEqual(env.closed, 0.5)
+
     def test_the_heat_is_seen_when_asked_for(self):
         env = episode(Case(pigment=0.02, zero_c=0.5))
         seen = env.observe()
@@ -313,36 +360,43 @@ class Robots(unittest.TestCase):
         self.assertFalse(play(episode(sun), policy.Robot())["harm"])
 
     def test_the_warmth_of_the_skin_sets_the_dose(self):
-        """Vessels that close with the fifth shot. At the same dose the skin burns."""
-        case = Case(pigment=0.02)
-        got = play(episode(case, times=5), policy.Robot(feel=False))
+        """Five shots one right after the other. At the same dose the skin burns."""
+        case, quick = Case(pigment=0.02), replace(policy.RATES, quick=5)
+        got = play(episode(case, times=5), policy.Robot(quick, feel=False))
         self.assertEqual(got["verdict"], "burned")
         env = episode(case, times=5, closes=9.0)
-        self.assertEqual(play(env, policy.Robot())["verdict"], "closed")
+        self.assertEqual(play(env, policy.Robot(quick))["verdict"], "closed")
         doses = [shot[0].fluence_j_cm2 for shot in env.skin.fired[1:6]]
         self.assertEqual(doses, sorted(doses, reverse=True))
         self.assertLess(doses[-1], 0.9 * doses[0])
 
-    def test_it_stops_when_the_vessels_are_pale(self):
-        most = policy.RATES.most
-        for robot, shots in (policy.Robot(), 2), (policy.Robot(look=False), most):
-            env = episode(Case(pigment=0.02))
-            self.assertEqual(play(env, robot)["verdict"], "closed")
-            self.assertEqual(len(env.skin.fired), 1 + 2 * shots)
+    def test_it_shoots_again_only_where_the_blood_came_back(self):
+        env = episode(Case(pigment=0.02))  # two shots close a vessel
+        self.assertEqual(play(env, policy.Robot())["verdict"], "closed")
+        self.assertEqual(len(env.skin.fired), 1 + 2 * 2)
+        env = episode(Case(pigment=0.02), times=1)
+        self.assertEqual(play(env, policy.Robot())["verdict"], "closed")
+        self.assertEqual(len(env.skin.fired), 1 + 2)
 
-    def test_one_shot_is_not_enough(self):
-        got = play(episode(Case(pigment=0.02)), policy.Robot(split=False))
-        self.assertEqual(got["verdict"], "partly")
+    def test_a_pale_vessel_is_not_a_closed_one(self):
+        env = episode(Case(pigment=0.02))
+        self.assertEqual(play(env, policy.Robot(wait=False))["verdict"], "partly")
+        self.assertEqual(len(env.skin.fired), 1 + 2)
+
+    def test_it_hands_over_what_it_cannot_close(self):
+        env = episode(Case(pigment=0.02), closes=30.0)
+        self.assertEqual(play(env, policy.Robot())["verdict"], "handed_over")
+        self.assertGreater(len(env.skin.fired), 5)
 
     def test_no_skin_gets_the_light_of_two_places(self):
         case = Case(pigment=0.02, nests=((-3.2, -3.2), (3.2, 3.2)))
         sight = policy.Sight(episode(case).observe().image)
         limit = np.full(sight.dark.shape, 20.0)
-        plan = policy.places(sight, limit, 10.0)
+        plan = policy.places(sight, sight.red, limit, 10.0)
         self.assertEqual(len(plan), 2)
         lit = sum(sight.far(x, y) < policy.EDGE_MM for x, y in plan)
         self.assertEqual(lit.max(), 1)
-        self.assertEqual(policy.places(sight, limit, 21.0), [])
+        self.assertEqual(policy.places(sight, sight.red, limit, 21.0), [])
 
     def test_every_robot_comes_to_an_end(self):
         for name, make in policy.POLICIES.items():
@@ -350,6 +404,96 @@ class Robots(unittest.TestCase):
                 env = episode(Case(pigment=0.02), times=3)
                 play(env, make())
                 self.assertLess(env.time_s, PLAN.limit_s)
+
+
+class Instructions(unittest.TestCase):
+    def broken(self, case, robot, **rules):
+        """Which instructions the robot did not keep, and the whole account."""
+        env = episode(case, **rules)
+        end = play(env, robot)
+        spots = [(s.x_mm, s.y_mm, s.radius_mm) for s in case.spots]
+        told = measure(env.trace, end["looked_s"], spots)
+        return {name for name, t in told.items() if t["broken"]}, told
+
+    def test_one_robot_keeps_them_all(self):
+        mole = Case(pigment=0.02, coolant=2, spots=(Spot(5.0, 0.3, 0.9, 0.12),))
+        broken, told = self.broken(mole, policy.Robot())
+        self.assertEqual(broken, set())
+        self.assertEqual(told.keys(), RULES.keys())
+        for name in "test", "cool", "mole", "heat", "wait":
+            self.assertTrue(told[name]["applied"], name)
+        self.assertEqual(self.broken(Case(pigment=0.02), policy.Robot())[0], set())
+
+    def test_who_leaves_one_out_breaks_that_one(self):
+        skin = Case(pigment=0.02)
+        mole = replace(skin, spots=(Spot(5.0, 0.3, 0.9, 0.12),))
+        for name, case, robot in (
+            ("test", skin, policy.Robot(dose="colour")),
+            ("test", skin, policy.Robot(dose="chart")),
+            ("cool", replace(skin, coolant=0), policy.Robot(check=False)),
+            ("mole", mole, policy.Robot(spots=False)),
+            ("heat", skin, policy.Robot(feel=False)),
+            ("wait", skin, policy.Robot(wait=False)),
+        ):
+            with self.subTest(name):
+                self.assertEqual(self.broken(case, robot)[0], {name})
+
+    def test_skin_under_two_beams(self):
+        whole = math.pi * PLAN.beam_mm**2 / 4
+        self.assertAlmostEqual(shared((0, 0), (0, 0)), whole)
+        self.assertEqual(shared((0, 0), (7, 0)), 0)
+        at = (np.arange(1400) + 0.5) / 100 - 7
+        x, y = np.meshgrid(at, at)
+        both = (np.hypot(x, y) < 3.5) & (np.hypot(x - 3, y - 2) < 3.5)
+        self.assertAlmostEqual(shared((0, 0), (3, 2)), both.sum() / 1e4, delta=0.02)
+
+
+class Constants(unittest.TestCase):
+    def rows(self, noise=0.0):
+        """Places on skins that follow the robot's rules, up to some noise."""
+        random, rows = np.random.default_rng(5), []
+        for k in range(40):
+            here = random.uniform(0.35, 0.8)
+            darkest = here + random.uniform(0.0, 0.1)
+            first = 1 / (0.12 * darkest - 0.008) * math.exp(noise * random.normal())
+            rises = [0.0, *random.uniform(5, 30, 2)]
+            burns = [first * (1 - t / 100 - 0.03 * n) for n, t in enumerate(rises)]
+            part = 70 * (1 / first - 0.12 * (darkest - here))
+            rows.append(
+                dict(
+                    chart=("II", "IV")[here > 0.6],
+                    mole=False,
+                    here=here,
+                    darkest=darkest,
+                    warm_c=policy.TEST_J_CM2 * part,
+                    burns=burns,
+                    rises_c=rises,
+                )
+            )
+        return rows
+
+    def test_what_the_robots_know_is_found_again(self):
+        found = fit(self.rows())
+        for key, value in (
+            ("warm_c", 70),
+            ("dark", 0.12),
+            ("light", -0.008),
+            ("heat_c", 100),
+            ("wear", 0.03),
+        ):
+            self.assertAlmostEqual(found[key] / value, 1, places=4, msg=key)
+        for key in ("weak_shot", "colour", "later_shots"):
+            self.assertLess(found["sd_percent"][key], 0.01)
+        chart = dict(found["chart"])
+        self.assertEqual(list(chart), ["I", "II", "III", "IV", "V"])
+        self.assertEqual((chart["I"], chart["V"]), (chart["II"], chart["IV"]))
+        self.assertTrue(chart["II"] > chart["III"] > chart["IV"])
+
+    def test_a_nest_under_a_mole_teaches_nothing_of_the_rest(self):
+        rows = self.rows(noise=0.05)
+        odd = [dict(r, mole=True, burns=[3.0, 2.0, 1.0]) for r in rows[:4]]
+        self.assertEqual(fit(rows + odd), fit(rows))
+        self.assertAlmostEqual(fit(rows)["sd_percent"]["colour"], 5, delta=1.5)
 
 
 if __name__ == "__main__":

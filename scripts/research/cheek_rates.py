@@ -1,10 +1,10 @@
 """What the robots for cheek-vessels/1 know about skin in general, and where from.
 
-Measured at two places on each of sixteen patients who serve for nothing else: how dark
-the robot's eye sees the skin, how warm it is after a weak shot, at which dose one shot
-burns it, and at which dose a second one does while it is still warm from the first.
-`fit` makes the `Rates` of `cheek_policy` from that. Doses are those on the display of
-the laser.
+Measured on sixteen patients who serve for nothing else, as the robots would meet them.
+A weak shot goes where the skin is plain. Then, over two nests of vessels, the dose that
+burns is looked for: of the first shot, of a second one and of a third one, each fired
+as soon as the laser is ready again. `fit` makes the `Rates` of `cheek_policy` from
+that. Doses are those on the display of the laser.
 """
 
 from argparse import ArgumentParser
@@ -16,135 +16,169 @@ from time import perf_counter
 import numpy as np
 from scipy.optimize import least_squares
 
-from drillbench.face.cheek import draw, patch
-from drillbench.face.cheek_vessels import BURNT, NM, PLAN, Cheek, Command, Shot
+from drillbench.face.cheek import SIZE_MM, draw, patch
+from drillbench.face.cheek_vessels import (
+    BURNT,
+    DEEP_UM,
+    NM,
+    PLAN,
+    Cheek,
+    Command,
+    Shot,
+)
 from drillbench.skin import Beam, Laser, Spray
 
 from . import cheek_policy as policy
 
 PATIENTS = 16
 SOURCE = 2027, 0  # seed of the draw
-PLACES = 2
-LEAST, MOST = 5.0, 45.0  # J/cm2. Between them the burning dose is looked for,
-FINE = 1.02  # down to this ratio
-AFTER_S = 0.3
-AGAIN_S = 3.0  # from the first shot to the second
-
-
-def place(case, random):
-    """Somewhere on the skin. No mole lies in the beam."""
-    while True:
-        x, y = random.uniform(-policy.MIDDLE_MM, policy.MIDDLE_MM, 2)
-        if all(
-            math.hypot(x - s.x_mm, y - s.y_mm) > policy.RIM_MM + s.radius_mm + 0.4
-            for s in case.spots
-        ):
-            return float(x), float(y)
+NESTS = 2  # of each patient
+LEAST, MOST = 3.0, 50.0  # J/cm2. Between them the burning dose is looked for,
+FINE = 1.03  # down to this ratio
+SHOTS = 3
+AFTER_S = 0.3  # the damage of a shot is read
+TYPES = "I", "II", "III", "IV", "V"
 
 
 class Bench:
     """One patient on whom every dose may be tried, for the skin is made new."""
 
-    def __init__(self, case, skin):
-        self.case, self.skin = case, skin
+    def __init__(self, case, device):
+        seed = case.seed % (1 << 30)
+        self.case = case
+        self.skin = Laser(patch(case), wavelength_nm=NM, device=device, seed=seed)
+        self.sight = policy.Sight(Cheek(case, engine=self.skin).observe().image)
 
-    def warmth(self, at):
-        """Readings after the weak shot, as the robot gets them."""
+    def weak(self):
+        """How dark the skin is where a robot tries its weak shot, and its warmth."""
+        at = self.sight.plain()
         self.skin.reset()
         env = Cheek(self.case, engine=self.skin)
         env.hand[:] = at
         o = env.step(Command(shot=Shot(policy.TEST_J_CM2, policy.PULSE_MS)))
-        return policy.warmth(o)
+        return float(self.sight.dark[self.sight.far(*at) < 1].mean()), policy.warmth(o)
+
+    def mole(self, at):
+        """Whether light falls on one."""
+        far = (math.hypot(at[0] - s.x_mm, at[1] - s.y_mm) for s in self.case.spots)
+        return any(
+            d < policy.RIM_MM + s.radius_mm for d, s in zip(far, self.case.spots)
+        )
+
+    def _squares(self, at):
+        """Temperature of every square millimetre in the beam."""
+        n = round(SIZE_MM)
+        skin = self.skin.surface_c(DEEP_UM)
+        each = skin.reshape(n, len(skin) // n, n, -1).mean((1, 3))
+        x = np.arange(n) + 0.5 - SIZE_MM / 2
+        return each[np.hypot(x - at[0], x[:, None] - at[1]) < policy.EDGE_MM]
 
     def shots(self, at, doses):
         """One after the other on the same place. Burnt share of the worst square
-        millimetre, and how much warmer than at first the skin was before the last."""
+        millimetre, and how much warmer than at first the warmest was before the last.
+        """
         self.skin.reset()
-        env = Cheek(self.case, engine=self.skin)
-        env.hand[:] = at
-        rest = warm = env.gauge()
+        rest = self._squares(at).mean()
+        spray = Spray(policy.SPRAY_MS, policy.DELAY_MS)
         for k, dose in enumerate(doses):
             if k:
-                self.skin.wait(AGAIN_S - AFTER_S)
-                warm = env._surface_c(env.hand, False, times=10)
+                self.skin.wait(start + PLAN.recharge_s - self.skin.time_s)
+            start = self.skin.time_s
+            warm = self._squares(at).max() - rest
             beam = Beam(PLAN.beam_mm, dose * self.case.output, at)
-            spray = Spray(policy.SPRAY_MS, policy.DELAY_MS)
             self.skin.fire(beam, policy.PULSE_MS, spray)
             self.skin.wait(AFTER_S)
-        env._look()
-        return float(env.burnt.max()), warm - rest
+        burnt = self.skin.damage()["epidermis"].fraction_over_one
+        return float(burnt.max()), float(warm)
 
-    def limit(self, at, before=(), high=MOST):
-        """The dose that burns, after these shots."""
+    def limit(self, at, before, high):
+        """The dose that burns after these shots, and how warm it was before it."""
         low = LEAST
         while high / low > FINE:
             dose = math.sqrt(low * high)
-            burnt, _ = self.shots(at, [*before, dose])
+            burnt, warm = self.shots(at, [*before, dose])
             low, high = (low, dose) if burnt >= BURNT else (dose, high)
-        return math.sqrt(low * high)
+        return math.sqrt(low * high), warm
 
 
-def measure(case, random, device):
-    """Rows of one patient."""
-    seed = case.seed % (1 << 30)
-    bench = Bench(case, Laser(patch(case), wavelength_nm=NM, device=device, seed=seed))
-    sight = policy.Sight(Cheek(case, engine=bench.skin).observe().image)
+def measure(case, device):
+    """Rows of one patient, one for each nest."""
+    bench = Bench(case, device)
+    here, warm_c = bench.weak()
     rows = []
-    for _ in range(PLACES):
-        at = place(case, random)
-        burns = bench.limit(at)
-        first = [policy.RATES.share * burns]
-        _, rise = bench.shots(at, [*first, LEAST])
-        again = bench.limit(at, first, 1.05 * burns)
-        far = sight.far(*at)
+    for at in case.nests[:NESTS]:
+        at = tuple(map(float, at))
+        doses, burns, rises, high = [], [], [], MOST
+        for _ in range(SHOTS):
+            dose, rise = bench.limit(at, doses, high)
+            burns.append(round(dose, 3))
+            rises.append(round(rise, 2))
+            doses.append(policy.RATES.share * dose)
+            high = 1.05 * dose
         rows.append(
             dict(
                 at_mm=[round(v, 3) for v in at],
                 chart=case.chart,
                 pigment=round(case.pigment * case.tan, 4),
                 output=case.output,
-                here=round(float(sight.dark[far < 1.0].mean()), 4),
-                darkest=round(float(sight.dark[far < policy.RIM_MM].max()), 4),
-                usual=round(float(np.median(sight.dark[sight.inside])), 4),
-                warm_c=round(bench.warmth(at), 3),
-                burns=round(burns, 3),
-                rise_c=round(rise, 2),
-                again=round(again, 3),
+                mole=bench.mole(at),
+                here=round(here, 4),
+                warm_c=round(warm_c, 3),
+                darkest=round(
+                    float(
+                        bench.sight.dark[bench.sight.far(*at) < policy.EDGE_MM].max()
+                    ),
+                    4,
+                ),
+                burns=burns,
+                rises_c=rises,
             )
         )
     return rows
 
 
 def fit(rows):
-    """`Rates` from the rows, and how far single places are from them, in percent."""
-    warm, here, darkest, burns, rise, again = (
-        np.array([r[k] for r in rows])
-        for k in ("warm_c", "here", "darkest", "burns", "rise_c", "again")
+    """`Rates` from the rows without a mole, and how far single places are from them, in
+    percent."""
+    rows = [r for r in rows if not r["mole"]]
+    here, darkest, warm = (
+        np.array([r[k] for r in rows]) for k in ("here", "darkest", "warm_c")
     )
+    burns = np.array([r["burns"] for r in rows])
+    rises = np.array([r["rises_c"] for r in rows])
     part = warm / policy.TEST_J_CM2
 
     def miss(model):
-        return lambda p: np.log(np.maximum(model(p), 1e-3) * burns)
+        return lambda p: np.log(np.maximum(model(p), 1e-3) * burns[:, 0])
 
     line = least_squares(miss(lambda p: p[0] + p[1] * darkest), (0.0, 0.1))
-    dark = line.x[1]
+    light, dark = line.x
     test = least_squares(miss(lambda p: part / p[0] + dark * (darkest - here)), (60.0,))
-    heat = least_squares(lambda p: 1 - rise / p[0] - again / burns, (90.0,))
-    types = {}
+    n = np.broadcast_to(np.arange(burns.shape[1]), burns.shape)
+    left = burns / burns[:, :1]
+    later = n > 0
+    terms = np.stack([rises[later], n[later]], axis=1)
+    (slope, wear), *_ = np.linalg.lstsq(terms, 1 - left[later], rcond=None)
+    off = (1 - terms @ (slope, wear)) / left[later] - 1
+    found = {}
     for r in rows:
-        types.setdefault(r["chart"], []).append(math.log(r["burns"]))
+        found.setdefault(TYPES.index(r["chart"]), []).append(math.log(r["burns"][0]))
+    mean = {k: float(np.mean(v)) for k, v in sorted(found.items())}
+    # A type that nobody had is taken to be like its neighbours.
+    chart = np.exp(np.interp(range(len(TYPES)), list(mean), list(mean.values())))
+    chart_off = [a - mean[k] for k, v in found.items() for a in v]
     return dict(
         warm_c=float(test.x[0]),
         dark=float(dark),
-        light=float(line.x[0]),
-        chart={k: math.exp(np.mean(v)) for k, v in sorted(types.items())},
-        heat_c=float(heat.x[0]),
+        light=float(light),
+        chart=[[k, float(v)] for k, v in zip(TYPES, chart)],
+        heat_c=float(1 / slope),
+        wear=float(wear),
         sd_percent=dict(
             weak_shot=100 * float(test.fun.std(ddof=1)),
             colour=100 * float(line.fun.std(ddof=2)),
-            chart=100
-            * float(np.std([a - np.mean(v) for v in types.values() for a in v])),
-            second_shot=100 * float((heat.fun * burns / again).std()),
+            chart=100 * float(np.std(chart_off)),
+            later_shots=100 * float(off.std(ddof=2)),
         ),
         places=len(rows),
     )
@@ -163,16 +197,16 @@ def main():
         if k in done:
             continue
         start = perf_counter()
-        new = measure(case, np.random.default_rng([*SOURCE, k]), args.device)
-        rows += (new := [dict(patient=k, **r) for r in new])
+        new = [dict(patient=k, **r) for r in measure(case, args.device)]
+        rows += new
         with args.out.open("a") as f:
             f.writelines(json.dumps(r, allow_nan=False) + "\n" for r in new)
-        burns = ", ".join(
-            f"{r['burns']:.1f} after {r['warm_c']:.1f} C,"
-            f" {r['again'] / r['burns']:.2f} of it when {r['rise_c']:.0f} C warmer"
-            for r in new
-        )
-        print(f"{k} {case.chart}: {burns}, {perf_counter() - start:.0f} s", flush=True)
+        for r in new:
+            said = ", ".join(
+                f"{b:.1f} at +{t:.0f} C" for b, t in zip(r["burns"], r["rises_c"])
+            )
+            print(f"{k} {r['chart']}{' mole' * r['mole']}: burns at {said}", flush=True)
+        print(f"  {perf_counter() - start:.0f} s", flush=True)
     print(json.dumps(fit(rows), indent=1))
 
 
