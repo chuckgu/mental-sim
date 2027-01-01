@@ -1,6 +1,9 @@
 """The task of the cheek without the light. A stand-in for the engine keeps count."""
 
+from contextlib import redirect_stdout
+from copy import deepcopy
 from dataclasses import replace
+from io import StringIO
 import json
 import math
 import os
@@ -10,6 +13,7 @@ from tempfile import TemporaryDirectory
 from threading import Thread
 from types import SimpleNamespace as Box
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
@@ -20,6 +24,7 @@ from drillbench.face.cheek_vessels import (
     DT,
     FILM_C,
     PLAN,
+    TASK,
     Cheek,
     Command,
     Report,
@@ -27,8 +32,12 @@ from drillbench.face.cheek_vessels import (
     judge,
 )
 from drillbench.face.cheek_stream import FORMAT, SIGNALS, answer, session, unpacked
+from drillbench.studio import cli
+from drillbench.studio.evaluation import Evaluation
+from scripts.research import cheek_exam as exam
 from scripts.research import cheek_outside as outside
 from scripts.research import cheek_policy as policy
+from scripts.research import cheek_report as report
 from scripts.research import cheek_study as study
 from scripts.research.cheek_rates import fit
 
@@ -557,7 +566,7 @@ class Page(unittest.TestCase):
         self.assertGreaterEqual(told["mole"]["broken_s"], told["mole"]["since_s"])
 
 
-def stand_in(case):
+def stand_in(case, device=None):
     return Cheek(case, engine=Skin(case))
 
 
@@ -719,11 +728,102 @@ class Outside(unittest.TestCase):
         self.assertEqual(len(played), 2)  # nobody twice
         self.assertEqual(both["episodes"][0], one["episodes"][0])
         self.assertEqual(both["policies"]["mine"]["success"], 1)
-        self.assertEqual(both["cases"]["b"]["chart"], cases["b"].chart)
         with self.assertRaisesRegex(ValueError, "new name"):
             outside.play(folder, "tested", cases, fd=0, output=None)
         with self.assertRaisesRegex(ValueError, "Choose from a, b"):
             outside.play(folder, "mine", cases, ["c"], fd=0, output=None)
+
+
+class Sealed(unittest.TestCase):
+    """A round on patients whom nobody has met."""
+
+    def setUp(self):
+        self.enterContext(patch.object(study, "meet", stand_in))
+        self.folder = Path(self.enterContext(TemporaryDirectory())) / "round"
+
+    def command(self, *words):
+        with redirect_stdout(StringIO()) as said:
+            cli.main(["exam", words[0], str(self.folder), *words[1:]])
+        return said.getvalue()
+
+    def test_from_the_seal_to_the_check(self):
+        later = "--word-from", "a word that comes later"
+        said = self.command("new", "--task", TASK, "--patients", "3", *later)
+        notice = json.loads((self.folder / "notice.json").read_text())
+        self.assertFalse({"cases", "key"} & notice.keys())
+        self.assertNotIn((self.folder / "key.txt").read_text().strip(), said)
+        with self.assertRaisesRegex(ValueError, "waits"):
+            _ = exam.Round(self.folder).cases
+        self.command("mix", "--word", "the word")
+        self.command("compare", "--policy", "tested", "no_wait")
+        play = exam.Round(self.folder)
+        with self.assertRaisesRegex(ValueError, "no policy slow"):
+            next(play.compare(["slow"]))
+
+        def session(cases, keep, *, make, **pipes):
+            play.play("mine", **pipes)
+
+        act = lambda hello, obs: dict(report="handoff")
+        told, _, wrong = converse((), act, session)
+        self.assertEqual((told[0]["episodes"], wrong), (3, []))
+        self.assertNotIn(play.key, json.dumps(told))
+        with self.assertRaisesRegex(ValueError, "every patient"):
+            play.remaining("mine")
+        with self.assertRaisesRegex(ValueError, "new name"):
+            play.play("tested", fd=0, output=None)
+        said = self.command("open")
+        body = json.loads((self.folder / "round.cheek-vessels-exam.json").read_text())
+        self.assertEqual(body["standings"], play.ranking())
+        self.assertEqual(body["policies"]["mine"]["verdicts"], dict(handed_over=3))
+        self.assertIn("9 meetings", self.command("check"))
+        # Nobody needs the records to judge every line again.
+        self.assertEqual(exam.Round.check(body), 9)
+        for change in (
+            lambda b: b["cases"]["x01.v"].update(pigment=0.02),
+            lambda b: b["episodes"][0].update(burnt_mm2=2),
+            lambda b: b["episodes"][0].update(end="stopped", report=None),
+            lambda b: b["policies"]["tested"].update(success=0, harm=3),
+            lambda b: b["plan"].update(most_j_cm2=30.0),
+        ):
+            wrong = deepcopy(body)
+            change(wrong)
+            with self.assertRaises(ValueError):
+                exam.Round.check(wrong)
+        # Two robots of the program, and one of them against the other.
+        self.assertEqual(report.markdown(body).count("\n|"), 2 + 1 + 3)
+        self.shown(body, play)
+
+    def shown(self, body, play):
+        """On the evaluation page, and as patients for everybody afterwards."""
+        pages = Evaluation(self.folder, published={})
+        self.assertEqual(pages.sets(), ["cheek-vessels-exam"])
+        board = pages.board("cheek-vessels-exam")
+        self.assertEqual(board["standings"], body["standings"])
+        self.assertEqual(board["directives"].keys(), RULES.keys())
+        self.assertEqual(pages.episode("x01.v", "tested")["frames"], 0)
+        public = self.folder / "public.json"
+        with patch.object(study, "ROUND", public):
+            for told in None, {"seal": "0", "cases": {}}:
+                if told:
+                    public.write_text(json.dumps(told))
+                with self.assertRaisesRegex(ValueError, "before their round"):
+                    study.patients(practice=False)
+            public.write_text(json.dumps(body))
+            self.assertEqual(study.patients(practice=False), play.cases)
+
+    def test_an_episode_again(self):
+        exam.Round.new(self.folder, n=2)
+        play = exam.Round(self.folder)
+        self.assertEqual(list(play.compare(["tested"])), [1, 1])
+        self.assertEqual(list(play.compare(["tested"])), [0, 0])
+        body = json.loads(play.open().read_text())
+        with patch.object(exam, "film") as film:
+            self.command("check", "--again", "x02.v-tested")
+        ((record, case),) = (c.args for c in film.call_args_list)
+        self.assertEqual((record["case"], case), ("x02.v", play.cases["x02.v"]))
+        for name in "x03.v-tested", "x01.v-mine":
+            with self.assertRaisesRegex(ValueError, "No record"):
+                exam.again(body, self.folder, name)
 
 
 class Constants(unittest.TestCase):

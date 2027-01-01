@@ -8,11 +8,11 @@ kept, so an interrupted run goes on where it stopped. It needs a graphics card.
 from contextlib import redirect_stdout
 from dataclasses import asdict
 import json
-import re
 import sys
 
 import numpy as np
 
+from drillbench.exam.host import NAME
 from drillbench.face.cheek_stream import session
 from drillbench.face.cheek_vessels import PLAN, TASK
 
@@ -21,7 +21,6 @@ from . import cheek_report as report
 from . import cheek_study as study
 
 KIND = "cheek-vessels"
-NAME = re.compile("[a-z0-9][a-z0-9._-]{0,39}")
 
 
 def table(folder, agent, cases, version):
@@ -32,7 +31,7 @@ def table(folder, agent, cases, version):
         task=TASK,
         plan=asdict(PLAN),
         profile=version,
-        cases=report.hidden(cases),
+        cases={label: asdict(case) for label, case in cases.items()},
         policies=report.standing(lines),
         episodes=lines,
     )
@@ -72,8 +71,7 @@ def evaluate(args):
     """The command line. Only messages go to standard output."""
     channel = sys.stdout.buffer
     with redirect_stdout(sys.stderr):
-        split = "practice" if args.practice else "evaluation"
-        cases, fd = study.patients(split), sys.stdin.fileno()
+        cases, fd = study.patients(args.practice), sys.stdin.fileno()
         pipe = dict(fd=fd, output=channel, timeout=args.timeout)
         body = play(args.folder, args.agent, cases, args.case, **pipe)
         kind = KIND + ("-practice" if args.practice else "")

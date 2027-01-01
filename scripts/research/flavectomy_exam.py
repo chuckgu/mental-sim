@@ -1,19 +1,17 @@
 """Keyed CPU rounds for the ligament task. Keep its published record format."""
 
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from contextlib import redirect_stdout
 from hashlib import sha256
 import json
 from multiprocessing import get_context
-import sys
 
-from drillbench.exam import rounds
+from drillbench.exam import host, rounds
 
 from .flavectomy_editions import EDITIONS, NAME
 from .flavectomy_study import TASK
 
 
-class Round(rounds.Round):
+class Round(host.Round):
     default_task, default_count = TASK, 18
     tasks = {task: edition.rules() for task, edition in EDITIONS.items()}
 
@@ -55,31 +53,11 @@ class Round(rounds.Round):
                 yield len(job.result())
 
     @classmethod
-    def check(cls, body, folder=None):
-        rules = cls.task_for(body["task"])
-        if not 2 <= body["patients"] <= rules.maximum:
-            raise ValueError("Patient count is outside the announced task limits")
-        kit = EDITIONS[body["task"]]
-        if body["plan"] != json.loads(json.dumps(rules.plan)):
-            raise ValueError("This is not the announced plan")
-        for line in body["episodes"]:
-            if not NAME.fullmatch(line["policy"]):
-                raise ValueError("Invalid policy name")
-            if (line["end"] == "report") != (line["report"] is not None):
-                raise ValueError("The end reason and report disagree")
-            if line["report"] is not None:
-                kit.study.Report(**line["report"])
-            judged = kit.report.judge(line)
-            if line["end"] not in ("report", "time_limit") and not judged["harm"]:
-                raise ValueError("Unknown end reason for a completed attempt")
-            if any(line[k] != v for k, v in judged.items()):
-                raise ValueError(
-                    f"{line['case']}-{line['policy']} has a different verdict"
-                )
-        met = super().check(body, folder)
-        if rules.summarise(body["episodes"], body["cases"]) != body["policies"]:
-            raise ValueError("The per-policy totals do not match the episodes")
-        return met
+    def judge(cls, task, line):
+        kit = EDITIONS[task]
+        if line["report"] is not None:
+            kit.study.Report(**line["report"])
+        return kit.report.judge(line)
 
 
 def again(body, folder, name):
@@ -124,50 +102,5 @@ def again(body, folder, name):
 
 
 def hold(args):
-    """A sealed CPU round. Keep stdout reserved for messages during run."""
-    if args.orders:
-        raise ValueError("The ligament task accepts punch commands, not --orders")
-    home = args.folder
-    if args.step == "new":
-        notice = Round.new(home, args.task, args.patients, args.word_from)
-        print(json.dumps(notice, indent=1))
-        print(f"Publish notice.json only. Keep {home / 'key.txt'} private.")
-    elif args.step == "check":
-        if home.is_dir():
-            path = next(home.glob("round.*.json"), None)
-            if path is None:
-                raise ValueError("Open the round before checking it")
-        else:
-            path, home = home, None
-        body = json.loads(path.read_text())
-        met = Round.check(body, home)
-        for name in args.again:
-            again(body, home or path.parent, name)
-            print(f"{name}: the same commands reproduce the episode and film")
-        print(rounds.markdown(body["standings"], body["patients"]))
-        print(f"{met} meetings. Key, patients, verdicts and ranking fit together.")
-        print(f"The seal announced on {body['drawn']} must have been {body['seal']}")
-        if body["word"]:
-            print(f"{body['word']} must be what this gave: {body['word_from']}")
-    else:
-        play = Round(home)
-        if args.step == "run":
-            if not args.agent:
-                raise ValueError("Name the policy with --agent")
-            output = sys.stdout.buffer
-            with redirect_stdout(sys.stderr):
-                play.play(
-                    args.agent,
-                    fd=sys.stdin.fileno(),
-                    output=output,
-                    timeout=60.0 if args.timeout is None else args.timeout,
-                )
-        elif args.step == "mix":
-            play.mix(args.word)
-        elif args.step == "open":
-            print(play.open())
-        else:
-            if args.step == "compare":
-                for _ in play.compare(args.policy, args.workers):
-                    pass
-            print(rounds.markdown(play.ranking(), play.n))
+    """`./studio exam` for the ligament."""
+    host.hold(args, Round, again)

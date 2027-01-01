@@ -1,7 +1,8 @@
-"""Main comparison for cheek-vessels/1. Every robot meets every patient.
+"""Robots of the program on the practice patients of cheek-vessels/1.
 
 One patient after the other on one graphics card. A patient's skin is built once, and it
-is as new for every robot.
+is as new for every robot. The evaluation is a sealed round (`cheek_exam.py`). What the
+page plays is made from the records (`cheek_films.py`).
 """
 
 from argparse import ArgumentParser
@@ -15,19 +16,32 @@ import numpy as np
 
 from drillbench.exam import records
 from drillbench.exam.records import read, record
-from drillbench.face.cheek import draw, patch
+from drillbench.face.cheek import Case, Spot, draw, patch
 from drillbench.face.cheek_vessels import NM, TASK, Cheek, Report, Watched
 from drillbench.skin import Laser
 
 from . import cheek_policy as policy
 
-SPLITS = dict(practice=("q", 16, [2027, 1]))  # label, patients, seed of the draw
+PRACTICE = 16, [2027, 1]  # patients, seed of the draw
 MARK = ".v"  # ends every label
+ROUND = Path(__file__).resolve().parents[2] / "benchmarks/cheek-vessels.json"
 
 
-def patients(split):
-    mark, n, source = SPLITS[split]
-    return {f"{mark}{k + 1:02d}{MARK}": case for k, case in enumerate(draw(n, source))}
+def patient(hidden):
+    """The case that a record or a table tells of."""
+    spots = tuple(Spot(**s) for s in hidden["spots"])
+    nests = tuple(map(tuple, hidden["nests"]))
+    return Case(**hidden | dict(shade=tuple(hidden["shade"]), spots=spots, nests=nests))
+
+
+def patients(practice=True):
+    """Those to practise on, or those of the published round once it is over."""
+    if practice:
+        return {f"q{k + 1:02d}{MARK}": c for k, c in enumerate(draw(*PRACTICE))}
+    table = json.loads(ROUND.read_text()) if ROUND.is_file() else {}
+    if "key" not in table:
+        raise ValueError("Nobody knows these patients before their round is over")
+    return {label: patient(c) for label, c in table["cases"].items()}
 
 
 def profile():
@@ -62,36 +76,42 @@ def episode(case, robot, skin):
     return dict(summary=env.result(report), trace=env.trace, seen=album)
 
 
+def run(folder, label, case, version, names=None, device="cuda:0"):
+    """These robots, or all, with one patient. Returns how many had not finished yet."""
+    todo = [
+        name
+        for name in names or policy.POLICIES
+        if read(folder, label, name, version) is None
+    ]
+    skin = meet(case, device).skin if todo else None
+    for name in todo:
+        start = perf_counter()
+        body = episode(case, policy.POLICIES[name](), skin)
+        record(folder, label, case, name, version, body, [name])
+        s = body["summary"]
+        print(
+            f"{label} {name:9s} {s['verdict']:11s} {s['time_s']:5.1f} s"
+            f" closed {s['closed']:.2f} burnt {s['worst']:.2f}"
+            f" {s['shots']:2d} shots, took {perf_counter() - start:.0f} s",
+            flush=True,
+        )
+    return len(todo)
+
+
 def main():
     p = ArgumentParser(description=__doc__)
     p.add_argument("folder", type=Path)
-    p.add_argument("--split", choices=SPLITS, default="practice")
     p.add_argument("--case", nargs="*", help="labels such as q01.v, or all")
     p.add_argument("--policy", nargs="*", choices=policy.POLICIES, help="as above")
     p.add_argument("--device", default="cuda:0")
     args = p.parse_args()
-    cases = patients(args.split)
+    cases = patients()
     if unknown := sorted(set(args.case or ()) - set(cases)):
-        p.error(f"no case {', '.join(unknown)} in {args.split}")
+        p.error(f"no case {', '.join(unknown)}")
     args.folder.mkdir(parents=True, exist_ok=True)
     version = profile()
     for label in args.case or cases:
-        case, names = cases[label], args.policy or list(policy.POLICIES)
-        todo = [n for n in names if read(args.folder, label, n, version) is None]
-        if not todo:
-            continue
-        skin = meet(case, args.device).skin
-        for name in todo:
-            start = perf_counter()
-            body = episode(case, policy.POLICIES[name](), skin)
-            record(args.folder, label, case, name, version, body, [name])
-            s = body["summary"]
-            print(
-                f"{label} {name:9s} {s['verdict']:11s} {s['time_s']:5.1f} s"
-                f" closed {s['closed']:.2f} burnt {s['burnt_mm2']:3d} mm2"
-                f" {s['shots']:2d} shots, took {perf_counter() - start:.0f} s",
-                flush=True,
-            )
+        run(args.folder, label, cases[label], version, args.policy, args.device)
 
 
 if __name__ == "__main__":

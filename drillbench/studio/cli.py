@@ -17,6 +17,7 @@ from zipfile import ZipFile
 
 from .workers import worker_map
 from ..atlas.env import MAX_STEPS
+from ..face.cheek_vessels import TASK as LASER
 from ..navigation import CASES
 from . import VERSION, serve
 from .catalog import Catalog, clean_document
@@ -297,6 +298,10 @@ def run(args):
             task = json.loads(path.read_text())["task"]
         if task in flavectomy_exam.EDITIONS:
             flavectomy_exam.hold(args)
+        elif task == LASER:
+            from scripts.research.cheek_exam import hold
+
+            hold(args)
         else:
             from scripts.research.laminotomy_exam import hold
 
@@ -757,7 +762,8 @@ def parser():
         " check verifies an opened round",
     )
     cmd.add_argument("folder", type=Path, help="Of the round, or a published table")
-    cmd.add_argument("--task", choices=[*versions, *EDITIONS], default=versions[1])
+    tasks = [*versions, *EDITIONS, LASER]
+    cmd.add_argument("--task", choices=tasks, default=versions[1])
     cmd.add_argument("--patients", type=int, default=18)
     cmd.add_argument(
         "--word-from", default="", help="new: a public value that nobody knows yet"

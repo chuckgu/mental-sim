@@ -23,6 +23,8 @@ FACTS = (
     "verdict",
     "success",
     "harm",
+    "end",
+    "report",
     "closed",
     "worst",
     "burnt_mm2",
@@ -54,7 +56,7 @@ def harmless(line):
     return -int(line["harm"])
 
 
-# Fixed before the patients of the evaluation were drawn: which policy is compared with
+# Fixed before the patients of the round were drawn: which policy is compared with
 # `tested`, and what counts in each patient. CHEEK.md says it in words.
 QUESTIONS = {
     "plain": harmless,
@@ -68,11 +70,6 @@ QUESTIONS = {
     "no_wait": worth,
     "chase": worth,
 }
-
-
-def hidden(cases):
-    """What the robots were not told. Of all that, the page groups by the chart."""
-    return {label: asdict(c) | dict(chart=c.chart) for label, c in cases.items()}
 
 
 def spots(hidden):
@@ -138,9 +135,9 @@ def compared(lines):
     return out
 
 
-def collect(folder, split, names=None):
-    """These policies on all patients of a split."""
-    version, cases = study.profile(), study.patients(split)
+def collect(folder, names=None):
+    """These policies, or all, with every practice patient."""
+    version, cases = study.profile(), study.patients()
     lines = []
     for label in cases:
         for name in names or NAMES:
@@ -152,9 +149,8 @@ def collect(folder, split, names=None):
         task=TASK,
         plan=asdict(PLAN),
         profile=version,
-        cases=hidden(cases),
+        cases={label: asdict(case) for label, case in cases.items()},
         policies=standing(lines),
-        changes=compared(lines),
         episodes=lines,
     )
 
@@ -169,33 +165,27 @@ def markdown(body):
         row = NAMES[name][0], c["success"], c["harm"], sum(said)
         row += c["verdicts"].get("handed_over", 0), f"{100 * c['closed']:.0f}%"
         out.append(f"|{'|'.join(map(str, row))}|{c['time_s']:.0f}초|")
-    if body["changes"]:
+    if changes := compared(body["episodes"]):
         out += ["", "|`tested`와 견준 방식|나빠진 환자|나아진 환자|우연일 확률|"]
         out += ["|---|---:|---:|---:|"]
-    for name, d in body["changes"].items():
+    for name, d in changes.items():
         out.append(f"|`{name}`|{d['worse']}|{d['better']}|{d['p']:.3g}|")
     return "\n".join(out)
 
 
-def write(body, path):
-    """One episode per line, so that changes can be read."""
-    rows = [json.dumps(x, ensure_ascii=False) for x in body["episodes"]]
-    head = {k: v for k, v in body.items() if k != "episodes"}
-    text = json.dumps(head, ensure_ascii=False, indent=1)[:-2]
-    path.write_text(text + ',\n "episodes": [\n' + ",\n".join(rows) + "\n]}\n")
-
-
 def main():
     p = ArgumentParser(description=__doc__)
-    p.add_argument("folder", type=Path)
-    p.add_argument("--split", choices=study.SPLITS, default="practice")
-    p.add_argument("--policy", nargs="*", choices=NAMES, help="only these")
-    p.add_argument("--out", type=Path, help="write the results here")
+    p.add_argument("source", type=Path, help="a folder, or a round that was opened")
+    p.add_argument("--policy", nargs="*", choices=NAMES, help="only these of a folder")
+    p.add_argument("--out", type=Path, help="write the table of the folder here")
     args = p.parse_args()
-    body = collect(args.folder, args.split, args.policy)
+    if args.source.is_file():
+        print(markdown(json.loads(args.source.read_text())))
+        return
+    body = collect(args.source, args.policy)
     print(markdown(body))
     if args.out:
-        write(body, args.out)
+        args.out.write_text(json.dumps(body, indent=1, allow_nan=False) + "\n")
 
 
 if __name__ == "__main__":

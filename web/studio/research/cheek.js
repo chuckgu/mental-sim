@@ -91,6 +91,11 @@ const names = {
   no_check: L("냉각을 확인하지 않음", "Does not check the coolant"),
 };
 const dark = (c) => 100 * c.pigment * c.tan;
+// Of the skin before the sun, as in drillbench/face/cheek.py
+const type = (c) =>
+  ["I", "II", "III", "IV", "V", "VI"][
+    [1.5, 2.3, 3.6, 6.2, 11].filter((v) => 100 * c.pigment >= v).length
+  ];
 const signed = (v, digits = 1) => (v > 0 ? "+" : "") + fmt(v, digits);
 const none = L("없음", "none");
 const share = () => [0, 100];
@@ -150,7 +155,7 @@ export const cheek = {
   truth: (c) => [
     [
       L("표피의 멜라닌", "Pigment in the epidermis"),
-      `${fmt(dark(c), 1)}% <small>${L(`기록은 ${c.chart}형`, `type ${c.chart} on file`)}</small>`,
+      `${fmt(dark(c), 1)}% <small>${L(`기록은 ${type(c)}형`, `type ${type(c)} on file`)}</small>`,
     ],
     [L("더 어두운 쪽", "Darker side"), c.shade[0] ? `+${fmt(100 * c.shade[0], 0)}%` : none],
     [
