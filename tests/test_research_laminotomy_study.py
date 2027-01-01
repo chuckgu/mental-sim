@@ -55,7 +55,9 @@ class Identity(unittest.TestCase):
         # Imported inside a function, so not loaded before the first episode.
         self.assertIn("drillbench.studio.suspension", used)
         self.assertIn("scripts.research.laminotomy_policy", used)
-        for name in ("serve", "hemostasis", "spring_mode"):
+        self.assertIn("drillbench.exam.records", used)
+        self.assertNotIn("scripts.research.wash_runner", used)
+        for name in ("serve", "hemostasis", "spring_mode", "wedge", "laminar_window"):
             self.assertNotIn(f"drillbench.studio.{name}", used)
         self.assertEqual(study.profile(), study.profile())
 
@@ -134,7 +136,7 @@ class Collecting(unittest.TestCase):
             def put(place, profile, labels, steps="as before"):
                 place.mkdir(exist_ok=True)
                 for label in labels:
-                    body = dict(case=label, profile=profile, steps=steps)
+                    body = dict(case=label, policy="stop", profile=profile, steps=steps)
                     (place / f"{label}-stop.json").write_text(json.dumps(body))
 
             put(old, one, labels[:15])

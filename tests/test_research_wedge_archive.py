@@ -118,7 +118,7 @@ class WedgeRecords(unittest.TestCase):
                         )
 
     def test_archive_has_all_matched_placements_and_no_duplicates(self):
-        self.assertEqual(len({d["physics"] for d in self.cuts.values()}), 1)
+        self.assertEqual({d["physics"] for d in self.cuts.values()}, {ws.stamp()})
         self.assertEqual({d["passes"] for d in self.cuts.values()}, {wp.stamp()})
         self.assertEqual(
             {d["controller"] for d in self.cuts.values()}, {ws.controller_stamp()}

@@ -13,12 +13,13 @@ from pathlib import Path
 
 import numpy as np
 
+from drillbench.exam import records
+from drillbench.exam.records import spread
 from drillbench.studio.bleed import PERIOD_US
 from drillbench.studio.laminotomies import TASKS
 from drillbench.studio.laminotomy import TASK, TURNING_RPM
 
 from . import laminotomy_study as study
-from .wash_runner import digest
 
 FACTS = (
     "verdict",
@@ -73,7 +74,13 @@ def steps(body):
     few pixels ended in another digit every time.
     """
     signals = [x.split(":")[0] for x in body["seen"]]
-    return digest(dict(trace=body["trace"], seen=signals))[:16]
+    return records.steps(body["trace"], signals)
+
+
+def judge(facts, trace):
+    """Only the laminotomy referee knows the hidden tissue and its instructions."""
+    rules = TASKS[facts["task"]]
+    return dict(rules.judge(facts), directives=rules.check(trace, facts["below"]))
 
 
 def episode(record, rejudge=False):
@@ -82,19 +89,9 @@ def episode(record, rejudge=False):
     It may contradict its verdict if the rules of the referee have changed since the
     run. With `rejudge` the rules at hand decide.
     """
-    name = f"{record['case']}-{record['policy']}"
-    body = {k: record[k] for k in ("summary", "trace", "seen")}
-    if record["checksum"] != digest(body):
-        raise ValueError(f"{name} was changed after the run")
-    facts = record["summary"]
-    rules = TASKS[facts["task"]]
-    found = rules.check(record["trace"], facts["below"])
-    again = dict(rules.judge(facts), directives=found)
-    if any(facts[k] != v for k, v in again.items()) and not rejudge:
-        raise ValueError(f"{name} does not lead to its own verdict")
-    facts = facts | again
+    facts = records.judged(record, judge, rejudge=rejudge)
     more = {}
-    if "follow" in found:
+    if "follow" in facts["directives"]:
         more["caught_s"] = caught(record["trace"], facts["case"]["rise_mm"])
     return dict(
         case=record["case"],
@@ -106,61 +103,17 @@ def episode(record, rejudge=False):
     )
 
 
-def finished(folder, names, task):
-    """Episodes by name, as far as they are there, and the code they come from."""
-    lines, versions = {}, {}
-    for label, _ in study.cases(task):
-        for name in names or study.policies(task):
-            path = folder / f"{label}-{name}.json"
-            if path.is_file():
-                record = json.loads(path.read_text())
-                versions[digest(record["profile"])] = record["profile"]
-                lines[path.stem] = episode(record)
-    if len(versions) > 1:
-        raise ValueError("Episodes come from different versions of the code")
-    return lines, next(iter(versions.values()), None)
-
-
 def collect(folder, names=None, task=TASK, older=None):
-    """All episodes of these policies, and the code that they come from.
-
-    What an older version of the code finished counts too, if some episodes were
-    run with both and none of them differs in a command, a measurement or a signal.
-    """
-    lines, version = finished(folder, names, task)
-    origin = dict(profile=version)
-    if older:
-        before, then = finished(older, names, task)
-        both = sorted(before.keys() & lines)
-        if not both or any(before[k]["steps"] != lines[k]["steps"] for k in both):
-            raise ValueError("The older code did not do the same")
-        only = sorted(before.keys() - lines)
-        origin["repeated"] = [dict(profile=then, episodes=both)]
-        origin["older"] = dict(profile=then, episodes=only)
-        lines = before | lines
-    policies = names or study.policies(task)
-    order = [f"{c}-{name}" for c, _ in study.cases(task) for name in policies]
-    if missing := [k for k in order if k not in lines]:
-        raise FileNotFoundError(f"Not finished: {', '.join(missing)}")
-    return [lines[k] for k in order], origin
+    """Require every case of this version in the order used by its public design."""
+    labels = [label for label, _ in study.cases(task)]
+    return records.collect(
+        folder, labels, names or study.policies(task), episode, older
+    )
 
 
 def rejudged(table, *folders):
-    """A published table once the rules of the referee have changed.
-
-    The episodes stay what they were. Only what is said about them may differ.
-    """
-    lines = []
-    for x in table["episodes"]:
-        name = f"{x['case']}-{x['policy']}.json"
-        path = next((p for f in folders if (p := f / name).is_file()), None)
-        if path is None:
-            raise FileNotFoundError(f"No record of {name}")
-        line = episode(json.loads(path.read_text()), rejudge=True)
-        if line["steps"] != x["steps"]:
-            raise ValueError(f"{name} holds another episode")
-        lines.append(line)
-    return dict(table, policies=summarise(lines), episodes=lines)
+    """A new laminotomy table from unchanged trajectories and the current rules."""
+    return records.rejudged(table, folders, episode, summarise)
 
 
 def changed(old, new):
@@ -170,13 +123,6 @@ def changed(old, new):
         for k in sorted(a.keys() & b.keys()):
             if a[k] != b[k]:
                 yield f"{a['case']}-{a['policy']} {k}: {a[k]} -> {b[k]}"
-
-
-def spread(values):
-    v = np.array([x for x in values if x is not None], float)
-    if not len(v):
-        return None
-    return dict(median=float(np.median(v)), low=float(v.min()), high=float(v.max()))
 
 
 def summarise(lines):
@@ -256,7 +202,9 @@ def markdown(table):
             for name, r in table.items()
         ]
     if any("missed_mm" in r for r in table.values()):
-        head = "가장 큰 힘 N|모르고 지나간 움직임 mm|표지를 잃고 머문 시간 s|버가 낀 환자"
+        head = (
+            "가장 큰 힘 N|모르고 지나간 움직임 mm|표지를 잃고 머문 시간 s|버가 낀 환자"
+        )
         out += ["", f"|정책|{head}|", "|---|---:|---:|---:|---:|"]
         out += [
             f"|`{name}`|{span(r['peak_n'], 1)}|{span(r['missed_mm'], 2)}"

@@ -22,6 +22,7 @@ from drillbench.studio.laminotomies import TASKS
 from drillbench.studio.laminotomy import TASK
 from examples.research import laminotomy as client
 from scripts.research import laminotomy_exam as exam
+from scripts.research import laminotomy_report as report
 from scripts.research import laminotomy_study as study
 from scripts.research.laminotomy_film import again
 
@@ -31,6 +32,65 @@ SUCTION = dict(mouth_mm=[1.75, -2.43, 0.8], valve=False, vacuum_mmhg=-80.0)
 
 
 class Published(unittest.TestCase):
+    folder = Path(exam.__file__).parents[2] / "benchmarks"
+
+    def test_all_four_public_tables_match_the_corrected_referee(self):
+        for version, count in enumerate((126, 216, 120, 126), start=1):
+            suffix = f"-{version}" if version > 1 else ""
+            data = json.loads((self.folder / f"laminotomy{suffix}.json").read_text())
+            task = data["task"]
+            rows = data["episodes"]
+            self.assertEqual(task, f"l4-laminotomy/{version}")
+            self.assertEqual(len(rows), count)
+            self.assertEqual(report.summarise(rows), data["policies"])
+            for row in rows:
+                case = data["cases"][row["case"]]
+                end = "report" if row["report"] else row["verdict"]
+                facts = dict(row, below=case["below"], end=end)
+                with self.subTest(task=task, case=row["case"], policy=row["policy"]):
+                    for key, value in TASKS[task].judge(facts).items():
+                        self.assertEqual(value, row[key], key)
+
+    def test_the_first_round_keeps_its_sealed_result_and_the_documented_correction(
+        self,
+    ):
+        body = json.loads((self.folder / "round-1.json").read_text())
+        rows, cases = body["episodes"], body["cases"]
+        self.assertEqual(report.summarise(rows), body["policies"])
+        self.assertEqual(
+            exam.standings(rows, body["lost"], len(cases)), body["standings"]
+        )
+        uncertain, changed = [], []
+        variants = [[], []]
+        for row in rows:
+            below = cases[row["case"]]["below"]
+            end = "report" if row["report"] else row["verdict"]
+            # The first round predates shown_mm2. If no hole is through,
+            # the last thin layer can still be transparent to the camera.
+            pair = []
+            for revised, visible in zip(variants, (0.0, 1.0), strict=True):
+                facts = dict(
+                    row, end=end, below=below, shown_mm2=row["opened_mm2"] or visible
+                )
+                result = TASKS[body["task"]].judge(facts)
+                pair.append(result)
+                revised.append(dict(row, **result))
+            label = row["case"], row["policy"]
+            if pair[0] != pair[1]:
+                uncertain.append(label)
+            elif any(row[k] != v for k, v in pair[0].items()):
+                changed.append(label)
+        self.assertEqual(uncertain, [("x07.4", "still")])
+        self.assertCountEqual(
+            changed, [(f"x{i:02d}.4", "force") for i in (1, 5, 14, 16, 19, 31)]
+        )
+        for revised in variants:
+            board = exam.standings(revised, body["lost"], len(cases))
+            self.assertEqual(
+                [(r["agent"], r["rank"]) for r in board],
+                [(r["agent"], r["rank"]) for r in body["standings"]],
+            )
+
     def test_a_round_still_fits_its_key_when_the_code_has_moved_on(self):
         path = Path(exam.__file__).parents[2] / "benchmarks/round-1.json"
         body = json.loads(path.read_text())

@@ -76,6 +76,12 @@ class Wedge(Lamina):
         centre = self.heights(0.0, y)[0] + case.mill().radius / self.normals[0, 2]
         return TOP + np.array([0.0, y, centre + 0.5])
 
+    def stock(self, case, h):
+        """Build this sloping stock without importing CT tooling into flat tasks."""
+        if case.lamina != self:
+            raise ValueError("Different specimen")
+        return specimen(case, h)
+
     def profile(self, x, y):
         return (*self.heights(x, y), *self.normals[:, 2])
 

@@ -143,10 +143,7 @@ def specimen(case, h=1 / 3):
         raise ValueError("Unsupported pitch")
     sample = case.lamina
     if type(sample) is not Lamina:
-        from .wedge import Wedge, specimen as wedge_specimen
-
-        if isinstance(sample, Wedge):
-            return wedge_specimen(case, h)
+        return sample.stock(case, h)
     n = math.ceil(5.0 / h)
     nx = math.ceil(4.0 / h)
     a = np.arange(-nx - 2, nx + 3)

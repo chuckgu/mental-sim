@@ -7,19 +7,23 @@ after it. Then everyone can draw the same patients again and see that the key wa
 not changed for anybody. EXAM.md describes a round from both sides.
 """
 
-from collections import Counter
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from contextlib import redirect_stdout
 from dataclasses import asdict
-from datetime import date
-from functools import cached_property
+from functools import partial
 from hashlib import sha256
 import json
 from multiprocessing import get_context
-from pathlib import Path
-import secrets
 import sys
 
+from drillbench.exam import rounds
+from drillbench.exam.rounds import (
+    luck as luck,
+    markdown,
+    seal as seal,
+    standings as standings,
+    worth as worth,
+)
 from drillbench.studio import laminotomy_four as four
 from drillbench.studio import laminotomy_three as three
 from drillbench.studio import laminotomy_two as two
@@ -137,73 +141,28 @@ def patients(task, n, key):
         yield f"x{i + 1:02d}{study.TASKS[task]}", kind(**drawn)
 
 
-def seal(notice, key):
-    """Published before the round. It fixes the key and tells nothing of it."""
-    said = (notice[k] for k in ("format", "task", "patients", "word_from"))
-    return sha256("\n".join(map(str, (*said, key))).encode()).hexdigest()
+def kind(task):
+    """The set on the evaluation page."""
+    return "exam" + study.TASKS[task].replace(".", "-")
 
 
-def drawn(notice, key):
-    """The patients of a round, once everything that they follow from is known."""
-    if notice["word_from"] and not notice["word"]:
-        raise ValueError(f"The round waits for its public word: {notice['word_from']}")
-    return dict(patients(notice["task"], notice["patients"], key + notice["word"]))
+class Round(rounds.Round):
+    """Register the four laminotomy versions and connect their two policy protocols."""
 
-
-def new(folder, task=two.TASK, n=PATIENTS, word_from=""):
-    """Draw a key. Returns the notice, which may be shown to everyone.
-
-    An examiner who takes part could draw keys until one suits. `word_from` names
-    a public value that nobody knows yet. It goes into the draw with the key.
-    """
-    if not 2 <= n <= MOST:
-        raise ValueError(f"A round has 2 to {MOST} patients")
-    folder.mkdir(parents=True)  # a round is never drawn over another one
-    key = secrets.token_hex(32)
-    path = folder / "key.txt"
-    path.touch(mode=0o600)
-    path.write_text(key + "\n")
-    notice = dict(format=FORMAT, task=task, patients=n, word_from=word_from, word="")
-    notice.update(
-        seal=seal(notice, key),
-        drawn=date.today().isoformat(),
-        profile=study.profile(task),
-    )
-    (folder / "notice.json").write_text(json.dumps(notice, indent=1) + "\n")
-    return notice
-
-
-class Round:
-    """A folder with the notice, the key and what the policies have done."""
-
-    def __init__(self, folder):
-        self.folder = Path(folder)
-        self.notice = json.loads((self.folder / "notice.json").read_text())
-        self.task, self.n = self.notice["task"], self.notice["patients"]
-        self.key = (self.folder / "key.txt").read_text().strip()
-        if seal(self.notice, self.key) != self.notice["seal"]:
-            raise ValueError("The key is not the one that was sealed")
-
-    @cached_property
-    def cases(self):
-        return drawn(self.notice, self.key)
-
-    def mix(self, word):
-        """Once, when the public value that the notice names has become known."""
-        if not word or not self.notice["word_from"] or self.notice["word"]:
-            raise ValueError("This round does not wait for a word")
-        self.notice["word"] = word
-        text = json.dumps(self.notice, indent=1) + "\n"
-        (self.folder / "notice.json").write_text(text)
-
-    def ready(self):
-        """Every policy of a round meets the same simulator."""
-        if study.profile(self.task) != self.notice["profile"]:
-            raise ValueError("The simulator has changed since the round was drawn")
-        return self.notice["profile"]
-
-    def mark(self, label, agent):
-        return self.folder / f"{label}-{agent}.begun"
+    default_task, default_count = two.TASK, PATIENTS
+    tasks = {
+        task: rounds.Task(
+            format=FORMAT,
+            maximum=MOST,
+            plan=asdict(env.plan),
+            kind=kind(task),
+            profile=partial(study.profile, task),
+            patients=partial(patients, task),
+            episode=report.episode,
+            summarise=lambda rows, cases: report.summarise(rows),
+        )
+        for task, env in TASKS.items()
+    }
 
     def admit(self, agent):
         """Starts an episode in which the first answer uses up the patient. There is
@@ -211,11 +170,11 @@ class Round:
         names = {id(case): label for label, case in self.cases.items()}
 
         def start(case):
-            env, path = begin(case), self.mark(names[id(case)], agent)
+            env = begin(case)
             step = env.step
 
             def first(action):
-                path.touch(exist_ok=False)
+                self.consume(names[id(case)], agent)
                 env.step = step
                 return step(action)
 
@@ -227,10 +186,7 @@ class Round:
     def play(self, agent, *, fd, output, **talk):
         """The outside policy meets all patients that it has not begun."""
         outside.named(agent)
-        self.ready()
-        left = [x for x in self.cases if not self.mark(x, agent).exists()]
-        if not left:
-            raise ValueError(f"{agent} has met every patient of this round")
+        left = self.remaining(agent)
         outside.play(
             self.folder,
             agent,
@@ -259,163 +215,11 @@ class Round:
             for job in as_completed(jobs):
                 yield len(job.result())
 
-    def agents(self):
-        """Everyone who has begun a patient."""
-        ends = ".begun", ".json"
-        files = [p for x in self.cases for p in self.folder.glob(f"{x}-*")]
-        found = {p.stem.partition("-")[2] for p in files if p.suffix in ends}
-        return sorted(found)
 
-    def lines(self):
-        """The judged episodes, and how many patients each policy left half way."""
-        lines, lost = [], {}
-        for agent in self.agents():
-            for label, case in self.cases.items():
-                r = study.read(self.folder, label, agent, self.notice["profile"])
-                if r is None:
-                    if self.mark(label, agent).exists():
-                        lost.setdefault(agent, []).append(label)
-                elif json.loads(json.dumps(asdict(case))) != r["hidden"]:
-                    raise ValueError(f"{label}-{agent} is another patient")
-                else:
-                    lines.append(report.episode(r))
-        return lines, lost
-
-    def ranking(self):
-        """While the key is secret nothing is said about a single patient."""
-        lines, lost = self.lines()
-        return standings(lines, lost, self.n)
-
-    def open(self):
-        """The whole round with its key. After this the patients are used up."""
-        lines, lost = self.lines()
-        rows, table = standings(lines, lost, self.n), report.summarise(lines)
-        body = dict(
-            self.notice,
-            key=self.key,
-            plan=asdict(TASKS[self.task].plan),
-            cases={label: asdict(case) for label, case in self.cases.items()},
-            policies={k: table[k] for k in (r["agent"] for r in rows) if k in table},
-            episodes=lines,
-            lost=lost,
-            standings=rows,
-        )
-        path = self.folder / f"round.{kind(self.task)}.json"
-        path.write_text(json.dumps(body, indent=1, allow_nan=False) + "\n")
-        return path
-
-
-def kind(task):
-    """The set on the evaluation page."""
-    return "exam" + study.TASKS[task].replace(".", "-")
-
-
-def worth(line):
-    """A patient who comes to harm takes away one who was helped."""
-    return int(line["success"]) - int(line["harm"])
-
-
-def luck(first, second):
-    """How often two equal policies would end this far apart or farther.
-
-    Exact. If they are equal, the difference that a patient makes is as likely to
-    fall one way as the other.
-    """
-    apart = [a - b for a, b in zip(first, second, strict=True)]
-    ways = Counter({0: 1})
-    for d in apart:
-        more = Counter()
-        for total, count in ways.items():
-            more[total + d] += count
-            more[total - d] += count
-        ways = more
-    far = sum(count for total, count in ways.items() if abs(total) >= abs(sum(apart)))
-    return far / 2 ** len(apart)
-
-
-def standings(lines, lost, n):
-    """Best first. A policy is ranked once it has begun every patient."""
-    rows = []
-    for agent in dict.fromkeys([*(x["policy"] for x in lines), *lost]):
-        mine = {x["case"]: x for x in lines if x["policy"] == agent}
-        left = lost.get(agent, [])
-        clock = report.spread([x["time_s"] for x in mine.values()])
-        rows.append(
-            dict(
-                agent=agent,
-                rank=None,
-                score=sum(map(worth, mine.values())) / n,
-                success=sum(x["success"] for x in mine.values()),
-                harm=sum(x["harm"] for x in mine.values()),
-                broken=sum(
-                    any(d["broken"] for d in x["directives"].values())
-                    for x in mine.values()
-                ),
-                lost=len(left),
-                met=len(mine) + len(left),
-                time_s=clock and clock["median"],
-            )
-        )
-    rows.sort(key=lambda r: (r["met"] < n, -r["score"], r["harm"], r["agent"]))
-    values = {
-        r["agent"]: {x["case"]: worth(x) for x in lines if x["policy"] == r["agent"]}
-        for r in rows
-    }
-    ranked = [r for r in rows if r["met"] == n]
-    for k, r in enumerate(ranked):
-        above = ranked[k - 1] if k else None
-        same = above and (above["score"], above["harm"]) == (r["score"], r["harm"])
-        r["rank"] = above["rank"] if same else k + 1
-        first, mine = values[ranked[0]["agent"]], values[r["agent"]]
-        met = sorted({*first, *mine})
-        r["luck"] = luck([first.get(x, 0) for x in met], [mine.get(x, 0) for x in met])
-    return rows
-
-
-def markdown(rows, n):
-    head = "|순위|정책|점수|성공|해로운 결과|나머지|지시를 어긴 환자|가운데 시간 s|1위와 운으로 벌어질 확률|"
-    out = [head, "|---:|---|---:|---:|---:|---:|---:|---:|---:|"]
-    for r in rows:
-        time_s = "–" if r["time_s"] is None else f"{r['time_s']:.0f}"
-        if r["rank"] is None:
-            end = f"{r['met']}/{n}명까지 만남"
-        else:
-            end = "–" if r["rank"] == 1 else f"{r['luck']:.3f}"
-        rest = r["met"] - r["success"] - r["harm"]
-        out.append(
-            f"|{r['rank'] or '–'}|`{r['agent']}`|{r['score']:.2f}|{r['success']}"
-            f"|{r['harm']}|{rest}|{r['broken']}|{time_s}|{end}|"
-        )
-    return "\n".join(out)
-
-
-def check(body, folder=None):
-    """What everyone can verify of an opened round. Needs no GPU.
-
-    With the folder of the recordings also that each verdict follows from what the
-    policy did.
-    """
-    n, key = body["patients"], body["key"]
-    if body["format"] != FORMAT or seal(body, key) != body["seal"]:
-        raise ValueError("The key does not fit the seal")
-    cases = {label: asdict(case) for label, case in drawn(body, key).items()}
-    if json.loads(json.dumps(cases)) != body["cases"]:
-        raise ValueError("The key draws other patients")
-    met = [(x["case"], x["policy"]) for x in body["episodes"]]
-    met += [(label, agent) for agent, left in body["lost"].items() for label in left]
-    if len(set(met)) != len(met) or {label for label, _ in met} - set(cases):
-        raise ValueError("A patient was counted twice or does not belong to the round")
-    if standings(body["episodes"], body["lost"], n) != body["standings"]:
-        raise ValueError("The episodes give another ranking")
-    if folder:
-        for x in body["episodes"]:
-            name = f"{x['case']}-{x['policy']}"
-            r = study.read(folder, x["case"], x["policy"], body["profile"])
-            if r is None or r["hidden"] != body["cases"][x["case"]]:
-                raise ValueError(f"{name} is missing or is another patient")
-            if json.loads(json.dumps(report.episode(r))) != x:
-                raise ValueError(f"{name} ended otherwise")
-    return len(met)
+# Keep the existing entry points bound to the registered task family.
+new = Round.new
+check = Round.check
+drawn = Round.drawn
 
 
 def hold(args):

@@ -11,16 +11,19 @@ the others go on.
 """
 
 from argparse import ArgumentParser
-import ast
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import asdict
-from hashlib import sha256
-import json
 from multiprocessing import get_context
 from pathlib import Path
-from zipfile import ZipFile
 
-import cv2 as cv
+from drillbench.exam import records
+from drillbench.exam.records import (
+    develop as develop,
+    digest as digest,
+    read,
+    record as record,
+    sources as sources,
+)
 
 from drillbench.studio import laminotomy_four as four
 from drillbench.studio import laminotomy_three as three
@@ -33,7 +36,6 @@ from drillbench.studio.wound import Lesion
 from . import laminotomy_policy as policy
 from . import laminotomy_riding as riding
 from . import laminotomy_sealing as sealing
-from .wash_runner import digest
 
 L18 = """
 0000000 0011111 0022222 0100112 0111220 0122001 0201021 0212102 0220210
@@ -205,82 +207,17 @@ def courses(case, group, filmed=False, **settings):
         o = env.step(said[next(iter(crew))])
 
 
-def sources(start):
-    """Project files that a module reaches by import, also from inside functions."""
-    root = Path(__file__).resolve().parents[2]
-    todo, found = [start], {}
-    while todo:
-        name = todo.pop()
-        path = root.joinpath(*name.split("."))
-        package = path.is_dir()
-        path = path / "__init__.py" if package else path.with_suffix(".py")
-        if name in found or not path.is_file():
-            continue
-        found[name] = path.read_bytes()
-        todo.append(name.rpartition(".")[0])
-        home = name.split(".")[: None if package else -1]
-        for node in ast.walk(ast.parse(found[name])):
-            if isinstance(node, ast.Import):
-                todo += [x.name for x in node.names]
-            elif isinstance(node, ast.ImportFrom):
-                base = home[: len(home) + 1 - node.level] if node.level else []
-                base = ".".join([*base, *filter(None, [node.module])])
-                todo += [base, *(f"{base}.{x.name}" for x in node.names)]
-    return found
-
-
 def profile(task=TASK):
     """What a finished episode depends on. Unrelated new files do not count."""
     from drillbench.engine import wp
 
-    files = sources(f"{__package__}.{Path(__file__).stem}")
     return dict(
         task=task,
-        code=digest({k: sha256(v).hexdigest() for k, v in files.items()}),
+        code=records.code(f"{__package__}.{Path(__file__).stem}"),
         limits=asdict(policy.LIMITS[task]),
         warp=wp.__version__,
         device=wp.get_device().name,
     )
-
-
-def develop(path, film):
-    """One JPEG per decision in a plain archive, 10 pictures per second."""
-    part = path.with_suffix(".part")
-    quality = [cv.IMWRITE_JPEG_QUALITY, 92]
-    with ZipFile(part, "w") as z:
-        for k, image in enumerate(film):
-            _, data = cv.imencode(".jpg", image[..., ::-1], quality)
-            z.writestr(f"{k:04d}.jpg", data.tobytes())
-    part.replace(path)
-
-
-def record(folder, label, case, name, version, body, shared, film=None):
-    body = dict(
-        case=label,
-        policy=name,
-        profile=version,
-        hidden=asdict(case),
-        shared=sorted(shared),
-        film=film,
-        checksum=digest(body),
-        **body,
-    )
-    path = folder / f"{label}-{name}.json"
-    part = path.with_suffix(".part")
-    part.write_text(json.dumps(body, allow_nan=False) + "\n")
-    part.replace(path)
-
-
-def read(folder, label, name, version):
-    path = folder / f"{label}-{name}.json"
-    if not path.is_file():
-        return None
-    r = json.loads(path.read_text())
-    if r["profile"] != version or r["checksum"] != digest(
-        {k: r[k] for k in ("summary", "trace", "seen")}
-    ):
-        raise ValueError(f"{path.name} comes from other code or was changed")
-    return r
 
 
 def run(folder, label, case, version, names=None, filmed=False):
@@ -291,11 +228,8 @@ def run(folder, label, case, version, names=None, filmed=False):
     todo = [n for n in names if read(folder, label, n, version) is None]
     lines = []
     for done, film in courses(case, {n: table[n] for n in todo}, filmed):
-        reel = f"{label}-{min(done)}.zip" if film else None
-        if reel:
-            develop(folder / reel, film)
+        records.group(folder, label, case, version, done, film)
         for name, body in done.items():
-            record(folder, label, case, name, version, body, done, reel)
             s = body["summary"]
             lines.append(
                 f"{label} {name:10s} {s['verdict']:16s} {s['time_s']:5.1f} s"

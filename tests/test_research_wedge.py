@@ -68,6 +68,16 @@ class Geometry(unittest.TestCase):
 
 
 class Stock(unittest.TestCase):
+    def test_stock_dispatch_is_owned_by_the_specimen(self):
+        class Custom(Lamina):
+            def stock(self, case, h):
+                return case.lamina, h
+
+        item = Custom()
+        self.assertEqual(specimen(Experiment(lamina=item), 0.25), (item, 0.25))
+        with self.assertRaisesRegex(ValueError, "Different specimen"):
+            Wedge().stock(Experiment(), 1 / 3)
+
     def test_angled_top_and_bottom_preserve_each_column_and_total_volume(self):
         for pitch in (1 / 3, 1 / 6):
             w = Wedge(
