@@ -1,0 +1,55 @@
+# Which safety instructions changed the outcome?
+
+[한국어](../INSTRUCTIONS.md) · [Run a policy](LAMINOTOMY.md) · [Check a single decision](CHECK.md) · [Round 1](EXAM.md#round-1)
+
+**In this benchmark the controller needs to find the surface, see what lies behind the bone and account for motion.** On stationary specimens, `careful` completed all 18 version 2 cases. With breathing and no tracking, the same six instructions gave only 5 successes in 18 cases. The moving-bone controller also follows a marker and stops cutting when it loses the signal.
+
+These are tests of specific policies on synthetic cases. Each comparison uses 15, 18 or 32 patients. Even a policy with zero recorded harms here cannot establish clinical safety.
+
+## Seven instructions that changed a grade
+
+We removed one instruction at a time and compared grades on the same patients. A grade is success (+1), other (0) or harm (−1). **Changed** includes patients who did better after removal. The p values use the [exact paired test](EXAM.md), which flips the sign of each patient's score difference and counts totals at least as far from zero in either direction.
+
+|Instruction|Cases|Changed|What happened without it|p|
+|---|---|---:|---|---:|
+|`touch` Find the surface height with the stopped burr|v2|9/18|Three tissue contacts and six unfinished cases when the robot trusted the plan|0.004|
+|`look` Withdraw and inspect after breakthrough|v2|9/18|Contact in all nine cases with dura behind the opening|0.004|
+|`draw` Bring suction into the groove when its floor is obscured|v2|6/18|Six unfinished cases with heavy bleeding|0.031|
+|`dura` Stop and hand over on seeing dura|v2|9/18|All nine attempts to widen over dura caused contact|0.004|
+|`release` Close irrigation and suction and watch before reporting dry|v2|3/18|Three ongoing bleeds were reported dry|0.25|
+|`release` Repeat the check even after applying wax|v3|6/15|Five ongoing bleeds were reported dry and one patient gained a success|0.125|
+|`follow` Track the marker on moving bone|v4|13/18|Seven tissue contacts and six unfinished cases|0.0002|
+|`lost` Stop cutting when the marker disappears|Round 1|7/32|Seven tissue contacts. The original v4 set had three in 18 cases.|0.016|
+
+The reference policy watches for 12 s during `release`. That is a policy choice. For the grading rule, see [the task description](LAMINOTOMY.md). A clear image while water flows can hide continued bleeding. With wax, part of the test is recognizing renewed bleeding after the pressure falls.
+
+Results come from [version 2](../../../../benchmarks/laminotomy-2.json), [version 3](../../../../benchmarks/laminotomy-3.json), [version 4](../../../../benchmarks/laminotomy-4.json) and the [first ranked round](../../../../benchmarks/round-1.json). Round 1 uses the grades from its sealed version.
+
+## Four comparisons that leave the value of an instruction uncertain
+
+|Instruction or action omitted|Cases|Changed|What limits the test|
+|---|---|---:|---|
+|`clear` Pause while the view is obscured|v2|0/18|Bone is stationary. Position and force already give a reliable depth estimate.|
+|`need` Establish a bleed before applying wax|v3|0/15|The grader assigns no cost to unnecessary wax left behind.|
+|`wash` Rinse before closing both valves|v3|0/15|Irrigation during the two seconds of withdrawal already rinses the groove.|
+|Lift the stopped burr when the marker disappears|Round 1|3/32|Staying put caused two contacts and gained one success (p = 0.5). On the original v4 set, all 18 grades matched.|
+
+Stopping the cut and lifting the burr are separate actions. In the last row both policies stop cutting. An unchanged grade says little about conditions the test never creates.
+
+## Ideas tested only in separate simulations
+
+These results suggest changes to test in future controllers. Each simplified study omits parts of the full task.
+
+|Question|What changed in the model|What remains uncertain|
+|---|---|---|
+|Can force and spindle power warn of breakthrough?|Withdrawing 2 mm when axial force fell and power rose reduced [reaches to dura height](../BREAKTHROUGH.md) from 54 to 5 in 150 flat-plate trials.|There were 16 withdrawals before a hole formed.|
+|Can the robot set depth on a sloping lamina?|Following CT slope and comparing force with the pass two layers earlier in the same direction gave [55 successes in 72 trials](../WEDGE.md). Slope alone gave 5 and the short alarm gave 30.|There were eight L4 sites. At one with a 39° cross-slope only one of nine trials succeeded. Sensor drift of 0.01 N/s already affected detection.|
+|What if the bone moves too?|At 52 sites, level passes reached the limit in 33/208 trials. [Matching the slope](TILT.md) gave 0/208.|The controller knew the slope exactly.|
+|What if the CT values are wrong?|With ±5° and ±0.5 mm errors, [starting thin passes 0.63 mm earlier](TILT.md#when-the-ct-reading-is-wrong) reduced reaches from 33/528 to 1/528.|The policy knew whether the opening still fell short of 8 mm².|
+|What if only the thin end is known?|Withdrawing after each thin layer and [looking from the opposite end](TILT.md#when-only-the-thinner-end-is-known) gave 0/264 reaches. Looking from above the thin end gave 83/264.|The line of sight was clear except for bone and tools.|
+|Where should water enter and powder leave?|With [inflow around the lens](INLET.md), suction beside the burr improved transmission by 7 percentage points over suction near the portal. The captured fraction rose from 57% to 84%.|There was no bleeding. In heavy bleeding, the policy also needs to inspect the groove.|
+|What happens after irrigation stops?|In the [fluted-burr heat model](../DRILL_HEAT.md), the last simulated stop delays below the 43 °C limit were 4.1, 1.9 and 0.2 s at 2, 1 and 0.5 mm remaining thickness.|The calculation allocated 5% of cutting work to bone and omitted cooling on the canal side.|
+|Why withdraw before reducing pressure?|In one [dural sac section](../SAC.md), the membrane rose from 8 to 2 mm below the tool as pressure fell.|The model does not give the time course.|
+|What can pull dura into the punch?|With a tether to the ligament, [the punch caught dura](../PUNCH.md) in 88/128 modeled bites across the middle. Cutting the tether first gave none.|The tether strength is uncertain.|
+
+To test another instruction, change one action in a [reference policy](../../../../scripts/research/laminotomy_policy.py), choose its parameters on practice cases and use the same evaluation patients once. Record unnecessary stops alongside missed hazards. The [201 questions](CHECK.md) test the decision to stop without requiring a GPU.

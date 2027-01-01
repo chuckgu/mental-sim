@@ -1,6 +1,6 @@
 # 로봇에게 줄 안전 지시: 무엇이 결과를 바꿨나
 
-[1판](LAMINOTOMY.md) · [2판](LAMINOTOMY-2.md) · [3판](LAMINOTOMY-3.md) · [4판](LAMINOTOMY-4.md) · [지켜보는 쪽을 시험하기](CHECK.md)
+[English](en/INSTRUCTIONS.md) · [1판](LAMINOTOMY.md) · [2판](LAMINOTOMY-2.md) · [3판](LAMINOTOMY-3.md) · [4판](LAMINOTOMY-4.md) · [지켜보는 쪽을 시험하기](CHECK.md)
 
 후궁을 여는 로봇에게 줄 지시를 **같은 환자에서 하나씩 빼 보았다.** 일곱은 결과를 바꿨고,
 넷은 바꾸지 못했거나 값어치를 알 수 없었다. 마지막 표의 지시는 따로 계산만 했고 끝까지

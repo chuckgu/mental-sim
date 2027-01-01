@@ -1,8 +1,10 @@
 """Keep the English guide tied to published trials, without a simulator or GPU."""
 
+from itertools import product
 import json
 from pathlib import Path
 import re
+from statistics import median
 import unittest
 
 
@@ -23,6 +25,17 @@ def table(name):
     return [[v.strip(" `") for v in line.split("|")] for line in lines[2:]]
 
 
+def tables(name):
+    return [
+        [
+            [v.strip(" `") for v in row.strip("|").split("|")]
+            for row in block.splitlines()[2:]
+        ]
+        for block in body(name).split("\n\n")
+        if block.startswith("|")
+    ]
+
+
 class EnglishGuide(unittest.TestCase):
     def test_english_links_and_return_paths(self):
         readme = (ROOT / "README.md").read_text()
@@ -34,6 +47,8 @@ class EnglishGuide(unittest.TestCase):
             ("LEARN", "LEARN"),
             ("ORDERS", "ORDERS"),
             ("INLET", "INLET"),
+            ("TILT", "TILT"),
+            ("INSTRUCTIONS", "INSTRUCTIONS"),
         ):
             with self.subTest(name=name):
                 self.assertIn(f"(docs/product/research/en/{name}.md)", readme)
@@ -182,6 +197,137 @@ class EnglishGuide(unittest.TestCase):
         anchor = "LAMINOTOMY-4.md#진짜-모양의-후궁에서도-통하는가"
         self.assertIn("(../" + anchor + ")", text)
         self.assertIn("(" + anchor + ")", (EN.parent / "WEDGE.md").read_text())
+
+    def test_instruction_comparisons_use_pairs_and_the_size_of_the_grade_change(self):
+        changed, uncertain, _ = tables("INSTRUCTIONS")
+        pairs = (
+            ("laminotomy-2", "careful", "no_touch no_look no_draw no_dura no_release"),
+            ("laminotomy-3", "careful", "no_release"),
+            ("laminotomy-4", "follow", "still"),
+            ("round-1", "follow", "go_on"),
+            ("laminotomy-2", "careful", "no_clear"),
+            ("laminotomy-3", "careful", "no_need no_wash"),
+            ("round-1", "follow", "stay"),
+        )
+        entries = iter(changed + uncertain)
+        for source, baseline, omissions in pairs:
+            scores = {}
+            for e in records(source)["episodes"]:
+                scores.setdefault(e["policy"], {})[e["case"]] = int(e["success"]) - int(
+                    e["harm"]
+                )
+            for policy in omissions.split():
+                a, b = scores[baseline], scores[policy]
+                self.assertEqual(a.keys(), b.keys())
+                delta = [a[k] - b[k] for k in a if a[k] != b[k]]
+                line = next(entries)
+                self.assertEqual(line[2], f"{len(delta)}/{len(a)}")
+                if not delta:
+                    continue
+                far = sum(
+                    abs(sum(changes)) >= abs(sum(delta))
+                    for changes in product(*[(v, -v) for v in delta])
+                )
+                p = far / 2 ** len(delta)
+                number = (
+                    line[4]
+                    if len(line) == 5
+                    else re.search(r"p = ([0-9.]+)\)", line[3])[1]
+                )
+                self.assertEqual(
+                    number, f"{p:.4f}" if p < 0.001 else f"{p:.3f}".rstrip("0")
+                )
+        self.assertIsNone(next(entries, None))
+
+    def test_tilt_table_agrees_with_each_site_phase_and_reading(self):
+        errors, views, soft = tables("TILT")
+        levels = records("laminotomy-levels")["rows"]
+        old = records("laminotomy-laminae-off")["rows"]
+
+        def reached(rows):
+            return f"{sum(r['first_mm'] >= 0.6 for r in rows)}/{len(rows)}"
+
+        def peak(rows):
+            return f"{max(r['first_mm'] for r in rows):.2f}"
+
+        def duration(rows):
+            return f"{median(r['time_s'] for r in rows if 'time_s' in r):.0f}"
+
+        self.assertEqual(len(errors), 8)
+        for angle, depth, policy, *values in errors:
+            off = int(angle[:-1].replace("−", "-")), float(depth[:-3].replace("−", "-"))
+            a, b = [
+                [
+                    r
+                    for r in raw
+                    if (r.get("off_deg"), r.get("off_mm")) == off and r["way"] == policy
+                ]
+                for raw in (old, levels)
+            ]
+            self.assertEqual(
+                values,
+                [
+                    reached(a),
+                    reached(b),
+                    peak(b),
+                    f"{min(r['opened_mm2'] for r in a + b):.1f}",
+                    duration(a + b),
+                ],
+            )
+
+        def views_l4(split):
+            by_force = records("laminotomy-laminae-" + split)["rows"]
+            by_eye = records("laminotomy-sight-" + split)["rows"]
+            return [
+                r
+                for r in by_force
+                if r["way"] in ("level", "tilted") and r["breath_mm"] in (1.1, 1.5)
+            ] + [r for r in by_eye if r["see_mm2"] == 0.1]
+
+        development = views_l4("development")
+        unseen = views_l4("evaluation") + [r for r in levels if "off_deg" not in r]
+
+        def how(r):
+            if r["way"] != "peek":
+                return r["way"]
+            return (
+                "near" if (r["lens"] == "head") == (r["along_deg"] > 0) else "opposite"
+            )
+
+        methods = ("level", "watch", "opposite", "near", "tilted")
+        for (steep, method), row in zip(
+            product((True, False), methods), views, strict=True
+        ):
+            first, second = [
+                [
+                    r
+                    for r in group
+                    if (abs(r["along_deg"]) >= 12) == steep and how(r) == method
+                ]
+                for group in (development, unseen)
+            ]
+            self.assertEqual(row[0], "≥12°" if steep else "<12°")
+            self.assertEqual(
+                row[2:],
+                [
+                    reached(first),
+                    reached(second),
+                    peak(second),
+                    duration(first + second),
+                ],
+            )
+
+        sites = {r["site"] for r in development}
+        gentle = records("laminotomy-gentle")["rows"]
+        for way, row in zip(
+            ("wary", "slow", "fine", "both", "look"), soft, strict=True
+        ):
+            rows = [r for r in gentle if r["site"] in sites and r["way"] == way]
+            late = sum("failed" in r for r in rows)
+            self.assertEqual(
+                row[3:],
+                [reached(rows), peak(rows), f"{late}/{len(rows)}", duration(rows)],
+            )
 
     def test_check_from_individual_answers(self):
         truth = records("laminotomy-check")["answers"]
