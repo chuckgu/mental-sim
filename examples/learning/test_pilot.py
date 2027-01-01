@@ -27,7 +27,20 @@ class Pilot(unittest.TestCase):
         self.enterContext(patch.object(study.batches, "Frames", return_value=object()))
         self.enterContext(patch.object(study.act, "fit", side_effect=self.fit))
 
-    def fit(self, train, dst, n, *, steps, device, past, practice, keep_short):
+    def test_time_target_stops_after_one_pilot_even_if_gate_passes(self):
+        self.timed = True
+        with patch.object(study, "test_policy") as play:
+            for stage in ("train", "practice", "evaluation"):
+                with self.assertRaisesRegex(ValueError, "pilot"):
+                    study.run(self.data, self.folder, "cpu", stage, timed=True)
+            self.assertTrue(
+                study.run(self.data, self.folder, "cpu", "pilot", timed=True)
+            )
+            self.assertEqual(self.steps, [(100, True, 40000)])
+            play.assert_not_called()
+
+    def fit(self, train, dst, n, *, steps, device, past, practice, keep_short, timed):
+        self.assertEqual(timed, getattr(self, "timed", False))
         self.assertEqual(keep_short, (n, past) == study.PILOT)
         self.assertIsNotNone(practice)
         self.steps.append((n, past, steps))

@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from . import convert, features as f, history, records
+from . import convert, countdown, features as f, history, records
 
 # The default ACT backbone uses ImageNet channel statistics.
 MEAN = torch.tensor([0.485, 0.456, 0.406], dtype=torch.float32)[:, None, None]
@@ -165,7 +165,7 @@ class LiveState:
 
 
 class Prefix(torch.utils.data.Dataset):
-    def __init__(self, dataset, episodes, chunk, *, past=False):
+    def __init__(self, dataset, episodes, chunk, *, past=False, timed=False):
         source = dataset.key if isinstance(dataset, Frames) else key(dataset)
         if source == records.PRACTICE:
             raise ValueError("Cannot train on the practice split")
@@ -178,14 +178,29 @@ class Prefix(torch.utils.data.Dataset):
         self.horizon = torch.arange(chunk)
         raw = data.states[:n]
         actions = data.actions[:n]
-        self.stats = {f.STATE: constants(raw), f.ACTION: constants(actions)}
+        self.labelled = None
+        targets = actions
+        if timed:
+            targets, self.labelled = countdown.targets(actions, self.ends)
+        stat = constants(actions)
+        if timed:
+            # No zeros from the unlabelled part of a trajectory in these moments.
+            content = constants(targets[self.labelled, countdown.CONTENT])
+            seconds = constants(targets[:, -1:])
+            for name in stat:
+                stat[name] = torch.cat((stat[name][:13], content[name], seconds[name]))
+        self.stats = {f.STATE: constants(raw), f.ACTION: stat}
+        scaled = normalize(targets, stat)
+        if timed:
+            # ACT's training-only VAE also reads actions. Give it no unlabelled content.
+            scaled[~self.labelled, countdown.CONTENT] = 0
         context = None
         if past:
             context = data.histories()[:n]
             self.stats[PAST] = context_stats(context)
         self.values = {
             f.STATE: state_vector(raw, self.stats, context),
-            f.ACTION: normalize(actions, self.stats[f.ACTION]),
+            f.ACTION: scaled,
         }
         self.decisions = decisions(actions)
         reports = actions[:, 13:15].sum(dim=1) > 0
@@ -212,12 +227,16 @@ class Prefix(torch.utils.data.Dataset):
     def batch(self, ids, device):
         end = self.ends[ids, None]
         steps = ids[:, None] + self.horizon
-        return {
+        index = torch.minimum(steps, end - 1)
+        batch = {
             f.CAMERA: self.source.frames(ids, device),
             f.STATE: self.values[f.STATE][ids].to(device),
-            f.ACTION: self.values[f.ACTION][torch.minimum(steps, end - 1)].to(device),
+            f.ACTION: self.values[f.ACTION][index].to(device),
             "action_is_pad": (steps >= end).to(device),
         }
+        if self.labelled is not None:
+            batch[countdown.MASK] = (self.labelled[index] & (steps < end)).to(device)
+        return batch
 
     def __getitem__(self, i):
         if i < 0:

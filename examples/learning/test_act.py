@@ -88,6 +88,43 @@ class Training(unittest.TestCase):
         actor.reset()
         self.assertEqual(actor.state.trail.count, 0)
 
+    def test_offline_countdown_uses_the_same_model_on_reload(self):
+        path = self.root / "timed"
+        training = batches.Frames(self.dataset)
+        practice = batches.Frames(self.dataset)
+        practice.key = records.PRACTICE
+        with (
+            patch.object(validation, "INTERVAL", 1),
+            patch.object(validation, "MAX_UPDATES", 1),
+        ):
+            info = act.fit(
+                training,
+                path,
+                2,
+                steps=1,
+                batch_size=2,
+                device="cpu",
+                pretrained=False,
+                past=True,
+                practice=practice,
+                timed=True,
+            )
+        self.assertEqual(info["report_seconds"], dict(cap=10, below=0.5))
+        self.assertEqual(info["checks"][0]["patients"], 3)
+        actor = act.TeacherClone(path)
+        self.assertEqual(actor.stats[f.ACTION]["mean"].numel(), 22)
+        decoded = act.validate(
+            actor.policy,
+            practice,
+            batches.for_inference(practice, actor.stats),
+            actor.stats[f.ACTION],
+            "cpu",
+            2,
+        )
+        self.assertEqual(
+            decoded, {k: v for k, v in info["checks"][0].items() if k != "step"}
+        )
+
     def test_real_weights_change_after_early_prefix_is_saved(self):
         train = self.root / "pilot-training"
         sample(self.root / "pilot-raw", episodes=2, steps=9)

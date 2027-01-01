@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 994 268" role="img">
+  <title>ACT on 10 practice recordings · 100 demonstrations with history</title>
+  <desc>Teacher observations only. Circles mark the minimum selection error. A first report within two seconds counts for timing regardless of content.</desc>
+  <rect width="994" height="268" fill="#f7fafc" rx="8" />
+  <text x="22" y="28" font-size="17" font-family="system-ui, sans-serif" text-anchor="start" font-weight="680" fill="#142d40">ACT   /   100 demonstrations with history</text>
+  <line x1="424" x2="457" y1="22" y2="22" stroke="#744397" stroke-dasharray="6 3" stroke-width="3" />
+  <text x="464" y="27" font-size="14" font-family="system-ui, sans-serif" text-anchor="start" font-weight="570" fill="#744397">Final frame</text>
+  <line x1="579" x2="612" y1="22" y2="22" stroke="#006960" stroke-dasharray="none" stroke-width="3" />
+  <text x="619" y="27" font-size="14" font-family="system-ui, sans-serif" text-anchor="start" font-weight="570" fill="#006960">Time remaining</text>
+  <circle cx="808" cy="22" r="5" stroke="#142d40" stroke-width="2" fill="#fff" />
+  <text x="820" y="27" font-size="14" font-family="system-ui, sans-serif" text-anchor="start" font-weight="400" fill="#142d40">Selected checkpoint</text>
+  <text x="187" y="61" font-size="16" font-family="system-ui, sans-serif" text-anchor="middle" font-weight="620" fill="#142d40">Motion error</text>
+  <line x1="61" x2="313" y1="194.0" y2="194.0" stroke="#d0dfe7" stroke-width="1" />
+  <text x="51" y="199.0" font-size="14" font-family="system-ui, sans-serif" text-anchor="end" font-weight="400" fill="#425e72">0</text>
+  <line x1="61" x2="313" y1="171.0" y2="171.0" stroke="#d0dfe7" stroke-width="1" />
+  <text x="51" y="176.0" font-size="14" font-family="system-ui, sans-serif" text-anchor="end" font-weight="400" fill="#425e72">0.02</text>
+  <line x1="61" x2="313" y1="148.0" y2="148.0" stroke="#d0dfe7" stroke-width="1" />
+  <text x="51" y="153.0" font-size="14" font-family="system-ui, sans-serif" text-anchor="end" font-weight="400" fill="#425e72">0.04</text>
+  <line x1="61" x2="313" y1="125.0" y2="125.0" stroke="#d0dfe7" stroke-width="1" />
+  <text x="51" y="130.0" font-size="14" font-family="system-ui, sans-serif" text-anchor="end" font-weight="400" fill="#425e72">0.06</text>
+  <line x1="61" x2="313" y1="102.0" y2="102.0" stroke="#d0dfe7" stroke-width="1" />
+  <text x="51" y="107.0" font-size="14" font-family="system-ui, sans-serif" text-anchor="end" font-weight="400" fill="#425e72">0.08</text>
+  <line x1="61" x2="313" y1="79.0" y2="79.0" stroke="#d0dfe7" stroke-width="1" />
+  <text x="51" y="84.0" font-size="14" font-family="system-ui, sans-serif" text-anchor="end" font-weight="400" fill="#425e72">0.1</text>
+  <text x="61" y="219" font-size="14" font-family="system-ui, sans-serif" text-anchor="middle" font-weight="400" fill="#425e72">10k</text>
+  <text x="145" y="219" font-size="14" font-family="system-ui, sans-serif" text-anchor="middle" font-weight="400" fill="#425e72">20k</text>
+  <text x="229" y="219" font-size="14" font-family="system-ui, sans-serif" text-anchor="middle" font-weight="400" fill="#425e72">30k</text>
+  <text x="313" y="219" font-size="14" font-family="system-ui, sans-serif" text-anchor="middle" font-weight="400" fill="#425e72">40k</text>
+  <polyline points="61,102.0 145,133.3 229,149.6 313,152.9" stroke="#006960" stroke-width="2.7" fill="none" stroke-dasharray="none" />
+  <circle cx="61" cy="102.0" r="3.8" stroke="#006960" stroke-width="1.8" fill="#006960">
+    <title>10000 updates · Motion error 0.080036</title>
+  </circle>
+  <circle cx="145" cy="133.3" r="3.8" stroke="#006960" stroke-width="1.8" fill="#006960">
+    <title>20000 updates · Motion error 0.052767</title>
+  </circle>
+  <circle cx="229" cy="149.6" r="3.8" stroke="#006960" stroke-width="1.8" fill="#006960">
+    <title>30000 updates · Motion error 0.038567</title>
+  </circle>
+  <circle cx="313" cy="152.9" r="7.1" stroke="#006960" stroke-width="1.8" fill="#fff">
+    <title>40000 updates · Motion error 0.035744</title>
+  </circle>
+  <polyline points="61,156.2 145,165.1 229,169.6 313,172.5" stroke="#744397" stroke-width="2.7" fill="none" stroke-dasharray="6 4" />
+  <circle cx="61" cy="156.2" r="2.1" stroke="#744397" stroke-width="1.8" fill="#744397">
+    <title>10000 updates · Motion error 0.032862</title>
+  </circle>
+  <circle cx="145" cy="165.1" r="2.1" stroke="#744397" stroke-width="1.8" fill="#744397">
+    <title>20000 updates · Motion error 0.025099</title>
+  </circle>
+  <circle cx="229" cy="169.6" r="2.1" stroke="#744397" stroke-width="1.8" fill="#744397">
+    <title>30000 updates · Motion error 0.021202</title>
+  </circle>
+  <circle cx="313" cy="172.5" r="5.2" stroke="#744397" stroke-width="1.8" fill="#fff">
+    <title>40000 updates · Motion error 0.018653</title>
+  </circle>
+  <text x="507" y="61" font-size="16" font-family="system-ui, sans-serif" text-anchor="middle" font-weight="620" fill="#142d40">First report within 2 s</text>
+  <line x1="381" x2="633" y1="194.0" y2="194.0" stroke="#d0dfe7" stroke-width="1" />
+  <text x="371" y="199.0" font-size="14" font-family="system-ui, sans-serif" text-anchor="end" font-weight="400" fill="#425e72">0</text>
+  <line x1="381" x2="633" y1="136.5" y2="136.5" stroke="#d0dfe7" stroke-width="1" />
+  <text x="371" y="141.5" font-size="14" font-family="system-ui, sans-serif" text-anchor="end" font-weight="400" fill="#425e72">5</text>
+  <line x1="381" x2="633" y1="79.0" y2="79.0" stroke="#d0dfe7" stroke-width="1" />
+  <text x="371" y="84.0" font-size="14" font-family="system-ui, sans-serif" text-anchor="end" font-weight="400" fill="#425e72">10</text>
+  <text x="381" y="219" font-size="14" font-family="system-ui, sans-serif" text-anchor="middle" font-weight="400" fill="#425e72">10k</text>
+  <text x="465" y="219" font-size="14" font-family="system-ui, sans-serif" text-anchor="middle" font-weight="400" fill="#425e72">20k</text>
+  <text x="549" y="219" font-size="14" font-family="system-ui, sans-serif" text-anchor="middle" font-weight="400" fill="#425e72">30k</text>
+  <text x="633" y="219" font-size="14" font-family="system-ui, sans-serif" text-anchor="middle" font-weight="400" fill="#425e72">40k</text>
+  <line x1="381" x2="633" y1="102.0" y2="102.0" stroke="#425e72" stroke-dasharray="2 4" />
+  <text x="371" y="107.0" font-size="14" font-family="system-ui, sans-serif" text-anchor="end" font-weight="650" fill="#425e72">8</text>
+  <polyline points="381,113.5 465,79.0 549,90.5 633,79.0" stroke="#006960" stroke-width="2.7" fill="none" stroke-dasharray="none" />
+  <circle cx="381" cy="113.5" r="3.8" stroke="#006960" stroke-width="1.8" fill="#006960">
+    <title>10000 updates · First report within 2 s 7</title>
+  </circle>
+  <circle cx="465" cy="79.0" r="3.8" stroke="#006960" stroke-width="1.8" fill="#006960">
+    <title>20000 updates · First report within 2 s 10</title>
+  </circle>
+  <circle cx="549" cy="90.5" r="3.8" stroke="#006960" stroke-width="1.8" fill="#006960">
+    <title>30000 updates · First report within 2 s 9</title>
+  </circle>
+  <circle cx="633" cy="79.0" r="7.1" stroke="#006960" stroke-width="1.8" fill="#fff">
+    <title>40000 updates · First report within 2 s 10</title>
+  </circle>
+  <polyline points="381,194.0 465,194.0 549,194.0 633,194.0" stroke="#744397" stroke-width="2.7" fill="none" stroke-dasharray="6 4" />
+  <circle cx="381" cy="194.0" r="2.1" stroke="#744397" stroke-width="1.8" fill="#744397">
+    <title>10000 updates · First report within 2 s 0</title>
+  </circle>
+  <circle cx="465" cy="194.0" r="2.1" stroke="#744397" stroke-width="1.8" fill="#744397">
+    <title>20000 updates · First report within 2 s 0</title>
+  </circle>
+  <circle cx="549" cy="194.0" r="2.1" stroke="#744397" stroke-width="1.8" fill="#744397">
+    <title>30000 updates · First report within 2 s 0</title>
+  </circle>
+  <circle cx="633" cy="194.0" r="5.2" stroke="#744397" stroke-width="1.8" fill="#fff">
+    <title>40000 updates · First report within 2 s 0</title>
+  </circle>
+  <text x="827" y="61" font-size="16" font-family="system-ui, sans-serif" text-anchor="middle" font-weight="620" fill="#142d40">Selection error</text>
+  <line x1="701" x2="953" y1="194.0" y2="194.0" stroke="#d0dfe7" stroke-width="1" />
+  <text x="691" y="199.0" font-size="14" font-family="system-ui, sans-serif" text-anchor="end" font-weight="400" fill="#425e72">0</text>
+  <line x1="701" x2="953" y1="155.7" y2="155.7" stroke="#d0dfe7" stroke-width="1" />
+  <text x="691" y="160.7" font-size="14" font-family="system-ui, sans-serif" text-anchor="end" font-weight="400" fill="#425e72">0.2</text>
+  <line x1="701" x2="953" y1="117.3" y2="117.3" stroke="#d0dfe7" stroke-width="1" />
+  <text x="691" y="122.3" font-size="14" font-family="system-ui, sans-serif" text-anchor="end" font-weight="400" fill="#425e72">0.4</text>
+  <line x1="701" x2="953" y1="79.0" y2="79.0" stroke="#d0dfe7" stroke-width="1" />
+  <text x="691" y="84.0" font-size="14" font-family="system-ui, sans-serif" text-anchor="end" font-weight="400" fill="#425e72">0.6</text>
+  <text x="701" y="219" font-size="14" font-family="system-ui, sans-serif" text-anchor="middle" font-weight="400" fill="#425e72">10k</text>
+  <text x="785" y="219" font-size="14" font-family="system-ui, sans-serif" text-anchor="middle" font-weight="400" fill="#425e72">20k</text>
+  <text x="869" y="219" font-size="14" font-family="system-ui, sans-serif" text-anchor="middle" font-weight="400" fill="#425e72">30k</text>
+  <text x="953" y="219" font-size="14" font-family="system-ui, sans-serif" text-anchor="middle" font-weight="400" fill="#425e72">40k</text>
+  <polyline points="701,157.6 785,188.9 869,180.7 953,190.6" stroke="#006960" stroke-width="2.7" fill="none" stroke-dasharray="none" />
+  <circle cx="701" cy="157.6" r="3.8" stroke="#006960" stroke-width="1.8" fill="#006960">
+    <title>10000 updates · Selection error 0.19002</title>
+  </circle>
+  <circle cx="785" cy="188.9" r="3.8" stroke="#006960" stroke-width="1.8" fill="#006960">
+    <title>20000 updates · Selection error 0.026384</title>
+  </circle>
+  <circle cx="869" cy="180.7" r="3.8" stroke="#006960" stroke-width="1.8" fill="#006960">
+    <title>30000 updates · Selection error 0.069284</title>
+  </circle>
+  <circle cx="953" cy="190.6" r="7.1" stroke="#006960" stroke-width="1.8" fill="#fff">
+    <title>40000 updates · Selection error 0.017872</title>
+  </circle>
+  <polyline points="701,95.0 785,95.8 869,96.1 953,96.4" stroke="#744397" stroke-width="2.7" fill="none" stroke-dasharray="6 4" />
+  <circle cx="701" cy="95.0" r="2.1" stroke="#744397" stroke-width="1.8" fill="#744397">
+    <title>10000 updates · Selection error 0.51643</title>
+  </circle>
+  <circle cx="785" cy="95.8" r="2.1" stroke="#744397" stroke-width="1.8" fill="#744397">
+    <title>20000 updates · Selection error 0.51255</title>
+  </circle>
+  <circle cx="869" cy="96.1" r="2.1" stroke="#744397" stroke-width="1.8" fill="#744397">
+    <title>30000 updates · Selection error 0.5106</title>
+  </circle>
+  <circle cx="953" cy="96.4" r="5.2" stroke="#744397" stroke-width="1.8" fill="#fff">
+    <title>40000 updates · Selection error 0.50933</title>
+  </circle>
+  <text x="497" y="250" font-size="14" font-family="system-ui, sans-serif" text-anchor="middle" font-weight="400" fill="#425e72">Training updates   ·   10 practice recordings   ·   lower error is better   ·   timing requires 8 of 10</text>
+</svg>
