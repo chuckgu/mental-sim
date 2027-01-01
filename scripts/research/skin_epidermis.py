@@ -9,6 +9,7 @@ equating it to a visible sign or to the histological endpoint.
 
 import argparse
 import json
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -17,13 +18,14 @@ from drillbench.skin.heat import AIR, POOL, SPRAY, Heat, Mesh
 from drillbench.skin.materials import BULK, SKIN, pigment_cm
 from drillbench.skin.photons import Transport
 from drillbench.studio.bioheat import disk
+from .skin_spectrum import RECIPES
 from .skin_response import record, Response, Source
 
 HX = 0.10
 HZ = 0.005
 
 
-def pencil(wave, epidermis, pigment, ratio, device):
+def pencil(wave, epidermis, pigment, ratio, device, *, dermal_blood=0.006):
     n = 128
     p = Patch(
         (HZ, HZ),
@@ -31,6 +33,7 @@ def pencil(wave, epidermis, pigment, ratio, device):
         epidermis_mm=epidermis,
         melanin=pigment,
         basal_ratio=ratio,
+        dermal_blood=dermal_blood,
     )
     optical = [t.at(wave) for t in p.tags]
     m = Transport(
@@ -38,6 +41,7 @@ def pencil(wave, epidermis, pigment, ratio, device):
         (HX, HX, HZ),
         optical,
         index=p.index,
+        extension=p.extension,
         device=device,
     )
     light = m.shoot(Beam(0.000001, 1.0), rays=2 << 20, seed=265)
@@ -51,6 +55,54 @@ def central(dose, diameter):
     axis = (np.arange(dose.shape[1]) + 0.5 - dose.shape[1] / 2) * HX
     f = disk(axis, axis, HX, diameter / 2)
     return np.einsum("zij,ij->z", dose, f)
+
+
+def nonlinear(mesh, cells, profile, seconds, spurt, delay):
+    """Reintegrate the 100 °C model at each trial, to 0.01 J/cm².
+
+    One column with equal-volume cells, the same optical deposition and
+    timestep bounds as the no-phase reference. Only the pulse and cooling
+    need to be repeated, since the spray precedes any laser energy.
+    """
+    heat = Heat(mesh, device="cpu", boiling_c=100)
+    bath = AIR
+    if spurt:
+        heat.advance(0.001 * spurt, bath=SPRAY)
+        heat.advance(0.001 * delay, bath=POOL)
+        bath = POOL
+    start = heat.temperatures()
+    errors = []
+
+    @lru_cache(maxsize=None)
+    def count(hundredths):
+        heat.reset()
+        heat.start(start)
+        dose = profile[:, None, None] * (HZ / 10) ** 2 * (hundredths / 100)
+        heat.advance(seconds, bath=bath, light=Source(dose, "cpu"), parts=12)
+        heat.advance(0.05, bath=bath, parts=12)
+        errors.append(heat.balance()["relative"])
+        return int(np.count_nonzero(heat.history.numpy()[cells, 2] >= 1.0))
+
+    def first(n):
+        lo, hi = 0, 100
+        while count(hi) < n:
+            hi *= 2
+            if hi > 1000000:
+                raise ArithmeticError("No phase-change threshold")
+        while hi - lo > 1:
+            mid = (lo + hi) // 2
+            if count(mid) < n:
+                lo = mid
+            else:
+                hi = mid
+        return hi / 100
+
+    return dict(
+        boiling_c=heat.boiling_c,
+        omega_one_j_cm2=first(1),
+        half_thickness_j_cm2=first((len(cells) + 1) // 2),
+        heat_error=max(errors),
+    )
 
 
 def probe(mesh, cells, profile, ms, spurt, delay):
@@ -94,6 +146,7 @@ def probe(mesh, cells, profile, ms, spurt, delay):
         peak_at_threshold_c=response.maximum(x),
         phase_limit=(low <= 0 or response.maximum(x) >= 100),
         unit_balance=balance["relative"],
+        with_phase=nonlinear(mesh, cells, profile, seconds, spurt, delay),
     )
 
 
@@ -115,6 +168,7 @@ def ruby(device):
                             coefficient_m=mu,
                             epidermis_mm=thickness,
                             basal_ratio=ratio,
+                            dermal_blood=0.006,
                             fraction=volume,
                             beam_mm=diameter,
                             energy_error=book["error"],
@@ -127,8 +181,10 @@ def ruby(device):
 def dye(device):
     out = []
     for nm in (585, 595):
-        for fraction in (0.035, 0.135, 0.25):
-            dose, mesh, cells, book = pencil(nm, 0.07, fraction, 3.0, device)
+        for fraction, blood in RECIPES[4.0][1]:
+            dose, mesh, cells, book = pencil(
+                nm, 0.07, fraction, 3.0, device, dermal_blood=blood
+            )
             profile = central(dose, 5.0)
             times = (1.5,) if nm == 585 else (1.5, 10.0, 40.0)
             spray = (0, 50, 100, 200, 300) if nm == 585 else (0, 100)
@@ -138,6 +194,7 @@ def dye(device):
                         dict(
                             wavelength_nm=nm,
                             melanosomes=fraction,
+                            dermal_blood=blood,
                             energy_error=book["error"],
                             **probe(mesh, cells, profile, duration, ms, 10.0),
                         )

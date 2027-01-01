@@ -19,6 +19,7 @@ from drillbench.skin import (
 from drillbench.skin.heat import INSULATED
 from drillbench.skin.materials import WALL, pigment_cm, properties
 from drillbench.skin.photons import Transport, _draw
+from scripts.research.skin_benchmark import _temperature
 from scripts.research.skin_resolution import bright, surface
 
 wp.set_module_options({"enable_backward": False})
@@ -226,10 +227,36 @@ class ThermalControls(TestCase):
             self.assertTrue(np.isnan(m.fraction_over_one[[0, 3]]).all())
             self.assertTrue(np.isfinite(m.fraction_over_one[[1, 2]]).all())
             self.assertEqual(m.volume_mm3[0], 0)
+            report = _temperature(m)
+            json.dumps(report, allow_nan=False)
+            self.assertEqual(report["fraction_over_one"], 0)
+            self.assertGreater(report["peak_c"], 33)
         s = stats["wall"].samples
         self.assertTrue(np.isnan(s.by_direction[[0, 3]]).all())
         self.assertTrue(np.isnan(s.fraction_over_one[[0, 3]]).all())
         self.assertTrue(np.isfinite(s.fraction_over_one[[1, 2]]).all())
+
+    def test_empty_or_partial_regions_in_benchmark(self):
+        from dataclasses import replace
+
+        p = Patch((2.4, 0.4), pitch_mm=0.02, dz_mm=0.01)
+        region = Laser(p, device="cpu").damage()["epidermis"]
+        empty = replace(region, volume_mm3=np.zeros_like(region.volume_mm3))
+        report = _temperature(empty)
+        self.assertIsNone(report["fraction_over_one"])
+        self.assertIsNone(report["peak_c"])
+        self.assertEqual(report["regions_over_half"], 0)
+        json.dumps(report, allow_nan=False)
+
+        # Excluding the clipped region still gives a volume-weighted
+        # average for unequal segments, with the 50% tie counted.
+        r = replace(
+            region,
+            volume_mm3=np.array([[1, 3, 0]]),
+            fraction_over_one=np.array([[0.0, 0.5, np.nan]]),
+        )
+        self.assertEqual(_temperature(r)["fraction_over_one"], 0.375)
+        self.assertEqual(_temperature(r)["regions_over_half"], 1)
 
     def test_half_cell_interface_and_ir_continue_through_merge(self):
         q = surface("cpu")
@@ -400,3 +427,41 @@ class PublishedControls(TestCase):
         n = np.array(data["samples"])
         self.assertEqual(n.shape, (96, 16))
         self.assertTrue(np.all(np.array(data["over_one"]) <= n))
+
+    def test_observer_shift_and_revoxelising_a_hot_wall_are_different_controls(self):
+        r = json.loads((DATA / "skin-resolution.json").read_text())
+        data = r["observer_only"]
+        self.assertEqual(data["fluence_j_cm2"], 34)
+        ref, *interpolated = data["observations"]
+        self.assertEqual((ref["xy_um"], ref["dz_um"]), (5.0, 2.5))
+        self.assertEqual(
+            {tuple(row["offset_um"]) for row in interpolated},
+            {(dx, dz) for dx in (0, 10) for dz in (0, 5)},
+        )
+        for row in data["observations"]:
+            self.assertEqual(len(row["omega"]), 16)
+            self.assertGreaterEqual(min(row["omega"]), 1.0)
+        self.assertEqual(len(r["fine_shifts"]), 6)
+        self.assertEqual(len(r["dense_shifts"]), 6)
+        for base, dense in zip(r["shifts"], r["dense_shifts"], strict=True):
+            for name in ("dx_mm", "z_mm"):
+                self.assertEqual(dense[name], base[name])
+            self.assertEqual(dense["rays"], 16 * (1 << 21))
+            a, b = base["by_fluence"]["34"], dense["at_34"]
+            self.assertEqual(a["complete"], b["complete"])
+            self.assertAlmostEqual(a["minimum"], b["minimum"], delta=0.020)
+            self.assertLess(b["relative"], 1e-4)
+        # Changing the sampled anatomy and solving again still moves
+        # the threshold, even with 16 nonempty geometric directions.
+        for records in (
+            [row["by_fluence"]["34"] for row in r["shifts"]],
+            [row["at_34"] for row in r["fine_shifts"]],
+        ):
+            self.assertEqual({row["minimum"] >= 1.0 for row in records}, {False, True})
+            for row in records:
+                self.assertEqual(row["complete"] == 16, row["minimum"] >= 1.0)
+                self.assertLess(row["relative"], 1e-4)
+        for row in r["shifts"]:
+            self.assertLess(row["by_fluence"]["30"]["share"], 0.90)
+            self.assertGreaterEqual(row["by_fluence"]["34"]["share"], 0.90)
+            self.assertEqual(row["by_fluence"]["38"]["complete"], 16)

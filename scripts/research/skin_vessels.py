@@ -21,6 +21,8 @@ from .skin_response import Source, record, Response
 CLEAR = Optical(0, 0, 0)
 GLASS = Thermal(1.2, 1.85e6)  # approximate borosilicate for all tubes
 DELAYS = (0.1, 1.0, 3.0, 10.0)
+DIAMETERS = (24, 29, 39, 58)
+BACKGROUND = (0.01, 0.02, 0.05, 0.10)
 
 
 def section(
@@ -29,6 +31,7 @@ def section(
     device,
     *,
     skin=False,
+    dermal_blood=0.0131,
     glass=False,
     dz=0.0025,
     rays=4 << 20,
@@ -44,7 +47,7 @@ def section(
         # direction is equivalent by y reflection. Use skin-plane fluence.
         w = round(6.4 / dz)
         dy, ny = 0.20, 32
-        line = Patch((dz, dz), pitch_mm=dz, melanin=0.035)
+        line = Patch((dz, dz), pitch_mm=dz, dermal_blood=dermal_blood)
         xz = np.broadcast_to(line.labels[:, 0], (len(line.z), w)).copy()
         optical = [t.at(nm) for t in line.tags]
         media = [t.thermal for t in line.tags]
@@ -63,7 +66,14 @@ def section(
         subset = slice(10, 14)
         index = 1.0
     blood = len(optical)
-    optical.extend((properties("blood", nm), properties("wall", nm) if skin else CLEAR))
+    optical.extend(
+        (
+            properties("blood", nm, saturation=0.85),
+            properties("wall", nm, dermal_blood=dermal_blood, saturation=0.47)
+            if skin
+            else CLEAR,
+        )
+    )
     media.extend((THERMAL["blood"], GLASS if glass else THERMAL["wall"]))
     x = (np.arange(w) + 0.5 - 0.5 * w) * dz
     z = (np.arange(len(xz)) + 0.5) * dz
@@ -75,6 +85,7 @@ def section(
         (dz, dy, dz),
         optical,
         index=index,
+        extension=line.extension if skin else None,
         device=device,
     )
     light = grid.shoot(beam, rays=rays, seed=seed)
@@ -92,13 +103,21 @@ def section(
     def field(name):
         return np.array([getattr(q, name) for q in media], np.float32)[labels]
 
-    mesh = Mesh(field("k"), field("capacity"), dz, np.full(len(labels), dz))
+    mesh = Mesh(
+        field("k"),
+        field("capacity"),
+        dz,
+        np.full(len(labels), dz),
+        field("water_kg_m3"),
+    )
     source = Source(energy, device)
     longitudinal = z[: len(labels), None, None] < depth
     front = energy[lumen & longitudinal].sum()
     back = energy[lumen & ~longitudinal].sum()
     details = dict(
         lumen_um=diameter_um,
+        dermal_blood=dermal_blood if skin else None,
+        lumen_so2=0.85,
         step_um=dz * 1e3,
         wavelength_nm=nm,
         rays=rays,
@@ -118,7 +137,7 @@ def suspended(diameter, device):
         # Fixed spectra, no blood flow. Report one pulse and three
         # identical exposures returning to the initial temperature.
         for f in exposures:
-            heat = Heat(mesh, initial_c=initial, device=device)
+            heat = Heat(mesh, initial_c=initial, device=device, boiling_c=100.0)
             scaled = Source(
                 source.quanta.numpy().reshape(mesh.shape) * source.quantum_j * f, device
             )
@@ -131,6 +150,9 @@ def suspended(diameter, device):
                     ms=ms,
                     fluence=f,
                     peak_blood_c=initial + float(history[blood, 0].max()),
+                    boiled_fraction=float(
+                        (heat.phase.vapor.numpy()[blood, 1] > 0).mean()
+                    ),
                     peak_wall_c=initial + float(history[wall, 0].max()),
                     max_wall_omega=float(omega.max()),
                     wall_over_one=float((omega >= 1.0).mean()),
@@ -156,9 +178,9 @@ def glass_tube(diameter, nm, device):
     }
 
 
-def double(diameter, device):
+def double(diameter, device, *, dermal_blood=0.0131):
     mesh, source, _, wall, meta = section(
-        diameter, 585, device, skin=True, rays=12 << 20
+        diameter, 585, device, skin=True, dermal_blood=dermal_blood, rays=12 << 20
     )
     initial = 33.0
     heat = Heat(mesh, initial_c=initial, device=device)
@@ -235,7 +257,11 @@ def run(device):
             glass_tube(d, nm, device) for nm in (585, 595, 600) for d in (100, 200, 337)
         ],
         dierickx=dict(
-            delays_ms=DELAYS, by_diameter=[double(d, device) for d in (24, 29, 39, 58)]
+            delays_ms=DELAYS,
+            by_diameter=[double(d, device) for d in DIAMETERS],
+            backgrounds=[
+                double(d, device, dermal_blood=b) for b in BACKGROUND for d in DIAMETERS
+            ],
         ),
     )
 

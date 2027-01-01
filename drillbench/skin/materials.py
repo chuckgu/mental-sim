@@ -75,11 +75,12 @@ WALL = Kinetics(A, ACTIVATION)  # Agah, excised arteries, extrapolated here
 
 @dataclass(frozen=True)
 class Thermal:
-    """Thermal conductivity in W/m/K and volumetric capacity in J/m³/K."""
+    """Conductivity (W/m/K), specific heat per volume (J/m³/K) and available water (kg/m³)."""
 
     k: float
     capacity: float
     kinetics: Kinetics | HeatShock | None = None
+    water_kg_m3: float = 0.0
 
     def __post_init__(self):
         if not (
@@ -87,6 +88,7 @@ class Thermal:
             and isfinite(self.capacity)
             and self.k > 0
             and self.capacity > 0
+            and 0 <= self.water_kg_m3 < float("inf")
         ):
             raise ValueError("Expected a positive conductivity and heat capacity")
 
@@ -95,19 +97,22 @@ class Thermal:
         return 1e6 * self.k / self.capacity
 
     @classmethod
-    def from_tissue(cls, name, kinetics=None):
+    def from_tissue(cls, name, kinetics=None, *, water_kg_m3=0.0):
         p = PROPERTIES[Tissue[name]]
-        return cls(p.conductivity, p.density * p.heat_capacity, kinetics)
+        return cls(p.conductivity, p.density * p.heat_capacity, kinetics, water_kg_m3)
 
 
 # Tunnell 2003, 1369 for the first three. Blood kinetics are a proxy used
 # only for the optical state. The vascular wall has its own temperature.
+# Water concentrations are independent inputs to the enthalpy balance.
+# The blood fraction is a measurement, the other values are assumptions.
+# See SKIN_PHASE.md for the mass budget, assumptions and sources.
 THERMAL = {
-    "epidermis": Thermal(0.26, 1200 * 3600, SKIN),
-    "dermis": Thermal(0.53, 1200 * 3600, SKIN),
-    "blood": Thermal(0.53, 1200 * 3600, WALL),
-    "wall": Thermal.from_tissue("VESSEL", WALL),
-    "fat": Thermal.from_tissue("FAT"),
+    "epidermis": Thermal(0.26, 1200 * 3600, SKIN, 650.0),
+    "dermis": Thermal(0.53, 1200 * 3600, SKIN, 700.0),
+    "blood": Thermal(0.53, 1200 * 3600, WALL, 0.797 * PROPERTIES[Tissue.BLOOD].density),
+    "wall": Thermal.from_tissue("VESSEL", WALL, water_kg_m3=700.0),
+    "fat": Thermal.from_tissue("FAT", water_kg_m3=100.0),
 }
 
 

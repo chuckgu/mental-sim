@@ -19,6 +19,8 @@ Spectrum = Optical | Callable[[int], Optical]
 
 @dataclass(frozen=True)
 class Layer:
+    """An explicit spectrum fixes optics even after heating or evaporation."""
+
     name: str
     thickness_mm: float
     optical: Spectrum | None = None

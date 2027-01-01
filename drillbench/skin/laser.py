@@ -7,7 +7,8 @@ from secrets import randbelow
 
 import numpy as np
 from ..engine import wp
-from .heat import AIR, Heat, Mesh, Cooldown
+from .bubbles import Bubbles
+from .heat import AIR, Heat, Mesh, Cooldown, Phase
 from .materials import SKIN, WALL
 from .photons import Light, Optical, entry, packet_counts
 from .refinement import Nest
@@ -115,25 +116,37 @@ def _state(
     span: wp.vec3i,
     inner: wp.array(dtype=wp.vec4),
     pending: int,
+    phase: Phase,
+    local_phase: Phase,
+    wet: wp.array(dtype=int),
     changed: wp.array(dtype=wp.uint16),
 ):
     i = wp.tid()
     j = int(base[i])
     k = kind[j]
     level = int(0)
-    if k >= 0:
+    if k >= 0 or wet[j] != 0:
         x = (i % n) / factor
         y = ((i / n) % ny) / factor
         z = z_parent[i / (n * ny)]
         index = (z * (ny / factor) + y) * (n / factor) + x
-        omega = history[index][k]
+        sub = int(-1)
         if span[0] > 0:
             sub = local_index(i % n, (i / n) % ny, i / (n * ny), corner, span)
+        if k >= 0:
+            omega = history[index][k]
             if sub >= 0:
                 omega = inner[sub][k]
                 if pending != 0:
                     omega += history[index][k]
-        level = int((1.0 - wp.exp(-omega)) * float(levels - 1) + 0.5)
+            level = int((1.0 - wp.exp(-omega)) * float(levels - 1) + 0.5)
+        if wet[j] != 0:
+            # Peak local latent heat is persistent even after condensation.
+            boiled = phase.vapor[index][1]
+            if sub >= 0:
+                boiled = local_phase.vapor[sub][1]
+            if boiled > 0.0:
+                level += levels
     changed[i] = wp.uint16(j + level * ntypes)
 
 
@@ -168,6 +181,8 @@ class Laser:
     fire() advances through the exposure only. wait() can be called for a
     fraction of a second or a long cooling gap. Both retain exposure history.
     The light field is frozen within each pulse, updated between pulses.
+    boiling_c=None selects the linear thermal control. bubbles=None keeps
+    latent heat but switches off optical memory from residual voids.
     """
 
     def __init__(
@@ -184,6 +199,8 @@ class Laser:
         step_s=None,
         split=True,
         sides="mirror",
+        boiling_c=100.0,
+        bubbles=Bubbles(),
     ):
         if sides not in ("open", "mirror"):
             raise ValueError("Unknown side boundary")
@@ -213,7 +230,30 @@ class Laser:
         self._updated = None
         self._last_palette = (wavelength_nm, 1)
         self._last_time = None
-        self._levels = min(17, 65536 // len(patch.tags))
+        if bubbles is not None and not isinstance(bubbles, Bubbles):
+            raise ValueError("Expected a Bubbles specification or None")
+        self._bubbles = (
+            bubbles
+            if boiling_c is not None and bubbles and bubbles.fraction > 0
+            else None
+        )
+        # An explicitly supplied Layer spectrum is a fixed-optics control
+        # for both denaturation and voids. It still receives latent heat.
+        self._wet = wp.array(
+            np.array(
+                [
+                    self.bubbles is not None
+                    and t.optical is None
+                    and t.thermal.water_kg_m3 > 0
+                    for t in patch.tags
+                ],
+                np.int32,
+            ),
+            dtype=int,
+            device=device,
+        )
+        limit = 32768 if self.bubbles else 65536
+        self._levels = min(17, limit // len(patch.tags))
         if self._levels < 2:
             raise ValueError("Too many distinct optical states")
         # Named layers can supply either of two distinct kinetic laws.
@@ -232,7 +272,12 @@ class Laser:
         self._kinds = wp.array(np.asarray(kinds, np.int32), dtype=int, device=device)
         mesh = Mesh.from_patch(patch, self.factor, self.counts)
         self.heat = Heat(
-            mesh, initial_c=initial_c, device=device, laws=tuple(laws), step_s=step_s
+            mesh,
+            initial_c=initial_c,
+            device=device,
+            laws=tuple(laws),
+            step_s=step_s,
+            boiling_c=boiling_c,
         )
         if resolution is not None and resolution.cooldown_s < math.inf:
             self._coarse_at = resolution.cooldown_s
@@ -291,6 +336,10 @@ class Laser:
         return wp.vec3i(), wp.vec3i(), self.heat.t, self.heat.history
 
     @property
+    def bubbles(self):
+        return self._bubbles
+
+    @property
     def time_s(self):
         return self.heat.elapsed_s
 
@@ -298,7 +347,8 @@ class Laser:
         grid = self.grid
         levels = self._levels if self.shots or paired else 1
         if self._last_palette != (nm, levels):
-            grid.palette(_palette(self.patch.tags, nm, levels), levels)
+            scatter = self.bubbles.at(nm) if levels > 1 and self.bubbles else None
+            grid.palette(_palette(self.patch.tags, nm, levels), levels, voids=scatter)
             self._last_palette = nm, levels
         if self.shots and self._last_time != self.time_s:
             if self._updated is None:
@@ -320,6 +370,9 @@ class Laser:
                     *self._region()[:2],
                     (self.nest.fine if self.nest else self.heat).history,
                     int(self._dirty),
+                    self.heat.phase,
+                    (self.nest.fine if self.nest else self.heat).phase,
+                    self._wet,
                     self._updated,
                 ],
                 device=self.device,
@@ -382,6 +435,30 @@ class Laser:
         if detail > 1e-13:
             self._resolve()
             self.heat.advance(detail, nest=self.nest, background=self.air, **boundary)
+        # The mean of a cold wall and boiling blood would force
+        # immediate condensation and put that energy in the wall.
+        # Defer spatial averaging until all the water is liquid.
+        if self.nest and self.heat.boiling_c is not None:
+            hot_bath = (
+                max(
+                    self.air.bath_c,
+                    boundary["bath"].bath_c,
+                    *(p.bath_c for _, p, _ in boundary["pools"]),
+                )
+                >= self.heat.boiling_c
+            )
+            while span - detail > 1.0e-13 and (
+                hot_bath
+                or (
+                    not self._dirty
+                    and (self.nest.fine.saturated() or self.heat.saturated())
+                )
+            ):
+                self._resolve()
+                step = span - detail if hot_bath else min(span - detail, 0.01)
+                self.heat.advance(step, nest=self.nest, background=self.air, **boundary)
+                detail += step
+            active = max(detail, active)
         if active - detail > 1e-13:
             self.heat.advance(active - detail, background=self.air, **boundary)
             self._dirty = True
@@ -418,7 +495,10 @@ class Laser:
             return ()
         far = np.linalg.norm(self.grid.width[:2] * 0.5 + np.abs(beam.center_mm))
         r = np.linalg.norm(beam.ellipse_mm[0])
-        steps = np.r_[0.4 + 0.56 * np.arange(5), 3.15 + 0.45 * np.arange(6)]
+        # Place nine rings from 0.30 to 5.50 mm beyond the major radius.
+        # The longer optical medium otherwise over-samples deep return
+        # paths in the corners at the expense of the inner halo.
+        steps = 0.30 + 0.65 * np.arange(9)
         return tuple(r + x for x in steps if r + x < far)
 
     def fire(
@@ -443,6 +523,8 @@ class Laser:
         if nm != self._last_palette[0]:
             _palette(self.patch.tags, nm, 1)
         movie = Section(self, section, pulse_ms) if section is not None else None
+        if self.shots and self.bubbles:
+            self.bubbles.at(nm)  # validate before changing the clock
         if spray is not None:
             self._spray(spray, beam)
         self._resolve()

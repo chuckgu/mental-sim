@@ -3,14 +3,14 @@
 The volume under the vessels is solved on the optical mesh. Each exterior
 control volume exchanges heat with all finer faces that touch it. Covered
 parent cells are scratch space during these steps. Before subsequent slow
-cooling they receive the sum of their children's sensible heat, never an
+cooling they receive the sensible and latent energy of their children, never an
 extra copy of the photon energy. All histories live at the finer resolution.
 """
 
 import math
 import numpy as np
 from ..engine import wp
-from .heat import Heat, Mesh, INSULATED, Junction
+from .heat import Heat, Mesh, INSULATED, Junction, Phase
 from .region import combined
 
 wp.set_module_options({"enable_backward": False})
@@ -26,6 +26,8 @@ def _collapse(
     starts: wp.array(dtype=int),
     fine: wp.array(dtype=float),
     links: wp.array(dtype=wp.vec4),
+    local_phase: Phase,
+    parent_phase: Phase,
     temp: wp.array(dtype=float),
     history: wp.array(dtype=wp.vec4),
 ):
@@ -35,6 +37,7 @@ def _collapse(
     z = i / (cells[0] * cells[1])
     j = ((z + origin[2]) * ny + y + origin[1]) * nx + x + origin[0]
     energy = float(0.0)
+    latent = float(0.0)
     capacity = float(0.0)
     for k in range(starts[z], starts[z + 1]):
         for b in range(factor):
@@ -46,9 +49,15 @@ def _collapse(
                 )
                 c = 1.0 / links[sub][3]
                 energy += fine[sub] * c
+                if fine[sub] >= local_phase.limit:
+                    latent += local_phase.vapor[sub][0] * c
                 capacity += c
     t = energy / capacity
     temp[j] = t
+    # The parent is a ledger only while any child is at saturation.
+    # The permanent phase history stays with the child.
+    if parent_phase.vapor.shape[0] > 0:
+        parent_phase.vapor[j] = wp.vec2(latent / capacity, 0.0)
     # History hereafter measures only changes while the nest sleeps.
     history[j] = wp.vec4(t, t, 0.0, 0.0)
 
@@ -240,8 +249,15 @@ class Nest:
             values("capacity"),
             patch.xy,
             np.full(labels.shape[0], patch.dz),
+            values("water_kg_m3"),
         )
-        self.fine = Heat(mesh, device=dev, laws=heat.laws, initial_c=initial)
+        self.fine = Heat(
+            mesh,
+            device=dev,
+            laws=heat.laws,
+            initial_c=initial,
+            boiling_c=heat.boiling_c,
+        )
         self.exterior, self.interior, self.dt = _join(heat, self.fine, offset, parents)
         self.dims = (mesh.shape[2], self.fine.nxy, self.fine.size)
         self.top = self.fine.boundary(INSULATED)
@@ -269,6 +285,8 @@ class Nest:
                 self.starts,
                 f.t,
                 f.material,
+                f.phase,
+                h.phase,
                 h.t,
                 h.history,
             ],

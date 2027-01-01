@@ -10,6 +10,7 @@ import numpy as np
 from scripts.research.skin_benchmark import precision
 from scripts.research.skin_fixture import tree
 from scripts.research.skin_response import Response
+from drillbench.skin.heat import LATENT_J_KG
 from drillbench.skin.materials import WALL
 
 
@@ -81,11 +82,11 @@ class Evidence(TestCase):
             self.assertLess(m["relative_l1"], 0.01)
 
     def test_cumulative_thermal_energy_including_cooling(self):
-        for name in ("heat", "benchmark", "view"):
+        for name in ("heat", "benchmark", "view", "wall", "phase"):
             bills = list(ledgers(record(name)))
             self.assertTrue(bills)
             for bill in bills:
-                inside = bill["rise_j"]
+                inside = bill["rise_j"] + bill.get("latent_j", 0.0)
                 exit_j = sum(bill[k] for k in ("spray_j", "pool_j", "air_j"))
                 self.assertAlmostEqual(
                     bill["residual_j"], inside + exit_j - bill["absorbed_j"]
@@ -95,6 +96,12 @@ class Evidence(TestCase):
         self.assertLess(b["max_heat_residual"], 1e-4)
         self.assertLess(b["max_light_residual"], 1e-4)
         second = b["overlap"]
+        for q in (b["example"], b["first"], *b["contrasts"].values(), second):
+            self.assertGreater(q["optical_extension_j"], 0)
+            self.assertAlmostEqual(
+                q["to_heat_j"] + q["optical_extension_j"],
+                q["incident_j"] * q["optical"]["absorbed"],
+            )
         self.assertAlmostEqual(
             second["heat"]["absorbed_j"], b["nine_second_wait"]["heat"]["absorbed_j"]
         )
@@ -165,6 +172,26 @@ class Evidence(TestCase):
         self.assertEqual(ctrl["dense"]["rays"], 16 * ctrl["original"]["rays"])
         self.assertGreater(ctrl["original"]["regions"]["blood"]["at_boiling"], 0.0)
 
+    def test_small_spot_grid_check_also_crosses_the_damage_threshold(self):
+        b = record("benchmark")["transition"]
+        self.assertEqual((b["diameter_mm"], b["fluence_j_cm2"]), (1.0, 15.0))
+        for ms in (1.5, 6):
+            rows = {x["mesh"]: x for x in b["cases"] if x["ms"] == ms}
+            counts = {}
+            for name, x in rows.items():
+                self.assertEqual(x["wall_valid_sites"], 320)
+                self.assertAlmostEqual(
+                    x["wall_samples"], x["wall_hit_sites"] / x["wall_valid_sites"]
+                )
+                self.assertGreater(x["wall_samples"], 0)
+                self.assertLess(x["wall_samples"], 1)
+                self.assertLess(x["heat"]["relative"], 1e-4)
+                counts[name] = x["wall_hit_sites"]
+            self.assertEqual(rows["nested"]["max_energy_diff_j"], 0)
+            self.assertEqual(counts["uniform"], counts["nested"])
+            self.assertGreater(counts["task_pitch"], counts["uniform"])
+            self.assertGreater(counts["merged"], counts["task_pitch"])
+
     def test_threshold_uses_integral_of_rate_not_averaged_temperature(self):
         dt = np.array([0.1, 0.1])
         r = Response(33.0, np.array([[0.0, 10.0], [50.0, 10.0]]), dt, WALL)
@@ -182,6 +209,23 @@ class Evidence(TestCase):
                     math.exp(-191 * row["diameter_um"] / 1e4),
                     delta=0.002,
                 )
+        small = [r for r in x["nelson"][0]["trials"] if r["ms"] == 0.45]
+        self.assertEqual([r["fluence"] for r in small], [3, 4, 5, 6])
+        self.assertTrue(all(r["wall_over_one"] == 0 for r in small))
+        self.assertTrue(np.all(np.diff([r["boiled_fraction"] for r in small]) > 0))
+        y = [r["threshold_j_cm2"] for r in x["kimel"] if r["wavelength_nm"] == 595]
+        self.assertEqual(len(y), 3)
+        self.assertAlmostEqual(np.mean(y), 6.74, delta=0.01)
+        z = x["dierickx"]["by_diameter"]
+        self.assertEqual(len(z), 4)
+        single = np.mean([r["single_j_cm2"] for r in z])
+        total = np.mean([r["combined_j_cm2"] for r in z], axis=0)
+        self.assertTrue(np.all(np.diff(total) > 0))
+        self.assertAlmostEqual(total[-1] / single, 1.66, delta=0.01)
+        self.assertLess(total[-1], 5.5)
+
+    def test_initial_fixed_blood_and_no_latent_heat_comparison_is_preserved(self):
+        x = record("vessels-initial")
         response = np.array(
             [r["wall_over_one"] for r in x["nelson"][0]["trials"] if r["ms"] == 0.45]
         )
@@ -190,13 +234,6 @@ class Evidence(TestCase):
         y = [r["threshold_j_cm2"] for r in x["kimel"] if r["wavelength_nm"] == 595]
         self.assertEqual(len(y), 3)
         self.assertAlmostEqual(np.mean(y), 6.20, delta=0.01)
-        z = x["dierickx"]["by_diameter"]
-        self.assertEqual(len(z), 4)
-        single = np.mean([r["single_j_cm2"] for r in z])
-        total = np.mean([r["combined_j_cm2"] for r in z], axis=0)
-        self.assertTrue(np.all(np.diff(total) > 0))
-        self.assertAlmostEqual(total[-1] / single, 1.66, delta=0.01)
-        self.assertLess(total[-1], 5.5)
 
     def test_absorbing_column_and_binned_spectra_are_not_patient_fits(self):
         samples = record("epidermis")
@@ -211,6 +248,29 @@ class Evidence(TestCase):
         self.assertTrue(all(m["largest_error_nm"] == 694 for m in groups))
         self.assertGreater(groups[1]["mean_abs_error"], 0.13)
 
+    def test_direct_phase_calculation_keeps_the_same_epidermal_comparisons(self):
+        trial = record("epidermis")
+        ruby, dye = trial["norvang"], trial["dye_laser"]
+        self.assertEqual((len(ruby), len(dye)), (16, 33))
+        for row in ruby + dye:
+            wet = row["with_phase"]
+            self.assertEqual(wet["boiling_c"], 100)
+            self.assertLess(wet["heat_error"], 1e-4)
+            self.assertGreaterEqual(wet["half_thickness_j_cm2"], wet["omega_one_j_cm2"])
+        for key in ("omega_one_j_cm2", "half_thickness_j_cm2"):
+            self.assertLess(
+                max(abs(row["with_phase"][key] - row[key]) for row in ruby), 0.025
+            )
+            covered = [
+                row["with_phase"][key] for row in ruby if row["group"] == "covered"
+            ]
+            exposed = [
+                row["with_phase"][key] for row in ruby if row["group"] == "exposed"
+            ]
+            self.assertLess(max(covered), 23)
+            self.assertLess(min(exposed), 8)
+            self.assertGreater(max(exposed), 8)
+
     def test_preview_compares_same_photon_budget_at_the_first_tick(self):
         from PIL import Image
 
@@ -223,6 +283,9 @@ class Evidence(TestCase):
             quick = item["preview_rays"] * len(item["preview_bands"])
             broad = item["broad_rays"] * len(n["nm"])
             self.assertTrue(0 <= quick - broad < 32 * len(n["nm"]))
+        self.assertNotEqual(n["pre"]["independent_seed"], n["post"]["independent_seed"])
+        for row in n["rgb_mae"]:
+            self.assertGreater(row["change_independent"], row["change_preview"])
         rows = n["rgb_mae"]
         self.assertEqual([r["pixel_mm"] for r in rows], [0.05, 0.1, 0.2, 0.4])
         self.assertLess(
@@ -242,20 +305,36 @@ class Evidence(TestCase):
                 image.verify()
 
     def test_equal_optical_input_when_only_coolant_position_changes(self):
-        trial = record("view")["spray"]
-        aligned, shifted = trial["thermal_pair"]
-        a, b = trial["bulk_pair"]
-        for new, old in [(aligned, a), (shifted, b)]:
-            for key in ("absorbed_j", "peak_c", "min_c", "uncovered"):
-                self.assertEqual(new[key], old[key])
-            self.assertLess(new["max_omega"], old["max_omega"])
-            self.assertEqual(new["tiles_over_one"], 0)
-        self.assertGreater(shifted["peak_c"], aligned["peak_c"])
-        self.assertGreater(shifted["max_omega"], aligned["max_omega"])
-        self.assertEqual(a["absorbed_j"], b["absorbed_j"])
-        self.assertEqual(a["tiles_over_one"], 0)
-        self.assertGreater(b["tiles_over_one"], 0)
-        self.assertGreater(b["fraction_over_one"], a["fraction_over_one"])
+        for source in ("view-initial", "view"):
+            trial = record(source)["spray"]
+            single_voxel = (
+                "tiles_over_one" if source == "view-initial" else "tiles_any_voxel"
+            )
+            aligned, shifted = trial["thermal_pair"]
+            a, b = trial["bulk_pair"]
+            for new, old in [(aligned, a), (shifted, b)]:
+                for key in ("absorbed_j", "peak_c", "min_c", "uncovered"):
+                    self.assertEqual(new[key], old[key])
+                self.assertLess(new["max_omega"], old["max_omega"])
+                if source == "view-initial":
+                    # The earlier, dimmer optical source did not reach
+                    # the old single-voxel threshold even off axis.
+                    self.assertEqual(new["tiles_over_one"], 0)
+                else:
+                    self.assertEqual(new["tiles_over_half"], 0)
+                    self.assertEqual(old["tiles_over_half"], 0)
+                    self.assertLess(new["relative"], 1e-4)
+            self.assertEqual(aligned[single_voxel], 0)
+            if source == "view":
+                self.assertEqual(shifted[single_voxel], 5)
+                self.assertEqual(b[single_voxel], 31)
+                self.assertGreater(shifted["fraction_over_one"], 0)
+            self.assertGreater(shifted["peak_c"], aligned["peak_c"])
+            self.assertGreater(shifted["max_omega"], aligned["max_omega"])
+            self.assertEqual(a["absorbed_j"], b["absorbed_j"])
+            self.assertEqual(a[single_voxel], 0)
+            self.assertGreater(b[single_voxel], 0)
+            self.assertGreater(b["fraction_over_one"], a["fraction_over_one"])
         pair = record("view")["pair"]
         self.assertLessEqual(max(pair["pixel_mm"]), 0.05)
         self.assertGreater(
@@ -269,3 +348,240 @@ class Evidence(TestCase):
         self.assertAlmostEqual(
             ctrl["spot"]["spot"]["spread"], pair["pre"]["spot"]["spread"], delta=2
         )
+
+    def test_steam_snapshots_include_every_segment_and_conserve_mass(self):
+        raw = record("phase")
+        self.assertEqual(raw["latent_j_kg"], LATENT_J_KG)
+        for item in raw["uniform"]:
+            dt = item["dt_s"]
+            self.assertAlmostEqual(
+                item["duration_s"], LATENT_J_KG * raw["water_kg_m3"]["blood"] / 1e11
+            )
+            self.assertLess(abs(item["plateau_samples"] * dt - item["duration_s"]), dt)
+        network = raw["network"]
+        self.assertEqual(
+            [s["boiling_c"] for s in network["trials"]], [None, 100.0, 120.0, 140.0]
+        )
+        for item in network["trials"]:
+            self.assertEqual(item["light"], network["trials"][0]["light"])
+            self.assertLess(item["light"]["error"], 1e-12)
+            last = np.zeros(96)
+            for point in item["samples"]:
+                segments = point["by_segment"]
+                fraction = np.array(segments["fraction_reached"])
+                self.assertEqual(fraction.shape, (96,))
+                self.assertTrue(np.all((fraction >= last) & (fraction <= 1.0)))
+                last = fraction
+                self.assertAlmostEqual(
+                    np.average(fraction, weights=segments["volume_mm3"]),
+                    point["fraction_reached"],
+                )
+                self.assertAlmostEqual(
+                    sum(segments["vapor_mg"]), point["blood_vapor_mg"]
+                )
+                self.assertTrue(
+                    np.all(
+                        np.array(segments["cell_peak_sum_mg"]) >= segments["vapor_mg"]
+                    )
+                )
+                self.assertAlmostEqual(
+                    point["latent_from_regions_j"],
+                    point["budget"]["latent_j"],
+                    delta=1e-8,
+                )
+                self.assertLessEqual(
+                    point["blood_vapor_mg"] * 1e-6 * LATENT_J_KG,
+                    point["budget"]["latent_j"] + 1e-8,
+                )
+                if item["boiling_c"] and point["fraction_dried"] == 0.0:
+                    self.assertLessEqual(point["peak_c"], item["boiling_c"] + 1e-4)
+        before, after, *_ = network["trials"][1]["samples"]
+        self.assertGreater(before["blood_vapor_mg"], 0.0)
+        self.assertEqual(after["blood_vapor_mg"], 0.0)
+        self.assertGreater(after["cell_peak_sum_mg"], 0.0)
+        self.assertEqual(after["fraction_reached"], before["fraction_reached"])
+
+    def test_first_vapour_is_bracketed_for_every_lumen_and_wavelength(self):
+        raw = record("phase")
+        self.assertEqual([q["lumen_um"] for q in raw["dierickx"]], [24, 29, 39, 58])
+        self.assertEqual(
+            {(q["lumen_um"], q["wavelength_nm"]) for q in raw["kimel"]},
+            {(d, w) for d in (100, 200, 337) for w in (585, 595, 600)},
+        )
+        self.assertEqual(
+            {(q["dermal_blood"], q["lumen_um"]) for q in raw["backgrounds"]},
+            {(b, d) for b in (0.01, 0.02, 0.05, 0.10) for d in (24, 29, 39, 58)},
+        )
+        for q in raw["dierickx"] + raw["backgrounds"]:
+            self.assertEqual([v["delay_ms"] for v in q["pairs"]], [0.1, 1, 3, 10])
+            single = q["thresholds"][0]["linear_j_cm2"]
+            last = single
+            for v in q["pairs"]:
+                self.assertAlmostEqual(v["first_pulse_j_cm2"], 0.8 * single)
+                self.assertGreater(v["none_total_j_cm2"], last)
+                span = v["first_total_j_cm2"] - v["none_total_j_cm2"]
+                self.assertGreater(span, 0.0)
+                self.assertLessEqual(span, 0.01)
+                self.assertLess(v["maximum_heat_error"], 1e-4)
+                last = v["first_total_j_cm2"]
+        for q in raw["dierickx"] + raw["backgrounds"] + raw["kimel"]:
+            self.assertLess(q["photon_error"], 1e-12)
+            self.assertEqual(
+                [r["boiling_c"] for r in q["thresholds"]], [100.0, 120.0, 140.0]
+            )
+            last = 0.0
+            for entry in q["thresholds"]:
+                self.assertLess(entry["maximum_heat_error"], 1e-4)
+                self.assertGreater(entry["fraction_at_first"], 0.0)
+                self.assertGreater(entry["none_j_cm2"], last)
+                self.assertLessEqual(
+                    entry["first_j_cm2"] - entry["none_j_cm2"], 0.01001
+                )
+                last = entry["first_j_cm2"]
+
+    def test_unchanged_heating_across_void_optics_and_the_first_lstar_crossing(self):
+        from scripts.research.skin_whitening import EXPOSURES, brackets
+
+        raw = record("whitening")
+        self.assertEqual(raw["threshold_delta_lstar"], 3.0)
+        self.assertEqual(
+            {(j["group"], j["diameter_mm"]) for j in raw["groups"]},
+            {(g, d) for g in ("covered", "exposed") for d in (2, 5)},
+        )
+        for group in raw["groups"]:
+            self.assertEqual(len(group["check"]), 3)
+            primary = [group["scan"], *group["check"]]
+            self.assertEqual(len({j["pulse_seed"] for j in primary}), 4)
+            self.assertEqual(len({j["seed"] for j in primary}), 4)
+            scan = group["scan"]
+            self.assertEqual(
+                [q["fluence_j_cm2"] for q in scan["trials"]], list(EXPOSURES)
+            )
+            for repeat in group["check"]:
+                self.assertEqual(
+                    [q["fluence_j_cm2"] for q in repeat["trials"]], brackets(scan)
+                )
+            for row in primary + group["sensitivity"]:
+                crossing = None
+                for trial in row["trials"]:
+                    diff = trial["post_lstar"] - row["pre_lstar"]
+                    self.assertAlmostEqual(trial["change"], diff)
+                    if diff >= 3.0 and crossing is None:
+                        crossing = trial["fluence_j_cm2"]
+                    self.assertLess(trial["optical_error"], 1e-12)
+                    self.assertLess(trial["heat_error"], 1e-4)
+                self.assertEqual(row["first_j_cm2"], crossing)
+            variants = group["sensitivity"]
+            self.assertEqual(
+                {v["void_fraction"] for v in variants}, {0.0, 0.002, 0.01, 0.05}
+            )
+            self.assertEqual({v["radius_um"] for v in variants}, {None, 0.25, 0.5, 1.0})
+            for name in ("vapor_mg", "boiled_mm3", "dried_mm3", "fluence_j_cm2"):
+                self.assertEqual(len({v["trials"][0][name] for v in variants}), 1)
+
+    def test_whitening_depends_on_unknown_void_fraction(self):
+        data = record("whitening")
+        trigger = data["threshold_delta_lstar"]
+        for group in data["groups"]:
+            ref = 41 if group["group"] == "covered" else 21
+            self.assertIsNone(group["scan"]["first_j_cm2"])
+            self.assertTrue(all(t["first_j_cm2"] is None for t in group["check"]))
+            series = group["sensitivity"]
+            self.assertTrue(all(v["trials"][0]["fluence_j_cm2"] == ref for v in series))
+            changes = {
+                v["void_fraction"]: v["trials"][0]["change"]
+                for v in series
+                if v["radius_um"] == 0.5
+            }
+            self.assertLess(changes[0.01], trigger)
+            self.assertGreater(changes[0.05], trigger)
+        from PIL import Image
+
+        with Image.open(ROOT / "docs/product/research/images/skin-white.png") as image:
+            self.assertEqual(image.size, (646, 320))
+            self.assertEqual(image.mode, "RGB")
+            image.verify()
+
+    def test_seconds_for_a_warm_overlap_are_separate_from_cold_shots(self):
+        raw = record("benchmark")["large"]
+        self.assertEqual(raw["settings"]["boiling_c"], 100.0)
+        timing = raw["overlap_timings"]
+        self.assertEqual(len(timing["seeds"]), 12)
+        self.assertEqual(timing["seeds"][-1], raw["overlap"]["seed"])
+        for group in (raw, timing):
+            self.assertLess(group["max_heat_residual"], 1e-4)
+            self.assertLess(group["max_light_residual"], 1e-4)
+            for field, values in [
+                ("seconds", "each_s"),
+                ("including_read_s", "each_including_read_s"),
+            ]:
+                self.assertAlmostEqual(
+                    group[field]["mean"], np.mean(group[values]), delta=1e-6
+                )
+
+    def test_the_loaded_and_idle_runs_keep_both_sample_sizes(self):
+        record_run = record("timing")
+        base = record_run["earlier"]
+        for k, n in (("cold", 96), ("overlap", 12)):
+            group = base[k]
+            self.assertEqual(len(group["each_s"]), n)
+            self.assertEqual(len(group["each_including_read_s"]), n)
+            self.assertAlmostEqual(np.mean(group["each_s"]), group["seconds"]["mean"])
+            self.assertAlmostEqual(
+                np.mean(group["each_including_read_s"]),
+                group["including_read_s"]["mean"],
+            )
+        checks = record_run["paired_transport_check"]["runs"]
+        for seed in (96000, 96002):
+            paired = [r for r in checks if r["seed"] == seed]
+            self.assertEqual(len({r["packets"] for r in paired}), 1)
+            for mode in ("earlier", "final"):
+                self.assertTrue(
+                    any(
+                        row["collisions_per_launch"]
+                        == record_run[mode]["collisions_per_launch"]
+                        and row["reads_every"] == record_run[mode]["reads_every"]
+                        for row in paired
+                    )
+                )
+
+    def test_timing_breakdown_keeps_the_unsplit_cooling_history(self):
+        b = record("benchmark")
+        costs = b["controls"]["components"]
+        self.assertEqual([x["initial"]["seed"] for x in costs], [96000, 96001, 96002])
+        reference = b["large"]["example"]
+        self.assertEqual(costs[0]["initial"]["seed"], reference["seed"])
+        for k in ("optical", "heat"):
+            self.assertEqual(costs[0]["initial"][k], reference[k])
+        for pair in costs:
+            for key, elapsed in (("initial", 1.05), ("repeat", 2.1)):
+                entry = pair[key]
+                self.assertAlmostEqual(entry["elapsed_s"], elapsed)
+                parts = [
+                    entry[component + "_s"]
+                    for component in (
+                        "spray",
+                        "light",
+                        "pulse_heat",
+                        "cooling",
+                        "readout",
+                    )
+                ]
+                self.assertGreater(min(parts), 0)
+                self.assertAlmostEqual(sum(parts), entry["total_s"])
+                self.assertLess(entry["heat"]["relative"], 1e-4)
+                self.assertLess(entry["optical"]["error"], 1e-4)
+                self.assertGreater(entry["packets"], b["large"]["settings"]["rays"])
+
+    def test_preview_time_is_additional_to_transport_and_heat(self):
+        photos = record("benchmark")["controls"]["camera"]
+        view = record("view")["network"]
+        self.assertEqual(len(photos), 2)
+        for frame, key in zip(photos, ("pre", "post"), strict=True):
+            self.assertEqual(frame["seed"], view[key]["independent_seed"])
+            self.assertAlmostEqual(frame["elapsed_s"], view[key]["clock_s"])
+            self.assertEqual(frame["rays_per_band"], view[key]["preview_rays"])
+            self.assertEqual(frame["nm"], view[key]["preview_bands"])
+            self.assertEqual(frame["shape"], [320, 320, 3])
+            self.assertGreater(frame["seconds"], 0)
+            self.assertLess(frame["residual"], 1e-4)

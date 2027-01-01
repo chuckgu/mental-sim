@@ -26,7 +26,7 @@ def face():
     )
 
     def pigment(x, y):
-        return 0.035 + 0.10 * (x * x + y * y < 0.45**2)
+        return 0.040 + 0.132 * (x * x + y * y < 0.45**2)
 
     return Patch((6.0, 6.0), pitch_mm=0.025, dz_mm=0.01, melanin=pigment, vessels=tubes)
 
@@ -105,9 +105,7 @@ def pair(device, path=None, rays=8 << 20, samples=4):
     for region, fixed in (("vessel", {"blood", "wall"}), ("spot", {"epidermis"})):
         patch = face()
         patch.tags = [
-            replace(t, thermal=replace(t.thermal, kinetics=None))
-            if t.name in fixed
-            else t
+            replace(t, optical=lambda nm, tag=t: tag.at(nm)) if t.name in fixed else t
             for t in patch.tags
         ]
         test = Laser(patch, device=device)
@@ -156,6 +154,7 @@ def network(device, path, rays=8 << 20, samples=16):
         broad = run.picture(KNOTS, rays=broad_count, seed=3100)
         broad_s = perf_counter() - start
         unpaired = run.picture(seed=3000, paired=False)
+        independent = run.picture(seed=3030 + 32 * run.shots)
         photo, duration = collect(run, rays, samples)
         keep = [KNOTS.index(w) for w in quick.wavelengths_nm]
         subset = Reflectance(
@@ -165,7 +164,8 @@ def network(device, path, rays=8 << 20, samples=16):
             photo.specular,
             (),
         )
-        return (photo, subset, quick, broad, unpaired), dict(
+        return (photo, subset, quick, broad, unpaired, independent), dict(
+            independent_seed=independent.seed,
             clock_s=run.time_s,
             preview_s=elapsed,
             preview_bands=quick.wavelengths_nm,
@@ -176,7 +176,13 @@ def network(device, path, rays=8 << 20, samples=16):
             pixel_mm=photo.pixel_mm,
             maximum_residual=max(
                 v["error"]
-                for v in (*quick.energy, *broad.energy, *photo.energy, *unpaired.energy)
+                for v in (
+                    *quick.energy,
+                    *broad.energy,
+                    *photo.energy,
+                    *unpaired.energy,
+                    *independent.energy,
+                )
             ),
         )
 
@@ -208,6 +214,7 @@ def network(device, path, rays=8 << 20, samples=16):
                 change_preview=mae(change[2], change[0]),
                 change_broad=mae(change[3], change[0]),
                 change_without_shared_bounds=mae(change[4], change[0]),
+                change_independent=mae(change[5], change[0]),
             )
         )
     return dict(
@@ -283,7 +290,9 @@ def _cooled(device, *, bulk=False):
                 min_c=float(mask.minimum_c.min()),
                 fraction_over_one=float(mask.fraction_over_one.mean()),
                 max_omega=float(mask.max_omega.max()),
-                tiles_over_one=int((mask.max_omega >= 1.0).sum()),
+                tiles_over_half=int((mask.fraction_over_one >= 0.5).sum()),
+                # Report the older single-voxel count only as a diagnostic.
+                tiles_any_voxel=int((mask.max_omega >= 1.0).sum()),
                 absorbed_j=event.light.absorbed_j,
                 relative=run.balance()["relative"],
             )

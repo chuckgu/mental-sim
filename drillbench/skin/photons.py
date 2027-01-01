@@ -159,6 +159,30 @@ def _tiles(
 
 
 @wp.struct
+class _Voids:
+    start: int
+    rate: float
+    mu: wp.array(dtype=float)
+
+
+@wp.func
+def _scatter(u: wp.vec3, tissue: int, m: wp.vec4, a: float, b: float, voids: _Voids):
+    # Condition on a scattering event. A new void collision does not
+    # replace the original host scatterers. Re-use a uniform draw within
+    # the selected component, then sample the azimuth independently.
+    z = a
+    if tissue >= voids.start:
+        p = wp.min(1.0, voids.rate / (m[1] - m[0]))
+        if a < p or p >= 1.0:
+            t = a / p * float(voids.mu.shape[0] - 1)
+            i = wp.min(int(t), voids.mu.shape[0] - 2)
+            mu = wp.lerp(voids.mu[i], voids.mu[i + 1], t - float(i))
+            return _rotate(u, 0.0, 0.5 * (mu + 1.0), b)
+        z = (a - p) / (1.0 - p)
+    return _rotate(u, m[2], z, b)
+
+
+@wp.struct
 class _Packet:
     p: wp.vec3
     u: wp.vec3
@@ -188,6 +212,7 @@ def _follow(
     labels: wp.array(dtype=wp.uint16),
     coeff: wp.array(dtype=wp.vec4),
     scale: float,
+    voids: _Voids,
     width: wp.vec3,
     optical_depth: float,
     substrate: int,
@@ -230,8 +255,15 @@ def _follow(
     steps: int,
     carry: wp.array(dtype=_Packet),
     left: wp.array(dtype=int),
+    slot: int,
 ):
     i = wp.tid()
+    # Only live paths from the preceding launch initialise a packet.
+    # Keep the upper bound fixed for a short batch of launches, then
+    # shrink it on the host. The launches run on the same stream.
+    if slot > 0:
+        if i >= left[slot - 1]:
+            return
     state = wp.rand_init(seed, i)
     state, r0 = _draw(state)
     state, phi0 = _draw(state)
@@ -397,7 +429,7 @@ def _follow(
                 break
         state, rand_a = _draw(state)
         state, rand_b = _draw(state)
-        u = _rotate(u, m[2], rand_a, rand_b)
+        u = _scatter(u, tissue, m, rand_a, rand_b, voids)
     # Return long active paths in adjacent lanes on the next launch.
     # Never re-seed, rescore or duplicate their incident weights.
     if outcome == 3 and weight > 0 and carry.shape[0] > 0:
@@ -407,7 +439,7 @@ def _follow(
         rest.state = state
         rest.weight = weight
         rest.index = i
-        carry[wp.atomic_add(left, 0, 1)] = rest
+        carry[wp.atomic_add(left, slot, 1)] = rest
         return
     if outcome == 0 and pixels[0] > 0:
         px = wp.clamp(int(p[0] * float(pixels[0]) / width[0]), 0, pixels[0] - 1)
@@ -626,7 +658,7 @@ class Transport:
             device=device,
         )
         self._compact = wp.get_device(device).is_cuda
-        self._depth_slope = 0.5 if extension is not None else 0.0
+        self._depth_slope = 0.6 if extension is not None else 0.0
         self.nest = None
         self.index = index
         self.plane = plane
@@ -643,12 +675,31 @@ class Transport:
     # retains its initial batch, its RNG state and all remaining weight.
     # Small queues and CPU jobs run to completion in a single launch.
     _minimum_queue = 1 << 15
+    _launches_per_read = 16
 
-    def palette(self, optical, levels=1):
+    def palette(self, optical, levels=1, *, voids=None):
         """Update optical coefficients. All optical states share the same anatomy."""
+        self.voids = _Voids()
+        if voids is not None and voids.scattering_cm > 0.0:
+            if len(optical) > 32768:
+                raise ValueError("Too many optical states with voids")
+            self.voids.start = len(optical)
+            self.voids.mu = wp.array(voids.quantiles, dtype=float, device=self.device)
+            optical = [
+                *optical,
+                *(
+                    Optical(k.absorption_cm, k.scattering_cm + voids.scattering_cm, k.g)
+                    for k in optical
+                ),
+            ]
+            levels *= 2
+        else:
+            self.voids.start = 65536
+            self.voids.mu = wp.empty(0, dtype=float, device=self.device)
         major = max(k.absorption_cm + k.scattering_cm for k in optical)
         self.scale = 10.0 / major if major else 0.0
         m = max(major, 1e-30)
+        self.voids.rate = voids.scattering_cm / m if voids is not None else 0.0
         c = []
         for k in optical:
             total = k.absorption_cm + k.scattering_cm
@@ -781,6 +832,7 @@ class Transport:
             self.labels,
             self.coeff,
             self.scale,
+            self.voids,
             wp.vec3(*self.width),
             self.optical_depth_mm,
             self.substrate,
@@ -813,10 +865,13 @@ class Transport:
         packets = wp.empty(0, dtype=_Packet, device=self.device)
         number = wp.zeros(1, dtype=int, device=self.device)
         pop = []
-        left = wp.zeros(1, dtype=int, device=self.device)
+        left = wp.empty(self._launches_per_read, dtype=int, device=self.device)
         empty = wp.empty(0, dtype=_Packet, device=self.device)
         compact = self._compact
-        chunk = 8 if flood else 16
+        # The wide-beam halo makes several passes through this queue.
+        # Keeping paths in registers for longer avoids storing a packet
+        # every 12 collisions. No draw or split depends on the chunk.
+        chunk = 8 if flood else (40 if len(branches) else 12)
         # A split is optional variance reduction. Bound live storage by
         # one primary queue. If doubling would exceed that budget, resume
         # the *entire* queue unchanged, retaining weights, RNG and indices.
@@ -831,6 +886,7 @@ class Transport:
             number.zero_()
             pending = alive
             depth = 0
+            slot = 0
             while pending:
                 # Very small queues no longer pay for the device read.
                 steps = (
@@ -844,7 +900,7 @@ class Transport:
                     if again
                     else empty
                 )
-                if again:
+                if again and slot == 0:
                     left.zero_()
                 wp.launch(
                     _follow,
@@ -865,6 +921,7 @@ class Transport:
                         steps,
                         carry,
                         left,
+                        slot,
                     ],
                     device=self.device,
                     record_tape=False,
@@ -872,8 +929,11 @@ class Transport:
                 if not again:
                     break
                 depth += steps
-                pending = int(left.numpy()[0])
                 packets = carry
+                slot += 1
+                if slot == self._launches_per_read:
+                    pending = int(left.numpy()[slot - 1])
+                    slot = 0
             if not radius:
                 break
             alive = number.numpy()[0].item()
