@@ -1,0 +1,541 @@
+{
+  "shadow": [
+    {
+      "diameter_um": 50,
+      "pitch_um": 10.0,
+      "exact": 0.3848121445529786,
+      "transmission": 0.3855142593383789,
+      "front_back_exact": 1.6120392622140198,
+      "front_back": null
+    },
+    {
+      "diameter_um": 100,
+      "pitch_um": 10.0,
+      "exact": 0.14808038659546247,
+      "transmission": 0.14835166931152344,
+      "front_back_exact": 2.5986705829195214,
+      "front_back": 2.590989331799922
+    },
+    {
+      "diameter_um": 50,
+      "pitch_um": 5.0,
+      "exact": 0.3848121445529786,
+      "transmission": 0.3855142593383789,
+      "front_back_exact": 1.6120392622140198,
+      "front_back": 1.6107153854880796
+    },
+    {
+      "diameter_um": 100,
+      "pitch_um": 5.0,
+      "exact": 0.14808038659546247,
+      "transmission": 0.14835166931152344,
+      "front_back_exact": 2.5986705829195214,
+      "front_back": 2.590989331799922
+    },
+    {
+      "diameter_um": 50,
+      "pitch_um": 2.5,
+      "exact": 0.3848121445529786,
+      "transmission": 0.3855142593383789,
+      "front_back_exact": 1.6120392622140198,
+      "front_back": 1.6107153854880796
+    },
+    {
+      "diameter_um": 100,
+      "pitch_um": 2.5,
+      "exact": 0.14808038659546247,
+      "transmission": 0.14835166931152344,
+      "front_back_exact": 2.5986705829195214,
+      "front_back": 2.590989331799922
+    },
+    {
+      "lumen_um": 50,
+      "step_um": 10.0,
+      "wavelength_nm": 585,
+      "rays": 4194304,
+      "resolved_area_mm2": 0.0016,
+      "expected_area_mm2": 0.001963495408493621,
+      "front_to_back": 1.4782207858541438,
+      "photon_error": 0.0
+    },
+    {
+      "lumen_um": 50,
+      "step_um": 5.0,
+      "wavelength_nm": 585,
+      "rays": 4194304,
+      "resolved_area_mm2": 0.002,
+      "expected_area_mm2": 0.001963495408493621,
+      "front_to_back": 1.5099365641522278,
+      "photon_error": 0.0
+    },
+    {
+      "lumen_um": 50,
+      "step_um": 2.5,
+      "wavelength_nm": 585,
+      "rays": 4194304,
+      "resolved_area_mm2": 0.001975,
+      "expected_area_mm2": 0.001963495408493621,
+      "front_to_back": 1.497726913524199,
+      "photon_error": 0.0
+    },
+    {
+      "lumen_um": 100,
+      "step_um": 10.0,
+      "wavelength_nm": 585,
+      "rays": 4194304,
+      "resolved_area_mm2": 0.008,
+      "expected_area_mm2": 0.007853981633974483,
+      "front_to_back": 2.225926291334048,
+      "photon_error": 0.0
+    },
+    {
+      "lumen_um": 100,
+      "step_um": 5.0,
+      "wavelength_nm": 585,
+      "rays": 4194304,
+      "resolved_area_mm2": 0.0079,
+      "expected_area_mm2": 0.007853981633974483,
+      "front_to_back": 2.21147477875857,
+      "photon_error": 0.0
+    },
+    {
+      "lumen_um": 100,
+      "step_um": 2.5,
+      "wavelength_nm": 585,
+      "rays": 4194304,
+      "resolved_area_mm2": 0.0079,
+      "expected_area_mm2": 0.007853981633974483,
+      "front_to_back": 2.212024657069995,
+      "photon_error": 0.0
+    }
+  ],
+  "nelson": [
+    {
+      "lumen_um": 50,
+      "step_um": 2.5,
+      "wavelength_nm": 585,
+      "rays": 4194304,
+      "resolved_area_mm2": 0.001975,
+      "expected_area_mm2": 0.001963495408493621,
+      "front_to_back": 1.497726913524199,
+      "photon_error": 0.0,
+      "initial_c": 37.0,
+      "trials": [
+        {
+          "ms": 0.45,
+          "fluence": 3.0,
+          "peak_blood_c": 134.85628509521484,
+          "peak_wall_c": 90.95523834228516,
+          "max_wall_omega": 0.015956958755850792,
+          "wall_over_one": 0.0,
+          "three_over_one": 0.0,
+          "heat_error": 4.764007045137117e-08
+        },
+        {
+          "ms": 0.45,
+          "fluence": 4.0,
+          "peak_blood_c": 167.47503662109375,
+          "peak_wall_c": 108.9403076171875,
+          "max_wall_omega": 10.34390640258789,
+          "wall_over_one": 0.06060606060606061,
+          "three_over_one": 0.11363636363636363,
+          "heat_error": 5.5318881204346076e-08
+        },
+        {
+          "ms": 0.45,
+          "fluence": 5.0,
+          "peak_blood_c": 200.09381103515625,
+          "peak_wall_c": 126.9253921508789,
+          "max_wall_omega": 3983.39697265625,
+          "wall_over_one": 0.30303030303030304,
+          "three_over_one": 0.3409090909090909,
+          "heat_error": 7.623281313533936e-08
+        },
+        {
+          "ms": 0.45,
+          "fluence": 6.0,
+          "peak_blood_c": 232.7125701904297,
+          "peak_wall_c": 144.9104766845703,
+          "max_wall_omega": 944665.5,
+          "wall_over_one": 0.5303030303030303,
+          "three_over_one": 0.6060606060606061,
+          "heat_error": 4.764007045137117e-08
+        },
+        {
+          "ms": 10.0,
+          "fluence": 7.0,
+          "peak_blood_c": 107.71614074707031,
+          "peak_wall_c": 87.83658599853516,
+          "max_wall_omega": 0.041271865367889404,
+          "wall_over_one": 0.0,
+          "three_over_one": 0.0,
+          "heat_error": 4.165446914349059e-08
+        }
+      ]
+    },
+    {
+      "lumen_um": 90,
+      "step_um": 2.5,
+      "wavelength_nm": 585,
+      "rays": 4194304,
+      "resolved_area_mm2": 0.0063750000000000005,
+      "expected_area_mm2": 0.0063617251235193305,
+      "front_to_back": 2.040521502760085,
+      "photon_error": 0.0,
+      "initial_c": 37.0,
+      "trials": [
+        {
+          "ms": 0.45,
+          "fluence": 3.0,
+          "peak_blood_c": 136.68265533447266,
+          "peak_wall_c": 94.59548950195312,
+          "max_wall_omega": 0.09161806851625443,
+          "wall_over_one": 0.0,
+          "three_over_one": 0.0,
+          "heat_error": 6.92292429552955e-09
+        },
+        {
+          "ms": 0.45,
+          "fluence": 4.0,
+          "peak_blood_c": 169.91018676757812,
+          "peak_wall_c": 113.79398345947266,
+          "max_wall_omega": 80.55558013916016,
+          "wall_over_one": 0.13934426229508196,
+          "three_over_one": 0.1721311475409836,
+          "heat_error": 5.4885526298463686e-08
+        },
+        {
+          "ms": 0.45,
+          "fluence": 5.0,
+          "peak_blood_c": 203.13775634765625,
+          "peak_wall_c": 132.99248504638672,
+          "max_wall_omega": 39285.328125,
+          "wall_over_one": 0.36475409836065575,
+          "three_over_one": 0.4426229508196721,
+          "heat_error": 1.830823581923548e-08
+        },
+        {
+          "ms": 0.45,
+          "fluence": 6.0,
+          "peak_blood_c": 236.3653106689453,
+          "peak_wall_c": 152.19097900390625,
+          "max_wall_omega": 11271271.0,
+          "wall_over_one": 0.5040983606557377,
+          "three_over_one": 0.5491803278688525,
+          "heat_error": 6.92292429552955e-09
+        },
+        {
+          "ms": 10.0,
+          "fluence": 7.0,
+          "peak_blood_c": 143.9010009765625,
+          "peak_wall_c": 111.07135009765625,
+          "max_wall_omega": 180.11700439453125,
+          "wall_over_one": 0.36885245901639346,
+          "three_over_one": 0.44672131147540983,
+          "heat_error": 5.440764439384201e-08
+        }
+      ]
+    },
+    {
+      "lumen_um": 130,
+      "step_um": 2.5,
+      "wavelength_nm": 585,
+      "rays": 4194304,
+      "resolved_area_mm2": 0.013300000000000001,
+      "expected_area_mm2": 0.013273228961416878,
+      "front_to_back": 2.7782772425863174,
+      "photon_error": 0.0,
+      "initial_c": 37.0,
+      "trials": [
+        {
+          "ms": 0.45,
+          "fluence": 3.0,
+          "peak_blood_c": 137.40294647216797,
+          "peak_wall_c": 96.38725280761719,
+          "max_wall_omega": 0.2000754326581955,
+          "wall_over_one": 0.0,
+          "three_over_one": 0.0,
+          "heat_error": 9.793825558170182e-08
+        },
+        {
+          "ms": 0.45,
+          "fluence": 4.0,
+          "peak_blood_c": 170.87060546875,
+          "peak_wall_c": 116.1830062866211,
+          "max_wall_omega": 202.36257934570312,
+          "wall_over_one": 0.1511627906976744,
+          "three_over_one": 0.2180232558139535,
+          "heat_error": 3.351101332967692e-08
+        },
+        {
+          "ms": 0.45,
+          "fluence": 5.0,
+          "peak_blood_c": 204.3382568359375,
+          "peak_wall_c": 135.978759765625,
+          "max_wall_omega": 110429.75,
+          "wall_over_one": 0.4186046511627907,
+          "three_over_one": 0.4476744186046512,
+          "heat_error": 5.9826346182893156e-09
+        },
+        {
+          "ms": 0.45,
+          "fluence": 6.0,
+          "peak_blood_c": 237.80589294433594,
+          "peak_wall_c": 155.77450561523438,
+          "max_wall_omega": 34650600.0,
+          "wall_over_one": 0.4883720930232558,
+          "three_over_one": 0.5174418604651163,
+          "heat_error": 9.793825558170182e-08
+        },
+        {
+          "ms": 10.0,
+          "fluence": 7.0,
+          "peak_blood_c": 158.41202545166016,
+          "peak_wall_c": 121.38897705078125,
+          "max_wall_omega": 5866.51953125,
+          "wall_over_one": 0.436046511627907,
+          "three_over_one": 0.47093023255813954,
+          "heat_error": 1.8887495855007056e-08
+        }
+      ]
+    }
+  ],
+  "kimel": [
+    {
+      "lumen_um": 100,
+      "step_um": 2.5,
+      "wavelength_nm": 585,
+      "rays": 4194304,
+      "resolved_area_mm2": 0.0079,
+      "expected_area_mm2": 0.007853981633974483,
+      "front_to_back": 2.212024657069995,
+      "photon_error": 0.0,
+      "initial_c": 22.0,
+      "rise_per_unit": 27.494443893432617,
+      "heat_error": 3.367229013880635e-08,
+      "threshold_j_cm2": 2.8369368117545832
+    },
+    {
+      "lumen_um": 200,
+      "step_um": 2.5,
+      "wavelength_nm": 585,
+      "rays": 4194304,
+      "resolved_area_mm2": 0.031400000000000004,
+      "expected_area_mm2": 0.031415926535897934,
+      "front_to_back": 4.604295724487717,
+      "photon_error": 0.0,
+      "initial_c": 22.0,
+      "rise_per_unit": 28.081653594970703,
+      "heat_error": 2.763875998266368e-08,
+      "threshold_j_cm2": 2.777614207660814
+    },
+    {
+      "lumen_um": 337,
+      "step_um": 2.5,
+      "wavelength_nm": 585,
+      "rays": 4194304,
+      "resolved_area_mm2": 0.0892,
+      "expected_area_mm2": 0.08919688401888481,
+      "front_to_back": 11.43368954571097,
+      "photon_error": 0.0,
+      "initial_c": 22.0,
+      "rise_per_unit": 28.2855281829834,
+      "heat_error": 4.8131464508762463e-08,
+      "threshold_j_cm2": 2.7575939008600474
+    },
+    {
+      "lumen_um": 100,
+      "step_um": 2.5,
+      "wavelength_nm": 595,
+      "rays": 4194304,
+      "resolved_area_mm2": 0.0079,
+      "expected_area_mm2": 0.007853981633974483,
+      "front_to_back": 1.345211746055476,
+      "photon_error": 0.0,
+      "initial_c": 22.0,
+      "rise_per_unit": 12.428956031799316,
+      "heat_error": 2.2813014141902382e-08,
+      "threshold_j_cm2": 6.275667867875471
+    },
+    {
+      "lumen_um": 200,
+      "step_um": 2.5,
+      "wavelength_nm": 595,
+      "rays": 4194304,
+      "resolved_area_mm2": 0.031400000000000004,
+      "expected_area_mm2": 0.031415926535897934,
+      "front_to_back": 1.7707305827070114,
+      "photon_error": 0.0,
+      "initial_c": 22.0,
+      "rise_per_unit": 12.5831937789917,
+      "heat_error": 4.057000921357907e-08,
+      "threshold_j_cm2": 6.198744243311669
+    },
+    {
+      "lumen_um": 337,
+      "step_um": 2.5,
+      "wavelength_nm": 595,
+      "rays": 4194304,
+      "resolved_area_mm2": 0.0892,
+      "expected_area_mm2": 0.08919688401888481,
+      "front_to_back": 2.612001673191477,
+      "photon_error": 0.0,
+      "initial_c": 22.0,
+      "rise_per_unit": 12.708683013916016,
+      "heat_error": 8.151037906563014e-08,
+      "threshold_j_cm2": 6.137536038517126
+    },
+    {
+      "lumen_um": 100,
+      "step_um": 2.5,
+      "wavelength_nm": 600,
+      "rays": 4194304,
+      "resolved_area_mm2": 0.0079,
+      "expected_area_mm2": 0.007853981633974483,
+      "front_to_back": 1.190530510790887,
+      "photon_error": 0.0,
+      "initial_c": 22.0,
+      "rise_per_unit": 7.775565147399902,
+      "heat_error": 6.189156448283288e-08,
+      "threshold_j_cm2": 10.03142517892512
+    },
+    {
+      "lumen_um": 200,
+      "step_um": 2.5,
+      "wavelength_nm": 600,
+      "rays": 4194304,
+      "resolved_area_mm2": 0.031400000000000004,
+      "expected_area_mm2": 0.031415926535897934,
+      "front_to_back": 1.4104345446304642,
+      "photon_error": 0.0,
+      "initial_c": 22.0,
+      "rise_per_unit": 7.904543399810791,
+      "heat_error": 1.9009771233127983e-07,
+      "threshold_j_cm2": 9.867742645560915
+    },
+    {
+      "lumen_um": 337,
+      "step_um": 2.5,
+      "wavelength_nm": 600,
+      "rays": 4194304,
+      "resolved_area_mm2": 0.0892,
+      "expected_area_mm2": 0.08919688401888481,
+      "front_to_back": 1.7913351287358086,
+      "photon_error": 0.0,
+      "initial_c": 22.0,
+      "rise_per_unit": 8.003098487854004,
+      "heat_error": 5.555561685634362e-07,
+      "threshold_j_cm2": 9.74622517995719
+    }
+  ],
+  "dierickx": {
+    "delays_ms": [
+      0.1,
+      1.0,
+      3.0,
+      10.0
+    ],
+    "by_diameter": [
+      {
+        "lumen_um": 24,
+        "step_um": 2.5,
+        "wavelength_nm": 585,
+        "rays": 12582912,
+        "resolved_area_mm2": 0.000475,
+        "expected_area_mm2": 0.0004523893421169302,
+        "front_to_back": 1.0652160603124892,
+        "photon_error": 0.0,
+        "single_j_cm2": 2.586092948913574,
+        "energy_error": 2.1701630110611106e-06,
+        "combined_j_cm2": [
+          2.6600069999694824,
+          3.6463418006896973,
+          4.1607770919799805,
+          4.434326171875
+        ],
+        "relative": [
+          1.028581359029249,
+          1.40998095301313,
+          1.6089046968431417,
+          1.7146816682431598
+        ],
+        "wall_peak_c": 103.59290706554748
+      },
+      {
+        "lumen_um": 29,
+        "step_um": 2.5,
+        "wavelength_nm": 585,
+        "rays": 12582912,
+        "resolved_area_mm2": 0.0007000000000000001,
+        "expected_area_mm2": 0.0006605198554172541,
+        "front_to_back": 1.0761333986206056,
+        "photon_error": 0.0,
+        "single_j_cm2": 2.5225439071655273,
+        "energy_error": 2.2985386565581796e-06,
+        "combined_j_cm2": [
+          2.5889021873474123,
+          3.3969823837280275,
+          3.9435212135314943,
+          4.280632209777832
+        ],
+        "relative": [
+          1.0263060952054741,
+          1.3466494573508012,
+          1.563311228133451,
+          1.6969505258633109
+        ],
+        "wall_peak_c": 103.65826930381445
+      },
+      {
+        "lumen_um": 39,
+        "step_um": 2.5,
+        "wavelength_nm": 585,
+        "rays": 12582912,
+        "resolved_area_mm2": 0.0012,
+        "expected_area_mm2": 0.001194590606527519,
+        "front_to_back": 1.1018370489564058,
+        "photon_error": 0.0,
+        "single_j_cm2": 2.5204687118530273,
+        "energy_error": 2.322793652261292e-06,
+        "combined_j_cm2": [
+          2.571372413635254,
+          3.1789931297302245,
+          3.734416389465332,
+          4.1820930480957035
+        ],
+        "relative": [
+          1.0201961252456107,
+          1.2612706179530615,
+          1.4816356862132283,
+          1.659252117841631
+        ],
+        "wall_peak_c": 102.9769278568856
+      },
+      {
+        "lumen_um": 58,
+        "step_um": 2.5,
+        "wavelength_nm": 585,
+        "rays": 12582912,
+        "resolved_area_mm2": 0.0027,
+        "expected_area_mm2": 0.0026420794216690164,
+        "front_to_back": 1.1687158310537684,
+        "photon_error": 0.0,
+        "single_j_cm2": 2.536940574645996,
+        "energy_error": 2.085389211334426e-06,
+        "combined_j_cm2": [
+          2.5826313495635986,
+          3.042792320251465,
+          3.477888584136963,
+          4.017279148101807
+        ],
+        "relative": [
+          1.0180101872997078,
+          1.199394400744312,
+          1.370898719069234,
+          1.5835133026962511
+        ],
+        "wall_peak_c": 102.71579358851159
+      }
+    ]
+  }
+}
