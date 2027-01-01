@@ -2,7 +2,7 @@
 
 [한국어](../TILT.md) · [Practice on CT shapes](DRY.md#when-does-a-ct-shaped-opening-look-large-enough) · [Safety instructions](INSTRUCTIONS.md) · [Task versions](LAMINOTOMY.md#versions)
 
-**Follow the estimated slope of the inner face. Start thin layers 0.63 mm earlier if the CT reading may be off.** In this simulation that reduced reaches to dura height from 33/528 to 1/528. If only the thinner end is known, withdraw the burr after each thin pass and look from the opposite end. That gave 0/264 reaches, compared with 83/264 from above the thinner end.
+**Follow the estimated slope of the inner face. Start thin layers 0.63 mm earlier if the CT reading may be off.** In this simulation that reduced reaches to dura height from 33/528 to 1/528. On a softer support it still left 3/416. If only the thinner end is known, withdraw the burr after each thin pass and look from the opposite end. That gave 0/264 reaches, compared with 83/264 from above the thinner end.
 
 ## What counts as a reach?
 
@@ -72,6 +72,8 @@ The trials above used 9.27 N/mm support. At 5 N/mm the bone can rebound farther 
 |0.30|2|Every pass|0/112|0.55|0/112|70|
 
 At 1 mm/s all four reaches with thicker layers followed a missed opening of 2.9–6.4 mm². Halving the layer depth at 2 mm/s reduced peak travel but cost about 25 seconds. Inspecting every pass could still leave 0.55 mm of travel within one layer.
+
+We then cut the [other 52 sites](../../../../benchmarks/laminotomy-gentle-evaluation.json) once on this support, after fixing two questions. Do layers of 0.15 mm reach the limit less often than layers of 0.30 mm? **We cannot tell.** They did in 0/416 trials against 3/416, but the three belong to three people and with each person counted once p = 0.25. Peak travel fell from 0.74 to 0.48 mm. How often do the thinner layers run out of time? In 20/416 trials, always when the robot believed the bone to be 0.5 mm thinner than it was. The median time was 74 s instead of 51 s. All three reaches came when the robot believed the slope to be 5° steeper than it was.
 
 ## Three questions fixed before testing L3 and L5
 

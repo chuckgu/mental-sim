@@ -40,7 +40,10 @@ from . import laminotomy_levels as levels
 from . import laminotomy_sight as sight
 
 FORMAT = "drillbench.laminotomy-gentle/1"
-SAVED = Path("benchmarks/laminotomy-gentle.json")
+SAVED = dict(
+    development=Path("benchmarks/laminotomy-gentle.json"),
+    evaluation=Path("benchmarks/laminotomy-gentle-evaluation.json"),
+)
 SOFT_N_MM = 5.0
 BREATH_MM = 1.5
 FORCE = dict(wary=(2.0, 0.3), slow=(1.0, 0.3), fine=(2.0, 0.15), both=(1.0, 0.15))
@@ -104,8 +107,15 @@ def table(rows):
     return text
 
 
-def load():
-    return json.loads(SAVED.read_text())["rows"]
+def load(split="development"):
+    return json.loads(SAVED[split].read_text())["rows"]
+
+
+def answers(rows):
+    """To the two questions, in their order."""
+    wary, fine = ([r for r in rows if r["way"] == way] for way in ("wary", "fine"))
+    late = sum("failed" in r for r in fine)
+    return levels.compare(wary, fine), (late, len(fine))
 
 
 def main():
@@ -116,7 +126,9 @@ def main():
     p.add_argument("--workers", type=int, default=4)
     args = p.parse_args()
     if args.out is None:
-        return print(table(load()))
+        for split in SAVED:
+            print(table(load(split)))
+        return print(*answers(load("evaluation")))
     places = [place for part in args.part for place in PARTS[part]()]
     jobs = list(product(places, args.way, laminae.PHASES, laminae.WRONG))
     rows = []

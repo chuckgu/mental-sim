@@ -3,9 +3,10 @@
 [English](en/TILT.md) · [4판](LAMINOTOMY-4.md) · [지시 모음](INSTRUCTIONS.md) · [후궁의 모양](CT_LAMINA.md) · [층을 놓는 코드](../../../scripts/research/laminotomy_laminae.py) · [들여다보는 코드](../../../scripts/research/laminotomy_sight.py) · [새 후궁](../../../scripts/research/laminotomy_levels.py) · [검사](../../../tests/test_research_laminotomy_levels.py)
 
 **CT에서 본 기울기대로 층을 눕혀 깎고, 얇은 층은 0.63 mm 일찍 시작한다.** CT를 5°, 0.5 mm 틀리게
-읽어도 528번 중 1번만 경막의 높이까지 나갔다. CT를 그대로 믿으면 33번이다. **기울기를 모르면 얇은
-층마다 버를 빼고 들여다본다. 렌즈는 얇은 쪽의 맞은편에 둔다.** 그러면 264번 중 0번이고, 얇은 쪽
-위에서 보면 83번이다. 몇 도인지는 몰라도 **어느 쪽이 얇은지는 알아야 한다.**
+읽어도 528번 중 1번만 경막의 높이까지 나갔다. CT를 그대로 믿으면 33번이다. 뼈가 말랑하게 받쳐져
+있으면 일찍 시작해도 416번 중 3번 나갔다. **기울기를 모르면 얇은 층마다 버를 빼고 들여다본다. 렌즈는
+얇은 쪽의 맞은편에 둔다.** 그러면 264번 중 0번이고, 얇은 쪽 위에서 보면 83번이다. 몇 도인지는 몰라도
+**어느 쪽이 얇은지는 알아야 한다.**
 
 진짜 후궁의 안쪽 면은 홈을 따라 최대 27° 기울어 있다. 깎는 층을 그 기울기대로 눕히면 버가
 경막의 높이까지 나가지 않는다([4판](LAMINOTOMY-4.md#진짜-모양의-후궁에서도-통하는가)). 그런데
@@ -124,9 +125,19 @@ L5 44곳은 [물음을 먼저 적어 공개한 뒤](#깎기-전에-적은-물음
 - **층마다 빼고 보아도 0.55 mm까지 나갔다.** 기울기대로 누운 층은 구멍을 한꺼번에 연다. 보기 전의 한
   층에서 이미 그만큼 나간다.
 
-**아직 깎지 않았다:** 나머지 52곳(L4 8곳, L3와 L5 44곳)을 이 받침에서 0.30 mm씩과 0.15 mm씩 한 번만
-깎는다. 얇게 깎으면 더 드물게 닿는가? 제시간에 못 끝내는 일은 몇 번인가? 이 물음은 그 52곳을 이
-받침에서 깎기 전에 적었다.
+나머지 52곳(L4 8곳, L3와 L5 44곳)은 [두 물음을 적어 공개한 뒤](#깎기-전에-적은-물음과-답) 한 번씩만 깎았다.
+
+|마지막 층을 깎는 법|닿음|최대 mm|제시간에 못 끝냄|구멍 mm²|시간 s|
+|---|---:|---:|---:|---:|---:|
+|0.30 mm씩 2 mm/s, 힘이 떨어지면 본다|3/416|0.74|0/416|8.0 이상|51|
+|0.15 mm씩 2 mm/s, 힘이 떨어지면 본다|0/416|0.48|20/416|8.0 이상|74|
+
+- **얇은 층이 덜 해롭다고 말할 수는 없다.** 닿은 세 번은 서로 다른 세 사람이고 p = 0.25다. 다만 가장
+  깊은 값은 0.74 mm에서 0.48 mm로 줄었다. 시간이 남는다면 얇게 깎는 쪽이 여유가 크다.
+- 닿은 세 번은 모두 기울기를 실제보다 5° 가파르게 알려 준 때였다. 구멍을 알아봤을 때는 이미
+  6.6~10.8 mm²가 열려 있었다.
+- 끝내지 못한 20번은 모두 뼈를 실제보다 0.5 mm 얇게 알려 준 때였다. 얇은 층을 너무 일찍 시작해 층의
+  수가 늘었다.
 
 ## 깎기 전에 적은 물음과 답
 
@@ -139,6 +150,12 @@ L3와 L5는 모양만 보고 [세 물음을 적은 뒤](../../../scripts/researc
    352번 중 1번 닿았다. 구멍은 모두 8 mm² 이상이었다.
 3. 기울기를 알고 층을 눕히면 한 번도 닿지 않는가? **그렇다.** 176번 중 0번이고, 수평으로 깎으면
    25번이다(p = 0.002).
+
+말랑한 받침의 [두 물음](../../../scripts/research/laminotomy_gentle.py)도 그 52곳을 깎기 전에 적었다.
+
+4. 0.15 mm씩 깎으면 0.30 mm씩보다 드물게 닿는가? **말할 수 없다.** 416번 중 0번과 3번이고 사람으로 세면
+   p = 0.25다.
+5. 0.15 mm씩은 몇 번이나 시간 안에 끝내지 못하는가? 416번 중 20번이다.
 
 ## 말할 수 없는 것
 
@@ -155,11 +172,14 @@ python -m scripts.research.laminotomy_laminae --wrong --out .build/off.json --wo
 python -m scripts.research.laminotomy_sight --split development --out .build/sight.json --workers 4
 python -m scripts.research.laminotomy_levels --out .build/levels.json --workers 4
 python -m scripts.research.laminotomy_levels  # 앞의 두 표와 세 답
+python -m scripts.research.laminotomy_gentle  # 말랑한 받침의 두 표와 두 답
 python -m scripts.research.laminotomy_sight_figure .build/tilt.svg
 ```
 
 수술마다 잰 값은 [틀린 CT](../../../benchmarks/laminotomy-laminae-off.json),
 [들여다보기, 개발용](../../../benchmarks/laminotomy-sight-development.json),
 [들여다보기, 평가용](../../../benchmarks/laminotomy-sight-evaluation.json),
-[L3와 L5](../../../benchmarks/laminotomy-levels.json)에 있다. 후궁의 모양은 공개 CT에서
+[L3와 L5](../../../benchmarks/laminotomy-levels.json),
+말랑한 받침([개발용](../../../benchmarks/laminotomy-gentle.json),
+[평가용](../../../benchmarks/laminotomy-gentle-evaluation.json))에 있다. 후궁의 모양은 공개 CT에서
 나왔고 [출처와 CC BY-SA 4.0 조건](CT_LAMINA.md#재현과-출처)이 적용된다.
