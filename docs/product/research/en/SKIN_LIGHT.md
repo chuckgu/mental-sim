@@ -2,7 +2,7 @@
 
 [한국어](../SKIN_LIGHT.md) · [Validation and reproduction](SKIN_VALIDATION.md) · [Boiling and reflectance](SKIN_PHASE.md) · [Vessel and skin experiments](SKIN_CLOSURE.md)
 
-Use one `Laser` per synthetic patch. It carries heat, vapour and accumulated thermal damage from one exposure to the next. **Read the vessel wall around its circumference and measure the affected volume of the epidermis.** A hot voxel, a change in colour and stopped blood flow are three different observations. The engine simulates the first two. It cannot select settings for treating a person.
+Use one `Laser` per synthetic patch. It carries heat, vapour and accumulated thermal damage from one exposure to the next. **Read the vessel wall around its circumference and measure the affected volume of the epidermis.** The closest proxy in [three animal studies](SKIN_CLOSURE.md) was Ω ≥ 1 at 8 or more of 16 wall sites 90 ms after the pulse ended. It cannot establish a closure threshold for pulses of 1.5 ms or less. The engine simulates temperature and colour, but cannot predict when flow will return or select settings for treating a person.
 
 ## Try two overlapping exposures
 
@@ -44,6 +44,26 @@ Light enters from 0.050 to 0.056 s. The first observation at 0.100 s is 44 ms af
 * `damage()["blood"].fraction_at_boiling` counts volume that has ever vaporised. `vapor_mg` and `balance()["latent_j"]` measure vapour still present. [Phase change](SKIN_PHASE.md) starts at 100°C by default. `boiling_c=None` disables it. `bubbles=None` disables only the residual optical effect.
 * `surface_c()` extrapolates across the top half cell using the heat flux. `surface_c(depth_um=15)` integrates an exponential weight exp(−z/d) within each cell. Both give °C on 0.1 mm pixels, here 160 × 160. Camera noise, lag and the spectral response of a coolant film are absent.
 * `picture` returns diffuse spectral reflectance and `.rgb`. It uses a fresh camera seed independently of treatment. Pass the returned `.seed` explicitly to reproduce a frame. Reading a frame does not advance the simulation.
+
+### Read a section and replace blood between pulses
+
+The caller decides when and where to replace blood. [Li et al. (2014), Results](https://escholarship.org/content/qt84z35897/qt84z35897.pdf#page=7) reported disappearance of transient thrombi within 10 s in the 1,064 nm experiment. The engine has no automatic refill interval or [closure rule](SKIN_CLOSURE.md). This example selects the first vessel in the patch above.
+
+```python
+line = ((-2, 0), (2, 0))
+before = skin.cut(line)
+pieces = [vessel == 0 for vessel, start, end in skin.patch.segments]
+skin.refill(pieces, blood_c=33.0)
+after = skin.cut(line)
+print(after.temperature_c.shape, after.omega.shape, skin.balance()["refill_j"])
+```
+
+* `cut(line)` samples the current temperature in °C and Ω at the same `xy_mm` and `z_mm` as `fire(section=line)`. Both fields have axes `[depth, point along line]`. Reading leaves the clock, ongoing recordings and subsequent pulses unchanged.
+* `refill` takes one boolean per entry in `patch.segments`. It replaces only selected lumens and clears their thermal damage, coagulation, vapour and residual bubble history. In a mixed cell, heat capacity and water content determine the blood's share. The wall and surrounding tissue retain their heat and history. `refill_j` accumulates sensible and latent energy carried out minus incoming energy, in J. It can be negative when warmer blood brings heat in.
+
+In a [paired experiment](../../../../benchmarks/skin-refill.json) two 0.25 mm lumens at 0.30 mm depth shared a 595 nm, 5 mm, 6 ms pulse at 5 J/cm². We replaced only the left lumen after 1 s. With a fixed camera seed, its CIELAB redness a* went from 16.34 before exposure to 11.50 after exposure and 16.20 after refill. The right side went from 16.23 to 11.42 and 11.51. Its optical properties stayed unchanged during refill. Some photons returning there had crossed the left side.
+
+With both lumens refilled at 33°C, wall temperature at the end of a second identical pulse averaged 70.32°C at a 1 s gap and 67.02°C at 10 s. A fresh patch reached 65.41°C. Replaying the second pulse's absorbed energy distribution on a fresh 33°C patch gave 65.40°C for both gaps. Residual tissue heat explains the increase in this control. Run the [comparison](../../../../scripts/research/skin_refill.py) with `python -m scripts.research.skin_refill --output /tmp/skin-refill.json`.
 
 ## Where to place the region of interest
 

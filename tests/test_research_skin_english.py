@@ -461,6 +461,18 @@ class SkinGuides(unittest.TestCase):
                     if "://" not in href:
                         self.assertTrue((EN / href.split("#")[0]).is_file(), href)
 
-    def test_first_example_parses_without_loading_the_engine(self):
-        source = guide("LIGHT").split("```python\n")[1].split("```")[0]
-        compile(source, "SKIN_LIGHT.md", "exec")
+    def test_examples_and_the_paired_refill_values_in_both_guides(self):
+        data = record("refill")
+        photos = data["pictures"]
+        for folder in (EN, EN.parent):
+            page = folder / "SKIN_LIGHT.md"
+            contents = page.read_text()
+            examples = re.findall(r"```python\n(.*?)```", contents, re.S)
+            self.assertEqual(len(examples), 2)
+            compile("\n".join(examples), str(page), "exec")
+            for name in ("fresh", "exposed", "left_only"):
+                for region in photos[name]:
+                    self.assertIn(f"{region['lab'][1]:.2f}", contents)
+            for trial in data["wall_pulse_end"]:
+                for key in ("fresh_c", "second_c", "cold_replay_c"):
+                    self.assertIn(f"{trial[key]:.2f}°C", contents)
