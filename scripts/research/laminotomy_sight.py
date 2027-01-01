@@ -44,14 +44,6 @@ TRIED = (
 BREATHS = 1.1, 1.5
 FINE = 3  # points per column, each way
 REACH_MM = np.arange(0.0, 16.0, 0.1)  # along a line of sight, past the outer face
-NAMES = {
-    ("level", None, None): "수평, 힘이 떨어지면 본다",
-    ("watch", "tail", SEE_MM2): "수평, 깎는 내내 본다",
-    ("peek", "tail", SEE_MM2): "수평, 층마다 버를 빼고 본다",
-    ("peek", "tail", WELL_MM2): "수평, 층마다 빼고 보지만 1 mm²부터 알아본다",
-    ("peek", "head", SEE_MM2): "수평, 층마다 버를 빼고 머리 쪽에서 본다",
-    ("tilted", None, None): "기울기대로, 힘이 떨어지면 본다",
-}
 
 
 class Lens:
@@ -190,44 +182,18 @@ def load(split):
     known = [
         r
         for r in laminae.load(split)
-        if r["breath_mm"] in BREATHS and (r["way"], None, None) in NAMES
+        if r["breath_mm"] in BREATHS and r["way"] in ("level", "tilted")
     ]
     return known + json.loads(saved(split).read_text())["rows"]
-
-
-def table(*parts):
-    """What each robot knew when the burr was farthest out before it saw a hole."""
-    text = "|홈을 따라 기운 각도|층과 구멍을 찾는 법|개발용: 닿음|최대 mm"
-    text += "|평가용: 닿음|최대 mm|구멍 mm²|시간 s|\n"
-    text += "|---|---|---:|---:|---:|---:|---:|---:|\n"
-    for steep in (True, False):
-        for tried, name in NAMES.items():
-            found = [
-                [
-                    r
-                    for r in rows
-                    if (r["way"], r.get("lens"), r.get("see_mm2")) == tried
-                    and laminae.steepness(r) == steep
-                ]
-                for rows in parts
-            ]
-            text += f"|{'12° 이상' if steep else '12° 미만'}|{name}"
-            text += "".join(map(laminae.reached, found))
-            some = sum(found, [])
-            text += f"|{min(r['opened_mm2'] for r in some):.1f} 이상"
-            text += f"|{np.median([r['time_s'] for r in some]):.0f}|\n"
-    return text
 
 
 def main():
     p = ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--split", choices=laminae.TRIED, default="development")
-    p.add_argument("--out", type=Path, help="where to write the runs")
+    p.add_argument("--out", type=Path, required=True, help="where to write the runs")
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--site", nargs="*", help="only these, as in 034-L4-L")
     args = p.parse_args()
-    if args.out is None:
-        return print(table(*map(load, laminae.TRIED)))
     jobs = [
         (place, *tried, breath, at)
         for breath in BREATHS

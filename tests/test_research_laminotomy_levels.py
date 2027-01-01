@@ -1,5 +1,8 @@
+import json
+from pathlib import Path
 import unittest
 
+from drillbench.studio.laminotomy import PLAN
 from scripts.research import laminotomy_laminae as laminae
 from scripts.research import laminotomy_levels as levels
 
@@ -43,10 +46,6 @@ class Plan(unittest.TestCase):
         self.assertEqual((near, n, far, m, people), (76, 76, 0, 76, 11))
         self.assertEqual(chance, 2 / 2**11)
         self.assertEqual(levels.answers(rows)["wrong"][-1], 1.0)
-        cells = levels.table([dict(r, opened_mm2=9.0, time_s=1.0) for r in rows])
-        tail, head = cells.splitlines()[-2:]
-        self.assertIn("|0/48|0.10|28/28|0.90|", tail)
-        self.assertIn("|48/48|0.90|0/28|0.10|", head)
 
 
 class Quick(unittest.TestCase):
@@ -59,6 +58,44 @@ class Quick(unittest.TestCase):
         place = next(p for p in laminae.places("evaluation") if p.site == old["site"])
         new = levels.attempt(place, "level", None, old["breath_mm"], old["at"], (0, 0))
         self.assertEqual(new, old)
+
+
+class Saved(unittest.TestCase):
+    def setUp(self):
+        self.rows = levels.load()
+
+    def test_every_planned_run_is_there_once(self):
+        data = json.loads(levels.SAVED.read_text())
+        self.assertEqual(data["format"], levels.FORMAT)
+        key = [
+            (
+                *(r["site"], r["way"], r.get("lens"), r["breath_mm"], r["at"]),
+                (r.get("off_deg", 0.0), r.get("off_mm", 0.0)),
+            )
+            for r in self.rows
+        ]
+        self.assertEqual(len(set(key)), len(key))
+        self.assertEqual(set(key), {(p.site, *job) for p, *job in levels.jobs()})
+
+    def test_the_answers_are_those_of_the_document(self):
+        """Two of the three expectations held. The other one is not hidden."""
+        found = levels.answers(self.rows)
+        self.assertEqual(found["lens"][:5], (49, 76, 0, 76, 11))
+        self.assertEqual(found["wrong"][:5], (25, 352, 1, 352, 11))
+        self.assertEqual(found["tilt"][:5], (25, 176, 0, 176, 11))
+        text = Path("docs/product/research/TILT.md").read_text().replace("\n", " ")
+        for part in ("76번 중 0번", "352번 중 1번", "176번 중 0번"):
+            self.assertIn(part, " ".join(text.split()))
+        for *_, chance in found.values():
+            self.assertLess(chance, 0.005)
+        for r in self.rows:
+            if r["way"] == "wary" or levels.method(r) == "beyond":
+                self.assertGreaterEqual(r["opened_mm2"], PLAN.need_mm2, r)
+
+    def test_the_document_shows_both_tables(self):
+        text = Path("docs/product/research/TILT.md").read_text()
+        self.assertIn(levels.slips(laminae.load("off"), self.rows), text)
+        self.assertIn(levels.looking(*levels.parts()), text)
 
 
 if __name__ == "__main__":

@@ -334,23 +334,6 @@ def table(development, evaluation):
     return text
 
 
-def slips(rows):
-    """The same for layers along the tilt, by what the robot believed wrongly."""
-    known = [{p.site for p in places(split)} for split in TRIED]
-    names = dict(tilted="그대로", wary="일찍")
-    text = "|CT에서 잘못 읽은 값|얇은 층|개발용: 닿음|최대 mm|평가용: 닿음|최대 mm"
-    text += "|구멍 mm²|시간 s|\n|---|---|---:|---:|---:|---:|---:|---:|\n"
-    for (deg, mm), way in product(WRONG, WARY):
-        belief = deg, mm, way
-        some = [r for r in rows if (r["off_deg"], r["off_mm"], r["way"]) == belief]
-        text += f"|기울기 {deg:+.0f}°, 두께 {mm:+.1f} mm|".replace("-", "−") + names[way]
-        for part in known:
-            text += reached([r for r in some if r["site"] in part])
-        text += f"|{min(r['opened_mm2'] for r in some):.1f} 이상"
-        text += f"|{np.median([r['time_s'] for r in some]):.0f}|\n"
-    return text
-
-
 def save(path, rows, *splits, format=FORMAT):
     """One run per line. The shapes come from public CTs, see CT_LAMINA.md."""
     key = "site", "way", "lens", "see_mm2", "breath_mm", "at", "off_deg", "off_mm"
@@ -375,7 +358,7 @@ def main():
     p.add_argument("--wrong", action="store_true", help="tilt and thickness are off")
     args = p.parse_args()
     if args.out is None:
-        return print(slips(load("off")) if args.wrong else table(*map(load, TRIED)))
+        return print(table(*map(load, TRIED)))
     splits = list(TRIED) if args.wrong else [args.split]
     breaths = args.breath or ([1.5] if args.wrong else [0.0, 1.1, 1.5])
     jobs = [

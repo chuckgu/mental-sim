@@ -1,6 +1,5 @@
 import json
 import math
-from pathlib import Path
 import unittest
 
 import numpy as np
@@ -87,10 +86,6 @@ class Saved(unittest.TestCase):
         for split in laminae.TRIED:
             for r in sight.load(split):
                 self.assertGreaterEqual(r["opened_mm2"], PLAN.need_mm2, r)
-
-    def test_the_document_shows_this_table(self):
-        text = Path("docs/product/research/TILT.md").read_text()
-        self.assertIn(sight.table(*map(sight.load, laminae.TRIED)), text)
 
 
 if __name__ == "__main__":

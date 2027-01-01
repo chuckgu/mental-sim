@@ -1,4 +1,4 @@
-"""Do the rules for inclined laminae hold on vertebrae that nobody has cut yet?
+"""Do the rules for inclined laminae hold on vertebrae that nobody had cut before?
 
 `laminotomy_laminae` and `laminotomy_sight` found their rules on 22 laminae of L4. All
 of the steep ones are thinner at the head end. Here the same moves meet the laminae of
@@ -14,6 +14,8 @@ Fixed before the first of them was cut, when only their shapes were known:
   2. With a tilt and a thickness that are off by OFF, thin layers that begin SPARE_MM
      sooner never reach that height, and every opening gets its 8 mm².
   3. With the right tilt, layers along the inner face never reach it.
+
+The first and the third held. The second did not: 1 of 352 runs reached it.
 
 A robot that never sees a hole is taken to be as far out as it went. The quick contact
 solver of the practice ground cuts. The tests repeat a published run of L4 with it.
@@ -42,12 +44,13 @@ NETS = 32  # pieces of the strut net inside the bone
 KNOWN = ("level", None), ("tilted", None), ("peek", "tail"), ("peek", "head")
 KNOWN_FORCE = "level", "tilted"  # both look when the force falls
 OTHER = dict(tail="head", head="tail")
-NAMES = {
-    ("level", None): "수평, 힘이 떨어지면 본다",
-    ("tilted", None): "기울기대로, 힘이 떨어지면 본다",
-    ("peek", "tail"): "수평, 층마다 빼고 꼬리 쪽에서 본다",
-    ("peek", "head"): "수평, 층마다 빼고 머리 쪽에서 본다",
-}
+METHODS = dict(
+    level="수평, 힘이 떨어지면 본다",
+    watch="수평, 깎는 내내 본다",
+    beyond="수평, 층마다 빼고 얇은 쪽의 맞은편에서 본다",
+    above="수평, 층마다 빼고 얇은 쪽 위에서 본다",
+    tilted="기울기대로, 힘이 떨어지면 본다",
+)
 
 
 class Bone(laminae.Bone):
@@ -101,9 +104,11 @@ def load():
     return json.loads(SAVED.read_text())["rows"]
 
 
-def group(row):
-    """Which end is the thin one, if it is thinner by enough to matter."""
-    return thin_end(row) if laminae.steepness(row) else "flat"
+def method(row):
+    """The way, and after the burr came out also from which side the lens looked."""
+    if row["way"] != "peek":
+        return row["way"]
+    return "above" if row["lens"] == thin_end(row) else "beyond"
 
 
 def touches(rows, people):
@@ -134,34 +139,49 @@ def answers(rows):
     )
 
 
-def table(rows):
-    """With the right shape. How far out the burr was when it saw the first hole."""
-    text = "|층과 구멍을 찾는 법|머리 쪽이 얇다: 닿음|최대 mm|꼬리 쪽이 얇다: 닿음|최대 mm"
-    text += "|12° 미만: 닿음|최대 mm|\n|---|---:|---:|---:|---:|---:|---:|\n"
-    for (way, lens), name in NAMES.items():
-        some = [
-            r
-            for r in rows
-            if (r["way"], r.get("lens")) == (way, lens) and "off_deg" not in r
-        ]
-        text += f"|{name}"
-        for part in ("head", "tail", "flat"):
-            text += laminae.reached([r for r in some if group(r) == part])
-        text += "|\n"
+def parts():
+    """Runs with the right shape on the laminae that settled the ways, then the rest."""
+    chosen, fresh = (
+        [r for r in sight.load(split) if r.get("see_mm2") in (None, sight.SEE_MM2)]
+        for split in laminae.TRIED
+    )
+    return chosen, fresh + [r for r in load() if "off_deg" not in r]
+
+
+def looking(chosen, fresh):
+    """How far out the burr was when the robot saw the first hole."""
+    text = "|홈을 따라 기운 각도|층과 구멍을 찾는 법|방법을 정한 14곳: 닿음|최대 mm"
+    text += "|처음 보는 52곳: 닿음|최대 mm|시간 s|\n"
+    text += "|---|---|---:|---:|---:|---:|---:|\n"
+    for steep in (True, False):
+        for way, name in METHODS.items():
+            some = [
+                [r for r in rows if (method(r), laminae.steepness(r)) == (way, steep)]
+                for rows in (chosen, fresh)
+            ]
+            text += f"|{'12° 이상' if steep else '12° 미만'}|{name}"
+            text += "".join(map(laminae.reached, some))
+            times = [r["time_s"] for r in sum(some, []) if "time_s" in r]
+            text += f"|{np.median(times):.0f}|\n"
     return text
 
 
-def slips(rows):
-    """With a wrong shape, by the level."""
-    text = "|얇은 층|L3: 닿음|최대 mm|L5: 닿음|최대 mm|구멍 mm²|시간 s|\n"
-    text += "|---|---:|---:|---:|---:|---:|---:|\n"
-    for way, name in dict(tilted="그대로", wary="일찍").items():
-        some = [r for r in rows if r["way"] == way and "off_deg" in r]
-        text += f"|{name}"
-        for level in LEVELS:
-            text += laminae.reached([r for r in some if level in r["site"]])
-        text += f"|{min(r.get('opened_mm2', 0.0) for r in some):.1f} 이상"
-        text += f"|{np.median([r['time_s'] for r in some if 'time_s' in r]):.0f}|\n"
+def slips(old, new):
+    """The same for layers along the tilt, by what the robot believed wrongly."""
+    names = dict(tilted="그대로", wary="일찍")
+    text = "|CT에서 잘못 읽은 값|얇은 층|규칙을 정한 L4 22곳: 닿음|최대 mm"
+    text += "|처음 보는 L3·L5 44곳: 닿음|최대 mm|구멍 mm²|시간 s|\n"
+    text += "|---|---|---:|---:|---:|---:|---:|---:|\n"
+    for (deg, mm), way in product(laminae.WRONG, laminae.WARY):
+        belief = deg, mm, way
+        some = [
+            [r for r in rows if (r.get("off_deg"), r.get("off_mm"), r["way"]) == belief]
+            for rows in (old, new)
+        ]
+        text += f"|기울기 {deg:+.0f}°, 두께 {mm:+.1f} mm|".replace("-", "−") + names[way]
+        text += "".join(map(laminae.reached, some))
+        text += f"|{min(r['opened_mm2'] for r in sum(some, [])):.1f} 이상"
+        text += f"|{np.median([r['time_s'] for r in sum(some, [])]):.0f}|\n"
     return text
 
 
@@ -171,7 +191,7 @@ def main():
     p.add_argument("--workers", type=int, default=4)
     args = p.parse_args()
     if args.out is None:
-        print(table(load()), slips(load()), sep="\n")
+        print(slips(laminae.load("off"), load()), looking(*parts()), sep="\n")
         return print(json.dumps(answers(load()), indent=1))
     rows = []
     with ProcessPoolExecutor(args.workers, mp_context=get_context("spawn")) as pool:

@@ -128,12 +128,9 @@ class Saved(unittest.TestCase):
         self.assertEqual(set(key), every)
         self.assertEqual({r["breath_mm"] for r in data["rows"]}, {1.5})
 
-    def test_the_documents_show_these_tables(self):
-        docs = Path("docs/product/research")
-        text = (docs / "LAMINOTOMY-4.md").read_text()
+    def test_the_document_shows_this_table(self):
+        text = Path("docs/product/research/LAMINOTOMY-4.md").read_text()
         self.assertIn(laminae.table(*map(laminae.load, laminae.TRIED)), text)
-        text = (docs / "TILT.md").read_text()
-        self.assertIn(laminae.slips(laminae.load("off")), text)
 
 
 if __name__ == "__main__":
