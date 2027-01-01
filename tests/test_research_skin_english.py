@@ -2,6 +2,7 @@
 
 from functools import cache
 import json
+from math import exp
 from pathlib import Path
 import re
 from statistics import mean, median
@@ -21,14 +22,15 @@ def guide(topic):
     return (EN / f"SKIN_{topic}.md").read_text()
 
 
-def tables(topic):
+def tables(topic, language="en"):
     """Preserve row labels, precision and order. Ignore typographic minus signs."""
+    text = guide(topic) if language == "en" else (EN.parent / f"SKIN_{topic}.md").read_text()
     return [
         [
             [field.strip(" `").replace("−", "-") for field in row.strip("|").split("|")]
             for row in block.splitlines()[2:]
         ]
-        for block in guide(topic).split("\n\n")
+        for block in text.split("\n\n")
         if block.startswith("|")
     ]
 
@@ -298,9 +300,31 @@ class ClosureTables(unittest.TestCase):
             )
         self.assertEqual(tables("CLOSURE")[0], expected)
 
+    def test_six_flow_proxies_in_both_languages(self):
+        data = record("flow")
+        labels = (
+            ("벽 1방향", "1 wall site"),
+            ("벽 8방향", "8 wall sites"),
+            ("벽 12방향", "12 wall sites"),
+            ("벽 16방향", "16 wall sites"),
+            ("혈액 첫 100°C", "First lumen cell at 100°C"),
+            ("혈액 부피 50%에서 끓음", "Boiling in 50% of lumen volume"),
+        )
+        for column, language in enumerate(("ko", "en")):
+            with self.subTest(language=language):
+                expected = []
+                for name, lab in zip(data["endpoints"], labels, strict=True):
+                    errors = data["log_ratios"]["90"][name]
+                    row = [lab[column]]
+                    for study in ("li", "aung", "vargas"):
+                        e = errors[study]
+                        row.append(f"{exp(e['mean']):.2f} ×/÷ {exp(e['sd']):.2f}")
+                    expected.append(row)
+                self.assertEqual(tables("CLOSURE", language)[1], expected)
+
     def test_glass_cell_uses_each_spot_diameter(self):
         self.assertEqual(
-            tables("CLOSURE")[1],
+            tables("CLOSURE")[2],
             [
                 [
                     f"{row['fluence']:g}",
@@ -341,7 +365,7 @@ class ClosureTables(unittest.TestCase):
                     *(pair(values, 1) for values in coefficients),
                 ]
             )
-        self.assertEqual(tables("CLOSURE")[2], expected)
+        self.assertEqual(tables("CLOSURE")[3], expected)
 
 
 class ValidationTables(unittest.TestCase):
@@ -426,7 +450,7 @@ class ValidationTables(unittest.TestCase):
 
 class SkinGuides(unittest.TestCase):
     def test_all_tables_are_accounted_for_and_local_links_resolve(self):
-        for topic, count in (("LIGHT", 6), ("PHASE", 5), ("VALIDATION", 5), ("CLOSURE", 3)):
+        for topic, count in (("LIGHT", 6), ("PHASE", 5), ("VALIDATION", 5), ("CLOSURE", 4)):
             with self.subTest(topic=topic):
                 name = f"SKIN_{topic}.md"
                 contents = guide(topic)
@@ -437,6 +461,18 @@ class SkinGuides(unittest.TestCase):
                     if "://" not in href:
                         self.assertTrue((EN / href.split("#")[0]).is_file(), href)
 
-    def test_first_example_parses_without_loading_the_engine(self):
-        source = guide("LIGHT").split("```python\n")[1].split("```")[0]
-        compile(source, "SKIN_LIGHT.md", "exec")
+    def test_examples_and_the_paired_refill_values_in_both_guides(self):
+        data = record("refill")
+        photos = data["pictures"]
+        for folder in (EN, EN.parent):
+            page = folder / "SKIN_LIGHT.md"
+            contents = page.read_text()
+            examples = re.findall(r"```python\n(.*?)```", contents, re.S)
+            self.assertEqual(len(examples), 2)
+            compile("\n".join(examples), str(page), "exec")
+            for name in ("fresh", "exposed", "left_only"):
+                for region in photos[name]:
+                    self.assertIn(f"{region['lab'][1]:.2f}", contents)
+            for trial in data["wall_pulse_end"]:
+                for key in ("fresh_c", "second_c", "cold_replay_c"):
+                    self.assertIn(f"{trial[key]:.2f}°C", contents)

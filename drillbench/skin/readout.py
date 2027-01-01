@@ -6,6 +6,7 @@ import numpy as np
 from ..engine import wp
 from .heat import Phase
 from .region import combined, local_index
+from .refill import Components, past, slot, steam
 from .wall import WallSamples
 
 wp.set_module_options({"enable_backward": False})
@@ -73,6 +74,7 @@ def _read(
     pending: int,
     phase: Phase,
     local_phase: Phase,
+    parts: Components,
     water: wp.array(dtype=float),
     stats: wp.array2d(dtype=float),
     counts: wp.array2d(dtype=wp.int64),
@@ -90,6 +92,11 @@ def _read(
             region += int((float(y) + 0.5) * h) * tx + int((float(x) + 0.5) * h)
         record = history[j]
         value = temp[j]
+        part = slot(parts, j, i)
+        if part >= 0:
+            record = past(parts, part, record)
+            if parts.pending == 0:
+                value = parts.t[part]
         sub = int(-1)
         if span[0] > 0:
             sub = local_index(x, y, i / (nx * ny), corner, span)
@@ -117,6 +124,8 @@ def _read(
         elif record[0] >= phase.limit and water[what] > 0.0:
             stored = phase.vapor[j]
             capacity = phase.available[j]
+            if part >= 0:
+                stored = steam(parts, part, stored)
             if sub >= 0:
                 stored = local_phase.vapor[sub]
                 capacity = local_phase.available[sub]
@@ -275,6 +284,7 @@ class Readout:
                 int(run._dirty),
                 run.heat.phase,
                 (run.nest.fine if run.nest else run.heat).phase,
+                run._parts,
                 self.water,
                 peak,
                 counts,

@@ -2,7 +2,8 @@
 
 Construct a Patch (mm, positive z into the tissue), then keep one Laser
 per patch. fire() advances through emission, wait() advances in seconds.
-damage() and picture() observe that state without advancing time. Treat
+damage(), picture() and cut() observe that state without advancing time.
+refill() replaces blood in segments selected by the caller. Treat
 a nonempty outside_phase mask as a limit of the thermal model.
 
 For units, experiments and unresolved comparisons see
@@ -16,11 +17,12 @@ from .materials import HeatShock, Kinetics, Thermal
 from .patch import Layer, Patch, Vessel
 from .photons import Beam, Optical
 from .spray import Spray
-from .section import Section
+from .section import Cut, Section
 
 __all__ = [
     "Beam",
     "Bubbles",
+    "Cut",
     "Boundary",
     "HeatShock",
     "Kinetics",

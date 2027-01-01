@@ -352,6 +352,7 @@ class Heat:
         self.surface_parent = None
         self.origin_j = 0.0
         self.absorbed_j = 0.0
+        self.refill_j = 0.0
         self.wall = None
         self.recorder = None
         self._bath_cache = {}
@@ -370,6 +371,7 @@ class Heat:
         self.surface_parent = None
         self.origin_j = 0.0
         self.absorbed_j = 0.0
+        self.refill_j = 0.0
 
     def start(self, temperature_c):
         """Initial condition for thermal tests. No previous exposure."""
@@ -556,8 +558,14 @@ class Heat:
         )
         latent = self.latent_j()
         defect = final + latent - self.origin_j + float(surface.sum()) - self.absorbed_j
+        defect += self.refill_j
         scale = self.absorbed_j or max(
-            abs(self.origin_j), abs(final), abs(latent), abs(surface.sum()), 1e-16
+            abs(self.origin_j),
+            abs(final),
+            abs(latent),
+            abs(surface.sum()),
+            abs(self.refill_j),
+            1e-16,
         )
         return dict(
             absorbed_j=float(self.absorbed_j),
@@ -566,6 +574,7 @@ class Heat:
             air_j=float(surface[0]),
             spray_j=float(surface[1]),
             pool_j=float(surface[2]),
+            refill_j=float(self.refill_j),
             residual_j=float(defect),
             relative=abs(float(defect)) / scale,
         )
