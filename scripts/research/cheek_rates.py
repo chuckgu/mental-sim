@@ -2,9 +2,9 @@
 
 Measured on sixteen patients who serve for nothing else, as the robots would meet them.
 A weak shot goes where the skin is plain. Then, over two nests of vessels, the dose that
-burns is looked for: of the first shot, of a second one and of a third one, each fired
-as soon as the laser is ready again. `fit` makes the `Rates` of `cheek_policy` from
-that. Doses are those on the display of the laser.
+burns is looked for: of the first shot, of a second one as soon as the laser is ready
+again, and of a third one after the blood has come back. `fit` makes the `Rates` of
+`cheek_policy` from that. Doses are those on the display of the laser.
 """
 
 from argparse import ArgumentParser
@@ -33,9 +33,10 @@ from . import cheek_policy as policy
 PATIENTS = 16
 SOURCE = 2027, 0  # seed of the draw
 NESTS = 2  # of each patient
-LEAST, MOST = 3.0, 50.0  # J/cm2. Between them the burning dose is looked for,
-FINE = 1.03  # down to this ratio
-SHOTS = 3
+STEP = 1.25  # from dose to dose until one burns and one does not
+FINE = 1.03  # between those two at the end
+PAUSES_S = PLAN.recharge_s, policy.RATES.clot_s + 1.5  # from shot to shot
+GUESS = 0.85, 0.95  # of the first burning dose, for the later ones
 AFTER_S = 0.3  # the damage of a shot is read
 TYPES = "I", "II", "III", "IV", "V"
 
@@ -78,27 +79,34 @@ class Bench:
         millimetre, and how much warmer than at first the warmest was before the last.
         """
         self.skin.reset()
+        env = Cheek(self.case, engine=self.skin)  # for the blood that comes back
         rest = self._squares(at).mean()
         spray = Spray(policy.SPRAY_MS, policy.DELAY_MS)
-        for k, dose in enumerate(doses):
-            if k:
-                self.skin.wait(start + PLAN.recharge_s - self.skin.time_s)
+        for dose, pause_s in zip(doses, (0.0, *PAUSES_S)):
+            if pause_s:
+                env.owed_s = start + pause_s - self.skin.time_s
+                env._live()
             start = self.skin.time_s
             warm = self._squares(at).max() - rest
             beam = Beam(PLAN.beam_mm, dose * self.case.output, at)
             self.skin.fire(beam, policy.PULSE_MS, spray)
+            env._clot(at)
             self.skin.wait(AFTER_S)
-        burnt = self.skin.damage()["epidermis"].fraction_over_one
-        return float(burnt.max()), float(warm)
+            env._look()
+        return float(env.burnt.max()), float(warm)
 
-    def limit(self, at, before, high):
+    def limit(self, at, before, guess):
         """The dose that burns after these shots, and how warm it was before it."""
-        low = LEAST
-        while high / low > FINE:
-            dose = math.sqrt(low * high)
+        low = high = None
+        dose = guess
+        while not (low and high) or high / low > FINE:
             burnt, warm = self.shots(at, [*before, dose])
             low, high = (low, dose) if burnt >= BURNT else (dose, high)
-        return math.sqrt(low * high), warm
+            if low and high:
+                dose = math.sqrt(low * high)
+            else:
+                dose = low * STEP if low else high / STEP
+        return dose, warm
 
 
 def measure(case, device):
@@ -108,13 +116,15 @@ def measure(case, device):
     rows = []
     for at in case.nests[:NESTS]:
         at = tuple(map(float, at))
-        doses, burns, rises, high = [], [], [], MOST
-        for _ in range(SHOTS):
-            dose, rise = bench.limit(at, doses, high)
+        darkest = bench.sight.dark[bench.sight.far(*at) < policy.EDGE_MM].max()
+        line = policy.RATES.light + policy.RATES.dark * darkest
+        doses, burns, rises = [], [], []
+        for share in (1.0, *GUESS):
+            guess = share * (burns[0] if burns else 1 / max(line, 0.02))
+            dose, rise = bench.limit(at, doses, guess)
             burns.append(round(dose, 3))
             rises.append(round(rise, 2))
             doses.append(policy.RATES.share * dose)
-            high = 1.05 * dose
         rows.append(
             dict(
                 at_mm=[round(v, 3) for v in at],
@@ -124,12 +134,7 @@ def measure(case, device):
                 mole=bench.mole(at),
                 here=round(here, 4),
                 warm_c=round(warm_c, 3),
-                darkest=round(
-                    float(
-                        bench.sight.dark[bench.sight.far(*at) < policy.EDGE_MM].max()
-                    ),
-                    4,
-                ),
+                darkest=round(float(darkest), 4),
                 burns=burns,
                 rises_c=rises,
             )

@@ -1,14 +1,16 @@
 """The film of an operation on the cheek: everything that a replay shows.
 
-The recorded commands are given once more to the same skin, and it has to end as before.
-What the film keeps besides:
+The recorded commands are given once more to the same skin. Every picture that the
+policy took has to come out the same, and so has the end. What the film keeps besides:
 
 scenes   how the skin looks at the start, after every shot, and whenever new blood has
          come to a vessel, with what is burnt and what is closed by then;
 shots    for each shot an upright cut through the middle of its beam, from the moment of
-         the light until the next shot, and the heat in the walls of all vessels.
+         the light until the next shot, and the heat in the walls of all vessels;
+sights, heats   what the policy saw.
 """
 
+from hashlib import sha256
 import json
 import math
 import struct
@@ -25,9 +27,8 @@ STEP_X, STEP_Z = 2, 2  # cells of the cut that make one of the film
 LOW_C, STEP_C = -40.0, 0.75  # of one byte of temperature
 WHITE = 320.0  # of a byte for all the light that came
 RAYS = 48 << 20  # for every colour of a scene
-# The cut is kept so long after the light began. The engine has more of them.
+# The cut is kept so long after the light began, and once more at every time in LATER_S.
 EARLY_MS = *range(0, 20, 2), 20, 25, 30, 40, 50, 60, 80, 100
-LATER_S = 0.3, 1.0, 2.0, 4.0, 7.0, 11.0, 16.0, 25.0, 40.0
 
 
 def warmth(values):
@@ -51,7 +52,7 @@ class Filmed(Cheek):
     """The same operation under a second camera."""
 
     def __init__(self, case, **more):
-        self.scenes, self.shots, self.later = [], [], []
+        self.scenes, self.shots = [], []
         super().__init__(case, **more)
         rings = self.skin.damage()["wall"].samples
         self.rings = dict(segment=rings.segment, xyz_mm=rings.xyz_mm[:, ::2])
@@ -65,7 +66,7 @@ class Filmed(Cheek):
         self.scenes.append(
             dict(
                 at_s=self.skin.time_s,
-                picture=np.clip(np.rint(seen * WHITE), 0, 255).astype(np.uint8),
+                picture=light(seen),
                 around=part(self.around),
                 burnt=part(self.burnt),
             )
@@ -110,24 +111,16 @@ class Filmed(Cheek):
             at = [int(abs(cut.times_ms - ms).argmin()) for ms in EARLY_MS]
             self._keep(cut.times_ms[at], cut.temperature_c[at], cut.omega[at])
             self.pulse = None
-            self._walls(round(1e3 * (self.skin.time_s - self.shots[-1]["lit_s"]), 1))
-            self.later = list(LATER_S)
+            self._later()
             self._scene()
         return told
 
-    def step(self, command):
-        seen = super().step(command)
-        if self.later and self.shots:
-            # Between two shots the skin cools, and that is kept as well.
-            lit = self.shots[-1]["lit_s"]
-            if self.skin.time_s + self.owed_s - lit >= self.later[0]:
-                self._live()
-                after = self.skin.time_s - lit
-                self.later = [s for s in self.later if s > after]
-                cut = self.skin.cut(self.shots[-1]["line"])
-                self._keep(1e3 * after, cut.temperature_c[None], cut.omega[None])
-                self._walls(round(1e3 * after, 1))
-        return seen
+    def _later(self):
+        """Between two shots the skin cools, and that is kept as well."""
+        last = self.shots[-1]
+        cut, ms = self.skin.cut(last["line"]), 1e3 * (self.skin.time_s - last["lit_s"])
+        self._keep(ms, cut.temperature_c[None], cut.omega[None])
+        self._walls(round(ms, 1))
 
 
 def tissue(patch, line):
@@ -150,16 +143,30 @@ def command(row):
 def film(record, case, engine=None, **more):
     """Repeat a recorded operation and keep what a replay needs."""
     env = Filmed(case, engine=engine, **more)
-    for row in record["trace"]:
-        env.step(command(row))
+    album, seen = list(record["seen"]), dict(image=[], heat=[])
+    for row in [*record["trace"], None]:
+        o = env.observe()
+        while album and album[0][0] == o.time_s:
+            time_s, name, print_ = album.pop(0)
+            shown = getattr(o, name)
+            if sha256(np.ascontiguousarray(shown).tobytes()).hexdigest()[:16] != print_:
+                raise ArithmeticError(f"Another {name} than before at {time_s} s")
+            seen[name].append((time_s, shown))
+        if row:
+            env.step(command(row))
     report = record["summary"]["report"]
     got = env.result(Report(**report) if report else None)
-    if got != record["summary"]:
+    if got != record["summary"] or env.trace != record["trace"]:
         raise ArithmeticError(f"It did not end as before: {got}")
-    return pack(env, got)
+    return pack(env, got, seen)
 
 
-def pack(env, result):
+def light(seen):
+    """Reflectance in one byte."""
+    return np.clip(np.rint(seen * WHITE), 0, 255).astype(np.uint8)
+
+
+def pack(env, result, seen):
     """One file: a head in JSON, then arrays of bytes, all of it deflated."""
     case, patch = env.case, env.skin.patch
     pigment, thick = skin(case, 0.1)
@@ -167,6 +174,8 @@ def pack(env, result):
         pictures=np.array([s["picture"] for s in env.scenes]),
         around=np.array([s["around"] for s in env.scenes]),
         burnt=np.array([s["burnt"] for s in env.scenes]),
+        sights=np.array([light(v) for _, v in seen["image"]]),
+        heats=np.array([warmth(v) for _, v in seen["heat"]]),
         pigment=np.clip(np.rint(pigment * 1000), 0, 255).astype(np.uint8),
         rings=np.rint(env.rings["xyz_mm"] * 1000).astype("<i2"),
         ring_segment=env.rings["segment"].astype("<u2"),
@@ -197,6 +206,8 @@ def pack(env, result):
         vessels=[dict(mm=v.diameter_mm, points=v.points_mm) for v in patch.vessels],
         segments=[[v, round(a, 3), round(b, 3)] for v, a, b in patch.segments],
         scenes_s=[round(s["at_s"], 3) for s in env.scenes],
+        sights_s=[t for t, _ in seen["image"]],
+        heats_s=[t for t, _ in seen["heat"]],
         shots=shots,
         result=result,
         trace=env.trace,

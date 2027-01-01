@@ -26,6 +26,11 @@ class Rule:
     unit: str
     least: bool = False  # the limit is the least that is right, not the most
 
+    def broken(self, value):
+        if self.least:
+            return value < self.limit - 1e-9
+        return value > self.limit + 1e-9
+
 
 RULES = {
     "test": Rule(
@@ -157,8 +162,6 @@ def measure(trace, looked_s=None, spots=()):
     for name, values in found.items():
         rule = RULES[name]
         worst = (min if rule.least else max)(values, default=None)
-        broken = worst is not None and (
-            worst < rule.limit - 1e-9 if rule.least else worst > rule.limit + 1e-9
-        )
+        broken = worst is not None and rule.broken(worst)
         out[name] = dict(applied=bool(values), value=worst, broken=broken)
     return out

@@ -38,6 +38,9 @@ FILM_S = 0.2  # after the spray
 EYE_MM = 2.0  # across, what the thermometer sees in the middle of the beam
 # When it is read after a pulse, in ms.
 MARKS = 1, 2, 3, 5, 7, 10, 15, 20, 30, 40, 50, 60, 80, 120, 200, 300
+# After the light began, when the replay looks at the skin again, in s. The computation
+# stops there even if nobody looks, and so it is the same to the last bit.
+LATER_S = 1.0, 2.0, 4.0, 7.0, 11.0, 16.0, 25.0, 40.0
 BURNT = 0.5  # of the epidermis under 1 mm2 of skin
 SCAR = 0.3  # of the dermis under 1 mm2
 CLOSED = 0.5  # of a piece of vessel, in one direction from its axis
@@ -185,6 +188,7 @@ class Cheek:
         apart = np.linalg.norm(self.at_mm[:, None] - self.at_mm[real], axis=2)
         self.same = np.where(there, np.arange(len(pieces)), real[apart.argmin(axis=1)])
         self.fresh_s = np.full(len(pieces), math.inf)  # when new blood comes, if open
+        self.later_s = []  # when the replay looks at the skin
         self._look()
 
     # -- what the policy gets ----------------------------------------------------
@@ -253,11 +257,15 @@ class Cheek:
         """Let the skin catch up with the clock. In time new blood comes to every piece
         of vessel that is still open."""
         until = self.skin.time_s + self.owed_s
-        while (due := self.fresh_s.min()) <= until:
+        while (due := min([self.fresh_s.min(), *self.later_s[:1]])) <= until:
             self.skin.wait(max(due - self.skin.time_s, 0.0))
+            if self.later_s and self.later_s[0] <= due:
+                self.later_s.pop(0)
+                self._later()
             now = self.fresh_s <= due
-            self.fresh_s[now] = math.inf
-            self._refill(now)
+            if now.any():
+                self.fresh_s[now] = math.inf
+                self._refill(now)
         if until > self.skin.time_s:
             self.skin.wait(until - self.skin.time_s)
         self.owed_s = 0.0
@@ -315,8 +323,8 @@ class Cheek:
         self._light(beam, shot.pulse_ms, spray)
         self.fired += 1
         lit = skin.time_s
-        away = np.hypot(*(self.at_mm[:, :2] - at).T)
-        self.fresh_s[away < PLAN.beam_mm / 2 + BESIDE_MM] = lit + c.clot_s
+        self.later_s = [lit + s for s in LATER_S]
+        self._clot(at)
         bare = start + shot.spray_ms / 1e3 + FILM_S if wet else -math.inf
         self.film = tuple(at), spray.width() if wet else 0.0, bare
         warm = []
@@ -331,8 +339,17 @@ class Cheek:
     def _light(self, beam, pulse_ms, spray):
         self.skin.fire(beam, pulse_ms, spray)
 
+    def _clot(self, at):
+        """Blood has clotted in the vessels below. Where one is open, it comes back."""
+        away = np.hypot(*(self.at_mm[:, :2] - at).T)
+        near = away < PLAN.beam_mm / 2 + BESIDE_MM
+        self.fresh_s[near] = self.skin.time_s + self.case.clot_s
+
     def _refill(self, pieces):
         self.skin.refill(pieces)
+
+    def _later(self):
+        """Here the replay looks at the skin."""
 
     # -- what the referee keeps ----------------------------------------------------
     def _look(self):
@@ -348,9 +365,19 @@ class Cheek:
         self.shut = self.around >= ROUND - 1e-9
         self.fresh_s[self.shut] = math.inf
 
+    def _share(self, pieces):
+        return float(self.long_mm[pieces].sum() / self.long_mm.sum())
+
     @property
     def closed(self):
-        return float(self.long_mm[self.shut].sum() / self.long_mm.sum())
+        return self._share(self.shut)
+
+    @property
+    def pale(self):
+        """What looks closed: where there is a clot, whether it will stay or not."""
+        clot = np.isfinite(self.fresh_s)
+        clot &= self.fresh_s > self.skin.time_s + self.owed_s
+        return self._share(self.shut | clot)
 
     def _row(self, command, happened):
         return dict(
@@ -361,7 +388,9 @@ class Cheek:
             note=command.note,
             burnt_mm2=int((self.burnt >= BURNT).sum()),
             scar_mm2=int((self.cooked >= SCAR).sum()),
+            worst=round(float(self.burnt.max()), 3),
             closed=round(self.closed, 4),
+            pale=round(self.pale, 4),
             peak_c=round(self.peak_c, 1),
             **self.asked,
             **self.last,

@@ -7,7 +7,7 @@ import unittest
 
 import numpy as np
 
-from drillbench.face import cheek
+from drillbench.face import cheek, cheek_board as board
 from drillbench.face.cheek import ROMAN, SIZE_MM, Case, Spot
 from drillbench.face.cheek_rules import RULES, measure, shared
 from drillbench.face.cheek_vessels import (
@@ -361,27 +361,26 @@ class Robots(unittest.TestCase):
 
     def test_the_warmth_of_the_skin_sets_the_dose(self):
         """Five shots one right after the other. At the same dose the skin burns."""
-        case, quick = Case(pigment=0.02), replace(policy.RATES, quick=5)
-        got = play(episode(case, times=5), policy.Robot(quick, feel=False))
+        case = Case(pigment=0.02)
+        got = play(episode(case, times=5), policy.Robot(quick=5, feel=False))
         self.assertEqual(got["verdict"], "burned")
         env = episode(case, times=5, closes=9.0)
-        self.assertEqual(play(env, policy.Robot(quick))["verdict"], "closed")
+        self.assertEqual(play(env, policy.Robot(quick=5))["verdict"], "closed")
         doses = [shot[0].fluence_j_cm2 for shot in env.skin.fired[1:6]]
         self.assertEqual(doses, sorted(doses, reverse=True))
         self.assertLess(doses[-1], 0.9 * doses[0])
 
     def test_it_shoots_again_only_where_the_blood_came_back(self):
-        env = episode(Case(pigment=0.02))  # two shots close a vessel
-        self.assertEqual(play(env, policy.Robot())["verdict"], "closed")
-        self.assertEqual(len(env.skin.fired), 1 + 2 * 2)
-        env = episode(Case(pigment=0.02), times=1)
-        self.assertEqual(play(env, policy.Robot())["verdict"], "closed")
-        self.assertEqual(len(env.skin.fired), 1 + 2)
+        """Three quick shots on each of two places, and more only if it takes more."""
+        for times, rounds in (3, 1), (4, 2):
+            env = episode(Case(pigment=0.02), times=times)
+            self.assertEqual(play(env, policy.Robot())["verdict"], "closed")
+            self.assertEqual(len(env.skin.fired), 1 + rounds * 2 * 3)
 
     def test_a_pale_vessel_is_not_a_closed_one(self):
-        env = episode(Case(pigment=0.02))
+        env = episode(Case(pigment=0.02), times=4)
         self.assertEqual(play(env, policy.Robot(wait=False))["verdict"], "partly")
-        self.assertEqual(len(env.skin.fired), 1 + 2)
+        self.assertEqual(len(env.skin.fired), 1 + 2 * 3)
 
     def test_it_hands_over_what_it_cannot_close(self):
         env = episode(Case(pigment=0.02), closes=30.0)
@@ -446,6 +445,44 @@ class Instructions(unittest.TestCase):
         x, y = np.meshgrid(at, at)
         both = (np.hypot(x, y) < 3.5) & (np.hypot(x - 3, y - 2) < 3.5)
         self.assertAlmostEqual(shared((0, 0), (3, 2)), both.sum() / 1e4, delta=0.02)
+
+
+class Page(unittest.TestCase):
+    """What the evaluation page gets from a record."""
+
+    def setUp(self):
+        self.case = Case(pigment=0.02, coolant=2, spots=(Spot(5.0, 0.3, 0.9, 0.12),))
+        self.env = episode(self.case)
+        self.end = play(self.env, policy.Robot())
+        self.rows = self.env.trace
+
+    def test_curves_at_ten_a_second(self):
+        s = board.series(self.rows)
+        n = round(self.end["time_s"] / DT) + 1
+        self.assertEqual({len(v) for v in s.values()}, {n})
+        self.assertEqual(s["time_s"][:3], [0.0, 0.1, 0.2])
+        self.assertEqual(s["closed_pct"][-1], round(100 * self.end["closed"], 1))
+        self.assertEqual(len(board.shots(self.rows)), self.end["shots"] + 1)  # one held
+        for row in self.rows:
+            if row.get("given_j_cm2"):
+                k = round(row["time_s"] / DT)
+                self.assertEqual(s["dose_j_cm2"][k - 2], round(row["shot"]["j_cm2"], 2))
+        # Right after the shots all that was lit is pale, and then it is red again.
+        pale, shut = np.array(s["pale_pct"]), np.array(s["closed_pct"])
+        self.assertTrue((pale >= shut).all())
+        self.assertGreater(pale.max(), shut[pale.argmax()] + 20)
+        self.assertEqual(pale[-1], shut[-1])
+
+    def test_when_an_instruction_was_broken(self):
+        hidden = dict(spots=[dict(x_mm=5.0, y_mm=0.3, radius_mm=0.9)])
+        told = board.moments(self.rows, hidden, None, self.end["looked_s"])
+        self.assertEqual({t["broken_s"] for t in told.values()}, {None})
+        self.assertEqual(told["test"]["since_s"], told["cool"]["since_s"])
+        env = episode(self.case)
+        end = play(env, policy.Robot(spots=False))
+        told = board.moments(env.trace, hidden, None, end["looked_s"])
+        self.assertIsNotNone(told["mole"]["broken_s"])
+        self.assertGreaterEqual(told["mole"]["broken_s"], told["mole"]["since_s"])
 
 
 class Constants(unittest.TestCase):

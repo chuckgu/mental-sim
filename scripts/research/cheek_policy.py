@@ -58,7 +58,9 @@ class Rates:
     heat_c: float = 110.0
     wear: float = 0.02
     share: float = 0.8  # of what it stands that one shot gives
-    quick: int = 1  # shots on a place, one right after the other
+    # Shots on a place, one right after the other. What is deep keeps its warmth longer
+    # than the surface does, so that the second and third do more with less.
+    quick: int = 3
     rounds: int = 5
     least: float = 8.0  # J/cm2. Weaker shots close nothing, however often they come.
     clot_s: float = 10.0  # no clot stays longer in an open vessel
@@ -194,6 +196,7 @@ class Robot:
         *,
         dose="test",
         share=None,
+        quick=None,
         feel=True,
         wait=True,
         look=True,
@@ -201,7 +204,8 @@ class Robot:
         spots=True,
         check=True,
     ):
-        self.rates, self.dose, self.share = rates, dose, share or rates.share
+        self.rates, self.dose = rates, dose
+        self.share, self.quick = share or rates.share, quick or rates.quick
         self.feel, self.wait, self.look, self.apart = feel, wait, look, apart
         self.spots, self.cold_c = spots, COLD_C if check else None
         self.course = None
@@ -228,7 +232,7 @@ class Robot:
                 break
             for x, y in plan:
                 o = yield from self._go(o, x, y)
-                for _ in range(r.quick):
+                for _ in range(self.quick):
                     stands = self._stands(o, limit, rest_c, shots)
                     dose = more * self.share * burning(before, stands, x, y)
                     dose = round(min(dose, PLAN.most_j_cm2), 2)
@@ -305,7 +309,7 @@ POLICIES = dict(
     colour=lambda: Robot(dose="colour"),
     chart=lambda: Robot(dose="chart"),
     chase=lambda: Robot(dose="chase", feel=False),
-    full=lambda: Robot(share=FULL),
+    full=lambda: Robot(share=FULL, quick=1),
     no_feel=lambda: Robot(feel=False),
     no_wait=lambda: Robot(wait=False),
     no_look=lambda: Robot(look=False),
