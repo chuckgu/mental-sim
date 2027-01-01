@@ -747,6 +747,7 @@ class Constants(unittest.TestCase):
                     darkest=darkest,
                     burns=burns,
                     rises_c=rises,
+                    burns_without=first / 1.25,
                 )
             )
         return rows
@@ -764,6 +765,7 @@ class Constants(unittest.TestCase):
             self.assertAlmostEqual(found[key] / value, 1, places=4, msg=key)
         for key in "weak_shot", "weak_shot_elsewhere", "colour", "later_shots":
             self.assertLess(found["sd_percent"][key], 0.01)
+        self.assertEqual(set(found["gain"]), {1.25})
         chart = dict(found["chart"])
         self.assertEqual(list(chart), ["I", "II", "III", "IV", "V"])
         self.assertEqual((chart["I"], chart["V"]), (chart["II"], chart["IV"]))

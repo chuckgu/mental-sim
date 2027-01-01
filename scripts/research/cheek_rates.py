@@ -4,8 +4,8 @@ Measured on sixteen patients who serve for nothing else, as the robots would mee
 One weak shot goes where the skin is plain and one over a nest of vessels. Then the dose
 that burns this nest is looked for: of the first shot, of a second one as soon as the
 laser is ready again, and of a third one after the blood has come back. Coolant comes
-before and after the light. `fit` makes the `Rates` of `cheek_policy` from that. Doses
-are those on the display of the laser.
+before and after the light, and for the first shot also before it alone. `fit` makes the
+`Rates` of `cheek_policy` from that. Doses are those on the display of the laser.
 """
 
 from argparse import ArgumentParser
@@ -74,7 +74,7 @@ class Bench:
         x = np.arange(n) + 0.5 - SIZE_MM / 2
         return each[np.hypot(x - at[0], x[:, None] - at[1]) < policy.EDGE_MM]
 
-    def shots(self, at, doses):
+    def shots(self, at, doses, after=True):
         """One after the other on the same place. Burnt share of the worst square
         millimetre, and how much warmer than at first the warmest was before the last.
         """
@@ -94,17 +94,18 @@ class Bench:
             self.skin.fire(beam, policy.PULSE_MS, spray)
             env._clot(at)
             self.skin.wait(AGAIN_S)
-            self.skin.spray(again, at)
+            if after:
+                self.skin.spray(again, at)
         self.skin.wait(AFTER_S)
         env._look()
         return float(env.burnt.max()), float(warm)
 
-    def limit(self, at, before, guess):
+    def limit(self, at, before, guess, after=True):
         """The dose that burns after these shots, and how warm it was before it."""
         low = high = None  # each a dose and the burnt share that it leaves
         dose = guess
         while not (low and high) or high[0] / low[0] > FINE:
-            burnt, warm = self.shots(at, [*before, dose])
+            burnt, warm = self.shots(at, [*before, dose], after)
             low, high = (
                 (low, (dose, burnt)) if burnt >= BURNT else ((dose, burnt), high)
             )
@@ -131,6 +132,7 @@ def measure(case, device):
         burns.append(round(dose, 3))
         rises.append(round(rise, 2))
         doses.append(policy.RATES.share * dose)
+    alone, _ = bench.limit(at, [], 0.8 * burns[0], after=False)
     return dict(
         at_mm=[round(v, 3) for v in at],
         chart=case.chart,
@@ -141,6 +143,7 @@ def measure(case, device):
         darkest=round(float(darkest), 4),
         burns=burns,
         rises_c=rises,
+        burns_without=round(alone, 3),
     )
 
 
@@ -189,6 +192,8 @@ def fit(rows):
             chart=100 * float(np.std(chart_off)),
             later_shots=100 * float(off.std(ddof=2)),
         ),
+        # How much more the skin stands with coolant after the light as well.
+        gain=[round(r["burns"][0] / r["burns_without"], 3) for r in rows],
         places=len(rows),
     )
 
@@ -213,7 +218,8 @@ def main():
         rows.append(dict(patient=k, **row))
         with args.out.open("a") as f:
             f.write(json.dumps(rows[-1], allow_nan=False) + "\n")
-        said = (f"{b:.1f} at +{t:.0f} C" for b, t in zip(row["burns"], row["rises_c"]))
+        said = [f"{b:.1f} at +{t:.0f} C" for b, t in zip(row["burns"], row["rises_c"])]
+        said.append(f"without coolant after it {row['burns_without']:.1f}")
         seconds = perf_counter() - start
         print(f"{k} {row['chart']}: burns at {', '.join(said)} ({seconds:.0f} s)")
     print(json.dumps(fit(rows), indent=1))
