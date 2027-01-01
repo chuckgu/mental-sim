@@ -1,0 +1,1416 @@
+{
+  "source": {
+    "source": "VerSe 2020 contributors, Liebl et al. (2021), Sekuboyina et al. (2021)",
+    "doi": "https://doi.org/10.1038/s41597-021-01060-0",
+    "authors": "https://github.com/anjany/verse#license",
+    "collection": "https://doi.org/10.1016/j.media.2021.102166",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "adaptation": "Vertebral frame, local resampling, filtering, paired surface projection and geometric measurements.",
+    "geometry": "L4 local planes fitted to VerSe 2020 laminae, normal to the outer face"
+  },
+  "license": "CC BY-SA 4.0",
+  "reference": "laminotomy-laminae-development.json",
+  "tolerance_mm": 0.002,
+  "rows": [
+    {
+      "site": "004-L4-L",
+      "way": "level",
+      "breath_mm": 0.0,
+      "at": 0.13,
+      "reference_mm": 0.277,
+      "depth_mm": 0.2769839789203261,
+      "difference_mm": -1.602107967391131e-05,
+      "area_mm2": 3.1111111111111223
+    },
+    {
+      "site": "004-L4-L",
+      "way": "level",
+      "breath_mm": 1.1,
+      "at": 0.13,
+      "reference_mm": 0.236,
+      "depth_mm": 0.2362072014102048,
+      "difference_mm": 0.00020720141020480476,
+      "area_mm2": 2.777777777777788
+    },
+    {
+      "site": "004-L4-L",
+      "way": "level",
+      "breath_mm": 1.1,
+      "at": 0.63,
+      "reference_mm": 0.277,
+      "depth_mm": 0.2770648146940986,
+      "difference_mm": 6.481469409858054e-05,
+      "area_mm2": 2.6666666666666763
+    },
+    {
+      "site": "004-L4-L",
+      "way": "level",
+      "breath_mm": 1.5,
+      "at": 0.13,
+      "reference_mm": 0.253,
+      "depth_mm": 0.25313277988217164,
+      "difference_mm": 0.00013277988217164083,
+      "area_mm2": 2.888888888888899
+    },
+    {
+      "site": "004-L4-L",
+      "way": "level",
+      "breath_mm": 1.5,
+      "at": 0.63,
+      "reference_mm": 0.273,
+      "depth_mm": 0.2728256734909924,
+      "difference_mm": -0.00017432650900761626,
+      "area_mm2": 2.5555555555555647
+    },
+    {
+      "site": "004-L4-L",
+      "way": "tilted",
+      "breath_mm": 0.0,
+      "at": 0.13,
+      "reference_mm": -0.053,
+      "depth_mm": -0.05268710222396544,
+      "difference_mm": 0.00031289777603455554,
+      "area_mm2": 0.5555555555555576
+    },
+    {
+      "site": "004-L4-L",
+      "way": "tilted",
+      "breath_mm": 1.1,
+      "at": 0.13,
+      "reference_mm": 0.005,
+      "depth_mm": 0.0051608174159381015,
+      "difference_mm": 0.0001608174159381014,
+      "area_mm2": 1.0000000000000036
+    },
+    {
+      "site": "004-L4-L",
+      "way": "tilted",
+      "breath_mm": 1.1,
+      "at": 0.63,
+      "reference_mm": 0.238,
+      "depth_mm": 0.23830626779875308,
+      "difference_mm": 0.0003062677987530904,
+      "area_mm2": 5.333333333333353
+    },
+    {
+      "site": "004-L4-L",
+      "way": "tilted",
+      "breath_mm": 1.5,
+      "at": 0.13,
+      "reference_mm": 0.026,
+      "depth_mm": 0.025723061292855842,
+      "difference_mm": -0.0002769387071441566,
+      "area_mm2": 1.2222222222222265
+    },
+    {
+      "site": "004-L4-L",
+      "way": "tilted",
+      "breath_mm": 1.5,
+      "at": 0.63,
+      "reference_mm": 0.175,
+      "depth_mm": 0.17471137527431813,
+      "difference_mm": -0.00028862472568186304,
+      "area_mm2": 4.555555555555572
+    },
+    {
+      "site": "004-L4-R",
+      "way": "level",
+      "breath_mm": 0.0,
+      "at": 0.13,
+      "reference_mm": 0.3,
+      "depth_mm": 0.2996174957798199,
+      "difference_mm": -0.0003825042201801021,
+      "area_mm2": 3.1111111111111223
+    },
+    {
+      "site": "004-L4-R",
+      "way": "level",
+      "breath_mm": 1.1,
+      "at": 0.13,
+      "reference_mm": 0.249,
+      "depth_mm": 0.24919562507002668,
+      "difference_mm": 0.00019562507002668372,
+      "area_mm2": 2.888888888888899
+    },
+    {
+      "site": "004-L4-R",
+      "way": "level",
+      "breath_mm": 1.1,
+      "at": 0.63,
+      "reference_mm": 0.28,
+      "depth_mm": 0.28028869802663037,
+      "difference_mm": 0.0002886980266303407,
+      "area_mm2": 3.333333333333345
+    },
+    {
+      "site": "004-L4-R",
+      "way": "level",
+      "breath_mm": 1.5,
+      "at": 0.13,
+      "reference_mm": 0.248,
+      "depth_mm": 0.24769033707071886,
+      "difference_mm": -0.00030966292928114036,
+      "area_mm2": 2.888888888888899
+    },
+    {
+      "site": "004-L4-R",
+      "way": "level",
+      "breath_mm": 1.5,
+      "at": 0.63,
+      "reference_mm": 0.761,
+      "depth_mm": 0.7607950832414754,
+      "difference_mm": -0.00020491675852463143,
+      "area_mm2": 9.777777777777812
+    },
+    {
+      "site": "004-L4-R",
+      "way": "tilted",
+      "breath_mm": 0.0,
+      "at": 0.13,
+      "reference_mm": 0.223,
+      "depth_mm": 0.22315501758601508,
+      "difference_mm": 0.0001550175860150771,
+      "area_mm2": 5.6666666666666865
+    },
+    {
+      "site": "004-L4-R",
+      "way": "tilted",
+      "breath_mm": 1.1,
+      "at": 0.13,
+      "reference_mm": 0.322,
+      "depth_mm": 0.3222675556948391,
+      "difference_mm": 0.0002675556948391056,
+      "area_mm2": 6.555555555555579
+    },
+    {
+      "site": "004-L4-R",
+      "way": "tilted",
+      "breath_mm": 1.1,
+      "at": 0.63,
+      "reference_mm": 0.211,
+      "depth_mm": 0.21082339000646177,
+      "difference_mm": -0.00017660999353821816,
+      "area_mm2": 4.7777777777777946
+    },
+    {
+      "site": "004-L4-R",
+      "way": "tilted",
+      "breath_mm": 1.5,
+      "at": 0.13,
+      "reference_mm": 0.36,
+      "depth_mm": 0.3600067235318485,
+      "difference_mm": 6.723531848495945e-06,
+      "area_mm2": 6.888888888888913
+    },
+    {
+      "site": "004-L4-R",
+      "way": "tilted",
+      "breath_mm": 1.5,
+      "at": 0.63,
+      "reference_mm": 0.056,
+      "depth_mm": 0.05559724259093768,
+      "difference_mm": -0.0004027574090623223,
+      "area_mm2": 1.1111111111111152
+    },
+    {
+      "site": "005-L4-L",
+      "way": "level",
+      "breath_mm": 0.0,
+      "at": 0.13,
+      "reference_mm": -0.021,
+      "depth_mm": -0.02066714150730098,
+      "difference_mm": 0.0003328584926990223,
+      "area_mm2": 0.8888888888888921
+    },
+    {
+      "site": "005-L4-L",
+      "way": "level",
+      "breath_mm": 1.1,
+      "at": 0.13,
+      "reference_mm": -0.044,
+      "depth_mm": -0.04420411151624615,
+      "difference_mm": -0.00020411151624614987,
+      "area_mm2": 1.4444444444444495
+    },
+    {
+      "site": "005-L4-L",
+      "way": "level",
+      "breath_mm": 1.1,
+      "at": 0.63,
+      "reference_mm": 0.294,
+      "depth_mm": 0.2942302806472523,
+      "difference_mm": 0.00023028064725233444,
+      "area_mm2": 5.222222222222241
+    },
+    {
+      "site": "005-L4-L",
+      "way": "level",
+      "breath_mm": 1.5,
+      "at": 0.13,
+      "reference_mm": -0.024,
+      "depth_mm": -0.024478152084426608,
+      "difference_mm": -0.0004781520844266071,
+      "area_mm2": 1.4444444444444495
+    },
+    {
+      "site": "005-L4-L",
+      "way": "level",
+      "breath_mm": 1.5,
+      "at": 0.63,
+      "reference_mm": 0.248,
+      "depth_mm": 0.24754889211716824,
+      "difference_mm": -0.0004511078828317583,
+      "area_mm2": 4.444444444444461
+    },
+    {
+      "site": "005-L4-L",
+      "way": "tilted",
+      "breath_mm": 0.0,
+      "at": 0.13,
+      "reference_mm": -0.053,
+      "depth_mm": -0.053408070296368404,
+      "difference_mm": -0.00040807029636840547,
+      "area_mm2": 0.5555555555555576
+    },
+    {
+      "site": "005-L4-L",
+      "way": "tilted",
+      "breath_mm": 1.1,
+      "at": 0.13,
+      "reference_mm": -0.045,
+      "depth_mm": -0.044725488672982205,
+      "difference_mm": 0.0002745113270177929,
+      "area_mm2": 0.5555555555555576
+    },
+    {
+      "site": "005-L4-L",
+      "way": "tilted",
+      "breath_mm": 1.1,
+      "at": 0.63,
+      "reference_mm": 0.186,
+      "depth_mm": 0.18634269065809184,
+      "difference_mm": 0.00034269065809183763,
+      "area_mm2": 5.333333333333353
+    },
+    {
+      "site": "005-L4-L",
+      "way": "tilted",
+      "breath_mm": 1.5,
+      "at": 0.13,
+      "reference_mm": 0.296,
+      "depth_mm": 0.29618226623302446,
+      "difference_mm": 0.0001822662330244751,
+      "area_mm2": 6.66666666666669
+    },
+    {
+      "site": "005-L4-L",
+      "way": "tilted",
+      "breath_mm": 1.5,
+      "at": 0.63,
+      "reference_mm": 0.176,
+      "depth_mm": 0.17638096361022848,
+      "difference_mm": 0.0003809636102284908,
+      "area_mm2": 4.333333333333349
+    },
+    {
+      "site": "005-L4-R",
+      "way": "level",
+      "breath_mm": 0.0,
+      "at": 0.13,
+      "reference_mm": 0.288,
+      "depth_mm": 0.2880192794330996,
+      "difference_mm": 1.92794330995949e-05,
+      "area_mm2": 6.66666666666669
+    },
+    {
+      "site": "005-L4-R",
+      "way": "level",
+      "breath_mm": 1.1,
+      "at": 0.13,
+      "reference_mm": -0.054,
+      "depth_mm": -0.05438231017386075,
+      "difference_mm": -0.000382310173860749,
+      "area_mm2": 1.0000000000000036
+    },
+    {
+      "site": "005-L4-R",
+      "way": "level",
+      "breath_mm": 1.1,
+      "at": 0.63,
+      "reference_mm": 0.36,
+      "depth_mm": 0.35985232326642036,
+      "difference_mm": -0.00014767673357962696,
+      "area_mm2": 5.88888888888891
+    },
+    {
+      "site": "005-L4-R",
+      "way": "level",
+      "breath_mm": 1.5,
+      "at": 0.13,
+      "reference_mm": 0.073,
+      "depth_mm": 0.07318816624357671,
+      "difference_mm": 0.00018816624357671785,
+      "area_mm2": 1.5555555555555611
+    },
+    {
+      "site": "005-L4-R",
+      "way": "level",
+      "breath_mm": 1.5,
+      "at": 0.63,
+      "reference_mm": 0.199,
+      "depth_mm": 0.1987232234948384,
+      "difference_mm": -0.00027677650516161334,
+      "area_mm2": 5.444444444444464
+    },
+    {
+      "site": "005-L4-R",
+      "way": "tilted",
+      "breath_mm": 0.0,
+      "at": 0.13,
+      "reference_mm": -0.029,
+      "depth_mm": -0.028545446906770966,
+      "difference_mm": 0.0004545530932290355,
+      "area_mm2": 2.2222222222222303
+    },
+    {
+      "site": "005-L4-R",
+      "way": "tilted",
+      "breath_mm": 1.1,
+      "at": 0.13,
+      "reference_mm": 0.053,
+      "depth_mm": 0.053390510008472614,
+      "difference_mm": 0.00039051000847261513,
+      "area_mm2": 1.0000000000000036
+    },
+    {
+      "site": "005-L4-R",
+      "way": "tilted",
+      "breath_mm": 1.1,
+      "at": 0.63,
+      "reference_mm": 0.346,
+      "depth_mm": 0.3464364010766299,
+      "difference_mm": 0.0004364010766298998,
+      "area_mm2": 5.777777777777798
+    },
+    {
+      "site": "005-L4-R",
+      "way": "tilted",
+      "breath_mm": 1.5,
+      "at": 0.13,
+      "reference_mm": 0.068,
+      "depth_mm": 0.06778420812465624,
+      "difference_mm": -0.00021579187534376265,
+      "area_mm2": 1.0000000000000036
+    },
+    {
+      "site": "005-L4-R",
+      "way": "tilted",
+      "breath_mm": 1.5,
+      "at": 0.63,
+      "reference_mm": 0.19,
+      "depth_mm": 0.1903987571151755,
+      "difference_mm": 0.0003987571151755076,
+      "area_mm2": 4.7777777777777946
+    },
+    {
+      "site": "008-L4-L",
+      "way": "level",
+      "breath_mm": 0.0,
+      "at": 0.13,
+      "reference_mm": 0.148,
+      "depth_mm": 0.14831254763455393,
+      "difference_mm": 0.00031254763455393353,
+      "area_mm2": 2.000000000000007
+    },
+    {
+      "site": "008-L4-L",
+      "way": "level",
+      "breath_mm": 1.1,
+      "at": 0.13,
+      "reference_mm": 0.174,
+      "depth_mm": 0.17376682991665815,
+      "difference_mm": -0.0002331700833418382,
+      "area_mm2": 2.777777777777788
+    },
+    {
+      "site": "008-L4-L",
+      "way": "level",
+      "breath_mm": 1.1,
+      "at": 0.63,
+      "reference_mm": 0.11,
+      "depth_mm": 0.11034327675899958,
+      "difference_mm": 0.000343276758999575,
+      "area_mm2": 1.8888888888888957
+    },
+    {
+      "site": "008-L4-L",
+      "way": "level",
+      "breath_mm": 1.5,
+      "at": 0.13,
+      "reference_mm": 0.184,
+      "depth_mm": 0.18371484112624037,
+      "difference_mm": -0.0002851588737596278,
+      "area_mm2": 2.888888888888899
+    },
+    {
+      "site": "008-L4-L",
+      "way": "level",
+      "breath_mm": 1.5,
+      "at": 0.63,
+      "reference_mm": 0.088,
+      "depth_mm": 0.08848754877840603,
+      "difference_mm": 0.0004875487784060384,
+      "area_mm2": 1.3333333333333381
+    },
+    {
+      "site": "008-L4-L",
+      "way": "tilted",
+      "breath_mm": 0.0,
+      "at": 0.13,
+      "reference_mm": 0.227,
+      "depth_mm": 0.22685770512414338,
+      "difference_mm": -0.00014229487585662448,
+      "area_mm2": 5.555555555555576
+    },
+    {
+      "site": "008-L4-L",
+      "way": "tilted",
+      "breath_mm": 1.1,
+      "at": 0.13,
+      "reference_mm": 0.295,
+      "depth_mm": 0.295211691290413,
+      "difference_mm": 0.0002116912904130408,
+      "area_mm2": 6.555555555555579
+    },
+    {
+      "site": "008-L4-L",
+      "way": "tilted",
+      "breath_mm": 1.1,
+      "at": 0.63,
+      "reference_mm": 0.197,
+      "depth_mm": 0.1969868580309755,
+      "difference_mm": -1.3141969024521583e-05,
+      "area_mm2": 5.333333333333353
+    },
+    {
+      "site": "008-L4-L",
+      "way": "tilted",
+      "breath_mm": 1.5,
+      "at": 0.13,
+      "reference_mm": -0.063,
+      "depth_mm": -0.06308690846580634,
+      "difference_mm": -8.69084658063346e-05,
+      "area_mm2": 0.44444444444444603
+    },
+    {
+      "site": "008-L4-L",
+      "way": "tilted",
+      "breath_mm": 1.5,
+      "at": 0.63,
+      "reference_mm": -0.081,
+      "depth_mm": -0.0809971809662362,
+      "difference_mm": 2.8190337637984397e-06,
+      "area_mm2": 0.33333333333333454
+    },
+    {
+      "site": "008-L4-R",
+      "way": "level",
+      "breath_mm": 0.0,
+      "at": 0.13,
+      "reference_mm": 0.069,
+      "depth_mm": 0.06920834567477074,
+      "difference_mm": 0.00020834567477073795,
+      "area_mm2": 1.5555555555555611
+    },
+    {
+      "site": "008-L4-R",
+      "way": "level",
+      "breath_mm": 1.1,
+      "at": 0.13,
+      "reference_mm": 0.078,
+      "depth_mm": 0.07781231572082303,
+      "difference_mm": -0.00018768427917696673,
+      "area_mm2": 1.4444444444444495
+    },
+    {
+      "site": "008-L4-R",
+      "way": "level",
+      "breath_mm": 1.1,
+      "at": 0.63,
+      "reference_mm": 0.315,
+      "depth_mm": 0.31490085154741054,
+      "difference_mm": -9.914845258945926e-05,
+      "area_mm2": 6.444444444444468
+    },
+    {
+      "site": "008-L4-R",
+      "way": "level",
+      "breath_mm": 1.5,
+      "at": 0.13,
+      "reference_mm": 0.081,
+      "depth_mm": 0.08114587768791859,
+      "difference_mm": 0.0001458776879185858,
+      "area_mm2": 1.4444444444444495
+    },
+    {
+      "site": "008-L4-R",
+      "way": "level",
+      "breath_mm": 1.5,
+      "at": 0.63,
+      "reference_mm": 0.169,
+      "depth_mm": 0.16891123198495928,
+      "difference_mm": -8.87680150407355e-05,
+      "area_mm2": 2.1111111111111187
+    },
+    {
+      "site": "008-L4-R",
+      "way": "tilted",
+      "breath_mm": 0.0,
+      "at": 0.13,
+      "reference_mm": 0.297,
+      "depth_mm": 0.2969271414337631,
+      "difference_mm": -7.285856623689968e-05,
+      "area_mm2": 6.66666666666669
+    },
+    {
+      "site": "008-L4-R",
+      "way": "tilted",
+      "breath_mm": 1.1,
+      "at": 0.13,
+      "reference_mm": -0.024,
+      "depth_mm": -0.023602457934866816,
+      "difference_mm": 0.0003975420651331843,
+      "area_mm2": 1.0000000000000036
+    },
+    {
+      "site": "008-L4-R",
+      "way": "tilted",
+      "breath_mm": 1.1,
+      "at": 0.63,
+      "reference_mm": 0.242,
+      "depth_mm": 0.24185679550221506,
+      "difference_mm": -0.00014320449778493227,
+      "area_mm2": 5.444444444444464
+    },
+    {
+      "site": "008-L4-R",
+      "way": "tilted",
+      "breath_mm": 1.5,
+      "at": 0.13,
+      "reference_mm": -0.026,
+      "depth_mm": -0.02551838288582653,
+      "difference_mm": 0.00048161711417346945,
+      "area_mm2": 1.0000000000000036
+    },
+    {
+      "site": "008-L4-R",
+      "way": "tilted",
+      "breath_mm": 1.5,
+      "at": 0.63,
+      "reference_mm": 0.257,
+      "depth_mm": 0.2571408010587839,
+      "difference_mm": 0.00014080105878389038,
+      "area_mm2": 5.88888888888891
+    },
+    {
+      "site": "031-L4-L",
+      "way": "level",
+      "breath_mm": 0.0,
+      "at": 0.13,
+      "reference_mm": 0.334,
+      "depth_mm": 0.33360934880941295,
+      "difference_mm": -0.00039065119058706577,
+      "area_mm2": 3.1111111111111223
+    },
+    {
+      "site": "031-L4-L",
+      "way": "level",
+      "breath_mm": 1.1,
+      "at": 0.13,
+      "reference_mm": 0.369,
+      "depth_mm": 0.3692661744198271,
+      "difference_mm": 0.0002661744198271254,
+      "area_mm2": 3.8888888888889026
+    },
+    {
+      "site": "031-L4-L",
+      "way": "level",
+      "breath_mm": 1.1,
+      "at": 0.63,
+      "reference_mm": 0.575,
+      "depth_mm": 0.5751931131584311,
+      "difference_mm": 0.0001931131584311796,
+      "area_mm2": 5.88888888888891
+    },
+    {
+      "site": "031-L4-L",
+      "way": "level",
+      "breath_mm": 1.5,
+      "at": 0.13,
+      "reference_mm": 0.322,
+      "depth_mm": 0.32156825110360243,
+      "difference_mm": -0.00043174889639757685,
+      "area_mm2": 3.8888888888889026
+    },
+    {
+      "site": "031-L4-L",
+      "way": "level",
+      "breath_mm": 1.5,
+      "at": 0.63,
+      "reference_mm": 0.219,
+      "depth_mm": 0.21937485772582965,
+      "difference_mm": 0.0003748577258296526,
+      "area_mm2": 3.222222222222234
+    },
+    {
+      "site": "031-L4-L",
+      "way": "tilted",
+      "breath_mm": 0.0,
+      "at": 0.13,
+      "reference_mm": -0.042,
+      "depth_mm": -0.04165095672771857,
+      "difference_mm": 0.0003490432722814338,
+      "area_mm2": 0.5555555555555576
+    },
+    {
+      "site": "031-L4-L",
+      "way": "tilted",
+      "breath_mm": 1.1,
+      "at": 0.13,
+      "reference_mm": 0.262,
+      "depth_mm": 0.2622820406083517,
+      "difference_mm": 0.00028204060835168576,
+      "area_mm2": 6.333333333333356
+    },
+    {
+      "site": "031-L4-L",
+      "way": "tilted",
+      "breath_mm": 1.1,
+      "at": 0.63,
+      "reference_mm": 0.261,
+      "depth_mm": 0.2607971022638682,
+      "difference_mm": -0.00020289773613180184,
+      "area_mm2": 4.222222222222237
+    },
+    {
+      "site": "031-L4-L",
+      "way": "tilted",
+      "breath_mm": 1.5,
+      "at": 0.13,
+      "reference_mm": 0.319,
+      "depth_mm": 0.3187019980162584,
+      "difference_mm": -0.0002980019837415804,
+      "area_mm2": 6.333333333333356
+    },
+    {
+      "site": "031-L4-L",
+      "way": "tilted",
+      "breath_mm": 1.5,
+      "at": 0.63,
+      "reference_mm": 0.231,
+      "depth_mm": 0.23149669820691576,
+      "difference_mm": 0.0004966982069157522,
+      "area_mm2": 3.8888888888889026
+    },
+    {
+      "site": "031-L4-R",
+      "way": "level",
+      "breath_mm": 0.0,
+      "at": 0.13,
+      "reference_mm": 0.371,
+      "depth_mm": 0.3709381561045091,
+      "difference_mm": -6.184389549090952e-05,
+      "area_mm2": 5.777777777777798
+    },
+    {
+      "site": "031-L4-R",
+      "way": "level",
+      "breath_mm": 1.1,
+      "at": 0.13,
+      "reference_mm": 0.072,
+      "depth_mm": 0.07215788806757262,
+      "difference_mm": 0.00015788806757262297,
+      "area_mm2": 1.3333333333333381
+    },
+    {
+      "site": "031-L4-R",
+      "way": "level",
+      "breath_mm": 1.1,
+      "at": 0.63,
+      "reference_mm": 0.369,
+      "depth_mm": 0.369048463878761,
+      "difference_mm": 4.8463878761006995e-05,
+      "area_mm2": 4.222222222222237
+    },
+    {
+      "site": "031-L4-R",
+      "way": "level",
+      "breath_mm": 1.5,
+      "at": 0.13,
+      "reference_mm": 0.073,
+      "depth_mm": 0.07264886052425146,
+      "difference_mm": -0.0003511394757485381,
+      "area_mm2": 1.8888888888888957
+    },
+    {
+      "site": "031-L4-R",
+      "way": "level",
+      "breath_mm": 1.5,
+      "at": 0.63,
+      "reference_mm": 0.024,
+      "depth_mm": 0.024207660308211754,
+      "difference_mm": 0.00020766030821175313,
+      "area_mm2": 0.6666666666666691
+    },
+    {
+      "site": "031-L4-R",
+      "way": "tilted",
+      "breath_mm": 0.0,
+      "at": 0.13,
+      "reference_mm": -0.082,
+      "depth_mm": -0.08154508796562832,
+      "difference_mm": 0.0004549120343716878,
+      "area_mm2": 0.5555555555555576
+    },
+    {
+      "site": "031-L4-R",
+      "way": "tilted",
+      "breath_mm": 1.1,
+      "at": 0.13,
+      "reference_mm": 0.034,
+      "depth_mm": 0.03443786602469201,
+      "difference_mm": 0.0004378660246920074,
+      "area_mm2": 1.1111111111111152
+    },
+    {
+      "site": "031-L4-R",
+      "way": "tilted",
+      "breath_mm": 1.1,
+      "at": 0.63,
+      "reference_mm": 0.309,
+      "depth_mm": 0.30938950239192264,
+      "difference_mm": 0.000389502391922647,
+      "area_mm2": 5.333333333333353
+    },
+    {
+      "site": "031-L4-R",
+      "way": "tilted",
+      "breath_mm": 1.5,
+      "at": 0.13,
+      "reference_mm": 0.072,
+      "depth_mm": 0.072486829015729,
+      "difference_mm": 0.0004868290157290095,
+      "area_mm2": 1.2222222222222265
+    },
+    {
+      "site": "031-L4-R",
+      "way": "tilted",
+      "breath_mm": 1.5,
+      "at": 0.63,
+      "reference_mm": 0.168,
+      "depth_mm": 0.16781037876246208,
+      "difference_mm": -0.0001896212375379347,
+      "area_mm2": 4.333333333333349
+    },
+    {
+      "site": "033-L4-L",
+      "way": "level",
+      "breath_mm": 0.0,
+      "at": 0.13,
+      "reference_mm": 0.279,
+      "depth_mm": 0.278660431481645,
+      "difference_mm": -0.0003395685183550379,
+      "area_mm2": 6.333333333333356
+    },
+    {
+      "site": "033-L4-L",
+      "way": "level",
+      "breath_mm": 1.1,
+      "at": 0.13,
+      "reference_mm": 0.115,
+      "depth_mm": 0.11504587583074466,
+      "difference_mm": 4.58758307446544e-05,
+      "area_mm2": 1.1111111111111152
+    },
+    {
+      "site": "033-L4-L",
+      "way": "level",
+      "breath_mm": 1.1,
+      "at": 0.63,
+      "reference_mm": 0.251,
+      "depth_mm": 0.2509112794287849,
+      "difference_mm": -8.872057121511734e-05,
+      "area_mm2": 4.888888888888906
+    },
+    {
+      "site": "033-L4-L",
+      "way": "level",
+      "breath_mm": 1.5,
+      "at": 0.13,
+      "reference_mm": 0.133,
+      "depth_mm": 0.13296591046623396,
+      "difference_mm": -3.408953376604629e-05,
+      "area_mm2": 1.1111111111111152
+    },
+    {
+      "site": "033-L4-L",
+      "way": "level",
+      "breath_mm": 1.5,
+      "at": 0.63,
+      "reference_mm": 0.239,
+      "depth_mm": 0.23892706532284924,
+      "difference_mm": -7.293467715074886e-05,
+      "area_mm2": 4.222222222222237
+    },
+    {
+      "site": "033-L4-L",
+      "way": "tilted",
+      "breath_mm": 0.0,
+      "at": 0.13,
+      "reference_mm": 0.299,
+      "depth_mm": 0.2993413008211454,
+      "difference_mm": 0.00034130082114541826,
+      "area_mm2": 6.2222222222222445
+    },
+    {
+      "site": "033-L4-L",
+      "way": "tilted",
+      "breath_mm": 1.1,
+      "at": 0.13,
+      "reference_mm": -0.004,
+      "depth_mm": -0.0035951905209814505,
+      "difference_mm": 0.00040480947901854955,
+      "area_mm2": 1.0000000000000036
+    },
+    {
+      "site": "033-L4-L",
+      "way": "tilted",
+      "breath_mm": 1.1,
+      "at": 0.63,
+      "reference_mm": 0.186,
+      "depth_mm": 0.18637048008084056,
+      "difference_mm": 0.00037048008084056283,
+      "area_mm2": 4.333333333333349
+    },
+    {
+      "site": "033-L4-L",
+      "way": "tilted",
+      "breath_mm": 1.5,
+      "at": 0.13,
+      "reference_mm": 0.014,
+      "depth_mm": 0.01364574777476113,
+      "difference_mm": -0.0003542522252388703,
+      "area_mm2": 1.0000000000000036
+    },
+    {
+      "site": "033-L4-L",
+      "way": "tilted",
+      "breath_mm": 1.5,
+      "at": 0.63,
+      "reference_mm": 0.187,
+      "depth_mm": 0.1872233262708991,
+      "difference_mm": 0.00022332627089910462,
+      "area_mm2": 3.8888888888889026
+    },
+    {
+      "site": "033-L4-R",
+      "way": "level",
+      "breath_mm": 0.0,
+      "at": 0.13,
+      "reference_mm": 0.314,
+      "depth_mm": 0.31357717128569673,
+      "difference_mm": -0.0004228287143032694,
+      "area_mm2": 5.6666666666666865
+    },
+    {
+      "site": "033-L4-R",
+      "way": "level",
+      "breath_mm": 1.1,
+      "at": 0.13,
+      "reference_mm": -0.004,
+      "depth_mm": -0.004031871553275668,
+      "difference_mm": -3.1871553275667625e-05,
+      "area_mm2": 0.22222222222222301
+    },
+    {
+      "site": "033-L4-R",
+      "way": "level",
+      "breath_mm": 1.1,
+      "at": 0.63,
+      "reference_mm": 0.245,
+      "depth_mm": 0.2452810607893965,
+      "difference_mm": 0.00028106078939649226,
+      "area_mm2": 5.000000000000018
+    },
+    {
+      "site": "033-L4-R",
+      "way": "level",
+      "breath_mm": 1.5,
+      "at": 0.13,
+      "reference_mm": -0.011,
+      "depth_mm": -0.010679792237915375,
+      "difference_mm": 0.000320207762084624,
+      "area_mm2": 0.6666666666666691
+    },
+    {
+      "site": "033-L4-R",
+      "way": "level",
+      "breath_mm": 1.5,
+      "at": 0.63,
+      "reference_mm": 0.233,
+      "depth_mm": 0.2331120531919093,
+      "difference_mm": 0.00011205319190929486,
+      "area_mm2": 4.7777777777777946
+    },
+    {
+      "site": "033-L4-R",
+      "way": "tilted",
+      "breath_mm": 0.0,
+      "at": 0.13,
+      "reference_mm": 0.198,
+      "depth_mm": 0.197849004596081,
+      "difference_mm": -0.00015099540391899646,
+      "area_mm2": 5.444444444444464
+    },
+    {
+      "site": "033-L4-R",
+      "way": "tilted",
+      "breath_mm": 1.1,
+      "at": 0.13,
+      "reference_mm": -0.046,
+      "depth_mm": -0.04552476083992785,
+      "difference_mm": 0.0004752391600721523,
+      "area_mm2": 1.0000000000000036
+    },
+    {
+      "site": "033-L4-R",
+      "way": "tilted",
+      "breath_mm": 1.1,
+      "at": 0.63,
+      "reference_mm": 0.181,
+      "depth_mm": 0.18106158685870666,
+      "difference_mm": 6.15868587066637e-05,
+      "area_mm2": 4.666666666666683
+    },
+    {
+      "site": "033-L4-R",
+      "way": "tilted",
+      "breath_mm": 1.5,
+      "at": 0.13,
+      "reference_mm": -0.052,
+      "depth_mm": -0.05229548443000587,
+      "difference_mm": -0.0002954844300058698,
+      "area_mm2": 0.44444444444444603
+    },
+    {
+      "site": "033-L4-R",
+      "way": "tilted",
+      "breath_mm": 1.5,
+      "at": 0.63,
+      "reference_mm": 0.176,
+      "depth_mm": 0.17595341541076648,
+      "difference_mm": -4.65845892335115e-05,
+      "area_mm2": 4.666666666666683
+    },
+    {
+      "site": "034-L4-L",
+      "way": "level",
+      "breath_mm": 0.0,
+      "at": 0.13,
+      "reference_mm": 0.368,
+      "depth_mm": 0.36770626968619124,
+      "difference_mm": -0.0002937303138087488,
+      "area_mm2": 3.66666666666668
+    },
+    {
+      "site": "034-L4-L",
+      "way": "level",
+      "breath_mm": 1.1,
+      "at": 0.13,
+      "reference_mm": 0.404,
+      "depth_mm": 0.4044034916668884,
+      "difference_mm": 0.0004034916668883559,
+      "area_mm2": 3.5555555555555682
+    },
+    {
+      "site": "034-L4-L",
+      "way": "level",
+      "breath_mm": 1.1,
+      "at": 0.63,
+      "reference_mm": 0.987,
+      "depth_mm": 0.9871565036782441,
+      "difference_mm": 0.00015650367824415756,
+      "area_mm2": 9.444444444444478
+    },
+    {
+      "site": "034-L4-L",
+      "way": "level",
+      "breath_mm": 1.5,
+      "at": 0.13,
+      "reference_mm": 0.44,
+      "depth_mm": 0.4396873407035389,
+      "difference_mm": -0.00031265929646112633,
+      "area_mm2": 3.8888888888889026
+    },
+    {
+      "site": "034-L4-L",
+      "way": "level",
+      "breath_mm": 1.5,
+      "at": 0.63,
+      "reference_mm": 0.644,
+      "depth_mm": 0.6439276296136636,
+      "difference_mm": -7.23703863364511e-05,
+      "area_mm2": 5.88888888888891
+    },
+    {
+      "site": "034-L4-L",
+      "way": "tilted",
+      "breath_mm": 0.0,
+      "at": 0.13,
+      "reference_mm": 0.26,
+      "depth_mm": 0.259621572682748,
+      "difference_mm": -0.00037842731725201695,
+      "area_mm2": 5.555555555555576
+    },
+    {
+      "site": "034-L4-L",
+      "way": "tilted",
+      "breath_mm": 1.1,
+      "at": 0.13,
+      "reference_mm": 0.242,
+      "depth_mm": 0.24240339557542123,
+      "difference_mm": 0.00040339557542123927,
+      "area_mm2": 5.88888888888891
+    },
+    {
+      "site": "034-L4-L",
+      "way": "tilted",
+      "breath_mm": 1.1,
+      "at": 0.63,
+      "reference_mm": 0.253,
+      "depth_mm": 0.2533444497238304,
+      "difference_mm": 0.00034444972383040895,
+      "area_mm2": 5.111111111111129
+    },
+    {
+      "site": "034-L4-L",
+      "way": "tilted",
+      "breath_mm": 1.5,
+      "at": 0.13,
+      "reference_mm": 0.282,
+      "depth_mm": 0.28194222940648705,
+      "difference_mm": -5.777059351291802e-05,
+      "area_mm2": 6.333333333333356
+    },
+    {
+      "site": "034-L4-L",
+      "way": "tilted",
+      "breath_mm": 1.5,
+      "at": 0.63,
+      "reference_mm": 0.254,
+      "depth_mm": 0.25428970705910947,
+      "difference_mm": 0.0002897070591094675,
+      "area_mm2": 5.111111111111129
+    },
+    {
+      "site": "034-L4-R",
+      "way": "level",
+      "breath_mm": 0.0,
+      "at": 0.13,
+      "reference_mm": 0.151,
+      "depth_mm": 0.15062721111899302,
+      "difference_mm": -0.0003727888810069746,
+      "area_mm2": 2.000000000000007
+    },
+    {
+      "site": "034-L4-R",
+      "way": "level",
+      "breath_mm": 1.1,
+      "at": 0.13,
+      "reference_mm": 0.098,
+      "depth_mm": 0.09798664778539523,
+      "difference_mm": -1.335221460477265e-05,
+      "area_mm2": 1.2222222222222265
+    },
+    {
+      "site": "034-L4-R",
+      "way": "level",
+      "breath_mm": 1.1,
+      "at": 0.63,
+      "reference_mm": 0.504,
+      "depth_mm": 0.5041479268905147,
+      "difference_mm": 0.00014792689051468244,
+      "area_mm2": 6.444444444444468
+    },
+    {
+      "site": "034-L4-R",
+      "way": "level",
+      "breath_mm": 1.5,
+      "at": 0.13,
+      "reference_mm": 0.122,
+      "depth_mm": 0.12177835555612093,
+      "difference_mm": -0.00022164444387906546,
+      "area_mm2": 1.4444444444444495
+    },
+    {
+      "site": "034-L4-R",
+      "way": "level",
+      "breath_mm": 1.5,
+      "at": 0.63,
+      "reference_mm": 0.348,
+      "depth_mm": 0.34764110400030246,
+      "difference_mm": -0.0003588959996975172,
+      "area_mm2": 4.888888888888906
+    },
+    {
+      "site": "034-L4-R",
+      "way": "tilted",
+      "breath_mm": 0.0,
+      "at": 0.13,
+      "reference_mm": -0.081,
+      "depth_mm": -0.08060435479361372,
+      "difference_mm": 0.0003956452063862831,
+      "area_mm2": 0.5555555555555576
+    },
+    {
+      "site": "034-L4-R",
+      "way": "tilted",
+      "breath_mm": 1.1,
+      "at": 0.13,
+      "reference_mm": 0.36,
+      "depth_mm": 0.36035780798947004,
+      "difference_mm": 0.0003578079894700492,
+      "area_mm2": 6.888888888888913
+    },
+    {
+      "site": "034-L4-R",
+      "way": "tilted",
+      "breath_mm": 1.1,
+      "at": 0.63,
+      "reference_mm": 0.241,
+      "depth_mm": 0.24116982092652917,
+      "difference_mm": 0.0001698209265291739,
+      "area_mm2": 5.6666666666666865
+    },
+    {
+      "site": "034-L4-R",
+      "way": "tilted",
+      "breath_mm": 1.5,
+      "at": 0.13,
+      "reference_mm": 0.329,
+      "depth_mm": 0.3287518753932006,
+      "difference_mm": -0.00024812460679940473,
+      "area_mm2": 6.2222222222222445
+    },
+    {
+      "site": "034-L4-R",
+      "way": "tilted",
+      "breath_mm": 1.5,
+      "at": 0.63,
+      "reference_mm": 0.212,
+      "depth_mm": 0.212105319227049,
+      "difference_mm": 0.00010531922704901109,
+      "area_mm2": 5.111111111111129
+    },
+    {
+      "site": "056-L4-L",
+      "way": "level",
+      "breath_mm": 0.0,
+      "at": 0.13,
+      "reference_mm": 0.129,
+      "depth_mm": 0.12898217046485305,
+      "difference_mm": -1.7829535146951514e-05,
+      "area_mm2": 2.000000000000007
+    },
+    {
+      "site": "056-L4-L",
+      "way": "level",
+      "breath_mm": 1.1,
+      "at": 0.13,
+      "reference_mm": 0.107,
+      "depth_mm": 0.1074024810079588,
+      "difference_mm": 0.0004024810079587965,
+      "area_mm2": 1.0000000000000036
+    },
+    {
+      "site": "056-L4-L",
+      "way": "level",
+      "breath_mm": 1.1,
+      "at": 0.63,
+      "reference_mm": 0.414,
+      "depth_mm": 0.4137405506032166,
+      "difference_mm": -0.0002594493967834066,
+      "area_mm2": 5.555555555555576
+    },
+    {
+      "site": "056-L4-L",
+      "way": "level",
+      "breath_mm": 1.5,
+      "at": 0.13,
+      "reference_mm": 0.114,
+      "depth_mm": 0.11418258755382693,
+      "difference_mm": 0.0001825875538269267,
+      "area_mm2": 1.2222222222222265
+    },
+    {
+      "site": "056-L4-L",
+      "way": "level",
+      "breath_mm": 1.5,
+      "at": 0.63,
+      "reference_mm": 0.452,
+      "depth_mm": 0.4524918235408779,
+      "difference_mm": 0.0004918235408779004,
+      "area_mm2": 6.111111111111133
+    },
+    {
+      "site": "056-L4-L",
+      "way": "tilted",
+      "breath_mm": 0.0,
+      "at": 0.13,
+      "reference_mm": 0.244,
+      "depth_mm": 0.24364466992241196,
+      "difference_mm": -0.00035533007758803414,
+      "area_mm2": 5.222222222222241
+    },
+    {
+      "site": "056-L4-L",
+      "way": "tilted",
+      "breath_mm": 1.1,
+      "at": 0.13,
+      "reference_mm": 0.208,
+      "depth_mm": 0.20768282997427745,
+      "difference_mm": -0.0003171700257225407,
+      "area_mm2": 5.333333333333353
+    },
+    {
+      "site": "056-L4-L",
+      "way": "tilted",
+      "breath_mm": 1.1,
+      "at": 0.63,
+      "reference_mm": 0.127,
+      "depth_mm": 0.1273764259576491,
+      "difference_mm": 0.0003764259576490847,
+      "area_mm2": 4.555555555555572
+    },
+    {
+      "site": "056-L4-L",
+      "way": "tilted",
+      "breath_mm": 1.5,
+      "at": 0.13,
+      "reference_mm": 0.255,
+      "depth_mm": 0.2548502392828129,
+      "difference_mm": -0.00014976071718708628,
+      "area_mm2": 5.333333333333353
+    },
+    {
+      "site": "056-L4-L",
+      "way": "tilted",
+      "breath_mm": 1.5,
+      "at": 0.63,
+      "reference_mm": 0.191,
+      "depth_mm": 0.19063718323084222,
+      "difference_mm": -0.00036281676915778105,
+      "area_mm2": 5.777777777777798
+    },
+    {
+      "site": "056-L4-R",
+      "way": "level",
+      "breath_mm": 0.0,
+      "at": 0.13,
+      "reference_mm": 0.127,
+      "depth_mm": 0.1270777419757283,
+      "difference_mm": 7.7741975728296e-05,
+      "area_mm2": 1.8888888888888957
+    },
+    {
+      "site": "056-L4-R",
+      "way": "level",
+      "breath_mm": 1.1,
+      "at": 0.13,
+      "reference_mm": 0.187,
+      "depth_mm": 0.18715890499360688,
+      "difference_mm": 0.0001589049936068787,
+      "area_mm2": 2.1111111111111187
+    },
+    {
+      "site": "056-L4-R",
+      "way": "level",
+      "breath_mm": 1.1,
+      "at": 0.63,
+      "reference_mm": 0.382,
+      "depth_mm": 0.38163070818253564,
+      "difference_mm": -0.0003692918174643678,
+      "area_mm2": 5.000000000000018
+    },
+    {
+      "site": "056-L4-R",
+      "way": "level",
+      "breath_mm": 1.5,
+      "at": 0.13,
+      "reference_mm": 0.113,
+      "depth_mm": 0.11309779076730875,
+      "difference_mm": 9.77907673087447e-05,
+      "area_mm2": 1.8888888888888957
+    },
+    {
+      "site": "056-L4-R",
+      "way": "level",
+      "breath_mm": 1.5,
+      "at": 0.63,
+      "reference_mm": 0.366,
+      "depth_mm": 0.36551029643425315,
+      "difference_mm": -0.0004897035657468463,
+      "area_mm2": 4.888888888888906
+    },
+    {
+      "site": "056-L4-R",
+      "way": "tilted",
+      "breath_mm": 0.0,
+      "at": 0.13,
+      "reference_mm": 0.237,
+      "depth_mm": 0.23663825372850722,
+      "difference_mm": -0.00036174627149276883,
+      "area_mm2": 5.222222222222241
+    },
+    {
+      "site": "056-L4-R",
+      "way": "tilted",
+      "breath_mm": 1.1,
+      "at": 0.13,
+      "reference_mm": 0.252,
+      "depth_mm": 0.25168332953805317,
+      "difference_mm": -0.000316670461946833,
+      "area_mm2": 6.111111111111133
+    },
+    {
+      "site": "056-L4-R",
+      "way": "tilted",
+      "breath_mm": 1.1,
+      "at": 0.63,
+      "reference_mm": 0.197,
+      "depth_mm": 0.19699591643618808,
+      "difference_mm": -4.083563811929647e-06,
+      "area_mm2": 4.444444444444461
+    },
+    {
+      "site": "056-L4-R",
+      "way": "tilted",
+      "breath_mm": 1.5,
+      "at": 0.13,
+      "reference_mm": 0.297,
+      "depth_mm": 0.29720538488981374,
+      "difference_mm": 0.00020538488981375336,
+      "area_mm2": 6.2222222222222445
+    },
+    {
+      "site": "056-L4-R",
+      "way": "tilted",
+      "breath_mm": 1.5,
+      "at": 0.63,
+      "reference_mm": 0.165,
+      "depth_mm": 0.1651618750495092,
+      "difference_mm": 0.0001618750495091803,
+      "area_mm2": 4.222222222222237
+    }
+  ]
+}

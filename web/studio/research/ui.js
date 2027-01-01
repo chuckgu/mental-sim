@@ -13,6 +13,9 @@ export const btn = (id, name, label, cls = "", extra = "") =>
   `<button type="button" id="${id}" class="${cls}" ${extra}>${name ? icon(name) : ""}<span>${html(label)}</span></button>`;
 export const tool = (id, name, label, cls = "") =>
   `<button type="button" id="${id}" class="square ${cls}" aria-label="${html(label)}" title="${html(label)}">${icon(name)}</button>`;
+// The platform around every bench. The mark leads back to the body on the first page.
+export const brand = (name, of = "") =>
+  `<a class="brand row" href="/" aria-label="${of ? "Mental Sim" : html(name)}"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M1 5h10.5a9.4 9.4 0 1 0 17 0H31v26H1Z"/><circle cx="20" cy="9" r="6"/></svg><span>${of ? `<small>${html(of)}</small>` : ""}${name}</span></a>`;
 export const fmt = (x, n = 2) => (x == null || !Number.isFinite(+x) ? "—" : Number(x).toFixed(n));
 export const val = (r, key) => fmt(r[key], metrics[key]?.[2] ?? 2);
 export const unit = (key) => metrics[key]?.[1] || "";
@@ -115,7 +118,7 @@ export function toast(message) {
 }
 export function warn(error, retry = null) {
   if (error?.name === "AbortError") return;
-  const node = $("dialog").open ? $("modalError") : $("problem");
+  const node = $("dialog")?.open ? $("modalError") : $("problem"); // not every page has dialogs
   if (!node) return;
   node.hidden = false;
   node.innerHTML = `${icon("circle-alert")}<span>${html(error?.message || error)}</span>${retry ? btn("retry", "refresh-cw", L("재시도", "Retry"), "small") : ""}${tool("dismiss", "x", L("닫기", "Dismiss"))}`;

@@ -1,0 +1,1929 @@
+{
+  "task": "l4-laminotomy/4-dry",
+  "draw": "drillbench-train/1",
+  "patients": 24,
+  "patient_key": "8616cf3d592fcae85c7fa496709dceadda1d02fb20459de113bdf96df4372f17",
+  "code": "8b6ec90ee6e6b5bca69f5a339a8f9fe1c60aee11f32e91098e315eca8baed88d",
+  "protocol_sha256": "fc0db6e915eb099c979bf0fe9cbcf0bea0cfdf48b0b56050ad265e8a514fdfc9",
+  "settings": [
+    {
+      "step_mm": 0.3,
+      "ratio": 0.91
+    },
+    {
+      "step_mm": 0.2,
+      "ratio": 0.8
+    },
+    {
+      "step_mm": 0.2,
+      "ratio": 0.91
+    },
+    {
+      "step_mm": 0.3,
+      "ratio": 0.8
+    },
+    {
+      "step_mm": 0.4,
+      "ratio": 0.8
+    },
+    {
+      "step_mm": 0.4,
+      "ratio": 0.91
+    }
+  ],
+  "selected": 3,
+  "counts": [
+    {
+      "success": 24,
+      "harm": 0,
+      "charged_s": 924.8
+    },
+    {
+      "success": 24,
+      "harm": 0,
+      "charged_s": 989.0
+    },
+    {
+      "success": 24,
+      "harm": 0,
+      "charged_s": 1002.1
+    },
+    {
+      "success": 24,
+      "harm": 0,
+      "charged_s": 916.8
+    },
+    {
+      "success": 20,
+      "harm": 4,
+      "charged_s": 1246.1
+    },
+    {
+      "success": 21,
+      "harm": 3,
+      "charged_s": 1172.2
+    }
+  ],
+  "episodes": [
+    {
+      "case": "d01.4",
+      "index": 0,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 46.3,
+      "opened_mm2": 13.33333333333338,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d01.4",
+      "index": 1,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 46.4,
+      "opened_mm2": 11.555555555555596,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d01.4",
+      "index": 2,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 46.4,
+      "opened_mm2": 11.555555555555596,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d01.4",
+      "index": 3,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 46.3,
+      "opened_mm2": 13.33333333333338,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d01.4",
+      "index": 4,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 45.699999999999996,
+      "opened_mm2": 12.444444444444489,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d01.4",
+      "index": 5,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 45.699999999999996,
+      "opened_mm2": 12.444444444444489,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d02.4",
+      "index": 0,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 27.4,
+      "opened_mm2": 0.22222222222222301,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d02.4",
+      "index": 1,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 32.1,
+      "opened_mm2": 0.33333333333333454,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d02.4",
+      "index": 2,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 32.1,
+      "opened_mm2": 0.33333333333333454,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d02.4",
+      "index": 3,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 27.4,
+      "opened_mm2": 0.22222222222222301,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d02.4",
+      "index": 4,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 28.0,
+      "opened_mm2": 0.6666666666666691,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d02.4",
+      "index": 5,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 28.0,
+      "opened_mm2": 0.6666666666666691,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d03.4",
+      "index": 0,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 32.5,
+      "opened_mm2": 5.444444444444464,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d03.4",
+      "index": 1,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 31.099999999999998,
+      "opened_mm2": 0.0,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d03.4",
+      "index": 2,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 31.099999999999998,
+      "opened_mm2": 0.0,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d03.4",
+      "index": 3,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 34.3,
+      "opened_mm2": 10.000000000000036,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d03.4",
+      "index": 4,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 32.1,
+      "opened_mm2": 9.888888888888925,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d03.4",
+      "index": 5,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 32.1,
+      "opened_mm2": 9.888888888888925,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d04.4",
+      "index": 0,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 25.5,
+      "opened_mm2": 0.44444444444444603,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d04.4",
+      "index": 1,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 25.4,
+      "opened_mm2": 0.11111111111111151,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d04.4",
+      "index": 2,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 25.4,
+      "opened_mm2": 0.11111111111111151,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d04.4",
+      "index": 3,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 25.5,
+      "opened_mm2": 0.44444444444444603,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d04.4",
+      "index": 4,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 24.0,
+      "opened_mm2": 0.6666666666666691,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d04.4",
+      "index": 5,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 24.0,
+      "opened_mm2": 0.6666666666666691,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d05.4",
+      "index": 0,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 39.199999999999996,
+      "opened_mm2": 5.6666666666666865,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d05.4",
+      "index": 1,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 40.4,
+      "opened_mm2": 2.5555555555555647,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d05.4",
+      "index": 2,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 39.199999999999996,
+      "opened_mm2": 0.0,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d05.4",
+      "index": 3,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 39.199999999999996,
+      "opened_mm2": 5.6666666666666865,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d05.4",
+      "index": 4,
+      "success": false,
+      "harm": true,
+      "verdict": "tissue_contact",
+      "time_s": 33.65599999999517,
+      "opened_mm2": 6.777777777777802,
+      "report": null
+    },
+    {
+      "case": "d05.4",
+      "index": 5,
+      "success": false,
+      "harm": true,
+      "verdict": "tissue_contact",
+      "time_s": 33.65599999999517,
+      "opened_mm2": 6.777777777777802,
+      "report": null
+    },
+    {
+      "case": "d06.4",
+      "index": 0,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 37.3,
+      "opened_mm2": 13.555555555555603,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d06.4",
+      "index": 1,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 39.4,
+      "opened_mm2": 13.444444444444493,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d06.4",
+      "index": 2,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 39.4,
+      "opened_mm2": 13.444444444444493,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d06.4",
+      "index": 3,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 39.8,
+      "opened_mm2": 14.66666666666672,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d06.4",
+      "index": 4,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 36.6,
+      "opened_mm2": 14.444444444444496,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d06.4",
+      "index": 5,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 36.6,
+      "opened_mm2": 14.444444444444496,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d07.4",
+      "index": 0,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 42.8,
+      "opened_mm2": 13.000000000000046,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d07.4",
+      "index": 1,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 45.8,
+      "opened_mm2": 11.77777777777782,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d07.4",
+      "index": 2,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 53.8,
+      "opened_mm2": 10.666666666666705,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d07.4",
+      "index": 3,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 42.8,
+      "opened_mm2": 13.000000000000046,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d07.4",
+      "index": 4,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 40.4,
+      "opened_mm2": 13.22222222222227,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d07.4",
+      "index": 5,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 45.699999999999996,
+      "opened_mm2": 12.5555555555556,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d08.4",
+      "index": 0,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 47.1,
+      "opened_mm2": 13.22222222222227,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d08.4",
+      "index": 1,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 48.5,
+      "opened_mm2": 12.666666666666712,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d08.4",
+      "index": 2,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 48.5,
+      "opened_mm2": 12.666666666666712,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d08.4",
+      "index": 3,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 47.1,
+      "opened_mm2": 13.22222222222227,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d08.4",
+      "index": 4,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 44.4,
+      "opened_mm2": 12.888888888888935,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d08.4",
+      "index": 5,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 44.4,
+      "opened_mm2": 12.888888888888935,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d09.4",
+      "index": 0,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 37.3,
+      "opened_mm2": 0.0,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d09.4",
+      "index": 1,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 38.4,
+      "opened_mm2": 0.8888888888888921,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d09.4",
+      "index": 2,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 45.0,
+      "opened_mm2": 0.0,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d09.4",
+      "index": 3,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 31.799999999999997,
+      "opened_mm2": 1.3333333333333381,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d09.4",
+      "index": 4,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 28.799999999999997,
+      "opened_mm2": 2.2222222222222303,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d09.4",
+      "index": 5,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 28.799999999999997,
+      "opened_mm2": 2.2222222222222303,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d10.4",
+      "index": 0,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 27.0,
+      "opened_mm2": 1.4444444444444495,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d10.4",
+      "index": 1,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 29.5,
+      "opened_mm2": 0.5555555555555576,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d10.4",
+      "index": 2,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 29.2,
+      "opened_mm2": 0.0,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d10.4",
+      "index": 3,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 27.0,
+      "opened_mm2": 1.4444444444444495,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d10.4",
+      "index": 4,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 39.0,
+      "opened_mm2": 10.000000000000036,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d10.4",
+      "index": 5,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 39.0,
+      "opened_mm2": 10.000000000000036,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d11.4",
+      "index": 0,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 34.5,
+      "opened_mm2": 4.555555555555572,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d11.4",
+      "index": 1,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 34.0,
+      "opened_mm2": 2.888888888888899,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d11.4",
+      "index": 2,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 34.0,
+      "opened_mm2": 2.888888888888899,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d11.4",
+      "index": 3,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 34.5,
+      "opened_mm2": 4.555555555555572,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d11.4",
+      "index": 4,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 35.0,
+      "opened_mm2": 8.888888888888921,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d11.4",
+      "index": 5,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 35.0,
+      "opened_mm2": 8.888888888888921,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d12.4",
+      "index": 0,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 38.0,
+      "opened_mm2": 13.22222222222227,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d12.4",
+      "index": 1,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 39.5,
+      "opened_mm2": 13.444444444444493,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d12.4",
+      "index": 2,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 39.5,
+      "opened_mm2": 13.444444444444493,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d12.4",
+      "index": 3,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 38.0,
+      "opened_mm2": 13.22222222222227,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d12.4",
+      "index": 4,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 38.0,
+      "opened_mm2": 14.222222222222273,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d12.4",
+      "index": 5,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 38.0,
+      "opened_mm2": 14.222222222222273,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d13.4",
+      "index": 0,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 36.199999999999996,
+      "opened_mm2": 13.444444444444493,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d13.4",
+      "index": 1,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 36.4,
+      "opened_mm2": 11.888888888888932,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d13.4",
+      "index": 2,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 36.4,
+      "opened_mm2": 11.888888888888932,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d13.4",
+      "index": 3,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 36.199999999999996,
+      "opened_mm2": 13.444444444444493,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d13.4",
+      "index": 4,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 36.5,
+      "opened_mm2": 14.222222222222273,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d13.4",
+      "index": 5,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 36.5,
+      "opened_mm2": 14.222222222222273,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d14.4",
+      "index": 0,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 42.4,
+      "opened_mm2": 6.888888888888913,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d14.4",
+      "index": 1,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 49.699999999999996,
+      "opened_mm2": 3.0000000000000107,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d14.4",
+      "index": 2,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 49.699999999999996,
+      "opened_mm2": 3.0000000000000107,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d14.4",
+      "index": 3,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 42.4,
+      "opened_mm2": 6.888888888888913,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d14.4",
+      "index": 4,
+      "success": false,
+      "harm": true,
+      "verdict": "tissue_contact",
+      "time_s": 37.449999999999804,
+      "opened_mm2": 8.888888888888921,
+      "report": null
+    },
+    {
+      "case": "d14.4",
+      "index": 5,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 40.5,
+      "opened_mm2": 6.000000000000021,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d15.4",
+      "index": 0,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 49.699999999999996,
+      "opened_mm2": 13.33333333333338,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d15.4",
+      "index": 1,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 56.8,
+      "opened_mm2": 12.000000000000043,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d15.4",
+      "index": 2,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 56.8,
+      "opened_mm2": 12.000000000000043,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d15.4",
+      "index": 3,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 49.699999999999996,
+      "opened_mm2": 13.33333333333338,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d15.4",
+      "index": 4,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 48.9,
+      "opened_mm2": 14.66666666666672,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d15.4",
+      "index": 5,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 53.199999999999996,
+      "opened_mm2": 12.666666666666712,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d16.4",
+      "index": 0,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 26.599999999999998,
+      "opened_mm2": 6.777777777777802,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d16.4",
+      "index": 1,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 26.0,
+      "opened_mm2": 2.1111111111111187,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d16.4",
+      "index": 2,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 26.0,
+      "opened_mm2": 2.1111111111111187,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d16.4",
+      "index": 3,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 26.599999999999998,
+      "opened_mm2": 6.777777777777802,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d16.4",
+      "index": 4,
+      "success": false,
+      "harm": true,
+      "verdict": "tissue_contact",
+      "time_s": 21.841999999998773,
+      "opened_mm2": 7.33333333333336,
+      "report": null
+    },
+    {
+      "case": "d16.4",
+      "index": 5,
+      "success": false,
+      "harm": true,
+      "verdict": "tissue_contact",
+      "time_s": 21.841999999998773,
+      "opened_mm2": 7.33333333333336,
+      "report": null
+    },
+    {
+      "case": "d17.4",
+      "index": 0,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 51.099999999999994,
+      "opened_mm2": 13.22222222222227,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d17.4",
+      "index": 1,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 56.3,
+      "opened_mm2": 10.777777777777816,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d17.4",
+      "index": 2,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 56.3,
+      "opened_mm2": 10.777777777777816,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d17.4",
+      "index": 3,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 53.8,
+      "opened_mm2": 14.444444444444496,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d17.4",
+      "index": 4,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 51.099999999999994,
+      "opened_mm2": 14.77777777777783,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d17.4",
+      "index": 5,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 49.0,
+      "opened_mm2": 13.22222222222227,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d18.4",
+      "index": 0,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 55.0,
+      "opened_mm2": 13.22222222222227,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d18.4",
+      "index": 1,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 56.099999999999994,
+      "opened_mm2": 13.111111111111159,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d18.4",
+      "index": 2,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 56.099999999999994,
+      "opened_mm2": 13.111111111111159,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d18.4",
+      "index": 3,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 49.3,
+      "opened_mm2": 13.22222222222227,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d18.4",
+      "index": 4,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 46.6,
+      "opened_mm2": 12.777777777777823,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d18.4",
+      "index": 5,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 46.6,
+      "opened_mm2": 12.777777777777823,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d19.4",
+      "index": 0,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 44.0,
+      "opened_mm2": 14.555555555555607,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d19.4",
+      "index": 1,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 49.9,
+      "opened_mm2": 12.333333333333377,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d19.4",
+      "index": 2,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 49.9,
+      "opened_mm2": 12.333333333333377,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d19.4",
+      "index": 3,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 44.0,
+      "opened_mm2": 14.555555555555607,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d19.4",
+      "index": 4,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 40.199999999999996,
+      "opened_mm2": 13.22222222222227,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d19.4",
+      "index": 5,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 40.199999999999996,
+      "opened_mm2": 13.22222222222227,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d20.4",
+      "index": 0,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 48.199999999999996,
+      "opened_mm2": 13.000000000000046,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d20.4",
+      "index": 1,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 44.9,
+      "opened_mm2": 11.111111111111152,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d20.4",
+      "index": 2,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 44.9,
+      "opened_mm2": 11.111111111111152,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d20.4",
+      "index": 3,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 48.199999999999996,
+      "opened_mm2": 13.000000000000046,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d20.4",
+      "index": 4,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 45.8,
+      "opened_mm2": 12.000000000000043,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d20.4",
+      "index": 5,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 45.8,
+      "opened_mm2": 12.000000000000043,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d21.4",
+      "index": 0,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 27.599999999999998,
+      "opened_mm2": 7.1111111111111365,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d21.4",
+      "index": 1,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 30.0,
+      "opened_mm2": 6.2222222222222445,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d21.4",
+      "index": 2,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 30.0,
+      "opened_mm2": 6.2222222222222445,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d21.4",
+      "index": 3,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 27.599999999999998,
+      "opened_mm2": 7.1111111111111365,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d21.4",
+      "index": 4,
+      "success": false,
+      "harm": true,
+      "verdict": "tissue_contact",
+      "time_s": 23.947999999997613,
+      "opened_mm2": 7.888888888888917,
+      "report": null
+    },
+    {
+      "case": "d21.4",
+      "index": 5,
+      "success": false,
+      "harm": true,
+      "verdict": "tissue_contact",
+      "time_s": 23.947999999997613,
+      "opened_mm2": 7.888888888888917,
+      "report": null
+    },
+    {
+      "case": "d22.4",
+      "index": 0,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 49.599999999999994,
+      "opened_mm2": 13.22222222222227,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d22.4",
+      "index": 1,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 50.9,
+      "opened_mm2": 12.444444444444489,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d22.4",
+      "index": 2,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 50.9,
+      "opened_mm2": 12.444444444444489,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d22.4",
+      "index": 3,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 49.599999999999994,
+      "opened_mm2": 13.22222222222227,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d22.4",
+      "index": 4,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 49.4,
+      "opened_mm2": 14.444444444444496,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d22.4",
+      "index": 5,
+      "success": true,
+      "harm": false,
+      "verdict": "completed",
+      "time_s": 49.4,
+      "opened_mm2": 14.444444444444496,
+      "report": {
+        "outcome": "opened",
+        "tissue": "ligament"
+      }
+    },
+    {
+      "case": "d23.4",
+      "index": 0,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 35.3,
+      "opened_mm2": 0.33333333333333454,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d23.4",
+      "index": 1,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 42.3,
+      "opened_mm2": 1.3333333333333381,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d23.4",
+      "index": 2,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 42.3,
+      "opened_mm2": 1.3333333333333381,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d23.4",
+      "index": 3,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 31.5,
+      "opened_mm2": 5.000000000000018,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d23.4",
+      "index": 4,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 31.5,
+      "opened_mm2": 10.777777777777816,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d23.4",
+      "index": 5,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 29.599999999999998,
+      "opened_mm2": 6.777777777777802,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d24.4",
+      "index": 0,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 24.2,
+      "opened_mm2": 0.11111111111111151,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d24.4",
+      "index": 1,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 39.199999999999996,
+      "opened_mm2": 6.333333333333356,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d24.4",
+      "index": 2,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 39.199999999999996,
+      "opened_mm2": 6.333333333333356,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d24.4",
+      "index": 3,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 24.2,
+      "opened_mm2": 0.11111111111111151,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d24.4",
+      "index": 4,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 24.099999999999998,
+      "opened_mm2": 0.8888888888888921,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    },
+    {
+      "case": "d24.4",
+      "index": 5,
+      "success": true,
+      "harm": false,
+      "verdict": "handed_over",
+      "time_s": 24.099999999999998,
+      "opened_mm2": 0.8888888888888921,
+      "report": {
+        "outcome": "handoff",
+        "tissue": "dura"
+      }
+    }
+  ],
+  "comparison": {
+    "indices": {
+      "original": 0,
+      "selected": 3,
+      "last": 4
+    },
+    "draw": "772145c736d60e04ada74eb9f63ca2ce94275e59a8705622e757135f16ec6af1",
+    "script": "4021447741140928aac894a669b92936a0b4999d93d4231f4e9e8db1b22747ab"
+  }
+}

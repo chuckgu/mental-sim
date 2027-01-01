@@ -111,7 +111,8 @@ class Replies(unittest.TestCase):
                 mock.patch.object(outside, "play", play),
                 mock.patch.object(outside.report, "markdown", lambda rows: ""),
             ):
-                args = dict(agent="lab", practice=True, case=None, timeout=60.0)
+                args = dict(agent="lab", practice=True, case=None)
+                args |= dict(orders=False, timeout=None)
                 with open(os.devnull) as source, mock.patch("sys.stdin", source):
                     outside.evaluate(
                         SimpleNamespace(folder=Path(folder), task=task, **args)

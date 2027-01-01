@@ -591,7 +591,7 @@ async function load(name) {
           ? Math.round((replay.trace.length - 1) * 0.48)
           : eventFrame("peak");
     await display(begin, sequence);
-    history.replaceState(null, "", `/?lab=milling&preset=${name}`);
+    history.replaceState(null, "", `/spine?lab=milling&preset=${name}`);
   } finally {
     finish();
     busy = false;
@@ -700,13 +700,13 @@ export async function start(viewer, params) {
   all("[data-layer]").forEach((el) => (el.hidden = !["23", "91", "93"].includes(el.dataset.layer)));
   select($("nav"), "data-page", "sim");
   bindChoices($("nav"), "data-page", (k) =>
-    location.assign(k === "sim" ? "/" : k === "board" ? "/#leaderboard" : "/?page=" + k),
+    location.assign(k === "sim" ? "/spine" : k === "board" ? "/spine#leaderboard" : "/spine?page=" + k),
   );
   bindChoices($("panelTabs"), "data-panel", (t) => {
     tab = t;
     inspect();
   });
-  bind("new", () => location.assign("/?page=setup"));
+  bind("new", () => location.assign("/spine?page=setup"));
   bind("language", () => {
     if (!local.write("language", lang === "ko" ? "en" : "ko"))
       return warn(L("브라우저 저장소를 확인하세요.", "Browser storage unavailable."));

@@ -36,7 +36,7 @@ def check(browser, port, folder=None, axe=None, theme="light"):
         page.add_init_script(script=axe.read_text())
     page.set_default_timeout(45000)
     page.add_init_script("window.print = () => { window.printReady = true }")
-    page.goto(base)
+    page.goto(base + "spine")
     get = page.locator
 
     def until(js, seconds=50):

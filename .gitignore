@@ -29,6 +29,7 @@
 !/assets/v9/
 !/assets/v10/
 !/assets/studio/
+!/assets/body/
 /assets/v3/*
 !/assets/v3/ur5e/
 /assets/v9/*
@@ -58,6 +59,10 @@
 /examples/learning/*
 !/examples/learning/*.py
 !/examples/learning/requirements.txt
+!/examples/ros2/
+/examples/ros2/*
+!/examples/ros2/*.py
+!/examples/ros2/requirements.txt
 /scripts/*
 !/scripts/__init__.py
 !/scripts/*studio*.py
@@ -72,11 +77,13 @@
 !/tests/test_research*.py
 # The original experimental modules are local until reviewed one by one.
 /drillbench/**
+!/drillbench/benches.py
 !/drillbench/**/
 !/drillbench/studio/*.py
 !/drillbench/studio/rf_stencil.cpp
 !/drillbench/studio/wet_cells.cpp
 !/drillbench/studio/drill_heat.cpp
+!/drillbench/studio/dry_native.cpp
 !/drillbench/__init__.py
 !/drillbench/atlas/__init__.py
 !/drillbench/atlas/env.py
@@ -155,6 +162,7 @@ __pycache__/
 *.mov
 *.avi
 *.mkv
+*.mcap
 *.zip
 # Pictures of synthetic specimens, by name.
 !/benchmarks/replay/c13.2-careful.zip

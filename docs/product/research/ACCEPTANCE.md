@@ -22,6 +22,7 @@
 ```bash
 python -m pip install playwright
 python -m playwright install chromium
+python -m scripts.check_studio_home --out .build/acceptance
 python -m scripts.check_studio_research --out .build/acceptance
 python -m scripts.check_studio_research --theme dark
 python -m scripts.check_studio
@@ -33,6 +34,7 @@ python -m scripts.check_studio
 
 |사용 흐름|확인할 결과|
 |---|---|
+|첫 화면에서 들어가기|몸이나 목록을 눌러 척추 벤치로 들어가고 표식으로 돌아오기, 옛 주소, 3D가 없는 브라우저|
 |절삭 후 탐침과 무절삭 경로 비교|동일 시점의 하중 차이, 실제 렌더, 분기 비교표|
 |데이터 교환|PNG 채널별 크기·비트 수, 5,251개 기계 샘플, ZIP 체크섬, PDF 출력|
 |[공구 축 간섭](CONTACT.md)|CT 005 예제에서 첫 간섭 3.138초와 단면 표시, 실험 반력 및 강성 0 대조군 검토|

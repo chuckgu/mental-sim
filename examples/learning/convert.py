@@ -159,6 +159,7 @@ def export(src, dst):
             task=spec["task"],
             policy=spec["policy"],
             key=spec["key"],
+            labels=spec["episodes"],
             manifest_sha256=records.hash_file(src / "manifest.json"),
             episodes=[
                 records.hash_file(records.episode(src, k)) for k in spec["episodes"]
@@ -170,17 +171,36 @@ def export(src, dst):
     return result
 
 
+def practice_path(dataset):
+    return dataset.with_name(dataset.name + "-practice")
+
+
+def pair(src, dst, *, check=False):
+    """Keep practice out of all training rows, metadata and statistics."""
+    op = verify if check else export
+    practice = src / "practice"
+    if not practice.is_dir():
+        return op(src, dst)
+    a, b = cohort(src), cohort(practice)
+    if (
+        b["key"] != records.PRACTICE
+        or a["key"] == b["key"]
+        or any(a.get(k) != b.get(k) for k in ("task", "policy", "profile"))
+    ):
+        raise ValueError("Invalid or mismatched practice archive")
+    held = practice_path(dst)
+    if not check and (held.exists() or dst.exists()):
+        raise FileExistsError("Choose new training and practice directories")
+    return dict(train=op(src, dst), practice=op(practice, held))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("source", type=Path)
     p.add_argument("destination", type=Path)
     p.add_argument("--check", action="store_true", help="Verify an existing conversion")
     args = p.parse_args()
-    print(
-        json.dumps(
-            (verify if args.check else export)(args.source, args.destination), indent=2
-        )
-    )
+    print(json.dumps(pair(args.source, args.destination, check=args.check), indent=2))
 
 
 if __name__ == "__main__":

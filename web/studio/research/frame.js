@@ -1,6 +1,6 @@
 // Header and footer of the pages that stand beside the main app.
 import { L, lang } from "./locales.js";
-import { $, all, icon, tool, local, warn } from "./ui.js";
+import { $, all, brand, icon, tool, local, warn } from "./ui.js";
 import { bindTheme } from "./appearance.js";
 
 const nav = [
@@ -11,7 +11,7 @@ const nav = [
   ["board", L("리더보드", "Leaderboard"), L("리더보드", "Ranks")],
 ];
 export const header = () => `<header id="nav" class="row">
-  <div class="brand row"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M1 5h10.5a9.4 9.4 0 1 0 17 0H31v26H1Z"/><circle cx="20" cy="9" r="6"/></svg><span>DrillBench <em>Studio</em></span></div>
+  ${brand("DrillBench <em>Studio</em>", "Mental Sim")}
   <nav class="row" aria-label="${L("메인 메뉴", "Main menu")}">${nav.map(([key, t, short]) => `<button aria-label="${t}" data-page="${key}" class="${key === "studies" ? "on" : ""}"><span>${t}</span><span class="shortNav">${short}</span></button>`).join("")}</nav>
   <div class="headerRight row">${tool("theme", "moon", "", "ghost")}
    <button id="language" class="ghost small" aria-label="${L("Switch to English", "한국어로 변경")}">${icon("globe", 16)}${L("EN", "한국어")}</button></div>
@@ -24,7 +24,8 @@ export function bindFrame() {
     (el) =>
       (el.onclick = () =>
         location.assign(
-          { sim: "/", board: "/#leaderboard" }[el.dataset.page] || "/?page=" + el.dataset.page,
+          { sim: "/spine", board: "/spine#leaderboard" }[el.dataset.page] ||
+            "/spine?page=" + el.dataset.page,
         )),
   );
   $("language").onclick = () => {

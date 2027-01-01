@@ -1,4 +1,4 @@
-"""Train three ACT policies, select on practice, then run one held-out comparison.
+"""Select six ACT checkpoints on recordings. Check reports before simulator play.
 
 Use a new output directory for each preregistered study. Finished practice trials
 are reusable. Once held-out play starts this driver never automatically retries it.
@@ -10,22 +10,24 @@ import json
 import os
 from pathlib import Path
 from statistics import median
+from tempfile import TemporaryDirectory
 import subprocess
 
 from examples.research.laminotomy import connect
 
-from . import act, features as f, records
+from . import act, batches, convert, curves, features as f, records, validation
 from .env import STUDIO
 
 
 SIZES = (25, 50, 100)
+MODELS = tuple((n, past) for n in SIZES for past in (False, True))
 RULES = ("touch", "clear", "look", "draw", "dura", "release")
 PRACTICE = {f"p{i:02d}.2" for i in range(1, 11)}
 BASELINE = STUDIO.parent / "benchmarks" / "laminotomy-2.json"
 
 
-def label(n):
-    return f"act-{n:03d}"
+def label(n, past=False):
+    return f"act-history-{n:03d}" if past else f"act-{n:03d}"
 
 
 def summary(rows):
@@ -56,32 +58,60 @@ def matched(rows, name, cases):
     )
 
 
-def choose(entrants):
-    if set(entrants) != set(SIZES) or not all(
-        matched(rows, label(n), PRACTICE) for n, rows in entrants.items()
-    ):
-        raise ValueError("Expected each policy on the same ten practice patients")
-    reports = {label(n): summary(rows) for n, rows in entrants.items()}
+def choose(entrants, keys=SIZES):
+    """Order by net success, then harm, cohort size, then current-only inputs."""
+    if set(entrants) != set(keys):
+        raise ValueError("Incomplete set of practice runs")
+    reports = {}
+    for k in keys:
+        name = label(*k) if isinstance(k, tuple) else label(k)
+        rows = entrants[k]
+        if not matched(rows, name, PRACTICE):
+            raise ValueError("Expected each policy on the same ten practice patients")
+        reports[name] = summary(rows)
 
-    def order(n):
-        s = reports[label(n)]
-        return s["harm"] - s["success"], s["harm"], n
+    def order(k):
+        name = label(*k) if isinstance(k, tuple) else label(k)
+        s = reports[name]
+        return s["harm"] - s["success"], s["harm"], k
 
-    return dict(selected=min(SIZES, key=order), practice=reports)
+    return dict(selected=min(keys, key=order), practice=reports)
 
 
-def paired(entrants):
-    """Broken (1) and kept (0) in size order, on common practice exposures only."""
-    index = {n: {r["case"]: r["directives"] for r in entrants[n]} for n in SIZES}
+def paired(entrants, keys=SIZES):
+    """Broken (1) and kept (0) in the specified order on common exposures."""
+    index = {k: {r["case"]: r["directives"] for r in entrants[k]} for k in keys}
     counts = {}
     for rule in RULES:
         patterns = Counter()
         for case in sorted(PRACTICE):
-            group = [index[n][case][rule] for n in SIZES]
+            group = [index[k][case][rule] for k in keys]
             if all(g["applied"] for g in group):
                 patterns["".join("1" if g["broken"] else "0" for g in group)] += 1
         counts[rule] = dict(common=patterns.total(), broken_pattern=dict(patterns))
     return counts
+
+
+def select(entrants):
+    ranking = choose(entrants, MODELS)
+    selected, past = ranking.pop("selected")
+    contrast = ((25, True), (100, False))
+    a, b = (ranking["practice"][label(*k)] for k in contrast)
+    return dict(
+        ranking,
+        selected=selected,
+        history=past,
+        paired={str(n): paired(entrants, [(n, False), (n, True)]) for n in SIZES},
+        by_size={
+            name: paired(entrants, [(n, flag) for n in SIZES])
+            for name, flag in (("current", False), ("history", True))
+        },
+        contrast=dict(
+            order=[label(*k) for k in contrast],
+            net_difference=(a["success"] - a["harm"]) - (b["success"] - b["harm"]),
+            rules=paired(entrants, contrast),
+        ),
+    )
 
 
 def check_conditions(reference, result):
@@ -89,7 +119,7 @@ def check_conditions(reference, result):
         raise ValueError("Cases, plan or task differ from the published reference")
 
 
-def comparison(rows, selected):
+def comparison(rows, selected, past=False):
     # This file is read only after selection. Reuse the published reference runs.
     base = json.loads(BASELINE.read_text())
     cases = set(base["cases"])
@@ -97,7 +127,7 @@ def comparison(rows, selected):
         k: [x for x in base["episodes"] if x["policy"] == k]
         for k in ("careful", "force")
     }
-    groups[label(selected)] = rows
+    groups[label(selected, past)] = rows
     if not all(matched(r, name, cases) for name, r in groups.items()):
         raise ValueError("Expected each evaluation patient once per policy")
     return {name: summary(r) for name, r in groups.items()}
@@ -114,7 +144,7 @@ def fixed(path, value):
 
 
 def once(folder, ticket, play):
-    name = label(ticket["selected"])
+    name = label(ticket["selected"], ticket.get("history", False))
     table = folder / f"{name}.evaluation-2.json"
     choice = folder / "selection.json"
     mark = folder / "evaluation-started.json"
@@ -146,8 +176,8 @@ def fingerprint(folder):
     return {name: records.hash_file(folder / name) for name in names}
 
 
-def test_policy(folder, n, device, practice):
-    name = label(n)
+def test_policy(folder, n, device, practice, past=False):
+    name = label(n, past)
     actor = act.TeacherClone(folder / name, device)
 
     def start(hello):
@@ -171,20 +201,31 @@ def test_policy(folder, n, device, practice):
     return connect(cmd, start)
 
 
-def plan(data, device, steps, batch):
-    proof = json.loads((data / "verification.json").read_text())
+def verify_draw(path, key, prefix, count):
+    proof = json.loads((path / "verification.json").read_text())
     if (
-        proof["key"] != "drillbench-train/1"
+        proof["key"] != key
         or proof["policy"] != "careful"
         or proof["task"] != f.TASK
-        or proof["verification"]["episodes"] != max(SIZES)
-        or len(proof["episodes"]) != max(SIZES)
+        or proof["labels"] != [f"{prefix}{i + 1:02d}.2" for i in range(count)]
+        or proof["verification"]["episodes"] != count
+        or len(proof["episodes"]) != count
+        or len(set(proof["episodes"])) != count
         or any(
-            proof["verification"][key]
-            for key in ("state_max_error", "action_max_error", "rgb_max_error")
+            proof["verification"][k]
+            for k in ("state_max_error", "action_max_error", "rgb_max_error")
         )
     ):
-        raise ValueError("Expected the verified 100-episode careful training draw")
+        raise ValueError(f"Expected the verified {count}-episode {prefix} draw")
+    return set(proof["episodes"])
+
+
+def plan(data, device):
+    practice = convert.practice_path(data)
+    train = verify_draw(data, "drillbench-train/1", "d", max(SIZES))
+    held = verify_draw(practice, records.PRACTICE, "p", len(PRACTICE))
+    if train & held:
+        raise ValueError("One or more practice episodes appear in the training data")
     files = (
         "act.py",
         "features.py",
@@ -193,22 +234,158 @@ def plan(data, device, steps, batch):
         "requirements.txt",
         "convert.py",
         "records.py",
+        "history.py",
+        "validation.py",
+        "batches.py",
     )
-    training_code = {k: records.hash_file(Path(__file__).with_name(k)) for k in files}
     return dict(
         task=f.TASK,
         seed=act.SEED,
         sizes=list(SIZES),
+        history=[False, True],
         n_obs_steps=1,
         n_action_steps=1,
-        pairing="Same practice case and instruction applied at all sizes. 1 means broken.",
+        batch=act.BATCH,
         device=device,
-        steps=steps,
-        batch=batch,
-        verified_sha256=records.hash_file(data / "verification.json"),
-        program=training_code,
-        selection="max(success - harm), min(harm), min(demos)",
+        sampling="Seven motion starts and one report start per update, with replacement",
+        verification=[
+            records.hash_file(path / "verification.json") for path in (data, practice)
+        ],
+        program={k: records.hash_file(Path(__file__).with_name(k)) for k in files},
+        validation=dict(
+            every=validation.INTERVAL,
+            max=validation.MAX_UPDATES,
+            patience=validation.PATIENCE,
+            margin=validation.MARGIN,
+            patients=validation.PATIENTS,
+            gate=validation.MIN_TIMELY,
+            criterion="First report in time, independent of its contents",
+            seconds=validation.HORIZON / 10,
+            score="0.5 * (mean motion error + fraction without a timely exact first report)",
+            keep="earliest exact minimum",
+        ),
+        selection="max(success - harm), min(harm), min(demos), prefer current on a tie",
+        contrast="Net successes with history at 25 minus current at 100",
+        pairing="Common applied cases only. 1 means broken. Order current, history or 25, 50, 100.",
     )
+
+
+def fit_all(data, folder, device):
+    reports = {}
+    with TemporaryDirectory(dir=folder) as tmp:
+        train = practice = None
+        for n, past in MODELS:
+            name = label(n, past)
+            checkpoint = folder / name
+            seal = folder / (name + ".checkpoint.json")
+            if not checkpoint.exists():
+                if seal.exists():
+                    raise FileNotFoundError(f"Missing fixed checkpoint {name}")
+                if train is None:
+                    train = batches.Frames(data, cache=Path(tmp) / "train.npy")
+                    practice = batches.Frames(
+                        convert.practice_path(data), cache=Path(tmp) / "practice.npy"
+                    )
+                act.fit(
+                    train, checkpoint, n, device=device, past=past, practice=practice
+                )
+            fixed(seal, fingerprint(checkpoint))
+            reports[name] = json.loads((checkpoint / "training.json").read_text())
+    return reports
+
+
+def audit(reports):
+    """Replay selection, then check the first report time of the history-100 model."""
+    if set(reports) != {label(*k) for k in MODELS}:
+        raise ValueError("Incomplete ACT comparison")
+    best = {}
+    for n, past in MODELS:
+        name = label(n, past)
+        result = reports[name]
+        rule = validation.Selection()
+        for row in result["checks"]:
+            stats = validation.metrics(row["trials"])
+            if len(row["trials"]) != len(PRACTICE) or any(
+                row[k] != v for k, v in stats.items()
+            ):
+                raise ValueError("Inconsistent practice metrics")
+            if rule.observe(row["step"], stats["score"]):
+                best[name] = row
+        if (
+            not rule.stop
+            or (result["episodes"], result["history"]) != (n, past)
+            or (result["steps"], result["best_step"]) != (rule.step, rule.best_step)
+        ):
+            raise ValueError(f"Incomplete or incorrect selection for {name}")
+    critical = label(100, True)
+    return dict(best=best, gate=critical, passed=validation.passes(best[critical]))
+
+
+def show_reports(check):
+    print(
+        "Policy | update | timely | contents correct | both | before teacher | max lead s | >2 s early | missing | short if early | motion error"
+    )
+    for name, row in check["best"].items():
+        lead = row["max_lead_s"]
+        print(
+            " | ".join(
+                map(
+                    str,
+                    (
+                        name,
+                        row["step"],
+                        row["timely"],
+                        row["content_correct"],
+                        row["matched"],
+                        row["before"],
+                        "-" if lead is None else f"{lead:.1f}",
+                        row["early"],
+                        row["missing"],
+                        row["short_if_early"],
+                        f"{row['motion_error']:.5g}",
+                    ),
+                )
+            ),
+            flush=True,
+        )
+
+
+def release_timing(rows, check):
+    """Compare an offline lead with the same case's actual closed-loop violation.
+
+    Motion can diverge before reporting. Only Studio judges the observation time
+    after the last cut. Handoffs and unfinished episodes do not count as passes.
+    """
+    bins = {
+        name: dict(cases=0, applied=0, broken=0)
+        for name in ("on_time", "within_early", "too_early", "unpaired")
+    }
+    trials = {}
+    recorded = dict(zip(sorted(PRACTICE), check["trials"], strict=True))
+    for row in rows:
+        case = row["case"]
+        r = recorded[case]
+        delta = r["delta_s"]
+        if delta is None:
+            key = "unpaired"
+        elif delta >= 0:
+            key = "on_time"
+        else:
+            key = "within_early" if r["timely"] else "too_early"
+        actual = row["directives"]["release"]
+        bins[key]["cases"] += 1
+        bins[key]["applied"] += int(actual["applied"])
+        bins[key]["broken"] += int(actual["broken"])
+        trials[case] = dict(
+            recorded_delta_s=delta,
+            teacher_shut_s=r["teacher_shut_s"],
+            shut_at_first_s=r["shut_at_first_s"],
+            short_if_early=r["short_if_early"],
+            observed_s=actual.get("value"),
+            applied=actual["applied"],
+            broken=actual["broken"],
+        )
+    return dict(bins, trials=trials)
 
 
 def show(groups):
@@ -258,60 +435,66 @@ def review(folder, practice):
     print(f"Replay: ./studio serve --evaluation {folder}")
 
 
-def run(data, folder, device, steps, batch, through):
-    config = plan(data, device, steps, batch)
+def run(data, folder, device, through):
+    config = plan(data, device)
     folder.mkdir(parents=True, exist_ok=True)
     if not (folder / "protocol.json").exists() and any(folder.iterdir()):
         raise ValueError("Start a study in a fresh directory")
     fixed(folder / "protocol.json", config)
-    for n in SIZES:
-        checkpoint = folder / label(n)
-        if not checkpoint.exists():
-            act.fit(data, checkpoint, n, device=device, steps=steps, batch_size=batch)
-        hashes = fingerprint(checkpoint)
-        fixed(folder / (label(n) + ".checkpoint.json"), hashes)
+    training = fit_all(data, folder, device)
+    check = audit(training)
+    fixed(folder / "validation.json", check)
+    curves.write(folder, training)
+    show_reports(check)
+    if not check["passed"]:
+        print(
+            "Report check failed for history with 100 demonstrations. No simulator runs started.",
+            flush=True,
+        )
+        return False
     if through == "train":
-        return
+        return True
     entrants = {}
-    for n in SIZES:
-        report = folder / f"{label(n)}.practice-2.json"
+    for n, past in MODELS:
+        report = folder / f"{label(n, past)}.practice-2.json"
         if not report.exists():
-            test_policy(folder, n, device, True)
-        entrants[n] = json.loads(report.read_text())["episodes"]
-    selection = choose(entrants)
-    n = selection["selected"]
+            test_policy(folder, n, device, True, past)
+        entrants[n, past] = json.loads(report.read_text())["episodes"]
+    selection = select(entrants)
+    selection["release_timing"] = {
+        label(*k): release_timing(rows, check["best"][label(*k)])
+        for k, rows in entrants.items()
+    }
+    n, past = selection["selected"], selection["history"]
     ticket = dict(
         selection,
-        checkpoint=fingerprint(folder / label(n)),
+        checkpoint=fingerprint(folder / label(n, past)),
         protocol_sha256=records.hash_file(folder / "protocol.json"),
+        validation_sha256=records.hash_file(folder / "validation.json"),
     )
     fixed(folder / "selection.json", ticket)
-    print(f"Practice. Selected {label(n)}", flush=True)
+    print(f"Practice. Selected {label(n, past)}", flush=True)
     show(ticket["practice"])
     if through == "practice":
         review(folder, True)
-        return
-    result = once(folder, ticket, lambda: test_policy(folder, n, device, False))
+        return True
+    result = once(folder, ticket, lambda: test_policy(folder, n, device, False, past))
     reference = json.loads(BASELINE.read_text())
     check_conditions(reference, result)
-    groups = comparison(result["episodes"], n)
+    groups = comparison(result["episodes"], n, past)
     print("Held-out results. Reference rows are from the published /2 table.")
     show(groups)
     final = dict(
-        selected=n,
-        practice=ticket["practice"],
+        ticket,
         evaluation=groups,
-        paired_practice=paired(entrants),
-        training={
-            label(k): json.loads((folder / label(k) / "training.json").read_text())
-            for k in SIZES
-        },
+        training=training,
         reference_sha256=records.hash_file(BASELINE),
         reference_profile=reference["profile"],
         profile=result["profile"],
     )
     fixed(folder / "comparison.json", final)
     review(folder, False)
+    return True
 
 
 def main():
@@ -319,20 +502,12 @@ def main():
     p.add_argument("dataset", type=Path)
     p.add_argument("folder", type=Path)
     p.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
-    p.add_argument("--steps", type=int, default=act.STEPS)
-    p.add_argument("--batch-size", type=int, default=act.BATCH)
     p.add_argument(
         "--through", choices=("train", "practice", "evaluation"), default="evaluation"
     )
     args = p.parse_args()
-    run(
-        args.dataset,
-        args.folder,
-        args.device,
-        args.steps,
-        args.batch_size,
-        args.through,
-    )
+    if not run(args.dataset, args.folder, args.device, args.through):
+        raise SystemExit(3)
 
 
 if __name__ == "__main__":

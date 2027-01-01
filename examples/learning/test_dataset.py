@@ -136,6 +136,30 @@ class Dataset(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 convert.export(src, dst)
 
+    def test_practice_data_is_a_sibling_never_part_of_the_training_dataset(self):
+        import json
+
+        with TemporaryDirectory() as tmp:
+            src = Path(tmp) / "raw"
+            dst = Path(tmp) / "learner"
+            sample(src, episodes=2, steps=4)
+            sample(src / "practice", episodes=1, steps=3)
+            note = src / "practice" / "manifest.json"
+            body = json.loads(note.read_text())
+            with self.assertRaisesRegex(ValueError, "practice"):
+                convert.pair(src, dst)
+            self.assertFalse(dst.exists())
+            note.write_text(json.dumps(dict(body, key=records.PRACTICE)))
+            results = convert.pair(src, dst)
+            self.assertEqual(results["train"]["frames"], 8)
+            self.assertEqual(results["practice"]["frames"], 3)
+            self.assertNotIn(dst, convert.practice_path(dst).parents)
+            self.assertEqual(convert.pair(src, dst, check=True), results)
+            proof = json.loads(
+                (convert.practice_path(dst) / "verification.json").read_text()
+            )
+            self.assertEqual(proof["key"], records.PRACTICE)
+
     def test_reject_unfinished_episode(self):
         with TemporaryDirectory() as home:
             src, dst = Path(home) / "raw", Path(home) / "official"

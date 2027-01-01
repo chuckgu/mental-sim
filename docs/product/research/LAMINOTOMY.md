@@ -61,7 +61,8 @@ print(env.result()["verdict"])
 
 모델이 다른 환경에 있어도 된다. 정책 프로세스가 Studio를 자식으로 띄우고 표준입출력으로
 한 줄씩 주고받는다. [표준 라이브러리 예제](../../../examples/research/laminotomy.py)의
-`steps`를 바꾸거나, 같은 규격을 다른 언어로 구현한다. 예제는 힘만 보고 깎는다.
+`steps`를 바꾸거나, 같은 규격을 다른 언어로 구현한다. 예제는 힘만 보고 깎는다. 0.1초마다
+답할 수 없는 AI 모델은 [다음에 할 일만 지시하는 길](ORDERS.md)로 연결한다.
 
 ```sh
 python3 examples/research/laminotomy.py --folder .build/mine --practice --case p05

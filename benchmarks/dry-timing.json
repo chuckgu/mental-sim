@@ -1,0 +1,169 @@
+{
+  "arch": "aarch64",
+  "sample": "p05.4",
+  "affinity": "taskset, one core per process",
+  "threads": 1,
+  "start": "interpreter, import, environment and first observation",
+  "cached": "median of three fresh processes reusing compiled kernels",
+  "timing": "scripts.research.dry_check.timing",
+  "cores": [
+    {
+      "core": 7,
+      "max_kHz": 3900000,
+      "native": "6f40fedf0186b23e6114ee4032139729b1e93a229f3cb4368fda3ded6a9b5a2c",
+      "first_start_s": 4.532020061975345,
+      "cached_start_s": 3.40480890404433,
+      "cached_wall_s": 5.878706402145326,
+      "cached_cpu_s": 5.878584368,
+      "repetitions": [
+        {
+          "case": "p05.4",
+          "policy": "force",
+          "simulated_s": 45.0,
+          "setup_s": 3.547610415145755,
+          "wall_s": 5.879176437854767,
+          "cpu_s": 5.878828768,
+          "import_s": 0.9844096468295902,
+          "start_s": 4.532020061975345,
+          "affinity": [
+            7
+          ],
+          "cold": true,
+          "max_kHz": 3900000,
+          "other_busy_cores": 13.09,
+          "cpu_idle_pct": 0.0
+        },
+        {
+          "case": "p05.4",
+          "policy": "force",
+          "simulated_s": 45.0,
+          "setup_s": 2.3934677289798856,
+          "wall_s": 5.849105136003345,
+          "cpu_s": 5.848743471999999,
+          "import_s": 1.0113411750644445,
+          "start_s": 3.40480890404433,
+          "affinity": [
+            7
+          ],
+          "cold": false,
+          "max_kHz": 3900000,
+          "other_busy_cores": 12.81,
+          "cpu_idle_pct": 0.0
+        },
+        {
+          "case": "p05.4",
+          "policy": "force",
+          "simulated_s": 45.0,
+          "setup_s": 2.415968003915623,
+          "wall_s": 5.878706402145326,
+          "cpu_s": 5.878584368,
+          "import_s": 0.9689661751035601,
+          "start_s": 3.384934179019183,
+          "affinity": [
+            7
+          ],
+          "cold": false,
+          "max_kHz": 3900000,
+          "other_busy_cores": 12.81,
+          "cpu_idle_pct": 0.0
+        },
+        {
+          "case": "p05.4",
+          "policy": "force",
+          "simulated_s": 45.0,
+          "setup_s": 2.4050648198463023,
+          "wall_s": 5.938066659029573,
+          "cpu_s": 5.937755696,
+          "import_s": 1.0018785039428622,
+          "start_s": 3.4069433237891644,
+          "affinity": [
+            7
+          ],
+          "cold": false,
+          "max_kHz": 3900000,
+          "other_busy_cores": 12.81,
+          "cpu_idle_pct": 0.0
+        }
+      ]
+    },
+    {
+      "core": 3,
+      "max_kHz": 2808000,
+      "native": "6f40fedf0186b23e6114ee4032139729b1e93a229f3cb4368fda3ded6a9b5a2c",
+      "first_start_s": 8.270413604797795,
+      "cached_start_s": 5.705601973924786,
+      "cached_wall_s": 17.96720356401056,
+      "cached_cpu_s": 17.934013024000002,
+      "repetitions": [
+        {
+          "case": "p05.4",
+          "policy": "force",
+          "simulated_s": 45.0,
+          "setup_s": 6.5122680608183146,
+          "wall_s": 17.949074112111703,
+          "cpu_s": 17.891105519999996,
+          "import_s": 1.7581455439794809,
+          "start_s": 8.270413604797795,
+          "affinity": [
+            3
+          ],
+          "cold": true,
+          "max_kHz": 2808000,
+          "other_busy_cores": 12.05,
+          "cpu_idle_pct": 0.0
+        },
+        {
+          "case": "p05.4",
+          "policy": "force",
+          "simulated_s": 45.0,
+          "setup_s": 4.051840293919668,
+          "wall_s": 17.993051758036017,
+          "cpu_s": 17.98914216,
+          "import_s": 1.6770349191501737,
+          "start_s": 5.728875213069841,
+          "affinity": [
+            3
+          ],
+          "cold": false,
+          "max_kHz": 2808000,
+          "other_busy_cores": 12.23,
+          "cpu_idle_pct": 0.04
+        },
+        {
+          "case": "p05.4",
+          "policy": "force",
+          "simulated_s": 45.0,
+          "setup_s": 4.038518206216395,
+          "wall_s": 17.85845883586444,
+          "cpu_s": 17.855380464,
+          "import_s": 1.6615273300558329,
+          "start_s": 5.700045536272228,
+          "affinity": [
+            3
+          ],
+          "cold": false,
+          "max_kHz": 2808000,
+          "other_busy_cores": 11.68,
+          "cpu_idle_pct": 0.0
+        },
+        {
+          "case": "p05.4",
+          "policy": "force",
+          "simulated_s": 45.0,
+          "setup_s": 4.047847545938566,
+          "wall_s": 17.96720356401056,
+          "cpu_s": 17.934013024000002,
+          "import_s": 1.6577544279862195,
+          "start_s": 5.705601973924786,
+          "affinity": [
+            3
+          ],
+          "cold": false,
+          "max_kHz": 2808000,
+          "other_busy_cores": 12.11,
+          "cpu_idle_pct": 0.0
+        }
+      ]
+    }
+  ]
+}

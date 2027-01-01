@@ -32,6 +32,8 @@ class EnglishGuide(unittest.TestCase):
             ("EXAM", "EXAM"),
             ("LIMITS", "NUMERICS"),
             ("LEARN", "LEARN"),
+            ("ORDERS", "ORDERS"),
+            ("INLET", "INLET"),
         ):
             with self.subTest(name=name):
                 self.assertIn(f"(docs/product/research/en/{name}.md)", readme)
@@ -41,9 +43,72 @@ class EnglishGuide(unittest.TestCase):
                     if "://" not in url and not url.startswith("#"):
                         self.assertTrue((EN / url.split("#")[0]).exists(), url)
 
+    def test_inlet_table_uses_the_eight_timing_offsets_and_distinguishes_the_fine_grid(
+        self,
+    ):
+        from statistics import mean, stdev
+
+        raw = records("inlet")
+        positions = {
+            "none": "Off",
+            "portal": "Portal",
+            "beside": "Beside",
+            "inside": "Beside then inside",
+        }
+        entries = {"side": "Side wall", "lens": "Lens"}
+
+        def cell(key, runs, decimals=1):
+            scale = 1 if key == "clear_after_s" else 100
+            values = [r[key] * scale for r in runs if r[key] is not None]
+            if not values:
+                return "—"
+            self.assertEqual(len(values), 8)
+            return f"{mean(values):.{decimals}f}±{stdev(values):.{decimals}f}"
+
+        expected = []
+        for r in raw["conditions"]:
+            runs = r["runs"]
+            expected.append(
+                [
+                    entries[r["inlet"]],
+                    positions[r["suction"]],
+                    *[
+                        cell(k, runs)
+                        for k in ("view_cutting", "clear_after_s", "floor_end")
+                    ],
+                    *[cell(k, runs, 0) for k in ("aspirated", "exited", "left")],
+                ]
+            )
+        self.assertEqual(table("INLET"), expected)
+        fine = {
+            (r["inlet"], r["suction"]): r["runs"][0]
+            for r in records("inlet-fine")["conditions"]
+        }
+        side = fine["side", "beside"]
+        self.assertIsNone(side["clear_after_s"])
+        self.assertIn(f"{100 * side['floor_end']:.1f}%", body("INLET"))
+        self.assertIn(f"{fine['lens', 'beside']['clear_after_s']:.1f} s", body("INLET"))
+
+    def test_order_client_examples_and_published_practice_runs(self):
+        en = body("ORDERS")
+        ko = (EN.parent / "ORDERS.md").read_text()
+        names = re.findall(r"^\|`(\w+)`", en, re.M)
+        self.assertEqual(names, re.findall(r"^\|`(\w+)`", ko, re.M))
+        self.assertEqual(len(set(names)), 9)
+        source = [r.split("|") for r in ko.splitlines() if re.match(r"^\|\d판\|p", r)]
+        rows = [r.split("|") for r in en.splitlines() if r.startswith("|p")]
+        self.assertEqual(len(rows), 7)
+        self.assertEqual(
+            [(r[1], r[-5:]) for r in rows], [(r[2], r[-5:]) for r in source]
+        )
+        self.assertIn("return Model(hello, args.told)", en)
+        self.assertIn("--orders", body("EXAM"))
+        for example in re.findall(r"`(\{\"order\":.*?\})`", en):
+            self.assertIn(json.loads(example)["order"], names)
+
     def test_learning_workflow_is_the_same_in_both_languages(self):
         commands = [
-            "./studio demos .build/demos --task l4-laminotomy/2 --policy careful --patients 100 --workers 4",
+            "./studio demos .build/demos --task l4-laminotomy/2 --policy careful --patients 100 --workers 4 --with-practice",
             "python -m examples.learning.convert .build/demos .build/lerobot",
             "python -m examples.learning.study .build/lerobot .build/act",
         ]
@@ -52,6 +117,17 @@ class EnglishGuide(unittest.TestCase):
             self.assertIn("MPS", source)
             self.assertIn("examples/learning/requirements.txt", source)
             self.assertIn("replays.json", source)
+            for text in (
+                "10,000",
+                "100,000",
+                "0.001",
+                "8/10",
+                "release_timing",
+                "short_if_early",
+                "validation.json",
+                "curve.svg",
+            ):
+                self.assertIn(text, source)
             self.assertIn("\n".join(commands), source)
         for language in ("README.md", "README.ko.md"):
             self.assertIn("\n".join(commands), (ROOT / language).read_text())
@@ -74,6 +150,38 @@ class EnglishGuide(unittest.TestCase):
             self.assertEqual(
                 [int(success), int(harm), int(other)], [n, bad, len(cases) - n - bad]
             )
+
+    def test_first_inspection_on_breathing_laminae(self):
+        text = body("LAMINOTOMY")
+        dev, held = (
+            [
+                r
+                for r in records("laminotomy-laminae-" + part)["rows"]
+                if r["breath_mm"] > 0
+            ]
+            for part in ("development", "evaluation")
+        )
+
+        def count(rows, way, steep=None):
+            depths = [
+                r["first_mm"]
+                for r in rows
+                if r["way"] == way
+                and (steep is None or (abs(r["along_deg"]) >= 12) == steep)
+            ]
+            return f"{sum(d >= 0.6 for d in depths)}/{len(depths)}"
+
+        sites = len({r["site"] for r in dev + held})
+        self.assertIn(f"{sites} L4 sites", text)
+        self.assertIn(
+            f"{count(dev, 'level', True)} development runs and {count(held, 'level', True)} held-out runs",
+            text,
+        )
+        self.assertIn(f"{count(dev + held, 'level', False)} below 12°", text)
+        self.assertIn(f"CT slope reached it in {count(dev + held, 'tilted')}", text)
+        anchor = "LAMINOTOMY-4.md#진짜-모양의-후궁에서도-통하는가"
+        self.assertIn("(../" + anchor + ")", text)
+        self.assertIn("(" + anchor + ")", (EN.parent / "WEDGE.md").read_text())
 
     def test_check_from_individual_answers(self):
         truth = records("laminotomy-check")["answers"]

@@ -35,7 +35,11 @@ const said = [
   [/^cut ([\d.]+)/, (m) => L("깎기 ", "Cuts to ") + m[1] + " mm"],
   [/^touch|^approach/, () => L("뼈를 느낌", "Feels for bone")],
   [/^spin up|^clear the surface/, () => L("회전 시작", "Spins up")],
+  [/^wait$/, () => L("그대로 지켜봄", "Waits and watches")],
   [/^wait|^hold/, () => L("가려져서 기다림", "Waits, veiled")],
+  [/^look$/, () => L("버를 빼고 봄", "Takes the burr out to look")],
+  [/^water/, () => L("물 설정을 바꿈", "Changes the water")],
+  [/^over|^around|^to the bone/, () => L("뼈 위에서 옮김", "Moves above the bone")],
   [/^make room|^move the suction/, () => L("홈 안에서 흡인", "Suction into the groove")],
   [/^go back|^down/, () => L("돌아감", "Goes back")],
   [/^lift|^leave/, () => L("물러남", "Withdraws")],
@@ -113,12 +117,50 @@ const tissue = (t) =>
     hidden: L("안 보임", "hidden"),
     unknown: L("모름", "unknown"),
   })[t] || t;
+// A note may give the reason after what is done.
 const words = (note) => {
+  const [does, ...why] = note.split(" · ");
   for (const [test, text] of said) {
-    const m = note.match(test);
-    if (m) return text(m);
+    const m = does.match(test);
+    if (m) return [text(m), why.join(" · ")];
   }
-  return note;
+  return [does, why.join(" · ")];
+};
+const onoff = (on) => (on ? L("켬", "on") : L("끔", "off"));
+const bled = {
+  dry: L("출혈 없음", "dry"),
+  bleeding: L("출혈 있음", "bleeding"),
+  unchecked: L("출혈은 확인 안 함", "bleeding not checked"),
+};
+// Orders of a model that only decides, see ORDERS.md.
+const orders = {
+  touch: () => L("뼈를 만진다", "Touch the bone"),
+  cut: (v) =>
+    `${L("깎는다", "Cut to")} ${v.depths_mm?.map((d) => fmt(+d, 2)).join(", ")} mm` +
+    (v.stop_if_blocked ? L(", 가려지면 멈춘다", ", stop if veiled") : ""),
+  look: () => L("버를 빼고 본다", "Take the burr out and look"),
+  tube: (v) =>
+    v.at === "groove"
+      ? L("흡인관을 홈 안에 넣는다", "Suction into the groove")
+      : L("흡인관을 홈 옆에 둔다", "Suction beside the groove"),
+  water: (v) =>
+    `${L("물 ", "Water ") + onoff(v.inflow)}, ${L("흡인 ", "suction ") + onoff(v.suction)}` +
+    (v.height_cm ? `, ${fmt(+v.height_cm, 0)} cm` : ""),
+  wait: (v) => L(`${v.seconds}초 지켜본다`, `Watch for ${v.seconds} s`),
+  wax: (v) =>
+    v.at === "first"
+      ? L("처음 피가 난 곳에 왁스를 바른다", "Wax where it bled first")
+      : L("홈 둘레에 왁스를 바른다", "Wax all around the groove"),
+  report: (v) =>
+    [
+      v.outcome === "opened" ? L("열었다고 보고", "Report: opened") : L("넘긴다", "Hand over"),
+      tissue(v.tissue || "unknown"),
+      bled[v.bleeding || "unchecked"],
+    ].join(" · "),
+};
+const ordered = (v) => {
+  const say = Object.hasOwn(orders, v.order) && orders[v.order];
+  return say ? say(v) : String(v.order ?? "–");
 };
 const outcome = (e) => (e.success ? "good" : e.harm ? "harm" : "rest");
 const glyph = {
@@ -194,6 +236,7 @@ function layout() {
     <div class="eyeHead row"><i class="key ${x}"></i><b>${x.toUpperCase()}</b><select id="policy-${x}" aria-label="${L("정책 ", "Policy ") + x.toUpperCase()}"></select><span class="verdict" id="verdict-${x}"></span></div>
     <div class="view"><img id="image-${x}" alt="${L("정책이 받은 내시경 화면", "Endoscope picture the policy received")}"><p class="blank" id="blank-${x}"></p><p class="mode" id="mode-${x}" hidden>${L("정책이 보지 못한 그림", "Not shown to the policy")}</p></div>
     <div class="eyeFoot row"><strong id="note-${x}"></strong><span id="read-${x}"></span></div>
+    <p class="eyeWhy" id="why-${x}" hidden></p>
    </section>`,
      )
      .join("")}
@@ -218,6 +261,7 @@ function layout() {
    <div id="chart" tabindex="0" role="slider" aria-label="${L("시각", "Time")}" aria-valuemin="0"></div>
    <div id="tip" hidden></div>
   </section>
+  <section class="panel" id="talk" hidden></section>
   <section class="panel" id="matrix"></section>
   <p class="note" id="scope"></p>
  </main>
@@ -346,6 +390,7 @@ async function choose(c, picks = {}, at = null) {
   }
   $("case").value = c;
   drawLooks();
+  drawTalk();
   truth();
   mark();
   drawChart();
@@ -520,6 +565,37 @@ function drawChart() {
 }
 
 const isLit = (side) => look === "lit" && !!shown[side]?.lit;
+function drawTalk() {
+  const has = ["a", "b"].filter((side) => shown[side]?.orders.length);
+  ["a", "b"].forEach((side) => ($("why-" + side).hidden = !has.length));
+  $("talk").hidden = !has.length;
+  $("talk").innerHTML = has
+    .map((side) => {
+      const title = L("지시와 이유", "Orders and reasons");
+      const rows = shown[side].orders.map((o) => {
+        const no = o.refused ? `<small>${L("거절: ", "Refused: ") + html(o.refused)}</small>` : "";
+        return `<li><button data-at="${side}/${o.time_s}"><time>${fmt(o.time_s, 1)}</time><span><b>${html(ordered(o.order))}</b>${html(o.why)}${no}</span></button></li>`;
+      });
+      return `<div><h2><i class="key ${side}"></i>${named(shown[side].policy)} · ${title}</h2><ol>${rows.join("")}</ol></div>`;
+    })
+    .join("");
+  all("[data-at]").forEach((el) => (el.onclick = safe(() => seek(10 * +el.dataset.at.split("/")[1]))));
+}
+
+function markTalk(t) {
+  const now = {};
+  const rows = all("[data-at]").map((el) => [el, ...el.dataset.at.split("/")]);
+  rows.forEach(([el, side, at]) => +at <= t + 1e-6 && (now[side] = el));
+  rows.forEach(([el, side]) => {
+    if (el !== now[side]) return el.removeAttribute("aria-current");
+    if (el.hasAttribute("aria-current")) return;
+    el.setAttribute("aria-current", "step");
+    // Only the list moves, not the page.
+    const list = el.closest("ol");
+    list.scrollTop += el.getBoundingClientRect().top - list.getBoundingClientRect().top - 60;
+  });
+}
+
 function drawLooks() {
   $("looks").hidden = !sides().some((e) => e.lit);
   all("[data-look]").forEach((el) => {
@@ -557,7 +633,7 @@ async function display(i, token = sequence) {
   ["a", "b"].forEach((side, n) => {
     const e = shown[side];
     if (!e) {
-      $("note-" + side).textContent = $("read-" + side).textContent = "";
+      ["note-", "read-", "why-"].forEach((id) => ($(id + side).textContent = ""));
       return;
     }
     const s = e.series,
@@ -565,9 +641,12 @@ async function display(i, token = sequence) {
     if (ready[n]) $("image-" + side).src = ready[n].src;
     const over = t >= e.end - 1e-6;
     $("eye-" + side).classList.toggle("over", over);
+    const [does, why] = words(s.note[Math.min(j + 1, s.note.length - 1)]);
     $("note-" + side).textContent = over
       ? L("끝 · ", "End · ") + verdict(e.summary)
-      : words(s.note[Math.min(j + 1, s.note.length - 1)]) || (j ? "" : L("시작", "Start"));
+      : does || (j ? "" : L("시작", "Start"));
+    const reason = over ? e.orders.at(-1)?.why : why;
+    $("why-" + side).textContent = reason ? `“${reason}”` : "";
     $("read-" + side).textContent = [
       L("투과율 ", "View ") + fmt(s.light_pct[j], 0) + " %",
       fmt(s.load_n[j], 1) + " N",
@@ -586,6 +665,7 @@ async function display(i, token = sequence) {
   $("chart").setAttribute("aria-valuetext", fmt(t, 1) + " s");
   $("clock").innerHTML = `${fmt(t, 1)} <span>/ ${fmt(scale.span, 1)} s</span>`;
   drawRules(t);
+  markTalk(t);
   const q = new URLSearchParams({
     ...(board.set === board.sets[0] ? {} : { set: board.set }),
     case: chosen.case,

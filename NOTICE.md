@@ -1,4 +1,4 @@
-# DrillBench Studio · sources and attribution
+# Mental Sim and DrillBench Studio · sources and attribution
 
 The repository does not grant a blanket license to the original project code or a right to redistribute third-party content under project terms. A repository license and customer distribution terms remain decisions for the project owner. The materials below retain their respective terms.
 
@@ -8,6 +8,8 @@ The repository does not grant a blanket license to the original project code or 
 - CT and segmentation source pairs are obtained from the [pinned public training mirror](https://huggingface.co/datasets/MedOtter/VERSE20/tree/b1452353ccd4f4a0b665a68df8e6a1e61c6e3110/VERSE20/01_training). Source digests are in assets/v9/verSe.json and assets/v10/verSe.json.
 - The VerSe data and adapted anatomy are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Preserve attribution, identify changes and retain the applicable share-alike license on distributed adaptations. DrillBench translates, resamples, crops, smooths and extracts surfaces, adds synthetic materials and instruments and simulates material removal. The original creators do not endorse these experiments.
 - CTs 005, 004, 008, 015, 031, 033, 034, 056 are development fixtures. CTs 113, 254, 111, 122 are previously used evaluation fixtures. All are known cases. No clinical data is required from users.
+
+- The body on the first page, `assets/body/body.bin`: BodyParts3D, © The Database Center for Life Science licensed under [CC Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). [Source](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html), release 4.0. Mental Sim keeps the outer face of the skin and the bones with their discs and cartilage, closes, smooths and reduces them, and adds shading. It is a picture of an atlas figure. No task is computed on it.
 
 ## Grinding measurements
 

@@ -1,0 +1,5 @@
+# Offline MCAP conversion only. Neither Studio nor the ROS 2 node imports these.
+mcap==1.7.0
+mcap-ros2-support==0.7.0
+lz4==4.4.5
+zstandard==0.26.0

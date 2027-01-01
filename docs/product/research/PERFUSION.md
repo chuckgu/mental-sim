@@ -12,8 +12,8 @@
 
 ## Studio에서 압력과 출혈 비교
 
-서버를 시작한 뒤 [밸브를 닫은 실험](http://127.0.0.1:8780/?lab=milling&preset=wet-sweep-closed)과
-[−80 mmHg 실험](http://127.0.0.1:8780/?lab=milling&preset=wet-sweep-bleed)을 연다.
+서버를 시작한 뒤 [밸브를 닫은 실험](http://127.0.0.1:8780/spine?lab=milling&preset=wet-sweep-closed)과
+[−80 mmHg 실험](http://127.0.0.1:8780/spine?lab=milling&preset=wet-sweep-bleed)을 연다.
 두 실험에서 수액 높이는 50 cm이고, 석션 관은 같은 경로로 움직인다.
 밸브를 닫으면 관이 물길에 남아 있어도 흡입 유량은 0이다. 처음에는 20초의
 쓸기를 계산하고 201개 관측을 준비한다. [세척 재생](LAVAGE.md)과 합쳐

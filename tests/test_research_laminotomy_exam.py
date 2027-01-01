@@ -30,6 +30,16 @@ HANDOVER = dict(outcome="handoff", tissue="unknown", bleeding="unchecked")
 SUCTION = dict(mouth_mm=[1.75, -2.43, 0.8], valve=False, vacuum_mmhg=-80.0)
 
 
+class Published(unittest.TestCase):
+    def test_a_round_still_fits_its_key_when_the_code_has_moved_on(self):
+        path = Path(exam.__file__).parents[2] / "benchmarks/round-1.json"
+        body = json.loads(path.read_text())
+        self.assertEqual(exam.check(body), 256)
+        body["key"] = body["key"][::-1]
+        with self.assertRaisesRegex(ValueError, "seal"):
+            exam.check(body)
+
+
 class Draw(unittest.TestCase):
     def test_the_key_alone_decides_the_patients(self):
         for task in TASKS:

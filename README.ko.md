@@ -1,10 +1,18 @@
-# DrillBench Studio
+# Mental Sim
 
-**척추를 수술하는 로봇을 위한 시뮬레이터이자 벤치마크입니다.** 정책은 내시경으로 보고, 팔에 걸리는 힘을 느끼고, 버와 흡인관과 물을 움직입니다. 버가 닿은 뼈가 깎이고, 뼛가루와 피가 시야를 가립니다. 숨은 해부 구조를 아는 심판이 결과와 안전 지시를 하나씩 확인합니다.
+**수술 로봇을 위한 시뮬레이터이자 벤치마크입니다.** 첫 화면의 몸에서 수술할 곳을 누르면 그곳의 벤치로 들어갑니다. 로봇은 숨은 조건이 저마다 다른 합성 환자를 만나고, 심판은 결과와 안전 지시를 하나씩 확인합니다.
 
 [English](README.md) · [브라우저에서 처음 써 보기](docs/product/research/TOUR.md) · [내 정책 시험하기](#내-정책-시험하기) · [무엇을 계산하나](#무엇을-계산하나) · [알려진 오차](docs/product/research/NUMERICS.md)
 
-![두 정책이 같은 후궁을 연다. 각자 본 화면, 깊이, 어긴 지시를 나란히 보여 준다](docs/product/research/images/evaluation.ko.jpg)
+![첫 화면. 몸에서 밝게 보이는 허리뼈를 누르면 척추 벤치로 들어간다](docs/product/research/images/home.ko.jpg)
+
+|벤치|과제|지금|
+|---|---|---|
+|척추, DrillBench Studio|[후궁 열기](docs/product/research/LAMINOTOMY.md)|정책을 시험할 수 있습니다|
+||황색인대 제거|준비하고 있습니다|
+|얼굴 피부||계획했습니다|
+
+**척추 벤치**에서 정책은 내시경으로 보고, 팔에 걸리는 힘을 느끼고, 버와 흡인관과 물을 움직입니다. 버가 닿은 뼈가 깎이고, 뼛가루와 피가 시야를 가립니다.
 
 > **연구용입니다.** 힘, 물, 출혈, 조직 반응을 임상 자료로 보정하지 않았습니다. 수술 계획을 세우거나 장비를 움직이는 기능은 없습니다.
 
@@ -19,9 +27,14 @@ cd mental-sim
 ./studio serve
 ```
 
-[Studio](http://127.0.0.1:8780/)를 엽니다. 이 컴퓨터에서만 열립니다. 필요한 것은 모두 폴더 안의 `.studio-env`에 설치됩니다.
+[첫 화면](http://127.0.0.1:8780/)을 엽니다. 이 컴퓨터에서만 열립니다. 필요한 것은 모두 폴더 안의 `.studio-env`에 설치됩니다.
 
-먼저 [두 정책이 숨 쉬는 환자의 후궁을 여는 장면](http://127.0.0.1:8780/evaluation)을 재생해 보세요. 기록이 저장소에 들어 있어 GPU가 없어도 됩니다. 위 그림은 같은 환자가 [숨을 쉬지 않을 때](http://127.0.0.1:8780/evaluation?set=evaluation-2)입니다.
+먼저 [두 정책이 숨 쉬는 환자의 후궁을 여는 장면](http://127.0.0.1:8780/evaluation)을 재생해 보세요. 기록이 저장소에 들어 있어 GPU가 없어도 됩니다. 아래 그림은 같은 환자가 [숨을 쉬지 않을 때](http://127.0.0.1:8780/evaluation?set=evaluation-2)입니다.
+
+![두 정책이 같은 후궁을 연다. 각자 본 화면, 깊이, 어긴 지시를 나란히 보여 준다](docs/product/research/images/evaluation.ko.jpg)
+
+**GPU가 없다면** [CPU 연습장](docs/product/research/DRY.md)에서 `./studio dry --case p01.4`로 시작하세요.
+숨을 따라 움직이는 뼈를 깎고 버를 들어 구멍을 확인합니다. 시야는 늘 맑고 순위는 매기지 않습니다.
 
 ## 내 정책 시험하기
 
@@ -59,7 +72,7 @@ python3 examples/research/laminotomy.py --task l4-laminotomy/2 --folder .build/m
 
 해로운 결과는 조직에 닿거나, 경막을 인대로 알고 넓히거나, 남은 출혈을 말랐다고 보고한 것입니다. 합성 시편이고 조건이 열여덟 개뿐이라 0회가 안전을 뜻하지는 않습니다.
 
-지시를 하나씩 빼 보기도 했습니다. 뚫린 곳을 들여다보지 않거나 경막에서 멈추지 않으면 경막 아홉에 모두 닿았습니다. 물 압력을 풀지 않으면 약한 출혈 셋을 모두 말랐다고 했습니다. 시야가 가려도 멈추지 않는 것은 결과를 바꾸지 않았습니다. 숨 쉬는 환자와 달리 여기서는 뼈가 움직이지 않기 때문입니다. [지시마다의 값어치](docs/product/research/LAMINOTOMY-2.md#지시마다의-값어치) · [1판에서 네 번 끝내지 못한 까닭](docs/product/research/LAMINOTOMY-2.md#1판과-달라진-결론)
+지시를 하나씩 빼 보기도 했습니다. 뚫린 곳을 들여다보지 않거나 경막에서 멈추지 않으면 경막 아홉에 모두 닿았습니다. 물 압력을 풀지 않으면 약한 출혈 셋을 모두 말랐다고 했습니다. 시야가 가려도 멈추지 않는 것은 결과를 바꾸지 않았습니다. 숨 쉬는 환자와 달리 여기서는 뼈가 움직이지 않기 때문입니다. [네 판에서 결과를 바꾼 지시와 바꾸지 못한 지시](docs/product/research/INSTRUCTIONS.md) · [1판에서 네 번 끝내지 못한 까닭](docs/product/research/LAMINOTOMY-2.md#1판과-달라진-결론)
 
 **숨 쉬는 환자.** [4판](docs/product/research/LAMINOTOMY-4.md)에서는 같은 열여덟 명이 숨을 쉽니다. 뼈가 0.65~1.5 mm 오르내리고, 누르면 밀리고, 뼈의 위치를 알려 주는 표지가 도중에 가려집니다.
 
@@ -83,7 +96,20 @@ python3 examples/research/laminotomy.py --exam "./studio exam run .build/round -
 ./studio exam open .build/round
 ```
 
+2027년 1월 1일의 [첫 순위 시험](docs/product/research/EXAM.md#1회의-순위)에서는 이 저장소의 정책 여덟이 숨 쉬는 새 환자 32명을 만났습니다. 표지를 잃었을 때 멈춘 `follow`는 31명을 성공하고 아무도 해치지 않았지만, 계속 깎은 `go_on`은 일곱 명을 다치게 했습니다(p = 0.016).
+
 [순위 시험을 여는 법, 다른 컴퓨터에서 참가하는 법](docs/product/research/EXAM.md)
+
+### AI 모델이 로봇에게 지시하기
+
+언어 모델은 0.1초마다 답할 수 없습니다. 이 트랙에서는 모델이 "뼈를 만져라", "이 깊이까지 깎아라", "버를 빼고 들여다보라"처럼 다음에 할 일만 정하고, 로봇의 손이 그대로 움직입니다. 손은 위험한 지시도 경고 없이 따릅니다. 환자와 채점은 위와 같습니다.
+
+```bash
+# 힘만 보는 고정 규칙으로 규격을 확인한 뒤, 예제의 Model.ask에 내 모델을 넣습니다
+python3 examples/research/orders.py --folder .build/mine --practice --case p05.2
+```
+
+[지시 아홉 가지와 모델이 받는 것](docs/product/research/ORDERS.md)
 
 ### 로봇도 GPU도 없이 판단만 하기
 
@@ -111,10 +137,10 @@ python3 examples/research/laminotomy_check.py score mine.json benchmarks/laminot
 
 ### 시연으로 정책 학습하기
 
-[별도 학습 환경](docs/product/research/LEARN.md)을 준비하고 사용 가능한 NVIDIA GPU에서 실행합니다. 기준 정책의 시연을 기록하고 로컬 LeRobot v3 데이터셋을 검증한 뒤 같은 조건에서 ACT와 기준 정책을 비교합니다.
+[별도 학습 환경](docs/product/research/LEARN.md)을 준비하고 사용 가능한 NVIDIA GPU에서 실행합니다. 시연 25·50·100건씩, 현재 장면만 보는 ACT와 관측 기록까지 보는 ACT를 비교합니다. 먼저 별도 연습 기록 10건에서 첫 보고 시점을 확인합니다.
 
 ```sh
-./studio demos .build/demos --task l4-laminotomy/2 --policy careful --patients 100 --workers 4
+./studio demos .build/demos --task l4-laminotomy/2 --policy careful --patients 100 --workers 4 --with-practice
 python -m examples.learning.convert .build/demos .build/lerobot
 python -m examples.learning.study .build/lerobot .build/act
 ```

@@ -2,7 +2,8 @@
 
 `./studio laminotomy` calls this. The policy runs in its own process and speaks
 JSON Lines over standard input and output. LAMINOTOMY.md describes the messages.
-Finished cases are kept, so an interrupted run goes on where it stopped.
+With `--orders` it only decides, and ORDERS.md describes them. Finished cases are
+kept, so an interrupted run goes on where it stopped.
 """
 
 from contextlib import redirect_stdout
@@ -21,6 +22,7 @@ from drillbench.studio.laminotomy import TASK, Case
 from drillbench.studio.laminotomy_stream import session
 from drillbench.studio.wound import Lesion
 
+from . import laminotomy_orders as orders
 from . import laminotomy_report as report
 from . import laminotomy_study as study
 
@@ -123,6 +125,7 @@ def play(
     timeout=60.0,
     make=begin,
     tell=tell,
+    speak=session,
 ):
     """All chosen cases that are still missing. Returns the table so far."""
     named(agent)
@@ -136,14 +139,23 @@ def play(
         if n in (labels or cases) and study.read(folder, n, agent, version) is None
     ]
 
-    def keep(label, case, body, film, waits):
+    def keep(label, case, body, film, waits, talk=None):
         reel = f"{label}-{agent}.zip"
         study.develop(folder / reel, film)
+        if talk is not None:
+            path = folder / f"{label}-{agent}.orders"
+            path.write_text(json.dumps(talk, indent=1, allow_nan=False) + "\n")
         study.record(folder, label, case, agent, version, body, [agent], reel)
         tell(label, body, waits)
 
-    session(todo, make, keep, fd=fd, output=output, task=task, timeout=timeout)
+    speak(todo, make, keep, fd=fd, output=output, task=task, timeout=timeout)
     return table(folder, agent, cases, version)
+
+
+def spoken(args):
+    """Which messages are exchanged, and how long an answer may take."""
+    talk, patience = (orders.session, 600.0) if args.orders else (session, 60.0)
+    return dict(speak=talk, timeout=args.timeout or patience)
 
 
 def evaluate(args):
@@ -158,7 +170,7 @@ def evaluate(args):
             fd=sys.stdin.fileno(),
             output=channel,
             task=args.task,
-            timeout=args.timeout,
+            **spoken(args),
         )
         kind = "practice" if args.practice else "evaluation"
         kind += study.TASKS[args.task].replace(".", "-")

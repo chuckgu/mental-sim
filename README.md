@@ -1,10 +1,18 @@
-# DrillBench Studio
+# Mental Sim
 
-**A simulator and benchmark for robots that operate on the spine.** A policy sees through the endoscope, feels the forces of the arm and commands the burr, the suction tube and the water. Bone goes where the burr meets it. Powder and blood cloud the view. A referee that knows the hidden anatomy checks the outcome and every safety instruction.
+**A simulator and benchmark for surgical robots.** The first page shows a body. Press the place to operate and you enter its bench. There a robot meets synthetic patients with hidden differences, and a referee checks the outcome and every safety instruction.
 
 [한국어](README.ko.md) · [First run in the browser](docs/product/research/TOUR.md) · [Test your policy](#test-your-policy) · [What is simulated](#what-is-simulated) · [Model limits](docs/product/research/en/LIMITS.md)
 
-![Two policies open the same lamina. The page shows what each one saw, how deep it was and which instructions it broke](docs/product/research/images/evaluation.jpg)
+![The first page. Press the lit lumbar spine to enter its bench](docs/product/research/images/home.jpg)
+
+|Bench|Task|Now|
+|---|---|---|
+|Spine, DrillBench Studio|[Open the lamina](docs/product/research/en/LAMINOTOMY.md)|ready for your policy|
+||Remove the ligamentum flavum|in preparation|
+|Facial skin||planned|
+
+On the **spine bench** a policy sees through the endoscope, feels the forces of the arm and commands the burr, the suction tube and the water. Bone goes where the burr meets it. Powder and blood cloud the view.
 
 > **Research use only.** Forces, flow, bleeding and tissue response have no clinical calibration. The software plans no operation and drives no hardware.
 
@@ -19,9 +27,14 @@ cd mental-sim
 ./studio serve
 ```
 
-Open [Studio](http://127.0.0.1:8780/). It answers on this computer only. Everything is installed into `.studio-env` inside the folder.
+Open [the first page](http://127.0.0.1:8780/). It answers on this computer only. Everything is installed into `.studio-env` inside the folder.
 
-Start with [two policies that open the lamina of a breathing patient](http://127.0.0.1:8780/evaluation). The recordings come with the repository, so this needs no GPU. The picture above shows the same patient [without the breath](http://127.0.0.1:8780/evaluation?set=evaluation-2).
+Start with [two policies that open the lamina of a breathing patient](http://127.0.0.1:8780/evaluation). The recordings come with the repository, so this needs no GPU. The picture below shows the same patient [without the breath](http://127.0.0.1:8780/evaluation?set=evaluation-2).
+
+![Two policies open the same lamina. The page shows what each one saw, how deep it was and which instructions it broke](docs/product/research/images/evaluation.jpg)
+
+**No GPU?** Start [CPU practice](docs/product/research/en/DRY.md) with `./studio dry --case p01.4`.
+Cut a moving lamina, then lift the burr to inspect the opening. Practice assumes clear water and has no ranking.
 
 ## Test your policy
 
@@ -48,7 +61,7 @@ python3 examples/research/laminotomy.py --task l4-laminotomy/2 --folder .build/m
 
 Your policy runs in its own process and exchanges JSON lines, so any language and any model environment will do. [Task, message format and scoring](docs/product/research/en/LAMINOTOMY.md)
 
-In version 2 the saline comes from around the lens, as it does in an arthroscope, and spongy bone is cut strut by strut. Each reference policy met the eighteen hidden cases once.
+In version 2 [saline enters around the lens](docs/product/research/en/INLET.md) and the burr cuts spongy bone strut by strut. Each reference policy met the eighteen hidden cases once.
 
 |Policy|Decides by|Success|Harm|Not finished|Median time|
 |---|---|---:|---:|---:|---:|
@@ -83,7 +96,20 @@ python3 examples/research/laminotomy.py --exam "./studio exam run .build/round -
 ./studio exam open .build/round
 ```
 
+In the [first round](docs/product/research/en/EXAM.md#round-1) on 1 January 2027, eight policies of this repository met 32 new patients who breathe. `follow`, which stops when the marker is lost, succeeded in 31 and harmed nobody. `go_on`, which keeps cutting, harmed seven (p = 0.016).
+
 [Holding a round, also for teams on other computers](docs/product/research/en/EXAM.md)
+
+### Let an AI model give the orders
+
+A language model cannot answer ten times a second. In this track it only says what to do next, such as touch the bone, cut to this depth, or take the burr out and look, and the robot's hands do exactly that. They follow a dangerous order without a warning. Patients and scoring are those above.
+
+```bash
+# First check the connection with fixed rules that read the forces, then fill in Model.ask
+python3 examples/research/orders.py --folder .build/mine --practice --case p05.2
+```
+
+[The nine orders and what the model gets to know](docs/product/research/en/ORDERS.md)
 
 ### Judge a decision, without a robot or a GPU
 
@@ -111,10 +137,10 @@ python3 examples/research/laminotomy_check.py score mine.json benchmarks/laminot
 
 ### Learn from demonstrations
 
-Use [the separate learning environment](docs/product/research/en/LEARN.md) on an available NVIDIA GPU. These commands record the reference policy, verify a local LeRobot v3 dataset and compare ACT with the reference policies on the same cases.
+Use [the separate learning environment](docs/product/research/en/LEARN.md) on an available NVIDIA GPU. Compare ACT with and without observation history on 25, 50 and 100 local demonstrations. A report timing check on ten separate recordings comes before simulator play.
 
 ```sh
-./studio demos .build/demos --task l4-laminotomy/2 --policy careful --patients 100 --workers 4
+./studio demos .build/demos --task l4-laminotomy/2 --policy careful --patients 100 --workers 4 --with-practice
 python -m examples.learning.convert .build/demos .build/lerobot
 python -m examples.learning.study .build/lerobot .build/act
 ```

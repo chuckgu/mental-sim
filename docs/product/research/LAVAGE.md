@@ -16,8 +16,8 @@
 
 ## Studio에서 확인하기
 
-서버를 시작한 뒤 [홈을 따라 쓸기](http://127.0.0.1:8780/?lab=milling&preset=wet-sweep-inside)
-또는 [좁은 진입](http://127.0.0.1:8780/?lab=milling&preset=wet-narrow-inside)을 연다.
+서버를 시작한 뒤 [홈을 따라 쓸기](http://127.0.0.1:8780/spine?lab=milling&preset=wet-sweep-inside)
+또는 [좁은 진입](http://127.0.0.1:8780/spine?lab=milling&preset=wet-narrow-inside)을 연다.
 첫 계산은 수 분 걸릴 수 있다. 진행 표시의 분모는 장면 수다. 쓸기 201개,
 좁은 진입 105개로 첫 시각을 포함한다. 서버가 가장 최근에 사용한 수중 재생
 세 편까지 보관한다. 보관 범위에서 빠진 실행은 선택하면 다시 계산한다.

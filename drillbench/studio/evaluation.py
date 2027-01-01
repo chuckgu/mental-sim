@@ -28,7 +28,7 @@ SETS = {
     "evaluation-2": BASE / "benchmarks/laminotomy-2.json",
     "evaluation": BASE / "benchmarks/laminotomy.json",
     # Rounds on patients that a key drew, once they are open, see laminotomy_exam.py.
-    "exam-4": None,
+    "exam-4": BASE / "benchmarks/round-1.json",
     "exam-3": None,
     "exam-2": None,
     "exam": None,
@@ -132,6 +132,23 @@ def load(path):
     return _parse(path, path.stat().st_mtime_ns)
 
 
+def orders(path):
+    """What a policy that only decides ordered, when, and why. See ORDERS.md."""
+    turns = load(path) if path.is_file() else []
+    out = []
+    for turn, after in zip(turns, [*turns[1:], {}]):
+        order = dict(turn["answer"] or {})
+        out.append(
+            dict(
+                time_s=turn["time_s"],
+                why=str(order.pop("why", "")),
+                order=order,
+                refused=after.get("refused"),
+            )
+        )
+    return out
+
+
 def lit(folder, case, policy):
     """Where laminotomy_film.py leaves the same moments drawn with full lighting."""
     return folder / f"{case}-{policy}.lit.zip"
@@ -197,6 +214,16 @@ class Evaluation:
             other=[p for t in differ for p in t["policies"]],
         )
 
+    def rounds(self):
+        """The newest opened round of every task, whatever its version."""
+        found = {}
+        for kind in self.sets():
+            for t in self._tables(kind):
+                if "standings" in t:
+                    told = {k: t[k] for k in ("task", "patients", "drawn", "standings")}
+                    found.setdefault(t["task"].split("/")[0], dict(told, set=kind))
+        return found
+
     def _record(self, case, policy):
         tables = [t for k in SETS for t in self._tables(k)]
         lines = {(x["case"], x["policy"]): x for t in tables for x in t["episodes"]}
@@ -223,6 +250,7 @@ class Evaluation:
             series=series(rows, hidden["thickness_mm"]),
             frames=len(r["seen"]) if r.get("film") else 0,
             lit=lit(folder, case, policy).is_file(),
+            orders=orders(folder / f"{case}-{policy}.orders"),
         )
 
     def frame(self, case, policy, k, full=False):

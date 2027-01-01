@@ -245,6 +245,10 @@ def run(args):
         if args.evaluation:
             options += ["--evaluation", str(args.evaluation)]
         serve.main(options)
+    elif action == "dry":
+        from .dry_stream import run as practice
+
+        practice(args)
     elif action == "laminotomy":
         from scripts.research.laminotomy_outside import evaluate
 
@@ -252,7 +256,14 @@ def run(args):
     elif action == "demos":
         from scripts.research.demos import generate
 
-        generate(args.folder, args.task, args.policy, args.patients, args.workers)
+        generate(
+            args.folder,
+            args.task,
+            args.policy,
+            args.patients,
+            args.workers,
+            with_practice=args.with_practice,
+        )
     elif action == "lesson":
         from scripts.research.lesson import run as lesson
 
@@ -570,6 +581,63 @@ def parser():
     cmd.add_argument(
         "--evaluation", type=Path, help="Folder with recorded laminotomy episodes"
     )
+    cmd = sub("dry", "Practise on a breathing lamina using only the CPU")
+    mode = cmd.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--policy",
+        choices=(
+            "force",
+            "still",
+            "follow",
+            "stay",
+            "go_on",
+            "feel",
+            "feel_twice",
+            "tilted",
+            "wary",
+            "peek",
+        ),
+        default="follow",
+    )
+    mode.add_argument(
+        "--stdio", action="store_true", help="Exchange JSON Lines with your policy"
+    )
+    cmd.add_argument(
+        "--train",
+        type=int,
+        metavar="N",
+        help="Draw N training cases instead of practice",
+    )
+    cmd.add_argument(
+        "--case",
+        nargs="+",
+        help="Practice p01.4 (default) to p10.4, or labels from --train",
+    )
+    cmd.add_argument(
+        "--timeout", type=float, default=60.0, help="Seconds per external answer"
+    )
+    shape = cmd.add_mutually_exclusive_group()
+    shape.add_argument(
+        "--lamina",
+        metavar="SITE",
+        help="Use a CT-derived L3, L4 or L5 site, e.g. 034-L4-L",
+    )
+    shape.add_argument(
+        "--laminae",
+        action="store_true",
+        help="List practice sites. With --train, also draw the shape",
+    )
+    cmd.add_argument(
+        "--lens",
+        choices=("tail", "head"),
+        help="View from this end. By default wary and peek look from the thicker "
+        "end in the CT reading. Other policies start at the tail.",
+    )
+    cmd.add_argument(
+        "--area",
+        choices=("visible", "once", "estimate", "opposite"),
+        help="When to stop widening in CT practice (wary or peek)",
+    )
     cmd = sub("laminotomy", "Score an outside policy that opens a lamina by sight")
     cmd.add_argument("--agent", required=True, help="Name of the policy in the table")
     cmd.add_argument("--folder", type=Path, required=True, help="Keeps finished cases")
@@ -584,7 +652,10 @@ def parser():
         default=versions[0],
         help="2 lets the saline in around the lens, 3 has bone wax, 4 a breath",
     )
-    cmd.add_argument("--timeout", type=float, default=60.0, help="Seconds per answer")
+    talk = "The policy gives orders such as cut and look"
+    cmd.add_argument("--orders", action="store_true", help=talk)
+    wait = "Seconds per answer, 60 if left out and 600 for orders"
+    cmd.add_argument("--timeout", type=float, help=wait)
     cmd = sub("demos", "Record teacher decisions on a public training draw")
     cmd.add_argument("folder", type=Path, help="Local episodes and separate outcomes")
     cmd.add_argument("--task", choices=versions, default=versions[1])
@@ -594,6 +665,11 @@ def parser():
     cmd.add_argument("--patients", type=int, default=100)
     cmd.add_argument(
         "--workers", type=int, default=1, help="Concurrent simulator processes"
+    )
+    cmd.add_argument(
+        "--with-practice",
+        action="store_true",
+        help="Also record the ten practice cases in a separate subfolder",
     )
     cmd = sub(
         "lesson", "Run one local practice or training episode with a final reward"
@@ -623,7 +699,8 @@ def parser():
     )
     cmd.add_argument("--word", help="mix: that value, once it is known")
     cmd.add_argument("--agent", help="run: name of the policy in the ranking")
-    cmd.add_argument("--timeout", type=float, default=60.0, help="run: s per answer")
+    cmd.add_argument("--orders", action="store_true", help=f"run: {talk}")
+    cmd.add_argument("--timeout", type=float, help=f"run: {wait}")
     cmd.add_argument("--policy", nargs="+", help="compare: these of the program")
     cmd.add_argument("--workers", type=int, default=2, help="compare: at a time")
     cmd.add_argument(

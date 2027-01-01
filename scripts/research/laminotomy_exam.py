@@ -224,7 +224,7 @@ class Round:
 
         return start
 
-    def play(self, agent, *, fd, output, timeout=60.0):
+    def play(self, agent, *, fd, output, **talk):
         """The outside policy meets all patients that it has not begun."""
         outside.named(agent)
         self.ready()
@@ -239,9 +239,9 @@ class Round:
             fd=fd,
             output=output,
             task=self.task,
-            timeout=timeout,
             make=self.admit(agent),
             tell=lambda label, body, waits: None,
+            **talk,
         )
 
     def compare(self, names=None, workers=2):
@@ -448,7 +448,7 @@ def hold(args):
                 raise ValueError("Name the policy with --agent")
             fd, output = sys.stdin.fileno(), sys.stdout.buffer
             with redirect_stdout(sys.stderr):
-                play.play(args.agent, fd=fd, output=output, timeout=args.timeout)
+                play.play(args.agent, fd=fd, output=output, **outside.spoken(args))
         elif args.step == "compare":
             for _ in play.compare(args.policy, args.workers):
                 pass

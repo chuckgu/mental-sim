@@ -1,0 +1,134 @@
+{
+ "vacuum_mmhg": -80.0,
+ "cells_per_mm": 6,
+ "conditions": [
+  {
+   "inlet": "side",
+   "suction": "none",
+   "runs": [
+    {
+     "view_cutting": 0.28951699757621135,
+     "clear_after_s": null,
+     "floor_end": 0.0040063852064977454,
+     "aspirated": 0.0,
+     "exited": 0.7605026042157803,
+     "left": 0.23949739578428797,
+     "inflow_ml_min": 169.84140053608448,
+     "pressure_mmhg": 24.151447156231214
+    }
+   ]
+  },
+  {
+   "inlet": "side",
+   "suction": "portal",
+   "runs": [
+    {
+     "view_cutting": 0.4242324068412959,
+     "clear_after_s": null,
+     "floor_end": 0.29169517278932294,
+     "aspirated": 0.6072251546126352,
+     "exited": 0.2516890004726562,
+     "left": 0.14108584491482032,
+     "inflow_ml_min": 293.1865303780679,
+     "pressure_mmhg": 14.838889853161465
+    }
+   ]
+  },
+  {
+   "inlet": "side",
+   "suction": "beside",
+   "runs": [
+    {
+     "view_cutting": 0.728581009193154,
+     "clear_after_s": null,
+     "floor_end": 0.5776936204190938,
+     "aspirated": 0.9588669295209891,
+     "exited": 0.026504601998095133,
+     "left": 0.014628468480911178,
+     "inflow_ml_min": 293.1865303780679,
+     "pressure_mmhg": 14.838889853161465
+    }
+   ]
+  },
+  {
+   "inlet": "side",
+   "suction": "inside",
+   "runs": [
+    {
+     "view_cutting": 0.728581009193154,
+     "clear_after_s": 3.7,
+     "floor_end": 1.0,
+     "aspirated": 0.9686737007659811,
+     "exited": 0.026448219239083262,
+     "left": 0.004878079994935424,
+     "inflow_ml_min": 293.1865303780679,
+     "pressure_mmhg": 14.838889853161465
+    }
+   ]
+  },
+  {
+   "inlet": "lens",
+   "suction": "none",
+   "runs": [
+    {
+     "view_cutting": 0.7372331760470874,
+     "clear_after_s": null,
+     "floor_end": 0.8575342849706901,
+     "aspirated": 0.0,
+     "exited": 0.7700399677297528,
+     "left": 0.2299600322702787,
+     "inflow_ml_min": 169.84140053608448,
+     "pressure_mmhg": 24.151447156231214
+    }
+   ]
+  },
+  {
+   "inlet": "lens",
+   "suction": "portal",
+   "runs": [
+    {
+     "view_cutting": 0.8489648039942888,
+     "clear_after_s": 1.9,
+     "floor_end": 0.9896121517363906,
+     "aspirated": 0.6965785613235852,
+     "exited": 0.23398438388860426,
+     "left": 0.06943705478781563,
+     "inflow_ml_min": 293.1865303780679,
+     "pressure_mmhg": 14.838889853161465
+    }
+   ]
+  },
+  {
+   "inlet": "lens",
+   "suction": "beside",
+   "runs": [
+    {
+     "view_cutting": 0.9041248848913432,
+     "clear_after_s": 1.8,
+     "floor_end": 0.9882499251749128,
+     "aspirated": 0.9068294430816044,
+     "exited": 0.06141902688115163,
+     "left": 0.03175153003723527,
+     "inflow_ml_min": 293.1865303780679,
+     "pressure_mmhg": 14.838889853161465
+    }
+   ]
+  },
+  {
+   "inlet": "lens",
+   "suction": "inside",
+   "runs": [
+    {
+     "view_cutting": 0.9041248848913432,
+     "clear_after_s": 1.8,
+     "floor_end": 1.0,
+     "aspirated": 0.9070928819829047,
+     "exited": 0.061497546736008976,
+     "left": 0.03140957128107828,
+     "inflow_ml_min": 293.1865303780679,
+     "pressure_mmhg": 14.838889853161465
+    }
+   ]
+  }
+ ]
+}
