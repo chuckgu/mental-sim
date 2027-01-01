@@ -1,0 +1,34 @@
+{
+ "format": "drillbench.flavectomy-exam/1",
+ "task": "l4-flavectomy/2",
+ "patients": 48,
+ "word_from": "drand, chain 8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce, randomness of round 6778916 (due 2027-01-01T10:15:00Z), https://api.drand.sh/public/6778916",
+ "word": "",
+ "seal": "c17d14d37cfdc617f12defecf608d0a9107e0c641e3fcb6c59dbfde5eccfde32",
+ "drawn": "2027-01-01",
+ "profile": {
+  "task": "l4-flavectomy/2",
+  "code": "1d5ee1c84a04846b4e950f6b2086b2745dd68c0713416f80134b983de0cee193",
+  "limits": {
+   "press_n": 0.5,
+   "felt_n": 0.12,
+   "nibble_mm": 0.3,
+   "empty_cm": 2.0,
+   "fill_s": 2.0,
+   "clear_s": 5.0,
+   "touch_n": 0.12,
+   "under_mm": 0.05,
+   "loose_n": 0.08,
+   "hard_n": 0.4,
+   "gap_mm": 0.5,
+   "spare_mm": 0.3,
+   "least_mm": 0.5,
+   "lift_mm": 0.3,
+   "step_mm": 1.0,
+   "clear": 0.3
+  },
+  "numpy": "2.2.6",
+  "scipy": "1.18.1",
+  "machine": "aarch64"
+ }
+}

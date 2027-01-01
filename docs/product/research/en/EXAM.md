@@ -87,6 +87,10 @@ After opening, five operations of five policies were computed again from the sta
 
 Before opening the round we found four places where the sealed grading code was more lenient or stricter than the written rules. The ranking above uses the sealed code. By the written rules six of the 256 operations change, all of `force`, which would harm 25 instead of 19. Ranks and answers stay the same. After the round the code was brought in line with the written rules. This table keeps the verdicts of the sealed code, which is in commit `1a58de1`. `./studio exam check benchmarks/round-1.json` confirms key, patients and ranking with any later code. [Details in Korean](../EXAM.md#1회의-순위).
 
+## Round 2
+
+[Round 2](../../../../benchmarks/flavectomy-2.json) will put ten policies of this repository in front of 48 new patients of [version 2 of the ligament task](FLAVECTOMY-2.md). The seal was published at 19:00 KST on 2027-01-01. Together with the key, drand round 6778916, due at 19:15, decides who the patients are. The policies, the seven questions and what counts as an answer were fixed with the seal and stay as they are.
+
 ## Limits of the commitment
 
 After opening, anyone can verify that the released key matches the earlier commitment. A round may also mix in a future public draw that its notice names, as round 1 did. Neither measure prevents coaching, an entrant using multiple names or a host leaking cases. Publish host policies before the round. Retire opened cases and use fresh ones for any policy revised after seeing results.

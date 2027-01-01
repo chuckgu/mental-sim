@@ -6,7 +6,7 @@ In version 1 the jaws caught dura 37 times, and 33 of those had one cause. **The
 
 `l4-flavectomy/2` tests the instruction that closes the gap. The robot puts the footplate under the edge, raises it slowly until the ligament pushes back, and then goes in at that height.
 
-**The sealed round with 48 new patients has not started.** Its questions and policies are written down here first.
+**The [seal](../../../../benchmarks/flavectomy-2.json) of a round with 48 new patients is public.** A public random number due at 19:15 KST on 2027-01-01 decides who they are. The questions and policies are written down here first.
 
 ## What is new
 
@@ -61,7 +61,9 @@ The questions were fixed before the round began. Each compares two policies on t
 
 In the score a patient counts 1 for success, −1 for harm and 0 otherwise. An [exact paired test](EXAM.md) gives the chance that two equal policies end this far apart. Below 5 % we say that they differ.
 
-Practice set the number of patients. Without `feel`, four of 16 practice patients with a band were harmed. If that rate holds, a round of 24 patients would show the difference with a probability of 19 %, and one of 48 with 85 %.
+Practice set the number of patients. Without `feel`, four of 16 practice patients with a band were harmed. If that rate holds, a round of 24 patients would show the difference with a probability of 19 %, and one of 48 with 85 %. The effect of `level`, eight of 16 in practice, will almost certainly show.
+
+Two questions stay hard to answer even so. Going on through blood harmed five of 16 in practice. Only 16 patients of this round have both a band and a bleeding artery, which gives a probability of 38 %. Without `nibble` only one was harmed, which gives 1 %. Finding no difference there would not mean that it is safe.
 
 Keeping the three rows level was tried as a fourth instruction and dropped. A policy that finished one row before it began the next completed all 16 practice patients with a band.
 
