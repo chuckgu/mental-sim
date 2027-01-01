@@ -23,7 +23,7 @@ from drillbench.face.cheek_vessels import (
     Shot,
     judge,
 )
-from drillbench.face.cheek_stream import FORMAT, answer, session, unpacked
+from drillbench.face.cheek_stream import FORMAT, SIGNALS, answer, session, unpacked
 from scripts.research import cheek_policy as policy
 from scripts.research import cheek_study as study
 from scripts.research.cheek_rates import fit
@@ -587,7 +587,8 @@ class Outside(unittest.TestCase):
         self.assertTrue(0.05 < np.median(image) < 0.9)
         self.assertEqual(first["chart"], case.chart)
         self.assertNotIn("image", told[2]["obs"])
-        self.assertNotIn(str(case.seed), json.dumps(told[2]["obs"]))
+        # Nothing but what the robot within may look at.
+        self.assertEqual(told[2]["obs"].keys(), set(SIGNALS))
         self.assertEqual(len(waits), told[-1]["requests"])
 
 
