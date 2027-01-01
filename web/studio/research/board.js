@@ -40,44 +40,82 @@ const prepare = () =>
     "공개 시험대를 더 사용하려면 설치 폴더에서 ./studio prepare 실행 후 서버를 다시 시작하세요.",
     "To add public fixtures, run ./studio prepare in the installation folder and restart Studio.",
   );
-function chips(live, round) {
+// Keep the saved name of the original leaderboard. Other tasks get their own tab.
+const roundKey = (id) => (id === "l4-laminotomy" ? ROUND : id);
+function chips(live, rounds) {
   const names = {
-    ...(round && { [ROUND]: L("순위 시험", "Ranked round") + " · " + round.patients }),
+    ...Object.fromEntries(
+      Object.entries(rounds).map(([key, r]) => [key, `${r.label} · ${r.patients}`]),
+    ),
     [CLOSED]:
-      L("후궁 열고 판단하기", "Open and decide") + (live ? " · " + Object.keys(live.cases).length : ""),
+      L("후궁 열고 판단하기", "Open and decide") +
+      (live ? " · " + Object.keys(live.cases).length : ""),
     quick: L("빠른 검증 · 4회", "Quick · 4"),
     stress: L("변동 조건 · 24회", "Stress · 24"),
     precision: L("정밀 검증 · 24회", "Precision · 24"),
   };
-  const ready = (k) => (k === CLOSED ? live : k === ROUND || world.tracks.includes(k));
+  const ready = (k) => (k === CLOSED ? live : rounds[k] || world.tracks.includes(k));
   return `<div class="chips">${Object.entries(names)
     .map(([k, t]) => `<button data-track="${k}" ${ready(k) ? "" : "disabled"}>${t}</button>`)
     .join("")}</div>`;
 }
-export async function board(s, wanted = local.read("track")) {
+export async function board(s, wanted) {
   const root = $("studies");
-  const { sets } = await api("evaluation-sets");
+  const [{ sets }, home] = await Promise.all([api("evaluation-sets"), api("benches")]);
+  const rounds = {};
+  for (const t of home.benches.flatMap((b) => b.tasks)) {
+    const round = home.rounds[t.id];
+    if (!round) continue;
+    const label =
+      Object.keys(home.rounds).length === 1
+        ? L("순위 시험", "Ranked round")
+        : html(L(...t.name)) + L(" 순위", " ranks");
+    rounds[roundKey(t.id)] = { ...round, label };
+  }
+  const link = new URLSearchParams(location.search).get("round");
+  wanted ??= link ? roundKey(link) : local.read("track");
   // The newest version of the task that has a table of this kind.
   const newest = (kind) => sets.find((s) => s.startsWith(kind));
   const read = (set) => (set ? api("evaluation", { set }) : null);
-  const [live, round] = await Promise.all([read(newest("evaluation")), read(newest(ROUND))]);
+  const live = await read(newest("evaluation"));
   if (s.mode !== "board") return;
-  const ready = [...(round ? [ROUND] : []), ...(live ? [CLOSED] : []), ...world.tracks];
+  const ready = [...Object.keys(rounds), ...(live ? [CLOSED] : []), ...world.tracks];
   if (!ready.length) {
     root.innerHTML = `<div class="pageHead"><h1>${L("리더보드", "Leaderboard")}</h1></div><section class="panel empty"><h2>${L("공개 평가 조건 준비", "Prepare a public track")}</h2><pre>./studio prepare --track quick</pre><p>${prepare()}</p></section>`;
     return;
   }
   const key = ready.includes(wanted) ? wanted : ready[0];
   local.write("track", key);
-  const bar = chips(live, round);
-  await (key === CLOSED
-    ? decisions(root, live, bar)
-    : key === ROUND
-      ? decisions(root, round, bar)
-      : replayed(s, root, key, bar));
+  const bar = chips(live, rounds);
+  const round = rounds[key];
+  if (key === CLOSED) decisions(root, live, bar);
+  else if (key === ROUND && round.set) {
+    const full = await read(round.set);
+    if (s.mode !== "board") return;
+    decisions(root, full, bar);
+  } else if (round) published(root, round, bar);
+  else await replayed(s, root, key, bar);
   if (s.mode !== "board") return;
   select(root, "data-track", key);
   all("[data-track]", root).forEach((el) => (el.onclick = safe(() => board(s, el.dataset.track))));
+}
+// An opened table is enough to show the ranks, even without a task-specific replay.
+function published(root, round, bar) {
+  const { task, patients, drawn, standings, set } = round;
+  const line = (r) => `<tr>
+    <td class="rankNumber">${r.rank ?? "–"}</td><td class="title"><strong>${html(r.agent)}</strong></td>
+    <td class="${r.harm ? "risk" : ""}">${r.harm} / ${r.met}</td>
+    <td>${r.rank == null ? "–" : fmt(r.score, 2)}</td><td>${r.success}</td>
+    <td>${r.met - r.success - r.harm}</td><td>${r.lost}</td></tr>`;
+  root.innerHTML = `<div class="pageHead row">
+  <div><h1>${L("리더보드", "Leaderboard")}</h1><p>${html(task)} · ${html(drawn)} · ${L(`합성 환자 ${patients}명`, `${patients} synthetic patients`)}</p></div>
+  ${set ? `<a href="/evaluation?set=${encodeURIComponent(set)}">${L("결과와 재생", "Results and replays")}</a>` : ""}</div>
+  <section class="panel"><div class="toolbar row">${bar}</div>
+  <div class="tableWrap"><table id="ranking"><thead><tr><th>#</th><th class="title">${L("정책", "Policy")}</th>
+    <th>${L("다친 환자 / 만난 환자", "Harmed / seen")}</th><th>${L("점수", "Score")}</th><th>${L("성공", "Success")}</th>
+    <th>${L("나머지", "Other")}</th><th>${L("그중 중단", "Of which interrupted")}</th></tr></thead>
+  <tbody>${standings.map(line).join("")}</tbody></table></div>
+  <p class="tableNote">${L("점수는 성공한 수에서 다친 수를 빼서 전체 환자 수로 나눈 값입니다. 모두 만난 정책만 순위를 매깁니다.", "The score is successes minus patients harmed, divided by the total patient count. Only policies that saw every patient are ranked.")}</p></section>`;
 }
 const chance = (p) => (p < 0.001 ? "< 0.1%" : fmt(100 * p, 1) + "%");
 const total = (r, key) => Object.values(r.directives).reduce((n, d) => n + d[key], 0);

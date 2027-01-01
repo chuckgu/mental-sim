@@ -233,16 +233,6 @@ class Evaluation:
             other=[p for t in differ for p in t["policies"]],
         )
 
-    def rounds(self):
-        """The newest opened round of every task, whatever its version."""
-        found = {}
-        for kind in self.sets():
-            for t in self._tables(kind):
-                if "standings" in t:
-                    told = {k: t[k] for k in ("task", "patients", "drawn", "standings")}
-                    found.setdefault(t["task"].split("/")[0], dict(told, set=kind))
-        return found
-
     def _record(self, case, policy):
         tables = [t for k in SETS for t in self._tables(k)]
         lines = {(x["case"], x["policy"]): x for t in tables for x in t["episodes"]}
