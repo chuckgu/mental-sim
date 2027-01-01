@@ -71,3 +71,24 @@ On `034-L4-L` with `p01.4`, `wary` and the tail lens, the opening reached 8 mm²
 Each person counts once after averaging both sides, conditions and lens ends (`follow` and `tilted` use `tail` only). On [seven development CTs](../../../../benchmarks/dry-lamina-development.json), we [choose one rule per policy](../../../../benchmarks/dry-lamina-choice.json) by least harm, then most success, then shortest mean time including failures. On the four held-out CTs we compare each choice with `visible` and `estimate`, running each distinct rule once.
 
 Before the held-out run we fixed `wary` → `once` and `peek` → `estimate`. For `wary`, `once` and `estimate` gave identical outcomes and times in all 56 development pairs, so the [predefined order](../../../../scripts/research/dry_opening.py) broke the tie. For `peek`, both rules made contact six times, with 46 successes for `estimate` and 41 for `once`. We count people with fewer, equal or more contacts under `estimate` than under `visible` separately for each motion.
+
+### Does estimating the hidden area reduce harm on L4?
+
+All [four held-out people](../../../../benchmarks/dry-lamina-evaluation.json) had fewer contacts under `estimate` than under `visible`. Across 32 runs per rule, contacts fell from 12 to 0 for `wary` and from 16 to 5 for `peek`. These are repeated trials on four people. `wary` with `once` also succeeded in 32/32. We found no advantage to estimating area over a single widening pass for this motion.
+
+All five remaining `peek` contacts occurred with the lens at the head end. Four reached dura before the first tissue identification. On the left side of CT 122, the window reached 8 mm² but at most 0.38 mm² came into view, and the burr touched ligament. Four other `estimate` attempts ended short of 8 mm², all with the lens at the tail end. In this exercise, tilting the layers and stopping after one widening pass led to fewer contacts than waiting for 8 mm² to come into view.
+
+Cells give success / harm / other (%) and mean elapsed time over all attempts. A dash means the comparison was omitted.
+
+|Policy|`--area`|Seven development CTs|Four held-out CTs|
+|---|---|---:|---:|
+|`follow`|—|7.1 / 0.0 / 92.9 · 51.3 s|25.0 / 0.0 / 75.0 · 52.3 s|
+|`tilted`|—|100.0 / 0.0 / 0.0 · 45.7 s|93.8 / 0.0 / 6.2 · 45.2 s|
+|`wary`|`visible`|57.1 / 42.9 / 0.0 · 60.7 s|62.5 / 37.5 / 0.0 · 61.7 s|
+|`wary`|`once`|100.0 / 0.0 / 0.0 · 50.0 s|100.0 / 0.0 / 0.0 · 50.6 s|
+|`wary`|`estimate`|100.0 / 0.0 / 0.0 · 50.0 s|100.0 / 0.0 / 0.0 · 51.3 s|
+|`wary`|`opposite`|92.9 / 1.8 / 5.4 · 59.6 s|—|
+|`peek`|`visible`|48.2 / 51.8 / 0.0 · 61.9 s|50.0 / 50.0 / 0.0 · 58.1 s|
+|`peek`|`once`|73.2 / 10.7 / 16.1 · 51.4 s|—|
+|`peek`|`estimate`|82.1 / 10.7 / 7.1 · 52.5 s|71.9 / 15.6 / 12.5 · 51.1 s|
+|`peek`|`opposite`|76.8 / 17.9 / 5.4 · 62.3 s|—|

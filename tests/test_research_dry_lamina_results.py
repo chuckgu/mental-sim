@@ -186,3 +186,78 @@ class Counts(unittest.TestCase):
                 f"{attempts['once']['time_s']:.1f}",
             ):
                 self.assertIn(value, doc)
+
+    def test_no_extra_test_ct_or_post_hoc_rule_in_the_held_out_table(self):
+        fixed = json.loads(LOCK.read_text())
+        val = read("evaluation")
+        records = self.verify("evaluation", val)
+        development = {r["lamina"][:3] for r in read("development")["readings"]}
+        held = {site[:3] for site, _ in records}
+        self.assertEqual(held, {"111", "113", "122", "254"})
+        self.assertFalse(held & development)
+        for p, rule in fixed["choice"].items():
+            self.assertEqual(set(val["choices"][p]), {"visible", "estimate", rule})
+
+    def test_documented_selection_and_outcomes_in_both_languages(self):
+        chosen = json.loads(LOCK.read_text())["choice"]
+
+        def cell(r):
+            p, q = r["success"], r["harm"]
+            return f"{100 * p:.1f} / {100 * q:.1f} / {100 * max(0, 1 - p - q):.1f} · {r['mean_s']:.1f} s"
+
+        totals = []
+        for split in ("development", "evaluation"):
+            totals.append(
+                {(r["policy"], r["rule"]): cell(r) for r in read(split)["summary"]}
+            )
+        dev, held = totals
+        expected = [[p, r or "—", dev[p, r], held.get((p, r), "—")] for p, r in dev]
+        for lang in ("", "en/"):
+            text = (ROOT / "docs/product/research" / lang / "DRY.md").read_text()
+            section = text.split("\n## ")[-1]
+            rows = [
+                [v.strip(" `") for v in line.strip("|").split("|")]
+                for line in section.splitlines()
+                if line.startswith("|")
+            ]
+            self.assertEqual(rows[2:], expected)
+            for name, rule in chosen.items():
+                self.assertIn(f"`{name}` → `{rule}`", section)
+            for number in (7, 4, 9.27, 5):
+                self.assertIn(f"{number} N/mm", section)
+            self.assertIn("CC BY-SA 4.0", section)
+            self.assertIn("https://doi.org/10.1038/s41597-021-01060-0", section)
+
+    def test_contacts_and_early_stops_are_counted_separately_for_each_view(self):
+        val = read("evaluation")
+        for name in ("wary", "peek"):
+            self.assertEqual(
+                val["estimate_vs_visible"][name], dict(less=4, equal=0, more=0)
+            )
+        focus = [
+            r for r in val["rows"] if (r["policy"], r["rule"]) == ("peek", "estimate")
+        ]
+        contacts = [r for r in focus if r["harm"]]
+        self.assertEqual(Counter(r["lens"] for r in contacts), {"head": 5})
+        unidentified = [r for r in contacts if r["first_seen_s"] is None]
+        self.assertEqual(Counter(r["case"] for r in unidentified), {"p02.4": 4})
+        [other] = [r for r in contacts if r["first_seen_s"] is not None]
+        self.assertEqual((other["lamina"], other["case"]), ("122-L4-L", "p01.4"))
+        self.assertLess(other["first_open_s"], other["first_seen_s"])
+        self.assertAlmostEqual(other["max_seen_mm2"], 0.38, places=2)
+        short = [r for r in focus if r["verdict"] == "incomplete"]
+        self.assertEqual(Counter(r["lens"] for r in short), {"tail": 4})
+        self.assertTrue(all(r["opened_mm2"] < 8 for r in short))
+        for name in ("wary", "peek"):
+            for rule in ("visible", "estimate"):
+                attempts = [
+                    r for r in val["rows"] if (r["policy"], r["rule"]) == (name, rule)
+                ]
+                self.assertEqual(len(attempts), 32)
+                self.assertEqual(
+                    sum(r["harm"] for r in attempts),
+                    {
+                        "wary": {"visible": 12, "estimate": 0},
+                        "peek": {"visible": 16, "estimate": 5},
+                    }[name][rule],
+                )
