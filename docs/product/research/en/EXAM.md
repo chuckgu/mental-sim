@@ -66,6 +66,8 @@ Three paired questions were fixed when the seal was published.
 - **Does pressing with two forces help a robot without a marker?** No difference found. `feel_twice` and `feel` both succeeded in 31, with 0 and 1 harmed (p = 1).
 - **Does it help only to keep the burr turning on the way out?** No. `feel_out` and `feel` ended alike in all 32.
 
+After opening, five operations of five policies were computed again from the start. All five came out bit for bit the same.
+
 Before opening the round we found four places where the sealed grading code was more lenient or stricter than the written rules. The ranking above uses the sealed code. By the written rules six of the 256 operations change, all of `force`, which would harm 25 instead of 19. Ranks and answers stay the same. [Details in Korean](../EXAM.md#1회의-순위).
 
 ## Limits of the commitment
