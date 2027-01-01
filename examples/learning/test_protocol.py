@@ -1,4 +1,4 @@
-"""Keep the six-way comparison paired and the simulator behind the reporting test."""
+"""Keep both comparison sizes paired and gate all work on the first model."""
 
 import json
 from pathlib import Path
@@ -63,6 +63,16 @@ def training(miss=False):
     return log
 
 
+def prepared(miss=False):
+    logs = training(miss)
+    pilot = logs[study.label(100, True)]
+    short = {
+        name: dict(log, steps=20_000, checks=log["checks"][:2])
+        for name, log in logs.items()
+    }
+    return pilot, {} if miss else short
+
+
 class Protocol(unittest.TestCase):
     def setUp(self):
         tmp = TemporaryDirectory()
@@ -78,7 +88,10 @@ class Protocol(unittest.TestCase):
         self.assertEqual(plan["sizes"], [25, 50, 100])
         self.assertEqual(plan["history"], [False, True])
         self.assertEqual(plan["validation"]["every"], 10000)
-        self.assertEqual(plan["validation"]["max"], 100000)
+        self.assertEqual(plan["validation"]["max"], 40000)
+        self.assertEqual(plan["validation"]["short"], 20000)
+        self.assertEqual(plan["validation"]["tolerance"], 0.05)
+        self.assertEqual(plan["validation"]["first"], study.label(100, True))
         self.assertEqual(plan["validation"]["gate"], 8)
         for attr, value in (
             ("key", self.a["key"]),
@@ -116,9 +129,9 @@ class Protocol(unittest.TestCase):
     def test_stop_before_any_simulator_if_only_seven_timely_reports(
         self,
     ):
-        ready = study.audit(training(miss=False))
+        ready = study.audit(*prepared())
         self.assertTrue(ready["passed"])
-        bad = training(miss=True)
+        bad = prepared(miss=True)
         with (
             patch.object(study, "fit_all", return_value=bad),
             patch.object(study, "test_policy") as play,
@@ -136,7 +149,7 @@ class Protocol(unittest.TestCase):
 
     def test_compare_first_report_lead_with_observed_release_per_case(self):
         group = entrants()
-        observed = study.audit(training())
+        observed = study.audit(*prepared())
         table = observed["best"][study.label(100, True)]
         table["trials"][0] = dict(table["trials"][0], delta_s=-0.5, timely=True)
         table["trials"][1] = dict(table["trials"][1], delta_s=-2.1, timely=False)
@@ -175,17 +188,20 @@ class Protocol(unittest.TestCase):
             {"steps": 50000},
             {"checks": []},
         ):
-            log = training()
+            pilot, log = prepared()
             log[study.label(100, True)].update(edit)
             with self.assertRaises(ValueError):
-                study.audit(log)
-        log = training()
+                study.audit(pilot, log)
+        pilot, log = prepared()
         log.pop(study.label(50, True))
         with self.assertRaises(ValueError):
-            study.audit(log)
+            study.audit(pilot, log)
 
     def test_all_six_share_practice_then_only_one_enters_a_stub_evaluation(self):
         folder = self.root / "models"
+        folder.mkdir()
+        study.fixed(folder / "protocol.json", study.plan(self.data, "cpu"))
+        study.fixed(folder / "pilot.json", study.schedule(prepared()[0]))
         base = self.root / "baseline.json"
         fixture = trials(50, success=1, harm=0, count=1)[0]
         fixture["case"] = "stub"
@@ -223,7 +239,7 @@ class Protocol(unittest.TestCase):
 
         with (
             patch.object(study, "BASELINE", base),
-            patch.object(study, "fit_all", return_value=training()),
+            patch.object(study, "fit_all", return_value=prepared()),
             patch.object(study, "test_policy", side_effect=simulate),
             patch.object(study, "fingerprint", return_value={}),
             patch.object(study, "review"),

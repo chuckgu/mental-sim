@@ -1,4 +1,4 @@
-"""Select six ACT checkpoints on recordings. Check reports before simulator play.
+"""Train one ACT policy before choosing the budget for a paired comparison.
 
 Use a new output directory for each preregistered study. Finished practice trials
 are reusable. Once held-out play starts this driver never automatically retries it.
@@ -9,6 +9,7 @@ from collections import Counter
 import json
 import os
 from pathlib import Path
+from shutil import copyfile
 from statistics import median
 from tempfile import TemporaryDirectory
 import subprocess
@@ -20,7 +21,14 @@ from .env import STUDIO
 
 
 SIZES = (25, 50, 100)
-MODELS = tuple((n, past) for n in SIZES for past in (False, True))
+PILOT = (100, True)
+
+
+def models(sizes):
+    return tuple((n, past) for n in sizes for past in (False, True))
+
+
+MODELS = models(SIZES)
 RULES = ("touch", "clear", "look", "draw", "dura", "release")
 PRACTICE = {f"p{i:02d}.2" for i in range(1, 11)}
 BASELINE = STUDIO.parent / "benchmarks" / "laminotomy-2.json"
@@ -92,8 +100,8 @@ def paired(entrants, keys=SIZES):
     return counts
 
 
-def select(entrants):
-    ranking = choose(entrants, MODELS)
+def select(entrants, sizes=SIZES):
+    ranking = choose(entrants, models(sizes))
     selected, past = ranking.pop("selected")
     contrast = ((25, True), (100, False))
     a, b = (ranking["practice"][label(*k)] for k in contrast)
@@ -101,9 +109,9 @@ def select(entrants):
         ranking,
         selected=selected,
         history=past,
-        paired={str(n): paired(entrants, [(n, False), (n, True)]) for n in SIZES},
+        paired={str(n): paired(entrants, [(n, False), (n, True)]) for n in sizes},
         by_size={
-            name: paired(entrants, [(n, flag) for n in SIZES])
+            name: paired(entrants, [(n, flag) for n in sizes])
             for name, flag in (("current", False), ("history", True))
         },
         contrast=dict(
@@ -237,6 +245,7 @@ def plan(data, device):
         "history.py",
         "validation.py",
         "batches.py",
+        "curves.py",
     )
     return dict(
         task=f.TASK,
@@ -255,8 +264,11 @@ def plan(data, device):
         validation=dict(
             every=validation.INTERVAL,
             max=validation.MAX_UPDATES,
-            patience=validation.PATIENCE,
-            margin=validation.MARGIN,
+            short=validation.SHORT_UPDATES,
+            tolerance=validation.TOLERANCE,
+            first=label(*PILOT),
+            precision="Original FP32 training, no autocast",
+            choose="Gate the best pilot through 40k. If the 20k score is within 5% of the minimum, use only the first 20k for all six. Otherwise omit both 50s and use 40k for all four.",
             patients=validation.PATIENTS,
             gate=validation.MIN_TIMELY,
             criterion="First report in time, independent of its contents",
@@ -270,55 +282,139 @@ def plan(data, device):
     )
 
 
-def fit_all(data, folder, device):
-    reports = {}
+def selected_check(result, n, past, updates):
+    """Replay every check, including the earliest-minimum tie rule."""
+    rule = validation.Selection(limit=updates)
+    for row in result["checks"]:
+        stats = validation.metrics(row["trials"])
+        if len(row["trials"]) != len(PRACTICE) or any(
+            row[k] != v for k, v in stats.items()
+        ):
+            raise ValueError("Inconsistent practice metrics")
+        if rule.observe(row["step"], stats["score"]):
+            best = row
+    if (
+        not rule.stop
+        or (result["episodes"], result["history"]) != (n, past)
+        or (result["steps"], result["best_step"]) != (updates, rule.best_step)
+    ):
+        raise ValueError(f"Incomplete or incorrect selection for {label(n, past)}")
+    return best
+
+
+def schedule(pilot):
+    winner = selected_check(pilot, *PILOT, validation.MAX_UPDATES)
+    second = next(
+        row for row in pilot["checks"] if row["step"] == validation.SHORT_UPDATES
+    )
+    passed = validation.passes(winner)
+    updates = validation.budget(second["score"], winner["score"]) if passed else None
+    sizes = (
+        list(SIZES if updates == validation.SHORT_UPDATES else (25, 100))
+        if passed
+        else []
+    )
+    return dict(
+        first=label(*PILOT),
+        passed=passed,
+        best_step=winner["step"],
+        timely=winner["timely"],
+        minimum=winner["score"],
+        score_20k=second["score"],
+        updates=updates,
+        sizes=sizes,
+    )
+
+
+def prefix(pilot, short):
+    selected_check(short, *PILOT, validation.SHORT_UPDATES)
+    if short["checks"] != pilot["checks"][: len(short["checks"])]:
+        raise ValueError("Pilot prefix changed")
+
+
+def fit_all(data, folder, device, *, pilot_only=False):
+    """Prove timing first. Run the history-100 pilot exactly once across both budgets."""
     with TemporaryDirectory(dir=folder) as tmp:
         train = practice = None
-        for n, past in MODELS:
-            name = label(n, past)
-            checkpoint = folder / name
-            seal = folder / (name + ".checkpoint.json")
-            if not checkpoint.exists():
-                if seal.exists():
-                    raise FileNotFoundError(f"Missing fixed checkpoint {name}")
+
+        def fit(n, past, dst, steps, *, keep_short=False):
+            nonlocal train, practice
+            seal = dst.with_suffix(".checkpoint.json")
+            if not dst.exists():
+                if seal.exists() or (keep_short and (folder / "pilot.json").exists()):
+                    raise FileNotFoundError(f"Missing fixed checkpoint {dst.name}")
                 if train is None:
                     train = batches.Frames(data, cache=Path(tmp) / "train.npy")
                     practice = batches.Frames(
                         convert.practice_path(data), cache=Path(tmp) / "practice.npy"
                     )
                 act.fit(
-                    train, checkpoint, n, device=device, past=past, practice=practice
+                    train,
+                    dst,
+                    n,
+                    steps=steps,
+                    device=device,
+                    past=past,
+                    practice=practice,
+                    keep_short=keep_short,
                 )
-            fixed(seal, fingerprint(checkpoint))
-            reports[name] = json.loads((checkpoint / "training.json").read_text())
-    return reports
+            fixed(seal, fingerprint(dst))
+            return json.loads((dst / "training.json").read_text())
+
+        path = folder / "pilot"
+        pilot = fit(*PILOT, path, validation.MAX_UPDATES, keep_short=True)
+        decision = schedule(pilot)
+        short = path / "short"
+        prefix(pilot, json.loads((short / "training.json").read_text()))
+        fixed(
+            folder / "pilot.json",
+            dict(decision, full=fingerprint(path), short=fingerprint(short)),
+        )
+        curves.write(path, {decision["first"]: pilot})
+        print("History-100 pilot", decision, flush=True)
+        if not decision["passed"] or pilot_only:
+            return pilot, {}
+
+        steps = decision["updates"]
+        origin = short if steps == validation.SHORT_UPDATES else path
+        # A separate directory keeps the ordinary inference path identical for
+        # every entrant. Never select a pilot weight trained beyond this budget.
+        target = folder / decision["first"]
+        hashes = fingerprint(origin)
+        if not target.exists():
+            planned = Path(tmp) / "selected"
+            planned.mkdir()
+            for name in hashes:
+                copyfile(origin / name, planned / name)
+            planned.rename(target)
+        if fingerprint(target) != hashes:
+            raise ValueError("Pilot weights differ from the selected budget")
+        reports = {}
+        for n, past in models(decision["sizes"]):
+            name = label(n, past)
+            reports[name] = fit(n, past, folder / name, steps)
+        return pilot, reports
 
 
-def audit(reports):
-    """Replay selection, then check the first report time of the history-100 model."""
-    if set(reports) != {label(*k) for k in MODELS}:
+def audit(pilot, reports):
+    """The full pilot gates compute. Only equal-budget checks enter the comparison."""
+    design = schedule(pilot)
+    critical = design["first"]
+    keys = models(design["sizes"])
+    if set(reports) != {label(*k) for k in keys}:
         raise ValueError("Incomplete ACT comparison")
-    best = {}
-    for n, past in MODELS:
-        name = label(n, past)
-        result = reports[name]
-        rule = validation.Selection()
-        for row in result["checks"]:
-            stats = validation.metrics(row["trials"])
-            if len(row["trials"]) != len(PRACTICE) or any(
-                row[k] != v for k, v in stats.items()
-            ):
-                raise ValueError("Inconsistent practice metrics")
-            if rule.observe(row["step"], stats["score"]):
-                best[name] = row
-        if (
-            not rule.stop
-            or (result["episodes"], result["history"]) != (n, past)
-            or (result["steps"], result["best_step"]) != (rule.step, rule.best_step)
-        ):
-            raise ValueError(f"Incomplete or incorrect selection for {name}")
-    critical = label(100, True)
-    return dict(best=best, gate=critical, passed=validation.passes(best[critical]))
+    if not design["passed"]:
+        best = {critical: selected_check(pilot, *PILOT, validation.MAX_UPDATES)}
+    else:
+        if design["updates"] == validation.SHORT_UPDATES:
+            prefix(pilot, reports[critical])
+        elif reports[critical] != pilot:
+            raise ValueError("Expected the original pilot")
+        best = {
+            label(*k): selected_check(reports[label(*k)], *k, design["updates"])
+            for k in keys
+        }
+    return dict(best=best, gate=critical, passed=design["passed"], pilot=design)
 
 
 def show_reports(check):
@@ -441,26 +537,36 @@ def run(data, folder, device, through):
     if not (folder / "protocol.json").exists() and any(folder.iterdir()):
         raise ValueError("Start a study in a fresh directory")
     fixed(folder / "protocol.json", config)
-    training = fit_all(data, folder, device)
-    check = audit(training)
+    pilot, training = fit_all(data, folder, device, pilot_only=through == "pilot")
+    if through == "pilot" and schedule(pilot)["passed"]:
+        show_reports(
+            dict(
+                best={
+                    label(*PILOT): selected_check(pilot, *PILOT, validation.MAX_UPDATES)
+                }
+            )
+        )
+        return True
+    check = audit(pilot, training)
     fixed(folder / "validation.json", check)
-    curves.write(folder, training)
+    curves.write(folder, training or {check["gate"]: pilot})
     show_reports(check)
     if not check["passed"]:
         print(
-            "Report check failed for history with 100 demonstrations. No simulator runs started.",
+            "History-100 pilot failed the first-report timing check. No other models or simulator runs started.",
             flush=True,
         )
         return False
     if through == "train":
         return True
     entrants = {}
-    for n, past in MODELS:
+    sizes = check["pilot"]["sizes"]
+    for n, past in models(sizes):
         report = folder / f"{label(n, past)}.practice-2.json"
         if not report.exists():
             test_policy(folder, n, device, True, past)
         entrants[n, past] = json.loads(report.read_text())["episodes"]
-    selection = select(entrants)
+    selection = select(entrants, sizes)
     selection["release_timing"] = {
         label(*k): release_timing(rows, check["best"][label(*k)])
         for k, rows in entrants.items()
@@ -469,6 +575,7 @@ def run(data, folder, device, through):
     ticket = dict(
         selection,
         checkpoint=fingerprint(folder / label(n, past)),
+        pilot_sha256=records.hash_file(folder / "pilot.json"),
         protocol_sha256=records.hash_file(folder / "protocol.json"),
         validation_sha256=records.hash_file(folder / "validation.json"),
     )
@@ -503,7 +610,9 @@ def main():
     p.add_argument("folder", type=Path)
     p.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     p.add_argument(
-        "--through", choices=("train", "practice", "evaluation"), default="evaluation"
+        "--through",
+        choices=("pilot", "train", "practice", "evaluation"),
+        default="evaluation",
     )
     args = p.parse_args()
     if not run(args.dataset, args.folder, args.device, args.through):

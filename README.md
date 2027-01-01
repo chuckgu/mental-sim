@@ -137,7 +137,7 @@ python3 examples/research/laminotomy_check.py score mine.json benchmarks/laminot
 
 ### Learn from demonstrations
 
-Use [the separate learning environment](docs/product/research/en/LEARN.md) on an available NVIDIA GPU. Compare ACT with and without observation history on 25, 50 and 100 local demonstrations. A report timing check on ten separate recordings comes before simulator play.
+Use [the separate learning environment](docs/product/research/en/LEARN.md) on an available NVIDIA GPU. Train ACT with history on 100 local demonstrations. If it reports on time on at least eight of ten separate recordings, compare four or six models to measure how history and demonstration count affect performance.
 
 ```sh
 ./studio demos .build/demos --task l4-laminotomy/2 --policy careful --patients 100 --workers 4 --with-practice

@@ -134,8 +134,12 @@ class EnglishGuide(unittest.TestCase):
             self.assertIn("replays.json", source)
             for text in (
                 "10,000",
-                "100,000",
-                "0.001",
+                "20,000",
+                "40,000",
+                "5%",
+                "FP32",
+                "--through pilot",
+                "pilot.json",
                 "8/10",
                 "release_timing",
                 "short_if_early",

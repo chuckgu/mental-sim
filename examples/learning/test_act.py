@@ -88,6 +88,53 @@ class Training(unittest.TestCase):
         actor.reset()
         self.assertEqual(actor.state.trail.count, 0)
 
+    def test_real_weights_change_after_early_prefix_is_saved(self):
+        train = self.root / "pilot-training"
+        sample(self.root / "pilot-raw", episodes=2, steps=9)
+        export(self.root / "pilot-raw", train)
+        practice = batches.Frames(self.dataset)
+        practice.key = records.PRACTICE
+        path = self.root / "pilot"
+        # At step 2 the best weights are from step 1. A later win must
+        # replace the full model and leave the prefix unchanged.
+        checks = [
+            dict(score=s, patients=3, timely=3, matched=3, motion_error=2 * s)
+            for s in (0.20, 0.21, 0.19, 0.22)
+        ]
+        with (
+            patch.object(validation, "INTERVAL", 1),
+            patch.object(validation, "SHORT_UPDATES", 2),
+            patch.object(validation, "MAX_UPDATES", 4),
+            patch.object(act, "validate", side_effect=checks),
+        ):
+            info = act.fit(
+                train,
+                path,
+                2,
+                steps=4,
+                batch_size=2,
+                device="cpu",
+                pretrained=False,
+                past=True,
+                practice=practice,
+                keep_short=True,
+            )
+        short = path / "short"
+        prefix = json.loads((short / "training.json").read_text())
+        self.assertEqual((info["best_step"], prefix["best_step"]), (3, 1))
+        self.assertEqual(prefix["checks"], info["checks"][:2])
+        self.assertEqual(prefix["steps"], 2)
+        self.assertEqual(
+            (path / "normalization.json").read_bytes(),
+            (short / "normalization.json").read_bytes(),
+        )
+        self.assertNotEqual(
+            records.hash_file(path / "model.safetensors"),
+            records.hash_file(short / "model.safetensors"),
+        )
+        self.assertFalse(act.TeacherClone(short, "cpu").policy.training)
+        self.assertFalse(act.TeacherClone(path, "cpu").policy.training)
+
     def test_offline_act_one_step_and_reload(self):
         target = self.root / "model"
         result = act.fit(

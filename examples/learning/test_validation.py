@@ -131,15 +131,18 @@ class Reports(unittest.TestCase):
         self.assertEqual(test["content_correct"], 2)
         self.assertEqual(test["matched"], 1)
 
-    def test_three_checks_without_material_improvement_but_keep_best_exact(self):
-        choose = v.Selection()
-        changed = []
-        for i, score in enumerate((0.5, 0.4, 0.4, 0.3998, 0.3996), 1):
-            changed.append(choose.observe(i * 10000, score))
-            self.assertEqual(choose.stop, i == 5)
-        self.assertEqual(changed, [True, True, False, True, True])
-        self.assertEqual(choose.best_step, 50000)
-        self.assertEqual(choose.reference_step, 20000)
+    def test_keep_exact_minimum_and_earliest_tie_for_both_budgets(self):
+        for limit in (20_000, 40_000):
+            choice = v.Selection(limit=limit)
+            scores = (0.4, 0.4, 0.3998, 0.3996)
+            for step in range(10_000, limit + 1, 10_000):
+                self.assertEqual(
+                    choice.observe(step, scores[step // 10_000 - 1]), step != 20_000
+                )
+                self.assertEqual(choice.stop, step == limit)
+            self.assertEqual(choice.best_step, 10_000 if limit == 20_000 else 40_000)
+            with self.assertRaises(ValueError):
+                choice.observe(limit + 10_000, 0.2)
         with self.assertRaises(ValueError):
             v.Selection().observe(10000, float("nan"))
 
@@ -147,7 +150,13 @@ class Reports(unittest.TestCase):
         choose = v.Selection()
         with self.assertRaises(ValueError):
             choose.observe(5000, 0.6)
-        for i in range(1, 11):
+        for i in range(1, 5):
             self.assertTrue(choose.observe(10000 * i, 0.7 - 0.05 * i))
-            self.assertEqual(choose.stop, i == 10)
-        self.assertEqual(choose.best_step, 100000)
+            self.assertEqual(choose.stop, i == 4)
+        self.assertEqual(choose.best_step, 40_000)
+
+    def test_five_percent_means_the_actual_second_score_relative_to_the_minimum(self):
+        self.assertEqual(v.budget(0.42, 0.4), 20_000)
+        self.assertEqual(v.budget(0.42001, 0.4), 40_000)
+        self.assertEqual(v.budget(0, 0), 20_000)
+        self.assertEqual(v.budget(0.000001, 0), 40_000)

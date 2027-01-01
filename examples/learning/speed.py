@@ -1,4 +1,4 @@
-"""Estimate six ACT training times without drawing patients or saving weights.
+"""Estimate the pilot and both possible ACT comparisons without drawing patients or saving weights.
 
 Run `python -m examples.learning.speed` on an available CUDA device. This
 measures steady-state updates and practice checks. It excludes simulation,
@@ -74,18 +74,30 @@ def estimate(rows):
     if len(rows) != 2 or {row["history"] for row in rows} != {False, True}:
         raise ValueError("Measure both input conditions")
 
-    def hours(updates):
-        checks = updates // validation.INTERVAL
-        seconds = sum(
-            updates * r["update_s"]
-            + checks * validation.PATIENTS * r["check_per_case_s"]
-            for r in rows
+    def hours(history, steps):
+        row = next(r for r in rows if r["history"] == history)
+        seconds = (
+            steps * row["update_s"]
+            + (steps // validation.INTERVAL)
+            * validation.PATIENTS
+            * row["check_per_case_s"]
         )
-        return 3 * seconds / 3600
+        return seconds / 3600
 
-    lo = hours((validation.PATIENCE + 1) * validation.INTERVAL)
-    hi = hours(validation.MAX_UPDATES)
-    return dict(minimum_h=lo, maximum_h=hi, over_six_hours=hi > 6)
+    pilot = hours(True, validation.MAX_UPDATES)
+    # The six-model comparison uses the same pilot, truncated to 20k.
+    six = (
+        pilot
+        + 3 * hours(False, validation.SHORT_UPDATES)
+        + 2 * hours(True, validation.SHORT_UPDATES)
+    )
+    four = 2 * (hours(False, validation.MAX_UPDATES) + pilot)
+    return dict(
+        pilot_h=pilot,
+        six_models_h=six,
+        four_models_h=four,
+        over_six_hours=max(six, four) > 6,
+    )
 
 
 def main():
