@@ -48,6 +48,7 @@ class EnglishGuide(unittest.TestCase):
             ("ORDERS", "ORDERS"),
             ("INLET", "INLET"),
             ("TILT", "TILT"),
+            ("REGISTRATION", "REGISTRATION"),
             ("INSTRUCTIONS", "INSTRUCTIONS"),
             ("FACE_MODEL", "FACE_MODEL"),
         ):

@@ -272,6 +272,10 @@ def run(args):
         from scripts.research.lesson import run as lesson
 
         lesson(args)
+    elif action == "locate":
+        from ..registration.files import run as locate
+
+        locate(args)
     elif action == "exam":
         from scripts.research import flavectomy_exam
 
@@ -721,6 +725,17 @@ def parser():
         "--patients", type=int, default=100, help="Size of the training draw"
     )
     cmd.add_argument("--timeout", type=float, default=60.0)
+    cmd = sub("locate", "Find a vertebra of a CT in X-ray pictures", out=True)
+    cmd.add_argument("ct", type=Path, nargs="?", help="NIfTI file")
+    cmd.add_argument("labels", type=Path, nargs="?", help="Its vertebrae, NIfTI file")
+    cmd.add_argument(
+        "carm", type=Path, nargs="?", help="JSON file with pictures, matrices, guess"
+    )
+    cmd.add_argument("--level", help="Such as L4")
+    cmd.add_argument(
+        "--numbering", choices=("verse", "totalsegmentator"), default="verse"
+    )
+    cmd.add_argument("--example", type=Path, help="Only write example files there")
     cmd = sub("exam", "Hold a ranked round on patients nobody has seen")
     cmd.add_argument(
         "step",

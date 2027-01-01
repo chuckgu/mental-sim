@@ -194,6 +194,7 @@ python -m examples.learning.study .build/lerobot .build/act
 
 - [시험대 바꾸기](docs/product/research/WORKFLOWS.md): 로봇을 놓고, 버를 고르고, 원하는 시점에서 갈라 비교합니다.
 - [내 CT와 분할 가져오기](docs/product/research/WORKFLOWS.md#5-자체-ct와-분할을-로컬에서-사용하기). 파일은 이 컴퓨터에만 남습니다.
+- [엑스선 사진 두 장에서 내 CT의 척추뼈 찾기](docs/product/research/REGISTRATION.md): `./studio locate`. 몇 번 뼈인지 헷갈리면 시작하지 말라고 알려 줍니다.
 - 학습용 [색, 깊이, 라벨 내보내기](docs/product/research/RGBD.md)
 - 내 실측으로 [재료 값 맞추기](docs/product/research/CALIBRATION.md)
 - [인터넷 없이 설치하기](docs/product/research/OFFLINE.md)
