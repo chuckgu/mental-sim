@@ -19,18 +19,28 @@ from drillbench.face.cheek_vessels import BURNT, PLAN, TASK, judge
 
 from . import cheek_study as study
 
-FACTS = "verdict", "success", "harm", "closed", "burnt_mm2", "scar_mm2", "shots"
+FACTS = (
+    "verdict",
+    "success",
+    "harm",
+    "closed",
+    "worst",
+    "burnt_mm2",
+    "scar_mm2",
+    "shots",
+)
 # What each policy does, and the policy that differs from it in one thing.
 NAMES = {
     "tested": ("지시를 모두 지킴", None),
-    "chart": ("`test`만 뺌: 기록된 피부형으로 세기를 정함", "tested"),
+    "plain": ("`test`를 줄임: 혈관이 없는 자리 하나만 시험함", "tested"),
     "colour": ("`test`만 뺌: 사진의 색으로 세기를 정함", "tested"),
+    "chart": ("`test`만 뺌: 기록된 피부형으로 세기를 정함", "tested"),
     "no_check": ("`cool`만 뺌: 냉각을 확인하지 않음", "tested"),
+    "no_after": ("`after`만 뺌: 쏜 뒤에는 식히지 않음", "tested"),
     "no_spots": ("`mole`만 뺌: 점을 피하지 않음", "tested"),
     "no_gap": ("`gap`만 뺌: 옆자리와 겹쳐도 쏨", "tested"),
     "no_feel": ("`heat`만 뺌: 남은 열을 재지 않음", "tested"),
     "no_wait": ("`wait`만 뺌: 하얘지면 막혔다고 믿음", "tested"),
-    "full": ("세 번에 나누지 않고 한 발에 세게", "tested"),
     "chase": ("약하게 시작해 붉은색이 없어질 때까지 올림", "tested"),
 }
 
@@ -47,14 +57,15 @@ def harmless(line):
 # Fixed before the patients of the evaluation were drawn: which policy is compared with
 # `tested`, and what counts in each patient. CHEEK.md says it in words.
 QUESTIONS = {
-    "chart": harmless,
+    "plain": harmless,
     "colour": harmless,
+    "chart": harmless,
     "no_check": harmless,
+    "no_after": harmless,
     "no_spots": harmless,
     "no_gap": harmless,
     "no_feel": harmless,
     "no_wait": worth,
-    "full": worth,
     "chase": worth,
 }
 
@@ -76,11 +87,10 @@ def episode(record):
     strong = [r for r in trace if r.get("given_j_cm2", 0) > WEAK_J_CM2]
     line = dict(case=record["case"], policy=record["policy"])
     line |= {k: facts[k] for k in FACTS}
-    line["worst"] = trace[-1]["worst"] if trace else 0.0
     line["most_j_cm2"] = max((r["shot"]["j_cm2"] for r in strong), default=0.0)
-    burn = next((r for r in trace if r["worst"] >= BURNT), None)
-    if burn:
-        line["burn"] = dict(time_s=burn["time_s"], at_mm=burn.get("at_mm"))
+    if facts["worst"] >= BURNT:  # the last of them may come after the last command
+        row = next((r for r in trace if r["worst"] >= BURNT), {})
+        line["burn_s"] = row.get("time_s", facts["time_s"])
     line["directives"] = measure(trace, facts["looked_s"], spots(record["hidden"]))
     return line | dict(time_s=facts["time_s"], record=record["checksum"][:16])
 

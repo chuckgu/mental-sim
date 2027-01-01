@@ -111,9 +111,14 @@ class Filmed(Cheek):
         self.shots.append(
             dict(line=line, lit_s=pulse.start_s, ms=[], heat=[], cooked=[], walls_ms=[])
         )
-        self.shots[-1]["walls"] = []
+        self.shots[-1] |= dict(walls=[], again_s=None)
         self.pulse = pulse
         self._walls(pulse_ms)
+
+    def _cool(self, spray, at):
+        start = self.skin.time_s
+        super()._cool(spray, at)
+        self.shots[-1]["again_s"] = [round(start, 4), round(self.skin.time_s, 4)]
 
     def _fire(self, shot):
         before = len(self.shots)
@@ -209,7 +214,7 @@ def pack(env, result, seen):
                 [a.reshape(-1, *a.shape[-2:]) for a in s[name]]
             )
         arrays[f"walls{k}"] = np.array(s["walls"])
-        shots.append({k: s[k] for k in ("line", "lit_s", "ms", "walls_ms")})
+        shots.append({k: s[k] for k in ("line", "lit_s", "again_s", "ms", "walls_ms")})
     head = dict(
         format=FORMAT,
         size_mm=SIZE_MM,

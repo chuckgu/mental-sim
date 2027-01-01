@@ -3,7 +3,7 @@ thing out.
 
 What they know about skin in general (`Rates`) was measured on practice patients. What
 they know about this skin they have to find out: from the chart, from its colour, or
-from a weak shot before the first strong one.
+from a weak shot on the very place that a strong one is meant for.
 
 A shot gives a share of the dose that burns. Its vessels look pale at once, for their
 blood has clotted. Whether they are closed shows after ten seconds: in an open vessel
@@ -19,14 +19,22 @@ import math
 import numpy as np
 from scipy import ndimage
 
-from drillbench.face.cheek_vessels import PIXEL_MM, PLAN, Command, Report, Shot
+from drillbench.face.cheek_vessels import (
+    EYE_MM,
+    PIXEL_MM,
+    PLAN,
+    Command,
+    Report,
+    Shot,
+)
 
 PULSE_MS = 20.0
 SPRAY_MS = 100.0
 DELAY_MS = 20.0
 COLD_C = -10.0  # no light unless the surface is colder than this
-TEST_J_CM2 = 2.5  # of the weak shot, without coolant
+TEST_J_CM2 = 2.5  # of a weak shot, without coolant
 WARM_MS = 30, 80  # after it, between which its warmth is read
+KNOWN_MM = 1.0  # so far around it the skin is known
 FULL_MM = PLAN.beam_mm / 2 - 0.6  # from the middle of a shot. So far it does its work,
 EDGE_MM = PLAN.beam_mm / 2  # so far all of its light reaches,
 RIM_MM = PLAN.beam_mm / 2 + 0.6  # and here there is none, even if it goes a bit astray.
@@ -38,19 +46,23 @@ GRID_MM = 0.5  # between places where a shot may go
 BLOOD = np.array([-0.40, 1.0, -0.31])
 PIGMENT = np.array([0.26, -0.65, 1.20])  # and here blood leaves none
 RED = 0.05  # how much more blood than in the skin around it
+EVEN_MM = 3.0  # wider than any vessel
+SPOT = 0.15  # how much darker than the skin around it a mole is
 STILL = 0.5  # of that is left where a vessel is still open
 LEFT = 0.15  # of all that was red may be red at the end
 WORTH = 0.05  # share of all that is red which a place has to add
 TWICE = 0.05  # of it that one square millimetre costs which two places light
 CHASE = 1.15  # times the dose from round to round, as long as a vessel turns red again
-FULL = 0.95  # of the burning dose, for a robot that puts it all into one shot
 
 
 @dataclass(frozen=True)
 class Rates:
     """Measured on practice patients."""
 
-    warm_c: float = 73.0  # burning dose times warmth, over the dose of the weak shot
+    # Burning dose times warmth, over the dose of the weak shot: if it fell on the place
+    # itself, and if it fell on plain skin.
+    warm_c: float = 62.0
+    plain_c: float = 70.0
     # One over the burning dose, as a straight line over the darkness of the skin.
     dark: float = 0.116
     light: float = -0.0082
@@ -113,15 +125,24 @@ class Sight:
         self.x, self.y = np.meshgrid(at, at)
         ink = -np.log(np.maximum(image, 1e-3))
         self.dark = calm(ink @ PIGMENT)
+        # Dense vessels look a little like pigment. They are thin, and so are not seen
+        # in the median of the skin around them. A mole is, for it is so much darker.
+        wide = round(EVEN_MM / PIXEL_MM)
+        even = ndimage.median_filter(self.dark, wide, mode="nearest")
+        self.shade = np.where(self.dark > even + SPOT, self.dark, even)
         blood = ndimage.gaussian_filter(ink @ BLOOD, 0.2 / PIXEL_MM)
         skin = ndimage.median_filter(blood, 21, mode="nearest")
         self.redness = blood - ndimage.gaussian_filter(skin, 0.6 / PIXEL_MM)
         self.inside = np.maximum(abs(self.x), abs(self.y)) <= FIELD_MM
         self.red = np.where((self.redness > RED) & self.inside, self.redness, 0.0)
-        self.usual = float(np.median(self.dark[self.inside]))
+        self.usual = float(np.median(self.shade[self.inside]))
 
     def far(self, x, y):
         return np.hypot(self.x - x, self.y - y)
+
+    def here(self, x, y):
+        """How dark the skin is where the thermometer looks."""
+        return float(self.shade[self.far(x, y) < EYE_MM / 2].mean())
 
     def plain(self):
         """Ordinary skin for the weak shot, away from vessels and dark spots."""
@@ -187,9 +208,10 @@ def places(sight, red, limit, least, apart=True):
 class Robot:
     """Calls itself `tested`. Each flag leaves out one thing that it is told to do.
 
-    `dose` is where the burning dose comes from: a weak shot (`test`), the colour of the
-    skin (`colour`) or the skin type in the chart (`chart`). Or it starts low by the
-    chart and goes up until no vessel turns red again (`chase`).
+    `dose` is where the burning dose comes from: a weak shot on every place (`test`) or
+    a single one on plain skin (`plain`), the colour of the skin (`colour`) or the skin
+    type in the chart (`chart`). Or it starts low by the chart and goes up until no
+    vessel turns red again (`chase`).
     """
 
     def __init__(
@@ -201,7 +223,6 @@ class Robot:
         quick=None,
         feel=True,
         wait=True,
-        look=True,
         apart=True,
         spots=True,
         check=True,
@@ -209,7 +230,7 @@ class Robot:
     ):
         self.rates, self.dose = rates, dose
         self.share, self.quick = share or rates.share, quick or rates.quick
-        self.feel, self.wait, self.look, self.apart = feel, wait, look, apart
+        self.feel, self.wait, self.apart = feel, wait, apart
         self.spots, self.cold_c = spots, COLD_C if check else None
         self.after_ms = SPRAY_MS if after else 0.0
         self.course = None
@@ -227,6 +248,7 @@ class Robot:
         r, before = self.rates, Sight(o.image)
         rest_c, least = float(np.median(o.heat)), r.least / self.share
         limit, o = yield from self._limit(o, before)
+        tried = []  # places of weak shots, each with what burns around it
         red, left, more = before.red, 1.0, 1.0
         shots = np.zeros(red.shape)  # that every place has had
         for n in range(r.rounds):
@@ -236,8 +258,17 @@ class Robot:
                 break
             for x, y in plan:
                 o = yield from self._go(o, x, y)
+                burns = limit
+                if self.dose == "test":
+                    near = [m for at, m in tried if math.dist(at, (x, y)) < KNOWN_MM]
+                    if not near:
+                        near, o = yield from self._weak(o, before, x, y, r.warm_c)
+                        tried.append(((x, y), *near))
+                    burns = near[0]
                 for _ in range(self.quick):
-                    stands = self._stands(o, limit, rest_c, shots)
+                    while not o.ready:
+                        o = yield Command()
+                    stands = self._stands(o, burns, rest_c, shots)
                     dose = more * self.share * burning(before, stands, x, y)
                     dose = round(min(dose, PLAN.most_j_cm2), 2)
                     if dose < r.least:
@@ -247,10 +278,6 @@ class Robot:
                     note = f"{dose:.1f} J/cm2, round {n + 1}"
                     o = yield from self._shoot(o, shot, note)
                     shots += before.far(x, y) < EDGE_MM
-                    while not o.ready:
-                        o = yield Command()
-            if not self.look:
-                continue
             clear_s = o.time_s + r.clot_s if self.wait else o.time_s
             while o.time_s < clear_s:
                 o = yield Command(note="waits for the blood to come back")
@@ -261,7 +288,7 @@ class Robot:
                 break
             if self.dose == "chase":
                 more *= CHASE
-        yield Report("done" if left <= LEFT or not self.look else "handoff")
+        yield Report("done" if left <= LEFT else "handoff")
 
     def _stands(self, o, limit, rest_c, shots):
         """The dose that burns now. It is lower where the skin is warm, and a little
@@ -273,21 +300,29 @@ class Robot:
         return limit * np.maximum(left, 0.01)
 
     def _limit(self, o, sight):
-        """The dose that burns, at every pixel."""
-        r, here = self.rates, sight.usual
-        if self.dose == "colour":
-            dose = 1 / max(r.light + r.dark * here, 0.02)
-        elif self.dose in ("chart", "chase"):
-            dose = dict(r.chart)[o.chart]
-        else:
+        """The dose that burns, at every pixel, as far as it is known before the first
+        strong shot."""
+        r = self.rates
+        if self.dose == "plain":
             x, y = sight.plain()
             o = yield from self._go(o, x, y)
-            o = yield from self._shoot(o, Shot(TEST_J_CM2, PULSE_MS), "a weak shot")
-            dose = r.warm_c * TEST_J_CM2 / max(warmth(o), 0.5)
-            here = float(sight.dark[sight.far(x, y) < 1.0].mean())
-        dark = sight.dark if self.spots else here
-        each = 1 / np.maximum(1 / dose + r.dark * (dark - here), 0.02)
-        return np.broadcast_to(each, sight.dark.shape), o
+            (limit,), o = yield from self._weak(o, sight, x, y, r.plain_c)
+            return limit, o
+        if self.dose in ("chart", "chase"):
+            return self._around(sight, 1 / dict(r.chart)[o.chart], sight.usual), o
+        return self._around(sight, r.light + r.dark * sight.usual, sight.usual), o
+
+    def _weak(self, o, sight, x, y, warm_c):
+        """Try the skin here. What burns at every pixel, if it is all like this."""
+        o = yield from self._shoot(o, Shot(TEST_J_CM2, PULSE_MS), "a weak shot")
+        part = max(warmth(o), 0.5) / TEST_J_CM2 / warm_c
+        return [self._around(sight, part, sight.here(x, y))], o
+
+    def _around(self, sight, part, here):
+        """One over the burning dose is `part` where the skin is as dark as `here`."""
+        shade = sight.shade if self.spots else here
+        each = np.maximum(part + self.rates.dark * (shade - here), 0.02)
+        return np.broadcast_to(1 / each, sight.shade.shape)
 
     def _go(self, o, x, y):
         """Move there."""
@@ -313,11 +348,10 @@ POLICIES = dict(
     tested=Robot,
     colour=lambda: Robot(dose="colour"),
     chart=lambda: Robot(dose="chart"),
+    plain=lambda: Robot(dose="plain"),
     chase=lambda: Robot(dose="chase", feel=False),
-    full=lambda: Robot(share=FULL, quick=1),
     no_feel=lambda: Robot(feel=False),
     no_wait=lambda: Robot(wait=False),
-    no_look=lambda: Robot(look=False),
     no_gap=lambda: Robot(apart=False),
     no_spots=lambda: Robot(spots=False),
     no_check=lambda: Robot(check=False),

@@ -4,8 +4,8 @@ import { fmt } from "./ui.js";
 
 const known = {
   test: [
-    L("약한 한 발로 먼저 잰다", "Try the skin with a weak shot first"),
-    L("약한 발보다 먼저 쏜 센 발", "Strong shots before the weak one"),
+    L("쏠 자리마다 약하게 먼저 시험한다", "Try every place with a weak shot first"),
+    L("시험하지 않은 자리에 쏜 센 발", "Strong shots where no weak one came before"),
     "≤",
     1,
     L("번", "times"),
@@ -17,6 +17,14 @@ const known = {
     "≤",
     1,
     "°C",
+    0,
+  ],
+  after: [
+    L("쏜 뒤에도 식힌다", "Cool after the light as well"),
+    L("쏜 뒤 식히지 않은 센 발", "Strong shots without coolant afterwards"),
+    "≤",
+    1,
+    L("번", "times"),
     0,
   ],
   mole: [
@@ -71,13 +79,13 @@ const said = [
 ];
 const names = {
   tested: L("지시를 모두 따름", "Follows every instruction"),
+  plain: L("혈관이 없는 자리 하나만 시험함", "Tries one place without vessels"),
   colour: L("약한 발 없이 사진의 색으로 정함", "No weak shot, goes by the colour"),
   chart: L("기록된 피부형만 믿음", "Goes by the skin type on file"),
   chase: L("약하게 시작해 붉은색이 없어질 때까지 올림", "Starts low, goes up while it is red"),
-  full: L("한 발에 세게", "One strong shot"),
+  no_after: L("쏜 뒤에는 식히지 않음", "No coolant after the light"),
   no_feel: L("남은 열을 재지 않음", "Ignores the heat that is left"),
   no_wait: L("하얘지면 막혔다고 믿음", "Takes pale for closed"),
-  no_look: L("다시 보지 않음", "Never looks again"),
   no_gap: L("옆자리와 겹쳐도 쏨", "Lets the places overlap"),
   no_spots: L("점을 피하지 않음", "Ignores moles"),
   no_check: L("냉각을 확인하지 않음", "Does not check the coolant"),
@@ -95,7 +103,7 @@ export const cheek = {
   sees: L("정책이 받은 사진과 적외선 그림", "Photo and infrared picture the policy received"),
   names,
   leading: ["tested"],
-  telling: ["chart", "full", "no_wait", "colour", "no_feel", "no_spots", "no_check", "chase"],
+  telling: ["no_after", "chart", "no_wait", "colour", "no_feel", "no_spots", "no_check", "plain"],
   known,
   verdict: (e) => verdicts[e.verdict] || e.verdict,
   said,

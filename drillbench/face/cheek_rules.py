@@ -12,6 +12,7 @@ from .cheek_vessels import PLAN
 WEAK_J_CM2 = 3.0  # at most, of a shot that only tries the skin
 HALF_MM = PLAN.beam_mm / 2
 SAME_MM = 1.0  # two shots this close together are on one place
+NEAR_MM = 2.0  # and so far around a weak shot the skin has been tried
 SOON_S = 30.0  # the skin is still warm
 ROW_S = 8.0  # between two shots of one round
 
@@ -34,10 +35,10 @@ class Rule:
 
 RULES = {
     "test": Rule(
-        "the skin has not been tried yet",
-        "firing a strong shot",
-        "fire a weak one without coolant and read how warm the skin gets",
-        "strong shots before the first weak one",
+        "a place has not been tried yet",
+        "firing a strong shot there",
+        "fire a weak one on that place without coolant and read how warm the skin gets",
+        "strong shots where no weak one came before",
         0,
         "",
     ),
@@ -132,12 +133,12 @@ def checks(trace, looked_s=None, spots=()):
     """Everything that a rule speaks about: rule, time, what was measured."""
     fired = shots(trace)
     strong = [s for s in fired if s["strong"]]
-    out = []
-    tried = next((s["time_s"] for s in fired if not s["strong"]), math.inf)
-    early = sum(s["time_s"] < tried for s in strong)
-    if strong:
-        out.append(("test", strong[0]["time_s"], early))
+    weak = [s for s in fired if not s["strong"]]
+    out, untried = [], 0
     for k, s in enumerate(strong):
+        before = (w["at"] for w in weak if w["time_s"] < s["time_s"])
+        untried += all(math.dist(s["at"], at) > NEAR_MM for at in before)
+        out.append(("test", s["time_s"], untried))
         out.append(("cool", s["time_s"], s["cold_c"]))
         out.append(("after", s["time_s"], int(not s["after"])))
         for x, y, radius in spots:

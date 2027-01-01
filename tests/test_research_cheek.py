@@ -429,16 +429,17 @@ class Robots(unittest.TestCase):
         self.assertLess(doses[-1], 0.9 * doses[0])
 
     def test_it_shoots_again_only_where_the_blood_came_back(self):
-        """Two quick shots on each of two places, and more only if it takes more."""
+        """A weak shot and two quick ones on each of two places, and more only if it
+        takes more."""
         for times, rounds in (2, 1), (4, 2), (5, 3):
             env = episode(Case(pigment=0.02), times=times)
             self.assertEqual(play(env, policy.Robot())["verdict"], "closed")
-            self.assertEqual(len(env.skin.fired), 1 + rounds * 2 * 2)
+            self.assertEqual(len(env.skin.fired), 2 + rounds * 2 * 2)
 
     def test_a_pale_vessel_is_not_a_closed_one(self):
         env = episode(Case(pigment=0.02), times=4)
         self.assertEqual(play(env, policy.Robot(wait=False))["verdict"], "partly")
-        self.assertEqual(len(env.skin.fired), 1 + 2 * 2)
+        self.assertEqual(len(env.skin.fired), 2 + 2 * 2)
 
     def test_it_hands_over_what_it_cannot_close(self):
         env = episode(Case(pigment=0.02), closes=30.0)
@@ -487,6 +488,7 @@ class Instructions(unittest.TestCase):
         for name, case, robot in (
             ("test", skin, policy.Robot(dose="colour")),
             ("test", skin, policy.Robot(dose="chart")),
+            ("test", skin, policy.Robot(dose="plain")),
             ("cool", replace(skin, coolant=0), policy.Robot(check=False)),
             ("mole", mole, policy.Robot(spots=False)),
             ("heat", skin, policy.Robot(feel=False)),
@@ -516,12 +518,15 @@ class Page(unittest.TestCase):
         self.rows = self.env.trace
 
     def test_curves_at_ten_a_second(self):
-        s = board.series(self.rows)
+        s = board.series(self.rows, self.end)
         n = round(self.end["time_s"] / DT) + 1
         self.assertEqual({len(v) for v in s.values()}, {n})
         self.assertEqual(s["time_s"][:3], [0.0, 0.1, 0.2])
         self.assertEqual(s["closed_pct"][-1], round(100 * self.end["closed"], 1))
-        self.assertEqual(len(board.shots(self.rows)), self.end["shots"] + 1)  # one held
+        pulls = board.shots(self.rows, self.end)
+        self.assertEqual(len(pulls), self.end["shots"] + 1)  # one was held back
+        gain = sum(shot["closed"] for shot in pulls)
+        self.assertAlmostEqual(gain, self.end["closed"], places=3)
         for row in self.rows:
             if row.get("given_j_cm2"):
                 k = round(row["time_s"] / DT)
@@ -531,6 +536,14 @@ class Page(unittest.TestCase):
         self.assertTrue((pale >= shut).all())
         self.assertGreater(pale.max(), shut[pale.argmax()] + 20)
         self.assertEqual(pale[-1], shut[-1])
+
+    def test_a_burn_after_the_last_command_is_shown(self):
+        env = Cheek(self.case, engine=Smouldering(self.case))
+        env.step(Command(shot=Shot(8.0)))
+        end = env.result(Report("done"))
+        self.assertEqual(env.trace[-1]["worst"], 0.0)
+        self.assertEqual(board.series(env.trace, end)["worst_pct"][-1], 100.0)
+        self.assertEqual(board.shots(env.trace, end)[-1]["worst"], 1.0)
 
     def test_when_an_instruction_was_broken(self):
         hidden = dict(spots=[dict(x_mm=5.0, y_mm=0.3, radius_mm=0.9)])
@@ -723,14 +736,15 @@ class Constants(unittest.TestCase):
             first = 1 / (0.12 * darkest - 0.008) * math.exp(noise * random.normal())
             rises = [0.0, *random.uniform(5, 30, 2)]
             burns = [first * (1 - t / 100 - 0.03 * n) for n, t in enumerate(rises)]
-            part = 70 * (1 / first - 0.12 * (darkest - here))
+            tried = {}
+            for spot, kept in ("place", 70), ("plain", 80):
+                part = kept * (1 / first - 0.12 * (darkest - here))
+                tried[spot] = dict(here=here, warm_c=policy.TEST_J_CM2 * part)
             rows.append(
                 dict(
                     chart=("II", "IV")[here > 0.6],
-                    mole=False,
-                    here=here,
+                    **tried,
                     darkest=darkest,
-                    warm_c=policy.TEST_J_CM2 * part,
                     burns=burns,
                     rises_c=rises,
                 )
@@ -741,24 +755,24 @@ class Constants(unittest.TestCase):
         found = fit(self.rows())
         for key, value in (
             ("warm_c", 70),
+            ("plain_c", 80),
             ("dark", 0.12),
             ("light", -0.008),
             ("heat_c", 100),
             ("wear", 0.03),
         ):
             self.assertAlmostEqual(found[key] / value, 1, places=4, msg=key)
-        for key in ("weak_shot", "colour", "later_shots"):
+        for key in "weak_shot", "weak_shot_elsewhere", "colour", "later_shots":
             self.assertLess(found["sd_percent"][key], 0.01)
         chart = dict(found["chart"])
         self.assertEqual(list(chart), ["I", "II", "III", "IV", "V"])
         self.assertEqual((chart["I"], chart["V"]), (chart["II"], chart["IV"]))
         self.assertTrue(chart["II"] > chart["III"] > chart["IV"])
 
-    def test_a_nest_under_a_mole_teaches_nothing_of_the_rest(self):
-        rows = self.rows(noise=0.05)
-        odd = [dict(r, mole=True, burns=[3.0, 2.0, 1.0]) for r in rows[:4]]
-        self.assertEqual(fit(rows + odd), fit(rows))
-        self.assertAlmostEqual(fit(rows)["sd_percent"]["colour"], 5, delta=1.5)
+    def test_noise_is_told(self):
+        self.assertAlmostEqual(
+            fit(self.rows(noise=0.05))["sd_percent"]["colour"], 5, delta=1.5
+        )
 
 
 if __name__ == "__main__":

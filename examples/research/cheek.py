@@ -1,8 +1,9 @@
 """An outside policy for cheek-vessels/1. It needs Python 3.10 and nothing else.
 
-It tries a weak shot first and reads off how warm the skin gets. Then every nest of
-vessels gets two shots, each after a look at the heat that is left, and each only if the
-skin is cold. What still is red ten seconds later gets two more. Replace `steps`.
+On every nest of vessels it tries a weak shot first and reads off how warm the skin
+gets. Then come two strong ones, each after a look at the heat that is left, each only
+if the skin is cold, and each with coolant afterwards. What still is red ten seconds
+later gets two more. Replace `steps`.
 """
 
 import argparse
@@ -18,8 +19,10 @@ from laminotomy import connect
 
 FORMAT = "drillbench.cheek-stream/1"
 WEAK_J = 2.5  # J/cm2
-KEPT_C = 73.0  # burning dose times warmth, over the dose of the weak shot
+KEPT_C = 62.0  # burning dose times warmth, over the dose of the weak shot
+LOST_C = 100.0  # warmer than at first by this much the skin stands nothing any more
 DARK = 0.116  # by so much one over the burning dose grows with the darkness
+LIGHT = -0.008  # and this it would be without any
 SHARE = 0.75  # of the dose that burns
 LEAST_J = 8.0  # less closes nothing
 CLEAR_S = 10.0  # until the blood is back in a vessel that is still open
@@ -47,6 +50,9 @@ class Skin:
                 self.at.append(tuple((k + n / 2 - size / 2) * pixel for k in (i, j)))
                 self.blood.append(-0.40 * blue + green - 0.31 * red)
                 self.dark.append(0.26 * blue - 0.65 * green + 1.20 * red)
+        # The median of nine squares passes over vessels, but it does not pass over moles.
+        even = [median(self.dark[k] for k in self.within(*p, 1.5)) for p in self.at]
+        self.dark = [d if d > e + 0.15 else e for d, e in zip(self.dark, even)]
         usual, most = median(self.blood) + 0.03, median(self.dark) + 1.0
         moles = [p for p, d in zip(self.at, self.dark) if d > most]
         self.red = [  # more blood than elsewhere, and no mole nearby
@@ -116,12 +122,12 @@ class Careful:
             found.append(sum(map(sum, rows)) / n**2)
         return max(found)
 
-    def places(self, limit):
-        """Up to three, each where most red is that the others leave. None where a dose
-        that does something would burn."""
+    def places(self):
+        """Up to three, each where most red is that the others leave. None where by its
+        colour the skin burns before a dose does something."""
         s, left, chosen = self.skin, list(self.skin.red), []
         spots = [p for p in s.at if max(map(abs, p)) <= FAR_MM]
-        spots = [p for p in spots if SHARE * limit(p) >= LEAST_J]
+        spots = [p for p in spots if SHARE > LEAST_J * (LIGHT + DARK * self.darkest(p))]
         while spots and len(chosen) < 3:
             full = {p: sum(left[k] for k in s.within(*p, NEAR_MM)) for p in spots}
             best = max(full, key=full.get)
@@ -132,42 +138,33 @@ class Careful:
                 left[k] = 0.0
         return chosen
 
-    def plain(self):
-        """Where the skin is most as it is elsewhere, away from vessels."""
-        s = self.skin
-        usual = median(s.dark)
+    def darkest(self, place):
+        """Of the squares in the beam."""
+        return max(self.skin.dark[k] for k in self.skin.within(*place, EDGE_MM))
 
-        def odd(p):
-            darker = max(abs(s.dark[k] - usual) for k in s.within(*p, EDGE_MM))
-            return darker / 0.1 + sum(s.red[k] for k in s.within(*p, 2.0))
-
-        return min((p for p in s.at if max(map(abs, p)) <= FAR_MM), key=odd)
+    def burning(self, place):
+        """The dose that burns here, from a weak shot on this very place."""
+        yield from self.fire("a weak shot", j_cm2=WEAK_J, pulse_ms=20.0)
+        late = [c for ms, c in self.obs["warm"] if 30 <= ms <= 80]
+        part = (fmean(late) - self.obs["cold_c"]) / WEAK_J / KEPT_C
+        here = fmean(self.skin.dark[k] for k in self.skin.within(*place, 1.2))
+        return 1 / max(part + DARK * (self.darkest(place) - here), 0.02)
 
     def steps(self):
         self.skin = Skin(self.hello, self.obs["image"])
         rest_c = median(numbers(self.obs["heat"]))
-        at = self.plain()
-        yield from self.go(*at)
-        yield from self.fire("a weak shot", j_cm2=WEAK_J, pulse_ms=20.0)
-        late = [c for ms, c in self.obs["warm"] if 30 <= ms <= 80]
-        burns = KEPT_C * WEAK_J / (fmean(late) - self.obs["cold_c"])
-        here = fmean(self.skin.dark[k] for k in self.skin.within(*at, 1.2))
-
-        def limit(place):
-            """The dose that burns the darkest square in the beam."""
-            darkest = max(self.skin.dark[k] for k in self.skin.within(*place, EDGE_MM))
-            return 1 / max(1 / burns + DARK * (darkest - here), 0.02)
-
-        now, todo = self.skin, self.places(limit)
+        now, todo, burns = self.skin, self.places(), {}
         for turn in range(5):
             if not todo:
                 break
             for place in todo:
                 yield from self.go(*place)
+                if place not in burns:
+                    burns[place] = yield from self.burning(place)
                 for _ in range(2):
                     yield from self.feel()
-                    left = 1 - (self.warmest(place) - rest_c) / KEPT_C
-                    dose = min(SHARE * limit(place) * left, self.plan["most_j_cm2"])
+                    left = 1 - (self.warmest(place) - rest_c) / LOST_C
+                    dose = min(SHARE * burns[place] * left, self.plan["most_j_cm2"])
                     if dose < LEAST_J:
                         break
                     shot = dict(

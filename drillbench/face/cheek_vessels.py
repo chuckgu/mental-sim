@@ -36,7 +36,7 @@ HEAT_C = 0.3  # standard deviation of one reading of heat, or of one pixel
 DEEP_UM = 15.0  # that the infrared comes from
 FILM_C = -26.0  # of the coolant on the skin. Nothing else is seen until it is gone.
 FILM_S = 0.2  # after the spray
-AGAIN_S = 0.15  # from the light to the second spray, when the first film is about to go
+AGAIN_S = 0.15  # from the end of the pulse to the second spray, when the film is going
 EYE_MM = 2.0  # across, what the thermometer sees in the middle of the beam
 # When it is read after a pulse, in ms.
 MARKS = 1, 2, 3, 5, 7, 10, 15, 20, 30, 40, 50, 60, 80, 120, 200, 300
@@ -360,7 +360,7 @@ class Cheek:
         for mark in MARKS:
             if again and mark / 1e3 > AGAIN_S:
                 skin.wait(lit + AGAIN_S - skin.time_s)
-                skin.spray(again, at)
+                self._cool(again, at)
                 bare = skin.time_s + FILM_S
                 self.film, again = (tuple(at), again.width(), bare), None
             skin.wait(max(lit + mark / 1e3 - skin.time_s, 0.0))
@@ -373,6 +373,9 @@ class Cheek:
 
     def _light(self, beam, pulse_ms, spray):
         self.skin.fire(beam, pulse_ms, spray)
+
+    def _cool(self, spray, at):
+        self.skin.spray(spray, at)
 
     def _clot(self, at):
         """Blood has clotted in the vessels below. Where one is open, it comes back."""
@@ -450,6 +453,7 @@ class Cheek:
             report=asdict(report) if report else None,
             burnt_mm2=int((self.burnt >= BURNT).sum()),
             scar_mm2=int((self.cooked >= SCAR).sum()),
+            worst=round(float(self.burnt.max()), 3),
             closed=round(self.closed, 4),
             shots=self.fired,
             looked_s=self.looked_s,

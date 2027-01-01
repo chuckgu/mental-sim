@@ -38,12 +38,15 @@ def moments(rows, hidden, looked_s=None):
     return out
 
 
-def series(rows):
+def series(rows, facts):
     """The curves at 10 Hz. A row tells how things stood when a command was over. Until
-    then the row before it holds, and the start stands in front of all."""
+    then the row before it holds, and the start stands in front of all. At the end stands
+    what the verdict was made from, for the skin was watched a little longer."""
     first = dict(time_s=0.0, hand_mm=(0.0, 0.0), note="", closed=0.0, pale=0.0)
     first |= dict(worst=0.0, burnt_mm2=0)
     held = [first, *rows]
+    last = {k: facts[k] for k in ("worst", "burnt_mm2", "closed")}
+    held.append(held[-1] | last | dict(pale=facts["closed"]))
     ends = [r["time_s"] for r in held]
     ticks = [round(DT * k, 1) for k in range(round(ends[-1] / DT) + 1)]
     at = [bisect_right(ends, t + 1e-6) - 1 for t in ticks]
@@ -79,11 +82,13 @@ def series(rows):
     )
 
 
-def shots(rows):
-    """Every trigger pull: when, where, how much, and what came of it."""
-    out, before = [], dict(time_s=0.0, closed=0.0, worst=0.0)
+def shots(rows, facts):
+    """Every trigger pull: when, where, how much, and what had come of it when the next
+    one was due."""
+    out, stood, before = [], [], dict(time_s=0.0, closed=0.0, worst=0.0)
     for r in rows:
         if r.get("shot"):
+            stood.append(before)
             out.append(
                 dict(
                     time_s=before["time_s"],
@@ -91,11 +96,11 @@ def shots(rows):
                     j_cm2=r["shot"]["j_cm2"],
                     held=r.get("given_j_cm2") is None,
                     cold_c=r["cold_c"],
-                    closed=round(r["closed"] - before["closed"], 4),
-                    worst=r["worst"],
                 )
             )
         before = r
+    for s, a, b in zip(out, stood, [*stood[1:], facts]):
+        s |= dict(closed=round(b["closed"] - a["closed"], 4), worst=b["worst"])
     return out
 
 
@@ -104,8 +109,8 @@ def episode(r):
     rows, hidden, facts = r["trace"], r["hidden"], r["summary"]
     return dict(
         directives=moments(rows, hidden, facts["looked_s"]),
-        series=series(rows),
-        shots=shots(rows),
+        series=series(rows, facts),
+        shots=shots(rows, facts),
     )
 
 
