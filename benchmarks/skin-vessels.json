@@ -4,7 +4,7 @@
       "diameter_um": 50,
       "pitch_um": 10.0,
       "exact": 0.3848121445529786,
-      "transmission": 0.3855142593383789,
+      "transmission": 0.3837146759033203,
       "front_back_exact": 1.6120392622140198,
       "front_back": null
     },
@@ -12,290 +12,323 @@
       "diameter_um": 100,
       "pitch_um": 10.0,
       "exact": 0.14808038659546247,
-      "transmission": 0.14835166931152344,
+      "transmission": 0.14834213256835938,
       "front_back_exact": 2.5986705829195214,
-      "front_back": 2.590989331799922
+      "front_back": 2.6183399106990914
     },
     {
       "diameter_um": 50,
       "pitch_um": 5.0,
       "exact": 0.3848121445529786,
-      "transmission": 0.3855142593383789,
+      "transmission": 0.3837146759033203,
       "front_back_exact": 1.6120392622140198,
-      "front_back": 1.6107153854880796
+      "front_back": 1.6078685375529163
     },
     {
       "diameter_um": 100,
       "pitch_um": 5.0,
       "exact": 0.14808038659546247,
-      "transmission": 0.14835166931152344,
+      "transmission": 0.14834213256835938,
       "front_back_exact": 2.5986705829195214,
-      "front_back": 2.590989331799922
+      "front_back": 2.6183399106990914
     },
     {
       "diameter_um": 50,
       "pitch_um": 2.5,
       "exact": 0.3848121445529786,
-      "transmission": 0.3855142593383789,
+      "transmission": 0.3837146759033203,
       "front_back_exact": 1.6120392622140198,
-      "front_back": 1.6107153854880796
+      "front_back": 1.6078685375529163
     },
     {
       "diameter_um": 100,
       "pitch_um": 2.5,
       "exact": 0.14808038659546247,
-      "transmission": 0.14835166931152344,
+      "transmission": 0.14834213256835938,
       "front_back_exact": 2.5986705829195214,
-      "front_back": 2.590989331799922
+      "front_back": 2.6183399106990914
     },
     {
       "lumen_um": 50,
+      "dermal_blood": null,
+      "lumen_so2": 0.85,
       "step_um": 10.0,
       "wavelength_nm": 585,
       "rays": 4194304,
       "resolved_area_mm2": 0.0016,
       "expected_area_mm2": 0.001963495408493621,
-      "front_to_back": 1.4782207858541438,
+      "front_to_back": 1.4856344899876681,
       "photon_error": 0.0
     },
     {
       "lumen_um": 50,
+      "dermal_blood": null,
+      "lumen_so2": 0.85,
       "step_um": 5.0,
       "wavelength_nm": 585,
       "rays": 4194304,
       "resolved_area_mm2": 0.002,
       "expected_area_mm2": 0.001963495408493621,
-      "front_to_back": 1.5099365641522278,
+      "front_to_back": 1.510155343620921,
       "photon_error": 0.0
     },
     {
       "lumen_um": 50,
+      "dermal_blood": null,
+      "lumen_so2": 0.85,
       "step_um": 2.5,
       "wavelength_nm": 585,
       "rays": 4194304,
       "resolved_area_mm2": 0.001975,
       "expected_area_mm2": 0.001963495408493621,
-      "front_to_back": 1.497726913524199,
+      "front_to_back": 1.5026338253318094,
       "photon_error": 0.0
     },
     {
       "lumen_um": 100,
+      "dermal_blood": null,
+      "lumen_so2": 0.85,
       "step_um": 10.0,
       "wavelength_nm": 585,
       "rays": 4194304,
       "resolved_area_mm2": 0.008,
       "expected_area_mm2": 0.007853981633974483,
-      "front_to_back": 2.225926291334048,
+      "front_to_back": 2.2513906699449606,
       "photon_error": 0.0
     },
     {
       "lumen_um": 100,
+      "dermal_blood": null,
+      "lumen_so2": 0.85,
       "step_um": 5.0,
       "wavelength_nm": 585,
       "rays": 4194304,
       "resolved_area_mm2": 0.0079,
       "expected_area_mm2": 0.007853981633974483,
-      "front_to_back": 2.21147477875857,
+      "front_to_back": 2.2317218024509953,
       "photon_error": 0.0
     },
     {
       "lumen_um": 100,
+      "dermal_blood": null,
+      "lumen_so2": 0.85,
       "step_um": 2.5,
       "wavelength_nm": 585,
       "rays": 4194304,
       "resolved_area_mm2": 0.0079,
       "expected_area_mm2": 0.007853981633974483,
-      "front_to_back": 2.212024657069995,
+      "front_to_back": 2.236133292888537,
       "photon_error": 0.0
     }
   ],
   "nelson": [
     {
       "lumen_um": 50,
+      "dermal_blood": null,
+      "lumen_so2": 0.85,
       "step_um": 2.5,
       "wavelength_nm": 585,
       "rays": 4194304,
       "resolved_area_mm2": 0.001975,
       "expected_area_mm2": 0.001963495408493621,
-      "front_to_back": 1.497726913524199,
+      "front_to_back": 1.5026338253318094,
       "photon_error": 0.0,
       "initial_c": 37.0,
       "trials": [
         {
           "ms": 0.45,
           "fluence": 3.0,
-          "peak_blood_c": 134.85628509521484,
-          "peak_wall_c": 90.95523834228516,
-          "max_wall_omega": 0.015956958755850792,
+          "peak_blood_c": 100.0,
+          "boiled_fraction": 0.6170886075949367,
+          "peak_wall_c": 85.44184112548828,
+          "max_wall_omega": 0.0015632577706128359,
           "wall_over_one": 0.0,
           "three_over_one": 0.0,
-          "heat_error": 4.764007045137117e-08
+          "heat_error": 4.150155013245277e-08
         },
         {
           "ms": 0.45,
           "fluence": 4.0,
-          "peak_blood_c": 167.47503662109375,
-          "peak_wall_c": 108.9403076171875,
-          "max_wall_omega": 10.34390640258789,
-          "wall_over_one": 0.06060606060606061,
-          "three_over_one": 0.11363636363636363,
-          "heat_error": 5.5318881204346076e-08
+          "peak_blood_c": 100.0,
+          "boiled_fraction": 0.7753164556962026,
+          "peak_wall_c": 89.10068893432617,
+          "max_wall_omega": 0.010355071164667606,
+          "wall_over_one": 0.0,
+          "three_over_one": 0.0,
+          "heat_error": 5.939833965091157e-08
         },
         {
           "ms": 0.45,
           "fluence": 5.0,
-          "peak_blood_c": 200.09381103515625,
-          "peak_wall_c": 126.9253921508789,
-          "max_wall_omega": 3983.39697265625,
-          "wall_over_one": 0.30303030303030304,
-          "three_over_one": 0.3409090909090909,
-          "heat_error": 7.623281313533936e-08
+          "peak_blood_c": 100.0,
+          "boiled_fraction": 0.8639240506329114,
+          "peak_wall_c": 90.58954238891602,
+          "max_wall_omega": 0.029583638533949852,
+          "wall_over_one": 0.0,
+          "three_over_one": 0.0,
+          "heat_error": 5.11212810232154e-08
         },
         {
           "ms": 0.45,
           "fluence": 6.0,
-          "peak_blood_c": 232.7125701904297,
-          "peak_wall_c": 144.9104766845703,
-          "max_wall_omega": 944665.5,
-          "wall_over_one": 0.5303030303030303,
-          "three_over_one": 0.6060606060606061,
-          "heat_error": 4.764007045137117e-08
+          "peak_blood_c": 100.0,
+          "boiled_fraction": 0.9272151898734177,
+          "peak_wall_c": 91.24808502197266,
+          "max_wall_omega": 0.06244884803891182,
+          "wall_over_one": 0.0,
+          "three_over_one": 0.0,
+          "heat_error": 1.9589269720173608e-08
         },
         {
           "ms": 10.0,
           "fluence": 7.0,
-          "peak_blood_c": 107.71614074707031,
-          "peak_wall_c": 87.83658599853516,
-          "max_wall_omega": 0.041271865367889404,
+          "peak_blood_c": 100.0,
+          "boiled_fraction": 0.14556962025316456,
+          "peak_wall_c": 86.57144165039062,
+          "max_wall_omega": 0.03265729919075966,
           "wall_over_one": 0.0,
           "three_over_one": 0.0,
-          "heat_error": 4.165446914349059e-08
+          "heat_error": 7.504781772417287e-08
         }
       ]
     },
     {
       "lumen_um": 90,
+      "dermal_blood": null,
+      "lumen_so2": 0.85,
       "step_um": 2.5,
       "wavelength_nm": 585,
       "rays": 4194304,
       "resolved_area_mm2": 0.0063750000000000005,
       "expected_area_mm2": 0.0063617251235193305,
-      "front_to_back": 2.040521502760085,
+      "front_to_back": 2.063121503755953,
       "photon_error": 0.0,
       "initial_c": 37.0,
       "trials": [
         {
           "ms": 0.45,
           "fluence": 3.0,
-          "peak_blood_c": 136.68265533447266,
-          "peak_wall_c": 94.59548950195312,
-          "max_wall_omega": 0.09161806851625443,
+          "peak_blood_c": 100.0,
+          "boiled_fraction": 0.45294117647058824,
+          "peak_wall_c": 87.63674926757812,
+          "max_wall_omega": 0.0050586434081196785,
           "wall_over_one": 0.0,
           "three_over_one": 0.0,
-          "heat_error": 6.92292429552955e-09
+          "heat_error": 8.956977707190884e-10
         },
         {
           "ms": 0.45,
           "fluence": 4.0,
-          "peak_blood_c": 169.91018676757812,
-          "peak_wall_c": 113.79398345947266,
-          "max_wall_omega": 80.55558013916016,
-          "wall_over_one": 0.13934426229508196,
-          "three_over_one": 0.1721311475409836,
-          "heat_error": 5.4885526298463686e-08
+          "peak_blood_c": 100.0,
+          "boiled_fraction": 0.6411764705882353,
+          "peak_wall_c": 90.53802108764648,
+          "max_wall_omega": 0.029966531321406364,
+          "wall_over_one": 0.0,
+          "three_over_one": 0.0,
+          "heat_error": 6.010490337890728e-08
         },
         {
           "ms": 0.45,
           "fluence": 5.0,
-          "peak_blood_c": 203.13775634765625,
-          "peak_wall_c": 132.99248504638672,
-          "max_wall_omega": 39285.328125,
-          "wall_over_one": 0.36475409836065575,
-          "three_over_one": 0.4426229508196721,
-          "heat_error": 1.830823581923548e-08
+          "peak_blood_c": 100.0,
+          "boiled_fraction": 0.7735294117647059,
+          "peak_wall_c": 91.6449966430664,
+          "max_wall_omega": 0.08820740133523941,
+          "wall_over_one": 0.0,
+          "three_over_one": 0.0,
+          "heat_error": 8.132764071674633e-08
         },
         {
           "ms": 0.45,
           "fluence": 6.0,
-          "peak_blood_c": 236.3653106689453,
-          "peak_wall_c": 152.19097900390625,
-          "max_wall_omega": 11271271.0,
-          "wall_over_one": 0.5040983606557377,
-          "three_over_one": 0.5491803278688525,
-          "heat_error": 6.92292429552955e-09
+          "peak_blood_c": 100.0,
+          "boiled_fraction": 0.8588235294117647,
+          "peak_wall_c": 92.25141143798828,
+          "max_wall_omega": 0.19613900780677795,
+          "wall_over_one": 0.0,
+          "three_over_one": 0.0,
+          "heat_error": 1.287256654294629e-09
         },
         {
           "ms": 10.0,
           "fluence": 7.0,
-          "peak_blood_c": 143.9010009765625,
-          "peak_wall_c": 111.07135009765625,
-          "max_wall_omega": 180.11700439453125,
-          "wall_over_one": 0.36885245901639346,
-          "three_over_one": 0.44672131147540983,
-          "heat_error": 5.440764439384201e-08
+          "peak_blood_c": 100.0,
+          "boiled_fraction": 0.4235294117647059,
+          "peak_wall_c": 92.53033447265625,
+          "max_wall_omega": 0.5745249390602112,
+          "wall_over_one": 0.0,
+          "three_over_one": 0.028688524590163935,
+          "heat_error": 1.0448310416741308e-08
         }
       ]
     },
     {
       "lumen_um": 130,
+      "dermal_blood": null,
+      "lumen_so2": 0.85,
       "step_um": 2.5,
       "wavelength_nm": 585,
       "rays": 4194304,
       "resolved_area_mm2": 0.013300000000000001,
       "expected_area_mm2": 0.013273228961416878,
-      "front_to_back": 2.7782772425863174,
+      "front_to_back": 2.8017339131997803,
       "photon_error": 0.0,
       "initial_c": 37.0,
       "trials": [
         {
           "ms": 0.45,
           "fluence": 3.0,
-          "peak_blood_c": 137.40294647216797,
-          "peak_wall_c": 96.38725280761719,
-          "max_wall_omega": 0.2000754326581955,
+          "peak_blood_c": 100.0,
+          "boiled_fraction": 0.3298872180451128,
+          "peak_wall_c": 88.12784576416016,
+          "max_wall_omega": 0.00784043688327074,
           "wall_over_one": 0.0,
           "three_over_one": 0.0,
-          "heat_error": 9.793825558170182e-08
+          "heat_error": 6.268089354572305e-08
         },
         {
           "ms": 0.45,
           "fluence": 4.0,
-          "peak_blood_c": 170.87060546875,
-          "peak_wall_c": 116.1830062866211,
-          "max_wall_omega": 202.36257934570312,
-          "wall_over_one": 0.1511627906976744,
-          "three_over_one": 0.2180232558139535,
-          "heat_error": 3.351101332967692e-08
+          "peak_blood_c": 100.0,
+          "boiled_fraction": 0.47885338345864664,
+          "peak_wall_c": 90.85905838012695,
+          "max_wall_omega": 0.04766201600432396,
+          "wall_over_one": 0.0,
+          "three_over_one": 0.0,
+          "heat_error": 2.4903935670302486e-08
         },
         {
           "ms": 0.45,
           "fluence": 5.0,
-          "peak_blood_c": 204.3382568359375,
-          "peak_wall_c": 135.978759765625,
-          "max_wall_omega": 110429.75,
-          "wall_over_one": 0.4186046511627907,
-          "three_over_one": 0.4476744186046512,
-          "heat_error": 5.9826346182893156e-09
+          "peak_blood_c": 100.0,
+          "boiled_fraction": 0.5906954887218046,
+          "peak_wall_c": 91.9864273071289,
+          "max_wall_omega": 0.14867715537548065,
+          "wall_over_one": 0.0,
+          "three_over_one": 0.0,
+          "heat_error": 2.7157738829233705e-08
         },
         {
           "ms": 0.45,
           "fluence": 6.0,
-          "peak_blood_c": 237.80589294433594,
-          "peak_wall_c": 155.77450561523438,
-          "max_wall_omega": 34650600.0,
-          "wall_over_one": 0.4883720930232558,
-          "three_over_one": 0.5174418604651163,
-          "heat_error": 9.793825558170182e-08
+          "peak_blood_c": 100.0,
+          "boiled_fraction": 0.6672932330827067,
+          "peak_wall_c": 92.51078796386719,
+          "max_wall_omega": 0.3442518711090088,
+          "wall_over_one": 0.0,
+          "three_over_one": 0.005813953488372093,
+          "heat_error": 6.024992988621047e-08
         },
         {
           "ms": 10.0,
           "fluence": 7.0,
-          "peak_blood_c": 158.41202545166016,
-          "peak_wall_c": 121.38897705078125,
-          "max_wall_omega": 5866.51953125,
-          "wall_over_one": 0.436046511627907,
-          "three_over_one": 0.47093023255813954,
-          "heat_error": 1.8887495855007056e-08
+          "peak_blood_c": 100.0,
+          "boiled_fraction": 0.4440789473684211,
+          "peak_wall_c": 94.02316665649414,
+          "max_wall_omega": 1.2291260957717896,
+          "wall_over_one": 0.011627906976744186,
+          "three_over_one": 0.13953488372093023,
+          "heat_error": 3.5803283882227604e-08
         }
       ]
     }
@@ -303,129 +336,147 @@
   "kimel": [
     {
       "lumen_um": 100,
+      "dermal_blood": null,
+      "lumen_so2": 0.85,
       "step_um": 2.5,
       "wavelength_nm": 585,
       "rays": 4194304,
       "resolved_area_mm2": 0.0079,
       "expected_area_mm2": 0.007853981633974483,
-      "front_to_back": 2.212024657069995,
+      "front_to_back": 2.236133292888537,
       "photon_error": 0.0,
       "initial_c": 22.0,
-      "rise_per_unit": 27.494443893432617,
-      "heat_error": 3.367229013880635e-08,
-      "threshold_j_cm2": 2.8369368117545832
+      "rise_per_unit": 27.744173049926758,
+      "heat_error": 3.904009611446721e-08,
+      "threshold_j_cm2": 2.8114011493381277
     },
     {
       "lumen_um": 200,
+      "dermal_blood": null,
+      "lumen_so2": 0.85,
       "step_um": 2.5,
       "wavelength_nm": 585,
       "rays": 4194304,
       "resolved_area_mm2": 0.031400000000000004,
       "expected_area_mm2": 0.031415926535897934,
-      "front_to_back": 4.604295724487717,
+      "front_to_back": 4.666392691789489,
       "photon_error": 0.0,
       "initial_c": 22.0,
-      "rise_per_unit": 28.081653594970703,
-      "heat_error": 2.763875998266368e-08,
-      "threshold_j_cm2": 2.777614207660814
+      "rise_per_unit": 28.21316146850586,
+      "heat_error": 2.3636355630797554e-08,
+      "threshold_j_cm2": 2.7646671248477706
     },
     {
       "lumen_um": 337,
+      "dermal_blood": null,
+      "lumen_so2": 0.85,
       "step_um": 2.5,
       "wavelength_nm": 585,
       "rays": 4194304,
       "resolved_area_mm2": 0.0892,
       "expected_area_mm2": 0.08919688401888481,
-      "front_to_back": 11.43368954571097,
+      "front_to_back": 11.620226930188519,
       "photon_error": 0.0,
       "initial_c": 22.0,
-      "rise_per_unit": 28.2855281829834,
-      "heat_error": 4.8131464508762463e-08,
-      "threshold_j_cm2": 2.7575939008600474
+      "rise_per_unit": 28.432392120361328,
+      "heat_error": 4.4745335659145435e-08,
+      "threshold_j_cm2": 2.7433498971808903
     },
     {
       "lumen_um": 100,
+      "dermal_blood": null,
+      "lumen_so2": 0.85,
       "step_um": 2.5,
       "wavelength_nm": 595,
       "rays": 4194304,
       "resolved_area_mm2": 0.0079,
       "expected_area_mm2": 0.007853981633974483,
-      "front_to_back": 1.345211746055476,
+      "front_to_back": 1.3018756294292086,
       "photon_error": 0.0,
       "initial_c": 22.0,
-      "rise_per_unit": 12.428956031799316,
-      "heat_error": 2.2813014141902382e-08,
-      "threshold_j_cm2": 6.275667867875471
+      "rise_per_unit": 11.432365417480469,
+      "heat_error": 4.022325935468198e-09,
+      "threshold_j_cm2": 6.822735029159879
     },
     {
       "lumen_um": 200,
+      "dermal_blood": null,
+      "lumen_so2": 0.85,
       "step_um": 2.5,
       "wavelength_nm": 595,
       "rays": 4194304,
       "resolved_area_mm2": 0.031400000000000004,
       "expected_area_mm2": 0.031415926535897934,
-      "front_to_back": 1.7707305827070114,
+      "front_to_back": 1.6848240928527294,
       "photon_error": 0.0,
       "initial_c": 22.0,
-      "rise_per_unit": 12.5831937789917,
-      "heat_error": 4.057000921357907e-08,
-      "threshold_j_cm2": 6.198744243311669
+      "rise_per_unit": 11.628538131713867,
+      "heat_error": 2.8268568812530295e-08,
+      "threshold_j_cm2": 6.707635914034192
     },
     {
       "lumen_um": 337,
+      "dermal_blood": null,
+      "lumen_so2": 0.85,
       "step_um": 2.5,
       "wavelength_nm": 595,
       "rays": 4194304,
       "resolved_area_mm2": 0.0892,
       "expected_area_mm2": 0.08919688401888481,
-      "front_to_back": 2.612001673191477,
+      "front_to_back": 2.4040737834416817,
       "photon_error": 0.0,
       "initial_c": 22.0,
-      "rise_per_unit": 12.708683013916016,
-      "heat_error": 8.151037906563014e-08,
-      "threshold_j_cm2": 6.137536038517126
+      "rise_per_unit": 11.678160667419434,
+      "heat_error": 7.056369346529506e-08,
+      "threshold_j_cm2": 6.679134002464101
     },
     {
       "lumen_um": 100,
+      "dermal_blood": null,
+      "lumen_so2": 0.85,
       "step_um": 2.5,
       "wavelength_nm": 600,
       "rays": 4194304,
       "resolved_area_mm2": 0.0079,
       "expected_area_mm2": 0.007853981633974483,
-      "front_to_back": 1.190530510790887,
+      "front_to_back": 1.1615590483002953,
       "photon_error": 0.0,
       "initial_c": 22.0,
-      "rise_per_unit": 7.775565147399902,
-      "heat_error": 6.189156448283288e-08,
-      "threshold_j_cm2": 10.03142517892512
+      "rise_per_unit": 6.882221698760986,
+      "heat_error": 5.844560975771254e-08,
+      "threshold_j_cm2": 11.333549457443723
     },
     {
       "lumen_um": 200,
+      "dermal_blood": null,
+      "lumen_so2": 0.85,
       "step_um": 2.5,
       "wavelength_nm": 600,
       "rays": 4194304,
       "resolved_area_mm2": 0.031400000000000004,
       "expected_area_mm2": 0.031415926535897934,
-      "front_to_back": 1.4104345446304642,
+      "front_to_back": 1.3512731747813536,
       "photon_error": 0.0,
       "initial_c": 22.0,
-      "rise_per_unit": 7.904543399810791,
-      "heat_error": 1.9009771233127983e-07,
-      "threshold_j_cm2": 9.867742645560915
+      "rise_per_unit": 7.023204803466797,
+      "heat_error": 2.8238567487898124e-07,
+      "threshold_j_cm2": 11.106040928992646
     },
     {
       "lumen_um": 337,
+      "dermal_blood": null,
+      "lumen_so2": 0.85,
       "step_um": 2.5,
       "wavelength_nm": 600,
       "rays": 4194304,
       "resolved_area_mm2": 0.0892,
       "expected_area_mm2": 0.08919688401888481,
-      "front_to_back": 1.7913351287358086,
+      "front_to_back": 1.6759986353233947,
       "photon_error": 0.0,
       "initial_c": 22.0,
-      "rise_per_unit": 8.003098487854004,
-      "heat_error": 5.555561685634362e-07,
-      "threshold_j_cm2": 9.74622517995719
+      "rise_per_unit": 7.0763349533081055,
+      "heat_error": 6.995025234625122e-07,
+      "threshold_j_cm2": 11.022655161841357
     }
   ],
   "dierickx": {
@@ -438,103 +489,545 @@
     "by_diameter": [
       {
         "lumen_um": 24,
+        "dermal_blood": 0.0131,
+        "lumen_so2": 0.85,
         "step_um": 2.5,
         "wavelength_nm": 585,
         "rays": 12582912,
         "resolved_area_mm2": 0.000475,
         "expected_area_mm2": 0.0004523893421169302,
-        "front_to_back": 1.0652160603124892,
+        "front_to_back": 1.0645282432752594,
         "photon_error": 0.0,
-        "single_j_cm2": 2.586092948913574,
-        "energy_error": 2.1701630110611106e-06,
+        "single_j_cm2": 2.48801326751709,
+        "energy_error": 2.2616369826414887e-06,
         "combined_j_cm2": [
-          2.6600069999694824,
-          3.6463418006896973,
-          4.1607770919799805,
-          4.434326171875
+          2.556038665771484,
+          3.495897579193115,
+          3.9905841827392576,
+          4.253516006469726
         ],
         "relative": [
-          1.028581359029249,
-          1.40998095301313,
-          1.6089046968431417,
-          1.7146816682431598
+          1.0273412522121637,
+          1.405096035794794,
+          1.6039239962420526,
+          1.7096034261563717
         ],
-        "wall_peak_c": 103.59290706554748
+        "wall_peak_c": 103.46284129403284
       },
       {
         "lumen_um": 29,
+        "dermal_blood": 0.0131,
+        "lumen_so2": 0.85,
         "step_um": 2.5,
         "wavelength_nm": 585,
         "rays": 12582912,
         "resolved_area_mm2": 0.0007000000000000001,
         "expected_area_mm2": 0.0006605198554172541,
-        "front_to_back": 1.0761333986206056,
+        "front_to_back": 1.0738147426999962,
         "photon_error": 0.0,
-        "single_j_cm2": 2.5225439071655273,
-        "energy_error": 2.2985386565581796e-06,
+        "single_j_cm2": 2.451200485229492,
+        "energy_error": 2.380605108702444e-06,
         "combined_j_cm2": [
-          2.5889021873474123,
-          3.3969823837280275,
-          3.9435212135314943,
-          4.280632209777832
+          2.5117130279541016,
+          3.285583972930908,
+          3.8172736167907715,
+          4.145644187927246
         ],
         "relative": [
-          1.0263060952054741,
-          1.3466494573508012,
-          1.563311228133451,
-          1.6969505258633109
+          1.0246869005979917,
+          1.3403978959408933,
+          1.5573077925665397,
+          1.6912709559696064
         ],
-        "wall_peak_c": 103.65826930381445
+        "wall_peak_c": 103.45255537716002
       },
       {
         "lumen_um": 39,
+        "dermal_blood": 0.0131,
+        "lumen_so2": 0.85,
         "step_um": 2.5,
         "wavelength_nm": 585,
         "rays": 12582912,
         "resolved_area_mm2": 0.0012,
         "expected_area_mm2": 0.001194590606527519,
-        "front_to_back": 1.1018370489564058,
+        "front_to_back": 1.1033304123128302,
         "photon_error": 0.0,
-        "single_j_cm2": 2.5204687118530273,
-        "energy_error": 2.322793652261292e-06,
+        "single_j_cm2": 2.458700180053711,
+        "energy_error": 2.193658686254815e-06,
         "combined_j_cm2": [
-          2.571372413635254,
-          3.1789931297302245,
-          3.734416389465332,
-          4.1820930480957035
+          2.50647087097168,
+          3.0948321342468263,
+          3.6334402084350588,
+          4.067603302001953
         ],
         "relative": [
-          1.0201961252456107,
-          1.2612706179530615,
-          1.4816356862132283,
-          1.659252117841631
+          1.019429246113662,
+          1.2587269319593164,
+          1.4777890520818546,
+          1.6543714174670519
         ],
-        "wall_peak_c": 102.9769278568856
+        "wall_peak_c": 102.87542924578884
       },
       {
         "lumen_um": 58,
+        "dermal_blood": 0.0131,
+        "lumen_so2": 0.85,
         "step_um": 2.5,
         "wavelength_nm": 585,
         "rays": 12582912,
         "resolved_area_mm2": 0.0027,
         "expected_area_mm2": 0.0026420794216690164,
-        "front_to_back": 1.1687158310537684,
+        "front_to_back": 1.169272403396483,
         "photon_error": 0.0,
-        "single_j_cm2": 2.536940574645996,
-        "energy_error": 2.085389211334426e-06,
+        "single_j_cm2": 2.4830026626586914,
+        "energy_error": 1.960508032489267e-06,
         "combined_j_cm2": [
-          2.5826313495635986,
-          3.042792320251465,
-          3.477888584136963,
-          4.017279148101807
+          2.525400733947754,
+          2.9706951141357423,
+          3.395426368713379,
+          3.9206872940063477
         ],
         "relative": [
-          1.0180101872997078,
-          1.199394400744312,
-          1.370898719069234,
-          1.5835133026962511
+          1.0170753225224756,
+          1.1964123755529328,
+          1.367467872578801,
+          1.579010507305798
         ],
-        "wall_peak_c": 102.71579358851159
+        "wall_peak_c": 102.47348511802193
+      }
+    ],
+    "backgrounds": [
+      {
+        "lumen_um": 24,
+        "dermal_blood": 0.01,
+        "lumen_so2": 0.85,
+        "step_um": 2.5,
+        "wavelength_nm": 585,
+        "rays": 12582912,
+        "resolved_area_mm2": 0.000475,
+        "expected_area_mm2": 0.0004523893421169302,
+        "front_to_back": 1.0593652249336676,
+        "photon_error": 0.0,
+        "single_j_cm2": 2.3003578186035156,
+        "energy_error": 2.116912162129718e-06,
+        "combined_j_cm2": [
+          2.363727331161499,
+          3.2405805587768555,
+          3.7024898529052734,
+          3.948309898376465
+        ],
+        "relative": [
+          1.0275476762986608,
+          1.408728908420049,
+          1.609527797355002,
+          1.7163894531735833
+        ],
+        "wall_peak_c": 103.47887292937958
+      },
+      {
+        "lumen_um": 29,
+        "dermal_blood": 0.01,
+        "lumen_so2": 0.85,
+        "step_um": 2.5,
+        "wavelength_nm": 585,
+        "rays": 12582912,
+        "resolved_area_mm2": 0.0007000000000000001,
+        "expected_area_mm2": 0.0006605198554172541,
+        "front_to_back": 1.0672894542415048,
+        "photon_error": 0.0,
+        "single_j_cm2": 2.2628602981567383,
+        "energy_error": 2.1023598375045274e-06,
+        "combined_j_cm2": [
+          2.3200426578521727,
+          3.042183685302734,
+          3.5366838455200194,
+          3.8424232482910154
+        ],
+        "relative": [
+          1.0252699469525421,
+          1.3443974812677613,
+          1.5629262877610701,
+          1.6980382091731179
+        ],
+        "wall_peak_c": 103.51522388344165
+      },
+      {
+        "lumen_um": 39,
+        "dermal_blood": 0.01,
+        "lumen_so2": 0.85,
+        "step_um": 2.5,
+        "wavelength_nm": 585,
+        "rays": 12582912,
+        "resolved_area_mm2": 0.0012,
+        "expected_area_mm2": 0.001194590606527519,
+        "front_to_back": 1.0929360627146685,
+        "photon_error": 0.0,
+        "single_j_cm2": 2.2836341857910156,
+        "energy_error": 1.9910696460136975e-06,
+        "combined_j_cm2": [
+          2.3281578540802004,
+          2.876583290100098,
+          3.3818222999572756,
+          3.790707302093506
+        ],
+        "relative": [
+          1.0194968478604038,
+          1.2596515273761737,
+          1.4808949353619283,
+          1.6599450672439744
+        ],
+        "wall_peak_c": 102.93424976717506
+      },
+      {
+        "lumen_um": 58,
+        "dermal_blood": 0.01,
+        "lumen_so2": 0.85,
+        "step_um": 2.5,
+        "wavelength_nm": 585,
+        "rays": 12582912,
+        "resolved_area_mm2": 0.0027,
+        "expected_area_mm2": 0.0026420794216690164,
+        "front_to_back": 1.1538144788332787,
+        "photon_error": 0.0,
+        "single_j_cm2": 2.3194456100463867,
+        "energy_error": 1.61809277083399e-06,
+        "combined_j_cm2": [
+          2.359619379043579,
+          2.777118682861328,
+          3.175426959991455,
+          3.671982765197754
+        ],
+        "relative": [
+          1.017320418647967,
+          1.1973200280414371,
+          1.3690456660149706,
+          1.5831294983995412
+        ],
+        "wall_peak_c": 102.5216890131087
+      },
+      {
+        "lumen_um": 24,
+        "dermal_blood": 0.02,
+        "lumen_so2": 0.85,
+        "step_um": 2.5,
+        "wavelength_nm": 585,
+        "rays": 12582912,
+        "resolved_area_mm2": 0.000475,
+        "expected_area_mm2": 0.0004523893421169302,
+        "front_to_back": 1.0692561483111747,
+        "photon_error": 0.0,
+        "single_j_cm2": 2.882966995239258,
+        "energy_error": 2.4965506087170595e-06,
+        "combined_j_cm2": [
+          2.95996356010437,
+          4.026621341705322,
+          4.587791442871094,
+          4.885441780090332
+        ],
+        "relative": [
+          1.0267074042097115,
+          1.3966935273121823,
+          1.591343726947645,
+          1.694588175361643
+        ],
+        "wall_peak_c": 103.39658291465457
+      },
+      {
+        "lumen_um": 29,
+        "dermal_blood": 0.02,
+        "lumen_so2": 0.85,
+        "step_um": 2.5,
+        "wavelength_nm": 585,
+        "rays": 12582912,
+        "resolved_area_mm2": 0.0007000000000000001,
+        "expected_area_mm2": 0.0006605198554172541,
+        "front_to_back": 1.089342914818747,
+        "photon_error": 0.0,
+        "single_j_cm2": 2.8310365676879883,
+        "energy_error": 2.5470809971158234e-06,
+        "combined_j_cm2": [
+          2.900116539001465,
+          3.7790761947631837,
+          4.379017448425293,
+          4.748272514343261
+        ],
+        "relative": [
+          1.0244009463183628,
+          1.3348736776824566,
+          1.5467894333846377,
+          1.6772204811967564
+        ],
+        "wall_peak_c": 103.42572806646785
+      },
+      {
+        "lumen_um": 39,
+        "dermal_blood": 0.02,
+        "lumen_so2": 0.85,
+        "step_um": 2.5,
+        "wavelength_nm": 585,
+        "rays": 12582912,
+        "resolved_area_mm2": 0.0012,
+        "expected_area_mm2": 0.001194590606527519,
+        "front_to_back": 1.1239157999287341,
+        "photon_error": 0.0,
+        "single_j_cm2": 2.815225601196289,
+        "energy_error": 2.4795256646222872e-06,
+        "combined_j_cm2": [
+          2.870083951950073,
+          3.5369366645812987,
+          4.140494728088379,
+          4.623126411437989
+        ],
+        "relative": [
+          1.0194863071472755,
+          1.2563599389968354,
+          1.4707505950247597,
+          1.6421868320156858
+        ],
+        "wall_peak_c": 102.87215880674194
+      },
+      {
+        "lumen_um": 58,
+        "dermal_blood": 0.02,
+        "lumen_so2": 0.85,
+        "step_um": 2.5,
+        "wavelength_nm": 585,
+        "rays": 12582912,
+        "resolved_area_mm2": 0.0027,
+        "expected_area_mm2": 0.0026420794216690164,
+        "front_to_back": 1.2038716598650063,
+        "photon_error": 0.0,
+        "single_j_cm2": 2.818624496459961,
+        "energy_error": 2.2854675000324416e-06,
+        "combined_j_cm2": [
+          2.866077518463135,
+          3.3672619819641114,
+          3.8447285652160645,
+          4.425483322143554
+        ],
+        "relative": [
+          1.016835524583985,
+          1.1946472423670516,
+          1.3640442599022446,
+          1.5700861635530807
+        ],
+        "wall_peak_c": 102.44580933001998
+      },
+      {
+        "lumen_um": 24,
+        "dermal_blood": 0.05,
+        "lumen_so2": 0.85,
+        "step_um": 2.5,
+        "wavelength_nm": 585,
+        "rays": 12582912,
+        "resolved_area_mm2": 0.000475,
+        "expected_area_mm2": 0.0004523893421169302,
+        "front_to_back": 1.1026611528510788,
+        "photon_error": 0.0,
+        "single_j_cm2": 4.473793029785156,
+        "energy_error": 2.1520677707558616e-06,
+        "combined_j_cm2": [
+          4.585046863555908,
+          6.099449729919433,
+          6.8873296737670895,
+          7.298739051818847
+        ],
+        "relative": [
+          1.0248678991249836,
+          1.3633732471107063,
+          1.5394833037454658,
+          1.6314431631561983
+        ],
+        "wall_peak_c": 103.19129776710179
+      },
+      {
+        "lumen_um": 29,
+        "dermal_blood": 0.05,
+        "lumen_so2": 0.85,
+        "step_um": 2.5,
+        "wavelength_nm": 585,
+        "rays": 12582912,
+        "resolved_area_mm2": 0.0007000000000000001,
+        "expected_area_mm2": 0.0006605198554172541,
+        "front_to_back": 1.1303408884736343,
+        "photon_error": 0.0,
+        "single_j_cm2": 4.314115524291992,
+        "energy_error": 2.053697094435646e-06,
+        "combined_j_cm2": [
+          4.414238357543946,
+          5.654966735839844,
+          6.482793235778809,
+          6.982600593566895
+        ],
+        "relative": [
+          1.0232081947477252,
+          1.3108055878424592,
+          1.5026934719933647,
+          1.618547429768432
+        ],
+        "wall_peak_c": 103.33449612570257
+      },
+      {
+        "lumen_um": 39,
+        "dermal_blood": 0.05,
+        "lumen_so2": 0.85,
+        "step_um": 2.5,
+        "wavelength_nm": 585,
+        "rays": 12582912,
+        "resolved_area_mm2": 0.0012,
+        "expected_area_mm2": 0.001194590606527519,
+        "front_to_back": 1.1771543876529575,
+        "photon_error": 0.0,
+        "single_j_cm2": 4.2292938232421875,
+        "energy_error": 1.98068679319272e-06,
+        "combined_j_cm2": [
+          4.306645917892457,
+          5.245441722869874,
+          6.072906303405762,
+          6.7183673858642585
+        ],
+        "relative": [
+          1.0182896005534492,
+          1.2402642006198341,
+          1.4359149676553464,
+          1.5885317186862986
+        ],
+        "wall_peak_c": 102.70266457210528
+      },
+      {
+        "lumen_um": 58,
+        "dermal_blood": 0.05,
+        "lumen_so2": 0.85,
+        "step_um": 2.5,
+        "wavelength_nm": 585,
+        "rays": 12582912,
+        "resolved_area_mm2": 0.0027,
+        "expected_area_mm2": 0.0026420794216690164,
+        "front_to_back": 1.3045648764682958,
+        "photon_error": 0.0,
+        "single_j_cm2": 4.083196640014648,
+        "energy_error": 1.9990880569507842e-06,
+        "combined_j_cm2": [
+          4.147320127487182,
+          4.8421307563781735,
+          5.493149375915527,
+          6.2456670761108395
+        ],
+        "relative": [
+          1.0157042369314606,
+          1.1858676383415134,
+          1.3453061070053731,
+          1.529602325517302
+        ],
+        "wall_peak_c": 102.24932905119203
+      },
+      {
+        "lumen_um": 24,
+        "dermal_blood": 0.1,
+        "lumen_so2": 0.85,
+        "step_um": 2.5,
+        "wavelength_nm": 585,
+        "rays": 12582912,
+        "resolved_area_mm2": 0.000475,
+        "expected_area_mm2": 0.0004523893421169302,
+        "front_to_back": 1.136753896581295,
+        "photon_error": 0.0,
+        "single_j_cm2": 7.178781509399414,
+        "energy_error": 2.0689404916452325e-07,
+        "combined_j_cm2": [
+          7.331466579437256,
+          9.404924774169922,
+          10.463064575195313,
+          10.98762550354004
+        ],
+        "relative": [
+          1.0212689395599972,
+          1.3101004344338585,
+          1.4574986801723495,
+          1.530569705896966
+        ],
+        "wall_peak_c": 102.68290381645784
+      },
+      {
+        "lumen_um": 29,
+        "dermal_blood": 0.1,
+        "lumen_so2": 0.85,
+        "step_um": 2.5,
+        "wavelength_nm": 585,
+        "rays": 12582912,
+        "resolved_area_mm2": 0.0007000000000000001,
+        "expected_area_mm2": 0.0006605198554172541,
+        "front_to_back": 1.1667354164262433,
+        "photon_error": 0.0,
+        "single_j_cm2": 6.768672943115234,
+        "energy_error": 1.9242436594887212e-07,
+        "combined_j_cm2": [
+          6.90715446472168,
+          8.597613716125489,
+          9.693317794799805,
+          10.326166534423828
+        ],
+        "relative": [
+          1.0204591834721903,
+          1.270206699065075,
+          1.432085414122332,
+          1.5255821371790617
+        ],
+        "wall_peak_c": 102.98655585877714
+      },
+      {
+        "lumen_um": 39,
+        "dermal_blood": 0.1,
+        "lumen_so2": 0.85,
+        "step_um": 2.5,
+        "wavelength_nm": 585,
+        "rays": 12582912,
+        "resolved_area_mm2": 0.0012,
+        "expected_area_mm2": 0.001194590606527519,
+        "front_to_back": 1.242916980404326,
+        "photon_error": 0.0,
+        "single_j_cm2": 6.506435394287109,
+        "energy_error": 1.929177431495462e-07,
+        "combined_j_cm2": [
+          6.60660514831543,
+          7.874814605712891,
+          8.965878105163576,
+          9.778718566894533
+        ],
+        "relative": [
+          1.015395488921057,
+          1.210311657382669,
+          1.378001557202266,
+          1.5029302489471592
+        ],
+        "wall_peak_c": 102.20233307838498
+      },
+      {
+        "lumen_um": 58,
+        "dermal_blood": 0.1,
+        "lumen_so2": 0.85,
+        "step_um": 2.5,
+        "wavelength_nm": 585,
+        "rays": 12582912,
+        "resolved_area_mm2": 0.0027,
+        "expected_area_mm2": 0.0026420794216690164,
+        "front_to_back": 1.4104634420458986,
+        "photon_error": 0.0,
+        "single_j_cm2": 6.12254524230957,
+        "energy_error": 2.057654731855093e-07,
+        "combined_j_cm2": [
+          6.20121021270752,
+          7.103419494628906,
+          7.969290924072266,
+          8.915145111083984
+        ],
+        "relative": [
+          1.0128484098172665,
+          1.160206942292733,
+          1.3016303855136657,
+          1.4561174737389082
+        ],
+        "wall_peak_c": 101.74555344470718
       }
     ]
   }

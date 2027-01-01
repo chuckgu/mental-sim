@@ -4,6 +4,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from ..engine import wp
+from .heat import Phase
 from .region import combined, local_index
 from .wall import WallSamples
 
@@ -25,6 +26,9 @@ class Regions:
 
     For blood/wall arrays index Patch.segments. Maxima are sensitive to
     spatial Monte Carlo noise. Fractions use optical voxel volumes.
+    fraction_at_boiling is cumulative. vapor_mg is the *present* mass,
+    not including recondensed water. cell_peak_sum_mg sums the highest mass
+    seen in each voxel, an upper bound on simultaneous vapour.
     """
 
     volume_mm3: np.ndarray
@@ -36,13 +40,16 @@ class Regions:
     fraction_over_one: np.ndarray
     fraction_below_freezing: np.ndarray
     fraction_at_boiling: np.ndarray
+    vapor_mg: np.ndarray
+    cell_peak_sum_mg: np.ndarray
+    fraction_dried: np.ndarray
     sectors: Sectors | None = None
     samples: WallSamples | None = None
 
     @property
     def outside_phase(self):
-        """Location may require latent heat. No ice or vapour is simulated."""
-        return (self.minimum_c <= 0.0) | (self.peak_c >= 100.0)
+        """Flag freezing or boiling, where this model omits mechanical effects."""
+        return (self.minimum_c <= 0.0) | (self.fraction_at_boiling > 0)
 
 
 @wp.kernel
@@ -64,6 +71,9 @@ def _read(
     local_temp: wp.array(dtype=float),
     local_h: wp.array(dtype=wp.vec4),
     pending: int,
+    phase: Phase,
+    local_phase: Phase,
+    water: wp.array(dtype=float),
     stats: wp.array2d(dtype=float),
     counts: wp.array2d(dtype=wp.int64),
 ):
@@ -80,6 +90,7 @@ def _read(
             region += int((float(y) + 0.5) * h) * tx + int((float(x) + 0.5) * h)
         record = history[j]
         value = temp[j]
+        sub = int(-1)
         if span[0] > 0:
             sub = local_index(x, y, i / (nx * ny), corner, span)
             if sub >= 0:
@@ -99,8 +110,25 @@ def _read(
         wp.atomic_add(counts, region, 0, wp.int64(1))
         if initial + record[1] <= 0.0:
             wp.atomic_add(counts, region, 3, wp.int64(1))
-        if initial + record[0] >= 100.0:
-            wp.atomic_add(counts, region, 4, wp.int64(1))
+        if phase.vapor.shape[0] == 0:
+            # The intentionally linear control flags excursions past 100 °C.
+            if initial + record[0] >= 100.0:
+                wp.atomic_add(counts, region, 4, wp.int64(1))
+        elif record[0] >= phase.limit and water[what] > 0.0:
+            stored = phase.vapor[j]
+            capacity = phase.available[j]
+            if sub >= 0:
+                stored = local_phase.vapor[sub]
+                capacity = local_phase.available[sub]
+            if stored[1] > 0.0:
+                # At a mixed cell distribute latent energy in proportion
+                # to water mass, not total volume or heat capacity.
+                wp.atomic_add(counts, region, 4, wp.int64(1))
+                scale = 1048576.0 * water[what] / capacity
+                wp.atomic_add(counts, region, 5, wp.int64(scale * stored[0] + 0.5))
+                wp.atomic_add(counts, region, 6, wp.int64(scale * stored[1] + 0.5))
+                if stored[1] >= capacity:
+                    wp.atomic_add(counts, region, 7, wp.int64(1))
         if omega >= 1.0:
             wp.atomic_add(counts, region, 1, wp.int64(1))
         if omega > 0.00000001:
@@ -167,6 +195,11 @@ class Readout:
             np.asarray(codes, np.int32), dtype=wp.vec2i, device=run.device
         )
 
+        self.water = wp.array(
+            np.array([t.thermal.water_kg_m3 for t in patch.tags], np.float32),
+            dtype=float,
+            device=run.device,
+        )
         if patch.segments:
             self.wall_index = wp.array(patch.wall_index, dtype=int, device=run.device)
             self.wall_bin = wp.array(patch.wall_bin, dtype=int, device=run.device)
@@ -220,7 +253,7 @@ class Readout:
     def read(self, run):
         patch = run.patch
         peak = wp.full((self.n, 4), -1.0e30, dtype=float, device=run.device)
-        counts = wp.zeros((self.n, 5), dtype=wp.int64, device=run.device)
+        counts = wp.zeros((self.n, 8), dtype=wp.int64, device=run.device)
         _, ny, nx = patch.labels.shape
         wp.launch(
             _read,
@@ -240,6 +273,9 @@ class Readout:
                 run.heat.history,
                 *run._region(),
                 int(run._dirty),
+                run.heat.phase,
+                (run.nest.fine if run.nest else run.heat).phase,
+                self.water,
                 peak,
                 counts,
             ],
@@ -269,6 +305,7 @@ class Readout:
         volume = n[:, 0] * patch.xy**2 * patch.dz
         fractions = n[:, 1:] / np.maximum(n[:, 0:1], 1)
         fractions[n[:, 0] == 0, :] = np.nan
+        mass_mg = patch.xy**2 * patch.dz * 0.001 / (1 << 20)
         fields = [
             volume,
             *hi.T,
@@ -276,6 +313,9 @@ class Readout:
             fractions[:, 0],
             fractions[:, 2],
             fractions[:, 3],
+            n[:, 5] * mass_mg,
+            n[:, 6] * mass_mg,
+            fractions[:, 6],
         ]
         return {
             name: Regions(

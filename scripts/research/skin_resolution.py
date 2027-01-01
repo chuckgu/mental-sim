@@ -51,13 +51,15 @@ def expose(run, field, ms, dose, end_s=0.15):
         ms * 1e-3,
     )
     run.wait(end_s - ms * 1e-3)
-    wall = run.damage()["wall"]
+    regions = run.damage()
+    wall = regions["wall"]
     s = wall.samples
     return dict(
         share=float(s.fraction_over_one[0]),
         voxel=float(wall.fraction_over_one[0]),
         minimum=float(np.nanmin(s.omega)),
         complete=int(np.sum(s.by_direction[0] == 1.0)),
+        blood_dried=float(regions["blood"].fraction_dried[0]),
         relative=run.balance()["relative"],
     )
 
@@ -156,7 +158,9 @@ def shifts(device):
                     dx_mm=x,
                     z_mm=z,
                     threshold=crossing(*a, 6),
-                    by_fluence={str(f): expose(*a, 6, f) for f in (12, 19, 22)},
+                    by_fluence={
+                        str(f): expose(*a, 6, f) for f in (12, 19, 22, 30, 32, 34, 38)
+                    },
                 )
             )
     return rows
@@ -171,7 +175,9 @@ def pitches(device):
                 xy_mm=xy,
                 dz_mm=dz,
                 threshold=crossing(*a, 6),
-                by_fluence={str(f): expose(*a, 6, f) for f in (12, 19, 22)},
+                by_fluence={
+                    str(f): expose(*a, 6, f) for f in (12, 19, 22, 30, 32, 34, 38)
+                },
             )
         )
     return rows
@@ -213,6 +219,103 @@ def bright(device):
     )
 
 
+def projected_reads(device):
+    """One fixed field, four placements of a virtual 20 x 10 micrometre grid.
+
+    Keep the same exposure and tube. Average along the invariant axis before
+    the heat solve, then average the temperatures with heat-capacity weights in
+    each virtual voxel and interpolate at the same mid-wall points as usual.
+    """
+    from drillbench.skin.heat import Heat, Mesh
+    from drillbench.skin.materials import WALL
+    from .skin_response import record, Source
+
+    pitch, dz, diameter, dose = 0.005, 0.0025, 0.40, 34.0
+    p = Patch(
+        (1.6, 0.2),
+        pitch_mm=pitch,
+        dz_mm=dz,
+        vessels=(Vessel(((0, -0.1, 0.30), (0, 0.1, 0.30)), diameter),),
+    )
+    grid = p.medium(595, device=device)
+    light = grid.shoot(PROBE, rays=1 << 23, seed=9821, flood=True, sides="mirror")
+    labels = p.labels[:, :1, :]
+
+    def data(attribute):
+        return np.array(
+            [getattr(tag.thermal, attribute) for tag in p.tags], np.float32
+        )[labels]
+
+    m = Mesh(
+        data("k"), data("capacity"), pitch, np.full(len(p.z), dz), data("water_kg_m3")
+    )
+    source = Source(dose * light.dose_j.mean(axis=1, keepdims=True), device)
+    heat = Heat(m, device=device, boiling_c=100.0)
+    heat.advance(0.03, bath=COOLANT.spray)
+    heat.advance(0.02, bath=COOLANT.pool)
+
+    # A coarse centre interpolates from two neighbours on each axis.
+    # Replace each such neighbour by its 4 x 4 fine cell support.
+    def neighbours(x, block, shift):
+        s = (x - shift) / block - 0.5
+        i = int(np.floor(s))
+        return [
+            (
+                slice(int(shift + j * block), int(shift + (j + 1) * block)),
+                1 - abs(j - s),
+            )
+            for j in (i, i + 1)
+        ]
+
+    size = m.k.shape
+    variants = [(1, 0, 0), (4, 0, 0), (4, 2, 0), (4, 0, 2), (4, 2, 2)]
+    weights = np.zeros((len(variants), 16, size[0], size[2]), np.float32)
+    radius = (diameter + p.vessels[0].wall_mm) / 2
+    for j, (block, dx, dh) in enumerate(variants):
+        for i, phi in enumerate(np.arange(16) * np.pi / 8):
+            x, z = 0.8 - radius * np.sin(phi), 0.30 - radius * np.cos(phi)
+            for ix, wx in neighbours(x / pitch, block, dx):
+                for iz, wz in neighbours(z / dz, block, dh):
+                    c = m.c[iz, 0, ix]
+                    weights[j, i, iz, ix] = wx * wz * c / c.sum()
+    w = weights.reshape(len(variants) * 16, -1)
+    sel = np.flatnonzero(w.max(axis=0) > 0)
+    w = w[:, sel].astype(float)
+    np.testing.assert_allclose(w.sum(axis=1), 1, atol=2e-7)
+    omega = np.zeros(len(w))
+    for seconds, power in ((0.006, source), (0.150, None)):
+        temps, dt = record(heat, seconds, COOLANT.pool, sel, power)
+        omega += dt @ WALL.rate(temps @ w.T)
+    rows = [
+        dict(
+            xy_um=block * pitch * 1000,
+            dz_um=block * dz * 1000,
+            offset_um=[dx * pitch * 1000, dh * dz * 1000],
+            omega=values.tolist(),
+            complete=int((values >= 1).sum()),
+        )
+        for (block, dx, dh), values in zip(variants, omega.reshape(-1, 16))
+    ]
+    return dict(
+        wavelength_nm=595,
+        fluence_j_cm2=dose,
+        rays=light.rays,
+        observations=rows,
+        heat_error=heat.balance()["relative"],
+        photon_error=light.fractions()["error"],
+    )
+
+
+def sample_shifts(device, *, xy, dz, rays):
+    """Change either pitch or photon count at the same wall transition."""
+    rows = []
+    for x in (0.0, xy / 2, xy):
+        for z in (0.30, 0.30 + dz / 2):
+            a = column(device, xy=xy, dz=dz, x=x, z=z, rays=rays)
+            rows.append(dict(dx_mm=x, z_mm=z, rays=rays, at_34=expose(*a, 6, 34)))
+    return rows
+
+
 def audit(device):
     return dict(
         seed=9821,
@@ -221,6 +324,9 @@ def audit(device):
         surface=surface(device),
         shifts=shifts(device),
         pitches=pitches(device),
+        observer_only=projected_reads(device),
+        fine_shifts=sample_shifts(device, xy=0.01, dz=0.005, rays=1 << 22),
+        dense_shifts=sample_shifts(device, xy=0.02, dz=0.01, rays=1 << 25),
         reach=reach(device),
     )
 

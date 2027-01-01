@@ -47,16 +47,28 @@ def precision(tally):
 
 
 def _temperature(q):
+    # A clipped segment or a wall entirely inside another lumen has no
+    # samples. Its undefined fraction times zero would still be NaN.
+    present = q.volume_mm3 > 0
+    volume = q.volume_mm3[present]
+
+    def fraction(values):
+        if not volume.size:
+            return None
+        return float(np.average(values[present], weights=volume))
+
     return dict(
-        peak_c=float(np.nanmax(q.peak_c)),
-        minimum_c=float(np.nanmin(q.minimum_c)),
-        regions_outside_phase=int(q.outside_phase.sum()),
-        at_boiling=float(np.average(q.fraction_at_boiling, weights=q.volume_mm3)),
-        below_freezing=float(
-            np.average(q.fraction_below_freezing, weights=q.volume_mm3)
-        ),
-        max_omega=float(np.nanmax(q.max_omega)),
-        fraction_over_one=float(np.average(q.fraction_over_one, weights=q.volume_mm3)),
+        peak_c=float(q.peak_c[present].max()) if volume.size else None,
+        minimum_c=float(q.minimum_c[present].min()) if volume.size else None,
+        regions_outside_phase=int(q.outside_phase[present].sum()),
+        at_boiling=fraction(q.fraction_at_boiling),
+        vapor_mg=float(q.vapor_mg[present].sum()),
+        cell_peak_sum_mg=float(q.cell_peak_sum_mg[present].sum()),
+        dried=fraction(q.fraction_dried),
+        below_freezing=fraction(q.fraction_below_freezing),
+        max_omega=float(q.max_omega[present].max()) if volume.size else None,
+        regions_over_half=int(np.sum(q.fraction_over_one[present] >= 0.5)),
+        fraction_over_one=fraction(q.fraction_over_one),
     )
 
 
@@ -90,6 +102,9 @@ def benchmark(repeats=96, device="cuda:0"):
         dz_mm=patch.dz,
         thermal_cells=run.heat.size,
         detail_cells=run.nest.fine.size,
+        boiling_c=run.heat.boiling_c,
+        void_radius_um=run.bubbles.radius_um,
+        void_fraction=run.bubbles.fraction,
         cooling_cells=run._coarse.heat.size,
     )
 
@@ -106,6 +121,9 @@ def benchmark(repeats=96, device="cuda:0"):
             elapsed_s=run.time_s,
             ms=ms,
             seed=seed,
+            incident_j=shot.light.incident_j,
+            optical_extension_j=shot.light.deep_absorbed_j,
+            to_heat_j=shot.light.absorbed_j,
             optical=shot.light.fractions(),
             heat=run.balance(),
             regions={k: _temperature(v) for k, v in readout.items()},
@@ -121,13 +139,18 @@ def benchmark(repeats=96, device="cuda:0"):
     r = []
     epi = []
     vessel = []
+    warm = []
     for i in range(repeats):
         run.reset()
         trial, light = one(6, start_seed + i)
         epi.append(light.epidermis_j)
         vessel.append(light.vessel_j)
         r.append(trial)
-    second = one(6, 96001 + repeats, Beam(10, 6, (1.0, 0.0)))[0]
+        # Estimate the extra cost of a second pulse on real altered
+        # material. Keep these correlated shots out of the 96-shot CV.
+        if i >= repeats - 12:
+            second = one(6, start_seed + i + 2, Beam(10, 6, (1.0, 0.0)))[0]
+            warm.append(second)
     begin = now()
     run.wait(9.0)
     gap = now() - begin
@@ -135,7 +158,16 @@ def benchmark(repeats=96, device="cuda:0"):
         settings=meta,
         first=first,
         contrasts=durations,
-        overlap=second,
+        overlap=warm[-1],
+        overlap_timings=dict(
+            seeds=[item["seed"] for item in warm],
+            seconds=stats([item["seconds"] for item in warm]),
+            including_read_s=stats([item["including_read_s"] for item in warm]),
+            each_s=[round(item["seconds"], 6) for item in warm],
+            each_including_read_s=[round(item["including_read_s"], 6) for item in warm],
+            max_heat_residual=max(item["heat"]["relative"] for item in warm),
+            max_light_residual=max(item["optical"]["error"] for item in warm),
+        ),
         nine_second_wait=dict(seconds=gap, heat=run.balance()),
         resamples=repeats,
         seconds=stats([item["seconds"] for item in r]),
@@ -147,6 +179,9 @@ def benchmark(repeats=96, device="cuda:0"):
         example=r[0],
         epidermis=precision(epi),
         vessels=precision(vessel),
+        blood_boiled_fraction=stats(
+            [item["regions"]["blood"]["at_boiling"] for item in r]
+        ),
         wall_peak_c=stats([item["regions"]["wall"]["peak_c"] for item in r]),
         wall_fraction_over_one=stats(
             [item["regions"]["wall"]["fraction_over_one"] for item in r]
@@ -208,7 +243,9 @@ def scheduling(run):
             wp.synchronize_device(run.device)
             thermal.append(dict(emission_s=split - t, cooling_s=perf_counter() - split))
             fields = [
-                v for mesh in (run.heat, run.nest.fine) for v in (mesh.t, mesh.history)
+                v
+                for mesh in (run.heat, run.nest.fine)
+                for v in (mesh.t, mesh.history, mesh.phase.vapor)
             ]
             if table is None:
                 baseline = [a.numpy().copy() for a in fields]
@@ -231,6 +268,97 @@ def scheduling(run):
     )
 
 
+def components(run):
+    """Synchronous diagnostic outside the timed series.
+
+    Replay the same inputs with barriers between operations. Keep the
+    production cooling interval intact, including the coolant expiry and
+    possible deferral of thermal grid changes during condensation.
+    """
+
+    def now():
+        wp.synchronize_device(run.device)
+        return perf_counter()
+
+    def one(beam, seed):
+        start = now()
+        run._spray(Spray(), beam)
+        run._resolve()
+        ready = now()
+        nm = run.wavelength_nm
+        field = run._optics(nm).shoot(
+            beam,
+            rays=run.rays,
+            seed=seed,
+            branches=run._radii(beam, nm),
+            sides=run.sides,
+        )
+        absorbed = now()
+        run._illuminate(field, 0.006)
+        off = now()
+        run.wait(0.994)
+        cooled = now()
+        run.damage()
+        read = now()
+        return dict(
+            seed=seed,
+            elapsed_s=run.time_s,
+            packets=sum(run.grid.population),
+            spray_s=ready - start,
+            light_s=absorbed - ready,
+            pulse_heat_s=off - absorbed,
+            cooling_s=cooled - off,
+            readout_s=read - cooled,
+            total_s=read - start,
+            heat=run.balance(),
+            optical=field.fractions(),
+        )
+
+    profile = []
+    for seed in range(96000, 96003):
+        run.reset()
+        profile.append(
+            dict(
+                initial=one(pulse(), seed),
+                repeat=one(Beam(10, 6, (1.0, 0.0)), seed + 2),
+            )
+        )
+    run.reset()
+    return profile
+
+
+def camera(run):
+    """Time the optional RGB observation separately on the same device."""
+    run.reset()
+    timings = []
+    for i, seed in enumerate((3030, 3062)):
+        if i:
+            run.fire(pulse(), 6, Spray(), seed=96000)
+            run.wait(0.1 - run.time_s)
+        before = run.time_s, run.shots, run.balance()
+        wp.synchronize_device(run.device)
+        start = perf_counter()
+        photo = run.picture(seed=seed)
+        pixels = photo.rgb
+        wp.synchronize_device(run.device)
+        seconds = perf_counter() - start
+        if before != (run.time_s, run.shots, run.balance()):
+            raise ArithmeticError("Thermal history changed during a virtual probe")
+        timings.append(
+            dict(
+                elapsed_s=run.time_s,
+                seconds=seconds,
+                seed=photo.seed,
+                nm=photo.wavelengths_nm,
+                rays_per_band=run.rays,
+                shape=pixels.shape,
+                residual=max(x["error"] for x in photo.energy),
+            )
+        )
+    run.reset()
+    return timings
+
+
 def stress(device):
     """Repeat one fixed exposure with 16 times the photons, never refit it.
 
@@ -238,7 +366,9 @@ def stress(device):
     is a separate experiment, with exactly the same photon paths.
     """
     run = Laser(large(), device=device)
-    results = dict(scheduling=scheduling(run))
+    results = dict(
+        scheduling=scheduling(run), components=components(run), camera=camera(run)
+    )
     for name, count in (("original", 1), ("tick", 1), ("dense", 16)):
         run.reset()
         wp.synchronize_device(device)
@@ -265,7 +395,7 @@ def stress(device):
     return results
 
 
-def fine_check(device):
+def fine_check(device, fluence=3.0):
     # The three 10 um meshes receive the very same optical collisions. Even
     # outside the refinement box the reference runs at 10 um in XYZ.
     cases = []
@@ -283,7 +413,7 @@ def fine_check(device):
             run = Laser(
                 patch, device=device, resolution=res, wavelength_nm=585, seed=1234
             )
-            shot = run.fire(pulse(1.0, 3.0), ms, Spray())
+            shot = run.fire(pulse(1.0, fluence), ms, Spray())
             run.wait(1.0 - 0.001 * ms)
             readout = run.damage()
             e = shot.light
@@ -299,13 +429,20 @@ def fine_check(device):
                     optical=e.fractions(),
                     heat=run.balance(),
                     max_energy_diff_j=float(abs(totals - reference).max()),
+                    wall_samples=float(
+                        np.nanmean(readout["wall"].samples.fraction_over_one)
+                    ),
+                    wall_hit_sites=int(np.sum(readout["wall"].samples.omega >= 1.0)),
+                    wall_valid_sites=int(
+                        np.isfinite(readout["wall"].samples.omega).sum()
+                    ),
                     regions={k: _temperature(v) for k, v in readout.items()},
                 )
             )
     return dict(
         rays=run.rays,
         seed=1234,
-        fluence_j_cm2=3.0,
+        fluence_j_cm2=fluence,
         wavelength_nm=585,
         diameter_mm=1.0,
         dz_mm=patch.dz,
@@ -345,6 +482,7 @@ if __name__ == "__main__":
     data = dict(
         large=benchmark(a.repeats, a.device),
         small=fine_check(a.device),
+        transition=fine_check(a.device, 15.0),
         cooling=cooling(a.device),
         controls=stress(a.device),
     )

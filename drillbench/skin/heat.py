@@ -4,7 +4,8 @@ The mechanical bench's bioheat uses a single pitch and a fixed list of
 materials. Here a heat cell contains an integer number of optical cells.
 Each face still has *one* conductance and the exposed surface includes
 the resistance of half a cell. Sides and bottom are insulated. Peak and
-Arrhenius integrals survive reillumination. No phase-change model.
+damage integrals survive reillumination. When a boiling point is supplied,
+local latent energy is reversible. There is no vapour transport.
 """
 
 from dataclasses import dataclass
@@ -33,6 +34,10 @@ AIR = Boundary(10, 25)
 SPRAY = Boundary(4000, -50)
 POOL = Boundary(3000, -26)
 INSULATED = Boundary(0, 25)
+
+# J/kg at 100 °C (NISTIR 5078, table 1). The superheat comparisons
+# change only the onset temperature, holding all material data fixed.
+LATENT_J_KG = 2256400.0
 
 
 def _group(a, factor, nz):
@@ -80,6 +85,7 @@ class Mesh:
     c: np.ndarray
     pitch_mm: float
     dz_mm: np.ndarray
+    water_kg_m3: np.ndarray | None = None
 
     @property
     def shape(self):
@@ -89,7 +95,13 @@ class Mesh:
     def uniform(cls, material, shape, pitch_mm, dz_mm=None):
         k = np.full(shape, material.k, np.float32)
         c = np.full(shape, material.capacity, np.float32)
-        return cls(k, c, pitch_mm, np.full(shape[0], dz_mm if dz_mm else pitch_mm))
+        return cls(
+            k,
+            c,
+            pitch_mm,
+            np.full(shape[0], dz_mm if dz_mm else pitch_mm),
+            np.full(shape, material.water_kg_m3, np.float32),
+        )
 
     @classmethod
     def from_patch(cls, patch, scale, counts_z):
@@ -111,7 +123,8 @@ class Mesh:
 
         k = mix(np.array([m.thermal.k for m in patch.tags], np.float32))
         c = mix(np.array([m.thermal.capacity for m in patch.tags], np.float32))
-        return cls(k, c, patch.xy * scale, np.array(counts_z) * patch.dz)
+        water = mix(np.array([m.thermal.water_kg_m3 for m in patch.tags], np.float32))
+        return cls(k, c, patch.xy * scale, np.array(counts_z) * patch.dz, water)
 
     def coarsen(self, factor, counts):
         dz = self.dz_mm[:, None, None]
@@ -122,7 +135,8 @@ class Mesh:
                 _group(a * dz, factor, counts) / (factor**2 * dz2[:, None, None])
             ).astype(np.float32)
 
-        return Mesh(merge(self.k), merge(self.c), self.pitch_mm * factor, dz2)
+        water = None if self.water_kg_m3 is None else merge(self.water_kg_m3)
+        return Mesh(merge(self.k), merge(self.c), self.pitch_mm * factor, dz2, water)
 
 
 @wp.struct
@@ -134,6 +148,22 @@ class Junction:
     g: wp.array(dtype=float)
     uniform: wp.array(dtype=wp.uint8)
     common: wp.vec4
+
+
+@wp.struct
+class Phase:
+    # Temperatures are relative to the initial temperature. Latent heat
+    # is stored in equivalent kelvins, to avoid a conversion each step.
+    limit: float
+    available: wp.array(dtype=float)
+    # Current and highest latent heat in this cell. Peak survives cooling.
+    vapor: wp.array(dtype=wp.vec2)
+
+
+@wp.kernel
+def _saturated(t: wp.array(dtype=float), limit: float, found: wp.array(dtype=int)):
+    if t[wp.tid()] >= limit:
+        wp.atomic_max(found, 0, 1)
 
 
 @wp.struct
@@ -166,6 +196,7 @@ def _step(
     emission: wp.array(dtype=wp.int64),
     rate: float,
     kinetic: Rates,
+    phase: Phase,
     integrate: int,
     result: wp.array(dtype=float),
     history: wp.array(dtype=wp.vec4),
@@ -220,6 +251,15 @@ def _step(
         for j in range(junction.row[i], junction.row[i + 1]):
             watts += junction.g[j] * (other_temperatures[junction.col[j]] - center)
     new = center + dt * inverse * watts
+    if center >= phase.limit or new >= phase.limit:
+        # Only sensible temperature drives conduction. A cell can go
+        # above saturation only after spending its full water inventory.
+        # Subtract the baseline before adding very small energy increments.
+        prior = phase.vapor[i]
+        excess = (center - phase.limit) + prior[0] + dt * inverse * watts
+        latent = wp.clamp(excess, 0.0, phase.available[i])
+        phase.vapor[i] = wp.vec2(latent, wp.max(prior[1], latent))
+        new = phase.limit + (excess - latent)
     result[i] = new
     if integrate != 0:
         h = history[i]
@@ -237,7 +277,14 @@ class Heat:
     """Temperatures stored as deviations so a constant bath is stationary."""
 
     def __init__(
-        self, mesh, *, initial_c=33.0, device="cuda:0", laws=(SKIN, WALL), step_s=None
+        self,
+        mesh,
+        *,
+        initial_c=33.0,
+        device="cuda:0",
+        laws=(SKIN, WALL),
+        step_s=None,
+        boiling_c=None,
     ):
         if not (
             mesh.k.shape == mesh.c.shape
@@ -250,6 +297,15 @@ class Heat:
             and np.shape(mesh.dz_mm) == (len(mesh.k),)
             and np.all(np.isfinite(mesh.dz_mm) & (mesh.dz_mm > 0))
             and -273.15 < initial_c < math.inf
+            and (boiling_c is None or initial_c <= boiling_c < math.inf)
+            and (
+                mesh.water_kg_m3 is None
+                or (
+                    mesh.water_kg_m3.shape == mesh.k.shape
+                    and np.isfinite(mesh.water_kg_m3).all()
+                    and mesh.water_kg_m3.min() >= 0
+                )
+            )
             and (step_s is None or 0 < step_s < math.inf)
         ):
             raise ValueError("Invalid heat mesh or temperature")
@@ -269,6 +325,24 @@ class Heat:
         self.t = wp.zeros(self.size, dtype=float, device=device)
         self.next = wp.empty_like(self.t)
         self.history = wp.zeros(self.size, dtype=wp.vec4, device=device)
+        self.boiling_c = boiling_c
+        self.phase = Phase()
+        self.phase.limit = (
+            math.inf if boiling_c is None else float(boiling_c - initial_c)
+        )
+        if boiling_c is not None and mesh.water_kg_m3 is not None:
+            available = mesh.water_kg_m3 * LATENT_J_KG / mesh.c
+            self.phase.available = wp.array(
+                available.ravel(), dtype=float, device=device
+            )
+        else:
+            self.phase.available = wp.zeros(
+                self.size if boiling_c is not None else 0, dtype=float, device=device
+            )
+        self.phase.vapor = wp.zeros(
+            self.size if boiling_c is not None else 0, dtype=wp.vec2, device=device
+        )
+        self._hot = wp.zeros(1, dtype=int, device=device)
         self.nxy = math.prod(mesh.shape[1:])
         self.transfer = wp.zeros(self.nxy, dtype=wp.vec3, device=device)
         self.dark = wp.zeros(1, dtype=wp.int64, device=device)
@@ -287,6 +361,8 @@ class Heat:
         """Return a fixed mesh to its spatially uniform initial state."""
         self.t.zero_()
         self.history.zero_()
+        if self.boiling_c is not None:
+            self.phase.vapor.zero_()
         self.transfer.zero_()
         self.elapsed_s = 0.0
         self.steps = 0
@@ -299,7 +375,9 @@ class Heat:
         """Initial condition for thermal tests. No previous exposure."""
         t = np.broadcast_to(temperature_c, self.mesh.shape) - self.initial_c
         if self.steps or not (
-            np.isfinite(t).all() and np.min(t) > -273.15 - self.initial_c
+            np.isfinite(t).all()
+            and np.min(t) > -273.15 - self.initial_c
+            and np.max(t) <= self.phase.limit
         ):
             raise ValueError("Not a valid initial condition")
         t = np.asarray(t, np.float32)
@@ -379,7 +457,7 @@ class Heat:
             rate = light.quantum_j * fraction / seconds
             self.absorbed_j += fraction * light.absorbed_j
         args = [self.mesh.shape[2], self.nxy, self.size, dt, self.initial_c]
-        src = [top, emission, rate, self.kinetic, int(integrate)]
+        src = [top, emission, rate, self.kinetic, self.phase, int(integrate)]
         material, edges = self.material, self.empty
         if nest:
             material, edges = nest.exterior
@@ -419,6 +497,7 @@ class Heat:
                         extra,
                         rate,
                         self.kinetic,
+                        fine.phase,
                         int(integrate),
                         fine.next,
                         fine.history,
@@ -440,6 +519,26 @@ class Heat:
         self.elapsed_s += seconds
         self.steps += count
 
+    def saturated(self):
+        """Can averaging now move or condense steam artificially?"""
+        if self.boiling_c is None:
+            return False
+        self._hot.zero_()
+        wp.launch(
+            _saturated,
+            dim=self.size,
+            inputs=[self.t, self.phase.limit, self._hot],
+            device=self.device,
+            record_tape=False,
+        )
+        return bool(self._hot.numpy()[0])
+
+    def latent_j(self):
+        if self.boiling_c is None:
+            return 0.0
+        current = self.phase.vapor.numpy()[:, 0].reshape(self.mesh.shape)
+        return float(np.sum(self.cap * current, dtype=np.float64))
+
     def temperatures(self):
         return (
             self.t.numpy().reshape(self.mesh.shape).astype(np.float64) + self.initial_c
@@ -455,13 +554,15 @@ class Heat:
         final = float(
             np.sum(self.cap * self.t.numpy().reshape(self.mesh.shape), dtype=np.float64)
         )
-        defect = final - self.origin_j + float(surface.sum()) - self.absorbed_j
+        latent = self.latent_j()
+        defect = final + latent - self.origin_j + float(surface.sum()) - self.absorbed_j
         scale = self.absorbed_j or max(
-            abs(self.origin_j), abs(final), abs(surface.sum()), 1e-16
+            abs(self.origin_j), abs(final), abs(latent), abs(surface.sum()), 1e-16
         )
         return dict(
             absorbed_j=float(self.absorbed_j),
             rise_j=final - self.origin_j,
+            latent_j=latent,
             air_j=float(surface[0]),
             spray_j=float(surface[1]),
             pool_j=float(surface[2]),
@@ -563,6 +664,26 @@ class Cooldown:
         coarse = self.heat
         fine = self.fine
         _, ny, nx = coarse.mesh.shape
+        # Leave any active phase front on its native mesh. Once
+        # condensed, a cold passive boundary cannot recreate it.
+        if fine.boiling_c is not None:
+            hot_boundary = (
+                max(bath.bath_c, background.bath_c, *(p.bath_c for _, p, _ in pools))
+                >= fine.boiling_c
+            )
+            while seconds > 1.0e-13 and (hot_boundary or fine.saturated()):
+                step = seconds if hot_boundary else min(seconds, 0.010)
+                fine.advance(
+                    step,
+                    bath=bath,
+                    coverage=coverage,
+                    channel=channel,
+                    pools=pools,
+                    background=background,
+                )
+                seconds -= step
+            if seconds <= 1.0e-13:
+                return
         wp.launch(
             _restrict,
             dim=coarse.size,
