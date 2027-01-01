@@ -1,0 +1,227 @@
+"""Check the cheek replay in Chromium, without a server, patient or GPU simulation.
+
+Run with python -m scripts.check_studio_skin in the Studio browser test environment.
+"""
+
+import json
+from pathlib import Path
+import struct
+import zlib
+
+import numpy as np
+from playwright.sync_api import sync_playwright
+
+WEB = Path(__file__).resolve().parents[1] / "web"
+APP = WEB / "studio/research"
+
+
+def film(*, previous=False):
+    """One fired shot after one withheld shot. Two pale pieces, only one stays shut."""
+    head = dict(
+        format="mental-sim.cheek-film/1",
+        size_mm=16,
+        beam_mm=7,
+        epidermis_mm=0.08,
+        layers_mm=[0.08, 1.2, 0.72],
+        cut_mm=[8, 1.6],
+        low_c=-40,
+        step_c=0.75,
+        white=320,
+        burnt=0.5,
+        round=0.5,
+        vessels=[dict(mm=0.25, points=[[-2, -2, 0.3], [2, -2, 0.3]])],
+        segments=[[0, 0, 2], [0, 2, 4]],
+        scenes_s=[0, 1.32, 7.02],
+        shots=[
+            dict(lit_s=1, line=[[-3, 1], [5, 1]], ms=[0, 20, 100], walls_ms=[20, 100])
+        ],
+        trace=[
+            dict(time_s=0.2, held=True, shot=dict(pulse_ms=6)),
+            dict(
+                time_s=1.4,
+                wet=True,
+                at_mm=[1, 1],
+                given_j_cm2=12,
+                shot=dict(pulse_ms=20, spray_ms=100, delay_ms=20),
+            ),
+        ],
+        arrays=[],
+    )
+    angle = np.arange(8) * np.pi / 4
+    rings = np.zeros((12, 8, 3), "<i2")
+    rings[..., 0] = np.linspace(-2000, 2000, 12)[:, None]
+    rings[..., 1] = -2000 + 130 * np.cos(angle)
+    rings[..., 2] = 300 + 130 * np.sin(angle)
+    tissue = np.ones((80, 200), "u1")
+    tissue[:4] = 0
+    tissue[65:] = 2
+    tissue[8:16, 92:100] = 3
+    heat = np.full((3, 80, 200), 96, "u1")
+    heat[1, tissue == 3] = 187
+    if not previous:
+        head["scenes_s"].append(12)
+        # Two states at the same time, immediately before and after refill.
+        head["states_s"] = [0, 1.32, 2.02, 7.02, 7.02]
+    pictures = np.full((len(head["scenes_s"]), 160, 160, 3), [60, 85, 160], "u1")
+    pictures[:, 0, 0, 2] += np.arange(len(pictures), dtype="u1")
+    count = len(head.get("states_s", head["scenes_s"]))
+    burns = np.zeros((count, 16, 16), "u1")
+    burns[1 if previous else 2 :, 3, 5:7] = [127, 128]
+    around = np.zeros((count, 2), "u1")
+    around[1:] = [127, 128]
+    pale = np.ones_like(around)
+    pale[0] = 0
+    pale[-1, 0] = 0
+    arrays = dict(
+        pictures=pictures,
+        around=around,
+        pale=pale,
+        burnt=burns,
+        pigment=np.full((160, 160), 20, "u1"),
+        sights=np.array([]),
+        heats=np.array([]),
+        rings=rings,
+        ring_segment=np.repeat(np.arange(2, dtype="<u2"), 6),
+        tissue0=tissue,
+        heat0=heat,
+        cooked0=np.zeros_like(heat),
+        walls0=np.full((2, 12, 8), 100, "u1"),
+    )
+    buf = bytearray()
+    for name, a in arrays.items():
+        head["arrays"].append([name, a.dtype.str, a.shape, len(buf)])
+        buf.extend(a.tobytes())
+        buf.extend(bytes(-len(buf) % 4))
+    text = json.dumps(head).encode()
+    text += b" " * (-len(text) % 4)
+    return zlib.compress(struct.pack("<I", len(text)) + text + buf)
+
+
+def check(page):
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    files = {
+        "skin.js": APP / "skin.js",
+        "three.min.js": WEB / "v3/three.min.js",
+        "pretendard.woff2": APP / "fonts/PretendardVariable.woff2",
+        **{
+            name + ".css": APP / (name + ".css")
+            for name in ("frame", "research", "evaluation")
+        },
+    }
+    data = film()
+
+    def local(route):
+        name = route.request.url.rsplit("/", 1)[-1]
+        if name == "film":
+            return route.fulfill(body=data, content_type="application/octet-stream")
+        if name == "previous":
+            return route.fulfill(
+                body=film(previous=True), content_type="application/octet-stream"
+            )
+        if name == "page":
+            return route.fulfill(
+                body="<!doctype html><html lang=en><body>", content_type="text/html"
+            )
+        return route.fulfill(path=files[name])
+
+    page.route("**/*", local)
+    page.goto("http://studio.invalid/page")
+    for name in ("research", "frame", "evaluation"):
+        page.add_style_tag(url="/" + name + ".css")
+    page.evaluate("""async () => {
+      const {read, open} = await import('/skin.js');
+      const film = window.film = await read('/film');
+      const div = document.createElement('div');
+      div.className = 'view pair';
+      div.style.cssText = 'width:480px;height:420px';
+      const c = div.appendChild(document.createElement('canvas'));
+      document.body.append(div);
+      const names = {epidermis:'Epidermis',dermis:'Dermis',fat:'Fat',coolant:'Coolant',vessel:'Vessel'};
+      window.view = await open(c,names);
+      view.load(film);
+    }""")
+    js = page.evaluate
+    assert js("view.film === film && film.arrays.rings[0] === -2000")
+    assert js(
+        "film.arrays.ring_segment instanceof Uint16Array && !film.arrays.sights.length"
+    )
+    assert js("() => Array.from(view.u.photo.value.image.data.slice(0,3))") == [
+        160,
+        85,
+        60,
+    ]
+    assert js("view.show(2,null,{playing:true,rate:1}) === undefined")
+    assert js("view.u.wet.value === 0 && !view.beam.visible")
+    js("view.show(9.5)")
+    assert js("view.u.wet.value > 0 && !view.beam.visible")
+    js("view.show(10.1)")
+    assert js("view.beam.visible && view.u.cut.value===1")
+    js("view.show(10.2)")
+    assert js("!view.beam.visible")
+    assert "100 °C" in page.locator(".view").inner_text()
+    canvas = page.locator("canvas")
+    hot = canvas.screenshot()
+
+    def states(k):
+        return js(
+            """k=>{
+          view.show(k);
+          const attr=view.tubes.geometry.attributes.state;
+          return [attr.getY(0),attr.getY(attr.count-1)];
+        }""",
+            k,
+        )
+
+    assert states(13.19) == [0, 0]
+    assert states(13.2) == [1, 2]
+    assert states(20.19999) == [1, 2]
+    assert "Burn" not in page.locator(".view").inner_text()
+    assert states(20.2) == [1, 2]
+    assert "Burn" in page.locator(".view").inner_text()
+    assert js("view.u.photo.value.image.data[0]") == 161
+    assert states(70.19) == [1, 2]
+    assert states(70.2) == [0, 2]
+    assert js("view.u.photo.value.image.data[0]") == 162
+    assert states(120) == [0, 2]
+    assert js("view.u.photo.value.image.data[0]") == 163
+    assert "Burn" in page.locator(".view").inner_text()
+    assert hot != canvas.screenshot()
+    js("view.show(10.2)")
+    assert "Burn" not in page.locator(".view").inner_text()
+    assert hot == canvas.screenshot()
+    js("async () => {view.load(await (await import('/skin.js')).read('/previous'))}")
+    assert states(13.19) == [0, 0]
+    assert states(13.2) == [1, 2]
+    assert "Burn" in page.locator(".view").inner_text()
+    assert states(70.2) == [0, 2]
+    js("view.load(film)")
+    # A seek or a replacement must settle an outstanding promise and prevent
+    # any scheduled draw of the old operation from overwriting the new view.
+    assert js("""async () => {
+      view.show(0);
+      const job=view.show(11,null,{playing:true,rate:1});
+      view.show(2);
+      await job;
+      return job instanceof Promise && !view.beam.visible && view.k===2;
+    }""")
+    page.emulate_media(reduced_motion="reduce")
+    assert js("""async () => {
+        view.show(0);
+        const frames=[], draw=view.frame.bind(view);
+        view.frame=(shot,ms,...args)=>{frames.push(ms); draw(shot,ms,...args)};
+        await view.show(14,null,{playing:true,rate:1});
+        return frames.some(v=>v<0) && frames.some(v=>v>=300) && !frames.some(v=>v>=0&&v<300);
+    }""")
+    assert not errors, errors
+
+
+if __name__ == "__main__":
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(
+            args=["--enable-unsafe-swiftshader", "--use-angle=swiftshader"]
+        )
+        check(browser.new_page())
+        browser.close()
+    print("OK cheek film, cut, pulse, refill and reduced motion")
