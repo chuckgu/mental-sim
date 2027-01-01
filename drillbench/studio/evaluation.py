@@ -3,8 +3,8 @@
 The published table holds one line per episode. Records and endoscope pictures
 stay on the computer that computed them. A few come with the repository, so that
 a computer without a GPU has something to replay. A request can only name an
-episode of a table. Most of this is about l4-laminotomy. What l4-flavectomy shows
-instead is in `flavectomy_board.py`.
+episode of a table. Most of this is about l4-laminotomy. What the other tasks show
+instead is in `flavectomy_board.py` and `face/cheek_board.py`.
 """
 
 from bisect import bisect_left
@@ -15,13 +15,14 @@ import re
 from zipfile import ZipFile
 
 from ..atlas import BASE
+from ..face import cheek_board as cheek
 from . import flavectomy_board as ligament
 from .catalog import Missing
 from .directives import LIFT_MM
 from .laminotomies import DIRECTIVES, TASKS
 from .laminotomy import TASK
 
-FOLDERS = BASE / "runs/laminotomy", BASE / "runs/flavectomy"
+FOLDERS = tuple(BASE / "runs" / x for x in ("laminotomy", "flavectomy", "cheek"))
 SHIPPED = BASE / "benchmarks/replay"  # from laminotomy_sample.py
 # Sets of cases in the order of the page, with the published table if there is one.
 SETS = {
@@ -44,7 +45,12 @@ SETS = {
     "flavectomy-exam-1": None,
     "flavectomy-2-practice": None,
     "flavectomy-practice": None,
+    "cheek-vessels": BASE / "benchmarks/cheek-vessels.json",
+    "cheek-vessels-exam": None,
+    "cheek-vessels-practice": None,
 }
+# Tasks that keep a film of what was computed, and what this page shows of them.
+FILMED = {"l4-flavectomy": ligament, "cheek-vessels": cheek}
 # Operations of sealed rounds that the sealed code judged wrongly. See EXAM.md.
 CORRECTED = BASE / "benchmarks/corrected-verdicts.json"
 NAME = re.compile(r"[a-z0-9][a-z0-9._-]{0,39}")
@@ -177,8 +183,8 @@ def lit(folder, case, policy):
 
 def limits(task):
     """Of every instruction that this task checks."""
-    if task.startswith("l4-flavectomy/"):
-        return ligament.limits(task)
+    if page := FILMED.get(task.split("/")[0]):
+        return page.limits(task)
     return {k: dict(limit=d.limit, unit=d.unit) for k, d in DIRECTIVES[task].items()}
 
 
@@ -265,14 +271,9 @@ class Evaluation:
         rows, hidden, task = r["trace"], r["hidden"], r["summary"]["task"]
         body = {k: r[k] for k in ("case", "policy", "summary", "hidden")}
         body["orders"] = orders(folder / f"{case}-{policy}.orders")
-        if task.startswith("l4-flavectomy/"):
-            return dict(
-                body,
-                directives=ligament.moments(rows, hidden, task),
-                series=ligament.series(rows, hidden),
-                bites=ligament.bites(rows),
-                frames=ligament.frames(self._film(folder, case, policy)),
-            )
+        if page := FILMED.get(task.split("/")[0]):
+            film = self._film(folder, case, policy)
+            return body | page.episode(r) | dict(frames=page.frames(film))
         return dict(
             body,
             directives=moments(rows, hidden["below"], task),
@@ -301,9 +302,10 @@ class Evaluation:
         folder, r = self._record(case, policy)
         film = self._film(folder, case, policy)
         if film.is_file() and not full:
-            if not 0 <= k < ligament.frames(film):
+            page = FILMED[r["summary"]["task"].split("/")[0]]
+            if not 0 <= k < page.frames(film):
                 raise Missing()
-            return ligament.picture(film, k)
+            return page.picture(film, k)
         path = folder / Path(r.get("film") or "none").name
         if full:
             path = lit(folder, case, policy)

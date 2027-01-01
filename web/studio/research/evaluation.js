@@ -1,11 +1,12 @@
 // Finished closed-loop episodes: what a policy saw, what it did, which instructions it kept.
-// What differs from task to task is in lamina.js and ligament.js.
+// What differs from task to task is in lamina.js, ligament.js and cheek.js.
 import { L } from "./locales.js";
 import { $, all, html, icon, btn, tool, options, fmt, modal, safe, warn, api, file } from "./ui.js";
 import { onLook } from "./appearance.js";
 import { header, footer, bindFrame } from "./frame.js";
 import { lamina } from "./lamina.js";
 import { ligament } from "./ligament.js";
+import { cheek } from "./cheek.js";
 
 const SETS = {
   "evaluation-4": L("4판 평가", "Evaluation 4"),
@@ -26,8 +27,12 @@ const SETS = {
   "flavectomy-exam-1": L("1판 순위 시험", "Ranked round 1"),
   "flavectomy-2-practice": L("2판 연습", "Practice 2"),
   "flavectomy-practice": L("1판 연습", "Practice 1"),
+  "cheek-vessels": L("1판 평가", "Evaluation 1"),
+  "cheek-vessels-exam": L("1판 순위 시험", "Ranked round 1"),
+  "cheek-vessels-practice": L("1판 연습", "Practice 1"),
 };
-const taskOf = (set) => (set?.startsWith("flavectomy") ? ligament : lamina);
+const taskOf = (set) =>
+  set?.startsWith("flavectomy") ? ligament : set?.startsWith("cheek") ? cheek : lamina;
 
 let board,
   task = lamina,
@@ -105,7 +110,7 @@ function layout() {
          x,
        ) => `<section class="eye" id="eye-${x}" aria-label="${L("정책 ", "Policy ") + x.toUpperCase()}">
     <div class="eyeHead row"><i class="key ${x}"></i><b>${x.toUpperCase()}</b><select id="policy-${x}" aria-label="${L("정책 ", "Policy ") + x.toUpperCase()}"></select><span class="verdict" id="verdict-${x}"></span></div>
-    <div class="view ${task.scene ? "pair" : ""}" id="view-${x}">${task.scene ? `<canvas id="scene-${x}" role="img" aria-label="${task.looks[0][1]}"></canvas>` : ""}<img id="image-${x}" alt="${L("정책이 받은 내시경 화면", "Endoscope picture the policy received")}"><p class="blank" id="blank-${x}"></p><p class="mode" id="mode-${x}" hidden>${L("정책이 보지 못한 그림", "Not shown to the policy")}</p></div>
+    <div class="view ${task.scene ? "pair" : ""} ${task.sees ? "double" : ""}" id="view-${x}">${task.scene ? `<canvas id="scene-${x}" role="img" aria-label="${task.looks[0][1]}"></canvas>` : ""}<img id="image-${x}" alt="${task.sees ?? L("정책이 받은 내시경 화면", "Endoscope picture the policy received")}"><p class="blank" id="blank-${x}"></p><p class="mode" id="mode-${x}" hidden>${L("정책이 보지 못한 그림", "Not shown to the policy")}</p></div>
     <div class="eyeFoot row"><strong id="note-${x}"></strong><span id="read-${x}"></span></div>
     <p class="eyeWhy" id="why-${x}" hidden></p>
    </section>`,
@@ -496,7 +501,9 @@ async function display(i, token = sequence) {
   const [drawA, drawB] = await Promise.all([scenes.a, scenes.b]);
   if (token !== sequence) return;
   k = i;
-  const t = i / 10;
+  const t = i / 10,
+    shows = [],
+    how = { playing, rate: +$("speed").value };
   ["a", "b"].forEach((side, n) => {
     const e = shown[side];
     if (!e) {
@@ -506,7 +513,7 @@ async function display(i, token = sequence) {
     const s = e.series,
       j = Math.min(i, s.time_s.length - 1);
     if (ready[n]) $("image-" + side).src = ready[n].src;
-    if (e.frames) [drawA, drawB][n]?.show(i, ...task.moment(s, j));
+    if (e.frames) shows.push([drawA, drawB][n]?.show(i, ...task.moment(s, j), how));
     const over = t >= e.end - 1e-6;
     $("eye-" + side).classList.toggle("over", over);
     const [does, why] = words(s.note[Math.min(j + 1, s.note.length - 1)]);
@@ -537,6 +544,11 @@ async function display(i, token = sequence) {
     ...(canLook() && look !== task.looks[0][0] ? { look } : {}),
   });
   if (!playing) history.replaceState(null, "", "/evaluation?" + q);
+  // Some moments are over in milliseconds. A scene may show them slowly, and the clock
+  // stands still until it has.
+  const slow = playing && shows.filter(Boolean);
+  if (slow.length) await Promise.all(slow);
+  return !!slow.length;
 }
 
 const last = () => Math.round(scale.span * 10);
@@ -570,7 +582,7 @@ function play() {
     if (token !== sequence) return;
     for (let ahead = 1; ahead <= 12; ++ahead)
       if (next + ahead <= last()) ["a", "b"].forEach((side) => source(side, next + ahead));
-    await display(next, token);
+    if (await display(next, token)) then = performance.now();
     if (token !== sequence) return;
     if (next >= last()) return seek(last());
     // The rate is a promise about time: skip pictures that arrive late.
@@ -691,8 +703,10 @@ async function start() {
     `${task.receives}<i></i>${task.special(board.task)}<i></i>${L("정책", "Policies")} ${Object.keys(board.policies).length}<i></i>${L("숨은 조건", "Hidden cases")} ${n}`;
   $("build").textContent = board.task;
   const own = board.sets.filter((s) => taskOf(s) === task);
-  const first = [lamina, ligament].map((x) => [x, board.sets.find((s) => taskOf(s) === x)]);
-  $("tasks").hidden = !first.every(([, set]) => set);
+  const first = [lamina, ligament, cheek]
+    .map((x) => [x, board.sets.find((s) => taskOf(s) === x)])
+    .filter(([, set]) => set);
+  $("tasks").hidden = first.length < 2;
   $("tasks").innerHTML = first
     .map(
       ([x, set]) =>

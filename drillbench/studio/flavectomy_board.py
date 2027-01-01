@@ -95,6 +95,16 @@ def bites(rows):
     ]
 
 
+def episode(r):
+    """What was kept and what was broken, the curves, and what the jaws took."""
+    rows, hidden = r["trace"], r["hidden"]
+    return dict(
+        directives=moments(rows, hidden, r["summary"]["task"]),
+        series=series(rows, hidden),
+        bites=bites(rows),
+    )
+
+
 @lru_cache(maxsize=6)
 def _film(path, stamp):
     data = path.read_bytes()

@@ -116,6 +116,11 @@
   cursor: pointer;
   z-index: 1;
 }
+/* Two pictures side by side, in colour and of the heat */
+.view.pair.double:not(.swapped) img {
+  width: 46%;
+  aspect-ratio: 2;
+}
 .view.pair canvas {
   cursor: grab;
   background: radial-gradient(110% 95% at 38% 34%, #2c343c, #12161a 62%, #090b0d);
