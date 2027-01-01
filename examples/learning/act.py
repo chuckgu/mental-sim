@@ -10,6 +10,7 @@ import math
 import os
 from pathlib import Path
 import random
+from shutil import copytree
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
@@ -136,19 +137,23 @@ def fit(
     pretrained=True,
     past=False,
     practice=None,
+    keep_short=False,
 ):
-    """Expose only the best checkpoint. A fixed short run is for CPU tests only."""
+    """Save the earliest best checkpoint, plus the pilot's best through 20k."""
     dst = Path(dst)
     if dst.exists():
         raise FileExistsError(dst)
     if practice is not None:
         if practice.key != records.PRACTICE:
             raise ValueError("Validation requires a separate practice dataset")
-        if steps is not None and steps != validation.MAX_UPDATES:
-            raise ValueError("Use the common stopping rule")
-        steps = validation.MAX_UPDATES
+        if steps is None:
+            steps = validation.MAX_UPDATES
+        if steps not in (validation.SHORT_UPDATES, validation.MAX_UPDATES):
+            raise ValueError("Use the registered training budgets")
     elif steps is None:
         raise ValueError("A study needs practice trajectories")
+    if keep_short and (practice is None or not past or steps != validation.MAX_UPDATES):
+        raise ValueError("Keep a prefix only for the full history pilot")
     if min(steps, batch_size) < 1:
         raise ValueError("Choose a positive batch size and number of updates")
     configure(device)
@@ -158,11 +163,40 @@ def fit(
     if practice is not None:
         states = batches.for_inference(practice, dataset.stats)
     checks = []
-    choice = validation.Selection()
+    choice = validation.Selection(limit=steps)
     dst.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=dst.parent) as tmp:
         path = Path(tmp) / "checkpoint"
+        short = Path(tmp) / "short"
         start = perf_counter()
+
+        def metadata(step, loss):
+            result = dict(
+                episodes=episodes,
+                frames=len(dataset),
+                history=past,
+                seed=SEED,
+                steps=step,
+                best_step=choice.best_step if checks else step,
+                checks=list(checks),
+                batch_size=batch_size,
+                chunk=cfg.chunk_size,
+                n_obs_steps=cfg.n_obs_steps,
+                decisions=dataset.decisions,
+                n_action_steps=cfg.n_action_steps,
+                pretrained=pretrained,
+                last_loss=loss,
+                elapsed_s=perf_counter() - start,
+                device=device,
+            )
+            stats = {
+                k: {n: x.tolist() for n, x in fields.items()}
+                for k, fields in dataset.stats.items()
+            }
+            (path / "normalization.json").write_text(records.dump(stats) + "\n")
+            (path / "training.json").write_text(records.dump(result) + "\n")
+            return result
+
         for step in range(1, steps + 1):
             loss = trainer.update(dataset, batch_size)
             if step % 100 == 0 or step == steps:
@@ -184,38 +218,20 @@ def fit(
             if choice.observe(step, check["score"]):
                 trainer.policy.save_pretrained(path)
             print(
-                f"Update {step}, reports {check['matched']}/{check['patients']}, "
+                f"Update {step}, timely {check['timely']}/{check['patients']}, "
+                f"exact {check['matched']}, score {check['score']:.6g}, "
                 f"motion error {check['motion_error']:.5g}, best {choice.best_step}",
                 flush=True,
             )
-            if choice.stop:
-                break
+            if keep_short and step == validation.SHORT_UPDATES:
+                # Snapshot even if the lowest score so far came at the first check.
+                metadata(step, loss)
+                copytree(path, short)
         if practice is None:
             trainer.policy.save_pretrained(path)
-        result = dict(
-            episodes=episodes,
-            frames=len(dataset),
-            history=past,
-            seed=SEED,
-            steps=step,
-            best_step=choice.best_step if checks else step,
-            checks=checks,
-            batch_size=batch_size,
-            chunk=cfg.chunk_size,
-            n_obs_steps=cfg.n_obs_steps,
-            decisions=dataset.decisions,
-            n_action_steps=cfg.n_action_steps,
-            pretrained=pretrained,
-            last_loss=loss,
-            elapsed_s=perf_counter() - start,
-            device=device,
-        )
-        stats = {
-            k: {n: x.tolist() for n, x in fields.items()}
-            for k, fields in dataset.stats.items()
-        }
-        (path / "normalization.json").write_text(records.dump(stats) + "\n")
-        (path / "training.json").write_text(records.dump(result) + "\n")
+        result = metadata(step, loss)
+        if keep_short:
+            short.rename(path / "short")
         path.rename(dst)
     return result
 

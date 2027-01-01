@@ -9,9 +9,9 @@ from . import features as f
 from .env import bounded
 
 INTERVAL = 10_000
-MAX_UPDATES = 100_000
-PATIENCE = 3
-MARGIN = 0.001
+SHORT_UPDATES = 20_000
+MAX_UPDATES = 40_000
+TOLERANCE = 0.05
 HORIZON = 20  # decisions, 2 seconds
 PATIENTS = 10
 MIN_TIMELY = 8
@@ -109,22 +109,25 @@ def passes(result):
     return result["patients"] == PATIENTS and result["timely"] >= MIN_TIMELY
 
 
+def budget(second, minimum):
+    """Use the score at 20k, even when the 10k checkpoint was better."""
+    if not 0 <= minimum <= second <= 1:
+        raise ValueError("Invalid pilot scores")
+    return SHORT_UPDATES if second <= (1 + TOLERANCE) * minimum else MAX_UPDATES
+
+
 @dataclass
 class Selection:
-    """Keep the exact minimum. Only a material drop extends training."""
+    """Keep the earliest exact minimum through the assigned last check."""
 
+    limit: int = MAX_UPDATES
     step: int = 0
     best: float = inf
     best_step: int = 0
-    reference: float = inf
-    reference_step: int = 0
 
     @property
     def stop(self):
-        return (
-            self.step >= MAX_UPDATES
-            or self.step - self.reference_step >= PATIENCE * INTERVAL
-        )
+        return self.step >= self.limit
 
     def observe(self, step, score):
         if (
@@ -135,8 +138,6 @@ class Selection:
         ):
             raise ValueError("Unexpected validation step or error")
         self.step = step
-        if score <= self.reference - MARGIN:
-            self.reference, self.reference_step = score, step
         if score < self.best:
             self.best, self.best_step = score, step
             return True

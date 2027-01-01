@@ -2,7 +2,7 @@
 
 [한국어](../LEARN.md) · [ROS 2 replay and policy tests](ROS2.md) · [Task and JSON protocol](LAMINOTOMY.md) · [Learning code](../../../../examples/learning/)
 
-**Does giving the robot its observation history help more than quadrupling the demonstrations? Which instructions fail without history?** Compare six [ACT](https://huggingface.co/docs/lerobot/v0.4.4/act) policies imitating `careful` on `l4-laminotomy/2`. All cases are synthetic. Recordings and models stay local.
+**Does giving the robot its observation history help more than quadrupling the demonstrations? Which instructions fail without history?** Compare [ACT](https://huggingface.co/docs/lerobot/v0.4.4/act) policies imitating `careful` on `l4-laminotomy/2`. All cases are synthetic. Recordings and models stay local.
 
 ## Prepare the learner
 
@@ -19,7 +19,7 @@ python -c 'import torch; assert torch.cuda.is_available()'
 
 If you need a specific [PyTorch build](https://pytorch.org/get-started/locally/), install matching CUDA wheels for torch 2.10.0 and torchvision 0.25.0 before the requirements. Leave Studio’s environment unchanged. ACT downloads standard ImageNet ResNet-18 weights once unless cached.
 
-On a free GPU, `python -m examples.learning.speed` estimates training and validation time for all six models from synthetic batches. It saves no weights.
+On a free GPU, `python -m examples.learning.speed` estimates the time for the first model and both possible comparisons from synthetic batches. It saves no weights.
 
 ## Run the comparison
 
@@ -31,7 +31,7 @@ python -m examples.learning.study .build/lerobot .build/act
 
 1. The [recorder](../../../../scripts/research/demos.py) checks the public `drillbench-train/1` draw against practice, evaluation and disclosed ranked cases. Check sealed rounds after disclosure. Reduce `--workers` if needed. Repeating the first line resumes unfinished recordings.
 2. The converter writes separate [LeRobot v3](https://huggingface.co/docs/lerobot/v0.4.4/lerobot-dataset-v3) datasets for training and ten practice cases. Each 10 Hz decision contains RGB at 360 × 360, 411 state values including 50 × 8 arm samples, and 21 [control/report values](../../../../examples/learning/features.py). It reopens both datasets and checks all pixels and numbers (`verification.json`). Outcomes stay separate.
-3. Each cohort uses the first 25, 50 or 100 training cases. Both models use the same sampled starts and seed 1729. Each batch starts seven chunks on motion commands and one on a report. ACT predicts 100 decisions, masks padding and executes only the first. Only the training prefix supplies normalization.
+3. Each pair uses the same training prefix. Both models use the same sampled starts and seed 1729. Each batch starts seven chunks on motion commands and one on a report. ACT predicts 100 decisions, masks padding and executes only the first. Only the training prefix supplies normalization.
 
 The history model also gets tip position, mean wrist force magnitude, rpm, both valves and water height every second from the start and every half second over the last 15 seconds. A validity bit marks each of 150 slots. No teacher memory, notes, phase or grades enter the model.
 
@@ -39,9 +39,14 @@ The history model also gets tip position, mean wrist force magnitude, rpm, both 
 
 Every **10,000** updates, each policy predicts commands on the same ten practice recordings. The [score](../../../../examples/learning/validation.py) averages two errors with equal weight. One is the patient mean of the scaled absolute error across 13 motion and water controls, capped at one per control. The other is the fraction missing a first report with the correct outcome, tissue and bleeding within two seconds. Recordings end at the teacher’s report. A missing report stays missing.
 
-Stop at **100,000** updates or after three checks without a decrease of at least 0.001 from the last material improvement. Keep the lowest score, earliest on ties. See `curve.svg` and `validation.json` for all six selections, including early and missing reports, the largest lead and correct contents.
+Start with 100 demonstrations and history. Train in FP32 for **40,000** updates. Keep the lowest score, earliest on ties. This checkpoint must report within two seconds in **8/10** cases, regardless of content. If it fails, the run exits with code 3 before training another model or calling the simulator. Add `--through pilot` to stop after this check. Run the same command without the flag to continue.
 
-**Only timing gates simulator play.** The history model with 100 demonstrations must issue its first report within two seconds in **8/10** cases. Otherwise the run stops with exit code 3. A report with wrong contents can pass this check. `short_if_early` counts timely completion reports that would shorten the teacher’s final closed-valve interval below 5 s. Only a live run measures `release` after the last cut.
+`pilot.json` fixes the comparison. Compare the score at **20,000** updates with the minimum across all four checks.
+
+- Within **5%** of the minimum, including equality, use 25, 50 and 100 demonstrations with and without history. Use only the first 20,000 updates for each, including the saved prefix of the first model.
+- Otherwise use 25 and 100 demonstrations with and without history. All four get 40,000 updates.
+
+`pilot/curve.svg` keeps the full first run. `curve.svg` and `validation.json` show the comparison, including correct contents, missing reports, early reports and the largest lead. `short_if_early` counts timely completion reports that would shorten the teacher’s final closed-valve interval below 5 s. The simulator scores `release` after the last cut.
 
 ## Compare the same cases
 

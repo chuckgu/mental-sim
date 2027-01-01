@@ -137,7 +137,7 @@ python3 examples/research/laminotomy_check.py score mine.json benchmarks/laminot
 
 ### 시연으로 정책 학습하기
 
-[별도 학습 환경](docs/product/research/LEARN.md)을 준비하고 사용 가능한 NVIDIA GPU에서 실행합니다. 시연 25·50·100건씩, 현재 장면만 보는 ACT와 관측 기록까지 보는 ACT를 비교합니다. 먼저 별도 연습 기록 10건에서 첫 보고 시점을 확인합니다.
+[별도 학습 환경](docs/product/research/LEARN.md)을 준비하고 사용 가능한 NVIDIA GPU에서 실행합니다. 시연 100건과 관측 기록을 쓴 ACT의 첫 보고 시점을 별도 연습 기록 10건에서 먼저 확인합니다. 통과하면 네 모델 또는 여섯 모델로 기록과 시연 수의 효과를 비교합니다.
 
 ```sh
 ./studio demos .build/demos --task l4-laminotomy/2 --policy careful --patients 100 --workers 4 --with-practice

@@ -1,4 +1,4 @@
-"""One local SVG and the six validation series, with no frames or actions."""
+"""A local SVG for the pilot or paired comparisons. No frames or commands."""
 
 import json
 import math
@@ -12,11 +12,18 @@ def figure(data):
     root = Element(
         "svg", xmlns="http://www.w3.org/2000/svg", viewBox="0 0 990 334", role="img"
     )
-    title = "Practice command and report error"
+    sizes = sorted({int(name.split("-")[-1]) for name in data})
+    steps = sorted({row["step"] for info in data.values() for row in info["checks"]})
+    pilot = len(data) == 1
+    title = "Pilot error" if pilot else "Practice command and report error"
     SubElement(root, "title").text = title
     SubElement(root, "desc").text = (
-        "Lower is better. Each panel compares current inputs with observation history "
-        "at the same demonstration count. Rings mark the chosen checkpoints."
+        "Lower is better. Rings mark the lowest error at the available updates. "
+        + (
+            "History model trained on 100 demonstrations."
+            if pilot
+            else "Each panel compares current inputs with observation history at one demonstration count."
+        )
     )
     SubElement(root, "rect", width="990", height="334", fill="white")
     g = SubElement(
@@ -57,30 +64,40 @@ def figure(data):
     for (color, dash), what, x in zip(
         palette, ("Current", "With history"), (500, 625), strict=True
     ):
+        if pilot and what == "Current":
+            continue
         line(x, 23, x + 30, 23, color, "3", dash)
         text(x + 37, 28, what)
     SubElement(g, "circle", cx="799", cy="23", r="5", fill="white", stroke="#192e40")
     text(812, 28, "Selected update")
     high = max(row["score"] for result in data.values() for row in result["checks"])
     ymax = max(1, math.ceil(high / 0.2)) * 0.2
-    for panel, n in enumerate((25, 50, 100)):
-        left = 60 + panel * 311
-        text(left + 132, 66, f"{n} demonstrations", "middle", True)
+    spacing = 930 / len(sizes)
+    width = spacing - 48
+    for panel, n in enumerate(sizes):
+        left = 60 + panel * spacing
+
+        def position(step, start=left):
+            return start + width * (step - steps[0]) / max(1, steps[-1] - steps[0])
+
+        text(left + width / 2, 66, f"{n} demonstrations", "middle", True)
         for i in range(5):
             y = 260 - 44 * i
-            line(left, y, left + 264, y, "#cdd7df")
+            line(left, y, left + width, y, "#cdd7df")
             if panel == 0:
                 text(left - 10, y + 5, f"{i * ymax / 4:.2f}", "end")
-        for step in (10, 40, 70, 100):
-            text(left + 264 * (step - 10) / 90, 282, f"{step}k", "middle")
+        for step in steps:
+            text(position(step), 282, f"{step // 1000}k", "middle")
         for (color, dash), prefix in zip(
             palette, ("act-", "act-history-"), strict=True
         ):
             name = f"{prefix}{n:03d}"
+            if name not in data:
+                continue
             series = data[name]
             pts = {
                 row["step"]: (
-                    left + 264 * (row["step"] - 10000) / 90000,
+                    position(row["step"]),
                     260 - 176 * row["score"] / ymax,
                 )
                 for row in series["checks"]
