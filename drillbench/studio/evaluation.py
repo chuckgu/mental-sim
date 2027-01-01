@@ -38,8 +38,11 @@ SETS = {
     "practice-3": None,
     "practice-2": None,
     "practice": None,
+    "flavectomy-2": BASE / "benchmarks/flavectomy-2.json",
     "flavectomy": BASE / "benchmarks/flavectomy.json",
+    "flavectomy-exam-2": None,
     "flavectomy-exam-1": None,
+    "flavectomy-2-practice": None,
     "flavectomy-practice": None,
 }
 NAME = re.compile(r"[a-z0-9][a-z0-9._-]{0,39}")
@@ -137,6 +140,11 @@ def load(path):
     return _parse(path, path.stat().st_mtime_ns)
 
 
+def announced(table):
+    """Whether this is only the notice of a round. Once it is open, it has the key."""
+    return "seal" in table and "key" not in table
+
+
 def orders(path):
     """What a policy that only decides ordered, when, and why. See ORDERS.md."""
     turns = load(path) if path.is_file() else []
@@ -187,7 +195,7 @@ class Evaluation:
     def _tables(self, kind):
         table = self.published.get(kind)
         public = [load(table)] if table and table.is_file() else []
-        return public + self._own(kind)
+        return [t for t in public if not announced(t)] + self._own(kind)
 
     def sets(self):
         """The kinds of cases that have a table here."""

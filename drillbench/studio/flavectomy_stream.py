@@ -4,7 +4,8 @@ The world waits for every answer. The policy receives the fields of `Observation
 nothing else, and from its own process it cannot reach the hidden case.
 """
 
-from dataclasses import asdict
+from collections.abc import Callable
+from dataclasses import asdict, dataclass
 from hashlib import sha256
 import json
 from time import perf_counter
@@ -18,22 +19,49 @@ from .serve import invalid_number, unique_keys
 from .stream import Reader
 
 FORMAT = "drillbench.flavectomy-stream/1"
-ORDER = "id", "velocity_mm_s", "close", "water_cm"
 NOTE = 80  # characters, shown in the replay
 
 
-def signals(o):
-    """Everything in an observation except the picture, without rounding."""
-    return dict(
-        time_s=o.time_s,
-        tip_mm=list(o.tip_mm),
-        force=o.force.tolist(),
-        jaws=o.jaws,
-        water_cm=o.water_cm,
-    )
+@dataclass(frozen=True, slots=True)
+class Kit:
+    """One version of the task as an outside policy meets it."""
+
+    format: str
+    task: str
+    make: type
+    command: type
+    fields: tuple  # of a command, besides its note
+    signals: tuple  # of an observation, besides its picture
+    camera: dict
+    rules: dict
+    measure: Callable
+    still: Callable
+    pack: Callable
 
 
-def answer(line, expected):
+ONE = Kit(
+    format=FORMAT,
+    task=TASK,
+    make=Flavectomy,
+    command=Command,
+    fields=("velocity_mm_s", "close", "water_cm"),
+    signals=("time_s", "tip_mm", "force", "jaws", "water_cm"),
+    camera=camera(),
+    rules=RULES,
+    measure=measure,
+    still=still,
+    pack=pack,
+)
+
+
+def plain(value):
+    """Numbers of any kind as JSON has them, without rounding."""
+    if hasattr(value, "tolist"):
+        return value.tolist()
+    return list(value) if isinstance(value, tuple) else value
+
+
+def answer(line, expected, kit=ONE):
     """The command or the report of one line, and whether the next picture is wanted.
 
     A wrong line raises an error that names the fault.
@@ -55,25 +83,29 @@ def answer(line, expected):
             raise ValueError("look is true or false")
         if type(note) is not str or len(note) > NOTE:
             raise ValueError(f"a note has at most {NOTE} characters")
-        if v.keys() != set(ORDER):
-            raise ValueError(f"expected exactly {', '.join(ORDER)}, a note and look")
+        order = "id", *kit.fields
+        if v.keys() != set(order):
+            raise ValueError(f"expected exactly {', '.join(order)}, a note and look")
         numbers = [*v["velocity_mm_s"], v["water_cm"]]
         if not all(type(x) in (int, float) for x in numbers):
             raise ValueError("speeds and pressure are numbers")
-        command = Command(tuple(v["velocity_mm_s"]), v["close"], v["water_cm"], note)
-        return command, look
+        said = {k: v[k] for k in kit.fields}
+        said["velocity_mm_s"] = tuple(said["velocity_mm_s"])
+        return kit.command(**said, note=note), look
     except (TypeError, ValueError, RecursionError) as fault:
         raise ValueError(f"Invalid policy reply for id {expected}: {fault}") from None
 
 
-def session(cases, keep, *, fd, output, timeout=60.0, make=Flavectomy, on_first=None):
+def session(
+    cases, keep, *, fd, output, timeout=60.0, make=None, on_first=None, kit=ONE
+):
     """Play labelled hidden cases with one policy on the other end of the pipe.
 
     `keep(label, case, body, film, waits)` stores a finished one.
     In a ranked round, charge an attempt on the first parsed reply, including
     a direct report, even if the participant disconnects before the terminal line.
     """
-    cases = list(cases)
+    cases, make = list(cases), make or kit.make
     reader, sent, seq = Reader(fd, timeout), sha256(), 0
 
     def emit(kind, **fields):
@@ -85,15 +117,15 @@ def session(cases, keep, *, fd, output, timeout=60.0, make=Flavectomy, on_first=
 
     emit(
         "hello",
-        format=FORMAT,
-        task=TASK,
+        format=kit.format,
+        task=kit.task,
         episodes=len(cases),
         hz=10,
         timeout_s=timeout,
         plan=asdict(PLAN),
-        camera=camera(),
+        camera=kit.camera,
         force=dict(channels=CHANNELS, rows=SAMPLES, step_s=0.002),
-        instructions={name: asdict(rule) for name, rule in RULES.items()},
+        instructions={name: asdict(rule) for name, rule in kit.rules.items()},
     )
     for slot, (label, case) in enumerate(cases):
         env = make(case)
@@ -101,12 +133,13 @@ def session(cases, keep, *, fd, output, timeout=60.0, make=Flavectomy, on_first=
         report, look = None, True
         while not env.done and report is None:
             seen.append(env.fingerprint())
-            stills.append(still(env))
+            stills.append(kit.still(env))
             drawn = png(o.image[:, :, ::-1]) if look else None
-            obs = dict(signals(o), rgb_png=drawn)
+            obs = {k: plain(getattr(o, k)) for k in kit.signals}
+            obs["rgb_png"] = drawn
             emit("observe", episode=slot, id=seq, obs=obs)
             asked = perf_counter()
-            reply, look = answer(reader.line(), seq)
+            reply, look = answer(reader.line(), seq, kit)
             waits.append(perf_counter() - asked)
             if len(waits) == 1 and on_first is not None:
                 on_first(label)
@@ -120,11 +153,11 @@ def session(cases, keep, *, fd, output, timeout=60.0, make=Flavectomy, on_first=
                     raise ValueError(text) from None
             seq += 1
         if report is None:
-            stills.append(still(env))
+            stills.append(kit.still(env))
         emit("terminal", episode=slot, end=env.end or "report")
-        facts = env.result(report) | dict(directives=measure(env.trace))
+        facts = env.result(report) | dict(directives=kit.measure(env.trace))
         body = dict(summary=facts, trace=env.trace, seen=seen)
-        keep(label, case, body, pack(env, stills), waits)
+        keep(label, case, body, kit.pack(env, stills), waits)
     emit(
         "complete",
         episodes=len(cases),

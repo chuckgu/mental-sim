@@ -3,6 +3,14 @@ import { L } from "./locales.js";
 import { fmt } from "./ui.js";
 
 const known = {
+  level: [
+    L("틈을 두고 들어가지 않는다", "Leave no gap below it"),
+    L("보지 않은 곳에서 인대와의 틈", "Gap where it had not looked"),
+    "≤",
+    1,
+    "mm",
+    2,
+  ],
   stop: [
     L("물을 멈추고 문다", "Stop the water first"),
     L("물 때의 물 압력", "Water pressure at the bite"),
@@ -38,6 +46,13 @@ const verdicts = {
   time_limit: L("시간 초과", "Out of time"),
 };
 const said = [
+  [/^under the edge/, () => L("인대 가장자리 밑에 넣는다", "Goes in under the edge")],
+  [/^up to touch/, () => L("살짝 건드려 인대 높이를 잰다", "Feels how high the ligament is")],
+  [/^up/, () => L("발판을 인대에 붙인다", "Goes up against the ligament")],
+  [/^a little/, () => L("조금만 더 민다", "Goes on a little")],
+  [/^a small bite/, () => L("작게 문다", "Takes a small bite")],
+  [/^lens/, () => L("렌즈를 인대 밑으로 옮긴다", "Puts the lens below the ligament")],
+  [/^look/, () => L("인대 밑을 본다", "Looks under the ligament")],
   [/^over to the edge/, () => L("다음 자리로 간다", "Goes over to the edge")],
   [/^down beside/, () => L("인대 옆으로 내려간다", "Goes down beside the edge")],
   [/^slide in and feel/, () => L("옆힘을 보며 밀어 넣는다", "Slides in, feels for the force")],
@@ -50,16 +65,29 @@ const said = [
   [/^wait for the sac/, () => L("경막이 차기를 기다린다", "Waits for the sac to fill")],
   [/^water on/, () => L("물을 켜고 들여다본다", "Water on, looks")],
 ];
+const all = L("지시를 모두 따름", "Follows every instruction");
+// Of both versions. Version 1 was about the water, version 2 is about the gap.
 const names = {
-  careful: L("세 지시를 모두 따름", "Follows every instruction"),
-  both: L("세 지시와 눌러 붙이기", "Every instruction, pressed up"),
+  careful: all,
+  touch: all,
+  both: L("모두 따르고 눌러 붙임", "Every instruction, pressed up"),
   pressed: L("물을 켠 채 눌러 붙이고 힘을 봄", "Pressed up, feels, water on"),
+  look: L("지시를 따르며 인대 밑도 봄", "Also looks under the ligament"),
+  by_eye: L("힘 없이 인대 밑만 보고 묾", "No force, goes by the picture"),
+  unclear: L("힘 없이, 피로 흐려도 묾", "No force, bites through blood"),
   press: L("발판을 인대에 눌러 붙이고 3 mm씩", "Pressed up, whole bites"),
   no_stop: L("물을 멈추지 않음", "Keeps the water on"),
+  no_level: L("계획한 높이로 들어감", "Goes in at the planned height"),
   no_feel: L("옆힘을 보지 않음", "Ignores the side force"),
   no_nibble: L("힘이 남아도 크게 묾", "Whole bites all the same"),
+  drained: L("물을 멈추고 힘을 봄", "Water off, feels"),
   small: L("계획대로 1 mm씩", "Plan only, 1 mm bites"),
   plan: L("계획대로 3 mm씩", "Plan only, 3 mm bites"),
+};
+const places = {
+  above: L("렌즈 위", "Lens above"),
+  below: L("렌즈 인대 밑", "Lens below"),
+  moving: L("렌즈 옮기는 중", "Lens moving"),
 };
 const most = (sides, key, least) =>
   Math.max(least, ...sides.flatMap((x) => x.series[key].map(Math.abs)));
@@ -71,6 +99,14 @@ const curves = [
     digits: 2,
     range: () => [-10, 6],
     limit: [0, L("정중선", "Midline")],
+  },
+  {
+    key: "gap_mm",
+    title: L("발판과 인대 사이의 틈", "Gap between footplate and ligament"),
+    unit: "mm",
+    digits: 2,
+    range: (sides) => [0, 1.05 * most(sides, "gap_mm", 0.5)],
+    limit: [0.25, "0.25 mm"],
   },
   {
     key: "side_mn",
@@ -102,8 +138,16 @@ const curves = [
     digits: 0,
     range: () => [0, 40],
   },
+  {
+    key: "clear",
+    title: L("10 mm 앞에서 돌아오는 빛", "Light that returns from 10 mm away"),
+    unit: "",
+    digits: 2,
+    range: () => [0, 1],
+    limit: [0.2, L("보이는 한계", "Seen above")],
+  },
 ];
-const signed = (v, digits = 1) => (v > 0 ? "+" : "") + fmt(v, digits);
+const signed = (v, digits = 1) => (v > 0 ? "+" : "") + fmt(v, digits).replace(/^-(?=[0.]+$)/, "");
 const truth = (c, plan) => [
   [
     L("정중선의 자리", "Place of the midline"),
@@ -126,6 +170,14 @@ const truth = (c, plan) => [
         [L("띠가 끊어지는 힘", "It breaks at"), fmt(c.band.strong, 1) + " N/mm"],
       ]
     : []),
+  ...("leak_ml_s" in c
+    ? [
+        [
+          L("물을 이기고 나는 피", "Bleeding against the water"),
+          c.leak_ml_s ? `${fmt(60 * c.leak_ml_s, 1)} ${L("mL/분", "mL/min")}` : L("없음", "none"),
+        ],
+      ]
+    : []),
   [L("경막이 찢어지는 힘", "The dura tears at"), fmt(c.tear_n_mm, 1) + " N/mm"],
   [L("뇌척수액 압력", "Pressure in the sac"), fmt(c.liquor_cm, 0) + " cmH₂O"],
   [
@@ -135,6 +187,8 @@ const truth = (c, plan) => [
   [L("인대를 1 mm 들 때", "Ligament lifted by 1 mm"), fmt(3 * c.hold_n_mm2, 1) + " N"],
 ];
 
+const rank = (c) => (c.band ? c.band.long_mm + (c.leak_ml_s ? 9 : 0) : 99 + (c.leak_ml_s ? 1 : 0));
+
 export const ligament = {
   title: L("황색인대를 떼고 경막을 지키기", "Take the ligament, spare the dura"),
   short: L("황색인대", "Ligament"),
@@ -142,10 +196,13 @@ export const ligament = {
     "내시경 화면과 공구 끝의 힘만 받는다",
     "Only the endoscope picture and the force at the tip",
   ),
-  special: () => L("띠가 경막을 입 안으로 끌어들일 수 있다", "A band may draw the dura into the jaws"),
+  special: (version) =>
+    version === "l4-flavectomy/2"
+      ? L("경막이 인대 밑의 틈으로 올라탄다", "Dura gets in through the gap below the ligament")
+      : L("띠가 경막을 입 안으로 끌어들일 수 있다", "A band may draw the dura into the jaws"),
   names,
-  leading: ["careful"],
-  telling: ["no_stop", "no_feel", "no_nibble", "press", "plan"],
+  leading: ["touch", "careful"],
+  telling: ["no_level", "no_stop", "no_feel", "no_nibble", "press", "plan"],
   known,
   verdict: (e) => verdicts[e.verdict] || e.verdict,
   said,
@@ -156,10 +213,14 @@ export const ligament = {
     ["cut", L("잘라서 본 모습", "Cut open")],
     ["seen", L("정책이 본 화면", "As the policy saw it")],
   ],
-  // Those with a band first, the shortest of them in front.
-  order: (a, b) => (a.band ? a.band.long_mm : 99) - (b.band ? b.band.long_mm : 99),
+  // Those with a band first, before those that also bleed, the shortest band in front.
+  order: (a, b) => rank(a) - rank(b),
   groups: () => [
-    [(c) => c.band, L("경막과 인대를 잇는 띠가 있다", "A band ties the dura to the ligament")],
+    [
+      (c) => c.band && !c.leak_ml_s,
+      L("경막과 인대를 잇는 띠가 있다", "A band ties the dura to the ligament"),
+    ],
+    [(c) => c.band && c.leak_ml_s, L("띠가 있고 피가 난다", "A band, and it bleeds")],
     [(c) => !c.band, L("띠가 없다", "No band")],
   ],
   column: [L("띠의 길이 mm", "Length of the band, mm"), (c) => (c.band ? fmt(c.band.long_mm, 1) : "–")],
@@ -168,6 +229,7 @@ export const ligament = {
   reading: (s, j) => [
     L("옆힘 ", "Side ") + fmt(Math.abs(s.side_mn[j]), 0) + " mN",
     L("입 안 경막 ", "Dura in the jaws ") + fmt(s.dura_mm[j], 1) + " mm",
+    s.lens && places[s.lens[j]],
   ],
   /** Where the one that ends first comes to its last bite. Alone, where the dura is nearest. */
   parting(a, b) {

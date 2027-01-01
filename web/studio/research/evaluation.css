@@ -531,6 +531,39 @@ circle.dot {
 #matrix td.none {
   color: var(--quiet);
 }
+#matrix thead .total {
+  white-space: normal;
+  word-break: keep-all;
+  line-height: 1.25;
+}
+@media (min-width: 900px) {
+  #matrix .total {
+    position: sticky;
+    min-width: 54px;
+    max-width: 54px;
+    background: var(--panel);
+    z-index: 1;
+  }
+  #matrix .total.group {
+    box-shadow: inset 1px 0 var(--edge);
+  }
+  #matrix .total[colspan] {
+    max-width: none;
+  }
+  /* One pixel over the side: the line that it shares with the next column is bare. */
+  #matrix .r0 {
+    right: -1px;
+  }
+  #matrix .r1 {
+    right: 53px;
+  }
+  #matrix .r2 {
+    right: 107px;
+  }
+  #matrix .r3 {
+    right: 161px;
+  }
+}
 #matrix .cell {
   padding: 0;
   width: 30px;
@@ -577,6 +610,12 @@ circle.dot {
   }
 }
 @media (max-width: 720px) {
+  .eyeFoot {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 9px 16px;
+    gap: 2px 14px;
+  }
   #evaluation .barActions {
     flex-wrap: wrap;
   }

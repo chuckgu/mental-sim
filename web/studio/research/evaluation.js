@@ -20,9 +20,12 @@ const SETS = {
   "practice-3": L("3판 연습", "Practice 3"),
   "practice-2": L("2판 연습", "Practice 2"),
   practice: L("1판 연습", "Practice 1"),
-  flavectomy: L("평가", "Evaluation"),
-  "flavectomy-exam-1": L("1판 순위 시험", "Ranked round · v1"),
-  "flavectomy-practice": L("연습", "Practice"),
+  "flavectomy-2": L("2판 평가", "Evaluation 2"),
+  flavectomy: L("1판 평가", "Evaluation 1"),
+  "flavectomy-exam-2": L("2판 순위 시험", "Ranked round 2"),
+  "flavectomy-exam-1": L("1판 순위 시험", "Ranked round 1"),
+  "flavectomy-2-practice": L("2판 연습", "Practice 2"),
+  "flavectomy-practice": L("1판 연습", "Practice 1"),
 };
 const taskOf = (set) => (set?.startsWith("flavectomy") ? ligament : lamina);
 
@@ -140,6 +143,9 @@ function drawMatrix() {
     .filter(([, n]) => n);
   const sep = (i) => (groups.some(([start]) => i && i === start) ? " group" : "");
   const [about, value] = task.column;
+  // With many patients these columns stay in view at the right side of the table.
+  const totals = board.standings ? 4 : 3;
+  const total = (i) => `total r${totals - 1 - i}${i ? "" : " group"}`;
   $("matrix").innerHTML = `
   <div class="matrixHead row"><h2>${L("정책과 숨은 조건", "Policies and hidden cases")}</h2>
    <div class="legend row">${Object.entries(outcomes)
@@ -147,12 +153,12 @@ function drawMatrix() {
      .join("")}</div></div>
   <div class="tableWrap" tabindex="0" role="region" aria-label="${L("정책과 숨은 조건", "Policies and hidden cases")}"><table>
    <thead>
-    <tr><td></td>${groups.map(([start, n, text]) => `<th class="${start ? "group" : ""}" colspan="${n}">${text}</th>`).join("")}<th class="group" colspan="${board.standings ? 4 : 3}">${L("결과", "Outcome")}</th><th class="group" colspan="${rules().length}">${L("지시를 어긴 횟수 / 해당한 횟수", "Instructions broken / applied")}</th></tr>
+    <tr><td></td>${groups.map(([start, n, text]) => `<th class="${start ? "group" : ""}" colspan="${n}">${text}</th>`).join("")}<th class="total r0 group" colspan="${totals}">${L("결과", "Outcome")}</th><th class="group" colspan="${rules().length}">${L("지시를 어긴 횟수 / 해당한 횟수", "Instructions broken / applied")}</th></tr>
     <tr class="sub"><th>${about}</th>${cs.map((c, i) => `<th class="cell${sep(i)}">${value(board.cases[c])}</th>`).join("")}${Object.entries(
       outcomes,
     )
-      .map(([key, t], i) => `<th class="${i ? "" : "group"}">${t}</th>`)
-      .join("")}${board.standings ? `<th>${L("점수", "Score")}</th>` : ""}${rules()
+      .map(([key, t], i) => `<th class="${total(i)}">${t}</th>`)
+      .join("")}${board.standings ? `<th class="${total(3)}">${L("점수", "Score")}</th>` : ""}${rules()
       .map(([key, r], i) => `<th class="ruleName ${i ? "" : "group"}">${r[0]}</th>`)
       .join("")}</tr>
    </thead>
@@ -160,6 +166,8 @@ function drawMatrix() {
      .map((p) => {
        const t = board.policies[p];
        const r = place(p);
+       const sums = [t.success, t.harm, (r?.met ?? t.episodes) - t.success - t.harm];
+       if (r) sums.push(fmt(r.score, 2));
        return `<tr data-row="${p}"><th scope="row">${r ? `<b>${r.rank ?? "–"}</b> ` : ""}${named(p)}</th>${cs
          .map((c, i) => {
            const e = line(c, p);
@@ -171,9 +179,7 @@ function drawMatrix() {
            const o = outcome(e);
            return `<td class="cell${sep(i)}"><button class="sign ${o}" data-cell="${c}/${p}" ${e.here ? "" : "data-away"}>${glyph[o]}</button></td>`;
          })
-         .join(
-           "",
-         )}<td class="group">${t.success}</td><td>${t.harm}</td><td>${(r?.met ?? t.episodes) - t.success - t.harm}</td>${r ? `<td>${fmt(r.score, 2)}</td>` : ""}${rules()
+         .join("")}${sums.map((v, i) => `<td class="${total(i)}">${v}</td>`).join("")}${rules()
          .map(([r], i) => {
            const x = t.directives[r];
            return `<td class="${i ? "" : "group"} ${x.applied ? "" : "none"}">${x.applied ? `${x.broken} <small>/ ${x.applied}</small>` : "–"}</td>`;

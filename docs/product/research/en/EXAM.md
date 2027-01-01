@@ -41,7 +41,7 @@ Open [the leaderboard and replays](http://127.0.0.1:8780/evaluation). Plain `che
 
 ## Rehearse a ligament round on CPU
 
-Use a fresh folder. This [CPU round](../../../../scripts/research/flavectomy_exam.py) plays two synthetic patients. For a competition, publish the notice and restrict access before anyone connects.
+This is a round of [version 1](FLAVECTOMY.md). For [version 2](FLAVECTOMY-2.md) give `--task l4-flavectomy/2`. Use a fresh folder. This [CPU round](../../../../scripts/research/flavectomy_exam.py) plays two synthetic patients. For a competition, publish the notice and restrict access before anyone connects.
 
 ```sh
 ./studio exam new .build/ligament-round --task l4-flavectomy/1 --patients 2
@@ -52,7 +52,7 @@ python3 examples/research/flavectomy.py --exam "./studio exam run .build/ligamen
 ./studio exam check .build/ligament-round/round.flavectomy-exam-1.json
 ```
 
-The key and optional public word select the [study ranges](../../../../scripts/research/flavectomy_study.py), sensor biases and seeds for the initial sac shapes. Each complete group of three contributes two patients with a band. The remaining patients also have bands. The host shuffles band assignments. Without `--policy`, the references are `plan`, `careful` and `pressed`. The [example policy](../../../../examples/research/flavectomy.py) sends punch commands or a report. Only laminotomy supports `--orders`.
+The key and optional public word select the [study ranges](../../../../scripts/research/flavectomy_study.py), sensor biases and seeds for the initial sac shapes. Each complete group of three contributes two patients with a band. The remaining patients also have bands. The host shuffles band assignments. In version 2 half of the patients also bleed. Without `--policy`, the references are `plan`, `careful` and `pressed` in version 1, and `touch`, `by_eye`, `no_level` and `no_feel` in version 2. The [example policy](../../../../examples/research/flavectomy.py) sends punch commands or a report. Only laminotomy supports `--orders`.
 
 Expect `6 meetings` for three policies on two patients. The public JSON lets anyone verify the draw and recalculate verdicts and ranks from the recorded end reason, report and remaining length. Running `check` on the folder also rechecks instructions from the traces and checks each film. Add `--again x01.f-demo` for a full CPU replay. Run `./studio serve --evaluation .build/ligament-round` to [watch the round](http://127.0.0.1:8780/evaluation?set=flavectomy-exam-1).
 

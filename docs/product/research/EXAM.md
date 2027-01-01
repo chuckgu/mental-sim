@@ -27,7 +27,7 @@
 
 ## CPU에서 황색인대 제거 시험 열기
 
-[황색인대 제거](FLAVECTOMY.md)는 [추첨부터 명령 재현까지](../../../scripts/research/flavectomy_exam.py) 모두 CPU에서 돈다. 아래는 환자 두 명으로 진행하는 로컬 연습이다. 공식 순위는 따로 연다.
+황색인대 제거는 [추첨부터 명령 재현까지](../../../scripts/research/flavectomy_exam.py) 모두 CPU에서 돈다. 아래는 [1판](FLAVECTOMY.md)에서 환자 두 명으로 진행하는 로컬 연습이다. [2판](FLAVECTOMY-2.md)은 `--task l4-flavectomy/2`로 연다.
 
 ```sh
 ./studio exam new .build/ligament-round --task l4-flavectomy/1 --patients 2
@@ -38,7 +38,7 @@ python3 examples/research/flavectomy.py --exam "./studio exam run .build/ligamen
 ./studio exam check .build/ligament-round/round.flavectomy-exam-1.json
 ```
 
-열쇠와 공개 값이 [공개 연구](../../../scripts/research/flavectomy_study.py)와 같은 범위에서 환자, 힘 센서 영점, 경막낭의 처음 모양을 정하는 씨앗을 뽑는다. 세 명 중 두 명에게 띠가 있고, 세 명씩 나눈 뒤 남는 환자에게도 띠가 있다. 띠 없는 환자의 차례는 섞는다. `--policy`를 빼면 `plan`, `careful`, `pressed`를 비교한다. 외부 정책은 매번 펀치 명령이나 보고를 보낸다. `--orders`는 후궁 시험에서만 쓴다.
+열쇠와 공개 값이 [공개 연구](../../../scripts/research/flavectomy_study.py)와 같은 범위에서 환자, 힘 센서 영점, 경막낭의 처음 모양을 정하는 씨앗을 뽑는다. 세 명 중 두 명에게 띠가 있고, 세 명씩 나눈 뒤 남는 환자에게도 띠가 있다. 띠 없는 환자의 차례는 섞는다. 2판에서는 환자 절반에게서 피도 난다. `--policy`를 빼면 1판은 `plan`, `careful`, `pressed`를, 2판은 `touch`, `by_eye`, `no_level`, `no_feel`을 비교한다. 외부 정책은 매번 펀치 명령이나 보고를 보낸다. `--orders`는 후궁 시험에서만 쓴다.
 
 이 예제에서는 환자 두 명을 세 정책이 만나 `6 meetings`가 나온다. 공개 JSON으로 열쇠와 추첨을 확인하고 기록된 종료 이유·보고·남은 길이로 판정과 순위를 다시 계산한다. 기록 폴더로 `check`를 실행하면 시계열에서 지시 위반도 다시 세고 영상 지문도 대조한다. `--again x01.f-demo`를 붙이면 해당 환자의 명령을 다시 실행한다. 재생은 `./studio serve --evaluation .build/ligament-round`로 서버를 띄워 [인대 순위 시험](http://127.0.0.1:8780/evaluation?set=flavectomy-exam-1)을 연다.
 

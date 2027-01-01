@@ -8,39 +8,35 @@ patients are kept, so an interrupted run goes on where it stopped.
 from contextlib import redirect_stdout
 from dataclasses import asdict
 import json
-import re
 import sys
 
 import numpy as np
 
 from drillbench.studio.flavectomy import PLAN, TASK
-from drillbench.studio.flavectomy_stream import session
 
-from . import flavectomy_policy as policy
-from . import flavectomy_report as report
-from . import flavectomy_study as study
-
-NAME = re.compile(r"[a-z0-9][a-z0-9._-]{0,39}")
+from .flavectomy_editions import EDITIONS, NAME
 
 
 def table(folder, agent, cases, version):
     """The published form, for the patients that this policy has finished."""
-    found = (study.read(folder, label, agent, version) for label in cases)
-    lines = [report.episode(r) for r in found if r]
+    kit = EDITIONS[version["task"]]
+    found = (kit.study.read(folder, label, agent, version) for label in cases)
+    lines = [kit.report.episode(r) for r in found if r]
     hidden = {label: asdict(case) for label, case in cases.items()}
     return dict(
-        task=TASK,
+        task=version["task"],
         plan=asdict(PLAN),
         profile=version,
         cases=hidden,
-        policies=report.standing(lines, hidden),
+        policies=kit.report.standing(lines, hidden),
         episodes=lines,
     )
 
 
-def play(folder, agent, cases, labels=None, *, fd, output, timeout=60.0):
+def play(folder, agent, cases, labels=None, *, fd, output, timeout=60.0, task=TASK):
     """All chosen patients that are still missing. Returns the table so far."""
-    if not NAME.fullmatch(agent) or agent in policy.policies():
+    study, stream = EDITIONS[task].study, EDITIONS[task].stream
+    if not NAME.fullmatch(agent) or agent in study.policy.policies():
         raise ValueError("Choose a new name of small letters, digits and . _ -")
     if set(labels or ()) - set(cases):
         raise ValueError(f"Choose from {', '.join(cases)}")
@@ -64,7 +60,7 @@ def play(folder, agent, cases, labels=None, *, fd, output, timeout=60.0):
             flush=True,
         )
 
-    session(todo, keep, fd=fd, output=output, timeout=timeout)
+    stream.session(todo, keep, fd=fd, output=output, timeout=timeout)
     return table(folder, agent, cases, version)
 
 
@@ -73,15 +69,16 @@ def evaluate(args):
     channel = sys.stdout.buffer
     split = "practice" if args.practice else "evaluation"
     with redirect_stdout(sys.stderr):
-        cases = dict(study.patients(split))
+        cases = EDITIONS[args.task].split(split)
         fd = sys.stdin.fileno()
         body = play(
             *(args.folder, args.agent, cases, args.case),
             fd=fd,
             output=channel,
             timeout=args.timeout,
+            task=args.task,
         )
-        kind = "flavectomy-practice" if args.practice else "flavectomy"
+        kind = EDITIONS[args.task].kind + ("-practice" if args.practice else "")
         path = args.folder / f"{args.agent}.{kind}.json"
         path.write_text(json.dumps(body, indent=1, allow_nan=False) + "\n")
         for name, c in body["policies"].items():

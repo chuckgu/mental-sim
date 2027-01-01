@@ -50,7 +50,7 @@ def heard(obs):
     )
 
 
-def converse(cases, start):
+def converse(cases, start, session=session):
     """A session with a policy in a thread. Returns messages and stored episodes."""
     ask, say = os.pipe(), os.pipe()
     told, kept, wrong = [], [], []

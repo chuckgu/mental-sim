@@ -1,6 +1,6 @@
 # Take the ligament off and leave the dura
 
-[한국어](../FLAVECTOMY.md) · [Open a lamina](LAMINOTOMY.md) · [Example](../../../../examples/research/flavectomy.py) · [Task](../../../../drillbench/studio/flavectomy.py) · [Reference policies](../../../../scripts/research/flavectomy_policy.py)
+[한국어](../FLAVECTOMY.md) · [Version 2](FLAVECTOMY-2.md) · [Open a lamina](LAMINOTOMY.md) · [Example](../../../../examples/research/flavectomy.py) · [Task](../../../../drillbench/studio/flavectomy.py) · [Reference policies](../../../../scripts/research/flavectomy_policy.py)
 
 In `l4-flavectomy/1` a robot removes the ligamentum flavum with a Kerrison punch, bite by bite. In some patients a band ties the dura to the ligament. Follow the plan there and a fold of dura is drawn into the jaws. The policy is not told about the band, and the picture does not show it.
 
@@ -64,13 +64,19 @@ Nine policies met the same 18 patients. Every operation ended in completion or h
 * **Pressing up makes it possible to keep the water.** Added to the plan it helped seven patients, added to the policy that heeds the force it helped eight.
 * **The picture gave no warning.** In all 37 bites that took dura, at most 10 pixels of it were visible just before the jaws closed.
 
+### Why the dura was bitten: a gap below the ligament
+
+The reference policies go in 0.5 mm below the planned height, so that an error of that size cannot stop them. How high the ligament really was is in the [published table](../../../../benchmarks/flavectomy.json). **In 33 of the 37 bites that took dura, the footplate was 0.34 to 0.99 mm below the ligament.** The dura, pressed by the water, climbed onto it through that gap. The other four bites were all in `c01.f`, where the gap was 0.04 mm. There the band pulled the dura in, against a force across of 116 to 1023 mN.
+
+A gap alone did no harm. Without a band even 0.91 mm was safe, and two patients with a band came through with 0.79 mm (`c07.f`) and 0.39 mm (`c17.f`). [Version 2](FLAVECTOMY-2.md) tests on new patients whether measuring the height first prevents the harm.
+
 ### The patient that every policy harmed
 
 In `c04.f` all nine policies caught 0.24 mm of dura at 39 s. The cut was still on the side where no band can hang, so the water was on. The band did hang further in. But **the fold does not stand right under the band.** Water presses the sac into a tall double fold that leans to one side. In the twelve patients with a band its far edge stood 0.8 to 3.8 mm away from the band before the first bite. It reached from −2.5 to −1.1 mm by the robot's zero in this patient and from −3.6 to −2.3 mm in `c14.f`, past the line of −2 mm that was thought safe. The force across was 3 mN at the bite, too small to feel.
 
 Which way the fold leans depends on small differences in the starting shape. With nine different starts the same patient was bitten three times. With nine starts on a finer mesh along the spine (0.7 mm) it was never bitten, so this patient lies on the edge.
 
-We did not adjust the policies or the instructions to this patient. Stopping the water before the first bite, and not only near the midline, looks like the better instruction. New patients have to show whether it is.
+We did not adjust the policies or the instructions to this patient. Stopping the water before the first bite, and not only near the midline, looks like the better instruction. [Version 2](FLAVECTOMY-2.md) closes the gap instead. At 0.99 mm it was wider in this patient than in any other.
 
 ### What this means for a robot
 

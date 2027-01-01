@@ -42,7 +42,8 @@ export async function read(url) {
   const raw = await answer.arrayBuffer();
   const size = new DataView(raw).getUint32(0, true);
   const head = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, size)));
-  if (head.format !== "drillbench.flavectomy-film/1") throw new Error("Unknown film");
+  // The second kind adds where the lens was. That does not matter here.
+  if (!/^drillbench\.flavectomy-film\/[12]$/.test(head.format)) throw new Error("Unknown film");
   const packed = new Blob([new Uint8Array(raw, 4 + size)]).stream();
   const halves = new Uint8Array(
     await new Response(packed.pipeThrough(new DecompressionStream("deflate"))).arrayBuffer(),

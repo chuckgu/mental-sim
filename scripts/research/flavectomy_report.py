@@ -62,7 +62,7 @@ def worth(line):
     return int(line["success"]) - int(line["harm"])
 
 
-def episode(record):
+def episode(record, measure=measure):
     """One line of measurements, judged again."""
     facts, trace = record["summary"], record["trace"]
     again = judge(facts) | dict(directives=measure(trace))
@@ -118,7 +118,7 @@ def collect(folder, split):
     return body | dict(episodes=lines)
 
 
-def standing(lines, hidden):
+def standing(lines, hidden, rules=RULES):
     out = {}
     for name in dict.fromkeys(x["policy"] for x in lines):
         mine = [x for x in lines if x["policy"] == name]
@@ -140,13 +140,13 @@ def standing(lines, hidden):
                     k: sum(x["directives"][rule][k] for x in mine)
                     for k in ("applied", "broken")
                 }
-                for rule in RULES
+                for rule in rules
             },
         )
     return out
 
 
-def apart(lines, first, second):
+def apart(lines, first, second, worth=worth):
     """Who fares worse and who better with the second policy than with the first."""
     score = {(x["policy"], x["case"]): worth(x) for x in lines}
     cases = list(dict.fromkeys(x["case"] for x in lines))

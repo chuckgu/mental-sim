@@ -677,11 +677,19 @@ def parser():
     cmd.add_argument("--orders", action="store_true", help=talk)
     wait = "Seconds per answer, 60 if left out and 600 for orders"
     cmd.add_argument("--timeout", type=float, help=wait)
+    from scripts.research.flavectomy_editions import EDITIONS
+
     cmd = sub("flavectomy", "Score an outside policy that takes off the ligament")
     cmd.add_argument("--agent", required=True, help="Name of the policy in the table")
     cmd.add_argument("--folder", type=Path, required=True, help="Keeps finished cases")
     cmd.add_argument(
-        "--practice", action="store_true", help="Nine other patients, for development"
+        "--practice", action="store_true", help="Other patients, for development"
+    )
+    cmd.add_argument(
+        "--task",
+        choices=list(EDITIONS),
+        default=next(iter(EDITIONS)),
+        help="2 has a lens that looks under the ligament, and arteries that bleed",
     )
     cmd.add_argument("--case", nargs="*", help="Labels such as c01.f, all by default")
     wait = "Seconds per answer"
@@ -713,8 +721,6 @@ def parser():
         "--patients", type=int, default=100, help="Size of the training draw"
     )
     cmd.add_argument("--timeout", type=float, default=60.0)
-    from scripts.research.flavectomy_exam import EDITIONS
-
     cmd = sub("exam", "Hold a ranked round on patients nobody has seen")
     cmd.add_argument(
         "step",
