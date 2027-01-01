@@ -43,10 +43,71 @@ class Check:
         assert not self.errors, self.errors
         page.close()
 
+    def accessible(self, page):
+        if self.axe:
+            found = page.evaluate("axe.run()")["violations"]
+            assert not found, [(v["id"], v["nodes"]) for v in found]
+
+    def scores(self, page, name, wide):
+        """Both robots, the numbers before the score and only one announcement."""
+        data = page.evaluate("import('/ui.js').then(({api}) => api('benches'))")
+        summary = page.locator("#rank-l4-laminotomy .summary")
+        original = summary.inner_text()
+        table = data["rounds"]["l4-laminotomy"]
+        ranked = [r for r in table["standings"] if r["rank"] is not None]
+        harms = [r["harm"] for r in ranked]
+        for count in (table["patients"], len(ranked), min(harms), max(harms)):
+            assert str(count) in original, original
+        picker = page.locator("#robot")
+        picker.focus()
+        for robot in data["robots"]:
+            picker.press("ArrowDown")
+            assert picker.input_value() == robot["id"]
+            assert page.evaluate("document.activeElement.id") == "robot"
+            for task in ("l4-laminotomy", "l4-flavectomy"):
+                slot = page.locator("#rank-" + task)
+                table = data["rounds"].get(task)
+                policy = table and robot["policies"].get(table["task"])
+                rows = table["standings"] if table else []
+                row = next((r for r in rows if r["agent"] == policy), None)
+                if not row:
+                    assert slot.locator(".pending").is_visible()
+                    assert not slot.locator(".points").count()
+                    continue
+                assert slot.locator("code").inner_text() == policy
+                harmed = f"{row['harm']}/{row['met']}"
+                assert slot.locator(".injury strong").inner_text() == harmed
+                assert harmed in page.get_by_role("status").inner_text()
+                if row["rank"] is not None:
+                    assert (
+                        slot.locator(".points b").inner_text().replace("−", "-")
+                        == f"{row['score']:.2f}"
+                    )
+                    assert slot.evaluate("""el => {
+                        const harm = el.querySelector('.injury strong'), score = el.querySelector('.points b');
+                        return (harm.compareDocumentPosition(score) & Node.DOCUMENT_POSITION_FOLLOWING)
+                            && parseFloat(getComputedStyle(harm).fontSize) >= parseFloat(getComputedStyle(score).fontSize)
+                    }""")
+            body = page.locator("#spot-spine")
+            assert body.is_visible() == wide
+            assert body.get_attribute("aria-hidden") == "true"
+            assert not page.locator("#spot-face").text_content()
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            self.accessible(page)
+            if self.out:
+                page.wait_for_timeout(150)
+                page.screenshot(
+                    path=self.out / f"{name}-{robot['id']}.png", full_page=True
+                )
+        picker.select_option("")
+        assert summary.inner_text() == original
+        assert not page.locator("#spot-spine").is_visible()
+
     def looks(self):
         """Every size, theme and language: nothing is cut off and axe is content."""
         sizes = dict(wide=WIDE, low=dict(width=1280, height=640))
         sizes["small"] = dict(width=390, height=844)
+        sizes["phone"] = dict(width=420, height=900)
         for theme in ("light", "dark"):
             for lang in ("ko", "en"):
                 for name, size in sizes.items():
@@ -60,11 +121,24 @@ class Check:
                         box = label.bounding_box()
                         left = box["x"] - stage["x"]
                         assert 0 <= left <= stage["width"] - box["width"], box
-                    if self.axe:
-                        found = page.evaluate("axe.run()")["violations"]
-                        assert not found, [(v["id"], v["nodes"]) for v in found]
+                    self.accessible(page)
+                    if name in ("wide", "phone"):
+                        self.scores(page, f"home-{theme}-{lang}-{name}", name == "wide")
                     self.finish(page, f"home-{theme}-{lang}-{name}")
-        print("OK three sizes, two themes, two languages", flush=True)
+        print("OK four sizes, two themes, two languages and robot scores", flush=True)
+
+    def ranks(self):
+        """A remembered track must not send a round link to the wrong leaderboard."""
+        page = self.page(
+            script="localStorage.setItem('drillbench.track', 'laminotomy')"
+        )
+        page.locator("#rank-l4-laminotomy a").click()
+        page.locator("#ranking").wait_for()
+        assert (
+            page.locator('[data-track="exam"]').get_attribute("aria-pressed") == "true"
+        )
+        self.finish(page)
+        print("OK the round link opens its leaderboard", flush=True)
 
     def lit(self, page, bench):
         page.locator(f'[data-bench="{bench}"].on').wait_for()
@@ -152,6 +226,7 @@ def main():
         try:
             check = Check(browser, port, args.axe, args.out)
             check.looks()
+            check.ranks()
             check.pointer()
             check.keyboard()
             check.old_addresses()

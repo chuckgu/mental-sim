@@ -14,6 +14,7 @@ import numpy as np
 from drillbench.benches import BENCHES
 from drillbench.studio.evaluation import Evaluation, SETS
 from drillbench.studio.flavectomy import TASK as LIGAMENT
+from drillbench.studio.home_scores import latest, overview
 from drillbench.studio.laminotomies import TASKS
 from drillbench.studio.serve import HOME, STATIC, Server, Service, StudioHTTP
 
@@ -72,6 +73,67 @@ class List(unittest.TestCase):
         told = found["l4-laminotomy"]
         self.assertEqual((told["set"], told["patients"]), ("exam-4", 4))
         self.assertEqual(told["standings"], [row])
+
+    def test_robot_policies_are_bound_to_the_edition_before_the_results_arrive(self):
+        data = overview(SETS)
+        robots = data["robots"]
+        self.assertEqual(len({r["id"] for r in robots}), len(robots))
+        for robot in robots:
+            self.assertTrue(all(robot["name"]))
+        policies = {r["id"]: r["policies"] for r in robots}
+        for name, lamina, ligament in (
+            ("instructions", "follow", "touch"),
+            ("plan", "force", "plan"),
+        ):
+            self.assertEqual(policies[name]["l4-laminotomy/4"], lamina)
+            self.assertEqual(policies[name]["l4-flavectomy/2"], ligament)
+
+    def test_a_released_table_suffices_and_a_notice_or_local_trial_never_displaces_it(
+        self,
+    ):
+        with TemporaryDirectory() as name:
+            folder = Path(name) / "benchmarks"
+            folder.mkdir()
+            exam = ROOT / "benchmarks/round-1.json"
+            published = {"exam-4": exam, "flavectomy-exam-2": None}
+            first = latest(published, folder)
+            self.assertEqual(list(first), ["l4-laminotomy"])
+            result = first["l4-laminotomy"]
+            self.assertEqual(result["set"], "exam-4")
+            self.assertEqual(
+                result["standings"], json.loads(exam.read_text())["standings"]
+            )
+            self.assertEqual(
+                set(result), {"task", "set", "standings", "drawn", "patients"}
+            )
+
+            opened = dict(
+                task="l4-flavectomy/2",
+                drawn="2027-01-02",
+                patients=48,
+                standings=[dict(agent="touch", harm=3)],
+                key="test",
+            )
+            (folder.parent / "round.flavectomy-exam-2.json").write_text(
+                json.dumps(opened)
+            )
+            path = folder / "flavectomy-round-1.json"
+            path.write_text(json.dumps(dict(opened, key=None)))
+            self.assertEqual(latest(published, folder), first)
+            path.write_text(json.dumps(opened))
+            second = latest(published, folder)
+            self.assertEqual(second["l4-laminotomy"], result)
+            self.assertEqual(second["l4-flavectomy"]["standings"], opened["standings"])
+            self.assertIsNone(second["l4-flavectomy"]["set"])
+            (folder / "round-2.json").write_text(
+                json.dumps(dict(opened, drawn="2026-12-02"))
+            )
+            (folder / "round-3.json").write_text(json.dumps(dict(opened, standings=[])))
+            self.assertEqual(latest(published, folder), second)
+            published["flavectomy-exam-2"] = path
+            self.assertEqual(
+                latest(published, folder)["l4-flavectomy"]["set"], "flavectomy-exam-2"
+            )
 
 
 class Figure(unittest.TestCase):
@@ -154,6 +216,10 @@ class Addresses(unittest.TestCase):
                     [b["id"] for b in told["benches"]], [b.id for b in BENCHES]
                 )
                 self.assertTrue(told["rounds"]["l4-laminotomy"]["standings"])
+                self.assertEqual(
+                    told["robots"],
+                    json.loads((ROOT / "benchmarks/robots.json").read_text()),
+                )
             finally:
                 server.shutdown()
                 thread.join()

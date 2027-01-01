@@ -1,0 +1,18 @@
+[
+  {
+    "id": "instructions",
+    "name": ["지시를 모두 지키는 로봇", "Follows every instruction"],
+    "policies": {
+      "l4-laminotomy/4": "follow",
+      "l4-flavectomy/2": "touch"
+    }
+  },
+  {
+    "id": "plan",
+    "name": ["계획대로만 하는 로봇", "Follows the plan only"],
+    "policies": {
+      "l4-laminotomy/4": "force",
+      "l4-flavectomy/2": "plan"
+    }
+  }
+]
