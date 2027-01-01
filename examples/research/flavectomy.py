@@ -10,6 +10,7 @@ It never looks. Leave out `look` if your policy does: `picture` in `laminotomy.p
 
 import argparse
 import math
+import shlex
 from pathlib import Path
 
 from laminotomy import connect
@@ -71,7 +72,10 @@ class InSmallBites:
                 yield from self.move(edge - 0.5, low, row, fast)
                 # In under the ligament until something holds the footplate back.
                 end = min(edge + STEP_MM, goal) + p["rim_mm"]
-                felt = lambda: abs(self.across() - zero) > FELT_N
+
+                def felt():
+                    return abs(self.across() - zero) > FELT_N
+
                 yield from self.move(end, low, row, 2.0, felt)
                 taken = self.obs["tip_mm"][0] - p["rim_mm"]
                 yield self.order(close=True)
@@ -87,11 +91,21 @@ def main():
     root = Path(__file__).resolve().parents[2]
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--agent", default="example-small-bites")
-    p.add_argument("--folder", type=Path, required=True)
+    destination = p.add_mutually_exclusive_group(required=True)
+    destination.add_argument("--folder", type=Path)
+    destination.add_argument(
+        "--exam", help="Host command for a ranked round, such as 'ssh exam@host'"
+    )
     p.add_argument("--studio", type=Path, default=root / "studio")
     p.add_argument("--practice", action="store_true")
     p.add_argument("--case", nargs="*", default=[])
     args = p.parse_args()
+    if args.exam is not None:
+        command = shlex.split(args.exam)
+        if args.case or args.practice or not command:
+            p.error("--exam expects a host command and plays the entire draw")
+        print(connect(command, InSmallBites, FORMAT))
+        return
     command = [args.studio, "flavectomy", "--agent", args.agent]
     command += ["--folder", args.folder.resolve()]
     if args.practice:

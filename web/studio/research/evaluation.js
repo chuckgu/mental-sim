@@ -21,6 +21,7 @@ const SETS = {
   "practice-2": L("2판 연습", "Practice 2"),
   practice: L("1판 연습", "Practice 1"),
   flavectomy: L("평가", "Evaluation"),
+  "flavectomy-exam-1": L("1판 순위 시험", "Ranked round · v1"),
   "flavectomy-practice": L("연습", "Practice"),
 };
 const taskOf = (set) => (set?.startsWith("flavectomy") ? ligament : lamina);

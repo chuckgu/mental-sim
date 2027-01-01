@@ -135,6 +135,8 @@ python3 examples/research/flavectomy.py --folder .build/ligament --practice --ca
 잘라 본 모습과 로봇이 본 화면을 같이 본다. 정책을 정한 뒤 `--practice`를 빼고 이름을 붙이면
 공개 평가 환자 18명에게 돌린다.
 
+새 환자에게 같은 정책을 한 번씩만 시험하려면 [CPU 순위 시험](EXAM.md#cpu에서-황색인대-제거-시험-열기)을 연다.
+
 `./studio flavectomy --agent 이름 --folder 폴더`는 표준 입출력으로 JSON을 한 줄씩 주고받는다.
 첫 줄은 `hello`이고 계획, 카메라, 안전 지시가 들어 있다. 그 뒤로 `observe`마다 한 줄씩
 답한다.

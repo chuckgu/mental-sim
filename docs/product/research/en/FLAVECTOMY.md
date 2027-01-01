@@ -91,6 +91,8 @@ python3 examples/research/flavectomy.py --folder .build/ligament --practice --ca
 
 Open [the practice replay](http://127.0.0.1:8780/evaluation?set=flavectomy-practice). It shows the sac cut open beside the picture the policy received. Freeze the policy, then leave out `--practice` and add `--agent lab-v1` for the eighteen public evaluation patients.
 
+For one attempt per new patient, [run a ranked round on CPU](EXAM.md#rehearse-a-ligament-round-on-cpu).
+
 `./studio flavectomy --agent NAME --folder FOLDER` writes JSON lines to stdout and reads one answer per `observe` from stdin. Time stands still while you think, up to 60 s. Send logs to stderr.
 
 * `hello` carries `format` (`drillbench.flavectomy-stream/1`), the plan, the camera, the columns of the force and the three instructions.

@@ -2,7 +2,7 @@
 
 [한국어](../EXAM.md) · [Policy interface](LAMINOTOMY.md) · [Round implementation](../../../../scripts/research/laminotomy_exam.py)
 
-The public evaluation cases are visible in this repository. A ranked round draws fresh synthetic cases and gives each entrant one attempt per case. Practice first and freeze your policy before entering.
+Choose [laminotomy](LAMINOTOMY.md) or [ligament removal](FLAVECTOMY.md). The public evaluation cases are visible in this repository. A ranked round draws fresh synthetic cases and gives each entrant one attempt per case. Practice first and freeze your policy before entering.
 
 ## As an entrant
 
@@ -12,9 +12,9 @@ Get your agent name, task version, published `notice.json` and connection comman
 python3 examples/research/laminotomy.py --exam "./studio exam run .build/round --agent lab-v1"
 ```
 
-For a policy that chooses [one order at a time](ORDERS.md), use `python3 examples/research/orders.py --exam "./studio exam run .build/round --agent lab-v1 --orders"` after connecting your model. The same cases, grading and one-attempt rule apply.
+For a laminotomy policy that chooses [one order at a time](ORDERS.md), use `python3 examples/research/orders.py --exam "./studio exam run .build/round --agent lab-v1 --orders"` after connecting your model. The same cases, grading and one-attempt rule apply.
 
-For a remote round, use the connection the host gives you, for example `--exam "ssh -T exam@host"`. CUDA is required on the simulator host. Your policy can run elsewhere. Reserve stdout for the protocol.
+For a remote round, use the connection the host gives you, for example `--exam "ssh -T exam@host"`. Laminotomy requires CUDA on the simulator host. Ligament removal runs on CPU. Your policy can run elsewhere. Reserve stdout for the protocol.
 
 **Your first reply uses the attempt.** If the connection drops later, the case counts as other. Reconnect with the same name to resume at the next case. You receive observations and an end reason. The per-case verdicts are released when the host opens the round.
 
@@ -37,7 +37,24 @@ When all entrants have run, add the reference policies, open the round and check
 ./studio serve --evaluation .build/round
 ```
 
-Open [the leaderboard and replays](http://127.0.0.1:8780/evaluation). Plain `check` runs on CPU. It reconstructs the draw, checks the commitment and accounting, and recomputes ranks. With recordings it also checks verdicts. `--again` replays a selected trial on GPU. Keep the simulator, reference code and GPU model fixed during a round.
+Open [the leaderboard and replays](http://127.0.0.1:8780/evaluation). Plain `check` runs on CPU. It reconstructs the draw, checks the commitment and accounting, and recomputes ranks. With recordings it also checks verdicts. For laminotomy, `--again` replays a selected trial on GPU. Keep the simulator, reference code and GPU model fixed during a round.
+
+## Rehearse a ligament round on CPU
+
+Use a fresh folder. This [CPU round](../../../../scripts/research/flavectomy_exam.py) plays two synthetic patients. For a competition, publish the notice and restrict access before anyone connects.
+
+```sh
+./studio exam new .build/ligament-round --task l4-flavectomy/1 --patients 2
+python3 examples/research/flavectomy.py --exam "./studio exam run .build/ligament-round --agent demo"
+./studio exam compare .build/ligament-round --policy plan careful --workers 2
+./studio exam rank .build/ligament-round
+./studio exam open .build/ligament-round
+./studio exam check .build/ligament-round/round.flavectomy-exam-1.json
+```
+
+The key and optional public word select the [study ranges](../../../../scripts/research/flavectomy_study.py), sensor biases and seeds for the initial sac shapes. Each complete group of three contributes two patients with a band. The remaining patients also have bands. The host shuffles band assignments. Without `--policy`, the references are `plan`, `careful` and `pressed`. The [example policy](../../../../examples/research/flavectomy.py) sends punch commands or a report. Only laminotomy supports `--orders`.
+
+Expect `6 meetings` for three policies on two patients. The public JSON lets anyone verify the draw and recalculate verdicts and ranks from the recorded end reason, report and remaining length. Running `check` on the folder also rechecks instructions from the traces and checks each film. Add `--again x01.f-demo` for a full CPU replay. Run `./studio serve --evaluation .build/ligament-round` to [watch the round](http://127.0.0.1:8780/evaluation?set=flavectomy-exam-1).
 
 ## Interpret a rank
 

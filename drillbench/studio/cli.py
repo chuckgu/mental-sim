@@ -273,9 +273,26 @@ def run(args):
 
         lesson(args)
     elif action == "exam":
-        from scripts.research.laminotomy_exam import hold
+        from scripts.research import flavectomy_exam
 
-        hold(args)
+        # Only 'new' chooses a task. Later commands use the host's notice or
+        # the standalone public table, never a default supplied by the client.
+        task = args.task
+        if args.step != "new":
+            path = args.folder
+            if path.is_dir():
+                path = (
+                    next(path.glob("round.*.json"), path / "notice.json")
+                    if args.step == "check"
+                    else path / "notice.json"
+                )
+            task = json.loads(path.read_text())["task"]
+        if task in flavectomy_exam.EDITIONS:
+            flavectomy_exam.hold(args)
+        else:
+            from scripts.research.laminotomy_exam import hold
+
+            hold(args)
     elif action == "mill":
         from .lamina import Experiment, Lamina
         from .sweep import simulate, archive
@@ -696,7 +713,9 @@ def parser():
         "--patients", type=int, default=100, help="Size of the training draw"
     )
     cmd.add_argument("--timeout", type=float, default=60.0)
-    cmd = sub("exam", "Hold a ranked round of laminotomy on patients nobody has seen")
+    from scripts.research.flavectomy_exam import EDITIONS
+
+    cmd = sub("exam", "Hold a ranked round on patients nobody has seen")
     cmd.add_argument(
         "step",
         choices=("new", "mix", "run", "compare", "rank", "open", "check"),
@@ -705,7 +724,7 @@ def parser():
         " check verifies an opened round",
     )
     cmd.add_argument("folder", type=Path, help="Of the round, or a published table")
-    cmd.add_argument("--task", choices=versions, default=versions[1])
+    cmd.add_argument("--task", choices=[*versions, *EDITIONS], default=versions[1])
     cmd.add_argument("--patients", type=int, default=18)
     cmd.add_argument(
         "--word-from", default="", help="new: a public value that nobody knows yet"

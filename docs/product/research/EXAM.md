@@ -16,7 +16,7 @@
 |4|출제자|`./studio exam open .build/round`|열쇠, 환자, 환자마다의 판정|
 |5|누구나|`./studio exam check .build/round`|모두 맞는지|
 
-`new`에 `--task l4-laminotomy/2`로 판을, `--patients 18`로 환자 수를 고른다. 화면에
+후궁 시험은 `new`에 `--task l4-laminotomy/2`로 판을, `--patients 18`로 환자 수를 고른다. 화면에
 나온 내용(`notice.json`)을 공개하고 `key.txt`는 혼자 갖는다. `compare`는 그 판에서 지시를
 모두 지키는 정책과 힘만 보는 정책을 돌린다. 1판과 2판에서는 시작하지 않고 넘기는 정책도
 돌린다. `--policy`로 다른 기준 정책을 고른다. 2번과 3번은 CUDA GPU를 쓰고, 도중의
@@ -24,6 +24,23 @@
 
 연 시험은 `./studio serve --evaluation .build/round`로 본다. 리더보드에 순위가 나오고,
 환자마다 두 정책을 나란히 재생할 수 있다.
+
+## CPU에서 황색인대 제거 시험 열기
+
+[황색인대 제거](FLAVECTOMY.md)는 [추첨부터 명령 재현까지](../../../scripts/research/flavectomy_exam.py) 모두 CPU에서 돈다. 아래는 환자 두 명으로 진행하는 로컬 연습이다. 공식 순위는 따로 연다.
+
+```sh
+./studio exam new .build/ligament-round --task l4-flavectomy/1 --patients 2
+python3 examples/research/flavectomy.py --exam "./studio exam run .build/ligament-round --agent demo"
+./studio exam compare .build/ligament-round --policy plan careful --workers 2
+./studio exam rank .build/ligament-round
+./studio exam open .build/ligament-round
+./studio exam check .build/ligament-round/round.flavectomy-exam-1.json
+```
+
+열쇠와 공개 값이 [공개 연구](../../../scripts/research/flavectomy_study.py)와 같은 범위에서 환자, 힘 센서 영점, 경막낭의 처음 모양을 정하는 씨앗을 뽑는다. 세 명 중 두 명에게 띠가 있고, 세 명씩 나눈 뒤 남는 환자에게도 띠가 있다. 띠 없는 환자의 차례는 섞는다. `--policy`를 빼면 `plan`, `careful`, `pressed`를 비교한다. 외부 정책은 매번 펀치 명령이나 보고를 보낸다. `--orders`는 후궁 시험에서만 쓴다.
+
+이 예제에서는 환자 두 명을 세 정책이 만나 `6 meetings`가 나온다. 공개 JSON으로 열쇠와 추첨을 확인하고 기록된 종료 이유·보고·남은 길이로 판정과 순위를 다시 계산한다. 기록 폴더로 `check`를 실행하면 시계열에서 지시 위반도 다시 세고 영상 지문도 대조한다. `--again x01.f-demo`를 붙이면 해당 환자의 명령을 다시 실행한다. 재생은 `./studio serve --evaluation .build/ligament-round`로 서버를 띄워 [인대 순위 시험](http://127.0.0.1:8780/evaluation?set=flavectomy-exam-1)을 연다.
 
 ## 참가하기
 
@@ -46,7 +63,7 @@ python3 examples/research/laminotomy.py --exam "ssh -T exam@host"
 command="/srv/drillbench/studio exam run /srv/round --agent lab-v1",restrict ssh-ed25519 AAAA… lab
 ```
 
-결정마다 화면 한 장, 약 190 kB가 온다. `careful`은 2판의 환자 한 명에 260~610번
+후궁 과제에서는 결정마다 화면 한 장, 약 190 kB가 온다. `careful`은 2판의 환자 한 명에 260~610번
 결정했으므로 50~120 MB다. 답을 기다리는 동안 시뮬레이션은 멈춰 있어, 연결이 느려도
 결과는 같다.
 
@@ -58,7 +75,7 @@ command="/srv/drillbench/studio exam run /srv/round --agent lab-v1",restrict ssh
   시험을 연 뒤에 나온다.
 
 - AI 모델처럼 0.1초마다 답할 수 없는 참가자는 `exam run`에 `--orders`를 붙인다. [다음에 할
-  일만 지시하면](ORDERS.md) 로봇의 손이 움직인다. 네 판 모두에서 된다.
+  일만 지시하면](ORDERS.md) 로봇의 손이 움직인다. 후궁 네 판 모두에서 된다.
 
 ## 순위
 
@@ -146,7 +163,7 @@ command="/srv/drillbench/studio exam run /srv/round --agent lab-v1",restrict ssh
 
 ## 환자를 뽑는 법
 
-숨은 값의 범위는 공개 평가와 같고, 평가가 고른 몇 단계 사이의 값까지 쓴다.
+이 표는 후궁 시험의 조건이다. 숨은 값의 범위는 공개 평가와 같고, 평가가 고른 몇 단계 사이의 값까지 쓴다.
 
 |숨은 값|범위|판|
 |---|---|---|
@@ -174,7 +191,7 @@ command="/srv/drillbench/studio exam run /srv/round --agent lab-v1",restrict ssh
 - 기록 폴더가 있으면, 정책이 한 행동에서 같은 판정이 나온다.
 - 판정에서 같은 순위가 나온다.
 
-`--again x03.2-lab-v1`을 붙이면 그 기록의 지령을 GPU로 다시 계산해 신호와 힘, 판정이
+후궁 시험에서 `--again x03.2-lab-v1`을 붙이면 그 기록의 지령을 GPU로 다시 계산해 신호와 힘, 판정이
 비트까지 같은지 본다. 시험 도중에 시뮬레이터나 기준 정책의 코드, GPU 기종이 바뀌면
 시험을 더 진행하지 않는다. 이들의 지문도 1번에서 함께 공개된다.
 

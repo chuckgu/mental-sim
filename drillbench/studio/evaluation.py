@@ -39,6 +39,7 @@ SETS = {
     "practice-2": None,
     "practice": None,
     "flavectomy": BASE / "benchmarks/flavectomy.json",
+    "flavectomy-exam-1": None,
     "flavectomy-practice": None,
 }
 NAME = re.compile(r"[a-z0-9][a-z0-9._-]{0,39}")

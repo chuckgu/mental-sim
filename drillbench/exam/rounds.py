@@ -29,6 +29,8 @@ class Task:
     patients: Callable[[int, str], Iterable[tuple[str, object]]]
     episode: Callable[[dict], dict]
     summarise: Callable[[list[dict], dict], dict]
+    # A released task can have its own byte representation and checksum.
+    read: Callable[[Path, str, str, dict], dict | None] = records.read
 
 
 def seal(notice, key):
@@ -153,7 +155,7 @@ class Round:
         lines, lost = [], {}
         for agent in self.agents():
             for label, case in self.cases.items():
-                r = records.read(self.folder, label, agent, self.notice["profile"])
+                r = self.rules.read(self.folder, label, agent, self.notice["profile"])
                 if r is None:
                     if self.mark(label, agent).exists():
                         lost.setdefault(agent, []).append(label)
@@ -214,7 +216,7 @@ class Round:
         if folder:
             for x in body["episodes"]:
                 name = f"{x['case']}-{x['policy']}"
-                r = records.read(folder, x["case"], x["policy"], body["profile"])
+                r = rules.read(folder, x["case"], x["policy"], body["profile"])
                 if r is None or r["hidden"] != body["cases"][x["case"]]:
                     raise ValueError(f"{name} is missing or is another patient")
                 if json.loads(json.dumps(rules.episode(r))) != x:

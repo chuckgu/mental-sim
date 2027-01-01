@@ -66,10 +66,12 @@ def answer(line, expected):
         raise ValueError(f"Invalid policy reply for id {expected}: {fault}") from None
 
 
-def session(cases, keep, *, fd, output, timeout=60.0, make=Flavectomy):
+def session(cases, keep, *, fd, output, timeout=60.0, make=Flavectomy, on_first=None):
     """Play labelled hidden cases with one policy on the other end of the pipe.
 
     `keep(label, case, body, film, waits)` stores a finished one.
+    In a ranked round, charge an attempt on the first parsed reply, including
+    a direct report, even if the participant disconnects before the terminal line.
     """
     cases = list(cases)
     reader, sent, seq = Reader(fd, timeout), sha256(), 0
@@ -106,6 +108,8 @@ def session(cases, keep, *, fd, output, timeout=60.0, make=Flavectomy):
             asked = perf_counter()
             reply, look = answer(reader.line(), seq)
             waits.append(perf_counter() - asked)
+            if len(waits) == 1 and on_first is not None:
+                on_first(label)
             if isinstance(reply, Report):
                 report = reply
             else:
