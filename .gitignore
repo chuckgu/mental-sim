@@ -30,6 +30,7 @@
 !/assets/v10/
 !/assets/studio/
 !/assets/body/
+!/assets/face/
 /assets/v3/*
 !/assets/v3/ur5e/
 /assets/v9/*
@@ -81,6 +82,7 @@
 !/drillbench/**/
 !/drillbench/exam/*.py
 !/drillbench/registration/*.py
+!/drillbench/face/*.py
 !/drillbench/studio/*.py
 !/drillbench/studio/rf_stencil.cpp
 !/drillbench/studio/wet_cells.cpp
@@ -160,6 +162,7 @@ __pycache__/
 *.safetensors
 *.npy
 *.npz
+!/assets/face/*.npz
 *.nii*
 *.dcm
 *.mp4

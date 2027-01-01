@@ -50,6 +50,7 @@ class EnglishGuide(unittest.TestCase):
             ("TILT", "TILT"),
             ("REGISTRATION", "REGISTRATION"),
             ("INSTRUCTIONS", "INSTRUCTIONS"),
+            ("FACE_MODEL", "FACE_MODEL"),
         ):
             with self.subTest(name=name):
                 self.assertIn(f"(docs/product/research/en/{name}.md)", readme)

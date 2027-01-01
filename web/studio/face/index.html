@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Mental Sim · Face</title>
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <script src="/theme.js"></script>
+    <link rel="preload" href="/pretendard.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/research.css" />
+    <link rel="stylesheet" href="/face.css" />
+    <script defer src="/three.min.js"></script>
+    <script type="module" src="/face.js"></script>
+  </head>
+  <body class="facePage">
+    <div id="top"></div>
+    <main>
+      <section id="choose" aria-busy="true"></section>
+      <section id="stage">
+        <canvas id="face" tabindex="0"></canvas>
+        <small class="hint"></small>
+        <small class="credit">BodyParts3D © DBCLS · CC BY 4.0 · MakeHuman CC0</small>
+      </section>
+      <section id="under"></section>
+    </main>
+    <div id="problem" role="alert" hidden></div>
+    <noscript>Mental Sim requires JavaScript.</noscript>
+  </body>
+</html>

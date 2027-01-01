@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 from collections import OrderedDict
-from dataclasses import asdict
 import fcntl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -26,7 +25,6 @@ from ..atlas.env import ACTIONS, MAX_STEPS
 from ..atlas.publish import encode, export_case
 from ..atlas.section import section
 from ..atlas.serve import jpeg
-from ..benches import BENCHES
 from ..navigation import CASES, DEVELOPMENT
 from .cases import case_ids, describe, is_local
 from ..spine.arm import TCP
@@ -42,11 +40,13 @@ from .observations import sensor
 from .section import fields, targets, attenuation
 from .checks import Checks
 from .evaluation import Evaluation
+from .home_scores import overview
 from .fixtures import ready_cases
 
 CACHE = BASE / ".build/studio/meshes"
 WEB = BASE / "web/studio"
 HOME = WEB / "home"
+FACE = WEB / "face"
 APP = WEB / "research"
 STATIC = {
     "/": (HOME / "index.html", "text/html"),
@@ -54,6 +54,11 @@ STATIC = {
     "/home.js": (HOME / "home.js", "text/javascript"),
     "/body.js": (HOME / "body.js", "text/javascript"),
     "/body.bin": (BASE / "assets/body/body.bin", "application/octet-stream"),
+    "/face": (FACE / "index.html", "text/html"),
+    "/face.css": (FACE / "face.css", "text/css"),
+    "/face.js": (FACE / "face.js", "text/javascript"),
+    "/view3d.js": (FACE / "view.js", "text/javascript"),
+    "/face.bin": (BASE / "assets/face/face.bin", "application/octet-stream"),
     "/spine": (APP / "index.html", "text/html"),
     "/classic": (WEB / "index.html", "text/html"),
     "/style.css": (WEB / "style.css", "text/css"),
@@ -344,8 +349,7 @@ class Service:
                     self.worker.start()
                 return item
         if op == "benches":
-            listed = [asdict(bench) for bench in BENCHES]
-            return dict(benches=listed, rounds=self.evaluation.rounds())
+            return overview(self.evaluation.published)
         if op == "evaluation-sets":
             return dict(sets=self.evaluation.sets())
         if op == "evaluation":

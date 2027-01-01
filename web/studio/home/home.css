@@ -15,7 +15,7 @@
 #benches {
   background: var(--panel);
   border-right: 1px solid var(--edge);
-  padding: clamp(28px, 5vh, 56px) clamp(24px, 2.6vw, 44px) 24px;
+  padding: clamp(24px, 4vh, 46px) clamp(24px, 2.6vw, 44px) 24px;
   overflow: auto;
   display: flex;
   flex-direction: column;
@@ -26,7 +26,7 @@
   font-weight: var(--title-weight);
 }
 #benches .lead {
-  margin: 12px 0 clamp(24px, 4vh, 40px);
+  margin: 12px 0 clamp(16px, 2.75vh, 28px);
   max-width: 34em;
   font-size: 15px;
 }
@@ -101,38 +101,128 @@
   color: var(--muted);
   font-weight: 550;
 }
-.round {
-  margin-top: 12px;
-  padding: 12px 14px 11px;
-  background: var(--sub);
-}
-.round p {
-  margin: 0 !important;
-  font-size: 12px !important;
-}
-.round ol {
-  list-style: none;
-  margin: 7px 0 9px;
+.unspoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-.round ol li {
-  display: grid;
-  grid-template-columns: 18px 1fr auto;
-  gap: 4px;
-  font-size: 13px;
-  line-height: 1.85;
-}
-.round ol span {
-  color: var(--quiet);
-}
-.round ol b {
-  font-weight: 500;
-}
-.round ol strong {
+.picker {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 14px;
   font-weight: 600;
 }
-.round a {
+.picker label {
+  flex: none;
+}
+.picker select {
+  min-width: 0;
+  flex: 1;
+  padding-inline: 10px 5px;
+  font-size: 14px;
+  height: 38px;
+  font-weight: 500;
+}
+#pairing {
+  margin: 8px 0 20px;
+  color: var(--muted);
   font-size: 12.5px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.round {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 10px 13px 11px;
+  background: var(--sub);
+  color: var(--text);
+  text-decoration: none;
+}
+.round:hover,
+.round:focus-visible {
+  background: var(--tint);
+}
+.roundHead,
+.measures,
+.summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+.roundHead {
+  color: var(--muted);
+  font-size: 12px;
+}
+.roundHead code {
+  color: var(--text);
+  font-family: var(--code);
+  font-size: 0.95em;
+}
+.rankLink {
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 550;
+  gap: 3px;
+}
+.summary {
+  justify-content: flex-start;
+  font-size: 13px;
+  gap: 2px 16px;
+}
+.summary strong {
+  margin-left: auto;
+  font-weight: 650;
+}
+.injury,
+.points {
+  font-weight: 500;
+  font-size: 13px;
+}
+.injury strong,
+.points b {
+  font-weight: 600;
+  color: var(--text);
+  margin-left: 3px;
+}
+.injury strong {
+  font-size: 21px;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+.injury.flagged strong {
+  color: var(--red);
+}
+.points,
+.outcomes,
+.pending {
+  color: var(--muted);
+}
+.points b {
+  font-size: 16px;
+}
+.outcomes,
+.pending {
+  font-size: 12.5px;
+}
+#benches .outcomes {
+  margin-top: -3px;
+}
+#benches div > .pending {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 3px 9px;
+  background: var(--sub);
+  font-weight: 500;
 }
 #benches footer {
   margin-top: auto;
@@ -199,11 +289,54 @@
   font-size: 15px;
   font-weight: 600;
 }
-#labels span {
+#labels [data-region] a {
+  display: grid;
+  text-decoration: none;
+  color: inherit;
+  width: fit-content;
+}
+#labels [data-region] > span:not(.spots),
+#labels a > span {
   font-size: 12.5px;
 }
-#labels a.on b {
+#labels .on a b {
   color: var(--text);
+}
+#labels .on a:hover b {
+  color: var(--accent);
+}
+.spots {
+  display: none;
+}
+.withScores .spots:not(:empty) {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+  width: 248px;
+  text-shadow: none;
+}
+.siteResult {
+  display: grid;
+  gap: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--edge);
+}
+.siteResult .spotTitle {
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 550;
+}
+.siteResult .measures {
+  column-gap: 6px;
+}
+.siteResult .injury {
+  color: var(--soft);
+}
+.siteResult .points b {
+  font-size: 15px;
+}
+.siteResult .injury strong {
+  font-size: 18px;
 }
 .credit,
 .hint {
@@ -243,5 +376,44 @@
   #benches {
     border-right: 0;
     padding: 26px 20px;
+  }
+}
+
+@media (max-width: 580px) {
+  .credit,
+  .hint {
+    bottom: 5px;
+  }
+  #stage {
+    height: 43svh;
+    min-height: 320px;
+  }
+  #benches {
+    padding: 20px;
+  }
+  #benches .lead {
+    margin-block: 8px 16px;
+    font-size: 14px;
+  }
+  #benches article {
+    padding-block: 15px;
+  }
+  .picker {
+    gap: 12px;
+  }
+  #pairing {
+    margin-bottom: 14px;
+  }
+}
+@media (max-width: 380px) {
+  .picker {
+    display: grid;
+    gap: 4px;
+  }
+  .summary {
+    column-gap: 8px;
+  }
+  #benches article > .row small {
+    max-width: 100px;
   }
 }

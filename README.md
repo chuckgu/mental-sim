@@ -10,7 +10,7 @@
 |---|---|---|
 |Spine, DrillBench Studio|[Open the lamina](docs/product/research/en/LAMINOTOMY.md)|ready for your policy|
 ||[Take the ligament off](docs/product/research/en/FLAVECTOMY.md)|ready for your policy|
-|Facial skin||planned|
+|Face|Laser on facial vessels|in preparation. You can already look at [the layers, muscles, vessels and nerves beneath the skin](docs/product/research/en/FACE_MODEL.md)|
 
 On the **spine bench** a policy sees through the endoscope, feels the forces of the arm and commands the burr, the suction tube and the water. Bone goes where the burr meets it. Powder and blood cloud the view.
 
