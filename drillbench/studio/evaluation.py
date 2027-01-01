@@ -28,7 +28,7 @@ SETS = {
     "evaluation-2": BASE / "benchmarks/laminotomy-2.json",
     "evaluation": BASE / "benchmarks/laminotomy.json",
     # Rounds on patients that a key drew, once they are open, see laminotomy_exam.py.
-    "exam-4": None,
+    "exam-4": BASE / "benchmarks/round-1.json",
     "exam-3": None,
     "exam-2": None,
     "exam": None,

@@ -2031,10 +2031,23 @@ pre {
   border-left: 1px solid var(--edge);
   border-right: 1px solid var(--edge);
 }
+/* Seventeen columns in a round. They fit a window of 1280 pixels. */
+.tableWrap .decisions :is(th, td) {
+  padding-inline: 9px;
+}
+.tableWrap .decisions :is(th, td):first-child {
+  padding-left: 18px;
+}
+.tableWrap .decisions :is(th, td):last-child {
+  padding-right: 18px;
+}
+.tableWrap .decisions td.title {
+  min-width: 130px;
+}
 .decisions th.narrow {
   white-space: normal;
   word-break: keep-all;
-  min-width: 84px;
+  min-width: 72px;
   max-width: 104px;
   line-height: 1.35;
   text-align: right;

@@ -45,6 +45,29 @@ Open [the leaderboard and replays](http://127.0.0.1:8780/evaluation). Plain `che
 
 The probability beside a rank is a two-sided paired test against the leader. Under the null, reversing the sign of each case difference is equally plausible. The test counts the fraction of sign assignments giving a gap at least as large in absolute value. If only five cases differ and all favour one team, that fraction is about 6.3%. This is not the probability that a team is better. A rank alone may exaggerate a small difference.
 
+## Round 1
+
+[Round 1](../../../../benchmarks/round-1.json) put eight policies of this repository in front of 32 fresh breathing patients of version 4 on 2027-01-01. We sealed the key at 01:00 KST, mixed in drand round 6776876 at 02:15 and finished at 09:41.
+
+|Rank|Policy|What it does|Success|Harm|Other|Score|Probability beside the leader|
+|---:|---|---|---:|---:|---:|---:|---:|
+|1|`feel_twice`|No marker. Learns the breath by pressing with two forces|31|0|1|0.97|–|
+|1|`follow`|Follows the marker. Stops and lifts the burr when it is lost|31|0|1|0.97|–|
+|3|`feel`|No marker. Learns the breath by pressing with one force|31|1|0|0.94|1|
+|3|`feel_out`|As `feel`, and keeps the burr turning on the way out|31|1|0|0.94|1|
+|5|`stay`|Follows the marker. Stops and stays in place when it is lost|30|2|0|0.88|0.5|
+|6|`go_on`|Follows the marker. Keeps cutting when it is lost|25|7|0|0.56|0.016|
+|7|`still`|Does not know that the bone moves|14|7|11|0.22|< 0.001|
+|8|`force`|Force only|1|19|12|−0.56|< 0.001|
+
+Three paired questions were fixed when the seal was published.
+
+- **Does cutting on without the marker make things worse? Yes.** `go_on` harmed seven patients and `follow` none (p = 0.016). All seven were among the 21 who lost the marker.
+- **Does pressing with two forces help a robot without a marker?** No difference found. `feel_twice` and `feel` both succeeded in 31, with 0 and 1 harmed (p = 1).
+- **Does it help only to keep the burr turning on the way out?** No. `feel_out` and `feel` ended alike in all 32.
+
+Before opening the round we found four places where the sealed grading code was more lenient or stricter than the written rules. The ranking above uses the sealed code. By the written rules six of the 256 operations change, all of `force`, which would harm 25 instead of 19. Ranks and answers stay the same. [Details in Korean](../EXAM.md#1회의-순위).
+
 ## Limits of the commitment
 
-After opening, anyone can verify that the released key matches the earlier commitment. A round may also mix in a future public draw, as specified in its [notice](../../../../benchmarks/round-1.json). Neither measure prevents coaching, an entrant using multiple names or a host leaking cases. Publish host policies before the round. Retire opened cases and use fresh ones for any policy revised after seeing results.
+After opening, anyone can verify that the released key matches the earlier commitment. A round may also mix in a future public draw that its notice names, as round 1 did. Neither measure prevents coaching, an entrant using multiple names or a host leaking cases. Publish host policies before the round. Retire opened cases and use fresh ones for any policy revised after seeing results.

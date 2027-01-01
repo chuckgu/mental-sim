@@ -308,6 +308,7 @@ class Shipped(unittest.TestCase):
             pairs = {  # The page opens with the first.
                 None: {("c13.4", "follow"): good, ("c13.4", "still"): bad},
                 "evaluation-2": {("c13.2", "careful"): good, ("c13.2", "force"): bad},
+                "exam-4": {("x08.4", "follow"): good, ("x08.4", "go_on"): bad},
             }
             for kind, pair in pairs.items():
                 lines = [x for x in e.board(kind)["episodes"] if x["here"]]

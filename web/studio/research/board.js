@@ -42,9 +42,9 @@ const prepare = () =>
   );
 function chips(live, round) {
   const names = {
+    ...(round && { [ROUND]: L("순위 시험", "Ranked round") + " · " + round.patients }),
     [CLOSED]:
       L("후궁 열고 판단하기", "Open and decide") + (live ? " · " + Object.keys(live.cases).length : ""),
-    ...(round && { [ROUND]: L("순위 시험", "Ranked round") + " · " + round.patients }),
     quick: L("빠른 검증 · 4회", "Quick · 4"),
     stress: L("변동 조건 · 24회", "Stress · 24"),
     precision: L("정밀 검증 · 24회", "Precision · 24"),
@@ -62,7 +62,7 @@ export async function board(s, wanted = local.read("track")) {
   const read = (set) => (set ? api("evaluation", { set }) : null);
   const [live, round] = await Promise.all([read(newest("evaluation")), read(newest(ROUND))]);
   if (s.mode !== "board") return;
-  const ready = [...(live ? [CLOSED] : []), ...(round ? [ROUND] : []), ...world.tracks];
+  const ready = [...(round ? [ROUND] : []), ...(live ? [CLOSED] : []), ...world.tracks];
   if (!ready.length) {
     root.innerHTML = `<div class="pageHead"><h1>${L("리더보드", "Leaderboard")}</h1></div><section class="panel empty"><h2>${L("공개 평가 조건 준비", "Prepare a public track")}</h2><pre>./studio prepare --track quick</pre><p>${prepare()}</p></section>`;
     return;

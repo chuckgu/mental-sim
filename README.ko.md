@@ -86,6 +86,8 @@ python3 examples/research/laminotomy.py --exam "./studio exam run .build/round -
 ./studio exam open .build/round
 ```
 
+2027년 1월 1일의 [첫 순위 시험](docs/product/research/EXAM.md#1회의-순위)에서는 이 저장소의 정책 여덟이 숨 쉬는 새 환자 32명을 만났습니다. 표지를 잃었을 때 멈춘 `follow`는 31명을 성공하고 아무도 해치지 않았지만, 계속 깎은 `go_on`은 일곱 명을 다치게 했습니다(p = 0.016).
+
 [순위 시험을 여는 법, 다른 컴퓨터에서 참가하는 법](docs/product/research/EXAM.md)
 
 ### AI 모델이 로봇에게 지시하기

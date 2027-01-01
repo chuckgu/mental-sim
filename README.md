@@ -86,6 +86,8 @@ python3 examples/research/laminotomy.py --exam "./studio exam run .build/round -
 ./studio exam open .build/round
 ```
 
+In the [first round](docs/product/research/en/EXAM.md#round-1) on 1 January 2027, eight policies of this repository met 32 new patients who breathe. `follow`, which stops when the marker is lost, succeeded in 31 and harmed nobody. `go_on`, which keeps cutting, harmed seven (p = 0.016).
+
 [Holding a round, also for teams on other computers](docs/product/research/en/EXAM.md)
 
 ### Let an AI model give the orders
