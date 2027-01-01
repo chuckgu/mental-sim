@@ -63,16 +63,37 @@ function pulses(head) {
   const rows = head.trace.filter((row) => row.shot && row.given_j_cm2 != null);
   if (rows.length !== head.shots.length) throw new Error("Shot count differs from the trace");
   return head.shots.map((record, n) => {
-    const { shot, at_mm, wet } = rows[n];
-    return { ...record, n, at: at_mm, wet, ...shot };
+    const { shot, at_mm, wet, cooled } = rows[n];
+    // A requested second spray does not mean the canister delivered it.
+    const after = (record.cooled ?? cooled) ? (record.after_ms ?? shot.after_ms) : 0;
+    return {
+      ...shot,
+      ...record,
+      n,
+      at: at_mm,
+      wet,
+      after_ms: after || 0,
+      after_start_ms: record.after_start_ms ?? 150,
+    };
   });
 }
 
 // Same wet area and surface film lifetime as Spray.width and Cheek._fire.
-function frost(pulse, ms) {
-  if (!pulse?.wet || ms >= 200 - pulse.delay_ms - 1e-6) return 0;
-  const t = clamp(ms + pulse.delay_ms + pulse.spray_ms, 0, pulse.spray_ms);
-  return t < 1e-6 ? 0 : 11.5 * Math.sqrt(Math.min(t / 70, 1));
+function frost(elapsed, duration) {
+  if (!duration || elapsed < 1e-6 || elapsed >= duration + 200 - 1e-6) return 0;
+  return 11.5 * Math.sqrt(Math.min(elapsed, duration, 70) / 70);
+}
+
+function spray(u, shot, ms) {
+  const first = shot?.wet ? shot.spray_ms : 0;
+  const second = shot?.after_ms ?? 0;
+  const t = ms + first + (shot?.delay_ms ?? 0),
+    t2 = ms - (shot?.after_start_ms ?? 0);
+  const a = frost(t, first),
+    b = frost(t2, second);
+  // A fresh deposit covers part of an earlier film without removing its rim.
+  u.wet.value = Math.max(a, b);
+  u.spreading.value = b && t2 < second ? b : t < first ? a : 0;
 }
 
 function field(T, data, width, height, linear = true) {
@@ -208,7 +229,7 @@ const faceFragment =
   varying vec3 p;
   varying float face;
   uniform sampler2D photo, detail, slice, burns;
-  uniform float wide, depth, epi, fat, wet, radius, light, marked, measured, white, limit, stepC;
+  uniform float wide, depth, epi, fat, wet, spreading, radius, light, marked, measured, white, limit, stepC;
   uniform vec2 spot, scale, pixel, hand;
   uniform vec3 frames, zone;
 
@@ -223,6 +244,7 @@ const faceFragment =
       float crystal=texture2D(detail,vec2(uv.y,uv.x*.46)).g;
       skin=mix(skin,vec3(.67,.91,1.)+(grain+crystal-.52)*.45,
                .36+.28*smoothstep(wet-.75,wet,r));
+      if(r<spreading) skin=mix(skin,vec3(.86,.97,1.),.15+.5*smoothstep(spreading-.45,spreading,r));
     }
     if(marked>.5) {
       float edge=abs(r-radius),aa=max(.009,fwidth(r));
@@ -446,6 +468,7 @@ function uniformSet(T, film) {
     radius: h.beam_mm / 2,
     light: 0,
     wet: 0,
+    spreading: 0,
     marked: 0,
     cut: 0,
     measured: 0,
@@ -505,15 +528,47 @@ function putWalls(state, { head: h, arrays: a }, scene, shot, ms) {
 
 /** Animation time is deliberately not uniform. Give the 6–40 ms pulse a
  * full third of the replay. Time coordinates inside the film never change. */
-function elapsed(shot, f, to) {
+function elapsed(shot, f, end) {
   const before = Math.max(120, shot.spray_ms + shot.delay_ms);
   if (f < 0.25) return (4 * f - 1) * before;
-  // A photograph and a verdict may both come much later than this tick.
-  // Finish on the player's clock, even when it lands inside the pulse.
-  const end = clamp((to - shot.lit_s) * 1000, 0, 100);
-  if (end <= shot.pulse_ms) return (end * (f - 0.25)) / 0.75;
   if (f < 0.58) return (shot.pulse_ms * (f - 0.25)) / 0.33;
-  return shot.pulse_ms + ((end - shot.pulse_ms) * (f - 0.58)) / 0.42;
+  return shot.pulse_ms + ((Math.min(end, 100) - shot.pulse_ms) * (f - 0.58)) / 0.42;
+}
+
+// Both the light and the second spray can straddle a 100 ms tick. Replay
+// only the part crossed by this update. Never reveal a later photo or burn.
+function clips(shots, from, to, reduced) {
+  const result = [];
+  for (const shot of shots) {
+    const a = (from - shot.lit_s) * 1000,
+      b = (to - shot.lit_s) * 1000;
+    if (b < -1e-6 || a > shot.after_start_ms + shot.after_ms) continue;
+    if (reduced) {
+      if (a < -1e-6) result.push({ shot, duration: 440, at: (f) => elapsed(shot, f, b) });
+      continue;
+    }
+    function portion(phase, duration, at) {
+      const start = phase(a),
+        span = phase(b) - start;
+      if (span > 1e-6)
+        result.push({ shot, duration: duration * span, at: (f) => at(start + f * span) });
+    }
+    portion(
+      (ms) =>
+        ms < -1e-6 ? 0 : ms > shot.pulse_ms + 1e-6 ? 1 : 0.25 + 0.33 * clamp(ms / shot.pulse_ms),
+      shot.after_ms ? 2000 : 2500,
+      (f) => elapsed(shot, f, b),
+    );
+    if (shot.after_ms) {
+      const start = shot.after_start_ms;
+      portion(
+        (ms) => clamp((ms - start) / shot.after_ms),
+        500,
+        (f) => start + shot.after_ms * f,
+      );
+    }
+  }
+  return result;
 }
 
 // Only quote a temperature where both the material and the two adjacent
@@ -691,32 +746,31 @@ class Skin {
     this.k = k;
     this.stop();
     if (how.playing && to > from) {
-      const crossed = this.shots.filter((s) => s.lit_s > from + 1e-8 && s.lit_s <= to + 1e-8);
+      const crossed = clips(this.shots, from, to, this.motion.matches);
       if (crossed.length) return this.slow(crossed, to, how.rate > 0 ? how.rate : 1, place);
     }
     this.at(to, place);
   }
 
-  slow(shots, to, rate, place) {
+  slow(parts, to, rate, place) {
     return new Promise((done) => {
       this.pending = done;
       const reduced = this.motion.matches;
-      const duration = (reduced ? 440 : 2500) / rate;
       let start = null,
         i = 0;
       const draw = (now) => {
         start ??= now;
-        const f = clamp((now - start) / duration),
-          shot = shots[i];
-        if (!reduced || f === 0) this.frame(shot, elapsed(shot, f, to));
+        const { shot, at, duration } = parts[i];
+        const f = clamp(((now - start) * rate) / duration);
+        if (!reduced || f === 0) this.frame(shot, at(f));
         if (f === 1) {
-          if (++i === shots.length) {
+          if (++i === parts.length) {
             this.pending = null;
             this.at(to, place);
             done();
             return;
           }
-          if (reduced) this.frame(shot, elapsed(shot, 1, to));
+          if (reduced) this.frame(shot, at(1));
           start = null;
         }
         this.request = requestAnimationFrame(draw);
@@ -762,7 +816,7 @@ class Skin {
       u.frames.value.set(i / shot.ms.length, j / shot.ms.length, a);
     }
     u.measured.value = !shot ? 0 : ms >= -1e-6 ? 2 : 1;
-    u.wet.value = frost(shot, ms);
+    spray(u, shot, ms);
     u.light.value = shot && ms >= -1e-6 && ms < shot.pulse_ms - 1e-6 ? 1 : 0;
     u.spot.value.set(...(shot?.at ?? [0, 0]));
     u.hand.value.set(place?.x ?? -100, place?.y ?? -100);

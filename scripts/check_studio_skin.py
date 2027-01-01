@@ -218,6 +218,53 @@ def check(page):
     assert js("view.stateIndex===0 && view.sceneIndex===0")
     js("view.show(14,null,{playing:true})")
     assert js("view.stateIndex===1 && view.sceneIndex===1")
+    # For a pulse exactly on a tick, don't spend the entire replay on
+    # the first sample and skip the light when the clock advances.
+    assert js("""async () => {
+      view.show(9);
+      const seen = [], draw = view.frame;
+      view.frame=function (s,ms,...args) {
+        seen.push(ms);
+        draw.call(this,s,ms,...args);
+      };
+      await view.show(10,null,{playing:true,rate:3});
+      const last = Math.max(...seen);
+      await view.show(11,null,{playing:true,rate:3});
+      view.frame=draw;
+      return last===0 && seen.some(ms=>ms>0 && ms<20);
+    }""")
+    # A requested spray may never arrive. Exercise both the command trace
+    # and the per-shot film header, including a later recorded start.
+    assert js("""async () => {
+      const head = structuredClone(film.head);
+      const row = head.trace.at(-1), shot = head.shots[0];
+      const wet = ms => {
+        view.show(10 + ms/100);
+        return view.u.wet.value;
+      };
+      row.shot.after_ms = 100;
+      row.cooled = false;
+      view.load({...film,head});
+      if (wet(200) !== 0) return false;
+      shot.after_ms = 35;
+      shot.cooled = true;
+      view.load({...film,head});
+      // At 170 ms the first film still covers the smaller second spray.
+      if (wet(170) !== 11.5 || Math.abs(wet(200) - 11.5/Math.sqrt(2)) > 1e-6) return false;
+      if (wet(384) <= 0 || wet(385) !== 0) return false;
+      row.wet = false;
+      view.load({...film,head});
+      if (wet(150) !== 0 || Math.abs(wet(167.5)-5.75)>1e-6) return false;
+      shot.after_start_ms = 170;
+      view.load({...film,head});
+      if (wet(169) !== 0 || wet(171) <= 0) return false;
+      view.show(11);
+      const job = view.show(13,null,{playing:true,rate:2});
+      await job;
+      return job instanceof Promise && view.u.wet.value>0 && !view.beam.visible
+          && view.sceneIndex===0 && view.stateIndex===0;
+    }""")
+    js("view.load(film)")
     page.emulate_media(reduced_motion="reduce")
     assert js("""async () => {
         view.show(0);
