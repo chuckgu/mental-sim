@@ -15,6 +15,7 @@ take describe a synthetic bench specimen. They are not clinical recommendations.
 
 from dataclasses import asdict, dataclass, field
 from functools import partial
+from hashlib import sha256
 import math
 from typing import Callable
 
@@ -58,7 +59,8 @@ class Plan:
     size_mm: float = SIZE_MM  # of the picture, square
     beam_mm: float = 7.0
     most_j_cm2: float = 20.0
-    pulses_ms: tuple = (1.5, 3.0, 6.0, 10.0, 20.0)
+    # Shorter ones burst vessels, and the engine knows nothing of that.
+    pulses_ms: tuple = (6.0, 10.0, 20.0, 40.0)
     spray_ms: float = 100.0  # at most
     delay_ms: tuple = (10.0, 50.0)  # from the spray to the light
     recharge_s: float = 1.0
@@ -139,6 +141,24 @@ class Observation:
     def heat(self):
         """Temperature of the surface at [y, x], in deg C."""
         return self._thermal()
+
+
+def fingerprint(picture):
+    """By which a picture that was seen can be known again."""
+    return sha256(np.ascontiguousarray(picture).tobytes()).hexdigest()[:16]
+
+
+class Watched:
+    """An observation that remembers which pictures were asked for."""
+
+    def __init__(self, seen, album):
+        self._seen, self._album = seen, album
+
+    def __getattr__(self, name):
+        value = getattr(self._seen, name)
+        if name in ("image", "heat"):
+            self._album.append([self._seen.time_s, name, fingerprint(value)])
+        return value
 
 
 def judge(facts):

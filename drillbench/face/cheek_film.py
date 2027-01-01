@@ -10,7 +10,6 @@ shots    for each shot an upright cut through the middle of its beam, from the m
 sights, heats   what the policy saw.
 """
 
-from hashlib import sha256
 import json
 import math
 import struct
@@ -19,7 +18,8 @@ import zlib
 import numpy as np
 
 from .cheek import REACH_MM, SIZE_MM, skin
-from .cheek_vessels import BURNT, COLOURS, PLAN, ROUND, Cheek, Command, Report, Shot
+from .cheek_vessels import BURNT, COLOURS, PLAN, ROUND
+from .cheek_vessels import Cheek, Command, Report, Shot, fingerprint
 
 FORMAT = "mental-sim.cheek-film/1"
 WIDE_MM, DEEP_MM = 8.0, 1.6  # of the cut
@@ -149,7 +149,7 @@ def film(record, case, engine=None, **more):
         while album and album[0][0] == o.time_s:
             time_s, name, print_ = album.pop(0)
             shown = getattr(o, name)
-            if sha256(np.ascontiguousarray(shown).tobytes()).hexdigest()[:16] != print_:
+            if fingerprint(shown) != print_:
                 raise ArithmeticError(f"Another {name} than before at {time_s} s")
             seen[name].append((time_s, shown))
         if row:

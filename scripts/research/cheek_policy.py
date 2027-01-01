@@ -59,8 +59,8 @@ class Rates:
     wear: float = 0.02
     share: float = 0.8  # of what it stands that one shot gives
     # Shots on a place, one right after the other. What is deep keeps its warmth longer
-    # than the surface does, so that the second and third do more with less.
-    quick: int = 3
+    # than the surface does, so that the second does more with less.
+    quick: int = 2
     rounds: int = 5
     least: float = 8.0  # J/cm2. Weaker shots close nothing, however often they come.
     clot_s: float = 10.0  # no clot stays longer in an open vessel

@@ -6,7 +6,6 @@ is as new for every robot.
 
 from argparse import ArgumentParser
 from dataclasses import asdict
-from hashlib import sha256
 from pathlib import Path
 import platform
 from time import perf_counter
@@ -16,7 +15,7 @@ import numpy as np
 from drillbench.exam import records
 from drillbench.exam.records import read, record
 from drillbench.face.cheek import draw, patch
-from drillbench.face.cheek_vessels import NM, TASK, Cheek, Report
+from drillbench.face.cheek_vessels import NM, TASK, Cheek, Report, Watched
 from drillbench.skin import Laser
 
 from . import cheek_policy as policy
@@ -39,20 +38,6 @@ def profile():
         numpy=np.__version__,
         machine=platform.machine(),
     )
-
-
-class Watched:
-    """An observation that remembers which pictures were asked for."""
-
-    def __init__(self, seen, album):
-        self._seen, self._album = seen, album
-
-    def __getattr__(self, name):
-        value = getattr(self._seen, name)
-        if name in ("image", "heat"):
-            print_ = sha256(np.ascontiguousarray(value).tobytes()).hexdigest()[:16]
-            self._album.append([self._seen.time_s, name, print_])
-        return value
 
 
 def episode(case, robot, skin):

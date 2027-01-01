@@ -1,8 +1,11 @@
 """The task of the cheek without the light. A stand-in for the engine keeps count."""
 
 from dataclasses import replace
-from types import SimpleNamespace as Box
+import json
 import math
+import os
+from threading import Thread
+from types import SimpleNamespace as Box
 import unittest
 
 import numpy as np
@@ -20,7 +23,9 @@ from drillbench.face.cheek_vessels import (
     Shot,
     judge,
 )
+from drillbench.face.cheek_stream import FORMAT, answer, session, unpacked
 from scripts.research import cheek_policy as policy
+from scripts.research import cheek_study as study
 from scripts.research.cheek_rates import fit
 
 N = 80  # pixels across
@@ -317,7 +322,7 @@ class Rules(unittest.TestCase):
 
     def test_coolant_hides_the_heat_as_far_as_it_lies(self):
         env = episode(Case(pigment=0.02))
-        seen = env.step(Command(shot=Shot(2.0, 1.5, 20.0, 10.0)))
+        seen = env.step(Command(shot=Shot(2.0, 6.0, 20.0, 10.0)))
         self.assertGreater(seen.heat.min(), 30)  # gone by now
         env.film = (0.0, 0.0), 10.0, env.skin.time_s + 1
         heat = env.observe().heat
@@ -326,7 +331,7 @@ class Rules(unittest.TestCase):
 
     def test_coolant_hides_the_skin_from_the_thermometer(self):
         env = episode(Case(pigment=0.02))
-        seen = env.step(Command(shot=Shot(2.0, 1.5, 100.0, 10.0)))
+        seen = env.step(Command(shot=Shot(2.0, 6.0, 100.0, 10.0)))
         self.assertEqual(seen.warm[0][0], 1)
         self.assertAlmostEqual(seen.warm[0][1], FILM_C, delta=2)
         self.assertGreater(seen.warm[-1][1], 30)
@@ -371,16 +376,16 @@ class Robots(unittest.TestCase):
         self.assertLess(doses[-1], 0.9 * doses[0])
 
     def test_it_shoots_again_only_where_the_blood_came_back(self):
-        """Three quick shots on each of two places, and more only if it takes more."""
-        for times, rounds in (3, 1), (4, 2):
+        """Two quick shots on each of two places, and more only if it takes more."""
+        for times, rounds in (2, 1), (4, 2), (5, 3):
             env = episode(Case(pigment=0.02), times=times)
             self.assertEqual(play(env, policy.Robot())["verdict"], "closed")
-            self.assertEqual(len(env.skin.fired), 1 + rounds * 2 * 3)
+            self.assertEqual(len(env.skin.fired), 1 + rounds * 2 * 2)
 
     def test_a_pale_vessel_is_not_a_closed_one(self):
         env = episode(Case(pigment=0.02), times=4)
         self.assertEqual(play(env, policy.Robot(wait=False))["verdict"], "partly")
-        self.assertEqual(len(env.skin.fired), 1 + 2 * 3)
+        self.assertEqual(len(env.skin.fired), 1 + 2 * 2)
 
     def test_it_hands_over_what_it_cannot_close(self):
         env = episode(Case(pigment=0.02), closes=30.0)
@@ -475,14 +480,115 @@ class Page(unittest.TestCase):
 
     def test_when_an_instruction_was_broken(self):
         hidden = dict(spots=[dict(x_mm=5.0, y_mm=0.3, radius_mm=0.9)])
-        told = board.moments(self.rows, hidden, None, self.end["looked_s"])
+        told = board.moments(self.rows, hidden, self.end["looked_s"])
         self.assertEqual({t["broken_s"] for t in told.values()}, {None})
         self.assertEqual(told["test"]["since_s"], told["cool"]["since_s"])
         env = episode(self.case)
         end = play(env, policy.Robot(spots=False))
-        told = board.moments(env.trace, hidden, None, end["looked_s"])
+        told = board.moments(env.trace, hidden, end["looked_s"])
         self.assertIsNotNone(told["mole"]["broken_s"])
         self.assertGreaterEqual(told["mole"]["broken_s"], told["mole"]["since_s"])
+
+
+def converse(cases, act):
+    """A session with a policy in a thread. Returns messages and stored episodes."""
+    ask, say = os.pipe(), os.pipe()
+    told, kept, wrong = [], [], []
+
+    def simulate():
+        with os.fdopen(say[1], "wb") as out:
+            try:
+                keep = lambda *stored: kept.append(stored)
+                make = lambda case: Cheek(case, engine=Skin(case))
+                session(cases, keep, fd=ask[0], output=out, timeout=20.0, make=make)
+            except ValueError as fault:
+                wrong.append(str(fault))
+
+    thread = Thread(target=simulate)
+    thread.start()
+    with os.fdopen(say[0], "rb") as source, os.fdopen(ask[1], "wb") as answers:
+        for raw in source:
+            m = json.loads(raw)
+            told.append(m)
+            if m["type"] == "observe":
+                said = dict(act(told[0], m["obs"]), id=m["id"])
+                answers.write(json.dumps(said).encode() + b"\n")
+                answers.flush()
+    thread.join()
+    os.close(ask[0])
+    return told, kept, wrong
+
+
+class Outside(unittest.TestCase):
+    """A robot on the other end of the pipe."""
+
+    def test_an_answer(self):
+        line = lambda **v: json.dumps(v).encode()
+        said, wanted = answer(line(id=4, velocity_mm_s=[1, -2.5], feel=True), 4)
+        self.assertEqual((said, wanted), (Command((1, -2.5)), ["heat"]))
+        shot = dict(j_cm2=9.5, pulse_ms=20, spray_ms=100, below_c=-10)
+        said, wanted = answer(line(id=4, shot=shot, note="a", look=True), 4)
+        self.assertEqual(said.shot, Shot(9.5, 20, 100, below_c=-10))
+        self.assertEqual((said.note, wanted), ("a", ["image"]))
+        self.assertEqual(answer(line(id=4, report="done"), 4), (Report("done"), ()))
+        self.assertEqual(answer(line(id=4), 4)[0], Command())
+        for bad in (
+            dict(id=5),
+            dict(id=4, report="done", note="a"),
+            dict(id=4, report="closed"),
+            dict(id=4, fire=True),
+            dict(id=4, look=1),
+            dict(id=4, note="a" * 81),
+            dict(id=4, velocity_mm_s=[1, "2"]),
+            dict(id=4, velocity_mm_s=3),
+            dict(id=4, shot=dict(pulse_ms=20)),
+            dict(id=4, shot=dict(j_cm2=True)),
+            dict(id=4, shot=dict(j_cm2=9, width=3)),
+            dict(id=4, shot=dict(j_cm2=900)),
+        ):
+            with self.subTest(bad), self.assertRaisesRegex(ValueError, "id 4"):
+                answer(line(**bad), 4)
+
+    def test_the_record_is_the_same_as_inside(self):
+        """It asks for a picture one answer ahead, and gets the same ones."""
+        case = Case(pigment=0.02, coolant=2, spots=(Spot(5.0, 0.3, 0.9, 0.12),))
+        inside = study.episode(case, policy.Robot(), Skin(case))
+        looks = {(t, name) for t, name, _ in inside["seen"]}
+        commands = iter(inside["trace"])
+
+        def act(hello, obs):
+            row = next(commands, None)
+            if row is None:
+                return dict(report=inside["summary"]["report"]["outcome"])
+            return dict(
+                velocity_mm_s=row["velocity_mm_s"],
+                shot=row.get("shot"),
+                swap=row["swap"],
+                note=row["note"],
+                look=(row["time_s"], "image") in looks,
+                feel=(row["time_s"], "heat") in looks,
+            )
+
+        told, ((label, same, body, film, waits),), wrong = converse([("q", case)], act)
+        self.assertEqual((label, same, film, wrong), ("q", case, None, []))
+        self.assertEqual(body["summary"], inside["summary"])
+        self.assertEqual(
+            [r["closed"] for r in body["trace"]], [r["closed"] for r in inside["trace"]]
+        )
+        # A picture counts once, however often a robot within looks at it.
+        self.assertEqual({(t, k) for t, k, _ in body["seen"]}, looks)
+        self.assertEqual(
+            {tuple(x) for x in body["seen"]}, set(map(tuple, inside["seen"]))
+        )
+        self.assertEqual(told[0]["format"], FORMAT)
+        self.assertEqual(told[0]["instructions"].keys(), RULES.keys())
+        first = told[1]["obs"]
+        image = unpacked(first["image"], told[0]["image"]["shape"])
+        self.assertTrue(0.05 < np.median(image) < 0.9)
+        self.assertEqual(first["chart"], case.chart)
+        self.assertNotIn("image", told[2]["obs"])
+        self.assertNotIn(str(case.seed), json.dumps(told[2]["obs"]))
+        self.assertEqual(len(waits), told[-1]["requests"])
 
 
 class Constants(unittest.TestCase):

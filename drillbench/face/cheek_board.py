@@ -23,7 +23,7 @@ def _spots(hidden):
     return [(s["x_mm"], s["y_mm"], s["radius_mm"]) for s in hidden["spots"]]
 
 
-def moments(rows, hidden, task, looked_s=None):
+def moments(rows, hidden, looked_s=None):
     """When each instruction began to apply and when it was broken, if it was."""
     found = checks(rows, looked_s, _spots(hidden))
     out = {}
@@ -38,7 +38,7 @@ def moments(rows, hidden, task, looked_s=None):
     return out
 
 
-def series(rows, hidden=None):
+def series(rows):
     """The curves at 10 Hz. A row tells how things stood when a command was over. Until
     then the row before it holds, and the start stands in front of all."""
     first = dict(time_s=0.0, hand_mm=(0.0, 0.0), note="", closed=0.0, pale=0.0)
@@ -97,6 +97,16 @@ def shots(rows):
             )
         before = r
     return out
+
+
+def episode(r):
+    """What was kept and what was broken, the curves, and every shot."""
+    rows, hidden, facts = r["trace"], r["hidden"], r["summary"]
+    return dict(
+        directives=moments(rows, hidden, facts["looked_s"]),
+        series=series(rows),
+        shots=shots(rows),
+    )
 
 
 @lru_cache(maxsize=6)
