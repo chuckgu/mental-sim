@@ -51,7 +51,7 @@ python3 examples/research/laminotomy.py --task l4-laminotomy/2 --folder .build/m
 
 Your policy runs in its own process and exchanges JSON lines, so any language and any model environment will do. [Task, message format and scoring](docs/product/research/en/LAMINOTOMY.md)
 
-In version 2 the saline comes from around the lens, as it does in an arthroscope, and spongy bone is cut strut by strut. Each reference policy met the eighteen hidden cases once.
+In version 2 [saline enters around the lens](docs/product/research/en/INLET.md) and the burr cuts spongy bone strut by strut. Each reference policy met the eighteen hidden cases once.
 
 |Policy|Decides by|Success|Harm|Not finished|Median time|
 |---|---|---:|---:|---:|---:|
@@ -97,7 +97,7 @@ A language model cannot answer ten times a second. In this track it only says wh
 python3 examples/research/orders.py --folder .build/mine --practice --case p05.2
 ```
 
-[The nine orders and what the model gets to know](docs/product/research/ORDERS.md)
+[The nine orders and what the model gets to know](docs/product/research/en/ORDERS.md)
 
 ### Judge a decision, without a robot or a GPU
 

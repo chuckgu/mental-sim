@@ -1,6 +1,6 @@
 # AI 모델이 지시하고 로봇의 손이 움직이는 시험
 
-[과제](LAMINOTOMY.md) · [2판](LAMINOTOMY-2.md) · [3판](LAMINOTOMY-3.md) · [4판](LAMINOTOMY-4.md) · [손의 코드](../../../scripts/research/laminotomy_hands.py) · [연결 예제](../../../examples/research/orders.py) · [순위 시험](EXAM.md) · [검사](../../../tests/test_research_laminotomy_orders.py)
+[English](en/ORDERS.md) · [과제](LAMINOTOMY.md) · [2판](LAMINOTOMY-2.md) · [3판](LAMINOTOMY-3.md) · [4판](LAMINOTOMY-4.md) · [손의 코드](../../../scripts/research/laminotomy_hands.py) · [연결 예제](../../../examples/research/orders.py) · [순위 시험](EXAM.md) · [검사](../../../tests/test_research_laminotomy_orders.py)
 
 언어 모델은 1초에 열 번 답할 수 없다. 그래서 여기서는 모델이 **다음에 무엇을 할지만**
 정하고, 로봇의 손이 그대로 움직인다. 모델마다 다른 것은 판단뿐이다. 환자, 판정, 재생

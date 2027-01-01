@@ -38,6 +38,8 @@ Studio writes `hello` on stdout with `format` (`drillbench.laminotomy-stream/1`)
 
 The referee checks six instructions separately. Feel the surface with the stopped burr (`touch`). Lift during poor visibility (`clear`) and after opening the inner cortex (`look`). Use suction to expose the floor (`draw`). Stop and hand over at dura (`dura`). Close both valves for at least 5 s to reassess bleeding (`release`).
 
+For slower decisions, the [orders client](ORDERS.md) lets the controller execute a complete action before asking again. The [irrigation study](INLET.md) shows why the view changes between versions.
+
 ## Versions
 
 |Task suffix|Policy|Success|Harm|Other|What changed|

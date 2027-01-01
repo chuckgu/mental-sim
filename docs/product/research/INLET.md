@@ -1,6 +1,6 @@
 # 물은 어디서 나오고 흡인관은 어디에 두어야 하나
 
-[물과 흡인의 계산](LAVAGE.md) · [1판](LAMINOTOMY.md) · [2판](LAMINOTOMY-2.md) · [시험 코드](../../../scripts/research/inlet_study.py) · 기록: [1/3 mm](../../../benchmarks/inlet.json), [1/6 mm](../../../benchmarks/inlet-fine.json)
+[English](en/INLET.md) · [물과 흡인의 계산](LAVAGE.md) · [1판](LAMINOTOMY.md) · [2판](LAMINOTOMY-2.md) · [시험 코드](../../../scripts/research/inlet_study.py) · 기록: [1/3 mm](../../../benchmarks/inlet.json), [1/6 mm](../../../benchmarks/inlet-fine.json)
 
 **물은 렌즈 둘레에서 나오게 하고 흡인관은 홈 옆에 둔다.** 깎는 동안의 시야가 86 %로 여덟 배치 가운데
 가장 좋다. 물이 옆벽에서 들어오면 관을 가장 좋은 곳에 두어도 71 %이고, 깎은 뒤에는 관을 홈 안에
