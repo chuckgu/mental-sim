@@ -393,11 +393,15 @@ class Cheek:
         return self._share(self.shut)
 
     @property
-    def pale(self):
-        """What looks closed: where there is a clot, whether it will stay or not."""
+    def white(self):
+        """Pieces that look closed: there is a clot, whether it will stay or not."""
         clot = np.isfinite(self.fresh_s)
         clot &= self.fresh_s > self.skin.time_s + self.owed_s
-        return self._share(self.shut | clot)
+        return self.shut | clot
+
+    @property
+    def pale(self):
+        return self._share(self.white)
 
     def _row(self, command, happened):
         return dict(

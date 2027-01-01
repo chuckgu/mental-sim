@@ -257,6 +257,10 @@ def run(args):
         from scripts.research.flavectomy_outside import evaluate
 
         evaluate(args)
+    elif action == "cheek":
+        from scripts.research.cheek_outside import evaluate
+
+        evaluate(args)
     elif action == "demos":
         from scripts.research.demos import generate
 
@@ -697,6 +701,14 @@ def parser():
     )
     cmd.add_argument("--case", nargs="*", help="Labels such as c01.f, all by default")
     wait = "Seconds per answer"
+    cmd.add_argument("--timeout", type=float, default=60.0, help=wait)
+    cmd = sub("cheek", "Score an outside policy that closes vessels with a laser")
+    cmd.add_argument("--agent", required=True, help="Name of the policy in the table")
+    cmd.add_argument("--folder", type=Path, required=True, help="Keeps finished cases")
+    cmd.add_argument(
+        "--practice", action="store_true", help="Other patients, for development"
+    )
+    cmd.add_argument("--case", nargs="*", help="Labels such as q01.v, all by default")
     cmd.add_argument("--timeout", type=float, default=60.0, help=wait)
     cmd = sub("demos", "Record teacher decisions on a public training draw")
     cmd.add_argument("folder", type=Path, help="Local episodes and separate outcomes")

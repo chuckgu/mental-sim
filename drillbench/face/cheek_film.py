@@ -4,7 +4,7 @@ The recorded commands are given once more to the same skin. Every picture that t
 policy took has to come out the same, and so has the end. What the film keeps besides:
 
 scenes   how the skin looks at the start, after every shot, and whenever new blood has
-         come to a vessel, with what is burnt and what is closed by then;
+         come to a vessel, with what is burnt, what is closed and what looks so;
 shots    for each shot an upright cut through the middle of its beam, from the moment of
          the light until the next shot, and the heat in the walls of all vessels;
 sights, heats   what the policy saw.
@@ -68,6 +68,7 @@ class Filmed(Cheek):
                 at_s=self.skin.time_s,
                 picture=light(seen),
                 around=part(self.around),
+                pale=self.white.astype(np.uint8),
                 burnt=part(self.burnt),
             )
         )
@@ -173,6 +174,7 @@ def pack(env, result, seen):
     arrays = dict(
         pictures=np.array([s["picture"] for s in env.scenes]),
         around=np.array([s["around"] for s in env.scenes]),
+        pale=np.array([s["pale"] for s in env.scenes]),
         burnt=np.array([s["burnt"] for s in env.scenes]),
         sights=np.array([light(v) for _, v in seen["image"]]),
         heats=np.array([warmth(v) for _, v in seen["heat"]]),
