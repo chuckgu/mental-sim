@@ -56,24 +56,6 @@ class List(unittest.TestCase):
                     self.assertTrue(not query or query in SETS)
                 self.assertEqual(any(t.open for t in b.tasks), b.url is not None)
 
-    def test_the_newest_opened_round_of_a_task_stands_beside_it(self):
-        row = dict(agent="a", rank=1, score=1.0)
-        head = dict(task="l4-laminotomy/2", patients=2, drawn="2027-01-01")
-        with TemporaryDirectory() as name:
-            folder = Path(name)
-            tables = {}
-            for kind, n in (("exam-2", 2), ("exam-4", 4), ("evaluation", 9)):
-                table = dict(head, patients=n)
-                if kind != "evaluation":  # not a round, so nobody is ranked
-                    table["standings"] = [row]
-                tables[kind] = folder / f"{kind}.json"
-                tables[kind].write_text(json.dumps(table))
-            found = Evaluation(folder, tables, folder).rounds()
-        self.assertEqual(list(found), ["l4-laminotomy"])
-        told = found["l4-laminotomy"]
-        self.assertEqual((told["set"], told["patients"]), ("exam-4", 4))
-        self.assertEqual(told["standings"], [row])
-
     def test_robot_policies_are_bound_to_the_edition_before_the_results_arrive(self):
         data = overview(SETS)
         robots = data["robots"]
@@ -96,7 +78,7 @@ class List(unittest.TestCase):
             folder.mkdir()
             exam = ROOT / "benchmarks/round-1.json"
             published = {"exam-4": exam, "flavectomy-exam-2": None}
-            first = latest(published, folder)
+            first = latest(published)
             self.assertEqual(list(first), ["l4-laminotomy"])
             result = first["l4-laminotomy"]
             self.assertEqual(result["set"], "exam-4")
@@ -114,26 +96,27 @@ class List(unittest.TestCase):
                 standings=[dict(agent="touch", harm=3)],
                 key="test",
             )
+            # Neither a local result nor a file named like an exam is official.
             (folder.parent / "round.flavectomy-exam-2.json").write_text(
                 json.dumps(opened)
             )
-            path = folder / "flavectomy-round-1.json"
-            path.write_text(json.dumps(dict(opened, key=None)))
-            self.assertEqual(latest(published, folder), first)
+            path = folder / "round-2.json"
             path.write_text(json.dumps(opened))
-            second = latest(published, folder)
+            self.assertEqual(latest(published), first)
+            published["new"] = path
+            second = latest(published)
             self.assertEqual(second["l4-laminotomy"], result)
             self.assertEqual(second["l4-flavectomy"]["standings"], opened["standings"])
-            self.assertIsNone(second["l4-flavectomy"]["set"])
-            (folder / "round-2.json").write_text(
-                json.dumps(dict(opened, drawn="2026-12-02"))
-            )
-            (folder / "round-3.json").write_text(json.dumps(dict(opened, standings=[])))
-            self.assertEqual(latest(published, folder), second)
-            published["flavectomy-exam-2"] = path
-            self.assertEqual(
-                latest(published, folder)["l4-flavectomy"]["set"], "flavectomy-exam-2"
-            )
+            self.assertEqual(second["l4-flavectomy"]["set"], "new")
+            for kind, change in (
+                ("old", dict(drawn="2026-12-02")),
+                ("seal", dict(key=None)),
+                ("empty", dict(standings=[])),
+            ):
+                published[kind] = folder / f"{kind}.json"
+                published[kind].write_text(json.dumps(dict(opened, **change)))
+            self.assertEqual(latest(published), second)
+            self.assertEqual(latest(dict(reversed(published.items()))), second)
 
     def test_the_same_registered_file_can_change_from_notice_to_ranked_results(self):
         with TemporaryDirectory() as name:
@@ -144,10 +127,10 @@ class List(unittest.TestCase):
                 task="l4-flavectomy/2", patients=48, seal="test", drawn="2027-01-01"
             )
             path.write_text(json.dumps(notice))
-            self.assertEqual(latest(published, folder), {})
+            self.assertEqual(latest(published), {})
             scores = [dict(agent="touch", rank=1, harm=1, score=0.5)]
             path.write_text(json.dumps(dict(notice, key="test", standings=scores)))
-            result = latest(published, folder)["l4-flavectomy"]
+            result = latest(published)["l4-flavectomy"]
             self.assertEqual(result["set"], "flavectomy-2")
             self.assertEqual(result["standings"], scores)
 
