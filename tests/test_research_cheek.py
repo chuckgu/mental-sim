@@ -16,8 +16,9 @@ import unittest
 from unittest.mock import patch
 
 import numpy as np
+import warp as wp
 
-from drillbench.face import cheek, cheek_board as board
+from drillbench.face import cheek, cheek_board as board, cheek_film, cheek_vessels
 from drillbench.face.cheek import ROMAN, SIZE_MM, Case, Spot
 from drillbench.face.cheek_rules import RULES, measure, shared
 from drillbench.face.cheek_vessels import (
@@ -32,6 +33,7 @@ from drillbench.face.cheek_vessels import (
     judge,
 )
 from drillbench.face.cheek_stream import FORMAT, SIGNALS, answer, session, unpacked
+from drillbench.skin import Laser
 from drillbench.studio import cli
 from drillbench.studio.evaluation import Evaluation
 from scripts.research import cheek_exam as exam
@@ -824,6 +826,87 @@ class Sealed(unittest.TestCase):
         for name in "x03.v-tested", "x01.v-mine":
             with self.assertRaisesRegex(ValueError, "No record"):
                 exam.again(body, self.folder, name)
+
+
+@unittest.skipUnless(wp.is_cuda_available(), "Minutes without a graphics card")
+class Films(unittest.TestCase):
+    """The engine itself, with less light and on a coarse grid."""
+
+    @classmethod
+    def setUpClass(cls):
+        for module in cheek_vessels, cheek_film:
+            cls.enterClassContext(patch.object(module, "RAYS", 1 << 20))
+        cls.case = Case(
+            pigment=0.012,
+            nests=((0.0, 0.0), (5.5, 4.0)),
+            length_mm=16.0,
+            clot_s=3.0,
+        )
+        rough = cheek.patch(cls.case, pitch_mm=0.1)
+        cls.skin = Laser(rough, wavelength_nm=595, rays=1 << 18, seed=5)
+        commands = [
+            *(Command(shot=Shot(2.5, 20.0)), *[Command((2.0, 0.0))] * 10),
+            *(Command(shot=Shot(16.0, 20.0, 100.0, 20.0, -10.0, 100.0)),),
+            *[Command()] * 40,
+            *(Command(shot=Shot(20.0, 20.0)), *[Command()] * 10),
+        ]
+        env, album = Cheek(cls.case, engine=cls.skin), []
+        for k, command in enumerate(commands):
+            seen = cheek_vessels.Watched(env.observe(), album)
+            if k in (0, 11):
+                _ = seen.image, seen.heat
+            env.step(command)
+        end = env.result(Report("done"))
+        cls.record = cheek_film.as_read(dict(summary=end, trace=env.trace, seen=album))
+        cls.film = cheek_film.Film(cls.again(cls.record))
+
+    @classmethod
+    def again(cls, record):
+        cls.skin.reset()
+        return cheek_film.film(record, cls.case, engine=cls.skin)
+
+    def test_it_holds_what_happened(self):
+        head, arrays = self.film.head, self.film.arrays
+        self.assertEqual(head["result"], self.record["summary"])
+        self.assertEqual(head["trace"], self.record["trace"])
+        self.assertEqual(len(head["shots"]), 3)
+        self.assertEqual(
+            [s["again_s"] is None for s in head["shots"]], [True, False, True]
+        )
+        for name, times in ("pictures", "scenes_s"), ("around", "states_s"):
+            self.assertEqual(len(arrays[name]), len(head[times]))
+            self.assertEqual(head[times], sorted(head[times]))
+        for k, shot in enumerate(head["shots"]):
+            self.assertEqual(shot["ms"], sorted(shot["ms"]))
+            self.assertEqual(len(arrays[f"heat{k}"]), len(shot["ms"]))
+            self.assertEqual(len(arrays[f"walls{k}"]), len(shot["walls_ms"]))
+            self.assertEqual(arrays[f"tissue{k}"].shape, arrays[f"heat{k}"].shape[1:])
+
+    def test_the_last_shot_burns_and_the_cooled_one_does_not(self):
+        burnt, states = self.film.arrays["burnt"], self.film.head["states_s"]
+        last_s = self.film.head["shots"][-1]["lit_s"]
+        before = [k for k, t in enumerate(states) if t < last_s]
+        self.assertLess(burnt[before].max(), 255 * cheek_vessels.BURNT)
+        self.assertGreater(burnt[-1].max(), 255 * cheek_vessels.BURNT)
+        self.assertEqual(self.record["summary"]["verdict"], "burned")
+
+    def test_an_open_vessel_is_pale_and_then_red_again(self):
+        pale, shut = (self.film.arrays[k] for k in ("pale", "around"))
+        open_ = shut[-1] < 255 * cheek_vessels.ROUND - 1
+        was = pale[:, open_].any(axis=1)
+        self.assertTrue(was.any())
+        self.assertFalse(was[0])
+
+    def test_another_course_is_no_film(self):
+        for change in (
+            lambda r: r["trace"][11]["shot"].update(j_cm2=15.0),
+            lambda r: r["seen"][0].__setitem__(2, "0" * 16),
+            lambda r: r["summary"].update(closed=1.0),
+        ):
+            wrong = deepcopy(self.record)
+            change(wrong)
+            with self.assertRaises(ArithmeticError):
+                self.again(wrong)
 
 
 class Constants(unittest.TestCase):
