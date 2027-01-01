@@ -1,7 +1,9 @@
-"""Independent 755 nm PPTR comparison in three spatial dimensions.
+"""Compare two endpoints at 755 nm without fitting the photographic scores.
 
-The model's high-dose endpoint and the photographic scores in the
-experiment are deliberately kept separate. No fits to injury scores.
+The paper's K limits the frequency of unacceptable photographic findings
+below a predicted exposure limit. K* scales the fluence at which half the
+simulated epidermis reaches Ω >= 1. A ratio of the two does not estimate
+relative skin tolerance or a population median injury threshold.
 """
 
 import argparse
@@ -116,9 +118,9 @@ def response(run, spot, delta, seed):
     if not evaluate(hi):
         return dict(
             **result,
-            threshold=None,
-            k_c=None,
-            minimum_k_c=delta * hi / DIAGNOSTIC.fluence_j_cm2,
+            half_epidermis_j_cm2=None,
+            k_star_c=None,
+            minimum_k_star_c=delta * hi / DIAGNOSTIC.fluence_j_cm2,
         )
     while hi - lo > 0.05:
         f = (lo + hi) / 2
@@ -130,8 +132,8 @@ def response(run, spot, delta, seed):
     return dict(
         **result,
         bracket=[lo, hi],
-        threshold=threshold,
-        k_c=delta * threshold / DIAGNOSTIC.fluence_j_cm2,
+        half_epidermis_j_cm2=threshold,
+        k_star_c=delta * threshold / DIAGNOSTIC.fluence_j_cm2,
     )
 
 

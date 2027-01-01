@@ -230,7 +230,7 @@ class HeldOut(TestCase):
         self.assertEqual([round(float(x), 2) for x in living], [1.90, 5.27])
         self.assertEqual([round(float(x), 2) for x in cell], [57.87, 41.85])
 
-    def test_diagnostic_and_therapy_ledgers_and_scaling(self):
+    def test_k_star_scales_half_epidermis_fluence_by_test_pulse_rise(self):
         data = load_record("radiometry")
         self.assertEqual(data["nm"], 755)
         for case in data["cases"]:
@@ -259,12 +259,13 @@ class HeldOut(TestCase):
                 for trial in rec["trials"]:
                     self.assertLess(abs(trial["heat_error"]), 1e-4)
                     self.assertTrue(all(0 <= x <= 1 for x in trial["fractions"]))
-                if rec["threshold"] is not None:
+                half = rec["half_epidermis_j_cm2"]
+                if half is not None:
                     lo, hi = rec["bracket"]
                     self.assertLessEqual(hi - lo, 0.05)
-                    self.assertAlmostEqual(rec["threshold"], (lo + hi) / 2)
+                    self.assertAlmostEqual(half, (lo + hi) / 2)
                     self.assertAlmostEqual(
-                        rec["k_c"], obs["rise_c"] * rec["threshold"] / 6
+                        rec["k_star_c"], obs["rise_c"] * half / data["diagnostic_j_cm2"]
                     )
                     ends = {
                         t["fluence"]: np.median(t["fractions"]) for t in rec["trials"]
@@ -272,5 +273,5 @@ class HeldOut(TestCase):
                     self.assertLess(ends[lo], 0.5)
                     self.assertGreaterEqual(ends[hi], 0.5)
                 else:
-                    self.assertIsNone(rec["k_c"])
+                    self.assertIsNone(rec["k_star_c"])
                     self.assertLess(np.median(rec["trials"][0]["fractions"]), 0.5)
