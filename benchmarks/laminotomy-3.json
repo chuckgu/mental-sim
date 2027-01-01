@@ -100,6 +100,30 @@
     "c13.3-no_wash",
     "c15.3-around"
    ]
+  },
+  {
+   "profile": {
+    "task": "l4-laminotomy/3",
+    "code": "5545ffa24894f72d7e92f60f528f6b96ec854d6310389f53576ab0d2141c4b9f",
+    "limits": {
+     "clear": 0.6,
+     "film": 0.14,
+     "open": 0.91,
+     "wide": 0.57,
+     "covered": 1.0,
+     "yellow": 0.3,
+     "share": 0.3,
+     "dry": 0.53,
+     "wet": 0.76
+    },
+    "warp": "1.13.0",
+    "device": "NVIDIA GB10"
+   },
+   "episodes": [
+    "c01.3-force",
+    "c02.3-careful",
+    "c10.3-careful"
+   ]
   }
  ],
  "older": {
