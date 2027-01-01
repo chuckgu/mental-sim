@@ -206,6 +206,18 @@ def check(page):
       await job;
       return job instanceof Promise && !view.beam.visible && view.k===2;
     }""")
+    # Returning from slow motion must not reveal the state at +320 ms
+    # while the main clock is still at +100 ms.
+    assert js("""async () => {
+      view.show(9);
+      const job=view.show(11,null,{playing:true,rate:10});
+      await job;
+      return job instanceof Promise && view.stateIndex===0 && view.sceneIndex===0;
+    }""")
+    js("view.show(12,null,{playing:true})")
+    assert js("view.stateIndex===0 && view.sceneIndex===0")
+    js("view.show(14,null,{playing:true})")
+    assert js("view.stateIndex===1 && view.sceneIndex===1")
     page.emulate_media(reduced_motion="reduce")
     assert js("""async () => {
         view.show(0);

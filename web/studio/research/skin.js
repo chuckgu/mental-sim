@@ -64,11 +64,7 @@ function pulses(head) {
   if (rows.length !== head.shots.length) throw new Error("Shot count differs from the trace");
   return head.shots.map((record, n) => {
     const { shot, at_mm, wet } = rows[n];
-    // The first picture after the shot follows the 300 ms thermometer reading.
-    // Use the recorded time: it is measured from the *end* of the pulse.
-    const end = head.scenes_s.find((t) => t > record.lit_s);
-    const after = end == null ? record.ms.at(-1) : (end - record.lit_s) * 1000;
-    return { ...record, n, at: at_mm, wet, after, ...shot };
+    return { ...record, n, at: at_mm, wet, ...shot };
   });
 }
 
@@ -509,12 +505,15 @@ function putWalls(state, { head: h, arrays: a }, scene, shot, ms) {
 
 /** Animation time is deliberately not uniform. Give the 6–40 ms pulse a
  * full third of the replay. Time coordinates inside the film never change. */
-function elapsed(shot, f) {
+function elapsed(shot, f, to) {
   const before = Math.max(120, shot.spray_ms + shot.delay_ms);
   if (f < 0.25) return (4 * f - 1) * before;
+  // A photograph and a verdict may both come much later than this tick.
+  // Finish on the player's clock, even when it lands inside the pulse.
+  const end = clamp((to - shot.lit_s) * 1000, 0, 100);
+  if (end <= shot.pulse_ms) return (end * (f - 0.25)) / 0.75;
   if (f < 0.58) return (shot.pulse_ms * (f - 0.25)) / 0.33;
-  if (f < 0.88) return shot.pulse_ms + ((100 - shot.pulse_ms) * (f - 0.58)) / 0.3;
-  return 100 + ((shot.after - 100) * (f - 0.88)) / 0.12;
+  return shot.pulse_ms + ((end - shot.pulse_ms) * (f - 0.58)) / 0.42;
 }
 
 // Only quote a temperature where both the material and the two adjacent
@@ -641,7 +640,7 @@ class Skin {
     if (this.u)
       for (const { value } of Object.values(this.u)) if (value?.isTexture) value.dispose();
     this.film = film;
-    this.k = this.doneTo = this.view = null;
+    this.k = this.view = null;
     if (!film) return;
     const { T } = this,
       u = (this.u = uniformSet(T, film));
@@ -691,12 +690,11 @@ class Skin {
       to = k / 10;
     this.k = k;
     this.stop();
-    if (!how.playing || to < from) this.doneTo = null;
     if (how.playing && to > from) {
       const crossed = this.shots.filter((s) => s.lit_s > from + 1e-8 && s.lit_s <= to + 1e-8);
       if (crossed.length) return this.slow(crossed, to, how.rate > 0 ? how.rate : 1, place);
     }
-    this.at(Math.max(this.doneTo ?? 0, to), place);
+    this.at(to, place);
   }
 
   slow(shots, to, rate, place) {
@@ -710,16 +708,15 @@ class Skin {
         start ??= now;
         const f = clamp((now - start) / duration),
           shot = shots[i];
-        if (!reduced || f === 0 || f === 1)
-          this.frame(shot, elapsed(shot, reduced ? Math.floor(f) : f));
+        if (!reduced || f === 0) this.frame(shot, elapsed(shot, f, to));
         if (f === 1) {
-          this.doneTo = shot.lit_s + shot.after / 1000;
           if (++i === shots.length) {
             this.pending = null;
-            this.at(Math.max(this.doneTo, to), place);
+            this.at(to, place);
             done();
             return;
           }
+          if (reduced) this.frame(shot, elapsed(shot, 1, to));
           start = null;
         }
         this.request = requestAnimationFrame(draw);
