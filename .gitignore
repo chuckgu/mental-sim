@@ -80,6 +80,7 @@
 !/drillbench/benches.py
 !/drillbench/**/
 !/drillbench/exam/*.py
+!/drillbench/skin/*.py
 !/drillbench/studio/*.py
 !/drillbench/studio/rf_stencil.cpp
 !/drillbench/studio/wet_cells.cpp

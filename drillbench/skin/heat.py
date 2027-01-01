@@ -1,0 +1,577 @@
+"""Transient finite volumes on a stack of possibly unequal z layers.
+
+The mechanical bench's bioheat uses a single pitch and a fixed list of
+materials. Here a heat cell contains an integer number of optical cells.
+Each face still has *one* conductance and the exposed surface includes
+the resistance of half a cell. Sides and bottom are insulated. Peak and
+Arrhenius integrals survive reillumination. No phase-change model.
+"""
+
+from dataclasses import dataclass
+import math
+
+import numpy as np
+from ..engine import wp
+from .materials import SKIN, WALL
+
+wp.set_module_options({"enable_backward": False})
+
+
+@dataclass(frozen=True)
+class Boundary:
+    """Signed transfer into the environment: h (W/m²/K), bath (°C)."""
+
+    h: float
+    bath_c: float
+
+    def __post_init__(self):
+        if not (0 <= self.h <= math.inf and -273.15 < self.bath_c < math.inf):
+            raise ValueError("Invalid surface boundary")
+
+
+AIR = Boundary(10, 25)
+SPRAY = Boundary(4000, -50)
+POOL = Boundary(3000, -26)
+INSULATED = Boundary(0, 25)
+
+
+def _group(a, factor, nz):
+    """Sum an array by disjoint integer blocks, preserving z,y,x order."""
+    if factor > 1:
+        n, y, x = a.shape
+        a = a.reshape(n, y // factor, factor, x // factor, factor).sum(axis=(2, 4))
+    if len(nz) != len(a):
+        a = np.add.reduceat(a, np.cumsum(nz) - nz, axis=0)
+    return a
+
+
+def _faces(k, c, pitch_mm, heights_mm):
+    """As in bioheat, two half-cell resistances in series, SI units."""
+    xy = pitch_mm * 1e-3
+    z = np.asarray(heights_mm, dtype=np.float64)[:, None, None] * 1e-3
+    volume = xy * xy * z
+    cap = (volume * c).astype(np.float32)
+    inverse = 1.0 / k
+    conduct = np.zeros((*cap.shape, 4), np.float32)
+    for axis in (1, 2):
+        along = np.moveaxis(inverse, axis, 0)
+        np.moveaxis(conduct[..., 2 - axis], axis, 0)[:-1] = (
+            2 * z[:, 0] / (along[:-1] + along[1:])
+        )
+    conduct[:-1, :, :, 2] = 2 * xy**2 / (z[:-1] * inverse[:-1] + z[1:] * inverse[1:])
+    conduct[..., 3] = 1.0 / cap
+    loss = conduct[..., :3].sum(axis=3)
+    for axis in (0, 1, 2):
+        np.moveaxis(loss, axis, 0)[1:] += np.moveaxis(conduct[..., 2 - axis], axis, 0)[
+            :-1
+        ]
+    # Even a Dirichlet surface cannot draw faster than this half-cell.
+    limit = 2 * xy**2 * k[0] / z[0]
+    loss[0] += limit
+    dt = 0.94 / float((loss / cap).max())
+    return conduct, cap, dt
+
+
+@dataclass
+class Mesh:
+    """Isotropic material properties in SI, millimetre coordinates."""
+
+    k: np.ndarray
+    c: np.ndarray
+    pitch_mm: float
+    dz_mm: np.ndarray
+
+    @property
+    def shape(self):
+        return self.k.shape
+
+    @classmethod
+    def uniform(cls, material, shape, pitch_mm, dz_mm=None):
+        k = np.full(shape, material.k, np.float32)
+        c = np.full(shape, material.capacity, np.float32)
+        return cls(k, c, pitch_mm, np.full(shape[0], dz_mm if dz_mm else pitch_mm))
+
+    @classmethod
+    def from_patch(cls, patch, scale, counts_z):
+        q = patch.labels
+
+        # Process in z bands to avoid a temporary array the size of a
+        # complete, fine optical mesh times the number of properties.
+        def mix(values):
+            out = np.empty(
+                (len(counts_z), q.shape[1] // scale, q.shape[2] // scale), np.float32
+            )
+            z = 0
+            for i, n in enumerate(counts_z):
+                out[i] = _group(values[q[z : z + n]], scale, np.array([n]))[0] / (
+                    n * scale**2
+                )
+                z += n
+            return out
+
+        k = mix(np.array([m.thermal.k for m in patch.tags], np.float32))
+        c = mix(np.array([m.thermal.capacity for m in patch.tags], np.float32))
+        return cls(k, c, patch.xy * scale, np.array(counts_z) * patch.dz)
+
+    def coarsen(self, factor, counts):
+        dz = self.dz_mm[:, None, None]
+        dz2 = np.add.reduceat(self.dz_mm, np.cumsum(counts) - counts)
+
+        def merge(a):
+            return (
+                _group(a * dz, factor, counts) / (factor**2 * dz2[:, None, None])
+            ).astype(np.float32)
+
+        return Mesh(merge(self.k), merge(self.c), self.pitch_mm * factor, dz2)
+
+
+@wp.struct
+class Junction:
+    # Extra faces only at the boundary of a fine patch. Each face is
+    # represented in both directions with exactly the same conductance.
+    row: wp.array(dtype=int)
+    col: wp.array(dtype=int)
+    g: wp.array(dtype=float)
+    uniform: wp.array(dtype=wp.uint8)
+    common: wp.vec4
+
+
+@wp.kernel
+def _step(
+    n: int,
+    plane: int,
+    total: int,
+    dt: float,
+    offset: float,
+    material: wp.array(dtype=wp.vec4),
+    temp: wp.array(dtype=float),
+    top: wp.array(dtype=wp.vec4),
+    boundary: int,
+    emission: wp.array(dtype=wp.int64),
+    rate: float,
+    kinetic: wp.vec4,
+    integrate: int,
+    result: wp.array(dtype=float),
+    history: wp.array(dtype=wp.vec4),
+    transfer: wp.array(dtype=wp.vec3),
+    junction: Junction,
+    other_temperatures: wp.array(dtype=float),
+):
+    i = wp.tid()
+    center = temp[i]
+    # The regular interior has the same conductance on both sides.
+    # Read a byte instead of four vectors when all seven entries agree.
+    m = junction.common
+    back = wp.vec3(m[0], m[1], m[2])
+    if junction.uniform.shape[0] == 0 or int(junction.uniform[i]) == 0:
+        m = material[i]
+        if i >= 1:
+            back[0] = material[i - 1][0]
+        if i >= n:
+            back[1] = material[i - n][1]
+        if i >= plane:
+            back[2] = material[i - plane][2]
+    watts = float(0.0)
+    # The nonexistent links on + faces have zero conductance. Making
+    # the in-plane offsets contiguous avoids a modulo in the inner loop.
+    if i >= 1:
+        watts += back[0] * (temp[i - 1] - center)
+    if i >= n:
+        watts += back[1] * (temp[i - n] - center)
+    if i >= plane:
+        watts += back[2] * (temp[i - plane] - center)
+    else:
+        b = top[i]
+        sink = b[0] * center + b[1]
+        other = b[2] * center + b[3]
+        watts -= sink + other
+        q = transfer[i]
+        q[0] += dt * sink
+        q[boundary] += dt * other
+        transfer[i] = q
+    if i + 1 < total:
+        watts += m[0] * (temp[i + 1] - center)
+    if i + n < total:
+        watts += m[1] * (temp[i + n] - center)
+    if i + plane < total:
+        watts += m[2] * (temp[i + plane] - center)
+    if rate > 0.0:
+        watts += rate * float(emission[i])
+    inverse = m[3]
+    if inverse < 0.0:
+        inverse = -inverse
+        for j in range(junction.row[i], junction.row[i + 1]):
+            watts += junction.g[j] * (other_temperatures[junction.col[j]] - center)
+    new = center + dt * inverse * watts
+    result[i] = new
+    if integrate != 0:
+        h = history[i]
+        h[0] = wp.max(h[0], new)
+        h[1] = wp.min(h[1], new)
+        kelvin = wp.max(1.0, offset + 273.15 + 0.5 * (new + center))
+        # Clip the log rate only far beyond the boiling point. No heat
+        # is removed by this saturation of the damage diagnostic.
+        h[2] += dt * wp.exp(wp.min(65.0, kinetic[0] - kinetic[1] / kelvin))
+        h[3] += dt * wp.exp(wp.min(65.0, kinetic[2] - kinetic[3] / kelvin))
+        history[i] = h
+
+
+class Heat:
+    """Temperatures stored as deviations so a constant bath is stationary."""
+
+    def __init__(
+        self, mesh, *, initial_c=33.0, device="cuda:0", laws=(SKIN, WALL), step_s=None
+    ):
+        if not (
+            mesh.k.shape == mesh.c.shape
+            and mesh.k.ndim == 3
+            and np.isfinite(mesh.k).all()
+            and np.isfinite(mesh.c).all()
+            and mesh.k.min() > 0
+            and mesh.c.min() > 0
+            and 0 < mesh.pitch_mm < math.inf
+            and np.shape(mesh.dz_mm) == (len(mesh.k),)
+            and np.all(np.isfinite(mesh.dz_mm) & (mesh.dz_mm > 0))
+            and -273.15 < initial_c < math.inf
+            and (step_s is None or 0 < step_s < math.inf)
+        ):
+            raise ValueError("Invalid heat mesh or temperature")
+        self.initial_c = initial_c
+        self.device = device
+        self.mesh = mesh
+        self.size = mesh.k.size
+        self.laws = laws
+        self.kinetic = wp.vec4(*laws[0].logarithmic, *laws[1].logarithmic)
+        links, self.cap, bound = _faces(mesh.k, mesh.c, mesh.pitch_mm, mesh.dz_mm)
+        self.dt = min(step_s or bound, bound)
+        self.material = wp.array(links.reshape(-1, 4), dtype=wp.vec4, device=device)
+        self.t = wp.zeros(self.size, dtype=float, device=device)
+        self.next = wp.empty_like(self.t)
+        self.history = wp.zeros(self.size, dtype=wp.vec4, device=device)
+        self.nxy = math.prod(mesh.shape[1:])
+        self.transfer = wp.zeros(self.nxy, dtype=wp.vec3, device=device)
+        self.dark = wp.zeros(1, dtype=wp.int64, device=device)
+        self.elapsed_s = 0.0
+        self.steps = 0
+        self.origin_j = 0.0
+        self.absorbed_j = 0.0
+        self._bath_cache = {}
+        self.empty = Junction()
+
+    def reset(self):
+        """Return a fixed mesh to its spatially uniform initial state."""
+        self.t.zero_()
+        self.history.zero_()
+        self.transfer.zero_()
+        self.elapsed_s = 0.0
+        self.steps = 0
+        self.origin_j = 0.0
+        self.absorbed_j = 0.0
+
+    def start(self, temperature_c):
+        """Initial condition for thermal tests. No previous exposure."""
+        t = np.broadcast_to(temperature_c, self.mesh.shape) - self.initial_c
+        if self.steps or not (
+            np.isfinite(t).all() and np.min(t) > -273.15 - self.initial_c
+        ):
+            raise ValueError("Not a valid initial condition")
+        t = np.asarray(t, np.float32)
+        self.t.assign(t.ravel())
+        h = np.zeros((self.size, 4), np.float32)
+        h[:, 0] = h[:, 1] = t.ravel()
+        self.history.assign(h)
+        self.origin_j = float(np.sum(t * self.cap, dtype=np.float64))
+
+    def boundary(self, bath, coverage=None, background=AIR):
+        if coverage is None and bath in self._bath_cache:
+            return self._bath_cache[bath]
+        z = self.mesh.dz_mm[0] * 1e-3
+        area = (self.mesh.pitch_mm * 1e-3) ** 2
+
+        def film(b):
+            return area / (z / (2 * self.mesh.k[0]) + (1.0 / b.h if b.h else np.inf))
+
+        b = np.zeros((self.nxy, 4), np.float32)
+        if coverage is None:
+            b[:, 0] = film(bath).ravel()
+            b[:, 1] = b[:, 0] * (self.initial_c - bath.bath_c)
+        else:
+            f = np.broadcast_to(coverage, self.mesh.shape[1:])
+            if not np.all((f >= 0) & (f <= 1)):
+                raise ValueError("Film area fraction must be between zero and one")
+            b[:, 0] = ((1 - f) * film(background)).ravel()
+            b[:, 1] = b[:, 0] * (self.initial_c - background.bath_c)
+            b[:, 2] = (f * film(bath)).ravel()
+            b[:, 3] = b[:, 2] * (self.initial_c - bath.bath_c)
+        values = wp.array(b, dtype=wp.vec4, device=self.device)
+        if coverage is None:
+            self._bath_cache[bath] = values
+        return values
+
+    def advance(
+        self,
+        seconds,
+        *,
+        bath=AIR,
+        coverage=None,
+        channel=0,
+        light=None,
+        parts=1,
+        integrate=True,
+        fraction=1.0,
+        nest=None,
+        background=AIR,
+    ):
+        """Deposit the supplied energy uniformly in time during this interval."""
+        if not (
+            0 <= seconds < math.inf
+            and parts >= 1
+            and 0 < fraction <= 1 + 1e-10
+            and channel in (0, 1, 2)
+        ):
+            raise ValueError("Invalid duration, interval count, or boundary channel")
+        if seconds == 0:
+            if light is not None:
+                raise ValueError("Zero-length light pulse")
+            return
+        bound = self.dt if nest is None else nest.dt
+        count = max(math.ceil(seconds / bound), parts)
+        dt = seconds / count
+        top = self.boundary(bath, coverage, background)
+        emission = self.dark
+        rate = 0.0
+        if light is not None:
+            if light.shape != self.mesh.shape or light.quanta.device != self.t.device:
+                raise ValueError("Heat source and volume grids differ")
+            emission = light.quanta
+            rate = light.quantum_j * fraction / seconds
+            self.absorbed_j += fraction * light.absorbed_j
+        args = [self.mesh.shape[2], self.nxy, self.size, dt, self.initial_c]
+        src = [top, channel, emission, rate, self.kinetic, int(integrate)]
+        material, edges = self.material, self.empty
+        if nest:
+            material, edges = nest.exterior
+            fine = nest.fine
+            extra = fine.dark if light is None else light.resolved
+            if extra is None:
+                raise ValueError("Missing deposition in the vessel region")
+        for _ in range(count):
+            wp.launch(
+                _step,
+                dim=self.size,
+                inputs=[
+                    *args,
+                    material,
+                    self.t,
+                    *src,
+                    self.next,
+                    self.history,
+                    self.transfer,
+                    edges,
+                    self.t if nest is None else fine.t,
+                ],
+                device=self.device,
+                record_tape=False,
+            )
+            if nest:
+                wp.launch(
+                    _step,
+                    dim=fine.size,
+                    inputs=[
+                        *nest.dims,
+                        dt,
+                        self.initial_c,
+                        nest.interior[0],
+                        fine.t,
+                        nest.top,
+                        0,
+                        extra,
+                        rate,
+                        self.kinetic,
+                        int(integrate),
+                        fine.next,
+                        fine.history,
+                        fine.transfer,
+                        nest.interior[1],
+                        self.t,
+                    ],
+                    device=self.device,
+                    record_tape=False,
+                )
+                fine.t, fine.next = fine.next, fine.t
+            self.t, self.next = self.next, self.t
+        if nest:
+            nest.restrict()
+        self.elapsed_s += seconds
+        self.steps += count
+
+    def temperatures(self):
+        return (
+            self.t.numpy().reshape(self.mesh.shape).astype(np.float64) + self.initial_c
+        )
+
+    def state(self):
+        return self.history.numpy().reshape(*self.mesh.shape, 4).copy()
+
+    def balance(self, other=None):
+        surface = self.transfer.numpy().sum(axis=0, dtype=np.float64)
+        if other is not None:
+            surface += other.numpy().sum(axis=0, dtype=np.float64)
+        final = float(
+            np.sum(self.cap * self.t.numpy().reshape(self.mesh.shape), dtype=np.float64)
+        )
+        defect = final - self.origin_j + float(surface.sum()) - self.absorbed_j
+        scale = self.absorbed_j or max(
+            abs(self.origin_j), abs(final), abs(surface.sum()), 1e-16
+        )
+        return dict(
+            absorbed_j=float(self.absorbed_j),
+            rise_j=final - self.origin_j,
+            air_j=float(surface[0]),
+            spray_j=float(surface[1]),
+            pool_j=float(surface[2]),
+            residual_j=float(defect),
+            relative=abs(float(defect)) / scale,
+        )
+
+
+@wp.kernel
+def _restrict(
+    start: wp.array(dtype=int),
+    factor: int,
+    nx: int,
+    ny: int,
+    links: wp.array(dtype=wp.vec4),
+    fine: wp.array(dtype=float),
+    cold: wp.array(dtype=float),
+    history: wp.array(dtype=wp.vec4),
+):
+    i = wp.tid()
+    x = i % nx
+    y = (i / nx) % ny
+    z = i / (nx * ny)
+    capacity = float(0.0)
+    energy = float(0.0)
+    for j in range(start[z], start[z + 1]):
+        for b in range(factor):
+            for a in range(factor):
+                ix = ((j * ny * factor + y * factor + b) * nx + x) * factor + a
+                c = 1.0 / links[ix][3]
+                capacity += c
+                energy += c * fine[ix]
+    t = energy / capacity
+    cold[i] = t
+    history[i] = wp.vec4(t, t, 0.0, 0.0)
+
+
+@wp.kernel
+def _prolong(
+    z_parent: wp.array(dtype=int),
+    factor: int,
+    nx: int,
+    ny: int,
+    cold: wp.array(dtype=float),
+    increment: wp.array(dtype=wp.vec4),
+    fine: wp.array(dtype=float),
+    old: wp.array(dtype=wp.vec4),
+):
+    i = wp.tid()
+    x = i % nx
+    y = (i / nx) % ny
+    z = i / (nx * ny)
+    idx = (z_parent[z] * (ny / factor) + y / factor) * (nx / factor) + x / factor
+    a = old[i]
+    b = increment[idx]
+    fine[i] = cold[idx]
+    old[i] = wp.vec4(wp.max(a[0], b[0]), wp.min(a[1], b[1]), a[2] + b[2], a[3] + b[3])
+
+
+class Cooldown:
+    """Restrict by heat capacity, prolong a constant within each parent.
+
+    Always keep the history at the original resolution, adding exposure
+    increments from the cool interval only. No laser power on this grid.
+    """
+
+    def __init__(self, heat, factor, counts):
+        mesh = heat.mesh
+        if (
+            sum(counts) != mesh.shape[0]
+            or min(counts) < 1
+            or factor < 1
+            or mesh.shape[1] % factor
+            or mesh.shape[2] % factor
+        ):
+            raise ValueError("Invalid late cooling partition")
+        self.fine = heat
+        self.factor = factor
+        counts = np.asarray(counts, np.int32)
+        self.heat = Heat(
+            mesh.coarsen(factor, counts),
+            initial_c=heat.initial_c,
+            device=heat.device,
+            laws=heat.laws,
+        )
+        self.levels = wp.array(
+            np.r_[0, np.cumsum(counts)].astype(np.int32), dtype=int, device=heat.device
+        )
+        self.parent = wp.array(
+            np.repeat(np.arange(len(counts), dtype=np.int32), counts),
+            dtype=int,
+            device=heat.device,
+        )
+
+    def advance(self, seconds, *, bath=AIR, coverage=None, channel=0, background=AIR):
+        m = self.factor
+        coarse = self.heat
+        fine = self.fine
+        _, ny, nx = coarse.mesh.shape
+        wp.launch(
+            _restrict,
+            dim=coarse.size,
+            inputs=[
+                self.levels,
+                m,
+                nx,
+                ny,
+                fine.material,
+                fine.t,
+                coarse.t,
+                coarse.history,
+            ],
+            device=fine.device,
+            record_tape=False,
+        )
+        if coverage is not None:
+            coverage = (
+                np.broadcast_to(coverage, fine.mesh.shape[1:])
+                .reshape(ny, m, nx, m)
+                .mean((1, 3))
+            )
+        coarse.advance(
+            seconds,
+            bath=bath,
+            coverage=coverage,
+            channel=channel,
+            background=background,
+        )
+        wp.launch(
+            _prolong,
+            dim=fine.size,
+            inputs=[
+                self.parent,
+                m,
+                nx * m,
+                ny * m,
+                coarse.t,
+                coarse.history,
+                fine.t,
+                fine.history,
+            ],
+            device=fine.device,
+            record_tape=False,
+        )
+        fine.elapsed_s += seconds
+
+    def balance(self):
+        return self.fine.balance(self.heat.transfer)
