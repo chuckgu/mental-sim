@@ -1,7 +1,12 @@
 """The four existing motions with the clear lens as the only view of the floor."""
 
-from drillbench.studio import dry
-from drillbench.studio.laminotomy import Report
+import math
+
+import numpy as np
+
+from drillbench.studio import dry, dry_lamina as ct
+from drillbench.studio.laminotomy import PLAN, TURNING_RPM, Report
+from . import dry_opening as opening
 from . import dry_policy, laminotomy_laminae as shapes, laminotomy_sight as sight
 from .laminotomy_riding import Watching
 
@@ -11,7 +16,25 @@ POLICIES = ("follow", "tilted", "wary", "peek")
 class _Floor:
     """Limit Shaped and Peek to the same two measurements sent over JSON Lines."""
 
-    seen = dry.Seen(0.0, None)
+    def __init__(self, name, reading, rule, lens):
+        self.name, self.reading, self.rule, self.lens = name, reading, rule, lens
+        self.seen = dry.Seen(0.0, None)
+        self.low = math.inf
+        self.move = None
+
+    def observe(self, o):
+        self.seen = o.seen
+        turning = o.arm[:, 6] > TURNING_RPM
+        if turning.any():
+            # As in Riding.relative, remove only the height read by the tracker.
+            z = o.arm[turning, 2] - o.arm[turning, 8]
+            self.low = min(self.low, float(np.min(z)))
+
+    def estimate(self, surface):
+        depth = surface + PLAN.radius_mm - self.low if self.name == "peek" else None
+        return opening.estimate(
+            self.seen.area_mm2, self.reading, self.lens, level_depth=depth
+        )
 
     @property
     def opened_mm2(self):
@@ -45,7 +68,26 @@ class _Report:
         if self.bone.seen.tissue == "dura":
             yield Report("handoff", "dura")
             return
+        floor = self.bone
+        # Every motion through the first opening and the 0.6 mm pass is the
+        # same. Shaped asks for another pass only if the view is still small.
+        if getattr(self, "widened", False):
+            area = floor.seen.area_mm2
+            if floor.rule == "once":
+                yield Report("opened", "ligament")
+                return
+            if floor.rule == "estimate":
+                area = floor.estimate(self.surface)
+            if floor.rule == "opposite":
+                floor.lens = "head" if floor.lens == "tail" else "tail"
+                floor.move = ct.MoveLens(floor.lens)
+                yield self.order(None, 0.0, 0.0, "opposite view")
+                area = opening.together(area, floor.seen.area_mm2, self.thick)
+            if area >= PLAN.need_mm2:
+                yield Report("opened", "ligament")
+                return
         yield from super().widen(deeper)
+        self.widened = True
 
 
 class Along(_Report, shapes.Shaped):
@@ -64,10 +106,12 @@ class Inspect(_Report, sight.Peek):
 
 
 class Guided(dry_policy.Policy):
-    def __init__(self, name, reading):
+    def __init__(self, name, reading, *, rule, lens):
         if name not in POLICIES[1:]:
             raise ValueError("Unknown CT policy")
-        self.floor = _Floor()
+        if lens not in ct.LENSES or rule not in opening.RULES:
+            raise ValueError("Unknown view or area rule")
+        self.floor = _Floor(name, reading, rule, lens)
         self.inner = (
             Inspect(self.floor, reading)
             if name == "peek"
@@ -76,11 +120,16 @@ class Guided(dry_policy.Policy):
         self.act = Watching(self.inner)
 
     def __call__(self, o):
-        self.floor.seen = o.seen
-        return super().__call__(o)
+        self.floor.observe(o)
+        action = super().__call__(o)
+        if self.floor.move is not None:
+            action, self.floor.move = self.floor.move, None
+        return action
 
 
-def policy(name, reading):
+def policy(name, reading, *, rule=None, lens="tail"):
+    if rule is not None and name not in ("wary", "peek"):
+        raise ValueError("Only wary and peek can repeat a widening pass")
     if name == "follow":
         return dry_policy.Policy(name)
-    return Guided(name, reading)
+    return Guided(name, reading, rule=rule or "visible", lens=lens)

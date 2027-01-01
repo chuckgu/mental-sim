@@ -36,7 +36,7 @@ def patients(train=None, labels=None):
     return [(label, replace(cases[label], lesion=study.DRY)) for label in labels]
 
 
-def _answer(line, expected, first_lens=False):
+def _answer(line, expected, first_lens=False, switch=False):
     try:
         msg = json.loads(
             line.decode("utf-8"),
@@ -50,6 +50,12 @@ def _answer(line, expected, first_lens=False):
         ):
             raise ValueError("Expected the observation id")
         lens = None
+        if switch and set(msg) == {"id", "lens"}:
+            from .dry_lamina import LENSES, MoveLens
+
+            if msg["lens"] not in LENSES:
+                raise ValueError("Choose head or tail")
+            return MoveLens(msg["lens"]), None
         if first_lens and "lens" in msg:
             lens = msg.pop("lens")
             if lens not in ("head", "tail"):
@@ -112,6 +118,7 @@ def session(cases, *, fd, output, timeout=60.0, make=dry.Dry, lens=None):
             thickness_error_mm=dry_lamina.MM,
             angle_error_deg=dry_lamina.DEG,
             lenses=list(dry_lamina.LENSES),
+            lens_move_s=dry_lamina.MOVE_LENS_S,
         )
     emit(
         "hello",
@@ -137,7 +144,12 @@ def session(cases, *, fd, output, timeout=60.0, make=dry.Dry, lens=None):
             if first:
                 packet.update(ct=asdict(case.reading), lens=lens)
             emit("observe", episode=slot, id=seq, obs=packet)
-            action, selected = _answer(reader.line(), seq, first_lens=first)
+            action, selected = _answer(
+                reader.line(),
+                seq,
+                first_lens=first,
+                switch=lens is not None and not first,
+            )
             if selected is not None:
                 env.choose_lens(selected)
             o = env.step(action)
@@ -160,6 +172,10 @@ def run(args):
     # Warp prints its CPU kernel load on first use. Keep stdout as JSON Lines.
     with redirect_stdout(sys.stderr):
         shaped = args.lamina is not None or args.laminae
+        if args.area and (
+            not shaped or args.stdio or args.policy not in ("wary", "peek")
+        ):
+            raise ValueError("--area requires a CT and either wary or peek")
         if shaped:
             from . import dry_lamina as ct
             from scripts.research import dry_shapes
@@ -171,7 +187,7 @@ def run(args):
                     json.dumps(
                         dict(
                             laminae=sorted(ct.catalog()),
-                            source=ct.SOURCE,
+                            source=ct.PRACTICE_SOURCE,
                             license=ct.LICENSE,
                         )
                     ),
@@ -199,7 +215,15 @@ def run(args):
         for name, case in cases:
             if shaped:
                 env = ct.Lamina(case, lens=args.lens or "tail")
-                act = dry_shapes.policy(args.policy, case.reading)
+                rule = args.area
+                if args.policy in ("wary", "peek") and rule is None:
+                    choices = json.loads(
+                        (ct.ROOT / "benchmarks/dry-lamina-choice.json").read_text()
+                    )
+                    rule = choices["choice"][args.policy]
+                act = dry_shapes.policy(
+                    args.policy, case.reading, rule=rule, lens=env.position
+                )
             else:
                 env = dry.Dry(case, fast=True)
                 act = Policy(args.policy)
@@ -207,4 +231,6 @@ def run(args):
             while not env.done:
                 o = env.step(act(o))
             row = dict(case=name, policy=args.policy, **env.result())
+            if shaped and args.policy in ("wary", "peek"):
+                row["area_rule"] = act.floor.rule
             print(json.dumps(row, allow_nan=False), file=output, flush=True)

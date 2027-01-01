@@ -630,6 +630,11 @@ def parser():
         choices=("tail", "head"),
         help="Choose the end of the CT groove to view from (default tail)",
     )
+    cmd.add_argument(
+        "--area",
+        choices=("visible", "once", "estimate", "opposite"),
+        help="When to stop widening in CT practice (wary or peek)",
+    )
     cmd = sub("laminotomy", "Score an outside policy that opens a lamina by sight")
     cmd.add_argument("--agent", required=True, help="Name of the policy in the table")
     cmd.add_argument("--folder", type=Path, required=True, help="Keeps finished cases")

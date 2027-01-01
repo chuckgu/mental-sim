@@ -49,3 +49,25 @@ python3 examples/research/dry.py --case p05.4
 [훈련 144건](../../../benchmarks/dry-training.json)에서 `follow`의 층 깊이와 하중 비율을 바꿨습니다. 기존 0.30 mm·0.91과 [선택된](../../../scripts/research/dry_transfer.py) 0.30 mm·0.80은 모두 24/24 성공했고 시간 차이 중앙값은 0초였습니다. 최하위 0.40 mm·0.80은 20/24 성공, 조직 접촉 4건이었습니다.
 
 훈련 도중 성적을 보기 전에 [최하위 비교](../../../scripts/research/dry_order.py)를 추가했습니다. 본 과제 연습 환자 10명에게 세 설정을 한 번씩 적용해 해로움, 성공 순으로 비교합니다. 환자별 등급이 모두 같을 때만 함께 성공한 환자의 시간 차이 중앙값 1초 이상을 차이로 봅니다.
+
+## CT 후궁에서 언제 깎기를 멈출까
+
+`./studio dry --laminae`로 개발 CT 7개의 L3·L4·L5 양쪽 42곳을 봅니다. `./studio dry --lamina 034-L4-L --policy wary --lens head`는 한 곳을, `./studio dry --train 42 --laminae --policy tilted`는 각 위치를 한 번씩 뽑아 호흡·조직·표지 가림과 짝짓습니다. 두 모양 옵션을 모두 생략하면 평판입니다.
+
+[VerSe 2020 기여자](https://github.com/anjany/verse#license)의 [공개 CT](https://doi.org/10.1038/s41597-021-01060-0)로 [국소 평면 두 개](CT_LAMINA.md)를 맞췄습니다([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). 공구 축은 바깥면에 수직이고 접촉은 안쪽 면의 법선 방향으로 0.6 mm(경막), 1.6 mm(인대)에서 셉니다. [정확한 CT와 기존 연구의 시야로 대조한 140건](../../../benchmarks/dry-lamina-check.json)에서 첫 구멍 확인 깊이는 최대 0.00050 mm 차이였습니다.
+
+첫 `obs.ct`는 가운데 두께 `thickness_mm`와 안쪽 면 각도 `along_deg`, `across_deg`를 줍니다. `line_mm` 순서가 세로 양의 방향, 이를 시계 방향으로 90° 돌린 쪽이 가로 양의 방향입니다. 각도가 양수면 그쪽으로 z가 커집니다. 오차는 ±0.5 mm와 각 축 ±5° 이내이며 참값 `actual`은 종료 뒤에만 공개합니다. 첫 답에 `"lens":"head"`를 넣으면 머리 쪽, 기본은 꼬리 쪽 `tail`입니다. 이후 버를 뽑아 멈춘 상태에서 `{"id":17,"lens":"head"}`처럼 현재 번호와 맞은편만 보내면 10초 뒤 그쪽에서 봅니다(이동 시간 가정).
+
+`follow`는 6 mm 평판을 가정하고 `tilted`는 CT에 맞춰 층을 기울입니다. `wary`는 기울인 층을 일찍부터 얇게 깎고, `peek`는 수평으로 얇게 깎을 때마다 버를 빼고 봅니다. 뒤의 두 정책은 경막을 보면 인계합니다. 인대면 0.6 mm 더 깎은 뒤 0.3 mm를 더 깎을지 매번 `--area`로 정합니다.
+
+* `visible`은 보이는 8 mm²를 기다리고 `once`는 0.6 mm에서 끝냅니다.
+* `estimate`는 CT 두께의 약 0.44배가 렌즈 쪽 벽에 가리는 길이라고 봅니다. 홈 길이는 6.3 mm입니다. `wary`는 보이는 길이 비율로 넓이를 환산하고 `peek`는 CT 기울기와 버가 내려간 깊이에서 가린 쪽의 개구량을 더합니다.
+* `opposite`는 모자랄 때마다 한 번 맞은편으로 옮깁니다. 두 넓이를 더할 때 겹칠 수 있는 부분은 빼고, 양쪽 모두에서 안 보이는 가운데는 세지 않습니다.
+
+`034-L4-L`에서 `p01.4`를 `wary`로 깎고 꼬리 쪽에서 봤습니다. 47.8초에 이미 8 mm²가 열렸지만 `visible`이 본 최대치는 5.53 mm²였습니다. 계속 깎다 78.4초에 인대에 닿았습니다. `estimate`와 `once`는 모두 51.3초에 성공했습니다.
+
+**가려진 넓이를 어림하면 보이는 부분만 셀 때보다 조직에 덜 닿을까요?** L4 양쪽에 `p01.4`(인대, 받침 7 N/mm)와 `p02.4`(경막, 4 N/mm)를 각각 적용합니다. [4판 평가](../../../benchmarks/laminotomy-4.json)의 받침은 9.27 N/mm와 5 N/mm입니다. 두 연습 조건은 호흡과 표지 가림도 달라 받침 효과만 분리할 수 없습니다.
+
+같은 사람의 좌우·두 조건·렌즈 양쪽을 먼저 평균해 사람마다 한 표를 줍니다(`follow`와 `tilted`는 `tail`만). [개발 7명](../../../benchmarks/dry-lamina-development.json)에서 해로움이 적고, 동률이면 성공이 많고, 다시 같으면 실패를 포함한 평균 시간이 짧은 순으로 [기본 규칙](../../../benchmarks/dry-lamina-choice.json)을 고릅니다. 평가 4명에게는 이 규칙과 `visible`·`estimate`만 한 번씩 적용합니다. 같은 규칙은 한 번만 계산합니다.
+
+평가 전에 `wary` → `once`, `peek` → `estimate`로 고정했습니다. `wary`의 `once`와 `estimate`는 개발 56쌍의 결과와 시간이 모두 같아 [미리 정한 순서](../../../scripts/research/dry_opening.py)를 따랐습니다. `peek`는 두 규칙 모두 6번 닿았지만 `estimate`가 46번, `once`가 41번 성공했습니다. `visible`과 비교해 `estimate`가 덜 닿은 사람, 같았던 사람, 더 닿은 사람 수를 정책마다 따로 셉니다.

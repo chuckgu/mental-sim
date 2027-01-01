@@ -2,6 +2,7 @@
 
 from contextlib import chdir
 from dataclasses import asdict, dataclass
+import json
 from pathlib import Path
 
 import numpy as np
@@ -12,13 +13,19 @@ from .fluted import SPACED
 from .lamina import Experiment, TOP, RADIUS
 from scripts.research import demos, laminar_measure, laminotomy_exam as exam
 from scripts.research import laminotomy_laminae as shapes, laminotomy_sight as sight
+from scripts.research import laminotomy_levels as levels
 
 ROOT = Path(__file__).resolve().parents[2]
 DEG, MM = shapes.OFF
 LENSES = tuple(sight.LENS)
+MOVE_LENS_S = 10  # assumed cost of taking the opposite view
 SOURCE = dict(
     **laminar_measure.ATTRIBUTION,
     geometry="L4 local planes fitted to VerSe 2020 laminae, normal to the outer face",
+)
+PRACTICE_SOURCE = dict(
+    SOURCE,
+    geometry="L3 to L5 local planes fitted to VerSe 2020 laminae, normal to the outer face",
 )
 LICENSE = "CC BY-SA 4.0"
 
@@ -47,6 +54,18 @@ def catalog():
     """The research reader uses repo-relative paths. Load development only."""
     with chdir(ROOT):
         data = shapes.places("development")
+    # levels.places() also opens evaluation CTs. Its first block is the
+    # development set, in this exact order and with these strut seeds.
+    scans = json.loads((ROOT / shapes.source("development")).read_text())["scans"]
+    extra = [
+        r
+        for s in scans
+        for r in s["windows"]
+        if r["site"].split("-")[1] in levels.LEVELS and "patch" in r
+    ]
+    data.extend(
+        shapes.square(r, r["site"], i % levels.NETS) for i, r in enumerate(extra)
+    )
     return {p.site: p for p in data}
 
 
@@ -70,7 +89,7 @@ def draw(cases, site, train):
         raise ValueError("Choose a development site listed by --laminae")
     if site is None and train is None:
         raise ValueError("Choose a lamina or a training draw")
-    # In blocks of fourteen, draw every site once. Filtering labels never
+    # In each complete block, draw every site once. Filtering labels never
     # changes which case received a particular shape or reading.
     found = []
     for label, case in cases:
@@ -88,8 +107,17 @@ def draw(cases, site, train):
     return found
 
 
+@dataclass(frozen=True, slots=True)
+class MoveLens:
+    position: str
+
+
 class View(sight.Lens):
+    moving = False
+
     def read(self, below):
+        if self.moving:
+            return dry.Seen(0.0, None)
         area = self(tool=True)
         return dry.Seen(area, below if area > dry.IDENTIFY_MM2 else None)
 
@@ -104,6 +132,7 @@ class Lamina(dry.Dry):
         super().__init__(specimen.condition, fast=fast)
         self.lens = View(self.machine.world, self.sample, sight.LENS["tail"])
         self.choose_lens(lens)
+        self.moves = []
         self.first_seen_s = self.first_open_s = None
         self.max_seen_mm2 = 0.0
 
@@ -119,8 +148,38 @@ class Lamina(dry.Dry):
     def choose_lens(self, lens):
         if self.done or self.entry.bath.elapsed_us or lens not in LENSES:
             raise ValueError("Choose tail or head on the first decision only")
-        self.position = lens
+        self.start_lens = self.position = lens
         self.lens.place = sight.LENS[lens]
+
+    def step(self, action):
+        if not isinstance(action, MoveLens):
+            return super().step(action)
+        if (
+            self.done
+            or action.position not in LENSES
+            or action.position == self.position
+        ):
+            raise ValueError("Choose the opposite end of the groove")
+        drive = self.machine.world.drive
+        if drive.rpm > 0 or drive.tip[2] - TOP[2] <= RADIUS:
+            raise ValueError("Withdraw the burr and stop it before moving the lens")
+        # One deliberate look. Keep the marker follower and the breathing clock
+        # running at their usual rates. Supply no views between the two ends.
+        steps = round(MOVE_LENS_S * 1e6 / dry.PERIOD_US)
+        start = self.time_s
+        self.lens.moving = True
+        for i in range(steps):
+            if i == steps - 1:
+                self.lens.moving = False
+                self.position = action.position
+                self.lens.place = sight.LENS[self.position]
+            view = super().step(four.Motion(follow=True))
+            if self.done:
+                break
+        self.moves.append(
+            dict(start_s=start, end_s=self.time_s, destination=action.position)
+        )
+        return view
 
     def reach(self, tip):
         """Signed reach of a sphere past a plane, in mm. Tip is its centre."""
@@ -173,12 +232,14 @@ class Lamina(dry.Dry):
         return dict(
             result,
             lamina=self.specimen.place.site,
-            lens=self.position,
+            lens=self.start_lens,
+            final_lens=self.position,
+            lens_moves=list(self.moves),
             ct=asdict(self.specimen.reading),
             actual=asdict(Reading.exact(self.specimen.place)),
             first_seen_s=self.first_seen_s,
             first_open_s=self.first_open_s,
             max_seen_mm2=self.max_seen_mm2,
-            source=SOURCE,
+            source=PRACTICE_SOURCE,
             license=LICENSE,
         )

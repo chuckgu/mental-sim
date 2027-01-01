@@ -33,25 +33,26 @@ class Sites(unittest.TestCase):
             listing = json.loads(out.getvalue())
             self.assertEqual(Path.cwd(), Path(folder))
         sites = listing["laminae"]
-        self.assertEqual(len(sites), 14)
+        self.assertEqual(len(sites), 42)
+        self.assertEqual({s[4:6] for s in sites}, {"L3", "L4", "L5"})
         self.assertEqual(
             {s[:3] for s in sites}, {"004", "005", "008", "031", "033", "034", "056"}
         )
         self.assertIn("034-L4-L", sites)
         self.assertIn("VerSe 2020", listing["source"]["source"])
         self.assertEqual(listing["license"], "CC BY-SA 4.0")
-        for bad in ["111-L4-L", "034-L5-L", "unknown"]:
+        for bad in ["111-L4-L", "034-L2-L", "unknown"]:
             with self.assertRaises(ValueError):
                 ct.draw(wire.patients(), bad, None)
 
     def test_train_blocks_reproduce_the_same_public_patient_and_bound_each_error(self):
-        cases = wire.patients(train=28)
-        drawn = ct.draw(cases, None, 28)
-        for group in (drawn[:14], drawn[14:]):
+        cases = wire.patients(train=84)
+        drawn = ct.draw(cases, None, 84)
+        for group in (drawn[:42], drawn[42:]):
             self.assertEqual({case.place.site for _, case in group}, set(ct.catalog()))
         self.assertEqual([(label, s.condition) for label, s in drawn], cases)
         last = drawn[-1][0]
-        self.assertEqual(ct.draw(wire.patients(28, [last]), None, 28), drawn[-1:])
+        self.assertEqual(ct.draw(wire.patients(84, [last]), None, 84), drawn[-1:])
         errors = np.array(
             [
                 [
@@ -67,7 +68,7 @@ class Sites(unittest.TestCase):
             (errors.min(axis=0) < 0).all() and (errors.max(axis=0) > 0).all()
         )
         self.assertFalse(np.array_equal(errors[:, 1], errors[:, 2]))
-        fixed = ct.draw(cases[:3], "034-L4-L", 28)
+        fixed = ct.draw(cases[:3], "034-L4-L", 84)
         self.assertEqual({s.place.site for _, s in fixed}, {"034-L4-L"})
         self.assertEqual(len({s.reading for _, s in fixed}), 3)
 

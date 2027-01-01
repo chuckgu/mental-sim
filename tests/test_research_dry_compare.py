@@ -199,7 +199,7 @@ class Compare(unittest.TestCase):
             text = src.split("\n## ", 1)[1]
             data = [
                 [c.strip(" `") for c in r.strip("|").split("|")]
-                for r in text.splitlines()
+                for r in text.split("\n## ", 1)[0].splitlines()
                 if r.startswith("|")
             ]
             self.assertEqual(data[2:], table)

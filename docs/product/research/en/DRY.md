@@ -49,3 +49,25 @@ Both contact solvers agreed on grade and opening area in all [20 paired trials](
 In [144 training trials](../../../../benchmarks/dry-training.json), we varied layer depth and load ratio for `follow`. The original (0.30 mm, 0.91) and [chosen setting](../../../../scripts/research/dry_transfer.py) (0.30 mm, 0.80) both scored 24/24 with a median paired saving of 0 s. The last setting (0.40 mm, 0.80) scored 20/24 with four tissue contacts.
 
 We [added the last setting](../../../../scripts/research/dry_order.py) during training, before reading scores. On ten full practice cases we compare harm and success, once per setting and patient. Only identical patient grades allow a time comparison, with a 1 s margin on the median paired difference among joint successes.
+
+## When does a CT-shaped opening look large enough?
+
+`./studio dry --laminae` lists both sides of L3, L4 and L5 in seven development CTs, 42 sites in all. Try `./studio dry --lamina 034-L4-L --policy wary --lens head` or pair each site once with drawn breathing, tissue and marker loss using `./studio dry --train 42 --laminae --policy tilted`. Omit both shape options for the flat specimen.
+
+We fitted [two local planes](../CT_LAMINA.md) to [scans](https://doi.org/10.1038/s41597-021-01060-0) from the [VerSe 2020 contributors](https://github.com/anjany/verse#license) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The tool is normal to the outer face. Contact is measured along the inner normal at 0.6 mm for dura and 1.6 mm for ligament. With exact CT readings and the original study's view, depth at the first confirmed opening agreed within 0.00050 mm in [140 checks](../../../../benchmarks/dry-lamina-check.json).
+
+The first `obs.ct` gives central `thickness_mm` and inner slopes `along_deg` and `across_deg`. Along points from the first `line_mm` point to the second, across is 90° clockwise, and positive slopes rise in z. Errors are bounded by 0.5 mm and 5° per angle. Only final results contain `actual`. Include `"lens":"head"` in your first reply for the head end. The default is `tail`. Later, withdraw and stop the burr and send just the current ID and opposite end, e.g. `{"id":17,"lens":"head"}`. The next view comes 10 simulated seconds later, an assumed cost.
+
+`follow` assumes a flat 6 mm plate. `tilted` inclines the passes using CT. `wary` starts thin tilted passes earlier. `peek` cuts level passes and lifts to look between thin layers. Both checking policies hand over on seeing dura. With ligament, they cut 0.6 mm deeper, then use `--area` before each additional 0.3 mm pass.
+
+* `visible` waits for 8 mm² in view. `once` stops after the 0.6 mm pass.
+* `estimate` treats about 0.44 times CT thickness as the hidden length of a 6.3 mm groove. `wary` scales area by the fraction of length seen. `peek` adds the predicted hidden opening from CT slope and measured burr depth.
+* `opposite` takes a second look from the other end whenever the view falls short. It subtracts potential overlap and gives no credit for a blind central strip.
+
+On `034-L4-L` with `p01.4`, `wary` and the tail lens, the opening reached 8 mm² at 47.8 s. The `visible` policy saw at most 5.53 mm² and kept cutting until it touched ligament at 78.4 s. Both `estimate` and `once` succeeded at 51.3 s.
+
+**Does estimating the hidden opening lead to fewer tissue contacts than counting visible area alone?** We pair both sides of L4 with `p01.4` (ligament, 7 N/mm support) and `p02.4` (dura, 4 N/mm). The [full v4 evaluation](../../../../benchmarks/laminotomy-4.json) used 9.27 N/mm and 5 N/mm. Breathing and marker loss also differ between the two practice cases. This comparison cannot isolate the effect of support stiffness.
+
+Each person counts once after averaging both sides, conditions and lens ends (`follow` and `tilted` use `tail` only). On [seven development CTs](../../../../benchmarks/dry-lamina-development.json), we [choose one rule per policy](../../../../benchmarks/dry-lamina-choice.json) by least harm, then most success, then shortest mean time including failures. On the four held-out CTs we compare each choice with `visible` and `estimate`, running each distinct rule once.
+
+Before the held-out run we fixed `wary` → `once` and `peek` → `estimate`. For `wary`, `once` and `estimate` gave identical outcomes and times in all 56 development pairs, so the [predefined order](../../../../scripts/research/dry_opening.py) broke the tie. For `peek`, both rules made contact six times, with 46 successes for `estimate` and 41 for `once`. We count people with fewer, equal or more contacts under `estimate` than under `visible` separately for each motion.
