@@ -66,7 +66,7 @@ def film(*, previous=False):
     pictures[:, 0, 0, 2] += np.arange(len(pictures), dtype="u1")
     count = len(head.get("states_s", head["scenes_s"]))
     burns = np.zeros((count, 16, 16), "u1")
-    burns[1 if previous else 2 :, 3, 5:7] = [127, 128]
+    burns[1 if previous else 2 :, 3, 4:9] = [0, 64, 127, 128, 255]
     around = np.zeros((count, 2), "u1")
     around[1:] = [127, 128]
     pale = np.ones_like(around)
@@ -195,7 +195,33 @@ def check(page):
     assert "Burn" not in page.locator(".view").inner_text()
     assert states(20.2) == [1, 2]
     assert "Burn" in page.locator(".view").inner_text()
+    assert js("view.burns.map(b => b.injury)") == [255, 128]
+    assert "Burn area 2 mm²" in canvas.get_attribute("aria-description")
+    assert js("view.tags.get('burn').textContent") == "Burn"
     assert js("view.u.photo.value.image.data[0]") == 161
+    # At exactly the same time, compare the rendered top in five adjacent
+    # square millimetres with the field set to zero and with it restored.
+    # The ring, photo and the grain at each point are identical between draws.
+    assert js("""() => {
+      const t=view.u.burns.value, saved=t.image.data.slice(), gl=view.renderer.getContext();
+      const w=gl.drawingBufferWidth, h=gl.drawingBufferHeight;
+      const probe=x=>{
+        const p=new view.T.Vector3(x,0,-4.5).project(view.camera);
+        const pixel=new Uint8Array(4);
+        gl.readPixels(Math.floor(w*(p.x+1)/2), Math.floor(h*(p.y+1)/2),
+          1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+        return pixel[2];
+      };
+      function blue(on){
+        if(on) t.image.data.set(saved); else t.image.data.fill(0);
+        t.needsUpdate=true;
+        view.paint();
+        return [-3.5,-2.5,-1.5,-.5,.5].map(probe);
+      }
+      const before=blue(false), after=blue(true);
+      const [zero,quarter,half,over,full]=after.map((x,i)=>x-before[i]);
+      return zero===0 && quarter>0 && half>quarter && full>half && over>quarter;
+    }""")
     assert states(70.19) == [1, 2]
     assert states(70.2) == [0, 2]
     assert js("view.u.photo.value.image.data[0]") == 162
@@ -301,14 +327,113 @@ def check(page):
     assert "Burn" not in page.locator(".view").inner_text()
     js("view.load(film)")
     page.emulate_media(reduced_motion="reduce")
-    assert js("""async () => {
+    assert js("""() => {
         view.show(0);
         const frames=[], draw=view.frame.bind(view);
         view.frame=(shot,ms,...args)=>{frames.push(ms); draw(shot,ms,...args)};
-        await view.show(14,null,{playing:true,rate:1});
-        return frames.some(v=>v<0) && frames.some(v=>v>=300) && !frames.some(v=>v>=0&&v<300);
+        const job=view.show(14,null,{playing:true,rate:1});
+        view.frame=draw;
+        return job===undefined && frames.length===1 && frames[0]===400
+          && view.sceneIndex===1 && view.stateIndex===1;
     }""")
+    check_panels(page)
     assert not errors, errors
+
+
+def check_panels(page):
+    """Two independent cameras, the labels of the real page and a late injury."""
+    js = page.evaluate
+    js("""async () => {
+      const {open} = await import('/skin.js');
+      const parent=view.canvas.parentNode;
+      parent.style.width="360px"; parent.style.height="480px";
+      document.body.style.display="flex";
+      const next=document.createElement("div");
+      next.className=parent.className;
+      next.style.cssText=parent.style.cssText;
+      document.body.append(next);
+      document.documentElement.lang="ko";
+      const other=window.other=await open(next.appendChild(document.createElement('canvas')),
+        {epidermis:"표피",dermis:"진피",fat:"지방",vessel:"혈관",coolant:"냉각제"});
+      // A neighbouring square was already burnt when the beam came on.
+      const burnt=film.arrays.burnt.slice();
+      for(let i=0;i<burnt.length;i+=256) burnt[i+5*16+11]=180;
+      other.load({...film,arrays:{...film.arrays,burnt}});
+      for(const v of [view,other]){
+        const panel=v.canvas.parentNode;
+        const mode=document.createElement("p");
+        mode.className="mode";
+        mode.textContent=v.en?"Not shown to the policy":"정책이 보지 못한 그림";
+        panel.append(document.createElement('img'),mode);
+        v.resize(); v.show(10.2);
+      }
+      await document.fonts.ready;
+    }""")
+    assert js("view.renderer !== other.renderer && view.burns.length===0")
+    assert js("other.tags.get('burn').innerText") == "화상"
+    assert js("other.tags.get('coolant').innerText") == "냉각제"
+    assert js("view.tags.get('peak').innerText").startswith("Epidermis")
+    # A semi-transparent dark tag over pure white is the worst contrast
+    # even if the entire skin is white or the light is at full strength.
+    contrast = js("""() => {
+      const rgb=s=>s.match(/[0-9.]+/g).map(Number);
+      const lum=cs=>cs.slice(0,3).reduce((sum,value,i)=>{
+        const v=value/255;
+        return sum+[.2126,.7152,.0722][i]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+      },0);
+      let least=Infinity;
+      for(const theme of ["light","dark"]) {
+        document.documentElement.dataset.theme=theme;
+        for(const v of [view,other]) for(const k of [0,9.99,10.2,20.2,120]){
+          v.show(k);
+          const panel=v.canvas.parentNode, frame=panel.getBoundingClientRect();
+          const boxes=[];
+          for(const element of panel.querySelectorAll(".tag:not([hidden]),.mode,img")){
+            const r=element.getBoundingClientRect();
+            if(r.left<frame.left||r.top<frame.top||r.right>frame.right||r.bottom>frame.bottom)
+              throw Error("Clipped: "+element.textContent);
+            for(const [name,b] of boxes) if(r.left<b.right && r.right>b.left &&
+                r.top<b.bottom && r.bottom>b.top) throw Error(name+" covers "+element.textContent);
+            boxes.push([element.textContent||"inset",r]);
+            if(!element.classList.contains("tag"))continue;
+            const style=getComputedStyle(element), bg=rgb(style.backgroundColor), alpha=bg[3]??1;
+            const over=bg.map(x=>x*alpha+255*(1-alpha));
+            least=Math.min(least,(lum(rgb(style.color))+.05)/(lum(over)+.05));
+          }
+        }
+      }
+      return least;
+    }""")
+    assert contrast >= 4.5, contrast
+    print(
+        f"360 × 480, both themes and languages, minimum tag contrast {contrast:.2f}:1"
+    )
+    # Hiding the right side frees that film without losing the left canvas.
+    js("other.canvas.hidden=true")
+    assert js("""() => {
+        const m=other.renderer.info.memory;
+        return !other.film && !m.geometries && !m.textures &&
+          [...other.tags.values()].every(t=>t.hidden) && view.film===film;
+    }""")
+    page.emulate_media(reduced_motion="no-preference")
+    assert js("""async () => {
+      other.canvas.hidden=false;
+      other.load(film);
+      other.resize();
+      const pending=other.show(11,null,{playing:true});
+      other.canvas.parentNode.remove();
+      await pending;
+      const m=other.renderer.info.memory;
+      return pending instanceof Promise && other.disposed && !m.geometries && !m.textures
+        && !other.tags.size && !view.disposed && view.renderer.info.memory.textures>0;
+    }""")
+    js("window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}))")
+    assert js("!view.film && !view.renderer.info.memory.textures")
+    js("window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))")
+    assert js("view.film===film && view.k===120 && view.stateIndex===4")
+    js("window.dispatchEvent(new PageTransitionEvent('pagehide'))")
+    assert js("""view.disposed && !view.tags.size && !view.renderer.info.memory.textures &&
+                 !view.renderer.info.memory.geometries && view.renderer.getContext().isContextLost()""")
 
 
 if __name__ == "__main__":

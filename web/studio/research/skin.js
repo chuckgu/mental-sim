@@ -241,7 +241,7 @@ const faceFragment =
   uniform sampler2D photo, detail, slice, burns;
   uniform float wide, depth, epi, fat, wet, spreading, radius, light, measured, white, limit, stepC;
   uniform vec3 tone, bed;
-  uniform vec2 spot, scale, pixel, hand;
+  uniform vec2 spot, scale, pixel;
   uniform vec2 texel;
   uniform vec3 frames, zone;
 
@@ -264,19 +264,19 @@ const faceFragment =
                .32+.38*smoothstep(wet-.75,wet,r));
       if(r<spreading) skin=mix(skin,vec3(.86,.97,1.),.15+.5*smoothstep(spreading-.45,spreading,r));
     }
-    float shadow=length(p.xy-hand-vec2(.3,.24))-radius-.12;
-    skin*=1.-.12*exp(-shadow*shadow*2.);
     if(light>.5) {
       float glow=exp(-abs(r-radius)*4.);
       skin=mix(skin,vec3(1.,.75,.24),.6*(1.-smoothstep(radius,radius+.1,r))+.34*glow);
     }
-    if(texture2D(burns,uv).r >= limit) {
-      vec2 cell=abs(fract(p.xy+wide*.5)-.5);
-      float stripe=step(.55,fract(3.*(p.x-p.y)));
-      skin=mix(skin, mix(vec3(.38,.045,.025),vec3(1.,.75,.12),stripe),.85);
-      if(max(cell.x,cell.y)>.43) skin=vec3(1.,.92,.7);
-      opacity=.96;
-    }
+    // One nearest sample per square mm. The ashen tint is continuous, but
+    // only a cell that meets the referee's limit gets a fine outline.
+    float injury=texture2D(burns,uv).r;
+    skin=mix(skin,vec3(.94,.935,.91),injury);
+    opacity=mix(opacity,.96,injury);
+    vec2 edge=(.5-abs(fract(p.xy+wide*.5)-.5))/max(fwidth(p.xy),vec2(.0001));
+    float stroke=step(limit,injury)*(1.-smoothstep(.45,1.35,min(edge.x,edge.y)));
+    skin=mix(skin,vec3(.25,.155,.115),stroke);
+    opacity=mix(opacity,1.,stroke);
     return vec4(skin,opacity);
   }
 
@@ -608,12 +608,21 @@ function putPhoto(u, { arrays: a }, scene) {
 
 function putBurns(u, { arrays: a }, state) {
   const burns = u.burns.value,
-    bytes = burns.image.data;
-  const cells = bytes.length / 4;
+    { data: bytes, width, height } = burns.image;
+  const cells = width * height;
   const mask = a.burnt.subarray(state * cells, (state + 1) * cells);
-  for (let i = 0; i < cells; ++i) bytes[4 * i] = mask[i];
+  const marked = [];
+  for (let i = 0; i < cells; ++i) {
+    bytes[4 * i] = mask[i];
+    if (mask[i] / 255 >= u.limit.value)
+      marked.push({
+        x: (i % width) + 0.5 - width / 2,
+        y: Math.floor(i / width) - height / 2,
+        injury: mask[i],
+      });
+  }
   burns.needsUpdate = true;
-  return mask.some((x) => x / 255 >= u.limit.value);
+  return marked.sort((a, b) => b.injury - a.injury);
 }
 
 function putWalls(state, { head: h, arrays: a }, scene, shot, ms) {
@@ -643,16 +652,12 @@ function elapsed(shot, f, end) {
 
 // Both the light and the second spray can straddle a 100 ms tick. Replay
 // only the part crossed by this update. Never reveal a later photo or burn.
-function clips(shots, from, to, reduced) {
+function clips(shots, from, to) {
   const result = [];
   for (const shot of shots) {
     const a = (from - shot.lit_s) * 1000,
       b = (to - shot.lit_s) * 1000;
     if (b < -1e-6 || a > shot.after_start_ms + shot.after_ms) continue;
-    if (reduced) {
-      if (a < -1e-6) result.push({ shot, duration: 440, at: (f) => elapsed(shot, f, b) });
-      continue;
-    }
     function portion(phase, duration, at) {
       const start = phase(a),
         span = phase(b) - start;
@@ -708,20 +713,15 @@ function key(parent, en) {
     [en ? "Flowing" : "피가 흐름", swatches[0]],
     [en ? "Looks pale" : "하얘짐", swatches[1]],
     [en ? "Closed" : "닫힘", swatches[2]],
-    [
-      en ? "Burn" : "화상",
-      "repeating-linear-gradient(-45deg,var(--heat-mid) 0 2px,var(--heat-high) 2px 4px)",
-    ],
   ];
   parent.style.cssText =
-    "top:auto;bottom:10px;left:10px;transform:none;line-height:1.7;padding:2px 8px";
+    "display:flex;flex-wrap:wrap;gap:0 8px;top:auto;bottom:10px;left:10px;transform:none;line-height:1.65;padding:2px 7px;width:max-content";
   for (const [name, color] of types) {
     const label = document.createElement("span"),
       swatch = document.createElement("i");
     swatch.style.cssText =
       "display:inline-block;width:14px;height:7px;border-radius:5px;vertical-align:1px;margin-right:4px;box-shadow:0 0 0 1px var(--screen-muted);background:" +
       color;
-    if (parent.childElementCount) label.style.marginLeft = "10px";
     label.append(swatch, name);
     parent.append(label);
   }
@@ -745,19 +745,26 @@ class Skin {
     this.renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    this.en = document.documentElement.lang === "en";
+    this.events = new AbortController();
     this.tags = new Map();
     for (const [key, text] of Object.entries(names)) this.tag(key, text);
-    this.leader = document.createElement("i");
-    this.leader.style.cssText =
-      "position:absolute;top:100%;left:50%;height:1px;transform-origin:0 50%;background:var(--screen-text);box-shadow:0 1px 1px var(--screen-line);opacity:.8";
-    this.tags.get("vessel")?.append(this.leader);
+    this.tag("burn", this.en ? "Burn" : "화상");
+    for (const name of ["vessel", "burn"]) {
+      const line = document.createElement("i");
+      line.style.cssText =
+        "position:absolute;top:100%;left:50%;height:1px;transform-origin:0 50%;background:var(--screen-text);box-shadow:0 1px 1px var(--screen-line);opacity:.8";
+      this.tags.get(name)?.append(line);
+    }
     this.tag("clock", "");
-    this.tag("scale", document.documentElement.lang === "en" ? `Depth ×${Z}` : `깊이 ×${Z}`);
-    this.en = document.documentElement.lang === "en";
+    this.tag("scale", this.en ? `Depth ×${Z}` : `깊이 ×${Z}`);
     this.tag("peak", "").title = this.en
       ? "Highest temperatures in this section"
       : "이 단면의 최고 온도";
     key(this.tag("key", ""), this.en);
+    canvas.setAttribute("role", "img");
+    if (!canvas.hasAttribute("aria-label"))
+      canvas.setAttribute("aria-label", this.en ? "Skin cross-section" : "피부 단면");
     this.yaw = 0.23;
     this.pitch = 0.75;
     this.bind();
@@ -768,6 +775,7 @@ class Skin {
     const tag = document.createElement("span");
     tag.className = "tag";
     tag.textContent = text;
+    tag.setAttribute("aria-hidden", "true");
     tag.hidden = true;
     this.canvas.after(tag);
     this.tags.set(key, tag);
@@ -776,39 +784,74 @@ class Skin {
 
   bind() {
     const c = this.canvas;
+    const on = (source, type, fn) =>
+      source.addEventListener(type, fn, { signal: this.events.signal });
     let start = null;
     c.style.touchAction = "pan-y";
-    c.addEventListener("pointerdown", (e) => {
+    on(c, "pointerdown", (e) => {
       start = [e.clientX, e.clientY, this.yaw, this.pitch];
       c.setPointerCapture(e.pointerId);
     });
-    c.addEventListener("pointermove", (e) => {
+    on(c, "pointermove", (e) => {
       if (!start) return;
       this.yaw = clamp(start[2] - (e.clientX - start[0]) * 0.007, -1.13, 1.13);
       this.pitch = clamp(start[3] + (e.clientY - start[1]) * 0.007, 0.08, 1.4);
       this.paint();
     });
-    for (const kind of ["pointerup", "pointercancel"])
-      c.addEventListener(kind, () => (start = null));
-    c.addEventListener("dblclick", () => {
+    for (const kind of ["pointerup", "pointercancel"]) on(c, kind, () => (start = null));
+    on(c, "dblclick", () => {
       this.yaw = 0.23;
       this.pitch = 0.75;
       this.paint();
     });
+    // The comparison page hides an empty side and reuses its canvas later.
+    // Watch only its ancestor chain, not every text update in the timeline.
+    this.removal = new MutationObserver(() => {
+      if (!c.isConnected) this.dispose();
+      else if (c.hidden && this.film) this.load(null);
+    });
+    this.removal.observe(c, { attributeFilter: ["hidden"] });
+    for (let parent = c.parentNode; parent; parent = parent.parentNode)
+      this.removal.observe(parent, { childList: true });
+    on(window, "pagehide", (e) => {
+      if (!e.persisted) return this.dispose();
+      // A page cached for Back can be shown again without another open().
+      const { film, k, view } = this;
+      this.load(null);
+      window.addEventListener(
+        "pageshow",
+        () => {
+          this.resize();
+          this.load(film);
+          if (film) this.show(k, view?.place);
+        },
+        { once: true, signal: this.events.signal },
+      );
+    });
   }
 
   load(film) {
+    if (this.disposed) return;
     this.stop();
     for (const mesh of this.scene.children) {
       mesh.geometry.dispose();
       mesh.material.dispose();
     }
     this.scene.clear();
-    if (this.u)
+    if (this.u) {
       for (const { value } of Object.values(this.u)) if (value?.isTexture) value.dispose();
+      this.u = this.surface = this.tubes = this.beam = this.guide = this.spray = null;
+      this.shots = this.centres = this.fireTimes = this.burns = null;
+      this.renderer.renderLists.dispose();
+    }
     this.film = film;
     this.k = this.view = null;
-    if (!film) return;
+    if (!film) {
+      for (const tag of this.tags.values()) tag.hidden = true;
+      this.canvas.removeAttribute("aria-description");
+      this.renderer.clear();
+      return;
+    }
     const { T } = this,
       u = (this.u = uniformSet(T, film));
     this.shots = pulses(film.head);
@@ -850,6 +893,18 @@ class Skin {
     this.show(0);
   }
 
+  dispose() {
+    if (this.disposed) return;
+    this.events.abort();
+    this.removal.disconnect();
+    this.load(null);
+    for (const tag of this.tags.values()) tag.remove();
+    this.tags.clear();
+    this.renderer.dispose();
+    this.renderer.forceContextLoss();
+    this.disposed = true;
+  }
+
   stop() {
     if (this.pending) {
       cancelAnimationFrame(this.request);
@@ -864,8 +919,8 @@ class Skin {
       to = k / 10;
     this.k = k;
     this.stop();
-    if (how.playing && to > from) {
-      const crossed = clips(this.shots, from, to, this.motion.matches);
+    if (how.playing && to > from && !this.motion.matches) {
+      const crossed = clips(this.shots, from, to);
       if (crossed.length) return this.slow(crossed, to, how.rate > 0 ? how.rate : 1, place);
     }
     this.at(to, place);
@@ -874,14 +929,19 @@ class Skin {
   slow(parts, to, rate, place) {
     return new Promise((done) => {
       this.pending = done;
-      const reduced = this.motion.matches;
       let start = null,
         i = 0;
       const draw = (now) => {
+        if (this.motion.matches) {
+          this.pending = null;
+          this.at(to, place);
+          done();
+          return;
+        }
         start ??= now;
         const { shot, at, duration } = parts[i];
         const f = clamp(((now - start) * rate) / duration);
-        if (!reduced || f === 0) this.frame(shot, at(f));
+        this.frame(shot, at(f));
         if (f === 1) {
           if (++i === parts.length) {
             this.pending = null;
@@ -889,7 +949,6 @@ class Skin {
             done();
             return;
           }
-          if (reduced) this.frame(shot, at(1));
           start = null;
         }
         this.request = requestAnimationFrame(draw);
@@ -923,7 +982,8 @@ class Skin {
       this.sceneIndex = scene;
     }
     if (state !== this.stateIndex) {
-      this.tags.get("key").lastChild.hidden = !putBurns(u, film, state);
+      this.burns = putBurns(u, film, state);
+      this.summary = this.describe(state);
       this.stateIndex = state;
     }
     if (shot && this.textured !== shot.n) {
@@ -957,11 +1017,16 @@ class Skin {
   }
 
   resize() {
+    if (this.disposed) return;
     const { width, height } = this.canvas.getBoundingClientRect();
     if (!width || !height) return;
-    this.inset = !!this.canvas
-      .closest(".view.pair:not(.swapped)")
-      ?.querySelector("img:not([hidden])");
+    const panel = this.canvas.closest(".view.pair");
+    this.small = width < 240 || panel?.classList.contains("swapped");
+    this.inset = panel?.querySelector("img:not([hidden])")?.offsetWidth || 0;
+    const mode = panel?.querySelector(".mode:not([hidden])");
+    const legend = this.tags.get("key");
+    legend.style.bottom = mode ? `${mode.offsetHeight + 15}px` : "10px";
+    legend.style.maxWidth = `${Math.max(0, width - this.inset - 28)}px`;
     this.width = width;
     this.height = height;
     this.renderer.setSize(width, height, false);
@@ -1001,74 +1066,146 @@ class Skin {
     this.labels(shot, ms);
   }
 
-  labels(shot, ms) {
-    const { width: w, height: h, u, T } = this;
-    const cut = u.cut.value,
-      h2 = u.wide.value / 2,
-      small = w < 240;
-    function show(tag, x, y) {
-      tag.hidden = x == null || small;
-      if (!tag.hidden) {
-        tag.style.left = x + "px";
-        tag.style.top = y + "px";
-      }
+  describe(state) {
+    const { head: h, arrays: a } = this.film;
+    const n = h.segments.length;
+    let closed = 0,
+      pale = 0;
+    for (let i = state * n; i < (state + 1) * n; i++) {
+      if (a.around[i] / 255 >= h.round) closed++;
+      else if (a.pale[i]) pale++;
     }
-    for (const [name, tag] of this.tags) {
-      if (name === "key") tag.hidden = small;
-      else if (name === "peak") {
-        tag.textContent = peakText(this.film, shot, ms, this.en);
-        show(tag, tag.textContent && w >= (this.en ? 374 : 295) ? w / 2 : null, 19);
-      } else if (name === "scale") show(tag, w - 42, 19);
-      else if (name === "clock") {
-        tag.textContent = clock(ms, this.en);
-        show(tag, shot ? 48 : null, 19);
-      } else if (name === "vessel") {
-        // Pick the highest exposed sample so the label can sit clear of all
-        // the vessels. Its short leader ends on the edge of the tube.
-        let end;
-        const p = new T.Vector3();
-        for (const [x, y, z] of this.centres) {
-          if (y > cut - 0.65 || Math.max(Math.abs(x), Math.abs(y)) > h2) continue;
-          p.set(x, -z * Z, y).project(this.camera);
-          if (!end || p.y > end.y) end = p.clone();
-        }
-        if (!end) {
-          show(tag, null);
-          continue;
-        }
-        const px = (1 + end.x) * w * 0.5,
-          py = (1 - end.y) * h * 0.5;
-        const x = clamp(px + (px > w / 2 ? 40 : -40), 34, w - 34),
-          y = Math.max(46, py - 38);
-        show(tag, x, y);
-        const dx = px - x,
-          dy = py - y - 10;
-        this.leader.style.width = Math.max(0, Math.hypot(dx, dy) - 5) + "px";
-        this.leader.style.transform = "rotate(" + Math.atan2(dy, dx) + "rad)";
-      } else {
-        const x = (shot && shot.at[0] < 0 && !this.inset ? 1 : -1) * (h2 - 1);
-        const at = {
-          epidermis: [x, cut, 0.03],
-          dermis: [x, cut, u.fat.value * 0.53],
-          fat: [x, cut, (u.depth.value + u.fat.value) / 2],
-          coolant: u.wet.value && [
-            clamp(
-              shot.at[0] + (shot.at[0] >= 0 ? 1 : -1) * Math.min(3.6, u.wet.value * 0.6),
-              -h2 + 1,
-              h2 - 1,
-            ),
-            Math.max(-h2 + 0.7, cut - Math.min(7.6, u.wet.value * 0.7)),
-            0,
-          ],
-        }[name];
-        if (!at) {
-          show(tag, null);
-          continue;
-        }
-        const p = new T.Vector3(at[0], -at[2] * Z, at[1]).project(this.camera);
-        const pad = this.en ? 39 : 29;
-        show(tag, clamp((1 + p.x) * w * 0.5, pad, w - pad), clamp((1 - p.y) * h * 0.5, 16, h - 16));
+    const flowing = n - closed - pale;
+    return this.en
+      ? `Depth ×${Z}. Vessel segments. ${flowing} flowing, ${pale} pale but open, ${closed} closed. Burn area ${this.burns.length} mm².`
+      : `깊이 ${Z}배. 혈관 조각 중 ${flowing}개에 피가 흐르고, ${pale}개는 하얗지만 열려 있고, ${closed}개는 닫혔습니다. 화상 면적 ${this.burns.length} mm².`;
+  }
+
+  labels(shot, ms) {
+    const { width: w, height: h, u, T, tags, en } = this;
+    const time = shot ? clock(ms, en) : "",
+      peak = peakText(this.film, shot, ms, en);
+    const coolant = u.wet.value ? tags.get("coolant")?.textContent : "";
+    // Let the reader query the current image without announcing each frame.
+    this.canvas.setAttribute(
+      "aria-description",
+      [time, coolant, peak, this.summary].filter(Boolean).join(" "),
+    );
+    if (this.small) {
+      for (const tag of tags.values()) tag.hidden = true;
+      return;
+    }
+    const cut = u.cut.value,
+      half = u.wide.value / 2;
+    const point = new T.Vector3();
+    const project = (x, y, z) => {
+      point.set(x, -z * Z, y).project(this.camera);
+      return [(1 + point.x) * w * 0.5, (1 - point.y) * h * 0.5];
+    };
+    // Use the highest visible vessel and the most injured visible square.
+    // An injury in front of the section must not point into healthy skin.
+    let vessel;
+    for (const [x, y, z] of this.centres) {
+      if (y > cut - 0.65 || Math.max(Math.abs(x), Math.abs(y)) > half) continue;
+      const p = project(x, y, z);
+      if (!vessel || p[1] < vessel[1]) vessel = p;
+    }
+    const burn = this.burns.find((cell) => cell.y < cut);
+    const tip = burn && project(burn.x, burn.y + Math.min(1, cut - burn.y) * 0.5, 0);
+    const mark = burn ? (en ? "Burn" : "화상") : en ? "Burn in cutaway" : "화상 · 잘라낸 쪽";
+    const set = (key, shown, text) => {
+      const tag = tags.get(key);
+      if (!tag) return;
+      if (text && tag.firstChild?.nodeValue !== text) {
+        if (tag.firstChild) tag.firstChild.nodeValue = text;
+        else tag.textContent = text;
       }
+      tag.hidden = !shown;
+    };
+    set("clock", shot, time);
+    set("scale", true);
+    set("key", true);
+    set("peak", peak, peak);
+    set("vessel", vessel);
+    set("burn", this.burns.length, mark);
+    set("coolant", coolant);
+    for (const name of ["epidermis", "dermis", "fat"]) set(name, true);
+    const place = layout(this);
+    place("clock", 48, 19);
+    place("scale", w - 42, 19);
+    place("peak", w / 2, 19);
+
+    const x = (shot && shot.at[0] < 0 && !this.inset ? 1 : -1) * (half - 1);
+    place("epidermis", ...project(x, cut, 0.03));
+    place("dermis", ...project(x, cut, u.fat.value * 0.53));
+    place("fat", ...project(x, cut, (u.depth.value + u.fat.value) / 2));
+    if (vessel) place("vessel", vessel[0] + (vessel[0] > w / 2 ? 40 : -40), vessel[1] - 38, vessel);
+    if (tip) place("burn", tip[0] + (tip[0] > w / 2 ? -39 : 39), tip[1] - 37, tip);
+    else if (this.burns.length) place("burn", w - 72, 48);
+    if (coolant) {
+      const [sx] = shot.at,
+        wet = u.wet.value;
+      const px = clamp(sx + (sx >= 0 ? 1 : -1) * Math.min(3.6, wet * 0.6), -half + 1, half - 1);
+      const py = Math.max(-half + 0.7, cut - Math.min(7.6, wet * 0.7));
+      place("coolant", ...project(px, py, 0));
     }
   }
+}
+
+// Place a tag by its anchor or on the nearest free edge of an existing
+// label. Measure in the page font, including the English two-word labels.
+// Read the boxes in one pass, before writing any of their positions.
+function layout({ width: w, height: h, inset, tags }) {
+  const boxes = [];
+  const sizes = new Map();
+  for (const [name, tag] of tags) {
+    if (tag.hidden) continue;
+    const a = tag.offsetWidth / 2,
+      b = tag.offsetHeight / 2;
+    if (name === "key") boxes.push([0, 10 + 2 * a, tag.offsetTop, h]);
+    else sizes.set(name, [a, b]);
+  }
+  if (inset) boxes.push([w - inset - 12, w, h - inset - 12, h]);
+  return (name, x, y, anchor) => {
+    if (!sizes.has(name)) return;
+    const [a, b] = sizes.get(name),
+      tag = tags.get(name);
+    const xs = [clamp(x, a + 4, w - a - 4)],
+      ys = [clamp(y, b + 4, h - b - 4)];
+    for (const [l, r, t, d] of boxes) {
+      xs.push(l - a - 4, r + a + 4);
+      ys.push(t - b - 4, d + b + 4);
+    }
+    let score = Infinity,
+      cx = xs[0],
+      cy = ys[0];
+    for (const i of xs)
+      for (const j of ys) {
+        if (i < a + 3 || i > w - a - 3 || j < b + 3 || j > h - b - 3) continue;
+        const cost = (x - i) ** 2 + (y - j) ** 2;
+        if (
+          cost >= score ||
+          boxes.some(
+            ([l, r, t, d]) => i + a + 3 > l && i - a - 3 < r && j + b + 3 > t && j - b - 3 < d,
+          )
+        )
+          continue;
+        cx = i;
+        cy = j;
+        score = cost;
+      }
+    boxes.push([cx - a, cx + a, cy - b, cy + b]);
+    tag.style.left = cx + "px";
+    tag.style.top = cy + "px";
+    const line = tag.firstElementChild;
+    if (!line) return;
+    line.hidden = !anchor;
+    if (!anchor) return;
+    const down = anchor[1] >= cy;
+    const dx = anchor[0] - cx,
+      dy = anchor[1] - cy + (down ? -b : b);
+    line.style.top = down ? "100%" : "0";
+    line.style.width = Math.max(0, Math.hypot(dx, dy) - 5) + "px";
+    line.style.transform = "rotate(" + Math.atan2(dy, dx) + "rad)";
+  };
 }
