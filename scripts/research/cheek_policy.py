@@ -8,7 +8,9 @@ from a weak shot before the first strong one.
 A shot gives a share of the dose that burns. Its vessels look pale at once, for their
 blood has clotted. Whether they are closed shows after ten seconds: in an open vessel
 the clot is washed away, and it is red again. There another shot goes. An infrared
-picture tells how much the skin still stands, for its warmest place burns first.
+picture tells how much the skin still stands, for its warmest place burns first. Coolant
+comes before the light and once more after it: when the first film is gone, the heat of
+the vessels comes up.
 """
 
 from dataclasses import dataclass
@@ -203,11 +205,13 @@ class Robot:
         apart=True,
         spots=True,
         check=True,
+        after=True,
     ):
         self.rates, self.dose = rates, dose
         self.share, self.quick = share or rates.share, quick or rates.quick
         self.feel, self.wait, self.look, self.apart = feel, wait, look, apart
         self.spots, self.cold_c = spots, COLD_C if check else None
+        self.after_ms = SPRAY_MS if after else 0.0
         self.course = None
 
     def act(self, o):
@@ -238,7 +242,8 @@ class Robot:
                     dose = round(min(dose, PLAN.most_j_cm2), 2)
                     if dose < r.least:
                         break
-                    shot = Shot(dose, PULSE_MS, SPRAY_MS, DELAY_MS, self.cold_c)
+                    cool = SPRAY_MS, DELAY_MS, self.cold_c, self.after_ms
+                    shot = Shot(dose, PULSE_MS, *cool)
                     note = f"{dose:.1f} J/cm2, round {n + 1}"
                     o = yield from self._shoot(o, shot, note)
                     shots += before.far(x, y) < EDGE_MM
@@ -316,4 +321,5 @@ POLICIES = dict(
     no_gap=lambda: Robot(apart=False),
     no_spots=lambda: Robot(spots=False),
     no_check=lambda: Robot(check=False),
+    no_after=lambda: Robot(after=False),
 )

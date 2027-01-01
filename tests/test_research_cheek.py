@@ -100,6 +100,10 @@ class Skin:
         self.hits[near & (beam.fluence_j_cm2 >= self.closes)] += 1
         self.clot |= near & (beam.fluence_j_cm2 >= 6)
 
+    def spray(self, spray, center_mm):
+        self.wait(spray.duration_ms / 1e3)
+        self.sprayed.append((spray, self.time_s))
+
     def refill(self, pieces):
         self.clot &= ~pieces
 
@@ -127,6 +131,17 @@ class Skin:
         photo = Box(diffuse=np.exp(-ink), pixel_mm=(SIZE_MM / N,) * 2)
         photo.integrated = lambda width: photo
         return photo
+
+
+class Smouldering(Skin):
+    """One square millimetre burns two seconds after the light, unless coolant comes."""
+
+    def wait(self, seconds):
+        super().wait(seconds)
+        if not self.fired or self.time_s <= self.fired[-1][-1] + 2:
+            return
+        if not self.sprayed or self.sprayed[-1][-1] < self.fired[-1][-1]:
+            self.hurt[8, 8] = 1.0
 
 
 def episode(case=Case(), **rules):
@@ -229,6 +244,37 @@ class Rules(unittest.TestCase):
         env.step(Command(swap=True))
         self.assertAlmostEqual(env.time_s, before + PLAN.swap_s)
         self.assertFalse(env.step(Command(shot=shot)).held)
+
+    def test_a_burn_that_comes_after_the_last_shot_counts(self):
+        case = Case()
+        env = Cheek(case, engine=Smouldering(case))
+        env.step(Command(shot=Shot(5.0, spray_ms=50.0)))
+        self.assertEqual(env.trace[-1]["burnt_mm2"], 0)
+        ended_s = env.time_s
+        end = env.result(Report("done"))
+        self.assertEqual((end["verdict"], end["burnt_mm2"]), ("burned", 1))
+        self.assertEqual(end["time_s"], ended_s)
+        # It was the end. Nothing more can be done, and asking again changes nothing.
+        self.assertEqual(env.result(Report("done")), end)
+        with self.assertRaises(RuntimeError):
+            env.step(Command())
+
+    def test_coolant_after_the_light(self):
+        for canister, burns in (None, False), (1, False), (0, True):
+            case = Case(pigment=0.02, coolant=canister)
+            env = Cheek(case, engine=Smouldering(case))
+            env.step(Command(shot=Shot(8.0, after_ms=100.0)))
+            self.assertEqual(env.trace[-1]["cooled"], not burns)
+            self.assertEqual(len(env.skin.sprayed), 0 if burns else 1)
+            if not burns:  # it lies there for a while
+                seen = [shown for ms, shown in env.trace[-1]["warm"] if ms >= 200]
+                self.assertLess(max(seen), -20)
+                late = env.skin.sprayed[0][1] - env.skin.fired[0][3]
+                self.assertAlmostEqual(late, 0.25)
+            self.assertEqual(env.sprays, 1)
+            for _ in range(30):
+                env.step(Command())
+            self.assertEqual(env.result(Report("done"))["burnt_mm2"], int(burns))
 
     def test_without_the_question_it_fires_uncooled(self):
         env = episode(Case(coolant=0))
@@ -431,7 +477,7 @@ class Instructions(unittest.TestCase):
         broken, told = self.broken(mole, policy.Robot())
         self.assertEqual(broken, set())
         self.assertEqual(told.keys(), RULES.keys())
-        for name in "test", "cool", "mole", "heat", "wait":
+        for name in "test", "cool", "after", "mole", "heat", "wait":
             self.assertTrue(told[name]["applied"], name)
         self.assertEqual(self.broken(Case(pigment=0.02), policy.Robot())[0], set())
 
@@ -445,6 +491,7 @@ class Instructions(unittest.TestCase):
             ("mole", mole, policy.Robot(spots=False)),
             ("heat", skin, policy.Robot(feel=False)),
             ("wait", skin, policy.Robot(wait=False)),
+            ("after", skin, policy.Robot(after=False)),
         ):
             with self.subTest(name):
                 self.assertEqual(self.broken(case, robot)[0], {name})

@@ -3,8 +3,10 @@
 The recorded commands are given once more to the same skin. Every picture that the
 policy took has to come out the same, and so has the end. What the film keeps besides:
 
-scenes   how the skin looks at the start, after every shot, and whenever new blood has
-         come to a vessel, with what is burnt, what is closed and what looks so;
+scenes   how the skin looks at the start, after every shot, whenever new blood has come
+         to a vessel, and at the end;
+states   what is burnt, what is closed and what looks so, whenever the referee has read
+         it, for a burn can come seconds after the light;
 shots    for each shot an upright cut through the middle of its beam, from the moment of
          the light until the next shot, and the heat in the walls of all vessels;
 sights, heats   what the policy saw.
@@ -52,7 +54,7 @@ class Filmed(Cheek):
     """The same operation under a second camera."""
 
     def __init__(self, case, **more):
-        self.scenes, self.shots = [], []
+        self.scenes, self.states, self.shots = [], [], []
         super().__init__(case, **more)
         rings = self.skin.damage()["wall"].samples
         self.rings = dict(segment=rings.segment, xyz_mm=rings.xyz_mm[:, ::2])
@@ -63,18 +65,27 @@ class Filmed(Cheek):
         photo = self.skin.picture(COLOURS, rays=RAYS, seed=seed)
         width = round(0.1 / photo.pixel_mm[0])
         seen = np.moveaxis(photo.integrated(width).diffuse, 0, -1)
-        self.scenes.append(
+        self.scenes.append(dict(at_s=self.skin.time_s, picture=light(seen)))
+
+    def _state(self):
+        # No new blood is due where it has come already.
+        pale = self.shut | np.isfinite(self.fresh_s)
+        self.states.append(
             dict(
                 at_s=self.skin.time_s,
-                picture=light(seen),
                 around=part(self.around),
-                pale=self.white.astype(np.uint8),
+                pale=pale.astype(np.uint8),
                 burnt=part(self.burnt),
             )
         )
 
+    def _look(self):
+        super()._look()
+        self._state()
+
     def _refill(self, pieces):
         super()._refill(pieces)
+        self._state()
         self._scene()
 
     def _keep(self, ms, heat, cooked):
@@ -135,6 +146,11 @@ def tissue(patch, line):
     return kind[patch.labels[:deep:STEP_Z, j, i[0] : i[1] : STEP_X]]
 
 
+def as_read(value):
+    """What comes back from a file."""
+    return json.loads(json.dumps(value))
+
+
 def command(row):
     """The command that a line of the record was made by."""
     shot = Shot(**row["shot"]) if row.get("shot") else None
@@ -157,8 +173,11 @@ def film(record, case, engine=None, **more):
             env.step(command(row))
     report = record["summary"]["report"]
     got = env.result(Report(**report) if report else None)
-    if got != record["summary"] or env.trace != record["trace"]:
+    env._scene()
+    if as_read(got) != as_read(record["summary"]):
         raise ArithmeticError(f"It did not end as before: {got}")
+    if as_read(env.trace) != as_read(record["trace"]):
+        raise ArithmeticError("On the way something was not as before")
     return pack(env, got, seen)
 
 
@@ -173,9 +192,9 @@ def pack(env, result, seen):
     pigment, thick = skin(case, 0.1)
     arrays = dict(
         pictures=np.array([s["picture"] for s in env.scenes]),
-        around=np.array([s["around"] for s in env.scenes]),
-        pale=np.array([s["pale"] for s in env.scenes]),
-        burnt=np.array([s["burnt"] for s in env.scenes]),
+        around=np.array([s["around"] for s in env.states]),
+        pale=np.array([s["pale"] for s in env.states]),
+        burnt=np.array([s["burnt"] for s in env.states]),
         sights=np.array([light(v) for _, v in seen["image"]]),
         heats=np.array([warmth(v) for _, v in seen["heat"]]),
         pigment=np.clip(np.rint(pigment * 1000), 0, 255).astype(np.uint8),
@@ -208,6 +227,7 @@ def pack(env, result, seen):
         vessels=[dict(mm=v.diameter_mm, points=v.points_mm) for v in patch.vessels],
         segments=[[v, round(a, 3), round(b, 3)] for v, a, b in patch.segments],
         scenes_s=[round(s["at_s"], 3) for s in env.scenes],
+        states_s=[round(s["at_s"], 3) for s in env.states],
         sights_s=[t for t, _ in seen["image"]],
         heats_s=[t for t, _ in seen["heat"]],
         shots=shots,

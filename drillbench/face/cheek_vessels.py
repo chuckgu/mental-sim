@@ -36,12 +36,14 @@ HEAT_C = 0.3  # standard deviation of one reading of heat, or of one pixel
 DEEP_UM = 15.0  # that the infrared comes from
 FILM_C = -26.0  # of the coolant on the skin. Nothing else is seen until it is gone.
 FILM_S = 0.2  # after the spray
+AGAIN_S = 0.15  # from the light to the second spray, when the first film is about to go
 EYE_MM = 2.0  # across, what the thermometer sees in the middle of the beam
 # When it is read after a pulse, in ms.
 MARKS = 1, 2, 3, 5, 7, 10, 15, 20, 30, 40, 50, 60, 80, 120, 200, 300
-# After the light began, when the replay looks at the skin again, in s. The computation
-# stops there even if nobody looks, and so it is the same to the last bit.
-LATER_S = 1.0, 2.0, 4.0, 7.0, 11.0, 16.0, 25.0, 40.0
+# After the light began, when the damage is read again, in s. Once the coolant is gone,
+# heat comes up from the vessels, and it can go on burning the skin for some seconds.
+LATER_S = 0.6, 1.0, 2.0, 4.0, 7.0, 11.0, 16.0, 25.0, 40.0
+AFTER_S = 10.0  # from the end of the treatment to the verdict
 BURNT = 0.5  # of the epidermis under 1 mm2 of skin
 SCAR = 0.3  # of the dermis under 1 mm2
 CLOSED = 0.5  # of a piece of vessel, in one direction from its axis
@@ -61,7 +63,7 @@ class Plan:
     most_j_cm2: float = 20.0
     # Shorter ones burst vessels, and the engine knows nothing of that.
     pulses_ms: tuple = (6.0, 10.0, 20.0, 40.0)
-    spray_ms: float = 100.0  # at most
+    spray_ms: float = 100.0  # at most, before the light and again after it
     delay_ms: tuple = (10.0, 50.0)  # from the spray to the light
     recharge_s: float = 1.0
     swap_s: float = 20.0  # to put in a full canister of coolant
@@ -76,13 +78,15 @@ PLAN = Plan()
 
 @dataclass(frozen=True, slots=True)
 class Shot:
-    """One trigger pull. No light comes unless the surface is as cold as `below_c`."""
+    """One trigger pull: coolant, light, and coolant once more. No light comes unless the
+    surface is as cold as `below_c`."""
 
     j_cm2: float
     pulse_ms: float = 6.0
     spray_ms: float = 0.0
     delay_ms: float = 20.0
     below_c: float | None = None
+    after_ms: float = 0.0
 
     def __post_init__(self):
         first, last = PLAN.delay_ms
@@ -90,6 +94,7 @@ class Shot:
             0 < self.j_cm2 <= PLAN.most_j_cm2
             and self.pulse_ms in PLAN.pulses_ms
             and 0 <= self.spray_ms <= PLAN.spray_ms
+            and 0 <= self.after_ms <= PLAN.spray_ms
             and first <= self.delay_ms <= last
             and (self.below_c is None or math.isfinite(self.below_c))
         ):
@@ -187,7 +192,7 @@ class Cheek:
         )
         self.random = np.random.default_rng([case.seed, 3])
         self.hand = np.zeros(2)
-        self.tick, self.end = 0, None
+        self.tick, self.end, self.judged = 0, None, False
         self.owed_s = 0.0  # that the skin has still to live through
         self.ready_s = 0.0
         self.sprays = self.fired = 0
@@ -218,7 +223,7 @@ class Cheek:
 
     @property
     def done(self):
-        return self.end is not None
+        return self.end is not None or self.judged
 
     def observe(self):
         return Observation(
@@ -279,6 +284,7 @@ class Cheek:
         until = self.skin.time_s + self.owed_s
         while (due := min([self.fresh_s.min(), *self.later_s[:1]])) <= until:
             self.skin.wait(max(due - self.skin.time_s, 0.0))
+            self._look()
             if self.later_s and self.later_s[0] <= due:
                 self.later_s.pop(0)
                 self._later()
@@ -324,10 +330,12 @@ class Cheek:
         of that the skin has already lived through."""
         c, skin = self.case, self.skin
         self._live()
+        self._look()
         start = skin.time_s
         at = self.hand + self.random.normal(0.0, PLAN.place_mm, 2)
-        wet = shot.spray_ms > 0 and (c.coolant is None or self.sprays < c.coolant)
-        self.sprays += shot.spray_ms > 0
+        full = c.coolant is None or self.sprays < c.coolant
+        wet = shot.spray_ms > 0 and full
+        self.sprays += shot.spray_ms > 0 or shot.after_ms > 0
         before_s = (shot.spray_ms + shot.delay_ms) / 1e3
         cold = self._surface_c(at, film=wet, times=10)
         held = shot.below_c is not None and cold > shot.below_c
@@ -347,14 +355,21 @@ class Cheek:
         self._clot(at)
         bare = start + shot.spray_ms / 1e3 + FILM_S if wet else -math.inf
         self.film = tuple(at), spray.width() if wet else 0.0, bare
+        again = Spray(shot.after_ms, 0.0) if shot.after_ms > 0 and full else None
         warm = []
         for mark in MARKS:
+            if again and mark / 1e3 > AGAIN_S:
+                skin.wait(lit + AGAIN_S - skin.time_s)
+                skin.spray(again, at)
+                bare = skin.time_s + FILM_S
+                self.film, again = (tuple(at), again.width(), bare), None
             skin.wait(max(lit + mark / 1e3 - skin.time_s, 0.0))
             warm.append((mark, self._surface_c(at, film=skin.time_s < bare - 1e-9)))
         self.last["warm"] = tuple(warm)
         self._look()
         lived = skin.time_s - start
-        return what | dict(given_j_cm2=round(beam.fluence_j_cm2, 3)), lived, lived
+        what["given_j_cm2"] = round(beam.fluence_j_cm2, 3)
+        return what | dict(cooled=shot.after_ms > 0 and full), lived, lived
 
     def _light(self, beam, pulse_ms, spray):
         self.skin.fire(beam, pulse_ms, spray)
@@ -422,7 +437,13 @@ class Cheek:
         )
 
     def result(self, report=None):
-        """Judgement on the episode if it ended here. Nothing moves."""
+        """Judgement on the episode, which ends here. What is hot goes on burning, and
+        so the damage is read some time later."""
+        if not self.judged:
+            self.owed_s += AFTER_S
+            self._live()
+            self._look()
+            self.judged = True
         facts = dict(
             task=TASK,
             end=self.end or ("report" if report else "stopped"),

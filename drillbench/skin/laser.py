@@ -1,6 +1,6 @@
 """A clock, a patch and a train of optical exposures. No task decisions."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import math
 from itertools import count
 from secrets import randbelow
@@ -490,6 +490,10 @@ class Laser:
             self._coarse.advance(span - active, background=self.air, **boundary)
             self._dirty = True
         self._age += span
+
+    def spray(self, spray, center_mm=(0.0, 0.0)):
+        """Coolant without light. Its film stays for `spray.pool_ms`."""
+        self._spray(replace(spray, center_mm=tuple(center_mm)), None)
 
     def _spray(self, spray, beam):
         self.wait(spray.start_ms * 0.001)

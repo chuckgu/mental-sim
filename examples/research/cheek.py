@@ -81,11 +81,16 @@ class Careful:
         return next(self.sequence)
 
     def go(self, x, y):
-        """Move there and ask for a picture of the heat."""
+        """Move there."""
         fast = self.plan["speed_mm_s"]
         while (far := math.dist(self.obs["hand_mm"], (x, y))) > 0.05:
             way = [b - a for a, b in zip(self.obs["hand_mm"], (x, y))]
             yield dict(velocity_mm_s=[v / max(0.1, far / fast) for v in way])
+
+    def feel(self):
+        """A picture of the heat, when the coolant of the last shot is gone."""
+        while not self.obs["ready"]:
+            yield dict()
         yield dict(feel=True)
 
     def fire(self, note, **shot):
@@ -94,7 +99,7 @@ class Careful:
         while True:
             while not self.obs["ready"]:
                 yield dict()
-            yield dict(shot=shot, feel=True, note=note)
+            yield dict(shot=shot, note=note)
             if not self.obs["held"]:
                 return
             yield dict(swap=True, note="new canister")
@@ -160,11 +165,14 @@ class Careful:
             for place in todo:
                 yield from self.go(*place)
                 for _ in range(2):
+                    yield from self.feel()
                     left = 1 - (self.warmest(place) - rest_c) / KEPT_C
                     dose = min(SHARE * limit(place) * left, self.plan["most_j_cm2"])
                     if dose < LEAST_J:
                         break
-                    shot = dict(j_cm2=dose, pulse_ms=20.0, spray_ms=100.0)
+                    shot = dict(
+                        j_cm2=dose, pulse_ms=20.0, spray_ms=100.0, after_ms=100.0
+                    )
                     cold = dict(delay_ms=20.0, below_c=-10.0)
                     yield from self.fire(f"turn {turn + 1}", **shot, **cold)
             clear_s = self.obs["time_s"] + CLEAR_S
