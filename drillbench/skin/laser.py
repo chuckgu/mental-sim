@@ -15,6 +15,7 @@ from .refinement import Nest
 from .region import local_index
 from .wall import Wall
 from .section import Recorder, Section
+from .refill import Components, exchange, past, slot, steam
 
 wp.set_module_options({"enable_backward": False})
 
@@ -118,6 +119,7 @@ def _state(
     pending: int,
     phase: Phase,
     local_phase: Phase,
+    parts: Components,
     wet: wp.array(dtype=int),
     changed: wp.array(dtype=wp.uint16),
 ):
@@ -130,11 +132,14 @@ def _state(
         y = ((i / n) % ny) / factor
         z = z_parent[i / (n * ny)]
         index = (z * (ny / factor) + y) * (n / factor) + x
+        part = slot(parts, index, i)
         sub = int(-1)
         if span[0] > 0:
             sub = local_index(i % n, (i / n) % ny, i / (n * ny), corner, span)
         if k >= 0:
             omega = history[index][k]
+            if part >= 0:
+                omega = past(parts, part, history[index])[k]
             if sub >= 0:
                 omega = inner[sub][k]
                 if pending != 0:
@@ -143,6 +148,8 @@ def _state(
         if wet[j] != 0:
             # Peak local latent heat is persistent even after condensation.
             boiled = phase.vapor[index][1]
+            if part >= 0:
+                boiled = steam(parts, part, phase.vapor[index])[1]
             if sub >= 0:
                 boiled = local_phase.vapor[sub][1]
             if boiled > 0.0:
@@ -299,6 +306,7 @@ class Laser:
             if self._coarse:
                 self._coarse.heat.wall = self.heat.wall
         self._scores = None
+        self._parts = Components()
 
     def reset(self):
         """New independent exposure on this geometry, with unchanged inputs."""
@@ -318,6 +326,7 @@ class Laser:
         self._emitted_at = -math.inf
         self._dirty = False
         self._last_time = None
+        self._parts = Components()
 
     def _resolve(self):
         if self.nest and self._dirty:
@@ -372,6 +381,7 @@ class Laser:
                     int(self._dirty),
                     self.heat.phase,
                     (self.nest.fine if self.nest else self.heat).phase,
+                    self._parts,
                     self._wet,
                     self._updated,
                 ],
@@ -386,6 +396,19 @@ class Laser:
 
     def balance(self):
         return (self._coarse or self.heat).balance()
+
+    def cut(self, line):
+        """Read the current x,y line in mm. No change to clock or recorders."""
+        return Section.snapshot(self, line)
+
+    def refill(self, pieces, blood_c=33.0):
+        """Replace only the selected lumen segments with fresh liquid blood.
+
+        The mask follows Patch.segments. This instantaneous exchange leaves
+        tissue, wall probes and the clock alone. balance()['refill_j'] is the
+        cumulative net enthalpy removed, negative for a warmer inflow.
+        """
+        exchange(self, pieces, blood_c)
 
     def _remaining(self, fresh=None):
         """Keep older films only outside the growing new spray footprint.
@@ -430,6 +453,7 @@ class Laser:
             self._cool(span, **boundary)
 
     def _cool(self, span, **boundary):
+        self._parts.pending = 1
         active = min(span, max(self._coarse_at - self._age, 0.0))
         detail = min(active, max(0.0, self._emitted_at + self._hold - self.time_s))
         if detail > 1e-13:
@@ -539,6 +563,7 @@ class Laser:
 
     def _illuminate(self, light, seconds):
         """Deposit a single frozen light field across boundary changes."""
+        self._parts.pending = 1
         for d, boundary in self._intervals(seconds):
             self.heat.advance(
                 d,
