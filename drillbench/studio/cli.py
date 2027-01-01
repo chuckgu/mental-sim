@@ -618,7 +618,9 @@ def parser():
     )
     shape = cmd.add_mutually_exclusive_group()
     shape.add_argument(
-        "--lamina", metavar="SITE", help="Use a CT-derived L4 site, e.g. 034-L4-L"
+        "--lamina",
+        metavar="SITE",
+        help="Use a CT-derived L3, L4 or L5 site, e.g. 034-L4-L",
     )
     shape.add_argument(
         "--laminae",
@@ -628,7 +630,8 @@ def parser():
     cmd.add_argument(
         "--lens",
         choices=("tail", "head"),
-        help="Choose the end of the CT groove to view from (default tail)",
+        help="View from this end. By default wary and peek look from the thicker "
+        "end in the CT reading. Other policies start at the tail.",
     )
     cmd.add_argument(
         "--area",

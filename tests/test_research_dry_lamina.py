@@ -1,7 +1,7 @@
 """The CT practice runner uses public data, a noisy CT and the same CPU cutter."""
 
 from contextlib import chdir, redirect_stdout
-from dataclasses import asdict
+from dataclasses import asdict, replace
 import io
 import json
 import os
@@ -9,6 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
@@ -71,6 +72,36 @@ class Sites(unittest.TestCase):
         fixed = ct.draw(cases[:3], "034-L4-L", 84)
         self.assertEqual({s.place.site for _, s in fixed}, {"034-L4-L"})
         self.assertEqual(len({s.reading for _, s in fixed}), 3)
+
+    def test_default_lens_is_opposite_the_thin_end_of_each_reported_ct(self):
+        # Change the reading on a single true plane, including an exact tie.
+        [(name, s)] = ct.draw(wire.patients(), "034-L4-L", None)
+        samples = [
+            (name, replace(s, reading=replace(s.reading, along_deg=tilt)))
+            for tilt in (3.0, -3.0, 0.0)
+        ]
+        parser = cli.parser()
+        for who in ("wary", "peek", "tilted", "follow"):
+            for override in (None, "head", "tail"):
+                args = ["dry", "--policy", who, "--lamina", "034-L4-L"]
+                if override:
+                    args.extend(("--lens", override))
+                with (
+                    self.subTest(who=who, override=override),
+                    patch.object(ct, "draw", return_value=samples),
+                    patch.object(ct, "Lamina") as make,
+                    redirect_stdout(io.StringIO()),
+                ):
+                    make.return_value.done = True
+                    make.return_value.position = "tail"
+                    make.return_value.result.return_value = {}
+                    wire.run(parser.parse_args(args))
+                    expected = [override or "tail"] * len(samples)
+                    if override is None and who in ("wary", "peek"):
+                        expected[1] = "head"
+                    self.assertEqual(
+                        [c.kwargs["lens"] for c in make.call_args_list], expected
+                    )
 
     def test_no_implicit_change_to_flat_or_unsupported_modes(self):
         for flags in (

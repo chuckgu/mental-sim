@@ -214,7 +214,12 @@ def run(args):
             )
         for name, case in cases:
             if shaped:
-                env = ct.Lamina(case, lens=args.lens or "tail")
+                # A negative CT slope puts the thin end at the tail.
+                # Pick per case, before contact, without reading the true plane.
+                lens = args.lens
+                if lens is None and args.policy in ("wary", "peek"):
+                    lens = "head" if case.reading.along_deg < 0 else "tail"
+                env = ct.Lamina(case, lens=lens or "tail")
                 rule = args.area
                 if args.policy in ("wary", "peek") and rule is None:
                     choices = json.loads(

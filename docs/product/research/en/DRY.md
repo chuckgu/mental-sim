@@ -70,6 +70,8 @@ On `034-L4-L` with `p01.4`, `wary` and the tail lens, the opening reached 8 mm²
 
 Each person counts once after averaging both sides, conditions and lens ends (`follow` and `tilted` use `tail` only). On [seven development CTs](../../../../benchmarks/dry-lamina-development.json), we [choose one rule per policy](../../../../benchmarks/dry-lamina-choice.json) by least harm, then most success, then shortest mean time including failures. On the four held-out CTs we compare each choice with `visible` and `estimate`, running each distinct rule once.
 
+**The default starting view changed after evaluation.** Without `--lens`, `wary` and `peek` look from the end opposite the thin side in the CT reading. A negative `along_deg` selects `head`, otherwise `tail`. An explicit `--lens` takes priority. `follow`, `tilted` and external policies still default to `tail`. The [comparison](../../../../scripts/research/dry_lamina_study.py) below ran both ends separately for `wary` and `peek`. It did not test automatic lens selection.
+
 Before the held-out run we fixed `wary` → `once` and `peek` → `estimate`. For `wary`, `once` and `estimate` gave identical outcomes and times in all 56 development pairs, so the [predefined order](../../../../scripts/research/dry_opening.py) broke the tie. For `peek`, both rules made contact six times, with 46 successes for `estimate` and 41 for `once`. We count people with fewer, equal or more contacts under `estimate` than under `visible` separately for each motion.
 
 ### Does estimating the hidden area reduce harm on L4?
