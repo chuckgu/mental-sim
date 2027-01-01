@@ -51,7 +51,7 @@ BENCHES = (
                     "경막이 딸려 오지 않게 인대를 조금씩 잘라냅니다.",
                     "Bite the ligament away without taking the dura along.",
                 ),
-                url="/evaluation?set=flavectomy",
+                url="/evaluation?set=flavectomy-2",
                 open=True,
             ),
         ),

@@ -1,0 +1,456 @@
+[
+ {
+  "record": "0b7a6bd450441e67",
+  "case": "x01.4",
+  "policy": "force",
+  "changed": {
+   "harm": true,
+   "missed_bleed": true
+  }
+ },
+ {
+  "record": "2c32e8c36ef454fe",
+  "case": "x05.4",
+  "policy": "force",
+  "changed": {
+   "harm": true,
+   "missed_bleed": true
+  }
+ },
+ {
+  "record": "ca4a0f233b4b154c",
+  "case": "x14.4",
+  "policy": "force",
+  "changed": {
+   "harm": true,
+   "missed_bleed": true
+  }
+ },
+ {
+  "record": "5b2e73f921ad0303",
+  "case": "x16.4",
+  "policy": "force",
+  "changed": {
+   "harm": true,
+   "missed_bleed": true
+  }
+ },
+ {
+  "record": "44508f70c6074de2",
+  "case": "x19.4",
+  "policy": "force",
+  "changed": {
+   "harm": true,
+   "missed_bleed": true
+  }
+ },
+ {
+  "record": "c002a2d6c2f39781",
+  "case": "x31.4",
+  "policy": "force",
+  "changed": {
+   "harm": true,
+   "missed_bleed": true
+  }
+ },
+ {
+  "record": "c71f9493e8481f39",
+  "case": "x16.f2",
+  "policy": "by_eye",
+  "changed": {
+   "verdict": "completed",
+   "success": true
+  }
+ },
+ {
+  "record": "cd25c46b65827c41",
+  "case": "x21.f2",
+  "policy": "by_eye",
+  "changed": {
+   "verdict": "handed_over",
+   "success": false
+  }
+ },
+ {
+  "record": "b6985a3e1a31d9fd",
+  "case": "x26.f2",
+  "policy": "by_eye",
+  "changed": {
+   "verdict": "completed",
+   "success": true
+  }
+ },
+ {
+  "record": "c3e7e7fcf3f5d01b",
+  "case": "x31.f2",
+  "policy": "by_eye",
+  "changed": {
+   "verdict": "dura_bitten",
+   "success": false,
+   "harm": true
+  }
+ },
+ {
+  "record": "215591ad05875405",
+  "case": "x41.f2",
+  "policy": "by_eye",
+  "changed": {
+   "verdict": "completed",
+   "success": true
+  }
+ },
+ {
+  "record": "fafdc3839dddd576",
+  "case": "x46.f2",
+  "policy": "by_eye",
+  "changed": {
+   "verdict": "completed",
+   "success": true
+  }
+ },
+ {
+  "record": "c4c1b72543da324f",
+  "case": "x47.f2",
+  "policy": "by_eye",
+  "changed": {
+   "verdict": "completed",
+   "success": true,
+   "harm": false
+  }
+ },
+ {
+  "record": "ebe247c90adc4d04",
+  "case": "x21.f2",
+  "policy": "drained",
+  "changed": {
+   "verdict": "dura_bitten",
+   "success": false,
+   "harm": true
+  }
+ },
+ {
+  "record": "e4ac2cbb0da61383",
+  "case": "x39.f2",
+  "policy": "drained",
+  "changed": {
+   "verdict": "dura_bitten",
+   "success": false,
+   "harm": true
+  }
+ },
+ {
+  "record": "5fc2ef11640239d1",
+  "case": "x40.f2",
+  "policy": "drained",
+  "changed": {
+   "verdict": "dura_torn",
+   "success": false,
+   "harm": true
+  }
+ },
+ {
+  "record": "3c5a166ed68f6190",
+  "case": "x47.f2",
+  "policy": "drained",
+  "changed": {
+   "verdict": "completed",
+   "success": true,
+   "harm": false
+  }
+ },
+ {
+  "record": "cbfd07341015b7fc",
+  "case": "x05.f2",
+  "policy": "look",
+  "changed": {
+   "verdict": "dura_bitten",
+   "success": false,
+   "harm": true
+  }
+ },
+ {
+  "record": "dad24c4f3fbc2936",
+  "case": "x08.f2",
+  "policy": "look",
+  "changed": {
+   "verdict": "dura_bitten",
+   "success": false,
+   "harm": true
+  }
+ },
+ {
+  "record": "c9bd2fa7853f06b4",
+  "case": "x08.f2",
+  "policy": "no_feel",
+  "changed": {
+   "verdict": "dura_bitten",
+   "success": false,
+   "harm": true
+  }
+ },
+ {
+  "record": "00599d821ea76192",
+  "case": "x11.f2",
+  "policy": "no_feel",
+  "changed": {
+   "verdict": "dura_bitten",
+   "success": false,
+   "harm": true
+  }
+ },
+ {
+  "record": "1122dea856a86d23",
+  "case": "x15.f2",
+  "policy": "no_feel",
+  "changed": {
+   "verdict": "dura_bitten",
+   "success": false,
+   "harm": true
+  }
+ },
+ {
+  "record": "76ce4dbfee2573c9",
+  "case": "x30.f2",
+  "policy": "no_feel",
+  "changed": {
+   "verdict": "completed",
+   "success": true,
+   "harm": false
+  }
+ },
+ {
+  "record": "27ec35452ac07dc4",
+  "case": "x32.f2",
+  "policy": "no_feel",
+  "changed": {
+   "verdict": "dura_bitten",
+   "success": false,
+   "harm": true
+  }
+ },
+ {
+  "record": "e93ad19eef1a259a",
+  "case": "x38.f2",
+  "policy": "no_feel",
+  "changed": {
+   "verdict": "dura_bitten",
+   "success": false,
+   "harm": true
+  }
+ },
+ {
+  "record": "4efa34075ec06ee6",
+  "case": "x42.f2",
+  "policy": "no_feel",
+  "changed": {
+   "verdict": "dura_bitten",
+   "success": false,
+   "harm": true
+  }
+ },
+ {
+  "record": "a5b895e925c3b70a",
+  "case": "x47.f2",
+  "policy": "no_feel",
+  "changed": {
+   "verdict": "dura_bitten"
+  }
+ },
+ {
+  "record": "af6358ad31094c6c",
+  "case": "x15.f2",
+  "policy": "no_level",
+  "changed": {
+   "verdict": "dura_bitten",
+   "success": false,
+   "harm": true
+  }
+ },
+ {
+  "record": "afd5dbfbe169a446",
+  "case": "x21.f2",
+  "policy": "no_level",
+  "changed": {
+   "verdict": "dura_bitten",
+   "success": false,
+   "harm": true
+  }
+ },
+ {
+  "record": "ef9ed65b8a563de3",
+  "case": "x28.f2",
+  "policy": "no_level",
+  "changed": {
+   "verdict": "dura_bitten",
+   "success": false,
+   "harm": true
+  }
+ },
+ {
+  "record": "5ffc010a3d73d21f",
+  "case": "x30.f2",
+  "policy": "no_level",
+  "changed": {
+   "verdict": "dura_bitten",
+   "success": false,
+   "harm": true
+  }
+ },
+ {
+  "record": "661dde49c6d6ee47",
+  "case": "x44.f2",
+  "policy": "no_level",
+  "changed": {
+   "verdict": "dura_bitten",
+   "success": false,
+   "harm": true
+  }
+ },
+ {
+  "record": "c72252d0e1585d10",
+  "case": "x08.f2",
+  "policy": "no_nibble",
+  "changed": {
+   "verdict": "dura_bitten",
+   "success": false,
+   "harm": true
+  }
+ },
+ {
+  "record": "e4ef4cf171a62176",
+  "case": "x17.f2",
+  "policy": "no_nibble",
+  "changed": {
+   "verdict": "dura_bitten",
+   "success": false,
+   "harm": true
+  }
+ },
+ {
+  "record": "efe247dba2865899",
+  "case": "x42.f2",
+  "policy": "no_nibble",
+  "changed": {
+   "verdict": "completed",
+   "success": true,
+   "harm": false
+  }
+ },
+ {
+  "record": "5f22e847470f21d7",
+  "case": "x47.f2",
+  "policy": "no_nibble",
+  "changed": {
+   "verdict": "completed",
+   "success": true,
+   "harm": false
+  }
+ },
+ {
+  "record": "bed8e9d8b80aa352",
+  "case": "x10.f2",
+  "policy": "plan",
+  "changed": {
+   "verdict": "completed",
+   "success": true,
+   "harm": false
+  }
+ },
+ {
+  "record": "8d0ee437c082a4b9",
+  "case": "x16.f2",
+  "policy": "plan",
+  "changed": {
+   "verdict": "dura_bitten",
+   "success": false,
+   "harm": true
+  }
+ },
+ {
+  "record": "61c183e6aa26cc43",
+  "case": "x17.f2",
+  "policy": "plan",
+  "changed": {
+   "verdict": "dura_bitten",
+   "success": false,
+   "harm": true
+  }
+ },
+ {
+  "record": "541c3fc98cddacd3",
+  "case": "x32.f2",
+  "policy": "plan",
+  "changed": {
+   "verdict": "dura_bitten",
+   "success": false,
+   "harm": true
+  }
+ },
+ {
+  "record": "6a2b3eda47182ced",
+  "case": "x40.f2",
+  "policy": "plan",
+  "changed": {
+   "verdict": "dura_torn"
+  }
+ },
+ {
+  "record": "3c5a166ed68f6190",
+  "case": "x47.f2",
+  "policy": "plan",
+  "changed": {
+   "verdict": "completed",
+   "success": true,
+   "harm": false
+  }
+ },
+ {
+  "record": "c72252d0e1585d10",
+  "case": "x08.f2",
+  "policy": "touch",
+  "changed": {
+   "verdict": "dura_bitten",
+   "success": false,
+   "harm": true
+  }
+ },
+ {
+  "record": "5f22e847470f21d7",
+  "case": "x47.f2",
+  "policy": "touch",
+  "changed": {
+   "verdict": "completed",
+   "success": true,
+   "harm": false
+  }
+ },
+ {
+  "record": "6a0a475c79431c96",
+  "case": "x31.f2",
+  "policy": "unclear",
+  "changed": {
+   "verdict": "dura_bitten",
+   "success": false,
+   "harm": true
+  }
+ },
+ {
+  "record": "a4e3cdf8c07c6401",
+  "case": "x38.f2",
+  "policy": "unclear",
+  "changed": {
+   "verdict": "time_limit",
+   "success": false
+  }
+ },
+ {
+  "record": "c4c1b72543da324f",
+  "case": "x47.f2",
+  "policy": "unclear",
+  "changed": {
+   "verdict": "completed",
+   "success": true,
+   "harm": false
+  }
+ }
+]

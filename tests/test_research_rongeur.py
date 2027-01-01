@@ -9,9 +9,11 @@ import numpy as np
 from scipy.linalg import solve
 from scipy.spatial import ConvexHull
 
-from drillbench.studio.rongeur import Band, Opening, taut
+from drillbench.studio.punch import outside
+from drillbench.studio import rongeur, tube
+from drillbench.studio.rongeur import GIVE, Band, Opening, taut
 from drillbench.studio.sac import Sac, Section
-from drillbench.studio.tube import FLOAT, Sac3, Tube
+from drillbench.studio.tube import FLOAT, ROUGH, SKIN, Sac3, Tube, press
 from scripts.research import rongeur_figure, rongeur_study
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -59,7 +61,7 @@ class Derivatives(unittest.TestCase):
     def test_with_the_punch_and_a_tight_band(self):
         for below in (0.5, -0.3):
             s = pushed(below)
-            self.assertTrue(list(s._pulls(s.wall)))
+            self.assertTrue(list(s._pulls(s.wall, s.rise)))
             self.assertTrue(any(len(m[0]) for m in s._metal(s.wall[..., :2])))
             x = s.x + 1e-4 * np.random.default_rng(0).normal(size=s.x.size)
             self.check(s, x, -15.0)
@@ -88,7 +90,7 @@ class Derivatives(unittest.TestCase):
         row = s.slices_of(0.0)
         at = s.node[row][:, [-1, 0, 1]] + 1
         s.x[at] = s.shape.roof + 0.3 + 0.2  # the wall lies 0.1 mm above its face
-        rise = s._lifted(s.wall[..., :2])[0]
+        rise = s.rise
         self.assertGreater(rise[row].min(), 0.3 + 0.2)
         self.assertEqual(s.lid, 0.0)
 
@@ -98,14 +100,96 @@ class Derivatives(unittest.TestCase):
         _, g, k = s.energy(x, -15.0, True)
         full = whole(s, k)
         for drag in (1e-1, 1e-2):
-            want = solve(full + drag * np.eye(len(full)), -g, assume_a="sym")
-            got = s._step(k, g, drag)
-            self.assertLess(np.abs(got - want).max(), 0.1 * np.abs(want).max())
+            whole_ = full + drag * np.eye(len(full))
+            want = solve(whole_, -g, assume_a="sym")
+            off = s._step(k, g, drag) - want
+            # By the energy that it still leaves to gain.
+            left = (off @ whole_ @ off) / (want @ whole_ @ want)
+            self.assertLess(left, (1.5 * ROUGH) ** 2)
         s.tangent = k
         self.assertEqual(s._valley(), np.linalg.eigvalsh(full)[0] > -FLOAT)
         down = k.reshape(s.band + 1, -1, order="F").copy()
         down[0] -= 1.0
         self.assertIsNone(s._step(down.ravel(order="F"), g, 1e-6))
+
+
+class Contact(unittest.TestCase):
+    def test_it_begins_softly_and_has_no_jump(self):
+        stiff, h = 3.0, 1e-7
+        for gap in (SKIN, 0.3 * SKIN, 0.0, -0.9 * SKIN, -SKIN, -0.1):
+            (e1, f1, _), (e0, f0, _) = (press(gap + k * h, stiff) for k in (1, -1))
+            _, f, k = press(gap, stiff)
+            self.assertAlmostEqual(float(f), (e1 - e0) / (2 * h), places=6)
+            self.assertAlmostEqual(float(k), (f1 - f0) / (2 * h), delta=1e-4)
+        self.assertEqual([float(v) for v in press(SKIN, stiff)], [0, 0, 0])
+
+    def test_a_stretched_side_is_met_along_all_of_its_length(self):
+        """A band draws the sides next to it out to far more than they have at rest."""
+        numbers = dict(n=8, m=1, roots=0, size=24, band=24, far=1, rest=1.0, along=1.0)
+        numbers |= dict(fold=1e-12, firm=3.0, wall=0.2, skin=SKIN)
+        shape, weight, water = tube._Shape(**numbers), np.ones(1), np.zeros(1)
+        for share in (0.5, 0.92):
+            # A wall of eight sides. The first is 2.5 mm long, and a corner touches it.
+            at = [(0, 0), (2.5, 0), (4, -2), (4, 4), (2.5 * share, 0.18)]
+            at += [(-4, 4), (-4, -2), (-2, -1)]
+            x = np.c_[np.array(at, float), np.zeros(8)].ravel()
+            data = np.arange(0, 24, 3), weight, water, x, np.zeros(24)
+            e = tube._kernel().tube(shape, *(v.ctypes.data for v in data), None)
+            self.assertAlmostEqual(e, float(press(-0.02, 3.0)[0]), places=9)
+
+    def test_the_wall_does_not_hop_over_an_edge(self):
+        """The force of a side on the tip hardly depends on where its nodes lie."""
+        s = pushed()
+        s.strings, (row, tip, top) = [], s.at
+        i = s.slices_of(row)[0]
+        up = []
+        for shift in np.linspace(0, s.rest, 21):
+            # A level wall that sinks 0.05 mm into the footplate from above.
+            j = np.arange(s.n) * s.rest - s.n * s.rest / 2 + tip - 2 + shift
+            s.x[s.node] = 50.0
+            s.x[s.node[i]] = j
+            s.x[s.node[i] + 1] = top + s.shape.wall_mm / 2 - 0.05
+            s.x[s.node[i, -1] + 1] = 50.0
+            up.append(s.squeeze[1])
+        self.assertLess(up[0], -0.1)
+        self.assertLess(np.ptp(up), 0.1 * abs(np.mean(up)))
+
+    def test_a_wall_pressed_into_the_tip_does_not_hold_the_string_fast(self):
+        """The free string is then very short, and it once stopped the sac there."""
+        s = pushed()
+        row, tip, top = s.at
+        i = s.strings[0][0]
+        s.x[s.node[i, 0]] = tip - s.punch.edge_mm
+        s.x[s.node[i, 0] + 1] = top - s.punch.plate_mm - 0.02
+        _, k, over, *_, free = next(s._pulls(s.wall, s.rise))
+        self.assertLess(free, 0.3)
+        k = s.energy(s.x, -15.0, True)[2].reshape(s.band + 1, -1, order="F")
+        self.assertLess(k[0, s.node[i, 0]], 200.0)
+        self.assertTrue(s.creep(-15.0, GIVE, 10.0))
+
+    def test_a_wall_that_runs_through_itself_is_told(self):
+        s = pushed()
+        self.assertEqual(len(s.crossed), 0)
+        i = s.m // 2
+        a, b = s.node[i, 2], s.node[i, s.n // 2]
+        s.x[a + 1] = s.x[b + 1] - 1.0
+        self.assertEqual(s.crossed.tolist(), [i])
+
+
+class Rest(unittest.TestCase):
+    def test_the_result_does_not_depend_on_the_length_of_the_strides(self):
+        """A sac that is still moving when it is asked once gave too high a force."""
+        told = []
+        for stride in (0.05, 0.1, 0.2):
+            before, rongeur.MOVE_MM = rongeur.MOVE_MM, stride
+            try:
+                s = pushed(-0.3)
+            finally:
+                rongeur.MOVE_MM = before
+            self.assertLess(s.left, rongeur.ROUGH)
+            told.append([*s.load, s.pull, *s.jaws()])
+        np.testing.assert_allclose(told[0], told[1], atol=0.01)
+        np.testing.assert_allclose(told[1], told[2], atol=0.02)
 
 
 class Shape(unittest.TestCase):
@@ -156,8 +240,82 @@ class String(unittest.TestCase):
             bent += long > np.hypot(*(end - hook)) + 1e-6
         self.assertGreater(bent, 50)
 
+    def test_straight_where_the_tip_is_not_in_the_way(self):
+        """In the second ranked round it sometimes ran all the way round the tip."""
+        r, share = 0.4, np.linspace(0, 1, 201)[:, None]
+        corners = np.array([[0.0, 0.0], [0.0, -1.2]])
+        plate = (-9.0, -1.6), (r, r)
+        for hook, end in (
+            ((3.174, 0.464), (0.597, -0.306)),  # under the ligament
+            ((2.422, -2.868), (3.887, -3.115)),  # on its way above it
+        ):
+            direct = np.hypot(*np.subtract(end, hook))
+            long = taut(np.array(hook), np.array(end), corners, r)[0]
+            self.assertAlmostEqual(long, direct)
+        random, straight, bent = np.random.default_rng(0), 0, 0
+        for _ in range(9000):
+            hook = np.array([random.uniform(-4, 4), random.uniform(-4, 1.5)])
+            end = np.array([random.uniform(-4, 4), random.uniform(-5, r)])
+            free = outside(hook + share * (end - hook), *plate, r)[0]
+            # Beside or above the ligament the tip has the edge on its right.
+            if max(hook) < r or min(free[0], free[-1]) <= 0 or end[1] > hook[1] + 0.5:
+                continue
+            long, direct = taut(hook, end, corners, r)[0], np.hypot(*(end - hook))
+            if free.min() > 1e-3:
+                self.assertAlmostEqual(long, direct)
+                straight += 1
+            elif free.min() < -1e-3:
+                self.assertGreater(long, direct)
+                bent += 1
+        self.assertGreater(min(straight, bent), 500)
+
 
 class Bite(unittest.TestCase):
+    def test_dura_that_is_pressed_into_the_footplate_counts(self):
+        s = pushed()
+        row, tip, top = s.at
+        here = s.slices_of(row)
+        right = tip - s.punch.rim_mm
+        for deep, want in ((0.0, 3.0), (0.3, 3.0), (0.9, 3.0), (1.1, 0.0)):
+            # A level wall across all of the jaws, this far below their lower one.
+            s.x[s.node[here]] = np.linspace(right - 9, right + 4, s.n)
+            s.x[s.node[here] + 1] = top - deep + 1e-6
+            s.x[s.node[here][:, [0, -1]] + 1] = top - 20.0
+            np.testing.assert_allclose(s.jaws(), want, atol=1e-6)
+
+    def test_the_crush_is_that_of_the_sac_alone(self):
+        s = pushed()
+        row, tip, top = s.at
+        i = s.strings[0][0]
+        s.x[s.node[i, 0] + np.arange(2)] = tip - 1, top - 3  # bent round the tip
+        both, alone = s.load, s.squeeze
+        self.assertGreater(np.hypot(*(both - alone)), 0.05)
+        s.strings = []
+        np.testing.assert_allclose(s.load, alone, atol=1e-12)
+
+    def test_a_band_counts_with_its_own_width(self):
+        """Wherever it hangs between the slices."""
+        for at in np.linspace(-2, 2, 17):
+            for wide in (0.3, 1.0, 2.6):
+                b = Band(at_mm=at, wide_mm=wide)
+                s = Opening(Tube(**COARSE, roots=0), 1, bands=(b,))
+                self.assertAlmostEqual(s._span(b).sum(), wide)
+                self.assertEqual(
+                    [i for i, _ in s.strings], list(s._span(b).nonzero()[0])
+                )
+
+    def test_the_band_hangs_from_the_ligament_that_a_fold_lifts(self):
+        s = Opening(Tube(**COARSE, roots=0), 1, bands=(Band(long_mm=0.5),))
+        i, band = s.strings[0]
+        roof = s.shape.roof
+        s.x[s.node[i, 0] + np.arange(2)] = band.x_mm, roof - 1.0
+        s.x[s.node[i, [-3, -2, 2, 3]] + 1] = roof + 0.2
+        rise = s.rise
+        self.assertGreater(rise[i], 0.1)
+        self.assertEqual(s.held[i], 0.0)
+        _, _, over, *_ = next(p for p in s._pulls(s.wall, rise) if p[0][0] == i)
+        self.assertAlmostEqual(over, 1.0 + rise[i] - band.long_mm)
+
     def test_the_jaws_take_ligament_and_band(self):
         s = pushed()
         before = s.cut.copy()
@@ -219,7 +377,9 @@ class Slides(unittest.TestCase):
         name, state, seed, change = next(rongeur_study.jobs())[:4]
         self.assertEqual((name, state, seed, change), ("base", "low", 1, {}))
         s = rongeur_study.rested(state, seed)
-        got = np.array(rongeur_study.slide(s, 0.0, -1.5, 0.5), float)
+        got = rongeur_study.slide(s, 0.0, -1.5, 0.5)
+        self.assertEqual([*got], ["lines"])  # at rest all the way
+        got = np.array(got["lines"], float)
         runs = self.slides["base", "low", 1]["runs"]
         want = next(r["lines"] for r in runs if (r["edge"], r["below"]) == (-1.5, 0.5))
         want = np.array(want, float)

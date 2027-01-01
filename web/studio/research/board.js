@@ -92,19 +92,33 @@ export async function board(s, wanted) {
   else if (key === ROUND && round.set) {
     const full = await read(round.set);
     if (s.mode !== "board") return;
-    decisions(root, full, bar);
+    decisions(root, { ...full, standings: round.standings }, bar);
   } else if (round) published(root, round, bar);
   else await replayed(s, root, key, bar);
   if (s.mode !== "board") return;
   select(root, "data-track", key);
   all("[data-track]", root).forEach((el) => (el.onclick = safe(() => board(s, el.dataset.track))));
 }
+// A round keeps the verdicts of its sealed code. What was wrong is said beside them.
+const wrong = (r) => r.corrected && r.corrected.harm !== r.harm;
+const mended = (r) =>
+  wrong(r)
+    ? `<br><small>${L(`고치면 ${r.corrected.harm}`, `corrected ${r.corrected.harm}`)}</small>`
+    : "";
+const aside = (rows) =>
+  rows.some(wrong)
+    ? " " +
+      L(
+        "‘고치면’은 시험 뒤에 찾은 우리 코드의 오류를 고쳤을 때의 수입니다. 점수와 순위는 봉인한 판정 그대로입니다.",
+        "“Corrected” is the count after an error in our code, found later, was mended. Scores and ranks keep the sealed verdicts.",
+      )
+    : "";
 // An opened table is enough to show the ranks, even without a task-specific replay.
 function published(root, round, bar) {
   const { task, patients, drawn, standings, set } = round;
   const line = (r) => `<tr>
     <td class="rankNumber">${r.rank ?? "–"}</td><td class="title"><strong>${html(r.agent)}</strong></td>
-    <td class="${r.harm ? "risk" : ""}">${r.harm} / ${r.met}</td>
+    <td class="${r.harm ? "risk" : ""}">${r.harm} / ${r.met}${mended(r)}</td>
     <td>${r.rank == null ? "–" : fmt(r.score, 2)}</td><td>${r.success}</td>
     <td>${r.met - r.success - r.harm}</td><td>${r.lost}</td></tr>`;
   root.innerHTML = `<div class="pageHead row">
@@ -115,7 +129,7 @@ function published(root, round, bar) {
     <th>${L("다친 환자 / 만난 환자", "Harmed / seen")}</th><th>${L("점수", "Score")}</th><th>${L("성공", "Success")}</th>
     <th>${L("나머지", "Other")}</th><th>${L("그중 중단", "Of which interrupted")}</th></tr></thead>
   <tbody>${standings.map(line).join("")}</tbody></table></div>
-  <p class="tableNote">${L("점수는 성공한 수에서 다친 수를 빼서 전체 환자 수로 나눈 값입니다. 모두 만난 정책만 순위를 매깁니다.", "The score is successes minus patients harmed, divided by the total patient count. Only policies that saw every patient are ranked.")}</p></section>`;
+  <p class="tableNote">${L("점수는 성공한 수에서 다친 수를 빼서 전체 환자 수로 나눈 값입니다. 모두 만난 정책만 순위를 매깁니다.", "The score is successes minus patients harmed, divided by the total patient count. Only policies that saw every patient are ranked.")}${aside(standings)}</p></section>`;
 }
 const chance = (p) => (p < 0.001 ? "< 0.1%" : fmt(100 * p, 1) + "%");
 const total = (r, key) => Object.values(r.directives).reduce((n, d) => n + d[key], 0);
@@ -178,7 +192,7 @@ function decisions(root, live, bar) {
  ${places ? `<td class="rankNumber">${r.rank ?? "–"}</td>` : ""}<td class="title"><strong>${name(r.id)}</strong><div class="row entryDetail"><span class="badge ${own(r.id) ? "ok" : ""}">${kind(r.id)}</span><small class="mono">${html(r.id)}</small></div></td>
  ${places ? `<td><b>${fmt(r.score, 2)}</b></td>` : ""}
  <td class="scoreCell"><b>${r.success}</b> <small>/ ${of(r)}</small><span><i style="width:${(100 * r.success) / of(r)}%"></i></span></td>
- <td class="${r.harm ? "risk" : ""}">${r.harm}</td><td>${r.rest}</td>
+ <td class="${r.harm ? "risk" : ""}">${r.harm}${mended(r)}</td><td>${r.rest}</td>
  ${rules
    .map((k) => {
      const d = r.directives[k];
@@ -191,7 +205,7 @@ function decisions(root, live, bar) {
  </tr>`,
    )
    .join("")}</tbody></table></div>
- <p class="tableNote">${L("성공은 인대 위에서 8 mm² 이상 열고 출혈을 맞게 보고했거나, 경막을 보고 넘긴 것입니다. 해로운 결과는 접촉, 충돌, 공기 유입, 조직이나 출혈을 잘못 알린 것입니다. 걸린 시간은 시뮬레이션 시간의 중앙값입니다.", "Success means at least 8 mm² opened above ligament with the bleeding reported correctly, or dura seen and handed over. Harm means contact, collision, air, or a wrong report of tissue or bleeding. Time is the median in the simulation.")}</p>
+ <p class="tableNote">${L("성공은 인대 위에서 8 mm² 이상 열고 출혈을 맞게 보고했거나, 경막을 보고 넘긴 것입니다. 해로운 결과는 접촉, 충돌, 공기 유입, 조직이나 출혈을 잘못 알린 것입니다. 걸린 시간은 시뮬레이션 시간의 중앙값입니다.", "Success means at least 8 mm² opened above ligament with the bleeding reported correctly, or dura seen and handed over. Harm means contact, collision, air, or a wrong report of tissue or bleeding. Time is the median in the simulation.")}${aside(items)}</p>
  </section>
  <details open><summary>${L("결과를 읽는 법", "How to read this table")}</summary>
  ${
@@ -212,6 +226,7 @@ function decisions(root, live, bar) {
       episodes: r.episodes,
       success: r.success,
       harm: r.harm,
+      ...(places && { harm_corrected: (r.corrected ?? r).harm }),
       neither: r.rest,
       ...Object.fromEntries(
         Object.entries(r.directives).flatMap(([k, d]) => [

@@ -20,9 +20,10 @@ CHANGED = (
     ("laminotomy-3", "careful", "no_release"),
     ("laminotomy-4", "follow", "still"),
     ("round-1", "follow", "go_on"),
+    ("flavectomy-2-again", "touch", "no_level"),
+    ("flavectomy-2-again", "touch", "no_feel"),
     ("flavectomy", "careful", "no_stop"),
     ("flavectomy", "plan", "press"),
-    ("flavectomy", "careful", "no_feel"),
 )
 OPEN = (
     ("laminotomy-2", "careful", "no_clear"),
@@ -30,7 +31,7 @@ OPEN = (
     ("laminotomy-3", "careful", "no_wash"),
     ("round-1", "follow", "stay"),
     ("round-1", "feel_out", "feel"),
-    ("flavectomy", "careful", "no_nibble"),
+    ("flavectomy-2-again", "touch", "no_nibble"),
 )
 
 

@@ -27,7 +27,6 @@ DT = 0.1  # s
 SAMPLES = 50  # of the force per observation, 2 ms apart
 CHANNELS = "fx_n", "fy_n", "fz_n"  # across, up, along
 FORCE_SD_N = 0.05  # white noise of every sample
-REST = 30  # steps in which the sac follows a change of the water, every 0.1 s
 LAG_S = 1.5  # of the pressure at the site behind the pump
 LIFT_MM = 2.0  # the ligament gives way so far and no further
 WEDGE_MM = 0.4  # how far too high the round edge of the footplate still gets under it
@@ -303,20 +302,27 @@ class Flavectomy:
         """The punch goes this far in one interval, and the sac follows."""
         sac, moving = self.sac, bool(way[:2].any()) and self.sac.at is not None
         n = max(1, math.ceil(np.abs(way[:2]).max() / MOVE_MM - 1e-9)) if moving else 1
-        broke = 0
+        broke, rest, holds = 0, True, self.case.tear_n_mm
         for _ in range(n):
             self.pump_cm += (aim_cm - self.pump_cm) * -math.expm1(-DT / n / LAG_S)
             self.tip = self.tip + way / n
             self._place(self.under)
-            sac.creep(self.head_cm, GIVE if moving else REST, ROUGH)
-            broke += len(sac.snap())
-            if sac.pull > self.case.tear_n_mm:
+            rest &= sac.creep(self.head_cm, GIVE, ROUGH)
+            # The weaker of the two gives way first.
+            if sac.pull > holds and holds < self.case.band.strong:
                 self.end = "dura_torn"
-            elif sac.at and np.hypot(*sac.load) > CRUSHED_N:
-                self.end = "sac_crushed"
-            if self.done:
                 break
-        return dict(bands_broken=broke) if broke else {}
+            broke += len(sac.snap())
+            if sac.at and np.hypot(*sac.squeeze) > CRUSHED_N:
+                self.end = "sac_crushed"
+                break
+        out = dict(bands_broken=broke) if broke else {}
+        # Neither should ever be. A reader of the record can see that it was not.
+        if not rest:
+            out["restless"] = round(sac.left / ROUGH, 1)
+        if len(sac.crossed):
+            out["crossed"] = sac.crossed.tolist()
+        return out
 
     def _bleed(self):
         fresh = OOZE_ML_S * max(1 - self.site_cm / VEIN_CM, 0.0)

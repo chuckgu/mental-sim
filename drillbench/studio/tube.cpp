@@ -13,6 +13,25 @@ struct Shape {
   double fold;               // N mm, bending around
   double firm, soft;         // N/mm3, of the wall and of the roots when pressed together
   double wall, root, sink;
+  double skin;               // mm over which contact begins, see `press` in tube.py
+};
+
+// Two surfaces this far apart, less than zero when they sink into each other. Contact
+// begins softly over a thin skin, so that a step sees it coming.
+struct Press {
+  double e, f, k;
+  Press(double gap, double stiff, double skin) : e(0), f(0), k(0) {
+    if (gap <= -skin) {
+      e = stiff * (gap * gap / 2 + skin * skin / 6);
+      f = stiff * gap;
+      k = stiff;
+    } else if (gap < skin) {
+      const double d = skin - gap;
+      e = stiff * d * d * d / (12 * skin);
+      f = -stiff * d * d / (4 * skin);
+      k = stiff * d / (2 * skin);
+    }
+  }
 };
 
 // Lower band of a symmetric matrix, column by column. All blocks are K[i, j], row by row.
@@ -143,23 +162,25 @@ double ring(const Shape& s, const double* x, const long* at, double weight, doub
 
 // A point against the edge between two nodes of the wall.
 double meet(const double* x, long here, long one, long two, double near, double stiff,
-            double* g, Band* k) {
+            double skin, double* g, Band* k) {
   const double cx = x[here] - x[one], cy = x[here + 1] - x[one + 1];
   const double dx = x[two] - x[one], dy = x[two + 1] - x[one + 1];
   const double t = std::clamp((cx * dx + cy * dy) / (dx * dx + dy * dy), 0.0, 1.0);
   const double rx = cx - t * dx, ry = cy - t * dy, far = std::hypot(rx, ry);
-  if (far >= near) return 0;
+  if (far >= near + skin) return 0;
   const double u[2] = {rx / std::max(far, 1e-9), ry / std::max(far, 1e-9)};
-  const double f = stiff * (far - near), share[3] = {1, t - 1, -t};
+  const Press press(far - near, stiff, skin);
+  const double f = press.f, share[3] = {1, t - 1, -t};
   const long at[3] = {here, one, two};
   for (int p = 0; p < 3; ++p)
     for (int a = 0; a < 2; ++a) g[at[p] + a] += share[p] * f * u[a];
   if (k) {
     const double uu[4] = {u[0] * u[0], u[0] * u[1], u[1] * u[0], u[1] * u[1]};
     for (int p = 0; p < 3; ++p)
-      for (int q = 0; q <= p; ++q) k->add<2>(at[p], at[q], uu, stiff * share[p] * share[q]);
+      for (int q = 0; q <= p; ++q)
+        k->add<2>(at[p], at[q], uu, press.k * share[p] * share[q]);
   }
-  return 0.5 * f * (far - near);
+  return press.e;
 }
 
 double contacts(const Shape& s, const double* x, const long* at, long roots, double weight,
@@ -167,20 +188,25 @@ double contacts(const Shape& s, const double* x, const long* at, long roots, dou
   const int n = s.n;
   const double firm = s.firm * s.rest * weight, soft = s.soft * s.rest * weight;
   double e = 0;
-  thread_local double ax[4096], ay[4096];
+  thread_local double ax[4096], ay[4096], side[4096];
   for (int j = 0; j < n; ++j) ax[j] = x[at[j]], ay[j] = x[at[j] + 1];
+  for (int j = 0; j < n; ++j) {  // a string stretches the sides next to it
+    const int next = (j + 1) % n;
+    side[j] = std::hypot(ax[next] - ax[j], ay[next] - ay[j]);
+  }
   auto against = [&](long here, int self, double near, double stiff) {
-    const double px = x[here], py = x[here + 1], close = near + s.rest;
+    const double px = x[here], py = x[here + 1], close = near + s.skin;
     thread_local unsigned char hit[4096];
     for (int j = 0; j < n; ++j)
-      hit[j] = (std::abs(px - ax[j]) < close) & (std::abs(py - ay[j]) < close);
+      hit[j] = (std::abs(px - ax[j]) < close + side[j]) &
+               (std::abs(py - ay[j]) < close + side[j]);
     for (int j = 0; j < n; ++j) {
       if (!hit[j]) continue;
       if (self >= 0) {  // nearer ones are held apart by bending
         const int gap = std::min((j - self + n) % n, (self - j - 1 + n) % n);
         if (gap < s.far) continue;
       }
-      e += meet(x, here, at[j], at[(j + 1) % n], near, stiff, g, k);
+      e += meet(x, here, at[j], at[(j + 1) % n], near, stiff, s.skin, g, k);
     }
   };
   for (int i = 0; i < n; ++i) against(at[i], i, s.wall, firm);
@@ -193,21 +219,48 @@ double contacts(const Shape& s, const double* x, const long* at, long roots, dou
       const long there = roots + 2 * q;
       const double dx = x[here] - x[there], dy = x[here + 1] - x[there + 1];
       const double far = std::max(std::hypot(dx, dy), 1e-9);
-      if (far >= s.root) continue;
-      const double u[2] = {dx / far, dy / far}, f = soft * (far - s.root);
-      e += 0.5 * f * (far - s.root);
+      if (far >= s.root + s.skin) continue;
+      const Press press(far - s.root, soft, s.skin);
+      const double u[2] = {dx / far, dy / far}, f = press.f;
+      e += press.e;
       for (int a = 0; a < 2; ++a) g[here + a] += f * u[a], g[there + a] -= f * u[a];
       if (!k) continue;
       const double uu[4] = {u[0] * u[0], u[0] * u[1], u[1] * u[0], u[1] * u[1]};
-      k->add<2>(here, here, uu, soft);
-      k->add<2>(there, there, uu, soft);
-      k->add<2>(here, there, uu, -soft);
+      k->add<2>(here, here, uu, press.k);
+      k->add<2>(there, there, uu, press.k);
+      k->add<2>(here, there, uu, -press.k);
     }
   }
   return e;
 }
 
 }  // namespace
+
+// The entries of the band that are not zero, and all of it in single precision. There is
+// room for `most` of them. More are counted, not kept.
+extern "C" long gather(const double* k, long n, long wide, long most, float* single,
+                       int* row, int* column, double* value) {
+  long count = 0;
+  for (long j = 0; j < n; ++j)
+    for (long r = 0; r < wide; ++r) {
+      const double v = k[j * wide + r];
+      single[j * wide + r] = static_cast<float>(v);
+      if (v == 0) continue;
+      if (count < most) row[count] = j + r, column[count] = j, value[count] = v;
+      ++count;
+    }
+  return count;
+}
+
+// The symmetric matrix of these entries times `p`.
+extern "C" void times(long count, const int* row, const int* column, const double* value,
+                      const double* p, double* out) {
+  for (long i = 0; i < count; ++i) {
+    const long r = row[i], c = column[i];
+    out[r] += value[i] * p[c];
+    if (r != c) out[c] += value[i] * p[r];
+  }
+}
 
 // `weight`: mm of the spine that each slice stands for.
 extern "C" double tube(const Shape* shape, const long* node, const double* weight,

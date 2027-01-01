@@ -75,6 +75,11 @@
   color: var(--soft);
   white-space: nowrap;
 }
+.verdict small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted);
+}
 .eye .view {
   aspect-ratio: 1.12;
   max-height: 470px;
@@ -582,6 +587,23 @@ circle.dot {
 }
 #matrix button.sign:hover {
   background: var(--hover);
+}
+.sign.late {
+  position: relative;
+}
+.sign.late::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--text);
+}
+.legend .sign.late::after {
+  top: 2px;
+  right: 2px;
 }
 #matrix button[data-away] svg {
   opacity: 0.55;

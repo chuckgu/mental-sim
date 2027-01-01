@@ -9,7 +9,7 @@
 |Bench|Task|Now|
 |---|---|---|
 |Spine, DrillBench Studio|[Open the lamina](docs/product/research/en/LAMINOTOMY.md)|ready for your policy|
-||[Take the ligament off](docs/product/research/en/FLAVECTOMY.md)|ready for your policy|
+||[Take the ligament off](docs/product/research/en/FLAVECTOMY-2.md)|ready for your policy|
 |Facial skin||planned|
 
 On the **spine bench** a policy sees through the endoscope, feels the forces of the arm and commands the burr, the suction tube and the water. Bone goes where the burr meets it. Powder and blood cloud the view.
@@ -104,14 +104,14 @@ In the [first round](docs/product/research/en/EXAM.md#round-1) on 1 January 2027
 
 This comes after the bone is open. The robot slides a Kerrison punch under the ligamentum flavum and bites it away. In two patients of three a band ties the dura to the ligament. Keep to the plan there and a fold of dura comes along into the jaws. The robot is not told about the band, and the picture does not show it.
 
-In 18 public evaluation patients, following the plan harmed nine. Bites a third as large harmed the same nine. The policy that stops the water, bites where the footplate is pushed aside, and goes on in small steps while that force stays completed 17. With the water left on, pressing the footplate up against the ligament cut the harm to two.
+In the [second round](docs/product/research/en/EXAM.md#round-2) on 1 January ten policies met 48 new patients. Following the plan harmed 25. The policy that first touches the ligament from below to find its height, and bites where the footplate is pushed aside, completed 47 and harmed one. Leave out either of the two and 18 are harmed. A robot that has no force sensor and goes by the picture handed over 19 of the 24 patients who bled. These numbers come from the code after we corrected [errors found once the round was open](docs/product/research/en/FLAVECTOMY-2.md#errors-found-afterwards).
 
 ```bash
-python3 examples/research/flavectomy.py --folder .build/ligament --practice --case p03.f
+python3 examples/research/flavectomy.py --task l4-flavectomy/2 --folder .build/ligament --practice --case q09.f2
 ./studio serve --evaluation .build/ligament
 ```
 
-No GPU is needed. [The task and its three instructions](docs/product/research/en/FLAVECTOMY.md)
+No GPU is needed. [The task and its three instructions](docs/product/research/en/FLAVECTOMY-2.md) · [Version 1, which stops the water](docs/product/research/en/FLAVECTOMY.md)
 
 ### Let an AI model give the orders
 
