@@ -85,6 +85,8 @@
 !/drillbench/studio/wet_cells.cpp
 !/drillbench/studio/drill_heat.cpp
 !/drillbench/studio/dry_native.cpp
+!/drillbench/studio/tube.cpp
+!/drillbench/studio/raster.cpp
 !/drillbench/__init__.py
 !/drillbench/atlas/__init__.py
 !/drillbench/atlas/env.py

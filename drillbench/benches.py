@@ -12,6 +12,7 @@ class Task:
     id: str  # without the version
     name: tuple[str, str]  # Korean and English
     about: tuple[str, str]
+    url: str | None = None  # where operations can be watched
     open: bool = False  # a robot can be tested on it now
 
 
@@ -40,6 +41,7 @@ BENCHES = (
                     "뼈를 갈아 열고, 그 아래의 조직과 출혈을 판단합니다.",
                     "Mill through the bone, then judge the tissue and the bleeding.",
                 ),
+                url="/evaluation",
                 open=True,
             ),
             Task(
@@ -49,6 +51,8 @@ BENCHES = (
                     "경막이 딸려 오지 않게 인대를 조금씩 잘라냅니다.",
                     "Bite the ligament away without taking the dura along.",
                 ),
+                url="/evaluation?set=flavectomy",
+                open=True,
             ),
         ),
     ),

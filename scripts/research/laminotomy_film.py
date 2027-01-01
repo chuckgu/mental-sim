@@ -16,7 +16,7 @@ from scipy.spatial.transform import Rotation
 
 from drillbench.studio.burr import STILL_RPM
 from drillbench.studio.endoscope import Lens
-from drillbench.studio.evaluation import FOLDER, lit
+from drillbench.studio.evaluation import FOLDERS, lit
 from drillbench.studio.eye import snapshot
 from drillbench.studio.facies import powder
 from drillbench.studio.laminotomy import Report
@@ -103,7 +103,7 @@ def draw(folder, name):
 def main():
     p = ArgumentParser(description=__doc__)
     p.add_argument("episode", nargs="+", help="such as c02-careful")
-    p.add_argument("--folder", type=Path, default=FOLDER)
+    p.add_argument("--folder", type=Path, default=FOLDERS[0])
     p.add_argument("--workers", type=int, default=2)
     args = p.parse_args()
     with ProcessPoolExecutor(args.workers, mp_context=get_context("spawn")) as pool:

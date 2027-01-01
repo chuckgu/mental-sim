@@ -13,6 +13,7 @@ The middle column reports a model input, a prediction or an error. The last colu
 |[Lamina](../LAMINA.md)|6 mm ± 1/3 mm|The planned thickness is based on published L4 measurements. The scored tasks use idealised layers. A [separate CT study](../WEDGE.md) examines inclined surfaces.|
 |[Fluted burr](../MILLING-2.md)|8.2% / 10.0%|Mean absolute percentage error in force for the second cutting model. The first estimate leaves out one of 14 human temporal bone conditions at a time. The second uses angle data excluded from fitting. Neither tests living lumbar tissue.|
 |[Fluid circuit](../PERFUSION.md)|19.60 mmHg|Applying resistances fitted under gravity feed to a pump overpredicted the reported 12.13 ± 4.39 mmHg. The task uses gravity feed. The fitted pressure and flow came from different reports.|
+|[Band under the ligament](../BAND.md)|0.1–10 N/mm|Assumed stiffness for each mm of its width, because no measurement was found. The [ligament task](FLAVECTOMY.md) spreads it over this range. How easily the ligament lifts is also an estimate, derived from its modulus.|
 |[Breathing](../LAMINOTOMY-4.md)|0.65–1.5 mm|Simulated peak-to-peak range. Reported lumbar motion was 1.09 ± 0.44 mm. Periodic motion, support stiffness and the timing of marker loss are modelling choices.|
 
 ## What can change a policy comparison

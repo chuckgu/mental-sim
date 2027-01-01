@@ -89,6 +89,62 @@
   text-align: center;
   text-wrap: balance;
 }
+/* A picture that is drawn here, with that of the policy in its corner, or the other way */
+.view.pair canvas,
+.view.pair.swapped img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.view.pair img,
+.view.pair.swapped canvas {
+  position: absolute;
+  inset: auto 12px 12px auto;
+  width: 34%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1px #ffffff2e,
+    0 8px 22px #00000059;
+  cursor: pointer;
+  z-index: 1;
+}
+.view.pair canvas {
+  cursor: grab;
+  background: radial-gradient(110% 95% at 38% 34%, #2c343c, #12161a 62%, #090b0d);
+}
+.view.pair .mode {
+  color: #dfe5ea;
+  text-shadow:
+    0 0 5px #000,
+    0 1px 2px #000;
+}
+.view .tag {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 1px 7px 2px;
+  border-radius: 9px;
+  background: #0b0e11b8;
+  color: #f2f5f7;
+  font-size: 11.5px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.view.pair canvas:active {
+  cursor: grabbing;
+}
+.view.pair.swapped img {
+  border-radius: 0;
+  box-shadow: none;
+  cursor: default;
+  z-index: 0;
+}
+.eye.over .view.pair img,
+.eye.over .view img {
+  opacity: 0.45;
+}
 .eyeFoot {
   height: 44px;
   padding: 0 16px;
@@ -170,7 +226,7 @@
   width: 84px;
   text-align: left;
   vertical-align: middle;
-  padding: 7px 0;
+  padding: 7px 8px 7px 0;
   font-size: 12.5px;
 }
 #rules tr:last-child > * {

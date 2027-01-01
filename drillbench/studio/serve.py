@@ -97,6 +97,9 @@ STATIC = {
             "export",
             "board",
             "evaluation",
+            "lamina",
+            "ligament",
+            "sac",
             "check",
             "frame",
         )
@@ -639,12 +642,14 @@ class Server(BaseHTTPRequestHandler):
         ) not in ("cross-site", "same-site")
 
     def picture(self, path):
-        """/evaluation/<case>/<policy>/<decision>.jpg, or .lit.jpg"""
+        """/evaluation/<case>/<policy>/<decision>.jpg, or .lit.jpg, or only film"""
         _, _, case, policy, name = path.split("/")
+        served = self.server.service.evaluation
+        if name == "film":
+            return "application/octet-stream", served.film(case, policy)
         k, _, kind = name.partition(".")
         check(k.isdecimal() and kind in ("jpg", "lit.jpg"))
-        full = kind == "lit.jpg"
-        return self.server.service.evaluation.frame(case, policy, int(k), full)
+        return "image/jpeg", served.frame(case, policy, int(k), kind == "lit.jpg")
 
     def do_GET(self):
         if not self.local():
@@ -665,7 +670,7 @@ class Server(BaseHTTPRequestHandler):
             if path == "/world.js":
                 return self.send("text/javascript", self.server.service.scene)
             if path.startswith("/evaluation/"):
-                return self.send("image/jpeg", self.picture(path))
+                return self.send(*self.picture(path))
             if path.startswith("/check/"):
                 picture = self.server.service.checks.picture(path[7:])
                 return self.send("image/jpeg", picture)

@@ -31,7 +31,7 @@ function ranking(round) {
 }
 function panel({ benches, rounds }) {
   const task = (bench) => (t) =>
-    `<li class="${t.open ? "" : "later"}"><h3>${say(t.name)}${t.open ? "" : `<em>${L("준비 중", "In preparation")}</em>`}</h3>
+    `<li class="${t.open ? "" : "later"}"><h3>${t.url ? `<a href="${t.url}">${say(t.name)}</a>` : say(t.name)}${t.open ? "" : `<em>${L("준비 중", "In preparation")}</em>`}</h3>
    <p>${say(t.about)}</p>${rounds[t.id] ? ranking(rounds[t.id]) : ""}</li>`;
   return `<h1>${L("수술할 곳을 누르세요", "Choose where to operate")}</h1>
   <p class="lead">${L("수술 로봇이 안전 지시를 지키는지, 숨은 조건이 저마다 다른 합성 환자로 시험합니다.", "Synthetic patients with hidden differences test whether a surgical robot keeps its safety instructions.")}</p>

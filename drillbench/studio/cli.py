@@ -253,6 +253,10 @@ def run(args):
         from scripts.research.laminotomy_outside import evaluate
 
         evaluate(args)
+    elif action == "flavectomy":
+        from scripts.research.flavectomy_outside import evaluate
+
+        evaluate(args)
     elif action == "demos":
         from scripts.research.demos import generate
 
@@ -656,6 +660,15 @@ def parser():
     cmd.add_argument("--orders", action="store_true", help=talk)
     wait = "Seconds per answer, 60 if left out and 600 for orders"
     cmd.add_argument("--timeout", type=float, help=wait)
+    cmd = sub("flavectomy", "Score an outside policy that takes off the ligament")
+    cmd.add_argument("--agent", required=True, help="Name of the policy in the table")
+    cmd.add_argument("--folder", type=Path, required=True, help="Keeps finished cases")
+    cmd.add_argument(
+        "--practice", action="store_true", help="Nine other patients, for development"
+    )
+    cmd.add_argument("--case", nargs="*", help="Labels such as c01.f, all by default")
+    wait = "Seconds per answer"
+    cmd.add_argument("--timeout", type=float, default=60.0, help=wait)
     cmd = sub("demos", "Record teacher decisions on a public training draw")
     cmd.add_argument("folder", type=Path, help="Local episodes and separate outcomes")
     cmd.add_argument("--task", choices=versions, default=versions[1])

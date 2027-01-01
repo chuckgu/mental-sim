@@ -9,7 +9,7 @@
 |벤치|과제|지금|
 |---|---|---|
 |척추, DrillBench Studio|[후궁 열기](docs/product/research/LAMINOTOMY.md)|정책을 시험할 수 있습니다|
-||황색인대 제거|준비하고 있습니다|
+||[황색인대 떼기](docs/product/research/FLAVECTOMY.md)|정책을 시험할 수 있습니다|
 |얼굴 피부||계획했습니다|
 
 **척추 벤치**에서 정책은 내시경으로 보고, 팔에 걸리는 힘을 느끼고, 버와 흡인관과 물을 움직입니다. 버가 닿은 뼈가 깎이고, 뼛가루와 피가 시야를 가립니다.
@@ -99,6 +99,19 @@ python3 examples/research/laminotomy.py --exam "./studio exam run .build/round -
 2027년 1월 1일의 [첫 순위 시험](docs/product/research/EXAM.md#1회의-순위)에서는 이 저장소의 정책 여덟이 숨 쉬는 새 환자 32명을 만났습니다. 표지를 잃었을 때 멈춘 `follow`는 31명을 성공하고 아무도 해치지 않았지만, 계속 깎은 `go_on`은 일곱 명을 다치게 했습니다(p = 0.016).
 
 [순위 시험을 여는 법, 다른 컴퓨터에서 참가하는 법](docs/product/research/EXAM.md)
+
+### 황색인대를 떼고 경막을 지키기
+
+뼈를 연 다음에 하는 일입니다. 로봇은 케리슨 펀치를 황색인대 밑에 넣고 한 입씩 떼어 냅니다. 세 명 가운데 두 명에게는 인대와 경막을 잇는 띠가 있습니다. 모르고 계획대로 물면 접힌 경막이 입 안으로 딸려 옵니다. 로봇은 띠가 있는지 모르고, 화면에도 보이지 않습니다.
+
+공개 평가 환자 18명에서 계획대로 문 정책은 아홉 명을 다치게 했습니다. 한 입을 3분의 1로 줄여도 같은 아홉 명이 다쳤습니다. 물을 멈추고, 발판이 옆으로 밀리면 그 자리에서 물고, 그 힘이 남아 있는 동안 조금씩만 더 간 정책은 열일곱 명을 성공했습니다. 물을 켜 둔 채로도 발판을 인대에 눌러 붙이면 다친 환자가 두 명으로 줄었습니다.
+
+```bash
+python3 examples/research/flavectomy.py --folder .build/ligament --practice --case p03.f
+./studio serve --evaluation .build/ligament
+```
+
+GPU가 없어도 됩니다. [과제와 세 가지 지시](docs/product/research/FLAVECTOMY.md) · [띠가 경막을 데려오는 계산](docs/product/research/BAND.md)
 
 ### AI 모델이 로봇에게 지시하기
 

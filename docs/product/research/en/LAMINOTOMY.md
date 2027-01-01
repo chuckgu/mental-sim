@@ -1,6 +1,6 @@
 # Run a policy on a simulated L4 lamina
 
-[한국어](../LAMINOTOMY.md) · [Install](../../../../README.md#install) · [Model limits](LIMITS.md) · [Ranked trials](EXAM.md)
+[한국어](../LAMINOTOMY.md) · [Next step: the ligament](FLAVECTOMY.md) · [Install](../../../../README.md#install) · [Model limits](LIMITS.md) · [Ranked trials](EXAM.md)
 
 The policy has to decide **whether to keep cutting**. It knows the planned groove and thickness. Only the referee knows the true surface, what lies underneath and how much blood would flow without irrigation pressure.
 

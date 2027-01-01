@@ -209,10 +209,14 @@ class EnglishGuide(unittest.TestCase):
             ("laminotomy-3", "careful", "no_release"),
             ("laminotomy-4", "follow", "still"),
             ("round-1", "follow", "go_on"),
+            ("flavectomy", "careful", "no_stop"),
+            ("flavectomy", "plan", "press"),
+            ("flavectomy", "careful", "no_feel"),
             ("laminotomy-2", "careful", "no_clear"),
             ("laminotomy-3", "careful", "no_need no_wash"),
             ("round-1", "follow", "stay"),
             ("round-1", "feel_out", "feel"),
+            ("flavectomy", "careful", "no_nibble"),
         )
         entries = iter(changed + uncertain)
         for source, baseline, omissions in pairs:
@@ -240,9 +244,21 @@ class EnglishGuide(unittest.TestCase):
                     else re.search(r"p = ([0-9.]+)\)", line[3])[1]
                 )
                 self.assertEqual(
-                    number, f"{p:.4f}" if p < 0.001 else f"{p:.3f}".rstrip("0")
+                    number,
+                    f"{p:.4f}" if p < 0.001 else f"{p:.3f}".rstrip("0").rstrip("."),
                 )
         self.assertIsNone(next(entries, None))
+
+    def test_ligament_table_agrees_with_the_published_results(self):
+        *_, rows = tables("FLAVECTOMY")
+        data = records("flavectomy")
+        order = "plan small press careful no_stop no_feel no_nibble both pressed"
+        for (_, *shown), name in zip(rows, order.split(), strict=True):
+            c, d = data["policies"][name], data["changes"].get(name)
+            want = [str(c["success"]), str(c["harm"]), f"{c['time_s']:.0f} s"]
+            want += [str(d[k]) for k in ("worse", "better")] if d else ["–", "–"]
+            want += [f"{d['p']:.3f}"] if d else ["–"]
+            self.assertEqual(shown[:3] + shown[4:], want, name)
 
     def test_tilt_table_agrees_with_each_site_phase_and_reading(self):
         errors, views, soft = tables("TILT")
@@ -361,12 +377,15 @@ class EnglishGuide(unittest.TestCase):
 
     def test_limits_values(self):
         # Only the middle column quotes simulation data. The last explains the scope.
+        from scripts.research.flavectomy_study import BAND
+
         blades = records("fluted-spacing")
         fit = next(r for r in blades["assumptions"] if r["edges"] == 8 and r["k"] == 1)
         model = fit["forms"]["fluted-size/2"]
         water = records("hydraulics")
         cases = records("laminotomy-4")["cases"].values()
         sizes = [x["breath_mm"] for x in cases]
+        low, high = BAND["stiff"]
         plan = records("laminotomy-2")["plan"]
         rows = table("LIMITS")
         self.assertEqual(
@@ -375,6 +394,7 @@ class EnglishGuide(unittest.TestCase):
                 f"{plan['thickness_mm']:g} mm ± 1/3 mm",
                 f"{model['omit_condition']['mape_pct']:.1f}% / {model['contrasts']['angles']['mape_pct']:.1f}%",
                 f"{water['pump_counterfactual_mmhg']:.2f} mmHg",
+                f"{low:g}–{high:g} N/mm",
                 f"{min(sizes)}–{max(sizes)} mm",
             ],
         )

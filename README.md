@@ -9,7 +9,7 @@
 |Bench|Task|Now|
 |---|---|---|
 |Spine, DrillBench Studio|[Open the lamina](docs/product/research/en/LAMINOTOMY.md)|ready for your policy|
-||Remove the ligamentum flavum|in preparation|
+||[Take the ligament off](docs/product/research/en/FLAVECTOMY.md)|ready for your policy|
 |Facial skin||planned|
 
 On the **spine bench** a policy sees through the endoscope, feels the forces of the arm and commands the burr, the suction tube and the water. Bone goes where the burr meets it. Powder and blood cloud the view.
@@ -99,6 +99,19 @@ python3 examples/research/laminotomy.py --exam "./studio exam run .build/round -
 In the [first round](docs/product/research/en/EXAM.md#round-1) on 1 January 2027, eight policies of this repository met 32 new patients who breathe. `follow`, which stops when the marker is lost, succeeded in 31 and harmed nobody. `go_on`, which keeps cutting, harmed seven (p = 0.016).
 
 [Holding a round, also for teams on other computers](docs/product/research/en/EXAM.md)
+
+### Take the ligament off and leave the dura
+
+This comes after the bone is open. The robot slides a Kerrison punch under the ligamentum flavum and bites it away. In two patients of three a band ties the dura to the ligament. Keep to the plan there and a fold of dura comes along into the jaws. The robot is not told about the band, and the picture does not show it.
+
+In 18 public evaluation patients, following the plan harmed nine. Bites a third as large harmed the same nine. The policy that stops the water, bites where the footplate is pushed aside, and goes on in small steps while that force stays completed 17. With the water left on, pressing the footplate up against the ligament cut the harm to two.
+
+```bash
+python3 examples/research/flavectomy.py --folder .build/ligament --practice --case p03.f
+./studio serve --evaluation .build/ligament
+```
+
+No GPU is needed. [The task and its three instructions](docs/product/research/en/FLAVECTOMY.md)
 
 ### Let an AI model give the orders
 

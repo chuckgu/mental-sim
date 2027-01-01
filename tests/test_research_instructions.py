@@ -9,7 +9,8 @@ from scripts.research.laminotomy_exam import luck
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / "docs/product/research/INSTRUCTIONS.md"
-# In the order of the rows: table, keeps every instruction, leaves this one out.
+# In the order of the rows: table, keeps every instruction, leaves this one out. The
+# footplate that is pressed up was added to the plan instead.
 CHANGED = (
     ("laminotomy-2", "careful", "no_touch"),
     ("laminotomy-2", "careful", "no_look"),
@@ -19,6 +20,9 @@ CHANGED = (
     ("laminotomy-3", "careful", "no_release"),
     ("laminotomy-4", "follow", "still"),
     ("round-1", "follow", "go_on"),
+    ("flavectomy", "careful", "no_stop"),
+    ("flavectomy", "plan", "press"),
+    ("flavectomy", "careful", "no_feel"),
 )
 OPEN = (
     ("laminotomy-2", "careful", "no_clear"),
@@ -26,6 +30,7 @@ OPEN = (
     ("laminotomy-3", "careful", "no_wash"),
     ("round-1", "follow", "stay"),
     ("round-1", "feel_out", "feel"),
+    ("flavectomy", "careful", "no_nibble"),
 )
 
 

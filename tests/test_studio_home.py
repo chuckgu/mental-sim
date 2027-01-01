@@ -12,7 +12,8 @@ import unittest
 import numpy as np
 
 from drillbench.benches import BENCHES
-from drillbench.studio.evaluation import Evaluation
+from drillbench.studio.evaluation import Evaluation, SETS
+from drillbench.studio.flavectomy import TASK as LIGAMENT
 from drillbench.studio.laminotomies import TASKS
 from drillbench.studio.serve import HOME, STATIC, Server, Service, StudioHTTP
 
@@ -38,7 +39,7 @@ class List(unittest.TestCase):
     def test_every_bench_can_be_shown_and_every_open_task_can_be_run(self):
         regions = body()[0]["regions"]
         page = (HOME / "body.js").read_text()
-        known = {task.split("/")[0] for task in TASKS}
+        known = {task.split("/")[0] for task in (*TASKS, LIGAMENT)}
         self.assertEqual(len({b.id for b in BENCHES}), len(BENCHES))
         for b in BENCHES:
             with self.subTest(b.id):
@@ -49,6 +50,9 @@ class List(unittest.TestCase):
                 for t in b.tasks:
                     self.assertTrue(all(t.name) and all(t.about))
                     self.assertEqual(t.open, t.id in known, t.id)
+                    where, _, query = (t.url or "").partition("?set=")
+                    self.assertEqual(where, "/evaluation" if t.open else "")
+                    self.assertTrue(not query or query in SETS)
                 self.assertEqual(any(t.open for t in b.tasks), b.url is not None)
 
     def test_the_newest_opened_round_of_a_task_stands_beside_it(self):

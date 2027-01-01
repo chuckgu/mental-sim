@@ -23,7 +23,7 @@ THROUGH = {
 }
 
 
-def connect(command, start):
+def connect(command, start, form=FORMAT):
     """Launch the simulator and answer it. `start(hello)` returns a new policy.
 
     A policy is called with one observation and returns a command or a report.
@@ -35,7 +35,7 @@ def connect(command, start):
         if not first:
             raise RuntimeError("The simulator did not start. See stderr.")
         hello = json.loads(first)
-        if hello["format"] != FORMAT:
+        if hello["format"] != form:
             raise ValueError("Unsupported stream")
         episode = None
         for line in simulator.stdout:

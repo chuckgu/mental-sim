@@ -1,9 +1,10 @@
-"""Finished l4-laminotomy episodes for the evaluation page. Read only.
+"""Finished episodes for the evaluation page. Read only.
 
 The published table holds one line per episode. Records and endoscope pictures
 stay on the computer that computed them. A few come with the repository, so that
 a computer without a GPU has something to replay. A request can only name an
-episode of a table.
+episode of a table. Most of this is about l4-laminotomy. What l4-flavectomy shows
+instead is in `flavectomy_board.py`.
 """
 
 from bisect import bisect_left
@@ -14,12 +15,13 @@ import re
 from zipfile import ZipFile
 
 from ..atlas import BASE
+from . import flavectomy_board as ligament
 from .catalog import Missing
 from .directives import LIFT_MM
 from .laminotomies import DIRECTIVES, TASKS
 from .laminotomy import TASK
 
-FOLDER = BASE / "runs/laminotomy"
+FOLDERS = BASE / "runs/laminotomy", BASE / "runs/flavectomy"
 SHIPPED = BASE / "benchmarks/replay"  # from laminotomy_sample.py
 # Sets of cases in the order of the page, with the published table if there is one.
 SETS = {
@@ -36,6 +38,8 @@ SETS = {
     "practice-3": None,
     "practice-2": None,
     "practice": None,
+    "flavectomy": BASE / "benchmarks/flavectomy.json",
+    "flavectomy-practice": None,
 }
 NAME = re.compile(r"[a-z0-9][a-z0-9._-]{0,39}")
 RADIUS_MM = 1.65
@@ -154,22 +158,30 @@ def lit(folder, case, policy):
     return folder / f"{case}-{policy}.lit.zip"
 
 
+def limits(task):
+    """Of every instruction that this task checks."""
+    if task.startswith("l4-flavectomy/"):
+        return ligament.limits(task)
+    return {k: dict(limit=d.limit, unit=d.unit) for k, d in DIRECTIVES[task].items()}
+
+
 class Evaluation:
     def __init__(self, folder=None, published=SETS, shipped=SHIPPED):
-        self.folder = Path(folder or FOLDER)
+        self.folders = [Path(folder)] if folder else list(FOLDERS)
         self.published = published
         self.shipped = Path(shipped)
 
     def _home(self, case, policy):
         """The folder with the recording. This computer's own come first."""
-        for folder in (self.folder, self.shipped):
+        for folder in (*self.folders, self.shipped):
             if (folder / f"{case}-{policy}.json").is_file():
                 return folder
         return None
 
     def _own(self, kind):
         """Tables that `./studio laminotomy` left beside the recordings."""
-        return [load(path) for path in sorted(self.folder.glob(f"*.{kind}.json"))]
+        found = [p for folder in self.folders for p in folder.glob(f"*.{kind}.json")]
+        return [load(path) for path in sorted(found)]
 
     def _tables(self, kind):
         table = self.published.get(kind)
@@ -203,11 +215,9 @@ class Evaluation:
             for x in t["episodes"]:
                 here = self._home(x["case"], x["policy"]) is not None
                 body["episodes"].append(dict(x, here=here))
-        rules = DIRECTIVES[first["task"]]
-        limits = {k: dict(limit=d.limit, unit=d.unit) for k, d in rules.items()}
         return dict(
             body,
-            directives=limits,
+            directives=limits(first["task"]),
             set=kind,
             sets=sets,
             mine=[p for t in own for p in t["policies"]],
@@ -240,18 +250,35 @@ class Evaluation:
 
     def episode(self, case, policy):
         folder, r = self._record(case, policy)
-        rows, hidden = r["trace"], r["hidden"]
+        rows, hidden, task = r["trace"], r["hidden"], r["summary"]["task"]
+        body = {k: r[k] for k in ("case", "policy", "summary", "hidden")}
+        body["orders"] = orders(folder / f"{case}-{policy}.orders")
+        if task.startswith("l4-flavectomy/"):
+            return dict(
+                body,
+                directives=ligament.moments(rows, hidden, task),
+                series=ligament.series(rows, hidden),
+                bites=ligament.bites(rows),
+                frames=ligament.frames(self._film(folder, case, policy)),
+            )
         return dict(
-            case=r["case"],
-            policy=r["policy"],
-            summary=r["summary"],
-            hidden=hidden,
-            directives=moments(rows, hidden["below"], r["summary"]["task"]),
+            body,
+            directives=moments(rows, hidden["below"], task),
             series=series(rows, hidden["thickness_mm"]),
             frames=len(r["seen"]) if r.get("film") else 0,
             lit=lit(folder, case, policy).is_file(),
-            orders=orders(folder / f"{case}-{policy}.orders"),
         )
+
+    @staticmethod
+    def _film(folder, case, policy):
+        return folder / f"{case}-{policy}.film"
+
+    def film(self, case, policy):
+        """The shape of the sac, the ligament and the punch at every decision."""
+        path = self._film(self._record(case, policy)[0], case, policy)
+        if not path.is_file():
+            raise Missing()
+        return path.read_bytes()
 
     def frame(self, case, policy, k, full=False):
         """What the endoscope showed when the policy took decision k.
@@ -260,6 +287,11 @@ class Evaluation:
         policy never saw.
         """
         folder, r = self._record(case, policy)
+        film = self._film(folder, case, policy)
+        if film.is_file() and not full:
+            if not 0 <= k < ligament.frames(film):
+                raise Missing()
+            return ligament.picture(film, k)
         path = folder / Path(r.get("film") or "none").name
         if full:
             path = lit(folder, case, policy)

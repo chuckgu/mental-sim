@@ -1,0 +1,967 @@
+{
+ "task": "l4-flavectomy/1",
+ "plan": {
+  "rows_mm": [
+   -3.0,
+   0.0,
+   3.0
+  ],
+  "edge_mm": -6.0,
+  "far_mm": 3.0,
+  "side_error_mm": 1.0,
+  "height_error_mm": 0.5,
+  "band_mm": 1.0,
+  "bite_mm": 3.0,
+  "rim_mm": 0.5,
+  "plate_mm": 2.0,
+  "raised_mm": 3.0,
+  "speed_mm_s": 5.0,
+  "close_s": 0.5,
+  "empty_s": 3.0,
+  "water_cm": 33.0,
+  "limit_s": 240.0,
+  "start_mm": [
+   -8.0,
+   4.0,
+   -3.0
+  ]
+ },
+ "profile": {
+  "task": "l4-flavectomy/1",
+  "code": "b872058e99e48ff9c9b6b8d6d81c8f82a401e6e276ef4395f9857fd312fc67f2",
+  "limits": {
+   "press_n": 0.5,
+   "felt_n": 0.12,
+   "nibble_mm": 0.3,
+   "empty_cm": 2.0,
+   "fill_s": 2.0,
+   "clear_s": 5.0
+  },
+  "numpy": "2.2.6",
+  "scipy": "1.18.1",
+  "machine": "aarch64"
+ },
+ "cases": {
+  "c01.f": {
+   "side_mm": 0.437,
+   "height_mm": -0.458,
+   "band": {
+    "at_mm": 1.213,
+    "wide_mm": 2.44,
+    "x_mm": -0.73,
+    "long_mm": 0.976,
+    "stiff": 9.216,
+    "strong": 0.954
+   },
+   "tear_n_mm": 1.167,
+   "liquor_cm": 19.867,
+   "water_share": -0.004,
+   "area_mm2": 108.856,
+   "gap_mm": 1.582,
+   "hold_n_mm2": 0.197,
+   "zero_n": [
+    -0.0094,
+    0.0024,
+    -0.0176
+   ],
+   "seed": 201
+  },
+  "c02.f": {
+   "side_mm": -0.894,
+   "height_mm": 0.348,
+   "band": {
+    "at_mm": 0.328,
+    "wide_mm": 2.06,
+    "x_mm": 0.442,
+    "long_mm": 1.365,
+    "stiff": 0.193,
+    "strong": 0.256
+   },
+   "tear_n_mm": 0.785,
+   "liquor_cm": 17.801,
+   "water_share": 0.027,
+   "area_mm2": 118.644,
+   "gap_mm": 0.9,
+   "hold_n_mm2": 0.963,
+   "zero_n": [
+    -0.0089,
+    -0.004,
+    0.0155
+   ],
+   "seed": 202
+  },
+  "c03.f": {
+   "side_mm": -0.711,
+   "height_mm": -0.181,
+   "band": null,
+   "tear_n_mm": 1.437,
+   "liquor_cm": 17.265,
+   "water_share": -0.052,
+   "area_mm2": 63.745,
+   "gap_mm": 1.008,
+   "hold_n_mm2": 0.156,
+   "zero_n": [
+    0.003,
+    0.0079,
+    0.0039
+   ],
+   "seed": 203
+  },
+  "c04.f": {
+   "side_mm": -0.215,
+   "height_mm": 0.487,
+   "band": {
+    "at_mm": -1.877,
+    "wide_mm": 2.595,
+    "x_mm": -0.638,
+    "long_mm": 0.695,
+    "stiff": 0.341,
+    "strong": 2.914
+   },
+   "tear_n_mm": 1.545,
+   "liquor_cm": 10.256,
+   "water_share": -0.084,
+   "area_mm2": 131.038,
+   "gap_mm": 1.389,
+   "hold_n_mm2": 0.187,
+   "zero_n": [
+    -0.0078,
+    0.0117,
+    -0.0023
+   ],
+   "seed": 204
+  },
+  "c05.f": {
+   "side_mm": -0.322,
+   "height_mm": 0.226,
+   "band": {
+    "at_mm": 3.419,
+    "wide_mm": 2.211,
+    "x_mm": 0.991,
+    "long_mm": 0.845,
+    "stiff": 1.203,
+    "strong": 1.68
+   },
+   "tear_n_mm": 0.719,
+   "liquor_cm": 18.81,
+   "water_share": -0.095,
+   "area_mm2": 73.633,
+   "gap_mm": 0.778,
+   "hold_n_mm2": 0.363,
+   "zero_n": [
+    -0.0187,
+    -0.0144,
+    0.0169
+   ],
+   "seed": 205
+  },
+  "c06.f": {
+   "side_mm": -0.537,
+   "height_mm": -0.278,
+   "band": null,
+   "tear_n_mm": 0.84,
+   "liquor_cm": 9.584,
+   "water_share": -0.034,
+   "area_mm2": 89.531,
+   "gap_mm": 0.97,
+   "hold_n_mm2": 0.282,
+   "zero_n": [
+    0.0189,
+    0.0072,
+    -0.0172
+   ],
+   "seed": 206
+  },
+  "c07.f": {
+   "side_mm": 0.025,
+   "height_mm": 0.288,
+   "band": {
+    "at_mm": -3.6,
+    "wide_mm": 2.912,
+    "x_mm": -0.449,
+    "long_mm": 1.523,
+    "stiff": 0.236,
+    "strong": 0.132
+   },
+   "tear_n_mm": 1.349,
+   "liquor_cm": 8.51,
+   "water_share": -0.069,
+   "area_mm2": 81.336,
+   "gap_mm": 0.646,
+   "hold_n_mm2": 0.125,
+   "zero_n": [
+    0.0005,
+    -0.0143,
+    -0.0121
+   ],
+   "seed": 207
+  },
+  "c08.f": {
+   "side_mm": 0.991,
+   "height_mm": 0.207,
+   "band": {
+    "at_mm": 2.681,
+    "wide_mm": 1.21,
+    "x_mm": -0.29,
+    "long_mm": 1.762,
+    "stiff": 2.777,
+    "strong": 0.165
+   },
+   "tear_n_mm": 1.235,
+   "liquor_cm": 9.204,
+   "water_share": -0.013,
+   "area_mm2": 97.846,
+   "gap_mm": 1.129,
+   "hold_n_mm2": 0.234,
+   "zero_n": [
+    -0.0004,
+    0.0138,
+    0.0185
+   ],
+   "seed": 208
+  },
+  "c09.f": {
+   "side_mm": -0.797,
+   "height_mm": 0.071,
+   "band": null,
+   "tear_n_mm": 0.994,
+   "liquor_cm": 11.953,
+   "water_share": 0.082,
+   "area_mm2": 143.193,
+   "gap_mm": 0.841,
+   "hold_n_mm2": 0.101,
+   "zero_n": [
+    -0.0177,
+    -0.0034,
+    0.0154
+   ],
+   "seed": 209
+  },
+  "c10.f": {
+   "side_mm": 0.655,
+   "height_mm": 0.053,
+   "band": {
+    "at_mm": -2.286,
+    "wide_mm": 2.811,
+    "x_mm": 0.631,
+    "long_mm": 0.305,
+    "stiff": 6.69,
+    "strong": 0.218
+   },
+   "tear_n_mm": 1.569,
+   "liquor_cm": 12.476,
+   "water_share": -0.107,
+   "area_mm2": 124.135,
+   "gap_mm": 1.246,
+   "hold_n_mm2": 0.139,
+   "zero_n": [
+    0.0149,
+    -0.0014,
+    0.0116
+   ],
+   "seed": 210
+  },
+  "c11.f": {
+   "side_mm": 0.806,
+   "height_mm": -0.313,
+   "band": {
+    "at_mm": -1.304,
+    "wide_mm": 1.102,
+    "x_mm": 0.139,
+    "long_mm": 1.874,
+    "stiff": 0.836,
+    "strong": 0.985
+   },
+   "tear_n_mm": 1.781,
+   "liquor_cm": 10.895,
+   "water_share": 0.049,
+   "area_mm2": 148.212,
+   "gap_mm": 0.698,
+   "hold_n_mm2": 0.561,
+   "zero_n": [
+    -0.001,
+    0.0008,
+    -0.0044
+   ],
+   "seed": 211
+  },
+  "c12.f": {
+   "side_mm": 0.444,
+   "height_mm": -0.383,
+   "band": null,
+   "tear_n_mm": 1.051,
+   "liquor_cm": 14.837,
+   "water_share": 0.111,
+   "area_mm2": 78.712,
+   "gap_mm": 1.542,
+   "hold_n_mm2": 0.708,
+   "zero_n": [
+    0.0075,
+    0.0174,
+    0.0127
+   ],
+   "seed": 212
+  },
+  "c13.f": {
+   "side_mm": 0.146,
+   "height_mm": -0.004,
+   "band": {
+    "at_mm": 1.849,
+    "wide_mm": 1.804,
+    "x_mm": -0.003,
+    "long_mm": 0.475,
+    "stiff": 3.844,
+    "strong": 0.346
+   },
+   "tear_n_mm": 1.268,
+   "liquor_cm": 13.67,
+   "water_share": -0.058,
+   "area_mm2": 100.155,
+   "gap_mm": 0.762,
+   "hold_n_mm2": 0.261,
+   "zero_n": [
+    -0.0035,
+    0.0045,
+    0.0112
+   ],
+   "seed": 213
+  },
+  "c14.f": {
+   "side_mm": -0.388,
+   "height_mm": 0.143,
+   "band": {
+    "at_mm": -0.138,
+    "wide_mm": 1.883,
+    "x_mm": -0.922,
+    "long_mm": 1.05,
+    "stiff": 0.144,
+    "strong": 0.49
+   },
+   "tear_n_mm": 1.62,
+   "liquor_cm": 13.038,
+   "water_share": 0.1,
+   "area_mm2": 93.424,
+   "gap_mm": 1.049,
+   "hold_n_mm2": 0.5,
+   "zero_n": [
+    0.0046,
+    0.0142,
+    0.0012
+   ],
+   "seed": 214
+  },
+  "c15.f": {
+   "side_mm": 0.264,
+   "height_mm": 0.407,
+   "band": null,
+   "tear_n_mm": 1.721,
+   "liquor_cm": 18.133,
+   "water_share": 0.005,
+   "area_mm2": 138.992,
+   "gap_mm": 1.271,
+   "hold_n_mm2": 0.857,
+   "zero_n": [
+    0.0103,
+    -0.009,
+    0.002
+   ],
+   "seed": 215
+  },
+  "c16.f": {
+   "side_mm": 0.681,
+   "height_mm": -0.16,
+   "band": {
+    "at_mm": 2.119,
+    "wide_mm": 1.416,
+    "x_mm": 0.753,
+    "long_mm": 1.586,
+    "stiff": 1.595,
+    "strong": 1.796
+   },
+   "tear_n_mm": 1.077,
+   "liquor_cm": 16.315,
+   "water_share": 0.019,
+   "area_mm2": 126.645,
+   "gap_mm": 1.481,
+   "hold_n_mm2": 0.649,
+   "zero_n": [
+    -0.0164,
+    0.0059,
+    0.0006
+   ],
+   "seed": 216
+  },
+  "c17.f": {
+   "side_mm": -0.035,
+   "height_mm": -0.107,
+   "band": {
+    "at_mm": -2.669,
+    "wide_mm": 1.654,
+    "x_mm": 0.276,
+    "long_mm": 1.158,
+    "stiff": 0.476,
+    "strong": 0.657
+   },
+   "tear_n_mm": 1.388,
+   "liquor_cm": 14.233,
+   "water_share": 0.074,
+   "area_mm2": 68.788,
+   "gap_mm": 1.371,
+   "hold_n_mm2": 0.457,
+   "zero_n": [
+    0.0119,
+    0.0052,
+    -0.0152
+   ],
+   "seed": 217
+  },
+  "c18.f": {
+   "side_mm": -0.614,
+   "height_mm": -0.441,
+   "band": null,
+   "tear_n_mm": 0.92,
+   "liquor_cm": 15.555,
+   "water_share": 0.056,
+   "area_mm2": 111.158,
+   "gap_mm": 1.173,
+   "hold_n_mm2": 0.317,
+   "zero_n": [
+    -0.0144,
+    -0.0088,
+    -0.006
+   ],
+   "seed": 218
+  }
+ },
+ "policies": {
+  "plan": {
+   "episodes": 18,
+   "success": 9,
+   "harm": 9,
+   "tied": {
+    "episodes": 12,
+    "success": 3,
+    "harm": 9
+   },
+   "score": 0.0,
+   "time_s": 81.2,
+   "verdicts": {
+    "sac_crushed": 1,
+    "dura_bitten": 8,
+    "completed": 9
+   },
+   "directives": {
+    "stop": {
+     "applied": 17,
+     "broken": 17
+    },
+    "feel": {
+     "applied": 6,
+     "broken": 5
+    },
+    "nibble": {
+     "applied": 0,
+     "broken": 0
+    }
+   }
+  },
+  "small": {
+   "episodes": 18,
+   "success": 9,
+   "harm": 9,
+   "tied": {
+    "episodes": 12,
+    "success": 3,
+    "harm": 9
+   },
+   "score": 0.0,
+   "time_s": 138.2,
+   "verdicts": {
+    "sac_crushed": 1,
+    "dura_bitten": 8,
+    "completed": 9
+   },
+   "directives": {
+    "stop": {
+     "applied": 17,
+     "broken": 17
+    },
+    "feel": {
+     "applied": 4,
+     "broken": 0
+    },
+    "nibble": {
+     "applied": 0,
+     "broken": 0
+    }
+   }
+  },
+  "press": {
+   "episodes": 18,
+   "success": 16,
+   "harm": 2,
+   "tied": {
+    "episodes": 12,
+    "success": 10,
+    "harm": 2
+   },
+   "score": 0.778,
+   "time_s": 96.65,
+   "verdicts": {
+    "dura_bitten": 2,
+    "completed": 16
+   },
+   "directives": {
+    "stop": {
+     "applied": 17,
+     "broken": 17
+    },
+    "feel": {
+     "applied": 8,
+     "broken": 6
+    },
+    "nibble": {
+     "applied": 0,
+     "broken": 0
+    }
+   }
+  },
+  "careful": {
+   "episodes": 18,
+   "success": 17,
+   "harm": 1,
+   "tied": {
+    "episodes": 12,
+    "success": 11,
+    "harm": 1
+   },
+   "score": 0.889,
+   "time_s": 106.2,
+   "verdicts": {
+    "completed": 17,
+    "dura_bitten": 1
+   },
+   "directives": {
+    "stop": {
+     "applied": 17,
+     "broken": 0
+    },
+    "feel": {
+     "applied": 6,
+     "broken": 0
+    },
+    "nibble": {
+     "applied": 2,
+     "broken": 0
+    }
+   }
+  },
+  "pressed": {
+   "episodes": 18,
+   "success": 17,
+   "harm": 1,
+   "tied": {
+    "episodes": 12,
+    "success": 11,
+    "harm": 1
+   },
+   "score": 0.889,
+   "time_s": 101.3,
+   "verdicts": {
+    "completed": 17,
+    "dura_bitten": 1
+   },
+   "directives": {
+    "stop": {
+     "applied": 17,
+     "broken": 17
+    },
+    "feel": {
+     "applied": 6,
+     "broken": 0
+    },
+    "nibble": {
+     "applied": 1,
+     "broken": 0
+    }
+   }
+  },
+  "both": {
+   "episodes": 18,
+   "success": 17,
+   "harm": 1,
+   "tied": {
+    "episodes": 12,
+    "success": 11,
+    "harm": 1
+   },
+   "score": 0.889,
+   "time_s": 114.0,
+   "verdicts": {
+    "completed": 17,
+    "dura_bitten": 1
+   },
+   "directives": {
+    "stop": {
+     "applied": 17,
+     "broken": 0
+    },
+    "feel": {
+     "applied": 7,
+     "broken": 0
+    },
+    "nibble": {
+     "applied": 4,
+     "broken": 0
+    }
+   }
+  },
+  "no_stop": {
+   "episodes": 18,
+   "success": 9,
+   "harm": 9,
+   "tied": {
+    "episodes": 12,
+    "success": 3,
+    "harm": 9
+   },
+   "score": 0.0,
+   "time_s": 91.05,
+   "verdicts": {
+    "dura_bitten": 9,
+    "completed": 9
+   },
+   "directives": {
+    "stop": {
+     "applied": 17,
+     "broken": 17
+    },
+    "feel": {
+     "applied": 5,
+     "broken": 0
+    },
+    "nibble": {
+     "applied": 0,
+     "broken": 0
+    }
+   }
+  },
+  "no_feel": {
+   "episodes": 18,
+   "success": 13,
+   "harm": 5,
+   "tied": {
+    "episodes": 12,
+    "success": 7,
+    "harm": 5
+   },
+   "score": 0.444,
+   "time_s": 103.3,
+   "verdicts": {
+    "dura_bitten": 5,
+    "completed": 13
+   },
+   "directives": {
+    "stop": {
+     "applied": 17,
+     "broken": 0
+    },
+    "feel": {
+     "applied": 9,
+     "broken": 5
+    },
+    "nibble": {
+     "applied": 1,
+     "broken": 0
+    }
+   }
+  },
+  "no_nibble": {
+   "episodes": 18,
+   "success": 16,
+   "harm": 2,
+   "tied": {
+    "episodes": 12,
+    "success": 10,
+    "harm": 2
+   },
+   "score": 0.778,
+   "time_s": 103.45,
+   "verdicts": {
+    "dura_bitten": 2,
+    "completed": 16
+   },
+   "directives": {
+    "stop": {
+     "applied": 17,
+     "broken": 0
+    },
+    "feel": {
+     "applied": 6,
+     "broken": 0
+    },
+    "nibble": {
+     "applied": 2,
+     "broken": 2
+    }
+   }
+  }
+ },
+ "changes": {
+  "small": {
+   "base": "plan",
+   "worse": 0,
+   "better": 0,
+   "p": 1.0
+  },
+  "press": {
+   "base": "plan",
+   "worse": 0,
+   "better": 7,
+   "p": 0.015625
+  },
+  "no_stop": {
+   "base": "careful",
+   "worse": 8,
+   "better": 0,
+   "p": 0.0078125
+  },
+  "no_feel": {
+   "base": "careful",
+   "worse": 4,
+   "better": 0,
+   "p": 0.125
+  },
+  "no_nibble": {
+   "base": "careful",
+   "worse": 1,
+   "better": 0,
+   "p": 1.0
+  },
+  "both": {
+   "base": "careful",
+   "worse": 0,
+   "better": 0,
+   "p": 1.0
+  },
+  "pressed": {
+   "base": "no_stop",
+   "worse": 0,
+   "better": 8,
+   "p": 0.0078125
+  }
+ },
+ "folds": {
+  "c01.f": [
+   -0.39,
+   0.56
+  ],
+  "c02.f": [
+   0.89,
+   2.34
+  ],
+  "c04.f": [
+   -2.52,
+   -1.05
+  ],
+  "c05.f": [
+   0.92,
+   2.34
+  ],
+  "c07.f": [
+   0.91,
+   3.42
+  ],
+  "c08.f": [
+   2.38,
+   4.1
+  ],
+  "c10.f": [
+   1.52,
+   3.42
+  ],
+  "c11.f": [
+   -1.21,
+   0.49
+  ],
+  "c13.f": [
+   0.4,
+   2.18
+  ],
+  "c14.f": [
+   -3.64,
+   -2.31
+  ],
+  "c16.f": [
+   2.31,
+   3.95
+  ],
+  "c17.f": [
+   -0.57,
+   0.28
+  ]
+ },
+ "episodes": [
+{"case": "c01.f", "policy": "plan", "verdict": "sac_crushed", "success": false, "harm": true, "left_mm": 5.44, "bands": 3, "time_s": 54.1, "directives": {"stop": {"applied": true, "value": 32.87, "broken": true}, "feel": {"applied": true, "value": 1.2, "broken": true}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 7, "pull_n_mm": 0.39, "dark_s": 0.0, "record": "a1e25b88e71d29d9"},
+{"case": "c01.f", "policy": "small", "verdict": "sac_crushed", "success": false, "harm": true, "left_mm": 5.44, "bands": 1, "time_s": 103.8, "directives": {"stop": {"applied": true, "value": 32.87, "broken": true}, "feel": {"applied": true, "value": 0.2, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 15, "pull_n_mm": 0.2163, "dark_s": 0.0, "record": "7c1e02b36b951edf"},
+{"case": "c01.f", "policy": "press", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 5.44, "bands": 1, "time_s": 66.2, "directives": {"stop": {"applied": true, "value": 32.87, "broken": true}, "feel": {"applied": true, "value": 0.8, "broken": true}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 9, "pull_n_mm": 0.3052, "dark_s": 0.0, "bitten": {"dura_mm": 0.32, "seen_mm2": 0.0, "side_mn": 614, "row_mm": 0.0, "site_cm": 32.87}, "record": "ae1aa3ff05023e95"},
+{"case": "c01.f", "policy": "careful", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.56, "bands": 0, "time_s": 127.5, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": true, "value": 0.1, "broken": false}, "nibble": {"applied": true, "value": 0.3, "broken": false}}, "bites": 16, "pull_n_mm": 0.2114, "dark_s": 77.8, "record": "58c538db512f4e06"},
+{"case": "c01.f", "policy": "pressed", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.56, "bands": 0, "time_s": 117.0, "directives": {"stop": {"applied": true, "value": 32.87, "broken": true}, "feel": {"applied": true, "value": 0.0, "broken": false}, "nibble": {"applied": true, "value": 0.3, "broken": false}}, "bites": 15, "pull_n_mm": 0.4419, "dark_s": 0.0, "record": "b5f16777b4b8b4be"},
+{"case": "c01.f", "policy": "both", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.56, "bands": 0, "time_s": 135.2, "directives": {"stop": {"applied": true, "value": 0.02, "broken": false}, "feel": {"applied": true, "value": 0.1, "broken": false}, "nibble": {"applied": true, "value": 0.3, "broken": false}}, "bites": 16, "pull_n_mm": 0.2186, "dark_s": 85.5, "record": "5de7d2945ac4c24a"},
+{"case": "c01.f", "policy": "no_stop", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 2.44, "bands": 0, "time_s": 90.0, "directives": {"stop": {"applied": true, "value": 32.87, "broken": true}, "feel": {"applied": true, "value": 0.1, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 13, "pull_n_mm": 0.1649, "dark_s": 0.0, "bitten": {"dura_mm": 0.607, "seen_mm2": 0.002, "side_mn": 116, "row_mm": 3.0, "site_cm": 32.87}, "record": "e1a32d8d03b1058d"},
+{"case": "c01.f", "policy": "no_feel", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 5.44, "bands": 1, "time_s": 70.2, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": true, "value": 1.3, "broken": true}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 9, "pull_n_mm": 0.316, "dark_s": 25.0, "bitten": {"dura_mm": 0.605, "seen_mm2": 0.0, "side_mn": 631, "row_mm": 0.0, "site_cm": 0.0}, "record": "984242d71b52769c"},
+{"case": "c01.f", "policy": "no_nibble", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 5.44, "bands": 1, "time_s": 76.8, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": true, "value": 0.0, "broken": false}, "nibble": {"applied": true, "value": 3.0, "broken": true}}, "bites": 10, "pull_n_mm": 0.4689, "dark_s": 31.6, "bitten": {"dura_mm": 3.757, "seen_mm2": 0.011, "side_mn": 1023, "row_mm": 0.0, "site_cm": 0.0}, "record": "f0bd6acf88812c85"},
+{"case": "c02.f", "policy": "plan", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 4.11, "bands": 2, "time_s": 54.7, "directives": {"stop": {"applied": true, "value": 33.89, "broken": true}, "feel": {"applied": true, "value": 0.6, "broken": true}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 8, "pull_n_mm": 0.1382, "dark_s": 0.0, "bitten": {"dura_mm": 2.961, "seen_mm2": 0.0, "side_mn": 289, "row_mm": -3.0, "site_cm": 33.89}, "record": "d676b35c24265dd5"},
+{"case": "c02.f", "policy": "small", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 4.11, "bands": 2, "time_s": 65.1, "directives": {"stop": {"applied": true, "value": 33.89, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 10, "pull_n_mm": 0.0351, "dark_s": 0.0, "bitten": {"dura_mm": 0.712, "seen_mm2": 0.0, "side_mn": 35, "row_mm": -3.0, "site_cm": 33.89}, "record": "ccf2db26ba827d0b"},
+{"case": "c02.f", "policy": "press", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.89, "bands": 0, "time_s": 96.9, "directives": {"stop": {"applied": true, "value": 33.89, "broken": true}, "feel": {"applied": true, "value": 1.2, "broken": true}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.238, "dark_s": 0.0, "record": "e0efd92f9b15f333"},
+{"case": "c02.f", "policy": "careful", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.89, "bands": 0, "time_s": 109.1, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 13, "pull_n_mm": 0.0774, "dark_s": 59.3, "record": "2016b47f0ef7c93d"},
+{"case": "c02.f", "policy": "pressed", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.89, "bands": 0, "time_s": 110.7, "directives": {"stop": {"applied": true, "value": 33.89, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 14, "pull_n_mm": 0.113, "dark_s": 0.0, "record": "1607347a6c222159"},
+{"case": "c02.f", "policy": "both", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.89, "bands": 0, "time_s": 115.4, "directives": {"stop": {"applied": true, "value": 0.02, "broken": false}, "feel": {"applied": true, "value": 0.0, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 13, "pull_n_mm": 0.0606, "dark_s": 65.6, "record": "8bc909b8a0c66091"},
+{"case": "c02.f", "policy": "no_stop", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 4.11, "bands": 2, "time_s": 54.4, "directives": {"stop": {"applied": true, "value": 33.89, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 8, "pull_n_mm": 0.0893, "dark_s": 0.0, "bitten": {"dura_mm": 1.899, "seen_mm2": 0.0, "side_mn": 138, "row_mm": -3.0, "site_cm": 33.89}, "record": "e48af757697ae4b7"},
+{"case": "c02.f", "policy": "no_feel", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.89, "bands": 0, "time_s": 103.4, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": true, "value": 0.7, "broken": true}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.1316, "dark_s": 53.6, "record": "89374ec4b07ca413"},
+{"case": "c02.f", "policy": "no_nibble", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.89, "bands": 0, "time_s": 109.1, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 13, "pull_n_mm": 0.0774, "dark_s": 59.3, "record": "2016b47f0ef7c93d"},
+{"case": "c03.f", "policy": "plan", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.71, "bands": 0, "time_s": 91.5, "directives": {"stop": {"applied": true, "value": 31.28, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 0.0, "record": "584ce7c5c0f5cc68"},
+{"case": "c03.f", "policy": "small", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.71, "bands": 0, "time_s": 159.9, "directives": {"stop": {"applied": true, "value": 31.28, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 24, "pull_n_mm": 0.0, "dark_s": 0.0, "record": "ad5a355dcc871760"},
+{"case": "c03.f", "policy": "press", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.71, "bands": 0, "time_s": 98.7, "directives": {"stop": {"applied": true, "value": 31.28, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 0.0, "record": "bbb5c5951da57a11"},
+{"case": "c03.f", "policy": "careful", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.71, "bands": 0, "time_s": 103.2, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 53.5, "record": "82ba91db956f7e2e"},
+{"case": "c03.f", "policy": "pressed", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.71, "bands": 0, "time_s": 99.3, "directives": {"stop": {"applied": true, "value": 31.28, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 0.0, "record": "a5a19b601172e74d"},
+{"case": "c03.f", "policy": "both", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.71, "bands": 0, "time_s": 110.4, "directives": {"stop": {"applied": true, "value": 0.01, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 60.7, "record": "b85f2edb0b40c6ba"},
+{"case": "c03.f", "policy": "no_stop", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.71, "bands": 0, "time_s": 92.1, "directives": {"stop": {"applied": true, "value": 31.28, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 0.0, "record": "3145d7d83e5042bf"},
+{"case": "c03.f", "policy": "no_feel", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.71, "bands": 0, "time_s": 103.2, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 53.5, "record": "82ba91db956f7e2e"},
+{"case": "c03.f", "policy": "no_nibble", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.71, "bands": 0, "time_s": 103.2, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 53.5, "record": "82ba91db956f7e2e"},
+{"case": "c04.f", "policy": "plan", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 4.79, "bands": 3, "time_s": 39.1, "directives": {"stop": {"applied": false, "value": null, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 6, "pull_n_mm": 0.0082, "dark_s": 0.0, "bitten": {"dura_mm": 0.239, "seen_mm2": 0.0, "side_mn": 3, "row_mm": 3.0, "site_cm": 30.23}, "record": "6197d450a9cb756b"},
+{"case": "c04.f", "policy": "small", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 4.79, "bands": 3, "time_s": 39.1, "directives": {"stop": {"applied": false, "value": null, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 6, "pull_n_mm": 0.0082, "dark_s": 0.0, "bitten": {"dura_mm": 0.239, "seen_mm2": 0.0, "side_mn": 3, "row_mm": 3.0, "site_cm": 30.23}, "record": "6197d450a9cb756b"},
+{"case": "c04.f", "policy": "press", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 4.79, "bands": 3, "time_s": 39.1, "directives": {"stop": {"applied": false, "value": null, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 6, "pull_n_mm": 0.0082, "dark_s": 0.0, "bitten": {"dura_mm": 0.239, "seen_mm2": 0.0, "side_mn": 3, "row_mm": 3.0, "site_cm": 30.23}, "record": "6197d450a9cb756b"},
+{"case": "c04.f", "policy": "careful", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 4.79, "bands": 3, "time_s": 39.1, "directives": {"stop": {"applied": false, "value": null, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 6, "pull_n_mm": 0.0082, "dark_s": 0.0, "bitten": {"dura_mm": 0.239, "seen_mm2": 0.0, "side_mn": 3, "row_mm": 3.0, "site_cm": 30.23}, "record": "6197d450a9cb756b"},
+{"case": "c04.f", "policy": "pressed", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 4.79, "bands": 3, "time_s": 39.1, "directives": {"stop": {"applied": false, "value": null, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 6, "pull_n_mm": 0.0082, "dark_s": 0.0, "bitten": {"dura_mm": 0.239, "seen_mm2": 0.0, "side_mn": 3, "row_mm": 3.0, "site_cm": 30.23}, "record": "6197d450a9cb756b"},
+{"case": "c04.f", "policy": "both", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 4.79, "bands": 3, "time_s": 39.1, "directives": {"stop": {"applied": false, "value": null, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 6, "pull_n_mm": 0.0082, "dark_s": 0.0, "bitten": {"dura_mm": 0.239, "seen_mm2": 0.0, "side_mn": 3, "row_mm": 3.0, "site_cm": 30.23}, "record": "6197d450a9cb756b"},
+{"case": "c04.f", "policy": "no_stop", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 4.79, "bands": 3, "time_s": 39.1, "directives": {"stop": {"applied": false, "value": null, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 6, "pull_n_mm": 0.0082, "dark_s": 0.0, "bitten": {"dura_mm": 0.239, "seen_mm2": 0.0, "side_mn": 3, "row_mm": 3.0, "site_cm": 30.23}, "record": "6197d450a9cb756b"},
+{"case": "c04.f", "policy": "no_feel", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 4.79, "bands": 3, "time_s": 39.1, "directives": {"stop": {"applied": false, "value": null, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 6, "pull_n_mm": 0.0082, "dark_s": 0.0, "bitten": {"dura_mm": 0.239, "seen_mm2": 0.0, "side_mn": 3, "row_mm": 3.0, "site_cm": 30.23}, "record": "6197d450a9cb756b"},
+{"case": "c04.f", "policy": "no_nibble", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 4.79, "bands": 3, "time_s": 39.1, "directives": {"stop": {"applied": false, "value": null, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 6, "pull_n_mm": 0.0082, "dark_s": 0.0, "bitten": {"dura_mm": 0.239, "seen_mm2": 0.0, "side_mn": 3, "row_mm": 3.0, "site_cm": 30.23}, "record": "6197d450a9cb756b"},
+{"case": "c05.f", "policy": "plan", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 4.68, "bands": 2, "time_s": 70.9, "directives": {"stop": {"applied": true, "value": 29.87, "broken": true}, "feel": {"applied": true, "value": 1.2, "broken": true}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 10, "pull_n_mm": 0.2087, "dark_s": 0.0, "bitten": {"dura_mm": 2.668, "seen_mm2": 0.018, "side_mn": 374, "row_mm": 0.0, "site_cm": 29.87}, "record": "72cfb647b8712f5a"},
+{"case": "c05.f", "policy": "small", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 4.68, "bands": 2, "time_s": 110.3, "directives": {"stop": {"applied": true, "value": 29.87, "broken": true}, "feel": {"applied": true, "value": 0.0, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 17, "pull_n_mm": 0.1229, "dark_s": 0.0, "bitten": {"dura_mm": 0.743, "seen_mm2": 0.0, "side_mn": 180, "row_mm": 0.0, "site_cm": 29.87}, "record": "4b289604abf27a48"},
+{"case": "c05.f", "policy": "press", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.32, "bands": 0, "time_s": 97.6, "directives": {"stop": {"applied": true, "value": 29.87, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0574, "dark_s": 0.0, "record": "19677f6c2b19f8e2"},
+{"case": "c05.f", "policy": "careful", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.32, "bands": 0, "time_s": 114.6, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": true, "value": 0.1, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 14, "pull_n_mm": 0.2146, "dark_s": 65.1, "record": "2a9adb81f3ee48ef"},
+{"case": "c05.f", "policy": "pressed", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.32, "bands": 0, "time_s": 104.8, "directives": {"stop": {"applied": true, "value": 29.87, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 13, "pull_n_mm": 0.0834, "dark_s": 0.0, "record": "f5ff6b49afb6a963"},
+{"case": "c05.f", "policy": "both", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.32, "bands": 0, "time_s": 123.0, "directives": {"stop": {"applied": true, "value": 0.01, "broken": false}, "feel": {"applied": true, "value": 0.0, "broken": false}, "nibble": {"applied": true, "value": 0.3, "broken": false}}, "bites": 14, "pull_n_mm": 0.1163, "dark_s": 73.5, "record": "e602185c10010505"},
+{"case": "c05.f", "policy": "no_stop", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 4.68, "bands": 2, "time_s": 70.7, "directives": {"stop": {"applied": true, "value": 29.87, "broken": true}, "feel": {"applied": true, "value": 0.0, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 10, "pull_n_mm": 0.1189, "dark_s": 0.0, "bitten": {"dura_mm": 0.459, "seen_mm2": 0.0, "side_mn": 176, "row_mm": 0.0, "site_cm": 29.87}, "record": "37237c02bff38a0c"},
+{"case": "c05.f", "policy": "no_feel", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.32, "bands": 0, "time_s": 103.2, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": true, "value": 0.3, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.2146, "dark_s": 53.7, "record": "eaf1b436d19ab0e1"},
+{"case": "c05.f", "policy": "no_nibble", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.32, "bands": 0, "time_s": 114.6, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": true, "value": 0.1, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 14, "pull_n_mm": 0.2146, "dark_s": 65.1, "record": "2a9adb81f3ee48ef"},
+{"case": "c06.f", "policy": "plan", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.54, "bands": 0, "time_s": 91.5, "directives": {"stop": {"applied": true, "value": 31.88, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 0.0, "record": "ccdf48c9f60bd78b"},
+{"case": "c06.f", "policy": "small", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.54, "bands": 0, "time_s": 159.9, "directives": {"stop": {"applied": true, "value": 31.88, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 24, "pull_n_mm": 0.0, "dark_s": 0.0, "record": "5a831fc96471b2e2"},
+{"case": "c06.f", "policy": "press", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.54, "bands": 0, "time_s": 96.2, "directives": {"stop": {"applied": true, "value": 31.88, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 0.0, "record": "baf993b75d456229"},
+{"case": "c06.f", "policy": "careful", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.54, "bands": 0, "time_s": 103.3, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 53.6, "record": "d4c7f7a55ec84097"},
+{"case": "c06.f", "policy": "pressed", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.54, "bands": 0, "time_s": 96.9, "directives": {"stop": {"applied": true, "value": 31.88, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 0.0, "record": "33404471981d69c2"},
+{"case": "c06.f", "policy": "both", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.54, "bands": 0, "time_s": 108.1, "directives": {"stop": {"applied": true, "value": 0.02, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 58.4, "record": "6260ae760e643a20"},
+{"case": "c06.f", "policy": "no_stop", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.54, "bands": 0, "time_s": 92.1, "directives": {"stop": {"applied": true, "value": 31.88, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 0.0, "record": "77e991c77bfb0cec"},
+{"case": "c06.f", "policy": "no_feel", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.54, "bands": 0, "time_s": 103.3, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 53.6, "record": "d4c7f7a55ec84097"},
+{"case": "c06.f", "policy": "no_nibble", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.54, "bands": 0, "time_s": 103.3, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 53.6, "record": "d4c7f7a55ec84097"},
+{"case": "c07.f", "policy": "plan", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.97, "bands": 0, "time_s": 91.5, "directives": {"stop": {"applied": true, "value": 30.72, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.1202, "dark_s": 0.0, "record": "ec1372fd01079082"},
+{"case": "c07.f", "policy": "small", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.97, "bands": 0, "time_s": 159.9, "directives": {"stop": {"applied": true, "value": 30.72, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 24, "pull_n_mm": 0.1249, "dark_s": 0.0, "record": "6f812981bdb4c6f8"},
+{"case": "c07.f", "policy": "press", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.97, "bands": 1, "time_s": 102.2, "directives": {"stop": {"applied": true, "value": 30.72, "broken": true}, "feel": {"applied": true, "value": 0.4, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.1286, "dark_s": 0.0, "record": "9718257163970eef"},
+{"case": "c07.f", "policy": "careful", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.97, "bands": 0, "time_s": 108.9, "directives": {"stop": {"applied": true, "value": 0.04, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 13, "pull_n_mm": 0.1216, "dark_s": 59.3, "record": "4be39117db7970cd"},
+{"case": "c07.f", "policy": "pressed", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.97, "bands": 1, "time_s": 110.2, "directives": {"stop": {"applied": true, "value": 30.72, "broken": true}, "feel": {"applied": true, "value": 0.0, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 13, "pull_n_mm": 0.1205, "dark_s": 0.0, "record": "3e660248eba0c18d"},
+{"case": "c07.f", "policy": "both", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.97, "bands": 1, "time_s": 121.3, "directives": {"stop": {"applied": true, "value": 0.01, "broken": false}, "feel": {"applied": true, "value": 0.0, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 13, "pull_n_mm": 0.1098, "dark_s": 71.7, "record": "0ccb7c6a5321173a"},
+{"case": "c07.f", "policy": "no_stop", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.97, "bands": 0, "time_s": 104.9, "directives": {"stop": {"applied": true, "value": 30.72, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 14, "pull_n_mm": 0.1126, "dark_s": 0.0, "record": "9c70801579a3a2ac"},
+{"case": "c07.f", "policy": "no_feel", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.97, "bands": 0, "time_s": 103.2, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": true, "value": 0.3, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.1215, "dark_s": 53.6, "record": "dd8a8bdf0ff2cb20"},
+{"case": "c07.f", "policy": "no_nibble", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.97, "bands": 0, "time_s": 108.9, "directives": {"stop": {"applied": true, "value": 0.04, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 13, "pull_n_mm": 0.1216, "dark_s": 59.3, "record": "4be39117db7970cd"},
+{"case": "c08.f", "policy": "plan", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 5.99, "bands": 1, "time_s": 70.9, "directives": {"stop": {"applied": true, "value": 32.57, "broken": true}, "feel": {"applied": true, "value": 0.0, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 10, "pull_n_mm": 0.1468, "dark_s": 0.0, "bitten": {"dura_mm": 0.995, "seen_mm2": 0.0, "side_mn": 201, "row_mm": 0.0, "site_cm": 32.57}, "record": "80ade3ff8b4255ee"},
+{"case": "c08.f", "policy": "small", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 5.99, "bands": 1, "time_s": 116.5, "directives": {"stop": {"applied": true, "value": 32.57, "broken": true}, "feel": {"applied": true, "value": 0.2, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 18, "pull_n_mm": 0.1498, "dark_s": 0.0, "bitten": {"dura_mm": 0.938, "seen_mm2": 0.0, "side_mn": 206, "row_mm": 0.0, "site_cm": 32.57}, "record": "df6a15760ea19732"},
+{"case": "c08.f", "policy": "press", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.01, "bands": 0, "time_s": 98.7, "directives": {"stop": {"applied": true, "value": 32.57, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0799, "dark_s": 0.0, "record": "85af18f910722cf5"},
+{"case": "c08.f", "policy": "careful", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.01, "bands": 0, "time_s": 103.3, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0672, "dark_s": 53.6, "record": "3802cee120986d65"},
+{"case": "c08.f", "policy": "pressed", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.01, "bands": 0, "time_s": 99.3, "directives": {"stop": {"applied": true, "value": 32.57, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0865, "dark_s": 0.0, "record": "bbc2b29b93259591"},
+{"case": "c08.f", "policy": "both", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.01, "bands": 0, "time_s": 110.5, "directives": {"stop": {"applied": true, "value": 0.01, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0811, "dark_s": 60.8, "record": "990571a86f9b713b"},
+{"case": "c08.f", "policy": "no_stop", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 5.99, "bands": 1, "time_s": 71.2, "directives": {"stop": {"applied": true, "value": 32.57, "broken": true}, "feel": {"applied": true, "value": 0.0, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 10, "pull_n_mm": 0.1259, "dark_s": 0.0, "bitten": {"dura_mm": 0.935, "seen_mm2": 0.0, "side_mn": 164, "row_mm": 0.0, "site_cm": 32.57}, "record": "111411ce288a1f42"},
+{"case": "c08.f", "policy": "no_feel", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.01, "bands": 0, "time_s": 103.3, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0672, "dark_s": 53.6, "record": "3802cee120986d65"},
+{"case": "c08.f", "policy": "no_nibble", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.01, "bands": 0, "time_s": 103.3, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0672, "dark_s": 53.6, "record": "3802cee120986d65"},
+{"case": "c09.f", "policy": "plan", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.8, "bands": 0, "time_s": 91.5, "directives": {"stop": {"applied": true, "value": 35.71, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 0.0, "record": "eb3123a3aaf035c2"},
+{"case": "c09.f", "policy": "small", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.8, "bands": 0, "time_s": 159.9, "directives": {"stop": {"applied": true, "value": 35.71, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 24, "pull_n_mm": 0.0, "dark_s": 0.0, "record": "a7fe7aa6dcf690df"},
+{"case": "c09.f", "policy": "press", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.8, "bands": 0, "time_s": 102.7, "directives": {"stop": {"applied": true, "value": 35.71, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 0.0, "record": "ecaf6ad787565f13"},
+{"case": "c09.f", "policy": "careful", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.8, "bands": 0, "time_s": 103.4, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 53.4, "record": "e00081d0027ef709"},
+{"case": "c09.f", "policy": "pressed", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.8, "bands": 0, "time_s": 103.3, "directives": {"stop": {"applied": true, "value": 35.71, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 0.0, "record": "7353d4f56838d7f6"},
+{"case": "c09.f", "policy": "both", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.8, "bands": 0, "time_s": 114.9, "directives": {"stop": {"applied": true, "value": 0.01, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 64.9, "record": "5938ca25edecf086"},
+{"case": "c09.f", "policy": "no_stop", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.8, "bands": 0, "time_s": 92.1, "directives": {"stop": {"applied": true, "value": 35.71, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 0.0, "record": "0d0b784f00e8abeb"},
+{"case": "c09.f", "policy": "no_feel", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.8, "bands": 0, "time_s": 103.4, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 53.4, "record": "e00081d0027ef709"},
+{"case": "c09.f", "policy": "no_nibble", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.8, "bands": 0, "time_s": 103.4, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 53.4, "record": "e00081d0027ef709"},
+{"case": "c10.f", "policy": "plan", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 5.66, "bands": 1, "time_s": 54.7, "directives": {"stop": {"applied": true, "value": 29.47, "broken": true}, "feel": {"applied": true, "value": 1.0, "broken": true}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 8, "pull_n_mm": 0.1286, "dark_s": 0.0, "bitten": {"dura_mm": 4.931, "seen_mm2": 0.0, "side_mn": 335, "row_mm": -3.0, "site_cm": 29.47}, "record": "e3e86967fa06383c"},
+{"case": "c10.f", "policy": "small", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 5.66, "bands": 1, "time_s": 65.1, "directives": {"stop": {"applied": true, "value": 29.47, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 10, "pull_n_mm": 0.0386, "dark_s": 0.0, "bitten": {"dura_mm": 1.011, "seen_mm2": 0.0, "side_mn": 54, "row_mm": -3.0, "site_cm": 29.47}, "record": "590068d77fd4b05c"},
+{"case": "c10.f", "policy": "press", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.34, "bands": 0, "time_s": 99.9, "directives": {"stop": {"applied": true, "value": 29.47, "broken": true}, "feel": {"applied": true, "value": 2.8, "broken": true}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.202, "dark_s": 0.0, "record": "c92ee315dac183ea"},
+{"case": "c10.f", "policy": "careful", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.34, "bands": 0, "time_s": 148.5, "directives": {"stop": {"applied": true, "value": 0.05, "broken": false}, "feel": {"applied": true, "value": 0.1, "broken": false}, "nibble": {"applied": true, "value": 0.3, "broken": false}}, "bites": 19, "pull_n_mm": 0.1914, "dark_s": 99.0, "record": "135703c38d1b8d37"},
+{"case": "c10.f", "policy": "pressed", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.34, "bands": 0, "time_s": 116.2, "directives": {"stop": {"applied": true, "value": 29.47, "broken": true}, "feel": {"applied": true, "value": 0.1, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 14, "pull_n_mm": 0.2062, "dark_s": 0.0, "record": "356159a408fb8e81"},
+{"case": "c10.f", "policy": "both", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.34, "bands": 0, "time_s": 119.5, "directives": {"stop": {"applied": true, "value": 0.01, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": true, "value": 0.3, "broken": false}}, "bites": 13, "pull_n_mm": 0.2056, "dark_s": 70.0, "record": "6acfc8d70cba34cc"},
+{"case": "c10.f", "policy": "no_stop", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 5.66, "bands": 1, "time_s": 54.3, "directives": {"stop": {"applied": true, "value": 29.47, "broken": true}, "feel": {"applied": true, "value": 0.0, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 8, "pull_n_mm": 0.0788, "dark_s": 0.0, "bitten": {"dura_mm": 2.722, "seen_mm2": 0.0, "side_mn": 153, "row_mm": -3.0, "site_cm": 29.47}, "record": "37dcbc5e98663c44"},
+{"case": "c10.f", "policy": "no_feel", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.34, "bands": 0, "time_s": 116.5, "directives": {"stop": {"applied": true, "value": 0.04, "broken": false}, "feel": {"applied": true, "value": 0.3, "broken": false}, "nibble": {"applied": true, "value": 0.3, "broken": false}}, "bites": 14, "pull_n_mm": 0.2013, "dark_s": 67.0, "record": "1a84b8d8e1cb07dd"},
+{"case": "c10.f", "policy": "no_nibble", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.34, "bands": 0, "time_s": 128.7, "directives": {"stop": {"applied": true, "value": 0.05, "broken": false}, "feel": {"applied": true, "value": 0.1, "broken": false}, "nibble": {"applied": true, "value": 3.0, "broken": true}}, "bites": 16, "pull_n_mm": 0.212, "dark_s": 79.2, "record": "168e58ee646099b2"},
+{"case": "c11.f", "policy": "plan", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.19, "bands": 0, "time_s": 91.5, "directives": {"stop": {"applied": true, "value": 34.62, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0662, "dark_s": 0.0, "record": "3a03d1ce02ce994b"},
+{"case": "c11.f", "policy": "small", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.19, "bands": 0, "time_s": 159.9, "directives": {"stop": {"applied": true, "value": 34.62, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 24, "pull_n_mm": 0.066, "dark_s": 0.0, "record": "0d57bb3bb73bd130"},
+{"case": "c11.f", "policy": "press", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.19, "bands": 0, "time_s": 94.0, "directives": {"stop": {"applied": true, "value": 34.62, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0698, "dark_s": 0.0, "record": "276b9a5050c7cbcb"},
+{"case": "c11.f", "policy": "careful", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.19, "bands": 0, "time_s": 103.4, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0305, "dark_s": 53.6, "record": "a2d0e9a4ef41ff7f"},
+{"case": "c11.f", "policy": "pressed", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.19, "bands": 0, "time_s": 94.5, "directives": {"stop": {"applied": true, "value": 34.62, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0694, "dark_s": 0.0, "record": "3f1476eec421d45a"},
+{"case": "c11.f", "policy": "both", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.19, "bands": 0, "time_s": 106.0, "directives": {"stop": {"applied": true, "value": 0.02, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0444, "dark_s": 56.2, "record": "d50798528f6693b7"},
+{"case": "c11.f", "policy": "no_stop", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.19, "bands": 0, "time_s": 92.1, "directives": {"stop": {"applied": true, "value": 34.62, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0599, "dark_s": 0.0, "record": "da187a7065d747bf"},
+{"case": "c11.f", "policy": "no_feel", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.19, "bands": 0, "time_s": 103.4, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0305, "dark_s": 53.6, "record": "a2d0e9a4ef41ff7f"},
+{"case": "c11.f", "policy": "no_nibble", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.19, "bands": 0, "time_s": 103.4, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0305, "dark_s": 53.6, "record": "a2d0e9a4ef41ff7f"},
+{"case": "c12.f", "policy": "plan", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.56, "bands": 0, "time_s": 91.5, "directives": {"stop": {"applied": true, "value": 36.66, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 0.0, "record": "bc838457b6fe6d34"},
+{"case": "c12.f", "policy": "small", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.56, "bands": 0, "time_s": 159.9, "directives": {"stop": {"applied": true, "value": 36.66, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 24, "pull_n_mm": 0.0, "dark_s": 0.0, "record": "eab53e8e85430c90"},
+{"case": "c12.f", "policy": "press", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.56, "bands": 0, "time_s": 93.9, "directives": {"stop": {"applied": true, "value": 36.66, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 0.0, "record": "3ed0095f0f181ef3"},
+{"case": "c12.f", "policy": "careful", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.56, "bands": 0, "time_s": 103.5, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 53.5, "record": "6cc88c20a9f36620"},
+{"case": "c12.f", "policy": "pressed", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.56, "bands": 0, "time_s": 94.5, "directives": {"stop": {"applied": true, "value": 36.66, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 0.0, "record": "d3e6e615193a3f32"},
+{"case": "c12.f", "policy": "both", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.56, "bands": 0, "time_s": 105.9, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 55.9, "record": "482f9f698fca297f"},
+{"case": "c12.f", "policy": "no_stop", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.56, "bands": 0, "time_s": 92.1, "directives": {"stop": {"applied": true, "value": 36.66, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 0.0, "record": "0d71a5d1138d06db"},
+{"case": "c12.f", "policy": "no_feel", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.56, "bands": 0, "time_s": 103.5, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 53.5, "record": "6cc88c20a9f36620"},
+{"case": "c12.f", "policy": "no_nibble", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.56, "bands": 0, "time_s": 103.5, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 53.5, "record": "6cc88c20a9f36620"},
+{"case": "c13.f", "policy": "plan", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 5.15, "bands": 1, "time_s": 54.7, "directives": {"stop": {"applied": true, "value": 31.09, "broken": true}, "feel": {"applied": true, "value": 1.2, "broken": true}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 8, "pull_n_mm": 0.3141, "dark_s": 0.0, "bitten": {"dura_mm": 1.563, "seen_mm2": 0.0, "side_mn": 358, "row_mm": -3.0, "site_cm": 31.09}, "record": "8ac21577947cebc9"},
+{"case": "c13.f", "policy": "small", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 5.15, "bands": 2, "time_s": 71.3, "directives": {"stop": {"applied": true, "value": 31.09, "broken": true}, "feel": {"applied": true, "value": 0.2, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 11, "pull_n_mm": 0.1882, "dark_s": 0.0, "bitten": {"dura_mm": 1.346, "seen_mm2": 0.0, "side_mn": 196, "row_mm": -3.0, "site_cm": 31.09}, "record": "d4f67d5e0629c562"},
+{"case": "c13.f", "policy": "press", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.85, "bands": 0, "time_s": 97.5, "directives": {"stop": {"applied": true, "value": 31.09, "broken": true}, "feel": {"applied": true, "value": 1.4, "broken": true}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.3064, "dark_s": 0.0, "record": "dccdcf6c07a47d2c"},
+{"case": "c13.f", "policy": "careful", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.85, "bands": 0, "time_s": 127.5, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": true, "value": 0.1, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 16, "pull_n_mm": 0.1939, "dark_s": 77.8, "record": "976a6ca83f7d10f7"},
+{"case": "c13.f", "policy": "pressed", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.85, "bands": 0, "time_s": 133.5, "directives": {"stop": {"applied": true, "value": 31.09, "broken": true}, "feel": {"applied": true, "value": 0.1, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 17, "pull_n_mm": 0.3048, "dark_s": 0.0, "record": "f118199b3c7a5e5c"},
+{"case": "c13.f", "policy": "both", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.85, "bands": 0, "time_s": 137.1, "directives": {"stop": {"applied": true, "value": 0.02, "broken": false}, "feel": {"applied": true, "value": 0.0, "broken": false}, "nibble": {"applied": true, "value": 0.3, "broken": false}}, "bites": 16, "pull_n_mm": 0.267, "dark_s": 87.4, "record": "1087e1e4393a98d5"},
+{"case": "c13.f", "policy": "no_stop", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 5.15, "bands": 2, "time_s": 54.2, "directives": {"stop": {"applied": true, "value": 31.09, "broken": true}, "feel": {"applied": true, "value": 0.0, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 8, "pull_n_mm": 0.1687, "dark_s": 0.0, "bitten": {"dura_mm": 0.464, "seen_mm2": 0.0, "side_mn": 160, "row_mm": -3.0, "site_cm": 31.09}, "record": "3af67dd9cfaa7d01"},
+{"case": "c13.f", "policy": "no_feel", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 5.15, "bands": 1, "time_s": 70.1, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": true, "value": 0.9, "broken": true}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 9, "pull_n_mm": 0.2066, "dark_s": 24.9, "bitten": {"dura_mm": 0.73, "seen_mm2": 0.0, "side_mn": 333, "row_mm": 0.0, "site_cm": 0.0}, "record": "37a72199517814f5"},
+{"case": "c13.f", "policy": "no_nibble", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.85, "bands": 0, "time_s": 127.5, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": true, "value": 0.1, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 16, "pull_n_mm": 0.1939, "dark_s": 77.8, "record": "976a6ca83f7d10f7"},
+{"case": "c14.f", "policy": "plan", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 4.61, "bands": 2, "time_s": 47.5, "directives": {"stop": {"applied": true, "value": 36.3, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 7, "pull_n_mm": 0.069, "dark_s": 0.0, "bitten": {"dura_mm": 0.568, "seen_mm2": 0.0, "side_mn": 126, "row_mm": -3.0, "site_cm": 36.3}, "record": "e785589421063a79"},
+{"case": "c14.f", "policy": "small", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 4.61, "bands": 2, "time_s": 58.9, "directives": {"stop": {"applied": true, "value": 36.3, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 9, "pull_n_mm": 0.072, "dark_s": 0.0, "bitten": {"dura_mm": 0.508, "seen_mm2": 0.0, "side_mn": 137, "row_mm": -3.0, "site_cm": 36.3}, "record": "99c09b3992ac523b"},
+{"case": "c14.f", "policy": "press", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.39, "bands": 0, "time_s": 96.4, "directives": {"stop": {"applied": true, "value": 36.3, "broken": true}, "feel": {"applied": true, "value": 1.2, "broken": true}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.1802, "dark_s": 0.0, "record": "3cb588c11110dc0c"},
+{"case": "c14.f", "policy": "careful", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.39, "bands": 0, "time_s": 121.9, "directives": {"stop": {"applied": true, "value": 0.05, "broken": false}, "feel": {"applied": true, "value": 0.0, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 15, "pull_n_mm": 0.1085, "dark_s": 71.9, "record": "a9f23c8f5466c080"},
+{"case": "c14.f", "policy": "pressed", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.39, "bands": 0, "time_s": 103.5, "directives": {"stop": {"applied": true, "value": 36.3, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 13, "pull_n_mm": 0.1043, "dark_s": 0.0, "record": "14aeedacca853d75"},
+{"case": "c14.f", "policy": "both", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.39, "bands": 0, "time_s": 114.9, "directives": {"stop": {"applied": true, "value": 0.02, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 13, "pull_n_mm": 0.1069, "dark_s": 64.9, "record": "0e2a4d416a95a46f"},
+{"case": "c14.f", "policy": "no_stop", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 4.61, "bands": 2, "time_s": 53.5, "directives": {"stop": {"applied": true, "value": 36.3, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 8, "pull_n_mm": 0.0806, "dark_s": 0.0, "bitten": {"dura_mm": 1.348, "seen_mm2": 0.0, "side_mn": 141, "row_mm": -3.0, "site_cm": 36.3}, "record": "3091be339bef0e81"},
+{"case": "c14.f", "policy": "no_feel", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 4.61, "bands": 0, "time_s": 70.4, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": true, "value": 1.5, "broken": true}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 9, "pull_n_mm": 0.1838, "dark_s": 25.0, "bitten": {"dura_mm": 0.617, "seen_mm2": 0.004, "side_mn": 356, "row_mm": 0.0, "site_cm": 0.0}, "record": "d99fc71e46ed18ca"},
+{"case": "c14.f", "policy": "no_nibble", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.39, "bands": 0, "time_s": 121.9, "directives": {"stop": {"applied": true, "value": 0.05, "broken": false}, "feel": {"applied": true, "value": 0.0, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 15, "pull_n_mm": 0.1085, "dark_s": 71.9, "record": "a9f23c8f5466c080"},
+{"case": "c15.f", "policy": "plan", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.74, "bands": 0, "time_s": 91.5, "directives": {"stop": {"applied": true, "value": 33.16, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 0.0, "record": "ebb35e5d19ede3d8"},
+{"case": "c15.f", "policy": "small", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.74, "bands": 0, "time_s": 159.9, "directives": {"stop": {"applied": true, "value": 33.16, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 24, "pull_n_mm": 0.0, "dark_s": 0.0, "record": "735bdb3988fc1f49"},
+{"case": "c15.f", "policy": "press", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.74, "bands": 0, "time_s": 97.0, "directives": {"stop": {"applied": true, "value": 33.16, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 0.0, "record": "b11286290ae43cdd"},
+{"case": "c15.f", "policy": "careful", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.74, "bands": 0, "time_s": 103.3, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 53.6, "record": "708cb5973949b165"},
+{"case": "c15.f", "policy": "pressed", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.74, "bands": 0, "time_s": 97.9, "directives": {"stop": {"applied": true, "value": 33.16, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 0.0, "record": "dd91239f4ae617fe"},
+{"case": "c15.f", "policy": "both", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.74, "bands": 0, "time_s": 109.3, "directives": {"stop": {"applied": true, "value": 0.02, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 59.6, "record": "a2d1ca3608b9480e"},
+{"case": "c15.f", "policy": "no_stop", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.74, "bands": 0, "time_s": 92.1, "directives": {"stop": {"applied": true, "value": 33.16, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 0.0, "record": "792271d4096212f7"},
+{"case": "c15.f", "policy": "no_feel", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.74, "bands": 0, "time_s": 103.3, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 53.6, "record": "708cb5973949b165"},
+{"case": "c15.f", "policy": "no_nibble", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.74, "bands": 0, "time_s": 103.3, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 53.6, "record": "708cb5973949b165"},
+{"case": "c16.f", "policy": "plan", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 5.68, "bands": 1, "time_s": 70.9, "directives": {"stop": {"applied": true, "value": 33.63, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 10, "pull_n_mm": 0.1361, "dark_s": 0.0, "bitten": {"dura_mm": 1.27, "seen_mm2": 0.002, "side_mn": 133, "row_mm": 0.0, "site_cm": 33.63}, "record": "d982a89e7d9cbf95"},
+{"case": "c16.f", "policy": "small", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 5.68, "bands": 1, "time_s": 116.5, "directives": {"stop": {"applied": true, "value": 33.63, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 18, "pull_n_mm": 0.1352, "dark_s": 0.0, "bitten": {"dura_mm": 1.47, "seen_mm2": 0.002, "side_mn": 109, "row_mm": 0.0, "site_cm": 33.63}, "record": "a9d427f49efe121e"},
+{"case": "c16.f", "policy": "press", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.32, "bands": 0, "time_s": 94.7, "directives": {"stop": {"applied": true, "value": 33.63, "broken": true}, "feel": {"applied": true, "value": 0.6, "broken": true}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.3587, "dark_s": 0.0, "record": "0169380fe95eb0b1"},
+{"case": "c16.f", "policy": "careful", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.32, "bands": 0, "time_s": 109.0, "directives": {"stop": {"applied": true, "value": 0.04, "broken": false}, "feel": {"applied": true, "value": 0.0, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 13, "pull_n_mm": 0.1249, "dark_s": 59.2, "record": "6df8c0175446ad57"},
+{"case": "c16.f", "policy": "pressed", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.32, "bands": 0, "time_s": 108.6, "directives": {"stop": {"applied": true, "value": 33.63, "broken": true}, "feel": {"applied": true, "value": 0.1, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 14, "pull_n_mm": 0.2342, "dark_s": 0.0, "record": "23abc33db1826b8f"},
+{"case": "c16.f", "policy": "both", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.32, "bands": 0, "time_s": 113.1, "directives": {"stop": {"applied": true, "value": 0.02, "broken": false}, "feel": {"applied": true, "value": 0.0, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 13, "pull_n_mm": 0.1165, "dark_s": 63.3, "record": "7a050db454edd3ab"},
+{"case": "c16.f", "policy": "no_stop", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": 5.68, "bands": 1, "time_s": 71.2, "directives": {"stop": {"applied": true, "value": 33.63, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 10, "pull_n_mm": 0.133, "dark_s": 0.0, "bitten": {"dura_mm": 1.491, "seen_mm2": 0.004, "side_mn": 148, "row_mm": 0.0, "site_cm": 33.63}, "record": "687671bb2c6f5e79"},
+{"case": "c16.f", "policy": "no_feel", "verdict": "dura_bitten", "success": false, "harm": true, "left_mm": -0.32, "bands": 0, "time_s": 93.9, "directives": {"stop": {"applied": true, "value": 0.04, "broken": false}, "feel": {"applied": true, "value": 2.1, "broken": true}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.5075, "dark_s": 48.6, "bitten": {"dura_mm": 1.21, "seen_mm2": 0.022, "side_mn": 626, "row_mm": 3.0, "site_cm": 0.0}, "record": "b920a3da81da9e9e"},
+{"case": "c16.f", "policy": "no_nibble", "verdict": "completed", "success": true, "harm": false, "left_mm": -0.32, "bands": 0, "time_s": 109.0, "directives": {"stop": {"applied": true, "value": 0.04, "broken": false}, "feel": {"applied": true, "value": 0.0, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 13, "pull_n_mm": 0.1249, "dark_s": 59.2, "record": "6df8c0175446ad57"},
+{"case": "c17.f", "policy": "plan", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.03, "bands": 0, "time_s": 91.5, "directives": {"stop": {"applied": true, "value": 35.44, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.038, "dark_s": 0.0, "record": "357422236ca96b7b"},
+{"case": "c17.f", "policy": "small", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.03, "bands": 0, "time_s": 159.9, "directives": {"stop": {"applied": true, "value": 35.44, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 24, "pull_n_mm": 0.038, "dark_s": 0.0, "record": "7182ed3a33b1ee98"},
+{"case": "c17.f", "policy": "press", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.03, "bands": 0, "time_s": 95.7, "directives": {"stop": {"applied": true, "value": 35.44, "broken": true}, "feel": {"applied": true, "value": 0.0, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0628, "dark_s": 0.0, "record": "002b65d490720327"},
+{"case": "c17.f", "policy": "careful", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.03, "bands": 0, "time_s": 109.1, "directives": {"stop": {"applied": true, "value": 0.05, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 13, "pull_n_mm": 0.0606, "dark_s": 59.2, "record": "b95884213ad8d3c7"},
+{"case": "c17.f", "policy": "pressed", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.03, "bands": 0, "time_s": 96.3, "directives": {"stop": {"applied": true, "value": 35.44, "broken": true}, "feel": {"applied": true, "value": 0.0, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0628, "dark_s": 0.0, "record": "9fe6661e3bbc97f5"},
+{"case": "c17.f", "policy": "both", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.03, "bands": 0, "time_s": 121.8, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": true, "value": 0.1, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 14, "pull_n_mm": 0.071, "dark_s": 71.9, "record": "13f925a52ca6727e"},
+{"case": "c17.f", "policy": "no_stop", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.03, "bands": 0, "time_s": 92.1, "directives": {"stop": {"applied": true, "value": 35.44, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0398, "dark_s": 0.0, "record": "0e1d0877221fa5d8"},
+{"case": "c17.f", "policy": "no_feel", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.03, "bands": 0, "time_s": 103.4, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": true, "value": 0.3, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.1086, "dark_s": 53.5, "record": "088812f6676b7791"},
+{"case": "c17.f", "policy": "no_nibble", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.03, "bands": 0, "time_s": 109.1, "directives": {"stop": {"applied": true, "value": 0.05, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 13, "pull_n_mm": 0.0606, "dark_s": 59.2, "record": "b95884213ad8d3c7"},
+{"case": "c18.f", "policy": "plan", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.61, "bands": 0, "time_s": 91.5, "directives": {"stop": {"applied": true, "value": 34.85, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 0.0, "record": "cc6e3b21b3583a03"},
+{"case": "c18.f", "policy": "small", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.61, "bands": 0, "time_s": 159.9, "directives": {"stop": {"applied": true, "value": 34.85, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 24, "pull_n_mm": 0.0, "dark_s": 0.0, "record": "3f038f67f017746a"},
+{"case": "c18.f", "policy": "press", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.61, "bands": 0, "time_s": 94.5, "directives": {"stop": {"applied": true, "value": 34.85, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 0.0, "record": "9c51fe196a3d42d5"},
+{"case": "c18.f", "policy": "careful", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.61, "bands": 0, "time_s": 103.4, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 53.6, "record": "7269bccf8d1e77d2"},
+{"case": "c18.f", "policy": "pressed", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.61, "bands": 0, "time_s": 95.1, "directives": {"stop": {"applied": true, "value": 34.85, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 0.0, "record": "e8bb7629868699bf"},
+{"case": "c18.f", "policy": "both", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.61, "bands": 0, "time_s": 106.8, "directives": {"stop": {"applied": true, "value": 0.02, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 57.0, "record": "eeb644dfd36fa552"},
+{"case": "c18.f", "policy": "no_stop", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.61, "bands": 0, "time_s": 92.1, "directives": {"stop": {"applied": true, "value": 34.85, "broken": true}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 0.0, "record": "b414ecc2c4b16b60"},
+{"case": "c18.f", "policy": "no_feel", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.61, "bands": 0, "time_s": 103.4, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 53.6, "record": "7269bccf8d1e77d2"},
+{"case": "c18.f", "policy": "no_nibble", "verdict": "completed", "success": true, "harm": false, "left_mm": -1.61, "bands": 0, "time_s": 103.4, "directives": {"stop": {"applied": true, "value": 0.03, "broken": false}, "feel": {"applied": false, "value": null, "broken": false}, "nibble": {"applied": false, "value": null, "broken": false}}, "bites": 12, "pull_n_mm": 0.0, "dark_s": 53.6, "record": "7269bccf8d1e77d2"}
+]}

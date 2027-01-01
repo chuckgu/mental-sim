@@ -83,6 +83,16 @@
   align-items: baseline;
   gap: 10px;
 }
+#benches h3 a {
+  color: inherit;
+  text-decoration-color: var(--edge);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+#benches h3 a:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
 #benches li p {
   font-size: 13.5px;
   margin-top: 2px;

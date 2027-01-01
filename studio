@@ -55,7 +55,7 @@ else
     fi
 fi
 if [[ $# == 0 ]]; then set -- serve; fi
-if [[ "$1" == dry ]]; then
+if [[ "$1" == dry || "$1" == flavectomy ]]; then
     export CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=1
 fi
 exec "$python" -m drillbench.studio.cli "$@"
