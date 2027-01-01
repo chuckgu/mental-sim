@@ -50,7 +50,9 @@ Both contact solvers agreed on grade and opening area in all [20 paired trials](
 
 In [144 training trials](../../../../benchmarks/dry-training.json), we varied layer depth and load ratio for `follow`. The original (0.30 mm, 0.91) and [chosen setting](../../../../scripts/research/dry_transfer.py) (0.30 mm, 0.80) both scored 24/24 with a median paired saving of 0 s. The last setting (0.40 mm, 0.80) scored 20/24 with four tissue contacts.
 
-We [added the last setting](../../../../scripts/research/dry_order.py) during training, before reading scores. On ten full practice cases we compare harm and success, once per setting and patient. Only identical patient grades allow a time comparison, with a 1 s margin on the median paired difference among joint successes.
+**The setting chosen on the CPU did not improve on the original in the full task.** In [30 practice runs with fluid and images](../../../../benchmarks/dry-practice.json), each setting met the same ten patients once. Success/harm/other counts for the original, chosen and last settings were **10/0/0 · 10/0/0 · 9/1/0**. Only the last setting touched tissue, on `p06.4`.
+
+We [added the last setting](../../../../scripts/research/dry_order.py) during training, before reading scores. We compared harm and success first. Only identical grades on every patient allowed a time comparison, with a 1 s margin on the median paired saving among joint successes. The chosen setting saved 9.2 and 18.0 s in two cases, took 2.8 s longer in one and tied in seven. The median saving was 0 s. The last setting was worse in both environments. Use CPU practice to test the policy connection and verify performance on the full task. All three settings used the grader at `1f1855c`.
 
 ## When does a CT-shaped opening look large enough?
 
