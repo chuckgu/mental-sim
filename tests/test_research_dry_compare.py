@@ -214,6 +214,44 @@ class Compare(unittest.TestCase):
             ):
                 self.assertIn(str(value), text)
 
+    def test_dry_timings_separate_startup_and_cache_on_each_core(self):
+        from statistics import median
+
+        root = study.ROOT
+        saved = json.loads((root / "benchmarks/dry-timing.json").read_text())
+        self.assertEqual(saved["sample"], "p05.4")
+        self.assertEqual(saved["threads"], 1)
+        self.assertEqual(saved["arch"], "aarch64")
+        self.assertEqual(len(saved["cores"]), 2)
+        self.assertEqual(len({r["max_kHz"] for r in saved["cores"]}), 2)
+        for cpu in saved["cores"]:
+            times = cpu["repetitions"]
+            self.assertRegex(cpu["native"], r"^[0-9a-f]{64}$")
+            self.assertEqual([x["cold"] for x in times], [True, False, False, False])
+            for x in times:
+                self.assertEqual(x["affinity"], [cpu["core"]])
+                self.assertEqual(x["max_kHz"], cpu["max_kHz"])
+                self.assertEqual(
+                    (x["case"], x["policy"], x["simulated_s"]), ("p05.4", "force", 45)
+                )
+                self.assertAlmostEqual(x["import_s"] + x["setup_s"], x["start_s"])
+            self.assertEqual(cpu["first_start_s"], times[0]["start_s"])
+            for field in ("wall_s", "cpu_s", "start_s"):
+                self.assertEqual(
+                    cpu["cached_" + field], median(t[field] for t in times[1:])
+                )
+            for lang in ("", "en/"):
+                text = (root / "docs/product/research" / lang / "DRY.md").read_text()
+                for k in ("first_start_s", "cached_wall_s", "cached_start_s"):
+                    self.assertIn(
+                        f"{cpu[k]:.2f}",
+                        next(
+                            line
+                            for line in text.splitlines()
+                            if "dry-timing.json" in line
+                        ),
+                    )
+
 
 if __name__ == "__main__":
     unittest.main()

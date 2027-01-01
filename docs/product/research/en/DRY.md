@@ -46,6 +46,8 @@ Repeating all 12 discrepancies in grade or termination reason with the original 
 
 Both contact solvers agreed on grade and opening area in all [20 paired trials](../../../../benchmarks/dry-mechanics.json). Maximum differences were 0.000077 mm³ in volume removed and 0.00032 mm in depth with the burr turning. Force differences exceeded 50 mN in 9 of 381,145 samples, peaking at 156 mN during a jam with the burr stopped. [Reproduce and time](../../../../scripts/research/dry_check.py)
 
+[Single-core timings](../../../../benchmarks/dry-timing.json) cover the first 45 s of `force` on `p05.4`, pinned with `taskset`. With compiled kernels cached, simulation took 5.88 s on core 7 (Cortex-X925, up to 3.90 GHz) and 17.97 s on core 3 (Cortex-A725, up to 2.808 GHz), medians of three runs. From process launch to the first observation, add 4.53 s and 8.27 s on first use, or 3.40 s and 5.71 s with the cache. Only core 7 met the 10 s simulation target. Other cores were busy.
+
 In [144 training trials](../../../../benchmarks/dry-training.json), we varied layer depth and load ratio for `follow`. The original (0.30 mm, 0.91) and [chosen setting](../../../../scripts/research/dry_transfer.py) (0.30 mm, 0.80) both scored 24/24 with a median paired saving of 0 s. The last setting (0.40 mm, 0.80) scored 20/24 with four tissue contacts.
 
 We [added the last setting](../../../../scripts/research/dry_order.py) during training, before reading scores. On ten full practice cases we compare harm and success, once per setting and patient. Only identical patient grades allow a time comparison, with a 1 s margin on the median paired difference among joint successes.
