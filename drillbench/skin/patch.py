@@ -348,6 +348,9 @@ class Patch:
                         np.floor(phi * (4 / np.pi) + 0.5).astype(int) % 8
                     )
                 a += ds
+        # Keep final ownership at branches. Exchanging a few lumen segments
+        # should not require scanning the entire optical volume every time.
+        self.blood_index = np.flatnonzero(owner <= 0).astype(np.int32)
         self.wall_index = np.flatnonzero(angle).astype(np.int32)
         ids = self.labels.ravel()[self.wall_index]
         segments = np.array([t.region for t in self.tags], np.int32)[ids]

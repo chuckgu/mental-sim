@@ -1,11 +1,13 @@
 """Passive time-resolved cross sections, sampled on the existing thermal clock."""
 
+from dataclasses import dataclass
 import math
 import weakref
 import numpy as np
 
 from ..engine import wp
 from .heat import Rates, _damage_rate
+from .refill import Components, past, slot
 
 wp.set_module_options({"enable_backward": False})
 
@@ -21,7 +23,8 @@ def _sample(
     inner_t: wp.array(dtype=float),
     inner_history: wp.array(dtype=wp.vec4),
     parent_history: wp.array(dtype=wp.vec4),
-    wall_site: wp.array(dtype=int),
+    sites: wp.array(dtype=wp.vec2i),  # wall probe, optical voxel
+    parts: Components,
     wall: wp.array(dtype=wp.vec4),
     active: int,  # 1 = local mesh live, 2 = late mesh live
     law: Rates,
@@ -42,6 +45,12 @@ def _sample(
     if active == 2:
         # The late-grid accumulator only contains this interval's increment.
         h += parent_history[parent]
+    part = slot(parts, parent, sites[i][1])
+    if part >= 0:
+        h = past(parts, part, h)
+        if parts.pending == 0:
+            a = parts.t[part]
+            b = a
     if sub >= 0:
         if active == 1:
             a = inner_old[sub]
@@ -55,8 +64,8 @@ def _sample(
         # Interpolate *within the existing step*. Its entire integral used
         # the midpoint temperature. No extra steps or history updates.
         dose = h[k]
-        if wall_site[i] >= 0:
-            probe = wall[wall_site[i]]
+        if sites[i][0] >= 0:
+            probe = wall[sites[i][0]]
             a = wp.where(dt == 0.0, probe[0], probe[3])
             b = probe[0]
             dose = probe[2]
@@ -105,12 +114,22 @@ def _sites(run, points):
         .reshape(-1, 4)
     )
     wall = np.full(len(cells), -1, np.int32)
+    locs = ((iz * ny + iy) * nx + ix).ravel()
     if run.heat.wall is not None and len(patch.wall_index):
-        locs = ((iz * ny + iy) * nx + ix).ravel()
         row = np.searchsorted(patch.wall_index, locs).clip(0, len(patch.wall_index) - 1)
         keep = patch.wall_index[row] == locs
         wall[keep] = row[keep] + run.heat.wall.valid.size
-    return cells, wall
+    return cells, np.column_stack((wall, locs)).astype(np.int32)
+
+
+@dataclass(frozen=True)
+class Cut:
+    """A passive snapshot. Both fields have axes [depth, point along line]."""
+
+    xy_mm: np.ndarray
+    z_mm: np.ndarray
+    temperature_c: np.ndarray
+    omega: np.ndarray
 
 
 class Section:
@@ -134,19 +153,36 @@ class Section:
         self.xy_mm = np.linspace(*pair, n)
         self.z_mm = run.patch.z.copy()
         # Include the exact end of fractional-ms pulses and of the recording.
-        end = min(pulse_ms, 100.0)
-        self._targets = np.r_[np.arange(0.0, end), np.arange(end, 100.0, 5.0), 100.0]
+        if pulse_ms is None:
+            self._targets = np.array([0.0])
+        else:
+            end = min(pulse_ms, 100.0)
+            self._targets = np.r_[
+                np.arange(0.0, end), np.arange(end, 100.0, 5.0), 100.0
+            ]
         self._elapsed = 0.0
         self._n = 0
-        sites, wall = _sites(run, self.xy_mm)
-        self._cells = wp.array(sites, dtype=wp.vec4i, device=run.device)
-        self._wall = wp.array(wall, dtype=int, device=run.device)
+        cells, sites = _sites(run, self.xy_mm)
+        self._cells = wp.array(cells, dtype=wp.vec4i, device=run.device)
+        self._sites = wp.array(sites, dtype=wp.vec2i, device=run.device)
+        self._parts = run._parts
         self._frames = wp.empty(
             (len(self._targets), self._cells.size), dtype=wp.vec2, device=run.device
         )
         self._kinds = run._kinds
         self._parent = weakref.ref(run.heat)
         self._nested = weakref.ref(run.nest.fine) if run.nest else None
+
+    @classmethod
+    def snapshot(cls, run, line):
+        frame = cls(run, line, None)
+        # A sleeping nest still holds the earlier dose. Read the parent
+        # increment as for a time-resolved section, without lifting it.
+        frame._step(run.heat, None if run._dirty else run.nest, 0.0)
+        values = frame._frames.numpy().reshape(len(frame.z_mm), len(frame.xy_mm), 2)
+        return Cut(
+            frame.xy_mm, frame.z_mm, values[..., 0].copy(), values[..., 1].copy()
+        )
 
     @property
     def times_ms(self):
@@ -198,7 +234,8 @@ class Section:
                     inner.t,
                     inner.history,
                     parent.history,
-                    self._wall,
+                    self._sites,
+                    self._parts,
                     grid.wall.state if grid.wall else grid.history,
                     mode,
                     grid.kinetic,
@@ -214,7 +251,7 @@ class Section:
             self._n += 1
         self._elapsed = end
         if self.complete:
-            self._cells = self._kinds = self._wall = None
+            self._cells = self._kinds = self._sites = self._parts = None
 
 
 class Recorder:
