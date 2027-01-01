@@ -46,6 +46,7 @@ from .fixtures import ready_cases
 CACHE = BASE / ".build/studio/meshes"
 WEB = BASE / "web/studio"
 HOME = WEB / "home"
+FACE = WEB / "face"
 APP = WEB / "research"
 STATIC = {
     "/": (HOME / "index.html", "text/html"),
@@ -53,6 +54,11 @@ STATIC = {
     "/home.js": (HOME / "home.js", "text/javascript"),
     "/body.js": (HOME / "body.js", "text/javascript"),
     "/body.bin": (BASE / "assets/body/body.bin", "application/octet-stream"),
+    "/face": (FACE / "index.html", "text/html"),
+    "/face.css": (FACE / "face.css", "text/css"),
+    "/face.js": (FACE / "face.js", "text/javascript"),
+    "/view3d.js": (FACE / "view.js", "text/javascript"),
+    "/face.bin": (BASE / "assets/face/face.bin", "application/octet-stream"),
     "/spine": (APP / "index.html", "text/html"),
     "/classic": (WEB / "index.html", "text/html"),
     "/style.css": (WEB / "style.css", "text/css"),

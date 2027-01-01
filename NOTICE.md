@@ -10,6 +10,7 @@ The repository does not grant a blanket license to the original project code or 
 - CTs 005, 004, 008, 015, 031, 033, 034, 056 are development fixtures. CTs 113, 254, 111, 122 are previously used evaluation fixtures. All are known cases. No clinical data is required from users.
 
 - The body on the first page, `assets/body/body.bin`: BodyParts3D, © The Database Center for Life Science licensed under [CC Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). [Source](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html), release 4.0. Mental Sim keeps the outer face of the skin and the bones with their discs and cartilage, closes, smooths and reduces them, and adds shading. It is a picture of an atlas figure. No task is computed on it.
+- The faces, `assets/face/`: skull, teeth, nasal cartilage and eyes from BodyParts3D, © The Database Center for Life Science licensed under [CC Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/), release 4.0, reduced and bent under each face. The outer skin is that of [MakeHuman](https://github.com/makehumancommunity/mpfb2/), CC0 1.0, by way of [Anny](https://github.com/naver/anny). The faces are made up. [What was changed](assets/face/ATTRIBUTION.md)
 
 ## Grinding measurements
 
