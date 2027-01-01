@@ -49,7 +49,7 @@ const looks = {
   },
 };
 const watchers = new Set();
-const dark = () => root.dataset.theme === "dark";
+export const dark = () => root.dataset.theme === "dark";
 export const look = () => looks[dark() ? "dark" : "light"];
 export const onLook = (fn) => watchers.add(fn);
 

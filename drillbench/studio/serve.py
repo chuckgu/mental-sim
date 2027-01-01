@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from collections import OrderedDict
+from dataclasses import asdict
 import fcntl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -25,6 +26,7 @@ from ..atlas.env import ACTIONS, MAX_STEPS
 from ..atlas.publish import encode, export_case
 from ..atlas.section import section
 from ..atlas.serve import jpeg
+from ..benches import BENCHES
 from ..navigation import CASES, DEVELOPMENT
 from .cases import case_ids, describe, is_local
 from ..spine.arm import TCP
@@ -44,9 +46,15 @@ from .fixtures import ready_cases
 
 CACHE = BASE / ".build/studio/meshes"
 WEB = BASE / "web/studio"
+HOME = WEB / "home"
 APP = WEB / "research"
 STATIC = {
-    "/": (APP / "index.html", "text/html"),
+    "/": (HOME / "index.html", "text/html"),
+    "/home.css": (HOME / "home.css", "text/css"),
+    "/home.js": (HOME / "home.js", "text/javascript"),
+    "/body.js": (HOME / "body.js", "text/javascript"),
+    "/body.bin": (BASE / "assets/body/body.bin", "application/octet-stream"),
+    "/spine": (APP / "index.html", "text/html"),
     "/classic": (WEB / "index.html", "text/html"),
     "/style.css": (WEB / "style.css", "text/css"),
     "/studio.js": (WEB / "studio.js", "text/javascript"),
@@ -332,6 +340,9 @@ class Service:
                 if op != "cancel":
                     self.worker.start()
                 return item
+        if op == "benches":
+            listed = [asdict(bench) for bench in BENCHES]
+            return dict(benches=listed, rounds=self.evaluation.rounds())
         if op == "evaluation-sets":
             return dict(sets=self.evaluation.sets())
         if op == "evaluation":
@@ -592,7 +603,8 @@ class Server(BaseHTTPRequestHandler):
                 "Content-Disposition", 'attachment; filename="drillbench-frame.zip"'
             )
         else:
-            text = "" if mime == "image/jpeg" else "; charset=utf-8"
+            plain = mime in ("image/jpeg", "application/octet-stream")
+            text = "" if plain else "; charset=utf-8"
             self.send_header("Content-Type", mime + text)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -642,8 +654,10 @@ class Server(BaseHTTPRequestHandler):
         ):
             return self.fail(404, "missing")
         try:
-            path = urlsplit(self.path).path
-            if path == "/" and self.path.startswith("/?lab=contact"):
+            path, query = urlsplit(self.path)[2:4]
+            if path == "/" and query.startswith(("page=", "lab=", "preset=")):
+                path = "/spine"  # where these addresses led before the first page
+            if path == "/spine" and query.startswith("lab=contact"):
                 path = "/classic"
             if path in STATIC:
                 file, mime = STATIC[path]

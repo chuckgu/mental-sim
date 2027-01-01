@@ -29,6 +29,7 @@
 !/assets/v9/
 !/assets/v10/
 !/assets/studio/
+!/assets/body/
 /assets/v3/*
 !/assets/v3/ur5e/
 /assets/v9/*
@@ -76,6 +77,7 @@
 !/tests/test_research*.py
 # The original experimental modules are local until reviewed one by one.
 /drillbench/**
+!/drillbench/benches.py
 !/drillbench/**/
 !/drillbench/studio/*.py
 !/drillbench/studio/rf_stencil.cpp

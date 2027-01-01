@@ -303,7 +303,7 @@ export async function editSetup(s) {
     };
   }
   for (const id of ["lag", "case", "shape", "policy"]) $(id).onchange = schedule;
-  bind("milling", () => location.assign("/?lab=milling"));
+  bind("milling", () => location.assign("/spine?lab=milling"));
   bind("saveRig", () => file("rig.json", read().rig));
   bind("loadRig", () => $("rigFile").click());
   $("rigFile").onchange = safe(async () => {

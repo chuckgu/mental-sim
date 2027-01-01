@@ -1,0 +1,237 @@
+/* The first page: the list on the workbench, the body on a screen. Colours are those of
+   research.css. */
+.home {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 620px;
+}
+.home main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: clamp(360px, 31vw, 480px) 1fr;
+}
+#benches {
+  background: var(--panel);
+  border-right: 1px solid var(--edge);
+  padding: clamp(28px, 5vh, 56px) clamp(24px, 2.6vw, 44px) 24px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+}
+#benches h1 {
+  font-size: clamp(26px, 2.15vw, 33px);
+  line-height: 1.25;
+  font-weight: var(--title-weight);
+}
+#benches .lead {
+  margin: 12px 0 clamp(24px, 4vh, 40px);
+  max-width: 34em;
+  font-size: 15px;
+}
+#benches article {
+  border-top: 1px solid var(--edge);
+  padding: 20px 0 22px;
+}
+#benches article > .row {
+  align-items: baseline;
+  gap: 10px;
+}
+#benches h2 {
+  font-size: 20px;
+  font-weight: 650;
+}
+#benches article > .row small {
+  color: var(--muted);
+  font-size: 13px;
+}
+#benches em {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--quiet);
+}
+#benches article > .row > em,
+#benches .go {
+  margin-left: auto;
+}
+#benches .go {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 35px;
+  padding: 0 11px 0 14px;
+  border-radius: var(--ctl-r);
+  background: var(--go);
+  color: var(--go-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+#benches ul {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 18px;
+}
+#benches h3 {
+  font-weight: 600;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+#benches li p {
+  font-size: 13.5px;
+  margin-top: 2px;
+}
+#benches .later :is(h2, h3) {
+  color: var(--muted);
+  font-weight: 550;
+}
+.round {
+  margin-top: 12px;
+  padding: 12px 14px 11px;
+  background: var(--sub);
+}
+.round p {
+  margin: 0 !important;
+  font-size: 12px !important;
+}
+.round ol {
+  list-style: none;
+  margin: 7px 0 9px;
+  padding: 0;
+}
+.round ol li {
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 1.85;
+}
+.round ol span {
+  color: var(--quiet);
+}
+.round ol b {
+  font-weight: 500;
+}
+.round ol strong {
+  font-weight: 600;
+}
+.round a {
+  font-size: 12.5px;
+}
+#benches footer {
+  margin-top: auto;
+  padding-top: 22px;
+  border: 0;
+  color: var(--quiet);
+  font-size: 12px;
+}
+
+#stage {
+  position: relative;
+  background: var(--stage);
+  overflow: hidden;
+  min-height: 0;
+}
+#stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.5s;
+  touch-action: pan-y;
+  cursor: grab;
+}
+#stage.ready canvas {
+  opacity: 1;
+}
+#leads {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+#leads circle {
+  fill: var(--muted);
+  stroke: none;
+}
+#leads .on {
+  stroke: var(--accent);
+}
+#leads .on circle {
+  fill: var(--accent);
+}
+#labels [data-region] {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--muted);
+  text-decoration: none;
+  display: grid;
+  white-space: nowrap;
+  text-shadow: var(--halo);
+  visibility: hidden;
+}
+#stage.ready [data-region] {
+  visibility: visible;
+}
+#labels b {
+  font-size: 15px;
+  font-weight: 600;
+}
+#labels span {
+  font-size: 12.5px;
+}
+#labels a.on b {
+  color: var(--text);
+}
+.credit,
+.hint {
+  position: absolute;
+  bottom: 14px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.credit {
+  right: 18px;
+}
+.hint {
+  left: 18px;
+}
+/* Without a body to show, the list stands alone. */
+.home main:has(#stage[hidden]) {
+  grid-template-columns: minmax(0, 560px);
+  justify-content: center;
+}
+.home main:has(#stage[hidden]) #benches {
+  border-inline: 1px solid var(--edge);
+}
+
+@media (max-width: 860px) {
+  .home {
+    height: auto;
+  }
+  .home main {
+    display: flex;
+    flex-direction: column;
+  }
+  #stage {
+    order: -1;
+    height: 62vh;
+    min-height: 420px;
+  }
+  #benches {
+    border-right: 0;
+    padding: 26px 20px;
+  }
+}

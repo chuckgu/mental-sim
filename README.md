@@ -1,10 +1,18 @@
-# DrillBench Studio
+# Mental Sim
 
-**A simulator and benchmark for robots that operate on the spine.** A policy sees through the endoscope, feels the forces of the arm and commands the burr, the suction tube and the water. Bone goes where the burr meets it. Powder and blood cloud the view. A referee that knows the hidden anatomy checks the outcome and every safety instruction.
+**A simulator and benchmark for surgical robots.** The first page shows a body. Press the place to operate and you enter its bench. There a robot meets synthetic patients with hidden differences, and a referee checks the outcome and every safety instruction.
 
 [한국어](README.ko.md) · [First run in the browser](docs/product/research/TOUR.md) · [Test your policy](#test-your-policy) · [What is simulated](#what-is-simulated) · [Model limits](docs/product/research/en/LIMITS.md)
 
-![Two policies open the same lamina. The page shows what each one saw, how deep it was and which instructions it broke](docs/product/research/images/evaluation.jpg)
+![The first page. Press the lit lumbar spine to enter its bench](docs/product/research/images/home.jpg)
+
+|Bench|Task|Now|
+|---|---|---|
+|Spine, DrillBench Studio|[Open the lamina](docs/product/research/en/LAMINOTOMY.md)|ready for your policy|
+||Remove the ligamentum flavum|in preparation|
+|Facial skin||planned|
+
+On the **spine bench** a policy sees through the endoscope, feels the forces of the arm and commands the burr, the suction tube and the water. Bone goes where the burr meets it. Powder and blood cloud the view.
 
 > **Research use only.** Forces, flow, bleeding and tissue response have no clinical calibration. The software plans no operation and drives no hardware.
 
@@ -19,9 +27,11 @@ cd mental-sim
 ./studio serve
 ```
 
-Open [Studio](http://127.0.0.1:8780/). It answers on this computer only. Everything is installed into `.studio-env` inside the folder.
+Open [the first page](http://127.0.0.1:8780/). It answers on this computer only. Everything is installed into `.studio-env` inside the folder.
 
-Start with [two policies that open the lamina of a breathing patient](http://127.0.0.1:8780/evaluation). The recordings come with the repository, so this needs no GPU. The picture above shows the same patient [without the breath](http://127.0.0.1:8780/evaluation?set=evaluation-2).
+Start with [two policies that open the lamina of a breathing patient](http://127.0.0.1:8780/evaluation). The recordings come with the repository, so this needs no GPU. The picture below shows the same patient [without the breath](http://127.0.0.1:8780/evaluation?set=evaluation-2).
+
+![Two policies open the same lamina. The page shows what each one saw, how deep it was and which instructions it broke](docs/product/research/images/evaluation.jpg)
 
 **No GPU?** Start [CPU practice](docs/product/research/en/DRY.md) with `./studio dry --case p01.4`.
 Cut a moving lamina, then lift the burr to inspect the opening. Practice assumes clear water and has no ranking.

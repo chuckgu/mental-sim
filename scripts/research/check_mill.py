@@ -217,7 +217,7 @@ def check(browser, port, folder=None, *, theme="light", axe=None, bleed=False):
         ]:
             known = stored(name)
             if open_valve:
-                p.goto(base + "?lab=milling&preset=" + name)
+                p.goto(base + "spine?lab=milling&preset=" + name)
                 check_waiting(name)
                 if theme == "dark":
                     p.click("#theme")
@@ -292,7 +292,7 @@ def check(browser, port, folder=None, *, theme="light", axe=None, bleed=False):
         print(f"Pressure gauge, blood, playback and both valve states passed ({theme})")
         return
 
-    p.goto(base + "?lab=milling")
+    p.goto(base + "spine?lab=milling")
     wait_run()
     assert get("#timeline").get_attribute("max") == "159"
     assert int(get("#gl").get_attribute("data-grains")) > 0
@@ -348,7 +348,7 @@ def check(browser, port, folder=None, *, theme="light", axe=None, bleed=False):
         p.evaluate("window.wetCounts = []")
         known = stored(name)
         if path == "sweep":
-            p.goto(base + "?lab=milling&preset=" + name)
+            p.goto(base + "spine?lab=milling&preset=" + name)
         else:
             get("#path").select_option(name)
         check_waiting(name)

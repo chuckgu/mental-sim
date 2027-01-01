@@ -31,6 +31,7 @@ import {
   select,
   safe,
   bind,
+  brand,
   bindChoices,
   confirmChoice,
   file,
@@ -85,7 +86,7 @@ const s = {
 function layout() {
   $("shell").innerHTML = `
  <header id="nav" class="row">
- <div class="brand row"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M1 5h10.5a9.4 9.4 0 1 0 17 0H31v26H1Z"/><circle cx="20" cy="9" r="6"/></svg><span>DrillBench <em>Studio</em></span></div>
+ ${brand("DrillBench <em>Studio</em>", "Mental Sim")}
  <nav class="row" aria-label="${L("메인 메뉴", "Main menu")}">${nav.map(([key, t]) => `<button aria-label="${t}" data-page="${key}"><span>${t}</span><span class="shortNav">${shortNav[key]}</span></button>`).join("")}</nav>
  <div class="headerRight row">
  <button id="status" class="ghost small" title="${L("실행 환경과 데이터 출처", "Runtime and sources")}"><i class="dot"></i><span id="device">Local</span></button>
