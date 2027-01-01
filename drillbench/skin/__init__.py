@@ -15,6 +15,7 @@ from .materials import HeatShock, Kinetics, Thermal
 from .patch import Layer, Patch, Vessel
 from .photons import Beam, Optical
 from .spray import Spray
+from .section import Section
 
 __all__ = [
     "Beam",
@@ -28,6 +29,7 @@ __all__ = [
     "Pulse",
     "Resolution",
     "Spray",
+    "Section",
     "Thermal",
     "Vessel",
 ]

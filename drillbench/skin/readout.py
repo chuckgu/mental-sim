@@ -5,6 +5,7 @@ import numpy as np
 
 from ..engine import wp
 from .region import combined, local_index
+from .wall import WallSamples
 
 wp.set_module_options({"enable_backward": False})
 
@@ -36,6 +37,7 @@ class Regions:
     fraction_below_freezing: np.ndarray
     fraction_at_boiling: np.ndarray
     sectors: Sectors | None = None
+    samples: WallSamples | None = None
 
     @property
     def outside_phase(self):
@@ -169,11 +171,19 @@ class Readout:
             self.wall_index = wp.array(patch.wall_index, dtype=int, device=run.device)
             self.wall_bin = wp.array(patch.wall_bin, dtype=int, device=run.device)
 
-    def sectors(self, run):
+    def sectors(self, run, omega):
         patch = run.patch
         if not patch.segments:
             return None
         total = patch.wall_counts.copy()
+        if omega is not None:
+            hits = np.bincount(
+                patch.wall_bin[omega >= 1.0], minlength=total.size
+            ).reshape(total.shape)
+            ratio = np.divide(
+                hits, total, out=np.full(total.shape, np.nan), where=total > 0
+            )
+            return Sectors(total, total * patch.xy**2 * patch.dz, ratio)
         above = wp.zeros(total.size, dtype=int, device=run.device)
         if self.wall_index.size:
             corner, span, _, history = run._region()
@@ -238,12 +248,27 @@ class Readout:
         )
         hi = peak.numpy().astype(float)
         n = counts.numpy()
+        omega = run.heat.wall.voxel_omega() if run.heat.wall is not None else None
+        if omega is not None:
+            # Geometric wall sites and voxel centres both follow their
+            # interpolated temperatures through mesh changes.
+            sl = self.slices["wall"][0]
+            owner = patch.wall_bin // 8
+            hi[sl, 3] = 0.0
+            np.maximum.at(hi[sl, 3], owner, omega)
+            n[sl, 1] = np.bincount(owner[omega >= 1.0], minlength=len(patch.segments))
+            n[sl, 2] = np.bincount(
+                owner,
+                weights=np.rint(-np.expm1(-omega) * (1 << 24)),
+                minlength=len(patch.segments),
+            )
         initial = run.heat.initial_c
         hi[:, 0:2] += initial
         hi[:, 2] = initial - hi[:, 2]
         hi[n[:, 0] == 0, :] = np.nan
         volume = n[:, 0] * patch.xy**2 * patch.dz
         fractions = n[:, 1:] / np.maximum(n[:, 0:1], 1)
+        fractions[n[:, 0] == 0, :] = np.nan
         fields = [
             volume,
             *hi.T,
@@ -255,7 +280,10 @@ class Readout:
         return {
             name: Regions(
                 *(f[idx].reshape(shape) for f in fields),
-                sectors=self.sectors(run) if name == "wall" else None,
+                sectors=self.sectors(run, omega) if name == "wall" else None,
+                samples=run.heat.wall.read()
+                if name == "wall" and run.heat.wall is not None
+                else None,
             )
             for name, (idx, shape) in self.slices.items()
         }
@@ -307,7 +335,31 @@ def _pixels(image, h, axis):
     return np.moveaxis(result, -1, axis)
 
 
+def _surface(heat):
+    """Cell centre, extrapolation to the skin face and its native mesh."""
+    grid = heat.surface_parent or heat
+    mesh = grid.mesh
+    delta = grid.t[: grid.nxy].numpy().reshape(mesh.shape[1:]).astype(float)
+    shift = 0.0
+    if grid.top is not None:
+        flux = grid.top.numpy().sum(axis=1, dtype=float)
+        loss = flux[:, 0] * delta.ravel() + flux[:, 1]
+        shift = (
+            -loss.reshape(delta.shape)
+            * (mesh.dz_mm[0] * 0.5e-3)
+            / ((mesh.pitch_mm * 1e-3) ** 2 * mesh.k[0])
+        )
+    return delta, shift, mesh
+
+
 def infrared(run, depth_um):
+    if depth_um is None:
+        centre, shift, mesh = _surface(run.heat)
+        coarse = centre + shift
+        return run.heat.initial_c + _pixels(
+            _pixels(coarse, mesh.pitch_mm, 1), mesh.pitch_mm, 0
+        )
+
     if not 0 < depth_um < float("inf"):
         raise ValueError("Expected a positive infrared penetration depth")
     patch = run.patch
@@ -339,4 +391,14 @@ def infrared(run, depth_um):
         record_tape=False,
     )
     columns = frame.numpy().reshape(ny, nx)
+    if run.heat.surface_parent is not None:
+        # Reconstruct the within-cell gradient for the exponential channel
+        # without writing into the coarsened state.
+        _, shift, mesh = _surface(run.heat)
+        m = round(mesh.pitch_mm / patch.xy)
+        count = min(n, round(mesh.dz_mm[0] / patch.dz))
+        projected = np.dot(w[:count] / w.sum(), 1 - 2 * patch.z[:count] / mesh.dz_mm[0])
+        columns = (
+            columns + np.repeat(np.repeat(shift, m, axis=0), m, axis=1) * projected
+        )
     return run.heat.initial_c + _pixels(_pixels(columns, patch.xy, 1), patch.xy, 0)

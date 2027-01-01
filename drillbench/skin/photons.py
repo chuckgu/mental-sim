@@ -22,7 +22,18 @@ from .region import local_index
 wp.set_module_options({"enable_backward": False})
 QUANTA = wp.constant(1 << 29)
 LIMIT = wp.constant(1 << 18)
-BINS = wp.constant(5)  # up, down, lateral, incomplete, primaries outside
+BINS = wp.constant(6)  # up, down, lateral, incomplete, outside, deep absorption
+
+
+@wp.func
+def _draw(state: wp.uint32):
+    # PCG RXS-M-XS, full-period 32-bit LCG transition. Warp's
+    # rand_init(state) is the permuted *output* of this transition.
+    # Feeding the output back as state creates short cycles. The signed
+    # literal is 2891336453 modulo 2**32.
+    word = wp.rand_init(int(state))
+    state = state * wp.uint32(747796405) + wp.uint32(-1403630843)
+    return state, float(word >> wp.uint32(8)) * (1.0 / 16777216.0)
 
 
 @dataclass(frozen=True)
@@ -178,6 +189,8 @@ def _follow(
     coeff: wp.array(dtype=wp.vec4),
     scale: float,
     width: wp.vec3,
+    optical_depth: float,
+    substrate: int,
     shape: wp.vec3i,
     lateral: int,
     half_space: int,
@@ -207,7 +220,8 @@ def _follow(
     cached: int,
     zones: wp.vec3,
     decay: wp.vec2,
-    radius2: float,
+    radius: float,
+    depth_slope: float,
     stage: int,
     packets: wp.array(dtype=_Packet),
     survivors: wp.array(dtype=_Packet),
@@ -219,11 +233,15 @@ def _follow(
 ):
     i = wp.tid()
     state = wp.rand_init(seed, i)
-    r = wp.sqrt(wp.randf(state))
-    phi = 6.283185307179586 * wp.randf(state)
+    state, r0 = _draw(state)
+    state, phi0 = _draw(state)
+    r = wp.sqrt(r0)
+    phi = 6.283185307179586 * phi0
     uv = center + r * (wp.cos(phi) * axis1 + wp.sin(phi) * axis2)
     if flood != 0:
-        uv = wp.vec2(wp.randf(state) * width[0], wp.randf(state) * width[1])
+        state, fx = _draw(state)
+        state, fy = _draw(state)
+        uv = wp.vec2(fx * width[0], fy * width[1])
     p = wp.vec3(uv[0], uv[1], 0.0)
     u = direction
     weight = int(QUANTA)
@@ -262,10 +280,13 @@ def _follow(
     n = int(0)
     while n < steps:
         n += 1
-        if radius2 > 0.0 and weight >= 2:
+        if radius > 0.0 and weight >= 2:
             dx = p[0] - center[0]
             dy = p[1] - center[1]
-            if dx * dx + dy * dy > radius2:
+            # Avoid multiplying deep walks which never return to the
+            # superficial layers. A packet can split later on its ascent.
+            limit = radius + depth_slope * p[2]
+            if dx * dx + dy * dy > limit * limit:
                 more = _Packet()
                 more.p = p
                 more.u = u
@@ -275,7 +296,8 @@ def _follow(
                 saved = wp.atomic_add(number, 0, 1)
                 survivors[saved] = more
                 return
-        path = -wp.log(1.0 - wp.randf(state)) * scale
+        state, draw_path = _draw(state)
+        path = -wp.log(1.0 - draw_path) * scale
         if scale == 0.0:
             path = 1.0e15
         low = p[2] > zones[0] or (p[2] == zones[0] and u[2] > 0.0)
@@ -297,8 +319,8 @@ def _follow(
         if z < 0.0:
             path = -p[2] / u[2]
             hit = 0
-        elif half_space == 0 and z >= width[2]:
-            path = (width[2] - p[2]) / u[2]
+        elif half_space == 0 and z >= optical_depth:
+            path = (optical_depth - p[2]) / u[2]
             hit = 1
         p = p + u * path
         if lateral != 0 and (
@@ -309,17 +331,21 @@ def _follow(
                 break
             p, u = _fold(p, u, width)
         if hit >= 0:
-            if wp.randf(state) >= _reflect(wp.abs(u[2]), eta[hit]):
+            state, draw_boundary = _draw(state)
+            if draw_boundary >= _reflect(wp.abs(u[2]), eta[hit]):
                 outcome = hit
                 break
-            p = wp.vec3(p[0], p[1], float(hit) * width[2])
+            p = wp.vec3(p[0], p[1], float(hit) * optical_depth)
             u = wp.vec3(u[0], u[1], -u[2])
             continue
         j = int(0)
         x = int(0)
         y = int(0)
         iz = int(0)
-        if half_space == 0:
+        # Only the optically homogeneous, isothermal continuation
+        # needs no array of voxels and no thermal source index.
+        deep = substrate >= 0 and p[2] >= width[2]
+        if half_space == 0 and not deep:
             j = wp.clamp(int(p[2] * float(shape[2]) / width[2]), 0, shape[2] - 1)
             iz = j
             if lateral != 0:
@@ -327,14 +353,17 @@ def _follow(
                 y = wp.min(int(p[1] * float(shape[1]) / width[1]), shape[1] - 1)
                 j = (j * shape[1] + y) * shape[0] + x
         tissue = int(65535)
-        if cached != 0:
+        if deep:
+            tissue = substrate
+        elif cached != 0:
             tissue = int(
                 tiny[((iz * (shape[1] >> 3) + (y >> 3)) * (shape[0] >> 3)) + (x >> 3)]
             )
         if tissue == 65535:
             tissue = int(labels[j])
         m = coeff[tissue]
-        draw = wp.randf(state) * wp.where(low, zones[2], zones[1])
+        state, xi = _draw(state)
+        draw = xi * wp.where(low, zones[2], zones[1])
         if draw >= m[1]:
             continue
         loss = int(0)
@@ -343,7 +372,9 @@ def _follow(
         elif draw < m[0]:
             loss = weight
         if loss > 0:
-            if half_space == 0 and flood != 2:
+            if deep and flood != 2:
+                wp.atomic_add(escaped, (i % batches) * BINS + 5, wp.int64(loss))
+            elif half_space == 0 and flood != 2:
                 if heat[0] > 0:
                     j = (parent_z[iz] * heat[1] + y / heat[2]) * heat[0] + x / heat[2]
                 wp.atomic_add(deposit, j, wp.int64(loss))
@@ -364,8 +395,8 @@ def _follow(
             weight -= loss
             if weight == 0:
                 break
-        rand_a = wp.randf(state)
-        rand_b = wp.randf(state)
+        state, rand_a = _draw(state)
+        state, rand_b = _draw(state)
         u = _rotate(u, m[2], rand_a, rand_b)
     # Return long active paths in adjacent lanes on the next launch.
     # Never re-seed, rescore or duplicate their incident weights.
@@ -409,6 +440,12 @@ class Light:
     outside_rays: np.ndarray
     resolved: object | None = None
     incident_map_j: np.ndarray | None = None
+    deep_quanta: int = 0
+
+    @property
+    def deep_absorbed_j(self):
+        """Absorption beyond the thermal domain. Probe-only shots pool all absorption."""
+        return self.deep_quanta * self.quantum_j
 
     @property
     def outside_j(self):
@@ -434,8 +471,11 @@ class Light:
 
     @property
     def absorbed_j(self):
+        """Absorption passed to the heat solver, excluding the optical extension."""
         inside = self.rays - int(self.outside_rays.sum())
-        return (inside * QUANTA - int(self.exits.sum())) * self.quantum_j
+        return (
+            inside * QUANTA - int(self.exits.sum()) - self.deep_quanta
+        ) * self.quantum_j
 
     @property
     def dose_j(self):
@@ -456,6 +496,9 @@ class Light:
         result["total_reflection"] = result["specular"] + result["diffuse"]
         emitted = int(self.exits.sum())
         absorbed = int(self.quanta.numpy().sum(dtype=np.int64))
+        if self.deep_quanta:
+            result["deep_absorbed"] = self.deep_absorbed_j / self.incident_j
+            absorbed += self.deep_quanta
         if absorbed + emitted != (self.rays - int(self.outside_rays.sum())) * QUANTA:
             raise ArithmeticError("Photon ledger is incomplete")
         result["absorbed"] = absorbed * self.quantum_j / self.incident_j
@@ -505,6 +548,7 @@ class Transport:
         aggregate_xy=1,
         counts_z=None,
         regions=None,
+        extension=None,
     ):
         v = np.asarray(labels)
         h = np.broadcast_to(np.asarray(pitch_mm, float), (3,))
@@ -526,6 +570,19 @@ class Transport:
             raise ValueError("Invalid optical grid")
         if half_space and optical[int(v.item())].absorption_cm == 0:
             raise ValueError("The half-space benchmark needs absorption")
+        self.optical_depth_mm = float(self.width[2])
+        self.substrate = -1
+        if extension is not None:
+            depth, tag = extension
+            if (
+                half_space
+                or not self.optical_depth_mm <= depth < math.inf
+                or not isinstance(tag, (int, np.integer))
+                or not 0 <= tag < len(optical)
+            ):
+                raise ValueError("Expected a deeper optical bottom and a valid label")
+            self.optical_depth_mm = float(depth)
+            self.substrate = int(tag)
         self.shape = v.shape
         nz, ny, nx = self.shape
         self.bins = (0, 0)
@@ -569,6 +626,7 @@ class Transport:
             device=device,
         )
         self._compact = wp.get_device(device).is_cuda
+        self._depth_slope = 0.5 if extension is not None else 0.0
         self.nest = None
         self.index = index
         self.plane = plane
@@ -604,6 +662,7 @@ class Transport:
             )
         c = np.asarray(c, np.float32)
         self.coeff = wp.array(c, dtype=wp.vec4, device=self.device)
+        self._deep_rate = c[self.substrate, 1] if self.substrate >= 0 else 0.0
         # Observation pairs can share one collision process. Bound all
         # thermal states of each material without changing its actual rates.
         self._ceiling = self.coeff
@@ -692,10 +751,12 @@ class Transport:
             # proposed collisions for a normally incident straight ray.
             if nz > 1 and self.scale > 0:
                 rates = np.maximum(extinction.numpy(), 1e-5)
+                rates[-1] = max(rates[-1], self._deep_rate)
                 up = np.maximum.accumulate(rates)[:-1]
                 down = np.maximum.accumulate(rates[::-1])[-2::-1]
                 z = np.arange(1, nz)
-                ix = int(np.argmin(up * z + down * (nz - z)))
+                optical_nz = nz * self.optical_depth_mm / self.width[2]
+                ix = int(np.argmin(up * z + down * (optical_nz - z)))
                 if up[ix] != down[ix]:
                     zones = wp.vec3(self.width[2] * (ix + 1) / nz, up[ix], down[ix])
         decay = wp.vec2(1.0 / zones[1], 1.0 / zones[2])
@@ -721,6 +782,8 @@ class Transport:
             self.coeff,
             self.scale,
             wp.vec3(*self.width),
+            self.optical_depth_mm,
+            self.substrate,
             wp.vec3i(*self.shape[::-1]),
             0 if self.plane else (2 if sides == "mirror" else 1),
             int(self.half_space),
@@ -754,11 +817,13 @@ class Transport:
         empty = wp.empty(0, dtype=_Packet, device=self.device)
         compact = self._compact
         chunk = 8 if flood else 16
-        for stage, radius in enumerate((*branches, 0.0)):
-            if alive >= 2**31 or alive > max(8 * rays, 1 << 20):
-                raise ArithmeticError(
-                    "Too many packets. Increase the spacing between split radii."
-                )
+        # A split is optional variance reduction. Bound live storage by
+        # one primary queue. If doubling would exceed that budget, resume
+        # the *entire* queue unchanged, retaining weights, RNG and indices.
+        # The decision uses a count, never nondeterministic GPU queue order.
+        resume = False
+        stage = 0
+        for radius in (*branches, 0.0):
             pop.append(alive)
             survivors = wp.empty(
                 alive if radius > 0 else 0, dtype=_Packet, device=self.device
@@ -790,12 +855,13 @@ class Transport:
                         int(cached),
                         zones,
                         decay,
-                        radius**2,
+                        radius,
+                        self._depth_slope,
                         stage,
                         packets,
                         survivors,
                         number,
-                        int(depth > 0),
+                        int(resume or depth > 0),
                         steps,
                         carry,
                         left,
@@ -810,11 +876,16 @@ class Transport:
                 packets = carry
             if not radius:
                 break
-            alive = number.numpy()[0].item() * 2
+            alive = number.numpy()[0].item()
             if not alive:
                 break
+            resume = 2 * alive > rays
+            if not resume:
+                alive *= 2
+                stage += 1
             packets = survivors
         self.population = pop
+        self.split_count = stage
         tally = exits.numpy().reshape(batches, BINS)
         missed = tally[:, 4].copy()
         on_patch = rays - int(missed.sum())
@@ -853,6 +924,7 @@ class Transport:
             missed,
             resolved if self.nest and not surface_only else None,
             incident,
+            int(tally[:, 5].sum()),
         )
 
 

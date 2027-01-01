@@ -248,8 +248,8 @@ class SurfaceTests(TestCase):
         r.fire(Beam(0.32, 6.0), 1.5)
         r.wait(0.016)
         clock, shots, before = r.time_s, r.shots, r.balance()
-        a = r.picture((630, 460, 550), rays=4096)
-        b = r.picture((460, 550, 630), rays=4096)
+        a = r.picture((630, 460, 550), rays=4096, seed=1931)
+        b = r.picture((460, 550, 630), rays=4096, seed=1931)
         self.assertEqual(a.wavelengths_nm, (460, 550, 630))
         np.testing.assert_array_equal(a.diffuse, b.diffuse)
         self.assertLessEqual(max(a.pixel_mm), 0.05)
@@ -314,10 +314,10 @@ class SurfaceTests(TestCase):
         # After a real exposure, the optical palette permits altered
         # material even when none of the voxels reached the first level.
         sim = simulator()
-        a = sim.picture((460, 595))
+        a = sim.picture((460, 595), seed=1931)
         sim.fire(Beam(0.3, 1e-6), 0.45)
         sim.wait(0.01)
-        b = sim.picture((460, 595))
+        b = sim.picture((460, 595), seed=1931)
         np.testing.assert_array_equal(a.diffuse, b.diffuse)
         self.assertEqual(a.energy, b.energy)
 
@@ -333,14 +333,14 @@ class SurfaceTests(TestCase):
             ),
         )
         sim = Laser(q, device="cpu", rays=4096)
-        before = sim.picture((595,)).diffuse.copy()
+        before = sim.picture((595,), seed=1931).diffuse.copy()
         sim.fire(Beam(0.20, 8.0), 0.45)
-        np.testing.assert_array_equal(sim.picture((595,)).diffuse, before)
+        np.testing.assert_array_equal(sim.picture((595,), seed=1931).diffuse, before)
         # The ms law accrues too little damage during the first 450 us.
         # Check again with the same source after diffusion through skin.
         sim.wait(0.010)
         self.assertGreater(sim.damage()["epidermis"].max_omega.item(), 1.0)
-        np.testing.assert_array_equal(sim.picture((595,)).diffuse, before)
+        np.testing.assert_array_equal(sim.picture((595,), seed=1931).diffuse, before)
 
     def test_sensor_pixels_collect_watts_before_colour_conversion(self):
         q = np.arange(24).reshape(2, 3, 4) / 24
@@ -369,12 +369,12 @@ class SurfaceTests(TestCase):
             layers=(Layer("epidermis", 0.06), Layer("fat", 0.1)),
         )
         sim = Laser(q, device="cpu", rays=8192)
-        zero = sim.picture((595,)).diffuse
+        zero = sim.picture((595,), seed=1931).diffuse
         sim.fire(Beam(0.2, 35.0), 0.45)
         turned = sim.damage()
         self.assertTrue(turned["epidermis"].outside_phase.item())
         self.assertGreater(turned["epidermis"].fraction_at_boiling.item(), 0.0)
         self.assertEqual(turned["fat"].max_omega.item(), 0.0)
-        self.assertFalse(np.array_equal(sim.picture((595,)).diffuse, zero))
+        self.assertFalse(np.array_equal(sim.picture((595,), seed=1931).diffuse, zero))
         sim.reset()
-        np.testing.assert_array_equal(sim.picture((595,)).diffuse, zero)
+        np.testing.assert_array_equal(sim.picture((595,), seed=1931).diffuse, zero)

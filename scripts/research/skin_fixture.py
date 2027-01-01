@@ -62,7 +62,7 @@ def tree():
 
 def field(x, y):
     spot = (x - 2.0) ** 2 + (y + 2.0) ** 2 < 0.5**2
-    return 0.035 + 0.03 * (x > 1.0) + 0.07 * spot
+    return np.where(spot, 0.172, np.where(x > 1.0, 0.04, 0.02))
 
 
 def thickness(x, y):

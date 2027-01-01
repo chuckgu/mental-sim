@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 import math
+from itertools import count
+from secrets import randbelow
 
 import numpy as np
 from ..engine import wp
@@ -10,8 +12,15 @@ from .materials import SKIN, WALL
 from .photons import Light, Optical, entry, packet_counts
 from .refinement import Nest
 from .region import local_index
+from .wall import Wall
+from .section import Recorder, Section
 
 wp.set_module_options({"enable_backward": False})
+
+
+# Reserve one disjoint seed range per unseeded frame. Never use the
+# treatment RNG or a simulation clock, even when probing a frozen state.
+_CAMERA = count(randbelow(1 << 31), 32)
 
 
 def _counts(dz, limits):
@@ -150,6 +159,7 @@ class Pulse:
     stop_s: float
     wavelength_nm: int
     light: Light
+    section: Section | None = None
 
 
 class Laser:
@@ -185,7 +195,7 @@ class Laser:
         self.air = air
         self.shots = 0
         self.split = split
-        self._pool = None
+        self._pools = []
         self._age = 0.0
         self._emitted_at = -math.inf
         self._coarse = None
@@ -227,7 +237,7 @@ class Laser:
         if resolution is not None and resolution.cooldown_s < math.inf:
             self._coarse_at = resolution.cooldown_s
             k = _factor(mesh.shape, mesh.pitch_mm, 0.10)
-            groups = _counts(mesh.dz_mm, [(math.inf, 0.05)])
+            groups = _counts(mesh.dz_mm, [(0.060, 0.020), (math.inf, 0.05)])
             self._coarse = Cooldown(self.heat, k, groups)
         self.nest = None
         self._hold = 0.0
@@ -239,18 +249,26 @@ class Laser:
             if self.nest:
                 self._hold = min(resolution.vessel_hold_s, self._coarse_at)
                 self.grid.nest = self.nest.window
+        if patch.segments:
+            self.heat.wall = Wall(self)
+            if self._coarse:
+                self._coarse.heat.wall = self.heat.wall
         self._scores = None
 
     def reset(self):
         """New independent exposure on this geometry, with unchanged inputs."""
+        self.heat.recorder = None
         self.heat.reset()
+        if self.heat.wall is not None:
+            self.heat.wall.reset()
         if self.nest:
             self.nest.fine.reset()
         if self._coarse:
+            self._coarse.heat.recorder = None
             self._coarse.heat.reset()
         self.grid.labels = self._native
         self.shots = 0
-        self._pool = None
+        self._pools = []
         self._age = 0.0
         self._emitted_at = -math.inf
         self._dirty = False
@@ -307,6 +325,8 @@ class Laser:
                 device=self.device,
                 record_tape=False,
             )
+            if self.heat.wall is not None:
+                self.heat.wall.colour(levels, len(self.patch.tags), self._updated)
             grid.labels = self._updated
             self._last_time = self.time_s
         return grid
@@ -314,18 +334,41 @@ class Laser:
     def balance(self):
         return (self._coarse or self.heat).balance()
 
-    def _intervals(self, seconds):
-        """Split exactly at the end of an active pool."""
-        if self._pool is not None:
-            until, coverage, bath = self._pool
-            d = min(max(until - self.time_s, 0.0), seconds)
-            if d > 1e-13:
-                yield d, dict(coverage=coverage, bath=bath, channel=2)
-            seconds -= d
-            if self.time_s >= until - 1e-12:
-                self._pool = None
-        if seconds > 1e-13:
-            yield seconds, dict(bath=self.air)
+    def _remaining(self, fresh=None):
+        """Keep older films only outside the growing new spray footprint.
+
+        The fractional part of a rim pixel is covered first. This is exact
+        for nested disks and approximates subpixel intersections of two rims.
+        Newest first keeps total coverage bounded by one.
+        """
+        now = self.time_s
+        for until, f, bath in self._pools:
+            if until > now + 1e-12:
+                if fresh is None:
+                    yield until, f, bath
+                else:
+                    left = np.maximum(f - fresh, 0.0)
+                    fresh = np.maximum(fresh - f, 0.0)
+                    if left.any():
+                        yield until, left, bath
+
+    def _intervals(self, seconds, *, active=None):
+        """Split exactly at each expiry; time advances in the caller."""
+        while seconds > 1e-13:
+            f, bath = active if active is not None else (None, self.air)
+            films = list(self._remaining(f))
+            span = min([seconds] + [t - self.time_s for t, _, _ in films])
+            yield (
+                span,
+                dict(
+                    bath=bath,
+                    coverage=f,
+                    channel=1 if active else 0,
+                    pools=tuple((g, p, 2) for _, g, p in films),
+                ),
+            )
+            seconds -= span
+        self._pools = list(self._remaining())
 
     def wait(self, seconds):
         if not 0 <= seconds < math.inf:
@@ -351,20 +394,20 @@ class Laser:
         self.wait(spray.start_ms * 0.001)
         ms = spray.duration_ms
         if ms:
-            # A new spray replaces the previous pool. Integrate footprint
-            # growth in time, including partial cells at the circular rim.
-            self._pool = None
             steps = 1 if spray.diameter_mm else min(30, math.ceil(ms / 2.0))
             for j in range(steps):
                 f = spray.coverage(self.heat.mesh, beam, (j + 0.5) * ms / steps)
                 self._age = 0.0
-                self._cool(0.001 * ms / steps, bath=spray.spray, coverage=f, channel=1)
+                for span, boundary in self._intervals(
+                    0.001 * ms / steps, active=(f, spray.spray)
+                ):
+                    self._cool(span, **boundary)
             self._age = 0.0
-            if spray.pool_ms > 0:
-                self._pool = (
-                    self.time_s + 0.001 * spray.pool_ms,
-                    spray.coverage(self.heat.mesh, beam),
-                    spray.pool,
+            f = spray.coverage(self.heat.mesh, beam)
+            self._pools = list(self._remaining(f))
+            if spray.pool_ms > 0 and f.any():
+                self._pools.insert(
+                    0, (self.time_s + 0.001 * spray.pool_ms, f, spray.pool)
                 )
         self.wait(0.001 * spray.delay_ms)
 
@@ -379,7 +422,15 @@ class Laser:
         return tuple(r + x for x in steps if r + x < far)
 
     def fire(
-        self, beam, pulse_ms, spray=None, *, wavelength_nm=None, rays=None, seed=None
+        self,
+        beam,
+        pulse_ms,
+        spray=None,
+        *,
+        wavelength_nm=None,
+        rays=None,
+        seed=None,
+        section=None,
     ):
         if not 0 < pulse_ms < math.inf:
             raise ValueError("Expected pulse duration in ms")
@@ -391,6 +442,7 @@ class Laser:
         rays, _, seed = packet_counts(rays, 32, seed)
         if nm != self._last_palette[0]:
             _palette(self.patch.tags, nm, 1)
+        movie = Section(self, section, pulse_ms) if section is not None else None
         if spray is not None:
             self._spray(spray, beam)
         self._resolve()
@@ -398,7 +450,13 @@ class Laser:
         light = self._optics(nm).shoot(
             beam, rays=rays, seed=seed, branches=self._radii(beam, nm), sides=self.sides
         )
-        seconds = 0.001 * pulse_ms
+        if movie is not None:
+            (self.heat.recorder or Recorder(self)).begin(self, movie)
+        self._illuminate(light, 0.001 * pulse_ms)
+        return Pulse(start, self.time_s, nm, light, movie)
+
+    def _illuminate(self, light, seconds):
+        """Deposit a single frozen light field across boundary changes."""
         for d, boundary in self._intervals(seconds):
             self.heat.advance(
                 d,
@@ -412,13 +470,13 @@ class Laser:
         self.shots += 1
         self._age = 0.0
         self._emitted_at = self.time_s
-        return Pulse(start, self.time_s, nm, light)
 
-    def surface_c(self, depth_um=15.0):
+    def surface_c(self, depth_um=None):
         """Ideal thermal observation in °C. Pixels span 0.1 mm in [y, x].
 
-        depth_um is the assumed exponential 1/e length, not a hard cutoff.
-        The array excludes instrument noise, thermal lag and surface films.
+        By default extrapolate to the face through the half-cell resistance.
+        A positive depth_um selects an exponentially weighted IR channel
+        instead. Neither observation adds camera noise or thermal lag.
         """
         from .readout import infrared
 
@@ -432,10 +490,12 @@ class Laser:
         return self._scores.read(self)
 
     def picture(
-        self, wavelengths_nm=(460, 550, 630), *, rays=None, seed=1931, paired=True
+        self, wavelengths_nm=(460, 550, 630), *, rays=None, seed=None, paired=True
     ):
         from .reflectance import picture
 
+        if seed is None:
+            seed = next(_CAMERA) % (1 << 31)
         return picture(
             self,
             wavelengths_nm,

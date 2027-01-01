@@ -162,8 +162,7 @@ def _step(
     offset: float,
     material: wp.array(dtype=wp.vec4),
     temp: wp.array(dtype=float),
-    top: wp.array(dtype=wp.vec4),
-    boundary: int,
+    top: wp.array2d(dtype=wp.vec2),
     emission: wp.array(dtype=wp.int64),
     rate: float,
     kinetic: Rates,
@@ -198,13 +197,14 @@ def _step(
     if i >= plane:
         watts += back[2] * (temp[i - plane] - center)
     else:
-        b = top[i]
-        sink = b[0] * center + b[1]
-        other = b[2] * center + b[3]
-        watts -= sink + other
+        # Air, active spray and old pools can share one surface cell.
+        # Keep their energy ledgers separate even on a fractional rim.
         q = transfer[i]
-        q[0] += dt * sink
-        q[boundary] += dt * other
+        for channel in range(3):
+            b = top[i, channel]
+            sink = b[0] * center + b[1]
+            watts -= sink
+            q[channel] += dt * sink
         transfer[i] = q
     if i + 1 < total:
         watts += m[0] * (temp[i + 1] - center)
@@ -274,8 +274,12 @@ class Heat:
         self.dark = wp.zeros(1, dtype=wp.int64, device=device)
         self.elapsed_s = 0.0
         self.steps = 0
+        self.top = None
+        self.surface_parent = None
         self.origin_j = 0.0
         self.absorbed_j = 0.0
+        self.wall = None
+        self.recorder = None
         self._bath_cache = {}
         self.empty = Junction()
 
@@ -286,6 +290,8 @@ class Heat:
         self.transfer.zero_()
         self.elapsed_s = 0.0
         self.steps = 0
+        self.top = None
+        self.surface_parent = None
         self.origin_j = 0.0
         self.absorbed_j = 0.0
 
@@ -303,29 +309,31 @@ class Heat:
         self.history.assign(h)
         self.origin_j = float(np.sum(t * self.cap, dtype=np.float64))
 
-    def boundary(self, bath, coverage=None, background=AIR):
-        if coverage is None and bath in self._bath_cache:
+    def boundary(self, bath, coverage=None, background=AIR, *, channel=0, pools=()):
+        """Aggregate the parallel heat fluxes of disjoint surface materials."""
+        if coverage is None and not pools and bath in self._bath_cache:
             return self._bath_cache[bath]
         z = self.mesh.dz_mm[0] * 1e-3
         area = (self.mesh.pitch_mm * 1e-3) ** 2
+        data = np.zeros((self.nxy, 3, 2), np.float32)
+        uncovered = np.ones(self.mesh.shape[1:])
 
-        def film(b):
-            return area / (z / (2 * self.mesh.k[0]) + (1.0 / b.h if b.h else np.inf))
+        def add(fraction, medium, slot):
+            if not medium.h:
+                return
+            c = (fraction * area / (z / (2 * self.mesh.k[0]) + 1.0 / medium.h)).ravel()
+            data[:, slot, 0] += c
+            data[:, slot, 1] += c * (self.initial_c - medium.bath_c)
 
-        b = np.zeros((self.nxy, 4), np.float32)
-        if coverage is None:
-            b[:, 0] = film(bath).ravel()
-            b[:, 1] = b[:, 0] * (self.initial_c - bath.bath_c)
-        else:
-            f = np.broadcast_to(coverage, self.mesh.shape[1:])
-            if not np.all((f >= 0) & (f <= 1)):
-                raise ValueError("Film area fraction must be between zero and one")
-            b[:, 0] = ((1 - f) * film(background)).ravel()
-            b[:, 1] = b[:, 0] * (self.initial_c - background.bath_c)
-            b[:, 2] = (f * film(bath)).ravel()
-            b[:, 3] = b[:, 2] * (self.initial_c - bath.bath_c)
-        values = wp.array(b, dtype=wp.vec4, device=self.device)
-        if coverage is None:
+        films = pools if coverage is None else (*pools, (coverage, bath, channel))
+        for f, medium, slot in films:
+            if not np.all((np.asarray(f) >= 0) & (f <= uncovered + 1e-10)):
+                raise ValueError("Surface fractions must partition each cell")
+            add(f, medium, slot)
+            uncovered -= f
+        add(np.maximum(0.0, uncovered), background if coverage is not None else bath, 0)
+        values = wp.array(data, dtype=wp.vec2, device=self.device)
+        if not films:
             self._bath_cache[bath] = values
         return values
 
@@ -336,6 +344,7 @@ class Heat:
         bath=AIR,
         coverage=None,
         channel=0,
+        pools=(),
         light=None,
         parts=1,
         integrate=True,
@@ -358,7 +367,9 @@ class Heat:
         bound = self.dt if nest is None else nest.dt
         count = max(math.ceil(seconds / bound), parts)
         dt = seconds / count
-        top = self.boundary(bath, coverage, background)
+        top = self.boundary(bath, coverage, background, channel=channel, pools=pools)
+        self.top = top
+        self.surface_parent = None
         emission = self.dark
         rate = 0.0
         if light is not None:
@@ -368,7 +379,7 @@ class Heat:
             rate = light.quantum_j * fraction / seconds
             self.absorbed_j += fraction * light.absorbed_j
         args = [self.mesh.shape[2], self.nxy, self.size, dt, self.initial_c]
-        src = [top, channel, emission, rate, self.kinetic, int(integrate)]
+        src = [top, emission, rate, self.kinetic, int(integrate)]
         material, edges = self.material, self.empty
         if nest:
             material, edges = nest.exterior
@@ -405,7 +416,6 @@ class Heat:
                         nest.interior[0],
                         fine.t,
                         nest.top,
-                        0,
                         extra,
                         rate,
                         self.kinetic,
@@ -421,6 +431,10 @@ class Heat:
                 )
                 fine.t, fine.next = fine.next, fine.t
             self.t, self.next = self.next, self.t
+            if self.wall is not None and integrate:
+                self.wall.advance(fine if nest else self, dt)
+            if self.recorder is not None:
+                self.recorder.step(self, nest, dt)
         if nest:
             nest.restrict()
         self.elapsed_s += seconds
@@ -542,7 +556,9 @@ class Cooldown:
             device=heat.device,
         )
 
-    def advance(self, seconds, *, bath=AIR, coverage=None, channel=0, background=AIR):
+    def advance(
+        self, seconds, *, bath=AIR, coverage=None, channel=0, background=AIR, pools=()
+    ):
         m = self.factor
         coarse = self.heat
         fine = self.fine
@@ -563,18 +579,21 @@ class Cooldown:
             device=fine.device,
             record_tape=False,
         )
-        if coverage is not None:
-            coverage = (
-                np.broadcast_to(coverage, fine.mesh.shape[1:])
+
+        def pool_area(f):
+            return (
+                np.broadcast_to(f, fine.mesh.shape[1:])
                 .reshape(ny, m, nx, m)
                 .mean((1, 3))
             )
+
         coarse.advance(
             seconds,
             bath=bath,
-            coverage=coverage,
+            coverage=pool_area(coverage) if coverage is not None else None,
             channel=channel,
             background=background,
+            pools=tuple((pool_area(f), b, c) for f, b, c in pools),
         )
         wp.launch(
             _prolong,
@@ -592,6 +611,7 @@ class Cooldown:
             device=fine.device,
             record_tape=False,
         )
+        fine.surface_parent = coarse
         fine.elapsed_s += seconds
 
     def balance(self):
