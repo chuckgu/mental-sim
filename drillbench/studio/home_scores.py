@@ -14,14 +14,20 @@ def latest(published, folder):
     Results can arrive before a replay set exists. A seal on its own must
     neither reveal a result nor displace the last opened round.
     """
-    sets = {p: kind for kind, p in published.items() if p and "exam" in kind}
+    # A task's evaluation path may itself hold the official round. The file
+    # changes from notice to results in place, without a new set name.
+    sets = {p: kind for kind, p in published.items() if p}
     paths = {*sets, *folder.glob("*round*.json"), *folder.glob("*exam*.json")}
     found, order = {}, {}
     for path in paths:
         if not path.is_file():
             continue
         table = load(path)
-        if not table.get("key") or not table.get("standings"):
+        if (
+            not isinstance(table, dict)
+            or not table.get("key")
+            or not table.get("standings")
+        ):
             continue
         task, edition = table["task"].split("/")
         # Use the round number to break ties between draws on the same date.

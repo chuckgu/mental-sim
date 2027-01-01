@@ -135,6 +135,22 @@ class List(unittest.TestCase):
                 latest(published, folder)["l4-flavectomy"]["set"], "flavectomy-exam-2"
             )
 
+    def test_the_same_registered_file_can_change_from_notice_to_ranked_results(self):
+        with TemporaryDirectory() as name:
+            folder = Path(name)
+            path = folder / "flavectomy-2.json"
+            published = {"flavectomy-2": path}
+            notice = dict(
+                task="l4-flavectomy/2", patients=48, seal="test", drawn="2027-01-01"
+            )
+            path.write_text(json.dumps(notice))
+            self.assertEqual(latest(published, folder), {})
+            scores = [dict(agent="touch", rank=1, harm=1, score=0.5)]
+            path.write_text(json.dumps(dict(notice, key="test", standings=scores)))
+            result = latest(published, folder)["l4-flavectomy"]
+            self.assertEqual(result["set"], "flavectomy-2")
+            self.assertEqual(result["standings"], scores)
+
 
 class Figure(unittest.TestCase):
     def test_it_is_one_closed_skin_around_a_whole_skeleton(self):
