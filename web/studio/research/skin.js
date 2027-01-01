@@ -41,6 +41,7 @@ export async function read(url) {
 }
 
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const milliseconds = (s) => Math.round(s * 1e9) / 1e6;
 const Z = 3;
 const last = (times, t) => {
   let i = 0,
@@ -64,7 +65,9 @@ function pulses(head) {
   if (rows.length !== head.shots.length) throw new Error("Shot count differs from the trace");
   return head.shots.map((record, n) => {
     const { shot, at_mm, wet, cooled } = rows[n];
-    // A requested second spray does not mean the canister delivered it.
+    // The skin clock gives delivery, including an empty canister (null).
+    // Earlier recordings reported it only in the trace, relative to light-off.
+    const again = record.again_s;
     const after = (record.cooled ?? cooled) ? (record.after_ms ?? shot.after_ms) : 0;
     return {
       ...shot,
@@ -72,8 +75,8 @@ function pulses(head) {
       n,
       at: at_mm,
       wet,
-      after_ms: after || 0,
-      after_start_ms: record.after_start_ms ?? 150,
+      after_ms: again ? milliseconds(again[1] - again[0]) : again === null ? 0 : after || 0,
+      after_start_ms: again ? milliseconds(again[0] - record.lit_s) : shot.pulse_ms + 150,
     };
   });
 }
@@ -780,11 +783,16 @@ class Skin {
   }
 
   at(t, place) {
+    // The last point of the board includes the referee's later observation.
+    // Before that point the two clocks must advance independently.
+    const h = this.film.head,
+      end = h.result?.time_s;
+    if (t + 1e-9 >= end) t = Math.max(end, h.scenes_s.at(-1), h.states_s?.at(-1) ?? 0);
     let n = last(this.fireTimes, t);
     const next = this.shots[n + 1];
     if (next && t >= next.lit_s - (next.spray_ms + next.delay_ms) / 1000 - 1e-8) n++;
     const shot = this.shots[n];
-    this.frame(shot, shot ? Math.round(1e9 * (t - shot.lit_s)) / 1e6 : 0, place, t);
+    this.frame(shot, shot ? milliseconds(t - shot.lit_s) : 0, place, t);
   }
 
   frame(shot, ms, place, t = shot.lit_s + ms / 1000) {

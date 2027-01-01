@@ -250,20 +250,38 @@ def check(page):
       shot.cooled = true;
       view.load({...film,head});
       // At 170 ms the first film still covers the smaller second spray.
-      if (wet(170) !== 11.5 || Math.abs(wet(200) - 11.5/Math.sqrt(2)) > 1e-6) return false;
-      if (wet(384) <= 0 || wet(385) !== 0) return false;
+      if (wet(175) !== 11.5 || Math.abs(wet(210) - 11.5/Math.sqrt(2)) > 1e-6) return false;
+      if (wet(404) <= 0 || wet(405) !== 0) return false;
       row.wet = false;
       view.load({...film,head});
-      if (wet(150) !== 0 || Math.abs(wet(167.5)-5.75)>1e-6) return false;
-      shot.after_start_ms = 170;
+      if (wet(170) !== 0 || Math.abs(wet(187.5)-5.75)>1e-6) return false;
+      // Absolute times on the skin clock override all requested values.
+      shot.again_s = null;
       view.load({...film,head});
-      if (wet(169) !== 0 || wet(171) <= 0) return false;
+      if (wet(200) !== 0) return false;
+      shot.again_s = [1.185,1.2025];
+      view.load({...film,head});
+      if (wet(184) !== 0 || wet(186) <= 0 || Math.abs(wet(300)-5.75)>1e-6) return false;
+      if (wet(402) <= 0 || wet(402.5) !== 0) return false;
       view.show(11);
       const job = view.show(13,null,{playing:true,rate:2});
       await job;
       return job instanceof Promise && view.u.wet.value>0 && !view.beam.visible
           && view.sceneIndex===0 && view.stateIndex===0;
     }""")
+    # The public player ends at the last command. This case burns only
+    # in the referee's observation ten seconds after that command.
+    js("""() => {
+      const head = {...film.head, result: {time_s:2}, states_s:[0,1.32,12,12,12]};
+      view.load({...film,head});
+    }""")
+    assert states(19.999) == [1, 2]
+    assert "Burn" not in page.locator(".view").inner_text()
+    assert states(20) == [0, 2]
+    assert "Burn" in page.locator(".view").inner_text()
+    assert js("view.u.photo.value.image.data[0]") == 163
+    assert states(19) == [1, 2]
+    assert "Burn" not in page.locator(".view").inner_text()
     js("view.load(film)")
     page.emulate_media(reduced_motion="reduce")
     assert js("""async () => {
