@@ -43,6 +43,12 @@ export async function read(url) {
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const milliseconds = (s) => Math.round(s * 1e9) / 1e6;
 const Z = 3;
+// Display colours shared by the vessel material and its legend, in sRGB.
+const blood = [
+  [252, 48, 40],
+  [255, 249, 217],
+  [45, 14, 6],
+];
 const last = (times, t) => {
   let i = 0,
     j = times.length;
@@ -97,6 +103,7 @@ function spray(u, shot, ms) {
   // A fresh deposit covers part of an earlier film without removing its rim.
   u.wet.value = Math.max(a, b);
   u.spreading.value = b && t2 < second ? b : t < first ? a : 0;
+  u.sprayTime.value = b ? t2 : t;
 }
 
 function field(T, data, width, height, linear = true) {
@@ -232,43 +239,45 @@ const faceFragment =
   varying vec3 p;
   varying float face;
   uniform sampler2D photo, detail, slice, burns;
-  uniform float wide, depth, epi, fat, wet, spreading, radius, light, marked, measured, white, limit, stepC;
+  uniform float wide, depth, epi, fat, wet, spreading, radius, light, measured, white, limit, stepC;
+  uniform vec3 tone, bed;
   uniform vec2 spot, scale, pixel, hand;
+  uniform vec2 texel;
   uniform vec3 frames, zone;
 
-  vec3 surface() {
+  vec4 surface() {
     vec2 uv=p.xy/wide+.5;
-    vec4 img=texture2D(photo,uv);
-    vec3 skin=1.055*pow(img.rgb*(255./white),vec3(1./2.4))-.055;
+    // Suppress pixel noise before increasing the contrast lost by looking
+    // through the sheet. The reference is fixed from the first photograph.
+    vec2 d=texel*.54;
+    vec3 img=(texture2D(photo,uv-d).rgb + texture2D(photo,uv+d).rgb +
+              texture2D(photo,uv+vec2(-d.x,d.y)).rgb + texture2D(photo,uv+vec2(d.x,-d.y)).rgb)*.25;
+    vec3 measuredRGB=1.055*pow(img*(255./white),vec3(1./2.4))-.055;
+    vec3 skin=clamp(tone+2.25*(measuredRGB-tone),0.,1.);
     float grain = texture2D(detail,vec2(uv.x,uv.y*.46)).r-.53;
-    skin *= 1.015+.24*grain-.066*uv.y;
+    skin *= 1.015+.12*grain-.04*uv.y;
+    float opacity=.47;
     float r=length(p.xy-spot);
     if(r<wet){
       float crystal=texture2D(detail,vec2(uv.y,uv.x*.46)).g;
       skin=mix(skin,vec3(.67,.91,1.)+(grain+crystal-.52)*.45,
-               .36+.28*smoothstep(wet-.75,wet,r));
+               .32+.38*smoothstep(wet-.75,wet,r));
       if(r<spreading) skin=mix(skin,vec3(.86,.97,1.),.15+.5*smoothstep(spreading-.45,spreading,r));
     }
-    if(marked>.5) {
-      float edge=abs(r-radius),aa=max(.009,fwidth(r));
-      float line=1.-smoothstep(.02,.02+aa,edge);
-      float glow=exp(-edge*4.);
-      if(light>.5) skin=mix(skin,vec3(1.,.76,.21),.28*(1.-smoothstep(radius,radius+.1,r))+.32*glow);
-      else skin*=1.-.36*smoothstep(.02,.045,edge)*(1.-smoothstep(.05,.05+aa,edge));
-      skin=mix(skin,vec3(1.,.95,.73),line);
-    }
-    if(light<.5 && wet==0.){
-      vec2 q=p.xy-hand;
-      float a=length(q);
-      if(abs(a-.18)<.036 || (a<.38 && min(abs(q.x),abs(q.y))<.023)) skin=vec3(.12,.18,.19);
+    float shadow=length(p.xy-hand-vec2(.3,.24))-radius-.12;
+    skin*=1.-.12*exp(-shadow*shadow*2.);
+    if(light>.5) {
+      float glow=exp(-abs(r-radius)*4.);
+      skin=mix(skin,vec3(1.,.75,.24),.6*(1.-smoothstep(radius,radius+.1,r))+.34*glow);
     }
     if(texture2D(burns,uv).r >= limit) {
       vec2 cell=abs(fract(p.xy+wide*.5)-.5);
       float stripe=step(.55,fract(3.*(p.x-p.y)));
       skin=mix(skin, mix(vec3(.38,.045,.025),vec3(1.,.75,.12),stripe),.85);
       if(max(cell.x,cell.y)>.43) skin=vec3(1.,.92,.7);
+      opacity=.96;
     }
-    return skin;
+    return vec4(skin,opacity);
   }
 
   vec3 section() {
@@ -311,7 +320,9 @@ const faceFragment =
   }
 
   void main() {
-    gl_FragColor=vec4(face<.5?surface():section(),1.);
+    if(face<.5) gl_FragColor=surface();
+    else if(face>2.5 || !gl_FrontFacing) gl_FragColor=vec4(bed,1.);
+    else gl_FragColor=vec4(section(),1.);
   }
 `;
 
@@ -324,15 +335,11 @@ function vessels(T, film) {
   } = film;
   const position = [],
     normal = [],
-    index = [],
-    site = [];
-  let distance = 0,
-    prev;
+    index = [];
   for (let j = 0; j < pieces.length; ++j) {
     const same = j > 0 && head.segments[pieces[j]][0] === head.segments[pieces[j - 1]][0];
     const c = [0, 0, 0];
     for (let i = 0; i < 24; ++i) c[i % 3] += rings[j * 24 + i] / 8000;
-    distance = same ? distance + Math.hypot(...c.map((v, k) => v - prev[k])) : 0;
     for (let i = 0; i < 8; ++i) {
       const k = 8 * j + i,
         next = 8 * j + ((i + 1) % 8);
@@ -341,15 +348,12 @@ function vessels(T, film) {
         position.push(x);
         normal.push(x - c[a]);
       }
-      site.push(distance);
       if (same) index.push(k - 8, k, next, next, next - 8, k - 8);
     }
-    prev = c;
   }
   const geometry = new T.BufferGeometry();
   geometry.setAttribute("position", new T.Float32BufferAttribute(position, 3));
   geometry.setAttribute("normal", new T.Float32BufferAttribute(normal, 3));
-  geometry.setAttribute("site", new T.Float32BufferAttribute(site, 1));
   geometry.setAttribute(
     "state",
     new T.BufferAttribute(new Float32Array(pieces.length * 16), 2).setUsage(T.DynamicDrawUsage),
@@ -361,16 +365,15 @@ function vessels(T, film) {
 const vesselVertex =
   project +
   `
-  attribute float site;
   attribute vec2 state;
   varying vec3 N;
-  varying vec4 reading;
+  varying vec3 reading;
   void main(){
     gl_Position=project(position);
     N=normalize(vec3(normal.x,-normal.z/stretch,normal.y));
     // Interpolate temperature but keep the two labels separate. An open to
     // closed boundary must never show a false pale band between the two.
-    reading=vec4(site,state.x,float(state.y==1.),float(state.y==2.));
+    reading=vec3(state.x,float(state.y==1.),float(state.y==2.));
   }
 `;
 
@@ -378,29 +381,114 @@ const vesselFragment =
   thermal +
   `
   varying vec3 p, N;
-  varying vec4 reading;
+  varying vec3 reading;
   uniform float cut,wide;
+  uniform vec3 flow, pale, closed, bed;
   void main(){
     if (p.y>cut || max(abs(p.x),abs(p.y))>wide*.5 || p.z<0.) discard;
     vec3 n=normalize(N);
-    float along=reading.x,t=reading.y;
-    float lit=max(0.,dot(n,normalize(vec3(-.42,.74,.52))));
-    float shine=pow(max(0.,dot(n,normalize(vec3(-.1,.84,.54)))),9.);
-    vec3 blood=vec3(.84,.055,.098);
-    if(reading.w>=.5) {
-      float band=1.-smoothstep(.22,.36,abs(fract(along*2.2+.22*n.x)-.5));
-      blood=mix(vec3(.42,1.,.90),vec3(.005,.215,.235),band);
-    } else if(reading.z>=.5) {
-      float mark=step(.77,fract(along*2.15));
-      blood=mix(vec3(1.,.97,.84),vec3(.66,.425,.35),mark);
-    } else if(t>36.) {
-      blood=heat(blood,t);
+    vec3 incident=normalize(vec3(-.42,.74,.52));
+    float lit=max(0.,dot(n,incident));
+    vec3 color;
+    if(reading.z>=.5) color=closed*(.55+.68*lit);
+    else if(reading.y>=.5) color=pale*(.91+.13*lit);
+    else {
+      vec3 halfway=normalize(incident+normalize(cameraPosition));
+      float shine=pow(max(0.,dot(n,halfway)),10.);
+      color=flow*(.78+.28*lit)+vec3(.56,.41,.34)*shine;
+      if(reading.x>36.) color=mix(color,heat(color,reading.x),.6);
     }
-    vec3 color=blood*(.48+.56*lit)+vec3(.33,.25,.23)*shine;
-    color*=.79+.21*smoothstep(0.,.37,abs(dot(n,normalize(vec3(.17,.68,.75)))));
-    color=mix(color,vec3(.91,.61,.49),.09*clamp(p.z,0.,1.));
+    color=mix(color,bed,.025+.31*smoothstep(.12,.84,p.z));
     gl_FragColor=vec4(color,1.);
   }
+`;
+
+// The cuff is a visual guide, not a tissue measurement. Its inner diameter
+// is the beam diameter. The standoff above the surface is in display units.
+function cuff(T, radius) {
+  const shape = [
+    [0, 0.03],
+    [0.03, 0],
+    [0.21, 0],
+    [0.26, 0.05],
+    [0.26, 0.36],
+    [0.21, 0.4],
+    [0.03, 0.4],
+    [0, 0.36],
+    [0, 0.03],
+  ];
+  return new T.LatheGeometry(
+    shape.map(([x, y]) => new T.Vector2(radius + x, y)),
+    112,
+  );
+}
+
+const cuffVertex =
+  project +
+  `
+  uniform vec2 hand;
+  uniform float height;
+  varying vec3 N;
+  varying float rim;
+  void main(){
+    gl_Position=project(vec3(hand+position.xz,-(height+position.y)/stretch));
+    N=normal;
+    rim=position.y;
+  }
+`;
+const cuffFragment = `
+  varying vec3 N,p;
+  varying float rim;
+  uniform vec2 hand;
+  uniform float light;
+  void main(){
+    vec3 n=normalize(N);
+    vec2 outward=normalize(p.xy-hand);
+    vec3 ray=reflect(-normalize(cameraPosition),n);
+    float face=dot(outward,vec2(-.8,.6));
+    float bar=.5+.5*sin(15.*ray.x+3.*ray.z+5.*face);
+    float side=smoothstep(.025,.06,rim)*(1.-smoothstep(.324,.365,rim));
+    vec3 steel=mix(vec3(.28,.32,.35),vec3(.95,.98,1.),.47+.22*n.y+.26*bar);
+    steel*= .78+.21*face+.2*bar*bar;
+    steel+=vec3(.27)*(1.-side)*smoothstep(.4,1.,n.y);
+    steel+=light*vec3(.64,.36,.08)*max(0.,-dot(n.xz,outward));
+    gl_FragColor=vec4(steel,mix(.82,.62,side));
+  }
+`;
+
+// Fine jets leaving the rim during an actual spray. Their envelope follows
+// Spray.width. Nothing is emitted while only the deposited film remains.
+function jets(T) {
+  const data = [];
+  for (let i = 0; i < 240; i++) data.push(i, 0, 0, i, 1, 0);
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute("position", new T.Float32BufferAttribute(data, 3));
+  return geometry;
+}
+const jetVertex =
+  project +
+  `
+  uniform vec2 spot;
+  uniform float height, sprayTime, spreading, radius, cut, wide;
+  varying float visibility;
+  void main(){
+    float i=position.x;
+    float turn=i*2.39996;
+    float d=sqrt(fract(i*.371+ .319));
+    float t=fract(i*.731+sprayTime*.049);
+    float progress=max(0.,t-.083*position.y);
+    vec2 source=radius*vec2(cos(turn),sin(turn));
+    vec2 dest=spreading*d*vec2(cos(turn),-abs(sin(turn)));
+    vec2 point=spot+mix(source,dest,progress);
+    vec2 end=spot+dest;
+    visibility=max(abs(end.x),abs(end.y))<=wide*.5 && end.y<=cut ?
+                (.18+.5*d)*(1.-.92*position.y) : 0.;
+    gl_Position=project(vec3(point,-height*(1.-progress)/stretch));
+  }
+`;
+const jetFragment = `
+  varying float visibility;
+  void main(){gl_FragColor=vec4(.86,.96,1.,visibility);}
 `;
 
 // A transparent cylinder traces the incoming light only while the source is on.
@@ -408,11 +496,11 @@ const beamVertex =
   project +
   `
   uniform vec2 spot;
-  uniform float radius;
+  uniform float radius, height;
   varying vec2 v;
   void main() {
     v=uv;
-    gl_Position=project(vec3(spot+position.xz*radius,-(position.y+.5)*5.));
+    gl_Position=project(vec3(spot+position.xz*radius,-(position.y+.5)*height/stretch));
   }
 `;
 const beamFragment = `
@@ -422,11 +510,11 @@ const beamFragment = `
   uniform float radius;
   void main(){
     float height=v.y;
-    float rim=smoothstep(.85,1.,abs((p.x-spot.x)/radius));
-    float fade=(1.-smoothstep(.06,.9,height));
+    float rim=smoothstep(.72,1.,1.-abs(dot((p.xy-spot)/radius,normalize(cameraPosition.xz))));
     float shine=pow(1.-height,22.);
     vec3 c=mix(vec3(1.,.60,.085),vec3(1.,1.,.8),shine);
-    gl_FragColor=vec4(c,fade*(.1+.43*rim)+.46*shine);
+    float visible=mix(1.,smoothstep(0.,.8,height),smoothstep(0.,.65,p.y-spot.y));
+    gl_FragColor=vec4(c,visible*(.13+.4*rim+.32*shine+.21*pow(height,20.)));
   }
 `;
 
@@ -444,11 +532,13 @@ function block(T, half, depth, top) {
     c = [half, half, 0],
     d = [-half, half, 0];
   const down = ([x, y]) => [x, y, depth];
-  if (top) face(0, a, b, c, d);
+  if (top) face(0, d, c, b, a);
   else {
     face(1, c, d, down(d), down(c));
     face(2, d, a, down(a), down(d));
     face(2, b, c, down(c), down(b));
+    face(3, a, b, down(b), down(a));
+    face(3, down(d), down(c), down(b), down(a));
   }
   const geometry = new T.BufferGeometry();
   geometry.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
@@ -460,6 +550,12 @@ function uniformSet(T, film) {
   const { head: h, shapes: s } = film;
   const [, ny, nx] = s.pictures;
   const [, by, bx] = s.burnt;
+  const sums = [0, 0, 0];
+  for (let k = 0; k < nx * ny * 3; k++) sums[2 - (k % 3)] += film.arrays.pictures[k];
+  const tone = new T.Vector3(
+    ...sums.map((sum) => 1.055 * (sum / (nx * ny * h.white)) ** (1 / 2.4) - 0.055),
+  );
+  const [flow, pale, closed] = blood.map((rgb) => new T.Vector3(...rgb).divideScalar(255));
   const values = {
     stretch: Z,
     wide: h.size_mm,
@@ -467,12 +563,19 @@ function uniformSet(T, film) {
     epi: h.epidermis_mm,
     fat: h.epidermis_mm + h.layers_mm[1],
     white: h.white,
+    flow,
+    pale,
+    closed,
+    tone,
+    bed: tone.clone().lerp(new T.Vector3(0.89, 0.59, 0.48), 0.55),
+    texel: new T.Vector2(1 / nx, 1 / ny),
     limit: h.burnt,
     radius: h.beam_mm / 2,
     light: 0,
     wet: 0,
     spreading: 0,
-    marked: 0,
+    sprayTime: 0,
+    height: 3.6,
     cut: 0,
     measured: 0,
     stepC: h.step_c,
@@ -600,33 +703,35 @@ function peakText(film, shot, ms, en) {
 }
 
 function key(parent, en) {
+  const swatches = blood.map((rgb) => "rgb(" + rgb.join(",") + ")");
   const types = [
-    [en ? "Flow" : "혈류", "var(--flow-open)"],
-    [
-      en ? "Pale" : "창백",
-      "repeating-linear-gradient(90deg,var(--screen-text) 0 5px,var(--screen-muted) 5px 7px)",
-    ],
-    [
-      en ? "Closed" : "막힘",
-      "repeating-linear-gradient(65deg,var(--screen-line) 0 3px,var(--flow-sealed) 3px 6px)",
-    ],
+    [en ? "Flowing" : "피가 흐름", swatches[0]],
+    [en ? "Looks pale" : "하얘짐", swatches[1]],
+    [en ? "Closed" : "닫힘", swatches[2]],
     [
       en ? "Burn" : "화상",
       "repeating-linear-gradient(-45deg,var(--heat-mid) 0 2px,var(--heat-high) 2px 4px)",
     ],
   ];
   parent.style.cssText =
-    "top:auto;bottom:10px;left:10px;transform:none;line-height:1.7;padding:2px 9px";
+    "top:auto;bottom:10px;left:10px;transform:none;line-height:1.7;padding:2px 8px";
   for (const [name, color] of types) {
     const label = document.createElement("span"),
       swatch = document.createElement("i");
     swatch.style.cssText =
-      "display:inline-block;width:17px;height:7px;border-radius:5px;vertical-align:1px;margin-right:4px;background:" +
+      "display:inline-block;width:14px;height:7px;border-radius:5px;vertical-align:1px;margin-right:4px;box-shadow:0 0 0 1px var(--screen-muted);background:" +
       color;
-    if (parent.childElementCount) label.style.marginLeft = "11px";
+    if (parent.childElementCount) label.style.marginLeft = "10px";
     label.append(swatch, name);
     parent.append(label);
   }
+}
+
+function clock(ms, en) {
+  const t = Math.round(ms);
+  if (t < 0 && t >= -1) return en ? "Just before" : "쏘기 직전";
+  if (t >= 1000) return Math.round(t / 100) / 10 + (en ? " s later" : "초 뒤");
+  return (t > 0 ? "+" : "") + t + " ms";
 }
 
 export const open = async (canvas, names) => new Skin(await three(), canvas, names);
@@ -642,6 +747,10 @@ class Skin {
     this.motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     this.tags = new Map();
     for (const [key, text] of Object.entries(names)) this.tag(key, text);
+    this.leader = document.createElement("i");
+    this.leader.style.cssText =
+      "position:absolute;top:100%;left:50%;height:1px;transform-origin:0 50%;background:var(--screen-text);box-shadow:0 1px 1px var(--screen-line);opacity:.8";
+    this.tags.get("vessel")?.append(this.leader);
     this.tag("clock", "");
     this.tag("scale", document.documentElement.lang === "en" ? `Depth ×${Z}` : `깊이 ×${Z}`);
     this.en = document.documentElement.lang === "en";
@@ -703,10 +812,11 @@ class Skin {
     const { T } = this,
       u = (this.u = uniformSet(T, film));
     this.shots = pulses(film.head);
+    this.centres = film.head.vessels.flatMap((v) => v.points);
     this.fireTimes = this.shots.map((s) => s.lit_s);
     this.textured = -1;
     this.sceneIndex = this.stateIndex = -1;
-    const add = (geo, vertexShader, fragmentShader, options = {}) => {
+    const add = (geo, vertexShader, fragmentShader, options = {}, Kind = T.Mesh) => {
       const mat = new T.ShaderMaterial({
         uniforms: u,
         vertexShader,
@@ -714,23 +824,29 @@ class Skin {
         side: T.DoubleSide,
         ...options,
       });
-      const mesh = new T.Mesh(geo, mat);
+      const mesh = new Kind(geo, mat);
       mesh.frustumCulled = false;
       mesh.renderOrder = this.scene.children.length;
       this.scene.add(mesh);
       return mesh;
     };
-    // The cut face masks the vessels behind it. The upper skin lets the wall
-    // samples show through, while keeping the actual reflectance underneath.
+    // Opaque tissue behind the rings, then the photograph in front of them.
     const half = u.wide.value / 2,
       depth = u.depth.value;
-    add(block(T, half, depth, true), faceVertex, faceFragment, { depthWrite: false });
-    add(block(T, half, depth, false), faceVertex, faceFragment, { side: T.FrontSide });
+    add(block(T, half, depth, false), faceVertex, faceFragment);
     this.tubes = add(vessels(T, film), vesselVertex, vesselFragment);
+    this.surface = add(block(T, half, depth, true), faceVertex, faceFragment, {
+      side: T.FrontSide,
+      transparent: true,
+      depthWrite: false,
+    });
     this.beam = add(new T.CylinderGeometry(1, 1, 1, 80, 1, true), beamVertex, beamFragment, {
       transparent: true,
       depthWrite: false,
     });
+    const clear = { transparent: true, depthWrite: false, side: T.FrontSide };
+    this.spray = add(jets(T), jetVertex, jetFragment, clear, T.LineSegments);
+    this.guide = add(cuff(T, u.radius.value), cuffVertex, cuffFragment, clear);
     this.show(0);
   }
 
@@ -827,10 +943,14 @@ class Skin {
     spray(u, shot, ms);
     u.light.value = shot && ms >= -1e-6 && ms < shot.pulse_ms - 1e-6 ? 1 : 0;
     u.spot.value.set(...(shot?.at ?? [0, 0]));
-    u.hand.value.set(place?.x ?? -100, place?.y ?? -100);
-    u.marked.value = shot ? 1 : 0;
+    // The policy reports a hand position between shots. During delivery
+    // the recorded impact can differ from it by the placement error.
+    if (shot && (!place || u.light.value || u.spreading.value || ms <= 0))
+      u.hand.value.copy(u.spot.value);
+    else u.hand.value.set(place?.x ?? 0, place?.y ?? 0);
     u.cut.value = shot?.line[0][1] ?? 0;
     this.beam.visible = Boolean(u.light.value);
+    this.spray.visible = u.spreading.value > 0;
     putWalls(this.tubes.geometry.attributes.state, film, state, shot, ms);
     this.view = { shot, ms, place };
     this.paint();
@@ -839,6 +959,9 @@ class Skin {
   resize() {
     const { width, height } = this.canvas.getBoundingClientRect();
     if (!width || !height) return;
+    this.inset = !!this.canvas
+      .closest(".view.pair:not(.swapped)")
+      ?.querySelector("img:not([hidden])");
     this.width = width;
     this.height = height;
     this.renderer.setSize(width, height, false);
@@ -897,25 +1020,54 @@ class Skin {
         show(tag, tag.textContent && w >= (this.en ? 374 : 295) ? w / 2 : null, 19);
       } else if (name === "scale") show(tag, w - 42, 19);
       else if (name === "clock") {
-        tag.textContent = (ms > 0 ? "+" : "") + Math.round(ms) + " ms";
+        tag.textContent = clock(ms, this.en);
         show(tag, shot ? 48 : null, 19);
+      } else if (name === "vessel") {
+        // Pick the highest exposed sample so the label can sit clear of all
+        // the vessels. Its short leader ends on the edge of the tube.
+        let end;
+        const p = new T.Vector3();
+        for (const [x, y, z] of this.centres) {
+          if (y > cut - 0.65 || Math.max(Math.abs(x), Math.abs(y)) > h2) continue;
+          p.set(x, -z * Z, y).project(this.camera);
+          if (!end || p.y > end.y) end = p.clone();
+        }
+        if (!end) {
+          show(tag, null);
+          continue;
+        }
+        const px = (1 + end.x) * w * 0.5,
+          py = (1 - end.y) * h * 0.5;
+        const x = clamp(px + (px > w / 2 ? 40 : -40), 34, w - 34),
+          y = Math.max(46, py - 38);
+        show(tag, x, y);
+        const dx = px - x,
+          dy = py - y - 10;
+        this.leader.style.width = Math.max(0, Math.hypot(dx, dy) - 5) + "px";
+        this.leader.style.transform = "rotate(" + Math.atan2(dy, dx) + "rad)";
       } else {
-        const x = (shot && shot.at[0] < 0 ? 1 : -1) * (h2 - 1);
+        const x = (shot && shot.at[0] < 0 && !this.inset ? 1 : -1) * (h2 - 1);
         const at = {
           epidermis: [x, cut, 0.03],
           dermis: [x, cut, u.fat.value * 0.53],
           fat: [x, cut, (u.depth.value + u.fat.value) / 2],
-          coolant: u.wet.value && [shot.at[0], Math.max(-h2, cut - u.wet.value * 0.65), 0],
-          vessel: this.film.head.vessels
-            .map((v) => v.points[Math.floor(v.points.length / 2)])
-            .find((p) => p[1] < cut - 0.75),
+          coolant: u.wet.value && [
+            clamp(
+              shot.at[0] + (shot.at[0] >= 0 ? 1 : -1) * Math.min(3.6, u.wet.value * 0.6),
+              -h2 + 1,
+              h2 - 1,
+            ),
+            Math.max(-h2 + 0.7, cut - Math.min(7.6, u.wet.value * 0.7)),
+            0,
+          ],
         }[name];
         if (!at) {
           show(tag, null);
           continue;
         }
         const p = new T.Vector3(at[0], -at[2] * Z, at[1]).project(this.camera);
-        show(tag, clamp((1 + p.x) * w * 0.5, 29, w - 29), clamp((1 - p.y) * h * 0.5, 16, h - 16));
+        const pad = this.en ? 39 : 29;
+        show(tag, clamp((1 + p.x) * w * 0.5, pad, w - pad), clamp((1 - p.y) * h * 0.5, 16, h - 16));
       }
     }
   }

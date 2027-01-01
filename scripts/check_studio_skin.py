@@ -154,10 +154,25 @@ def check(page):
     ]
     assert js("view.show(2,null,{playing:true,rate:1}) === undefined")
     assert js("view.u.wet.value === 0 && !view.beam.visible")
+    js("view.show(5,{x:1.7,y:-1.3})")
+    assert js("view.u.hand.value.toArray()") == [1.7, -1.3]
+    assert js("""view.surface.material.transparent && !view.surface.material.depthWrite
+              && view.surface.renderOrder>view.tubes.renderOrder""")
+    assert js("view.guide.geometry.parameters.points[0].x") == 3.5
+    assert js(
+        "() => [...view.tags.get('key').children].slice(0,3).map(t=>t.innerText)"
+    ) == [
+        "Flowing",
+        "Looks pale",
+        "Closed",
+    ]
     js("view.show(9.5)")
-    assert js("view.u.wet.value > 0 && !view.beam.visible")
+    assert js("view.u.wet.value > 0 && view.spray.visible && !view.beam.visible")
+    js("view.show(9.99)")
+    assert js("view.tags.get('clock').innerText") == "Just before"
     js("view.show(10.1)")
     assert js("view.beam.visible && view.u.cut.value===1")
+    assert js("!view.spray.visible && view.u.hand.value.equals(view.u.spot.value)")
     js("view.show(10.2)")
     assert js("!view.beam.visible")
     assert "100 °C" in page.locator(".view").inner_text()
@@ -185,6 +200,7 @@ def check(page):
     assert states(70.2) == [0, 2]
     assert js("view.u.photo.value.image.data[0]") == 162
     assert states(120) == [0, 2]
+    assert js("view.tags.get('clock').innerText") == "11 s later"
     assert js("view.u.photo.value.image.data[0]") == 163
     assert "Burn" in page.locator(".view").inner_text()
     assert hot != canvas.screenshot()
@@ -261,7 +277,8 @@ def check(page):
       if (wet(200) !== 0) return false;
       shot.again_s = [1.185,1.2025];
       view.load({...film,head});
-      if (wet(184) !== 0 || wet(186) <= 0 || Math.abs(wet(300)-5.75)>1e-6) return false;
+      if (wet(184) !== 0 || wet(186) <= 0 || !view.spray.visible || Math.abs(wet(300)-5.75)>1e-6) return false;
+      if (view.spray.visible) return false;
       if (wet(402) <= 0 || wet(402.5) !== 0) return false;
       view.show(11);
       const job = view.show(13,null,{playing:true,rate:2});
