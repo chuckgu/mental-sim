@@ -52,7 +52,7 @@ def transient(z, g, width, t):
 def _plane_step(
     kind: wp.array3d(dtype=int),
     old: wp.array3d(dtype=wp.vec3),
-    new: wp.array3d(dtype=wp.vec3),
+    updated: wp.array3d(dtype=wp.vec3),
     alpha: float,
     impulse: float,
 ):
@@ -61,7 +61,7 @@ def _plane_step(
     i, j, level = wp.tid()
     z = level + 1
     speed = _diffuse(kind, old, wp.vec3i(1, 1, z), 0, alpha)
-    new[i, j, z] = wp.vec3(speed + impulse, 0.0, 0.0)
+    updated[i, j, z] = wp.vec3(speed + impulse, 0.0, 0.0)
 
 
 def plates(n=12, *, device=None):

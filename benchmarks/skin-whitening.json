@@ -1,0 +1,1980 @@
+{
+  "wavelength_nm": 694,
+  "pulse_ms": 0.5,
+  "elapsed_from_pulse_end_ms": 0,
+  "surface_mm": 8,
+  "epidermis_mm": 0.1,
+  "pulse_rays": 8388608,
+  "bands_nm": [
+    460,
+    500,
+    532,
+    550,
+    585,
+    595,
+    600,
+    630,
+    650,
+    694
+  ],
+  "threshold_delta_lstar": 3.0,
+  "pupil_diameter_fraction": 0.5,
+  "groups": [
+    {
+      "group": "covered",
+      "coefficient_m": 360,
+      "diameter_mm": 2,
+      "scan": {
+        "seed": 7100,
+        "pulse_seed": 9700,
+        "photo_rays": 1048576,
+        "radius_um": 0.5,
+        "void_fraction": 0.01,
+        "pre_lstar": 62.71043424782029,
+        "first_j_cm2": null,
+        "trials": [
+          {
+            "fluence_j_cm2": 2.8,
+            "post_lstar": 62.71043424782029,
+            "change": 0.0,
+            "heat_error": 5.6895521578622445e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0,
+            "boiled_mm3": 0.0,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 4,
+            "post_lstar": 62.71043424782029,
+            "change": 0.0,
+            "heat_error": 3.23214252595417e-09,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0,
+            "boiled_mm3": 0.0,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 6,
+            "post_lstar": 62.71043424782029,
+            "change": 0.0,
+            "heat_error": 3.1413267499516618e-09,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0,
+            "boiled_mm3": 0.0,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 8,
+            "post_lstar": 62.71043424782029,
+            "change": 0.0,
+            "heat_error": 3.1694171776886355e-09,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0,
+            "boiled_mm3": 0.0,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 10,
+            "post_lstar": 62.71043424782029,
+            "change": 0.0,
+            "heat_error": 5.3018963066563334e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0,
+            "boiled_mm3": 0.0,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 12,
+            "post_lstar": 62.71043424782029,
+            "change": 0.0,
+            "heat_error": 3.5578665972242255e-09,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0,
+            "boiled_mm3": 0.0,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 14,
+            "post_lstar": 62.71043424782029,
+            "change": 0.0,
+            "heat_error": 3.882710051568819e-08,
+            "optical_error": 1.2621248735966335e-16,
+            "vapor_mg": 0.0,
+            "boiled_mm3": 0.0,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 16,
+            "post_lstar": 62.71043424782029,
+            "change": 0.0,
+            "heat_error": 3.386925986727246e-09,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0,
+            "boiled_mm3": 0.0,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 18,
+            "post_lstar": 62.71043424782029,
+            "change": 0.0,
+            "heat_error": 2.3667574206933445e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0,
+            "boiled_mm3": 0.0,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 20,
+            "post_lstar": 62.71043424782029,
+            "change": 0.0,
+            "heat_error": 5.321049992097255e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0,
+            "boiled_mm3": 0.0,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 22,
+            "post_lstar": 62.71043424782029,
+            "change": 0.0,
+            "heat_error": 2.608233598173098e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0,
+            "boiled_mm3": 0.0,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 24,
+            "post_lstar": 63.59555330120244,
+            "change": 0.8851190533821551,
+            "heat_error": 1.874263502359145e-09,
+            "optical_error": 0.0,
+            "vapor_mg": 8.574615631103518e-05,
+            "boiled_mm3": 0.04030000000000001,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 26,
+            "post_lstar": 64.30816344076598,
+            "change": 1.5977291929456925,
+            "heat_error": 1.91709128508557e-08,
+            "optical_error": 1.3592114023348361e-16,
+            "vapor_mg": 0.0009808380574226382,
+            "boiled_mm3": 0.12300000000000003,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 28,
+            "post_lstar": 64.43761658026044,
+            "change": 1.727182332440151,
+            "heat_error": 3.418445976050486e-08,
+            "optical_error": 1.2621248735966335e-16,
+            "vapor_mg": 0.0025981689352989204,
+            "boiled_mm3": 0.19010000000000002,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 30,
+            "post_lstar": 64.281144160753,
+            "change": 1.5707099129327133,
+            "heat_error": 1.4406987803004127e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.004721271873760224,
+            "boiled_mm3": 0.23690000000000003,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 32,
+            "post_lstar": 64.27807687213549,
+            "change": 1.567642624315198,
+            "heat_error": 2.725866583661531e-09,
+            "optical_error": 0.0,
+            "vapor_mg": 0.007179566245651247,
+            "boiled_mm3": 0.26410000000000006,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 34,
+            "post_lstar": 64.29955610407292,
+            "change": 1.589121856252632,
+            "heat_error": 4.1484994276311275e-08,
+            "optical_error": 2.0787939094532787e-16,
+            "vapor_mg": 0.009805881710624697,
+            "boiled_mm3": 0.27770000000000006,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 36,
+            "post_lstar": 64.30494570688718,
+            "change": 1.5945114590668936,
+            "heat_error": 3.021924749423043e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.012544967597389224,
+            "boiled_mm3": 0.2931,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 38,
+            "post_lstar": 64.30979649767006,
+            "change": 1.5993622498497757,
+            "heat_error": 1.1166975434776844e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.015360623544216159,
+            "boiled_mm3": 0.29760000000000003,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 40,
+            "post_lstar": 64.29094643472858,
+            "change": 1.5805121869082939,
+            "heat_error": 4.742117643188855e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.01819187590732575,
+            "boiled_mm3": 0.3002,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 42,
+            "post_lstar": 64.23384057714588,
+            "change": 1.5234063293255957,
+            "heat_error": 1.4003650834906013e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.02106829341850281,
+            "boiled_mm3": 0.3072000000000001,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 44,
+            "post_lstar": 64.254668454225,
+            "change": 1.5442342064047097,
+            "heat_error": 2.0946822415003066e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.023979209267997743,
+            "boiled_mm3": 0.31390000000000007,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 46,
+            "post_lstar": 64.25984074661189,
+            "change": 1.5494064987915976,
+            "heat_error": 3.419436330434248e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.02691704049310685,
+            "boiled_mm3": 0.31490000000000007,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 48,
+            "post_lstar": 64.33625707370574,
+            "change": 1.6258228258854501,
+            "heat_error": 1.6882610939071337e-09,
+            "optical_error": 0.0,
+            "vapor_mg": 0.029860827691173562,
+            "boiled_mm3": 0.3152000000000001,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 50,
+            "post_lstar": 64.32869434716754,
+            "change": 1.6182600993472533,
+            "heat_error": 2.9077295593581632e-08,
+            "optical_error": 1.4135798584282295e-16,
+            "vapor_mg": 0.032807496548652657,
+            "boiled_mm3": 0.31600000000000006,
+            "dried_mm3": 0.0
+          }
+        ]
+      },
+      "check": [
+        {
+          "seed": 7200,
+          "pulse_seed": 9701,
+          "photo_rays": 2097152,
+          "radius_um": 0.5,
+          "void_fraction": 0.01,
+          "pre_lstar": 62.53008378813679,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 28,
+              "post_lstar": 64.50448260017265,
+              "change": 1.974398812035858,
+              "heat_error": 3.360648451692567e-08,
+              "optical_error": 1.2621248735966335e-16,
+              "vapor_mg": 0.002615819137191773,
+              "boiled_mm3": 0.19090000000000004,
+              "dried_mm3": 0.0
+            },
+            {
+              "fluence_j_cm2": 50,
+              "post_lstar": 64.35242929123672,
+              "change": 1.8223455030999247,
+              "heat_error": 2.852778692778372e-08,
+              "optical_error": 1.4135798584282295e-16,
+              "vapor_mg": 0.03285037725582123,
+              "boiled_mm3": 0.31600000000000006,
+              "dried_mm3": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 7300,
+          "pulse_seed": 9702,
+          "photo_rays": 2097152,
+          "radius_um": 0.5,
+          "void_fraction": 0.01,
+          "pre_lstar": 62.467880945936,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 28,
+              "post_lstar": 64.45475996307279,
+              "change": 1.9868790171367863,
+              "heat_error": 3.384376582157139e-08,
+              "optical_error": 1.2621248735966335e-16,
+              "vapor_mg": 0.0026014256587028506,
+              "boiled_mm3": 0.19020000000000004,
+              "dried_mm3": 0.0
+            },
+            {
+              "fluence_j_cm2": 50,
+              "post_lstar": 64.35284928873854,
+              "change": 1.8849683428025372,
+              "heat_error": 2.8286222765645387e-08,
+              "optical_error": 1.4135798584282295e-16,
+              "vapor_mg": 0.032844113344383245,
+              "boiled_mm3": 0.3158000000000001,
+              "dried_mm3": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 7400,
+          "pulse_seed": 9703,
+          "photo_rays": 2097152,
+          "radius_um": 0.5,
+          "void_fraction": 0.01,
+          "pre_lstar": 62.4206143373472,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 28,
+              "post_lstar": 64.4526695805622,
+              "change": 2.032055243214998,
+              "heat_error": 3.443191989440431e-08,
+              "optical_error": 1.2621248735966335e-16,
+              "vapor_mg": 0.002622449681472779,
+              "boiled_mm3": 0.19000000000000006,
+              "dried_mm3": 0.0
+            },
+            {
+              "fluence_j_cm2": 50,
+              "post_lstar": 64.42677770817843,
+              "change": 2.0061633708312314,
+              "heat_error": 2.919418202787014e-08,
+              "optical_error": 1.4135798584282295e-16,
+              "vapor_mg": 0.03287049419031144,
+              "boiled_mm3": 0.3157000000000001,
+              "dried_mm3": 0.0
+            }
+          ]
+        }
+      ],
+      "sensitivity": [
+        {
+          "seed": 7100,
+          "pulse_seed": 9700,
+          "photo_rays": 4194304,
+          "radius_um": 0.5,
+          "void_fraction": 0.01,
+          "pre_lstar": 62.465208333727034,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 41,
+              "post_lstar": 64.37683587669451,
+              "change": 1.91162754296748,
+              "heat_error": 1.6246263430234633e-08,
+              "optical_error": 0.0,
+              "vapor_mg": 0.01962387139873505,
+              "boiled_mm3": 0.30550000000000005,
+              "dried_mm3": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 7100,
+          "pulse_seed": 9700,
+          "photo_rays": 4194304,
+          "radius_um": null,
+          "void_fraction": 0.0,
+          "pre_lstar": 62.34770460139562,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 41,
+              "post_lstar": 62.28825220348695,
+              "change": -0.05945239790867163,
+              "heat_error": 1.6246263430234633e-08,
+              "optical_error": 0.0,
+              "vapor_mg": 0.01962387139873505,
+              "boiled_mm3": 0.30550000000000005,
+              "dried_mm3": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 7100,
+          "pulse_seed": 9700,
+          "photo_rays": 4194304,
+          "radius_um": 0.25,
+          "void_fraction": 0.01,
+          "pre_lstar": 62.414224705625344,
+          "first_j_cm2": 41,
+          "trials": [
+            {
+              "fluence_j_cm2": 41,
+              "post_lstar": 65.44946263184613,
+              "change": 3.0352379262207876,
+              "heat_error": 1.6246263430234633e-08,
+              "optical_error": 0.0,
+              "vapor_mg": 0.01962387139873505,
+              "boiled_mm3": 0.30550000000000005,
+              "dried_mm3": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 7100,
+          "pulse_seed": 9700,
+          "photo_rays": 4194304,
+          "radius_um": 1.0,
+          "void_fraction": 0.01,
+          "pre_lstar": 62.45515071191825,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 41,
+              "post_lstar": 63.366959887616304,
+              "change": 0.9118091756980533,
+              "heat_error": 1.6246263430234633e-08,
+              "optical_error": 0.0,
+              "vapor_mg": 0.01962387139873505,
+              "boiled_mm3": 0.30550000000000005,
+              "dried_mm3": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 7100,
+          "pulse_seed": 9700,
+          "photo_rays": 4194304,
+          "radius_um": 0.5,
+          "void_fraction": 0.002,
+          "pre_lstar": 62.40436519409705,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 41,
+              "post_lstar": 62.75746676027343,
+              "change": 0.35310156617637745,
+              "heat_error": 1.6246263430234633e-08,
+              "optical_error": 0.0,
+              "vapor_mg": 0.01962387139873505,
+              "boiled_mm3": 0.30550000000000005,
+              "dried_mm3": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 7100,
+          "pulse_seed": 9700,
+          "photo_rays": 4194304,
+          "radius_um": 0.5,
+          "void_fraction": 0.05,
+          "pre_lstar": 62.34699007152547,
+          "first_j_cm2": 41,
+          "trials": [
+            {
+              "fluence_j_cm2": 41,
+              "post_lstar": 71.31408173382502,
+              "change": 8.967091662299552,
+              "heat_error": 1.6246263430234633e-08,
+              "optical_error": 0.0,
+              "vapor_mg": 0.01962387139873505,
+              "boiled_mm3": 0.30550000000000005,
+              "dried_mm3": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "covered",
+      "coefficient_m": 360,
+      "diameter_mm": 5,
+      "scan": {
+        "seed": 7100,
+        "pulse_seed": 9700,
+        "photo_rays": 1048576,
+        "radius_um": 0.5,
+        "void_fraction": 0.01,
+        "pre_lstar": 62.46158994631611,
+        "first_j_cm2": null,
+        "trials": [
+          {
+            "fluence_j_cm2": 2.8,
+            "post_lstar": 62.46158994631611,
+            "change": 0.0,
+            "heat_error": 1.0577221521095255e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0,
+            "boiled_mm3": 0.0,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 4,
+            "post_lstar": 62.46158994631611,
+            "change": 0.0,
+            "heat_error": 3.326940482700628e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0,
+            "boiled_mm3": 0.0,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 6,
+            "post_lstar": 62.46158994631611,
+            "change": 0.0,
+            "heat_error": 1.9926601967505996e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0,
+            "boiled_mm3": 0.0,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 8,
+            "post_lstar": 62.46158994631611,
+            "change": 0.0,
+            "heat_error": 3.3306084886339605e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0,
+            "boiled_mm3": 0.0,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 10,
+            "post_lstar": 62.46158994631611,
+            "change": 0.0,
+            "heat_error": 1.3664649097639735e-09,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0,
+            "boiled_mm3": 0.0,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 12,
+            "post_lstar": 62.46158994631611,
+            "change": 0.0,
+            "heat_error": 1.9644837415714674e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0,
+            "boiled_mm3": 0.0,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 14,
+            "post_lstar": 62.46158994631611,
+            "change": 0.0,
+            "heat_error": 5.6054715084208316e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0,
+            "boiled_mm3": 0.0,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 16,
+            "post_lstar": 62.46158994631611,
+            "change": 0.0,
+            "heat_error": 3.323774598380821e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0,
+            "boiled_mm3": 0.0,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 18,
+            "post_lstar": 62.44965147653134,
+            "change": -0.011938469784766426,
+            "heat_error": 1.5885848209322155e-08,
+            "optical_error": 1.256515429713982e-16,
+            "vapor_mg": 2.816394424438477e-06,
+            "boiled_mm3": 0.004400000000000001,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 20,
+            "post_lstar": 64.15147437725966,
+            "change": 1.6898844309435503,
+            "heat_error": 2.8939306147962345e-09,
+            "optical_error": 0.0,
+            "vapor_mg": 0.004576773132133485,
+            "boiled_mm3": 0.7384000000000002,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 22,
+            "post_lstar": 64.23269858772012,
+            "change": 1.7711086414040125,
+            "heat_error": 1.7120001317295605e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.018193624470329288,
+            "boiled_mm3": 1.2750000000000001,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 24,
+            "post_lstar": 64.21067873358867,
+            "change": 1.7490887872725551,
+            "heat_error": 2.7466907929371843e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.03650643185291291,
+            "boiled_mm3": 1.5657000000000003,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 26,
+            "post_lstar": 64.19621609193187,
+            "change": 1.7346261456157634,
+            "heat_error": 3.5746820488576477e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.05726532703294755,
+            "boiled_mm3": 1.7390000000000003,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 28,
+            "post_lstar": 64.19520311675873,
+            "change": 1.7336131704426236,
+            "heat_error": 4.827082417448663e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.07944669376840593,
+            "boiled_mm3": 1.8392000000000004,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 30,
+            "post_lstar": 64.19375621879814,
+            "change": 1.7321662724820328,
+            "heat_error": 3.654705840467135e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.1022975751792908,
+            "boiled_mm3": 1.8878000000000006,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 32,
+            "post_lstar": 64.18940942639432,
+            "change": 1.7278194800782103,
+            "heat_error": 2.6436615372832325e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.12546486372003557,
+            "boiled_mm3": 1.9109000000000007,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 34,
+            "post_lstar": 64.09495388553812,
+            "change": 1.6333639392220078,
+            "heat_error": 1.7258776982718937e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.14883858909463887,
+            "boiled_mm3": 1.9339000000000006,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 36,
+            "post_lstar": 64.05104876641802,
+            "change": 1.5894588201019104,
+            "heat_error": 9.287972502428832e-09,
+            "optical_error": 1.256515429713982e-16,
+            "vapor_mg": 0.17239077662487035,
+            "boiled_mm3": 1.9554000000000005,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 38,
+            "post_lstar": 64.04551822300378,
+            "change": 1.583928276687672,
+            "heat_error": 2.1632860250804403e-09,
+            "optical_error": 0.0,
+            "vapor_mg": 0.19608840596036917,
+            "boiled_mm3": 1.9679000000000002,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 40,
+            "post_lstar": 64.05223713574634,
+            "change": 1.5906471894302285,
+            "heat_error": 4.0583837618159745e-09,
+            "optical_error": 0.0,
+            "vapor_mg": 0.21985695559549334,
+            "boiled_mm3": 1.9742000000000006,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 42,
+            "post_lstar": 64.04752447280445,
+            "change": 1.5859345264883444,
+            "heat_error": 1.020321876733e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.2436870151791573,
+            "boiled_mm3": 1.9845000000000006,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 44,
+            "post_lstar": 64.04508360378892,
+            "change": 1.5834936574728147,
+            "heat_error": 1.56221246869315e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.26758414568281175,
+            "boiled_mm3": 1.9903000000000004,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 46,
+            "post_lstar": 64.04610452636922,
+            "change": 1.58451458005311,
+            "heat_error": 2.013907915561917e-08,
+            "optical_error": 1.9667198030305806e-16,
+            "vapor_mg": 0.29150691213417057,
+            "boiled_mm3": 1.9930000000000003,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 48,
+            "post_lstar": 64.04508613426013,
+            "change": 1.5834961879440215,
+            "heat_error": 2.4556497541821706e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.3154577970061303,
+            "boiled_mm3": 1.9977000000000005,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 50,
+            "post_lstar": 64.04219820740069,
+            "change": 1.5806082610845777,
+            "heat_error": 2.8766709004562873e-08,
+            "optical_error": 1.809382218788134e-16,
+            "vapor_mg": 0.33944824381122596,
+            "boiled_mm3": 2.0062000000000006,
+            "dried_mm3": 0.0
+          }
+        ]
+      },
+      "check": [
+        {
+          "seed": 7200,
+          "pulse_seed": 9701,
+          "photo_rays": 2097152,
+          "radius_um": 0.5,
+          "void_fraction": 0.01,
+          "pre_lstar": 62.41949991951165,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 22,
+              "post_lstar": 64.17842326629537,
+              "change": 1.7589233467837175,
+              "heat_error": 1.6892593067868095e-08,
+              "optical_error": 0.0,
+              "vapor_mg": 0.01832424732475281,
+              "boiled_mm3": 1.2789000000000001,
+              "dried_mm3": 0.0
+            },
+            {
+              "fluence_j_cm2": 50,
+              "post_lstar": 64.11647701938229,
+              "change": 1.6969770998706366,
+              "heat_error": 2.8401857369239032e-08,
+              "optical_error": 1.809382218788134e-16,
+              "vapor_mg": 0.3398054485182763,
+              "boiled_mm3": 2.0046000000000004,
+              "dried_mm3": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 7300,
+          "pulse_seed": 9702,
+          "photo_rays": 2097152,
+          "radius_um": 0.5,
+          "void_fraction": 0.01,
+          "pre_lstar": 62.43472598939644,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 22,
+              "post_lstar": 64.25879045946881,
+              "change": 1.824064470072372,
+              "heat_error": 1.675794892306576e-08,
+              "optical_error": 0.0,
+              "vapor_mg": 0.018220548909854896,
+              "boiled_mm3": 1.2770000000000001,
+              "dried_mm3": 0.0
+            },
+            {
+              "fluence_j_cm2": 50,
+              "post_lstar": 64.1613546057383,
+              "change": 1.7266286163418556,
+              "heat_error": 2.8481579191939685e-08,
+              "optical_error": 1.809382218788134e-16,
+              "vapor_mg": 0.3396838905967713,
+              "boiled_mm3": 2.0048000000000004,
+              "dried_mm3": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 7400,
+          "pulse_seed": 9703,
+          "photo_rays": 2097152,
+          "radius_um": 0.5,
+          "void_fraction": 0.01,
+          "pre_lstar": 62.37877117936662,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 22,
+              "post_lstar": 64.13325204909468,
+              "change": 1.7544808697280558,
+              "heat_error": 1.7355546849925202e-08,
+              "optical_error": 0.0,
+              "vapor_mg": 0.018320280625343327,
+              "boiled_mm3": 1.2777000000000003,
+              "dried_mm3": 0.0
+            },
+            {
+              "fluence_j_cm2": 50,
+              "post_lstar": 64.03991872900598,
+              "change": 1.6611475496393524,
+              "heat_error": 2.878486795744847e-08,
+              "optical_error": 1.809382218788134e-16,
+              "vapor_mg": 0.33984204447355276,
+              "boiled_mm3": 2.0043000000000006,
+              "dried_mm3": 0.0
+            }
+          ]
+        }
+      ],
+      "sensitivity": [
+        {
+          "seed": 7100,
+          "pulse_seed": 9700,
+          "photo_rays": 4194304,
+          "radius_um": 0.5,
+          "void_fraction": 0.01,
+          "pre_lstar": 62.429995445973304,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 41,
+              "post_lstar": 64.03782759325455,
+              "change": 1.6078321472812434,
+              "heat_error": 7.441539768168375e-09,
+              "optical_error": 0.0,
+              "vapor_mg": 0.23176200129661567,
+              "boiled_mm3": 1.9781000000000006,
+              "dried_mm3": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 7100,
+          "pulse_seed": 9700,
+          "photo_rays": 4194304,
+          "radius_um": null,
+          "void_fraction": 0.0,
+          "pre_lstar": 62.41376470816431,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 41,
+              "post_lstar": 62.26291052940927,
+              "change": -0.15085417875503992,
+              "heat_error": 7.441539768168375e-09,
+              "optical_error": 0.0,
+              "vapor_mg": 0.23176200129661567,
+              "boiled_mm3": 1.9781000000000006,
+              "dried_mm3": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 7100,
+          "pulse_seed": 9700,
+          "photo_rays": 4194304,
+          "radius_um": 0.25,
+          "void_fraction": 0.01,
+          "pre_lstar": 62.42176028551317,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 41,
+              "post_lstar": 65.15462504441182,
+              "change": 2.7328647588986428,
+              "heat_error": 7.441539768168375e-09,
+              "optical_error": 0.0,
+              "vapor_mg": 0.23176200129661567,
+              "boiled_mm3": 1.9781000000000006,
+              "dried_mm3": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 7100,
+          "pulse_seed": 9700,
+          "photo_rays": 4194304,
+          "radius_um": 1.0,
+          "void_fraction": 0.01,
+          "pre_lstar": 62.42789268978527,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 41,
+              "post_lstar": 63.28746586914072,
+              "change": 0.8595731793554506,
+              "heat_error": 7.441539768168375e-09,
+              "optical_error": 0.0,
+              "vapor_mg": 0.23176200129661567,
+              "boiled_mm3": 1.9781000000000006,
+              "dried_mm3": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 7100,
+          "pulse_seed": 9700,
+          "photo_rays": 4194304,
+          "radius_um": 0.5,
+          "void_fraction": 0.002,
+          "pre_lstar": 62.43950070264289,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 41,
+              "post_lstar": 62.620090216401906,
+              "change": 0.180589513759017,
+              "heat_error": 7.441539768168375e-09,
+              "optical_error": 0.0,
+              "vapor_mg": 0.23176200129661567,
+              "boiled_mm3": 1.9781000000000006,
+              "dried_mm3": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 7100,
+          "pulse_seed": 9700,
+          "photo_rays": 4194304,
+          "radius_um": 0.5,
+          "void_fraction": 0.05,
+          "pre_lstar": 62.398832823390165,
+          "first_j_cm2": 41,
+          "trials": [
+            {
+              "fluence_j_cm2": 41,
+              "post_lstar": 70.7030347103095,
+              "change": 8.30420188691933,
+              "heat_error": 7.441539768168375e-09,
+              "optical_error": 0.0,
+              "vapor_mg": 0.23176200129661567,
+              "boiled_mm3": 1.9781000000000006,
+              "dried_mm3": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "exposed",
+      "coefficient_m": 770,
+      "diameter_mm": 2,
+      "scan": {
+        "seed": 7100,
+        "pulse_seed": 9700,
+        "photo_rays": 1048576,
+        "radius_um": 0.5,
+        "void_fraction": 0.01,
+        "pre_lstar": 53.75406969489762,
+        "first_j_cm2": null,
+        "trials": [
+          {
+            "fluence_j_cm2": 2.8,
+            "post_lstar": 53.75406969489762,
+            "change": 0.0,
+            "heat_error": 5.4662624913162084e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0,
+            "boiled_mm3": 0.0,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 4,
+            "post_lstar": 53.75406969489762,
+            "change": 0.0,
+            "heat_error": 1.1637045474189786e-09,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0,
+            "boiled_mm3": 0.0,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 6,
+            "post_lstar": 53.75406969489762,
+            "change": 0.0,
+            "heat_error": 1.6898898800435278e-09,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0,
+            "boiled_mm3": 0.0,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 8,
+            "post_lstar": 53.75406969489762,
+            "change": 0.0,
+            "heat_error": 8.3805718613096e-10,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0,
+            "boiled_mm3": 0.0,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 10,
+            "post_lstar": 53.75406969489762,
+            "change": 0.0,
+            "heat_error": 5.092611749218656e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0,
+            "boiled_mm3": 0.0,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 12,
+            "post_lstar": 53.75406969489762,
+            "change": 0.0,
+            "heat_error": 1.5089052042984414e-09,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0,
+            "boiled_mm3": 0.0,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 14,
+            "post_lstar": 55.250634692960006,
+            "change": 1.4965649980623823,
+            "heat_error": 3.363242545817665e-08,
+            "optical_error": 1.2621248735966335e-16,
+            "vapor_mg": 0.0007231110603332521,
+            "boiled_mm3": 0.11040000000000003,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 16,
+            "post_lstar": 55.07907468056236,
+            "change": 1.3250049856647337,
+            "heat_error": 6.749546274133814e-09,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0039607120275497445,
+            "boiled_mm3": 0.22650000000000003,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 18,
+            "post_lstar": 55.032530667624755,
+            "change": 1.2784609727271317,
+            "heat_error": 3.487227906267247e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.008531284208011629,
+            "boiled_mm3": 0.27320000000000005,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 20,
+            "post_lstar": 55.04686558476108,
+            "change": 1.2927958898634557,
+            "heat_error": 4.257128960976414e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.013555562221908572,
+            "boiled_mm3": 0.29600000000000004,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 22,
+            "post_lstar": 55.05127901227351,
+            "change": 1.2972093173758878,
+            "heat_error": 1.576870413769635e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.018751626920509343,
+            "boiled_mm3": 0.3016000000000001,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 24,
+            "post_lstar": 54.96903876365187,
+            "change": 1.2149690687542432,
+            "heat_error": 6.673485022532007e-09,
+            "optical_error": 0.0,
+            "vapor_mg": 0.024061915567779545,
+            "boiled_mm3": 0.3127000000000001,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 26,
+            "post_lstar": 54.96724996506025,
+            "change": 1.2131802701626242,
+            "heat_error": 2.5674526347539072e-08,
+            "optical_error": 1.3592114023348361e-16,
+            "vapor_mg": 0.029457442695522314,
+            "boiled_mm3": 0.3152000000000001,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 28,
+            "post_lstar": 54.924182822294924,
+            "change": 1.1701131273973004,
+            "heat_error": 3.126015087362318e-08,
+            "optical_error": 1.2621248735966335e-16,
+            "vapor_mg": 0.034867311598110205,
+            "boiled_mm3": 0.31600000000000006,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 30,
+            "post_lstar": 54.87455035612791,
+            "change": 1.1204806612302889,
+            "heat_error": 1.1190302847079749e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.040340056082630166,
+            "boiled_mm3": 0.3294,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 32,
+            "post_lstar": 54.864747978988845,
+            "change": 1.1106782840912217,
+            "heat_error": 4.576559673044826e-09,
+            "optical_error": 0.0,
+            "vapor_mg": 0.04588810367946626,
+            "boiled_mm3": 0.3306,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 34,
+            "post_lstar": 54.875206194191335,
+            "change": 1.121136499293712,
+            "heat_error": 3.9477523631170665e-08,
+            "optical_error": 2.0787939094532787e-16,
+            "vapor_mg": 0.05145017504549028,
+            "boiled_mm3": 0.3320000000000001,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 36,
+            "post_lstar": 54.875337002627745,
+            "change": 1.1212673077301218,
+            "heat_error": 3.102412099917073e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.057015946385097514,
+            "boiled_mm3": 0.3320000000000001,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 38,
+            "post_lstar": 54.880028602350066,
+            "change": 1.1259589074524428,
+            "heat_error": 9.523996686109262e-09,
+            "optical_error": 0.0,
+            "vapor_mg": 0.06258426773414613,
+            "boiled_mm3": 0.3320000000000001,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 40,
+            "post_lstar": 54.892101259001294,
+            "change": 1.1380315641036702,
+            "heat_error": 4.6267424283841365e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.06815417740955354,
+            "boiled_mm3": 0.33220000000000005,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 42,
+            "post_lstar": 54.8945757644761,
+            "change": 1.1405060695784783,
+            "heat_error": 1.5036812500964753e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.07373542136077882,
+            "boiled_mm3": 0.33530000000000004,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 44,
+            "post_lstar": 54.89047839934406,
+            "change": 1.1364087044464384,
+            "heat_error": 1.900433271340705e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0793409968150139,
+            "boiled_mm3": 0.34070000000000006,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 46,
+            "post_lstar": 54.88551770365481,
+            "change": 1.1314480087571894,
+            "heat_error": 3.501293067805627e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.08498666263179781,
+            "boiled_mm3": 0.3481000000000001,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 48,
+            "post_lstar": 54.89648768134924,
+            "change": 1.142417986451619,
+            "heat_error": 3.1438819459876623e-09,
+            "optical_error": 0.0,
+            "vapor_mg": 0.09068239511947634,
+            "boiled_mm3": 0.3576000000000001,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 50,
+            "post_lstar": 54.893025733535424,
+            "change": 1.1389560386378008,
+            "heat_error": 2.7793812718772873e-08,
+            "optical_error": 1.4135798584282295e-16,
+            "vapor_mg": 0.09642632747488024,
+            "boiled_mm3": 0.36500000000000005,
+            "dried_mm3": 0.0
+          }
+        ]
+      },
+      "check": [
+        {
+          "seed": 7200,
+          "pulse_seed": 9701,
+          "photo_rays": 2097152,
+          "radius_um": 0.5,
+          "void_fraction": 0.01,
+          "pre_lstar": 53.54669446709886,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 14,
+              "post_lstar": 55.45853889834096,
+              "change": 1.911844431242102,
+              "heat_error": 3.3072833816431147e-08,
+              "optical_error": 1.2621248735966335e-16,
+              "vapor_mg": 0.0007258146807670595,
+              "boiled_mm3": 0.11150000000000002,
+              "dried_mm3": 0.0
+            },
+            {
+              "fluence_j_cm2": 50,
+              "post_lstar": 55.12215222503494,
+              "change": 1.5754577579360785,
+              "heat_error": 2.738362096749656e-08,
+              "optical_error": 1.4135798584282295e-16,
+              "vapor_mg": 0.09653337366857531,
+              "boiled_mm3": 0.36500000000000005,
+              "dried_mm3": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 7300,
+          "pulse_seed": 9702,
+          "photo_rays": 2097152,
+          "radius_um": 0.5,
+          "void_fraction": 0.01,
+          "pre_lstar": 53.44531066355394,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 14,
+              "post_lstar": 55.27583577830862,
+              "change": 1.8305251147546784,
+              "heat_error": 3.2686604812228654e-08,
+              "optical_error": 1.2621248735966335e-16,
+              "vapor_mg": 0.0007172009049415591,
+              "boiled_mm3": 0.11110000000000003,
+              "dried_mm3": 0.0
+            },
+            {
+              "fluence_j_cm2": 50,
+              "post_lstar": 55.162490375621516,
+              "change": 1.7171797120675762,
+              "heat_error": 2.7142281775879155e-08,
+              "optical_error": 1.4135798584282295e-16,
+              "vapor_mg": 0.09652885877199174,
+              "boiled_mm3": 0.36550000000000005,
+              "dried_mm3": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 7400,
+          "pulse_seed": 9703,
+          "photo_rays": 2097152,
+          "radius_um": 0.5,
+          "void_fraction": 0.01,
+          "pre_lstar": 53.38743112089064,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 14,
+              "post_lstar": 55.21950629760843,
+              "change": 1.8320751767177939,
+              "heat_error": 3.277655111976467e-08,
+              "optical_error": 1.2621248735966335e-16,
+              "vapor_mg": 0.0007168254618644716,
+              "boiled_mm3": 0.11420000000000002,
+              "dried_mm3": 0.0
+            },
+            {
+              "fluence_j_cm2": 50,
+              "post_lstar": 55.12615186592936,
+              "change": 1.7387207450387194,
+              "heat_error": 2.7962298194946137e-08,
+              "optical_error": 1.4135798584282295e-16,
+              "vapor_mg": 0.09654018532991412,
+              "boiled_mm3": 0.3666000000000001,
+              "dried_mm3": 0.0
+            }
+          ]
+        }
+      ],
+      "sensitivity": [
+        {
+          "seed": 7100,
+          "pulse_seed": 9700,
+          "photo_rays": 4194304,
+          "radius_um": 0.5,
+          "void_fraction": 0.01,
+          "pre_lstar": 53.534654122923556,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 21,
+              "post_lstar": 55.20683295811179,
+              "change": 1.6721788351882338,
+              "heat_error": 1.8775034129014585e-08,
+              "optical_error": 0.0,
+              "vapor_mg": 0.01614835071115494,
+              "boiled_mm3": 0.29760000000000003,
+              "dried_mm3": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 7100,
+          "pulse_seed": 9700,
+          "photo_rays": 4194304,
+          "radius_um": null,
+          "void_fraction": 0.0,
+          "pre_lstar": 53.39690410092307,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 21,
+              "post_lstar": 53.243257196424025,
+              "change": -0.15364690449904117,
+              "heat_error": 1.8775034129014585e-08,
+              "optical_error": 0.0,
+              "vapor_mg": 0.01614835071115494,
+              "boiled_mm3": 0.29760000000000003,
+              "dried_mm3": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 7100,
+          "pulse_seed": 9700,
+          "photo_rays": 4194304,
+          "radius_um": 0.25,
+          "void_fraction": 0.01,
+          "pre_lstar": 53.53340505191204,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 21,
+              "post_lstar": 56.40015937559346,
+              "change": 2.8667543236814197,
+              "heat_error": 1.8775034129014585e-08,
+              "optical_error": 0.0,
+              "vapor_mg": 0.01614835071115494,
+              "boiled_mm3": 0.29760000000000003,
+              "dried_mm3": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 7100,
+          "pulse_seed": 9700,
+          "photo_rays": 4194304,
+          "radius_um": 1.0,
+          "void_fraction": 0.01,
+          "pre_lstar": 53.50039093044427,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 21,
+              "post_lstar": 54.2718730325185,
+              "change": 0.7714821020742306,
+              "heat_error": 1.8775034129014585e-08,
+              "optical_error": 0.0,
+              "vapor_mg": 0.01614835071115494,
+              "boiled_mm3": 0.29760000000000003,
+              "dried_mm3": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 7100,
+          "pulse_seed": 9700,
+          "photo_rays": 4194304,
+          "radius_um": 0.5,
+          "void_fraction": 0.002,
+          "pre_lstar": 53.45026137634959,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 21,
+              "post_lstar": 53.651603145630716,
+              "change": 0.2013417692811288,
+              "heat_error": 1.8775034129014585e-08,
+              "optical_error": 0.0,
+              "vapor_mg": 0.01614835071115494,
+              "boiled_mm3": 0.29760000000000003,
+              "dried_mm3": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 7100,
+          "pulse_seed": 9700,
+          "photo_rays": 4194304,
+          "radius_um": 0.5,
+          "void_fraction": 0.05,
+          "pre_lstar": 53.47752553778898,
+          "first_j_cm2": 21,
+          "trials": [
+            {
+              "fluence_j_cm2": 21,
+              "post_lstar": 63.105626430353055,
+              "change": 9.628100892564078,
+              "heat_error": 1.8775034129014585e-08,
+              "optical_error": 0.0,
+              "vapor_mg": 0.01614835071115494,
+              "boiled_mm3": 0.29760000000000003,
+              "dried_mm3": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "exposed",
+      "coefficient_m": 770,
+      "diameter_mm": 5,
+      "scan": {
+        "seed": 7100,
+        "pulse_seed": 9700,
+        "photo_rays": 1048576,
+        "radius_um": 0.5,
+        "void_fraction": 0.01,
+        "pre_lstar": 53.48387688362149,
+        "first_j_cm2": null,
+        "trials": [
+          {
+            "fluence_j_cm2": 2.8,
+            "post_lstar": 53.48387688362149,
+            "change": 0.0,
+            "heat_error": 8.477544196421814e-09,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0,
+            "boiled_mm3": 0.0,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 4,
+            "post_lstar": 53.48387688362149,
+            "change": 0.0,
+            "heat_error": 3.1735899600608436e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0,
+            "boiled_mm3": 0.0,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 6,
+            "post_lstar": 53.48387688362149,
+            "change": 0.0,
+            "heat_error": 2.1991109821797526e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0,
+            "boiled_mm3": 0.0,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 8,
+            "post_lstar": 53.48387688362149,
+            "change": 0.0,
+            "heat_error": 3.1842313577124455e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0,
+            "boiled_mm3": 0.0,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 10,
+            "post_lstar": 53.46913774693215,
+            "change": -0.014739136689343013,
+            "heat_error": 9.245797888410826e-11,
+            "optical_error": 0.0,
+            "vapor_mg": 0.0,
+            "boiled_mm3": 0.0,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 12,
+            "post_lstar": 55.040914843046195,
+            "change": 1.5570379594247044,
+            "heat_error": 3.0885307475807705e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.012839433003616337,
+            "boiled_mm3": 1.1697000000000002,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 14,
+            "post_lstar": 54.99261804203627,
+            "change": 1.5087411584147787,
+            "heat_error": 4.3044875998272046e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.04626219377775193,
+            "boiled_mm3": 1.6900000000000004,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 16,
+            "post_lstar": 54.97751343287469,
+            "change": 1.4936365492531962,
+            "heat_error": 2.0784772855812097e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.08587979510774615,
+            "boiled_mm3": 1.8666000000000005,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 18,
+            "post_lstar": 54.971589669410335,
+            "change": 1.487712785788844,
+            "heat_error": 4.102849760531388e-09,
+            "optical_error": 1.256515429713982e-16,
+            "vapor_mg": 0.12716413061218262,
+            "boiled_mm3": 1.9160000000000004,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 20,
+            "post_lstar": 54.770840015579054,
+            "change": 1.2869631319575632,
+            "heat_error": 9.127224488412158e-09,
+            "optical_error": 0.0,
+            "vapor_mg": 0.16908157069435126,
+            "boiled_mm3": 1.9516000000000004,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 22,
+            "post_lstar": 54.75115673337294,
+            "change": 1.2672798497514464,
+            "heat_error": 2.0068112447513404e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.2114273268960953,
+            "boiled_mm3": 1.9717000000000005,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 24,
+            "post_lstar": 54.747538440326736,
+            "change": 1.2636615567052445,
+            "heat_error": 2.9066462630491918e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.25396531934852606,
+            "boiled_mm3": 1.9843000000000006,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 26,
+            "post_lstar": 54.74562831875804,
+            "change": 1.2617514351365458,
+            "heat_error": 3.701679233711319e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.29666699081563963,
+            "boiled_mm3": 1.9917000000000002,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 28,
+            "post_lstar": 54.74370393798905,
+            "change": 1.2598270543675625,
+            "heat_error": 4.757965999184073e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.33944104537734987,
+            "boiled_mm3": 1.9985000000000004,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 30,
+            "post_lstar": 54.74279415235341,
+            "change": 1.2589172687319206,
+            "heat_error": 3.5780752412165506e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.3823262794474603,
+            "boiled_mm3": 2.0106000000000006,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 32,
+            "post_lstar": 54.74061403527524,
+            "change": 1.256737151653752,
+            "heat_error": 2.5883064839437617e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.4253492009589196,
+            "boiled_mm3": 2.0260000000000002,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 34,
+            "post_lstar": 54.74040235724841,
+            "change": 1.2565254736269225,
+            "heat_error": 1.695335201839664e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.46850290070028316,
+            "boiled_mm3": 2.0428000000000006,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 36,
+            "post_lstar": 54.73865183920725,
+            "change": 1.2547749555857592,
+            "heat_error": 8.635587126880554e-09,
+            "optical_error": 1.256515429713982e-16,
+            "vapor_mg": 0.5118025234504702,
+            "boiled_mm3": 2.0636000000000005,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 38,
+            "post_lstar": 54.738345537757965,
+            "change": 1.254468654136474,
+            "heat_error": 1.2946322095783941e-09,
+            "optical_error": 0.0,
+            "vapor_mg": 0.5552887496140482,
+            "boiled_mm3": 2.0890000000000004,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 40,
+            "post_lstar": 54.73671641325237,
+            "change": 1.2528395296308759,
+            "heat_error": 5.159740955649259e-09,
+            "optical_error": 0.0,
+            "vapor_mg": 0.5989694222554207,
+            "boiled_mm3": 2.1175000000000006,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 42,
+            "post_lstar": 54.73737537777099,
+            "change": 1.2534984941494969,
+            "heat_error": 1.1236676710166322e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.6428161401848794,
+            "boiled_mm3": 2.1408000000000005,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 44,
+            "post_lstar": 54.73677671679634,
+            "change": 1.252899833174851,
+            "heat_error": 1.637184962717162e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.6868198903269769,
+            "boiled_mm3": 2.1664000000000003,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 46,
+            "post_lstar": 54.73463579655679,
+            "change": 1.2507589129352965,
+            "heat_error": 2.129672704703517e-08,
+            "optical_error": 1.9667198030305806e-16,
+            "vapor_mg": 0.7309805870593071,
+            "boiled_mm3": 2.1940000000000004,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 48,
+            "post_lstar": 54.7345806154577,
+            "change": 1.2507037318362109,
+            "heat_error": 2.6113468544710726e-08,
+            "optical_error": 0.0,
+            "vapor_mg": 0.7752998172566415,
+            "boiled_mm3": 2.2230000000000008,
+            "dried_mm3": 0.0
+          },
+          {
+            "fluence_j_cm2": 50,
+            "post_lstar": 54.73330791488215,
+            "change": 1.2494310312606558,
+            "heat_error": 3.0245100396140166e-08,
+            "optical_error": 1.809382218788134e-16,
+            "vapor_mg": 0.8197822983839037,
+            "boiled_mm3": 2.2520000000000007,
+            "dried_mm3": 0.0
+          }
+        ]
+      },
+      "check": [
+        {
+          "seed": 7200,
+          "pulse_seed": 9701,
+          "photo_rays": 2097152,
+          "radius_um": 0.5,
+          "void_fraction": 0.01,
+          "pre_lstar": 53.46683266767511,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 12,
+              "post_lstar": 55.01347677428514,
+              "change": 1.5466441066100316,
+              "heat_error": 3.0782785787928106e-08,
+              "optical_error": 0.0,
+              "vapor_mg": 0.012971727412033084,
+              "boiled_mm3": 1.1700000000000002,
+              "dried_mm3": 0.0
+            },
+            {
+              "fluence_j_cm2": 50,
+              "post_lstar": 54.86086414214451,
+              "change": 1.3940314744694007,
+              "heat_error": 3.0659989311076044e-08,
+              "optical_error": 1.809382218788134e-16,
+              "vapor_mg": 0.8202235909826281,
+              "boiled_mm3": 2.2514000000000003,
+              "dried_mm3": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 7300,
+          "pulse_seed": 9702,
+          "photo_rays": 2097152,
+          "radius_um": 0.5,
+          "void_fraction": 0.01,
+          "pre_lstar": 53.477656859110255,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 12,
+              "post_lstar": 55.03440699484321,
+              "change": 1.5567501357329547,
+              "heat_error": 3.070269062497164e-08,
+              "optical_error": 0.0,
+              "vapor_mg": 0.01290400765333176,
+              "boiled_mm3": 1.1702000000000004,
+              "dried_mm3": 0.0
+            },
+            {
+              "fluence_j_cm2": 50,
+              "post_lstar": 54.88534845134984,
+              "change": 1.407691592239587,
+              "heat_error": 3.051244065246887e-08,
+              "optical_error": 1.809382218788134e-16,
+              "vapor_mg": 0.8202803037477495,
+              "boiled_mm3": 2.2505000000000006,
+              "dried_mm3": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 7400,
+          "pulse_seed": 9703,
+          "photo_rays": 2097152,
+          "radius_um": 0.5,
+          "void_fraction": 0.01,
+          "pre_lstar": 53.422999556772325,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 12,
+              "post_lstar": 54.955544513049006,
+              "change": 1.5325449562766806,
+              "heat_error": 3.0689792200252246e-08,
+              "optical_error": 0.0,
+              "vapor_mg": 0.01297689150037766,
+              "boiled_mm3": 1.1728,
+              "dried_mm3": 0.0
+            },
+            {
+              "fluence_j_cm2": 50,
+              "post_lstar": 54.79887823096185,
+              "change": 1.3758786741895221,
+              "heat_error": 3.001725555335974e-08,
+              "optical_error": 1.809382218788134e-16,
+              "vapor_mg": 0.8203350842576029,
+              "boiled_mm3": 2.2564000000000006,
+              "dried_mm3": 0.0
+            }
+          ]
+        }
+      ],
+      "sensitivity": [
+        {
+          "seed": 7100,
+          "pulse_seed": 9700,
+          "photo_rays": 4194304,
+          "radius_um": 0.5,
+          "void_fraction": 0.01,
+          "pre_lstar": 53.481535377352884,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 21,
+              "post_lstar": 54.77041580508046,
+              "change": 1.2888804277275767,
+              "heat_error": 1.5125907888015488e-08,
+              "optical_error": 0.0,
+              "vapor_mg": 0.19022296599988942,
+              "boiled_mm3": 1.9645000000000006,
+              "dried_mm3": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 7100,
+          "pulse_seed": 9700,
+          "photo_rays": 4194304,
+          "radius_um": null,
+          "void_fraction": 0.0,
+          "pre_lstar": 53.46721841625018,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 21,
+              "post_lstar": 53.13815426566666,
+              "change": -0.3290641505835197,
+              "heat_error": 1.5125907888015488e-08,
+              "optical_error": 0.0,
+              "vapor_mg": 0.19022296599988942,
+              "boiled_mm3": 1.9645000000000006,
+              "dried_mm3": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 7100,
+          "pulse_seed": 9700,
+          "photo_rays": 4194304,
+          "radius_um": 0.25,
+          "void_fraction": 0.01,
+          "pre_lstar": 53.49537026050784,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 21,
+              "post_lstar": 55.98603224616812,
+              "change": 2.4906619856602816,
+              "heat_error": 1.5125907888015488e-08,
+              "optical_error": 0.0,
+              "vapor_mg": 0.19022296599988942,
+              "boiled_mm3": 1.9645000000000006,
+              "dried_mm3": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 7100,
+          "pulse_seed": 9700,
+          "photo_rays": 4194304,
+          "radius_um": 1.0,
+          "void_fraction": 0.01,
+          "pre_lstar": 53.493548108377055,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 21,
+              "post_lstar": 54.037823561064116,
+              "change": 0.5442754526870601,
+              "heat_error": 1.5125907888015488e-08,
+              "optical_error": 0.0,
+              "vapor_mg": 0.19022296599988942,
+              "boiled_mm3": 1.9645000000000006,
+              "dried_mm3": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 7100,
+          "pulse_seed": 9700,
+          "photo_rays": 4194304,
+          "radius_um": 0.5,
+          "void_fraction": 0.002,
+          "pre_lstar": 53.49341158557948,
+          "first_j_cm2": null,
+          "trials": [
+            {
+              "fluence_j_cm2": 21,
+              "post_lstar": 53.43865918404626,
+              "change": -0.05475240153322147,
+              "heat_error": 1.5125907888015488e-08,
+              "optical_error": 0.0,
+              "vapor_mg": 0.19022296599988942,
+              "boiled_mm3": 1.9645000000000006,
+              "dried_mm3": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 7100,
+          "pulse_seed": 9700,
+          "photo_rays": 4194304,
+          "radius_um": 0.5,
+          "void_fraction": 0.05,
+          "pre_lstar": 53.46577147308412,
+          "first_j_cm2": 21,
+          "trials": [
+            {
+              "fluence_j_cm2": 21,
+              "post_lstar": 62.49227791003548,
+              "change": 9.026506436951365,
+              "heat_error": 1.5125907888015488e-08,
+              "optical_error": 0.0,
+              "vapor_mg": 0.19022296599988942,
+              "boiled_mm3": 1.9645000000000006,
+              "dried_mm3": 0.0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

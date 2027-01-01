@@ -10,10 +10,15 @@ The repository does not grant a blanket license to the original project code or 
 - CTs 005, 004, 008, 015, 031, 033, 034, 056 are development fixtures. CTs 113, 254, 111, 122 are previously used evaluation fixtures. All are known cases. No clinical data is required from users.
 
 - The body on the first page, `assets/body/body.bin`: BodyParts3D, © The Database Center for Life Science licensed under [CC Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). [Source](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html), release 4.0. Mental Sim keeps the outer face of the skin and the bones with their discs and cartilage, closes, smooths and reduces them, and adds shading. It is a picture of an atlas figure. No task is computed on it.
+- The faces, `assets/face/`: skull, teeth, nasal cartilage and eyes from BodyParts3D, © The Database Center for Life Science licensed under [CC Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/), release 4.0, reduced and bent under each face. The outer skin is that of [MakeHuman](https://github.com/makehumancommunity/mpfb2/), CC0 1.0, by way of [Anny](https://github.com/naver/anny). The faces are made up. [What was changed](assets/face/ATTRIBUTION.md)
 
 ## Grinding measurements
 
 - [Zhang et al., Sensors 20 (2020) 3325, table 2](https://doi.org/10.3390/s20113325), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The nine measurements in benchmarks/grinding.csv and the accompanying comparison have renamed columns, an added fit/check designation and computed model estimates.
+
+## Colour measurements
+
+The numerical projection weights in [reflectance.py](drillbench/skin/reflectance.py) use the CIE 1931 [2° observer](https://doi.org/10.25039/CIE.DS.xvudnb9b) and [D65](https://doi.org/10.25039/CIE.DS.hjfjmt59), CIE 2019, Vienna. The derived weights integrate ten piecewise-linear bands and normalize white in linear sRGB. These data retain [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Skin validation](docs/product/research/SKIN_VALIDATION.md) identifies the independent comparison data and software, which are not bundled.
 
 ## Included software and model assets
 

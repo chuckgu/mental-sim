@@ -60,6 +60,17 @@ BENCHES = (
         id="face",
         region="face",
         name=("얼굴", "Face"),
-        place=("얼굴 피부", "Facial skin"),
+        place=("얼굴 피부와 그 아래", "Facial skin and what lies beneath"),
+        url="/face",
+        tasks=(
+            Task(
+                id="cheek-vessels",
+                name=("얼굴 혈관 레이저", "Laser on facial vessels"),
+                about=(
+                    "피부를 데지 않게 하면서 붉은 혈관을 닫습니다.",
+                    "Close red vessels without burning the skin.",
+                ),
+            ),
+        ),
     ),
 )

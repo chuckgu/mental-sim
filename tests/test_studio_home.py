@@ -54,7 +54,8 @@ class List(unittest.TestCase):
                     where, _, query = (t.url or "").partition("?set=")
                     self.assertEqual(where, "/evaluation" if t.open else "")
                     self.assertTrue(not query or query in SETS)
-                self.assertEqual(any(t.open for t in b.tasks), b.url is not None)
+                # A bench can be looked at before a robot can be tested on it.
+                self.assertTrue(b.url or not any(t.open for t in b.tasks))
 
     def test_robot_policies_are_bound_to_the_edition_before_the_results_arrive(self):
         data = overview(SETS)

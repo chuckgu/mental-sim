@@ -261,6 +261,28 @@ class Contact(unittest.TestCase):
         self.assertEqual(driver.grid.total_mm3, 0.0)
         self.assertAlmostEqual(driver.grid.elapsed, 0.1)
 
+    def test_torque_that_cannot_be_shared_asks_for_shorter_steps(self):
+        env = dry.Dry(wire.patients()[0][1])
+        driver = env.machine.world.drive
+        solve = driver._solve
+        ref, spans = solve.reference, []
+
+        def divided(dt, *args):
+            spans.append(dt)
+            if len(spans) == 1:
+                raise ZeroDivisionError
+            return ref(dt, *args)
+
+        with (
+            patch.object(solve, "solve", return_value=0),
+            patch.object(solve, "reference", side_effect=divided),
+        ):
+            env.step(four.Motion(None, 0.0, 0.0))
+        self.assertEqual(spans[1:3], [spans[0] / 2] * 2)
+        self.assertEqual(spans[3:], [spans[0]] * 49)
+        self.assertEqual(driver.grid.total_mm3, 0.0)
+        self.assertAlmostEqual(driver.grid.elapsed, 0.1)
+
     def test_machine_arm_clock_and_fast_contact_against_unmodified_path(self):
         case = wire.patients()[0][1]
         slow = dry.Dry(case, fast=False)

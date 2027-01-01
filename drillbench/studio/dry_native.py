@@ -248,7 +248,13 @@ class _Solver:
         # Use the reference branch selection before committing any change.
         if not self.solve(*self.args) or math.hypot(*self.dx) > d.grid.h / 2:
             self.slow += 1
-            return self.reference(dt, free, keff, external, working_rpm)
+            try:
+                return self.reference(dt, free, keff, external, working_rpm)
+            except ZeroDivisionError as error:
+                # A motor just over its limit, and no cell that needs the whole
+                # reach: the reference has nobody left to take torque from.
+                # Nothing has moved yet, and half the step asks for twice as much.
+                raise servo.BalanceFailure("No share of the torque") from error
         dx = self.dx.copy()
         if out.check_plate or out.crush:
             # Plate detachment can feed back into the cut. Retain the entire

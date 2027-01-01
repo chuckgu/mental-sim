@@ -10,7 +10,7 @@
 |---|---|---|
 |척추, DrillBench Studio|[후궁 열기](docs/product/research/LAMINOTOMY.md)|정책을 시험할 수 있습니다|
 ||[황색인대 떼기](docs/product/research/FLAVECTOMY-2.md)|정책을 시험할 수 있습니다|
-|얼굴 피부||계획했습니다|
+|얼굴|얼굴 혈관 레이저|준비하고 있습니다. [피부 아래의 층, 근육, 혈관, 신경](docs/product/research/FACE_MODEL.md)은 지금 볼 수 있습니다|
 
 **척추 벤치**에서 정책은 내시경으로 보고, 팔에 걸리는 힘을 느끼고, 버와 흡인관과 물을 움직입니다. 버가 닿은 뼈가 깎이고, 뼛가루와 피가 시야를 가립니다.
 
@@ -194,6 +194,7 @@ python -m examples.learning.study .build/lerobot .build/act
 
 - [시험대 바꾸기](docs/product/research/WORKFLOWS.md): 로봇을 놓고, 버를 고르고, 원하는 시점에서 갈라 비교합니다.
 - [내 CT와 분할 가져오기](docs/product/research/WORKFLOWS.md#5-자체-ct와-분할을-로컬에서-사용하기). 파일은 이 컴퓨터에만 남습니다.
+- [엑스선 사진 두 장에서 내 CT의 척추뼈 찾기](docs/product/research/REGISTRATION.md): `./studio locate`. 몇 번 뼈인지 헷갈리면 시작하지 말라고 알려 줍니다.
 - 학습용 [색, 깊이, 라벨 내보내기](docs/product/research/RGBD.md)
 - 내 실측으로 [재료 값 맞추기](docs/product/research/CALIBRATION.md)
 - [인터넷 없이 설치하기](docs/product/research/OFFLINE.md)

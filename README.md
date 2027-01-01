@@ -10,7 +10,7 @@
 |---|---|---|
 |Spine, DrillBench Studio|[Open the lamina](docs/product/research/en/LAMINOTOMY.md)|ready for your policy|
 ||[Take the ligament off](docs/product/research/en/FLAVECTOMY-2.md)|ready for your policy|
-|Facial skin||planned|
+|Face|Laser on facial vessels|in preparation. You can already look at [the layers, muscles, vessels and nerves beneath the skin](docs/product/research/en/FACE_MODEL.md)|
 
 On the **spine bench** a policy sees through the endoscope, feels the forces of the arm and commands the burr, the suction tube and the water. Bone goes where the burr meets it. Powder and blood cloud the view.
 
@@ -196,6 +196,7 @@ Assumed values are marked as such in each document. [What comes next](docs/produ
 
 - [Change the rig](docs/product/research/WORKFLOWS.md): place the robot, choose a burr, branch from any moment and compare.
 - [Import your own CT and labels](docs/product/research/WORKFLOWS.md#5-자체-ct와-분할을-로컬에서-사용하기). They stay on your computer.
+- [Find a vertebra of your CT in two X-ray pictures](docs/product/research/en/REGISTRATION.md) with `./studio locate`. It says when nobody should start, because the number of the vertebra is not clear.
 - [Export colour, depth and labels](docs/product/research/RGBD.md) for training.
 - [Fit material values](docs/product/research/CALIBRATION.md) to your own measurements.
 - [Install without internet](docs/product/research/OFFLINE.md).

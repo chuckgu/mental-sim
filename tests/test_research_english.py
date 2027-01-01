@@ -48,7 +48,9 @@ class EnglishGuide(unittest.TestCase):
             ("ORDERS", "ORDERS"),
             ("INLET", "INLET"),
             ("TILT", "TILT"),
+            ("REGISTRATION", "REGISTRATION"),
             ("INSTRUCTIONS", "INSTRUCTIONS"),
+            ("FACE_MODEL", "FACE_MODEL"),
         ):
             with self.subTest(name=name):
                 self.assertIn(f"(docs/product/research/en/{name}.md)", readme)
