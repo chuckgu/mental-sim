@@ -185,4 +185,6 @@ python3 -m unittest examples.ros2.test_bridge
 
 Each suite should end with `OK`. The first needs only Python. The second reopens synthetic /1–/4 files and checks all numbers, PNG bytes, message order and the topic list. The third uses Jazzy, a CPU stand-in for Studio and real ROS calls. It checks the pause and refusal rules and compares every action and verdict with the direct force policy.
 
-Native Jazzy read all four synthetic files and replayed /2 and /4. Both the default and the live policy’s subscriber settings received all 600 wrench and pose samples and 12 images per test case with a 3 s discovery delay. At 1.5 s one run missed early samples. Foxglove and a live CUDA practice case have not yet been tested.
+Native Jazzy read all four synthetic files and replayed /2 and /4. Both the default and the live policy’s subscriber settings received all 600 wrench and pose samples and 12 images per test case with a 3 s discovery delay. At 1.5 s one run missed early samples. Foxglove remains untested.
+
+In one CUDA practice run on `p05.2`, the direct force policy and the Jazzy node received the same observations. Studio executed the ROS 2 replies with `LOCALHOST` discovery in domain 89. All 322 replies, including the final report, matched each other and the recorded actions. Rescoring the trace confirmed success at 32.1 s with 9.78 mm² open. The policy still violated `look` and `release`. This tested client agreement on a shared trajectory. It did not test repeatability across independent simulations.
