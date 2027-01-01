@@ -59,6 +59,11 @@ QUESTIONS = {
 }
 
 
+def hidden(cases):
+    """What the robots were not told. Of all that, the page groups by the chart."""
+    return {label: asdict(c) | dict(chart=c.chart) for label, c in cases.items()}
+
+
 def spots(hidden):
     return [(s["x_mm"], s["y_mm"], s["radius_mm"]) for s in hidden["spots"]]
 
@@ -133,12 +138,11 @@ def collect(folder, split, names=None):
             if found is None:
                 raise FileNotFoundError(f"{label} {name} has not been computed")
             lines.append(episode(found))
-    hidden = {k: asdict(c) | dict(chart=c.chart) for k, c in cases.items()}
     return dict(
         task=TASK,
         plan=asdict(PLAN),
         profile=version,
-        cases=hidden,
+        cases=hidden(cases),
         policies=standing(lines),
         changes=compared(lines),
         episodes=lines,

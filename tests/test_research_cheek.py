@@ -4,6 +4,9 @@ from dataclasses import replace
 import json
 import math
 import os
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
 from threading import Thread
 from types import SimpleNamespace as Box
 import unittest
@@ -24,9 +27,13 @@ from drillbench.face.cheek_vessels import (
     judge,
 )
 from drillbench.face.cheek_stream import FORMAT, SIGNALS, answer, session, unpacked
+from scripts.research import cheek_outside as outside
 from scripts.research import cheek_policy as policy
 from scripts.research import cheek_study as study
 from scripts.research.cheek_rates import fit
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "examples/research"))
+import cheek as client  # noqa: E402
 
 N = 80  # pixels across
 
@@ -490,7 +497,11 @@ class Page(unittest.TestCase):
         self.assertGreaterEqual(told["mole"]["broken_s"], told["mole"]["since_s"])
 
 
-def converse(cases, act):
+def stand_in(case):
+    return Cheek(case, engine=Skin(case))
+
+
+def converse(cases, act, session=session):
     """A session with a policy in a thread. Returns messages and stored episodes."""
     ask, say = os.pipe(), os.pipe()
     told, kept, wrong = [], [], []
@@ -499,8 +510,8 @@ def converse(cases, act):
         with os.fdopen(say[1], "wb") as out:
             try:
                 keep = lambda *stored: kept.append(stored)
-                make = lambda case: Cheek(case, engine=Skin(case))
-                session(cases, keep, fd=ask[0], output=out, timeout=20.0, make=make)
+                pipes = dict(fd=ask[0], output=out, timeout=20.0, make=stand_in)
+                session(cases, keep, **pipes)
             except ValueError as fault:
                 wrong.append(str(fault))
 
@@ -590,6 +601,69 @@ class Outside(unittest.TestCase):
         # Nothing but what the robot within may look at.
         self.assertEqual(told[2]["obs"].keys(), set(SIGNALS))
         self.assertEqual(len(waits), told[-1]["requests"])
+
+    def test_the_example_keeps_every_instruction(self):
+        cases = [
+            ("plain", Case(pigment=0.02)),
+            ("mole", Case(pigment=0.02, spots=(Spot(5.0, 0.3, 0.9, 0.12),))),
+            ("dark", Case(pigment=0.06)),
+            ("empty", Case(pigment=0.02, coolant=2)),
+        ]
+        robots = []
+
+        def act(hello, obs):
+            if obs["time_s"] == 0.0:
+                robots.append(client.Careful(hello))
+            return robots[-1](obs)
+
+        _, kept, wrong = converse(cases, act)
+        self.assertEqual(wrong, [])
+        got = {label: body for label, _, body, _, _ in kept}
+        verdicts = {k: v["summary"]["verdict"] for k, v in got.items()}
+        self.assertEqual(verdicts["plain"], "closed")
+        self.assertEqual(verdicts["empty"], "closed")
+        self.assertEqual(verdicts["dark"], "handed_over")
+        for label, case in cases:
+            body = got[label]
+            spots = [(s.x_mm, s.y_mm, s.radius_mm) for s in case.spots]
+            looked_s = body["summary"]["looked_s"]
+            found = measure(body["trace"], looked_s, spots)
+            broken = [k for k, v in found.items() if v["broken"]]
+            self.assertEqual(
+                (label, body["summary"]["harm"], broken), (label, False, [])
+            )
+
+    def test_finished_patients_are_kept(self):
+        folder = Path(self.enterContext(TemporaryDirectory()))
+        cases = dict(a=Case(pigment=0.02), b=Case(pigment=0.05))
+        played = []
+
+        def act(hello, obs):
+            if obs["time_s"] == 0.0:
+                played.append(client.Careful(hello))
+            return played[-1](obs)
+
+        def run(*labels):
+            tables = []
+
+            def session(cases, keep, **pipes):
+                more = dict(labels=labels, **pipes)
+                tables.append(outside.play(folder, "mine", cases, **more))
+
+            self.assertEqual(converse(cases, act, session)[2], [])
+            return tables[0]
+
+        one = run("a")
+        self.assertEqual([x["case"] for x in one["episodes"]], ["a"])
+        both = run()
+        self.assertEqual(len(played), 2)  # nobody twice
+        self.assertEqual(both["episodes"][0], one["episodes"][0])
+        self.assertEqual(both["policies"]["mine"]["success"], 1)
+        self.assertEqual(both["cases"]["b"]["chart"], cases["b"].chart)
+        with self.assertRaisesRegex(ValueError, "new name"):
+            outside.play(folder, "tested", cases, fd=0, output=None)
+        with self.assertRaisesRegex(ValueError, "Choose from a, b"):
+            outside.play(folder, "mine", cases, ["c"], fd=0, output=None)
 
 
 class Constants(unittest.TestCase):

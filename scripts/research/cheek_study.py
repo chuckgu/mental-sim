@@ -6,6 +6,7 @@ is as new for every robot.
 
 from argparse import ArgumentParser
 from dataclasses import asdict
+import json
 from pathlib import Path
 import platform
 from time import perf_counter
@@ -34,10 +35,17 @@ def profile():
     return dict(
         task=TASK,
         code=records.code(f"{__package__}.{Path(__file__).stem}"),
-        rates=asdict(policy.RATES),
+        rates=json.loads(json.dumps(asdict(policy.RATES))),  # as it is read back
         numpy=np.__version__,
         machine=platform.machine(),
     )
+
+
+def meet(case, device="cuda:0"):
+    """The patient as the referee has it, before anybody has done anything."""
+    seed = case.seed % (1 << 30)
+    skin = Laser(patch(case), wavelength_nm=NM, device=device, seed=seed)
+    return Cheek(case, engine=skin)
 
 
 def episode(case, robot, skin):
@@ -72,8 +80,7 @@ def main():
         todo = [n for n in names if read(args.folder, label, n, version) is None]
         if not todo:
             continue
-        seed = case.seed % (1 << 30)
-        skin = Laser(patch(case), wavelength_nm=NM, device=args.device, seed=seed)
+        skin = meet(case, args.device).skin
         for name in todo:
             start = perf_counter()
             body = episode(case, policy.POLICIES[name](), skin)

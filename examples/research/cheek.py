@@ -1,0 +1,213 @@
+"""An outside policy for cheek-vessels/1. It needs Python 3.10 and nothing else.
+
+It tries a weak shot first and reads off how warm the skin gets. Then every nest of
+vessels gets two shots, each after a look at the heat that is left, and each only if the
+skin is cold. What still is red ten seconds later gets two more. Replace `steps`.
+"""
+
+import argparse
+from array import array
+from base64 import b64decode
+import math
+from pathlib import Path
+import shlex
+from statistics import fmean, median
+import sys
+
+from laminotomy import connect
+
+FORMAT = "drillbench.cheek-stream/1"
+WEAK_J = 2.5  # J/cm2
+KEPT_C = 73.0  # burning dose times warmth, over the dose of the weak shot
+DARK = 0.116  # by so much one over the burning dose grows with the darkness
+SHARE = 0.75  # of the dose that burns
+LEAST_J = 8.0  # less closes nothing
+CLEAR_S = 10.0  # until the blood is back in a vessel that is still open
+NEAR_MM, EDGE_MM, FAR_MM = 2.9, 4.1, 4.5  # a shot works, its light ends, it may lie
+
+
+class Skin:
+    """A colour picture, as the blood and the pigment of every square millimetre."""
+
+    def __init__(self, hello, text):
+        size, _, colours = hello["image"]["shape"]
+        pixel = hello["image"]["pixel_mm"]
+        n = round(1 / pixel)
+        light = numbers(text)
+        self.at, self.blood, self.dark = [], [], []
+        for j in range(0, size, n):
+            for i in range(0, size, n):
+                ink = [0.0] * colours
+                for row in range(j, j + n):
+                    for k in range(
+                        (row * size + i) * colours, (row * size + i + n) * colours
+                    ):
+                        ink[k % colours] -= math.log(max(light[k], 1e-3)) / n**2
+                blue, green, red = ink
+                self.at.append(tuple((k + n / 2 - size / 2) * pixel for k in (i, j)))
+                self.blood.append(-0.40 * blue + green - 0.31 * red)
+                self.dark.append(0.26 * blue - 0.65 * green + 1.20 * red)
+        usual, most = median(self.blood) + 0.03, median(self.dark) + 1.0
+        moles = [p for p, d in zip(self.at, self.dark) if d > most]
+        self.red = [  # more blood than elsewhere, and no mole nearby
+            max(b - usual, 0.0) * all(math.dist(p, m) > 1.5 for m in moles)
+            for p, b in zip(self.at, self.blood)
+        ]
+
+    def within(self, x, y, far):
+        """Numbers of the squares whose middle is no further from there."""
+        return [k for k, p in enumerate(self.at) if math.dist(p, (x, y)) < far]
+
+
+def numbers(text):
+    """The float32 values of a picture."""
+    values = array("f")
+    values.frombytes(b64decode(text))
+    if sys.byteorder == "big":
+        values.byteswap()
+    return values
+
+
+class Careful:
+    """One command every 0.1 s, written as a sequence."""
+
+    def __init__(self, hello):
+        self.hello, self.plan = hello, hello["plan"]
+        self.obs = None
+        self.sequence = self.steps()
+
+    def __call__(self, obs):
+        self.obs = obs
+        return next(self.sequence)
+
+    def go(self, x, y):
+        """Move there and ask for a picture of the heat."""
+        fast = self.plan["speed_mm_s"]
+        while (far := math.dist(self.obs["hand_mm"], (x, y))) > 0.05:
+            way = [b - a for a, b in zip(self.obs["hand_mm"], (x, y))]
+            yield dict(velocity_mm_s=[v / max(0.1, far / fast) for v in way])
+        yield dict(feel=True)
+
+    def fire(self, note, **shot):
+        """As soon as the laser is ready. Without coolant there is no light, and a new
+        canister is needed."""
+        while True:
+            while not self.obs["ready"]:
+                yield dict()
+            yield dict(shot=shot, feel=True, note=note)
+            if not self.obs["held"]:
+                return
+            yield dict(swap=True, note="new canister")
+
+    def warmest(self, place):
+        """Of the squares in the beam, in the last picture of the heat."""
+        heat = numbers(self.obs["heat"])
+        size, pixel = self.hello["heat"]["shape"][0], self.hello["heat"]["pixel_mm"]
+        n = round(1 / pixel)
+        found = []
+        for x, y in (self.skin.at[k] for k in self.skin.within(*place, EDGE_MM)):
+            i, j = (round(v / pixel + (size - n) / 2) for v in (x, y))
+            rows = (heat[r * size + i : r * size + i + n] for r in range(j, j + n))
+            found.append(sum(map(sum, rows)) / n**2)
+        return max(found)
+
+    def places(self, limit):
+        """Up to three, each where most red is that the others leave. None where a dose
+        that does something would burn."""
+        s, left, chosen = self.skin, list(self.skin.red), []
+        spots = [p for p in s.at if max(map(abs, p)) <= FAR_MM]
+        spots = [p for p in spots if SHARE * limit(p) >= LEAST_J]
+        while spots and len(chosen) < 3:
+            full = {p: sum(left[k] for k in s.within(*p, NEAR_MM)) for p in spots}
+            best = max(full, key=full.get)
+            if full[best] < 0.1 * sum(s.red):
+                break
+            chosen.append(best)
+            for k in s.within(*best, NEAR_MM + 0.6):
+                left[k] = 0.0
+        return chosen
+
+    def plain(self):
+        """Where the skin is most as it is elsewhere, away from vessels."""
+        s = self.skin
+        usual = median(s.dark)
+
+        def odd(p):
+            darker = max(abs(s.dark[k] - usual) for k in s.within(*p, EDGE_MM))
+            return darker / 0.1 + sum(s.red[k] for k in s.within(*p, 2.0))
+
+        return min((p for p in s.at if max(map(abs, p)) <= FAR_MM), key=odd)
+
+    def steps(self):
+        self.skin = Skin(self.hello, self.obs["image"])
+        rest_c = median(numbers(self.obs["heat"]))
+        at = self.plain()
+        yield from self.go(*at)
+        yield from self.fire("a weak shot", j_cm2=WEAK_J, pulse_ms=20.0)
+        late = [c for ms, c in self.obs["warm"] if 30 <= ms <= 80]
+        burns = KEPT_C * WEAK_J / (fmean(late) - self.obs["cold_c"])
+        here = fmean(self.skin.dark[k] for k in self.skin.within(*at, 1.2))
+
+        def limit(place):
+            """The dose that burns the darkest square in the beam."""
+            darkest = max(self.skin.dark[k] for k in self.skin.within(*place, EDGE_MM))
+            return 1 / max(1 / burns + DARK * (darkest - here), 0.02)
+
+        now, todo = self.skin, self.places(limit)
+        for turn in range(5):
+            if not todo:
+                break
+            for place in todo:
+                yield from self.go(*place)
+                for _ in range(2):
+                    left = 1 - (self.warmest(place) - rest_c) / KEPT_C
+                    dose = min(SHARE * limit(place) * left, self.plan["most_j_cm2"])
+                    if dose < LEAST_J:
+                        break
+                    shot = dict(j_cm2=dose, pulse_ms=20.0, spray_ms=100.0)
+                    cold = dict(delay_ms=20.0, below_c=-10.0)
+                    yield from self.fire(f"turn {turn + 1}", **shot, **cold)
+            clear_s = self.obs["time_s"] + CLEAR_S
+            while (left := clear_s - self.obs["time_s"]) > 0:
+                yield dict(look=left < 0.15)
+            now = Skin(self.hello, self.obs["image"])
+            todo = [p for p in todo if self.still(now, p)]
+        pale = sum(now.red) < 0.25 * sum(self.skin.red)
+        yield dict(report="done" if pale else "handoff")
+
+    def still(self, now, place):
+        """Whether more than a fifth of the red of this place is there."""
+        mine = self.skin.within(*place, NEAR_MM)
+        return sum(now.red[k] for k in mine) > 0.2 * sum(self.skin.red[k] for k in mine)
+
+
+def main():
+    root = Path(__file__).resolve().parents[2]
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--agent", default="example")
+    destination = p.add_mutually_exclusive_group(required=True)
+    destination.add_argument("--folder", type=Path)
+    destination.add_argument(
+        "--exam", help="Host command for a ranked round, such as 'ssh exam@host'"
+    )
+    p.add_argument("--studio", type=Path, default=root / "studio")
+    p.add_argument("--practice", action="store_true")
+    p.add_argument("--case", nargs="*", default=[])
+    args = p.parse_args()
+    if args.exam is not None:
+        command = shlex.split(args.exam)
+        if args.case or args.practice or not command:
+            p.error("--exam expects a host command and plays the entire draw")
+        print(connect(command, Careful, FORMAT))
+        return
+    command = [args.studio, "cheek", "--agent", args.agent]
+    command += ["--folder", args.folder.resolve()]
+    if args.practice:
+        command += ["--practice"]
+    if args.case:
+        command += ["--case", *args.case]
+    print(connect(list(map(str, command)), Careful, FORMAT))
+
+
+if __name__ == "__main__":
+    main()
