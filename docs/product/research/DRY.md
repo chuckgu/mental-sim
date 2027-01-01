@@ -72,7 +72,7 @@ python3 examples/research/dry.py --case p05.4
 
 같은 사람의 좌우·두 조건·렌즈 양쪽을 먼저 평균해 사람마다 한 표를 줍니다(`follow`와 `tilted`는 `tail`만). [개발 7명](../../../benchmarks/dry-lamina-development.json)에서 해로움이 적고, 동률이면 성공이 많고, 다시 같으면 실패를 포함한 평균 시간이 짧은 순으로 [기본 규칙](../../../benchmarks/dry-lamina-choice.json)을 고릅니다. 평가 4명에게는 이 규칙과 `visible`·`estimate`만 한 번씩 적용합니다. 같은 규칙은 한 번만 계산합니다.
 
-**평가 뒤에 시작 위치를 바꿨습니다.** `wary`와 `peek`는 `--lens`를 생략하면 읽은 CT에서 얇은 쪽의 맞은편에 렌즈를 둡니다. `along_deg`가 음수면 `head`, 양수나 0이면 `tail`입니다. `--lens`를 지정하면 그 값을 씁니다. `follow`, `tilted`, 외부 정책은 기본 `tail`입니다. 아래 표는 두 위치를 따로 실행한 [기존 비교](../../../scripts/research/dry_lamina_study.py)입니다. 자동 선택의 효과는 평가하지 않았습니다.
+**평가 뒤에 시작 위치를 바꿨습니다.** `wary`와 `peek`는 `--lens`를 생략하면 읽은 CT에서 얇은 쪽의 맞은편에 렌즈를 둡니다. `along_deg`가 음수면 `head`, 양수나 0이면 `tail`입니다. `--lens`를 지정하면 그 값을 씁니다. `follow`, `tilted`, 외부 정책은 기본 `tail`입니다. 아래 표는 두 위치를 따로 실행한 [기존 비교](../../../scripts/research/dry_lamina_study.py)입니다. 자동 선택의 효과는 평가하지 않았습니다. 표를 재현할 때는 `07d2f1b`를 사용하세요. 이후의 명령행 변경도 이 비교의 코드 지문에 포함돼 다른 버전으로는 평가가 시작되지 않습니다.
 
 평가 전에 `wary` → `once`, `peek` → `estimate`로 고정했습니다. `wary`의 `once`와 `estimate`는 개발 56쌍의 결과와 시간이 모두 같아 [미리 정한 순서](../../../scripts/research/dry_opening.py)를 따랐습니다. `peek`는 두 규칙 모두 6번 닿았지만 `estimate`가 46번, `once`가 41번 성공했습니다. `visible`과 비교해 `estimate`가 덜 닿은 사람, 같았던 사람, 더 닿은 사람 수를 정책마다 따로 셉니다.
 
