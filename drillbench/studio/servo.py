@@ -143,6 +143,18 @@ class Contact:
     drag: float
 
 
+def affordable(done, torque, limit):
+    """The part of the reach at which all cells together need the `limit`.
+
+    What a cell needs grows in proportion until it is `done`, and then stays."""
+    order = np.argsort(done[torque > 0.0])
+    done, torque = (x[torque > 0.0][order] for x in (done, torque))
+    growth = np.cumsum((torque / done)[::-1])[::-1]
+    need = np.cumsum(torque) - torque + done * growth
+    k = np.searchsorted(need, limit)
+    return float(done[k] - (need[k] - limit) / growth[k])
+
+
 class Patch:
     """Local shape data reused across nonlinear solves within an interval."""
 
@@ -242,7 +254,13 @@ class Patch:
                     excess = float(slope @ take) - self.limit
                     if excess <= 1.0e-14:
                         break
-                    duty -= excess / float(slope[unfinished] @ reach[unfinished])
+                    rate = float(slope[unfinished] @ reach[unfinished])
+                    if rate == 0.0:
+                        # Every cell would be finished within this reach.
+                        duty = affordable(available / reach, slope * take, self.limit)
+                        take = np.minimum(available, reach * duty)
+                        break
+                    duty -= excess / rate
                 ft = cost * take
             torque = float(lever @ ft) * 0.001
             traction = (normal * ratio[:, None] - tangent) * ft[:, None]

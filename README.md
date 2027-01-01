@@ -196,6 +196,7 @@ Assumed values are marked as such in each document. [What comes next](docs/produ
 
 - [Change the rig](docs/product/research/WORKFLOWS.md): place the robot, choose a burr, branch from any moment and compare.
 - [Import your own CT and labels](docs/product/research/WORKFLOWS.md#5-자체-ct와-분할을-로컬에서-사용하기). They stay on your computer.
+- [Find a vertebra of your CT in two X-ray pictures](docs/product/research/en/REGISTRATION.md) with `./studio locate`. It says when nobody should start, because the number of the vertebra is not clear.
 - [Export colour, depth and labels](docs/product/research/RGBD.md) for training.
 - [Fit material values](docs/product/research/CALIBRATION.md) to your own measurements.
 - [Install without internet](docs/product/research/OFFLINE.md).

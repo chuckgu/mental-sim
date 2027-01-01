@@ -7,7 +7,7 @@ import numpy as np
 
 from drillbench.studio.cut import ENGINE, Layer
 from drillbench.studio.milling import CuttingGrid, Mill
-from drillbench.studio.servo import Drive, Support, overlap_mm
+from drillbench.studio.servo import Drive, Patch, Support, affordable, overlap_mm
 from scripts.research.drive import press, breakthrough, sweep
 
 
@@ -57,6 +57,36 @@ class Implicit(unittest.TestCase):
             self.assertLess(data["balance_n"], 1e-5)
             self.assertLess(data["work_error_j"], 1e-10)
             self.assertLess(data["volume_error_mm3"], 1e-10)
+
+    def test_last_crumbs_share_what_the_motor_can_give(self):
+        """A little too much for the motor, though no cell needs the whole reach."""
+        a = np.arange(-6, 7) / 3
+        x = np.stack(np.meshgrid(a, a, a, indexing="ij"), -1)
+        mask = np.linalg.norm(x, axis=-1) < 0.7
+        g = CuttingGrid((a, a, a), mask.astype("f"), np.full(mask.shape, Layer.CORTEX))
+        g.wear[mask] = 0.9
+        tip, axis = np.array([0.1, 0, 0]), np.array([0, 0, 1.0])
+        patch = Patch(g, tip, axis, Support(), 0.002, 20000, 0.1)
+        dx = np.array([0, 0, -0.01])
+        whole = patch.resolve(dx, full=True)
+        self.assertLess(whole.usage, 1.0)
+        np.testing.assert_allclose(whole.take, 0.1)
+        for part in (0.999, 0.9, 0.8):
+            patch.limit = part * whole.torque
+            less = patch.resolve(dx, full=True)
+            self.assertAlmostEqual(less.torque / patch.limit, 1.0, 12)
+            self.assertGreater(less.take.min(), 0.0)
+            self.assertLessEqual(less.take.max(), 0.1)
+
+    def test_affordable_part_of_the_reach(self):
+        rng = np.random.default_rng(3)
+        for _ in range(200):
+            done, torque = rng.uniform(0.01, 0.9, 7), rng.uniform(0, 1, 7)
+            torque[0] = 0.0
+            limit = rng.uniform(0.01, 1.0) * torque.sum()
+            part = affordable(done, torque, limit)
+            need = torque * np.minimum(1.0, part / done)
+            self.assertAlmostEqual(need.sum(), limit, 12)
 
     def test_sweep_has_no_phantom_penalty(self):
         result = sweep()
