@@ -74,6 +74,7 @@ def benchmark(repeats=96, device="cuda:0"):
     spray = Spray()
     meta = dict(
         device=wp.get_device(device).name,
+        side_boundary=run.sides,
         warp=wp.__version__,
         setup_s=geometry,
         rays=run.rays,
@@ -156,7 +157,9 @@ def benchmark(repeats=96, device="cuda:0"):
 def scheduling(run):
     """Keep the same 6M original rays, including the splits in the halo."""
     beam = pulse()
-    params = dict(seed=96000, rays=run.rays, branches=run._radii(beam, 595))
+    params = dict(
+        seed=96000, rays=run.rays, branches=run._radii(beam, 595), sides=run.sides
+    )
     transport = run.grid
     default = transport._compact
     a = []
@@ -177,6 +180,7 @@ def scheduling(run):
         "resolved",
         "exits",
         "incident_map_j",
+        "outside_rays",
         "reflected_j",
         "epidermis_j",
         "vessel_j",

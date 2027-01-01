@@ -14,6 +14,7 @@ from time import perf_counter
 import numpy as np
 
 from drillbench.skin import Beam, Laser, Patch, Spray, Vessel
+from drillbench.skin.materials import BULK
 from drillbench.skin.reflectance import KNOTS, Reflectance
 from .skin_fixture import large, pulse as task_beam
 
@@ -247,7 +248,25 @@ def alignment(device):
             )
         )
     # Counterfactual in the same beam. Only the coolant is moved.
-    run = Laser(Patch((16.0, 16.0), pitch_mm=0.025, dz_mm=0.01), device=device)
+    return dict(
+        diameter_mm=[Spray(duration_ms=t).width() for t in (20, 50, 80)],
+        paper_geometry=rows,
+        thermal_pair=_cooled(device),
+        bulk_pair=_cooled(device, bulk=True),
+    )
+
+
+def _cooled(device, *, bulk=False):
+    # Apply both kinetic laws to the same beam and cooling conditions.
+    patch = Patch((16.0, 16.0), pitch_mm=0.025, dz_mm=0.01)
+    if bulk:
+        patch.tags = [
+            replace(t, thermal=replace(t.thermal, kinetics=BULK))
+            if t.name in ("epidermis", "dermis")
+            else t
+            for t in patch.tags
+        ]
+    run = Laser(patch, device=device)
     responses = []
     beam = Beam(10.0, 6.0, tilt_deg=6.0)
     for center in ((0.0, 0.0), None):
@@ -263,16 +282,13 @@ def alignment(device):
                 peak_c=float(mask.peak_c.max()),
                 min_c=float(mask.minimum_c.min()),
                 fraction_over_one=float(mask.fraction_over_one.mean()),
+                max_omega=float(mask.max_omega.max()),
                 tiles_over_one=int((mask.max_omega >= 1.0).sum()),
                 absorbed_j=event.light.absorbed_j,
                 relative=run.balance()["relative"],
             )
         )
-    return dict(
-        diameter_mm=[Spray(duration_ms=t).width() for t in (20, 50, 80)],
-        paper_geometry=rows,
-        thermal_pair=responses,
-    )
+    return responses
 
 
 if __name__ == "__main__":

@@ -242,7 +242,16 @@ class Evidence(TestCase):
                 image.verify()
 
     def test_equal_optical_input_when_only_coolant_position_changes(self):
-        a, b = record("view")["spray"]["thermal_pair"]
+        trial = record("view")["spray"]
+        aligned, shifted = trial["thermal_pair"]
+        a, b = trial["bulk_pair"]
+        for new, old in [(aligned, a), (shifted, b)]:
+            for key in ("absorbed_j", "peak_c", "min_c", "uncovered"):
+                self.assertEqual(new[key], old[key])
+            self.assertLess(new["max_omega"], old["max_omega"])
+            self.assertEqual(new["tiles_over_one"], 0)
+        self.assertGreater(shifted["peak_c"], aligned["peak_c"])
+        self.assertGreater(shifted["max_omega"], aligned["max_omega"])
         self.assertEqual(a["absorbed_j"], b["absorbed_j"])
         self.assertEqual(a["tiles_over_one"], 0)
         self.assertGreater(b["tiles_over_one"], 0)

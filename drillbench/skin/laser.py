@@ -173,7 +173,11 @@ class Laser:
         air=AIR,
         step_s=None,
         split=True,
+        sides="mirror",
     ):
+        if sides not in ("open", "mirror"):
+            raise ValueError("Unknown side boundary")
+        self.sides = sides
         self.patch = patch
         self.wavelength_nm = wavelength_nm
         self.device = device
@@ -385,11 +389,6 @@ class Laser:
         # Validate the beam and coefficients before advancing the clock.
         entry(beam, self.patch.index)
         rays, _, seed = packet_counts(rays, 32, seed)
-        if np.any(
-            np.hypot(*beam.ellipse_mm) + np.abs(beam.center_mm)
-            > self.grid.width[:2] / 2 + 1e-10
-        ):
-            raise ValueError("Incident ellipse crosses a lateral boundary")
         if nm != self._last_palette[0]:
             _palette(self.patch.tags, nm, 1)
         if spray is not None:
@@ -397,7 +396,7 @@ class Laser:
         self._resolve()
         start = self.time_s
         light = self._optics(nm).shoot(
-            beam, rays=rays, seed=seed, branches=self._radii(beam, nm)
+            beam, rays=rays, seed=seed, branches=self._radii(beam, nm), sides=self.sides
         )
         seconds = 0.001 * pulse_ms
         for d, boundary in self._intervals(seconds):
@@ -414,6 +413,16 @@ class Laser:
         self._age = 0.0
         self._emitted_at = self.time_s
         return Pulse(start, self.time_s, nm, light)
+
+    def surface_c(self, depth_um=15.0):
+        """Ideal thermal observation in °C. Pixels span 0.1 mm in [y, x].
+
+        depth_um is the assumed exponential 1/e length, not a hard cutoff.
+        The array excludes instrument noise, thermal lag and surface films.
+        """
+        from .readout import infrared
+
+        return infrared(self, depth_um)
 
     def damage(self):
         from .readout import Readout

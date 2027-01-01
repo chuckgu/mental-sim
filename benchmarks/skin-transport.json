@@ -4,6 +4,8 @@
   "batches": 32,
   "thin": {
     "specular": 0.0,
+    "outside": 0.0,
+    "outside_se": 0.0,
     "diffuse": 0.09777632239815048,
     "diffuse_se": 0.0002809226359440993,
     "transmitted": 0.6609882104570577,
@@ -16,6 +18,8 @@
   },
   "semi_infinite": {
     "specular": 0.04000000000000001,
+    "outside": 0.0,
+    "outside_se": 0.0,
     "diffuse": 0.21936994500634285,
     "diffuse_se": 0.00033565292394585047,
     "transmitted": 0.0,
@@ -102,6 +106,8 @@
     "relative_l1": 0.0023602852669807072,
     "balance": {
       "specular": 0.024372874717370804,
+      "outside": 0.0,
+      "outside_se": 0.0,
       "diffuse": 0.2553201485667696,
       "diffuse_se": 0.00016489774270551992,
       "transmitted": 0.10363432299701797,
@@ -171,6 +177,8 @@
     "relative_l1": 0.0027327439081984884,
     "balance": {
       "specular": 0.0,
+      "outside": 0.0,
+      "outside_se": 0.0,
       "diffuse": 0.3194464254035081,
       "diffuse_se": 0.00018417976588495778,
       "transmitted": 0.022036658325989666,

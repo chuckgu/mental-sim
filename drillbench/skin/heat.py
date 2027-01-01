@@ -136,6 +136,23 @@ class Junction:
     common: wp.vec4
 
 
+@wp.struct
+class Rates:
+    first: wp.vec4
+    second: wp.vec4
+    power: wp.vec2
+
+
+@wp.func
+def _damage_rate(kelvin: float, coeff: wp.vec4, p: float):
+    a = coeff[0] - coeff[1] / kelvin
+    if p > 0.0:
+        b = coeff[2] - coeff[3] / kelvin
+        # log-sum-exp avoids the enormous long-process rates at high T.
+        a = wp.min(a, b) - wp.log(1.0 + wp.exp(-p * wp.abs(a - b))) / p
+    return wp.exp(wp.min(65.0, a))
+
+
 @wp.kernel
 def _step(
     n: int,
@@ -149,7 +166,7 @@ def _step(
     boundary: int,
     emission: wp.array(dtype=wp.int64),
     rate: float,
-    kinetic: wp.vec4,
+    kinetic: Rates,
     integrate: int,
     result: wp.array(dtype=float),
     history: wp.array(dtype=wp.vec4),
@@ -211,8 +228,8 @@ def _step(
         kelvin = wp.max(1.0, offset + 273.15 + 0.5 * (new + center))
         # Clip the log rate only far beyond the boiling point. No heat
         # is removed by this saturation of the damage diagnostic.
-        h[2] += dt * wp.exp(wp.min(65.0, kinetic[0] - kinetic[1] / kelvin))
-        h[3] += dt * wp.exp(wp.min(65.0, kinetic[2] - kinetic[3] / kelvin))
+        h[2] += dt * _damage_rate(kelvin, kinetic.first, kinetic.power[0])
+        h[3] += dt * _damage_rate(kelvin, kinetic.second, kinetic.power[1])
         history[i] = h
 
 
@@ -241,7 +258,11 @@ class Heat:
         self.mesh = mesh
         self.size = mesh.k.size
         self.laws = laws
-        self.kinetic = wp.vec4(*laws[0].logarithmic, *laws[1].logarithmic)
+        (a, p), (b, q) = (law.parameters for law in laws)
+        self.kinetic = Rates()
+        self.kinetic.first = wp.vec4(*a)
+        self.kinetic.second = wp.vec4(*b)
+        self.kinetic.power = wp.vec2(p, q)
         links, self.cap, bound = _faces(mesh.k, mesh.c, mesh.pitch_mm, mesh.dz_mm)
         self.dt = min(step_s or bound, bound)
         self.material = wp.array(links.reshape(-1, 4), dtype=wp.vec4, device=device)

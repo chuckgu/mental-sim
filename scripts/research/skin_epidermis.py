@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 from drillbench.skin import Beam, Patch
 from drillbench.skin.heat import AIR, POOL, SPRAY, Heat, Mesh
-from drillbench.skin.materials import SKIN, pigment_cm
+from drillbench.skin.materials import BULK, SKIN, pigment_cm
 from drillbench.skin.photons import Transport
 from drillbench.studio.bioheat import disk
 from .skin_response import record, Response, Source
@@ -89,6 +89,8 @@ def probe(mesh, cells, profile, ms, spurt, delay):
         before_c=low,
         minimum_unheated_c=float(t0.min()),
         omega_one_j_cm2=x,
+        half_thickness_j_cm2=response.threshold(0.5),
+        bulk_first_j_cm2=Response(t0, (t1 - t0) / unit, dt0, BULK).threshold(),
         peak_at_threshold_c=response.maximum(x),
         phase_limit=(low <= 0 or response.maximum(x) >= 100),
         unit_balance=balance["relative"],

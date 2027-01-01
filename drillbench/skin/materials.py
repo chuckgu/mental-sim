@@ -8,6 +8,8 @@ transport nor the heat solver assumes a particular list of tissues.
 from dataclasses import dataclass
 from math import exp, isfinite, log
 
+import numpy as np
+
 from ..studio.thermometry import A, ACTIVATION, PROPERTIES, R_GAS, Tissue
 from .photons import Optical
 
@@ -28,8 +30,46 @@ class Kinetics:
     def logarithmic(self):
         return log(self.frequency_s), self.activation_j_mol / R_GAS
 
+    @property
+    def parameters(self):
+        return (*self.logarithmic, 0.0, 0.0), 0.0
 
-SKIN = Kinetics(1.8e51, 327000.0)  # Weaver–Stoll as used by Tunnell et al.
+    def rate(self, temperature_c):
+        a, e = self.logarithmic
+        return np.exp(np.minimum(65.0, a - e / (np.asarray(temperature_c) + 273.15)))
+
+
+@dataclass(frozen=True)
+class HeatShock:
+    """Two limiting rates for a constant T, integrated locally in time.
+
+    Lukač et al., doi:10.1007/s10103-018-02704-1, eq. 4. Varying profiles
+    are a different approximation from the authors' exposure-level method.
+    """
+
+    long: Kinetics
+    short: Kinetics
+    power: float
+
+    def __post_init__(self):
+        if not 0 < self.power < float("inf"):
+            raise ValueError("Expected a positive transition power")
+
+    @property
+    def parameters(self):
+        return (*self.long.logarithmic, *self.short.logarithmic), self.power
+
+    def rate(self, temperature_c):
+        (a, e, b, f), p = self.parameters
+        kelvin = np.asarray(temperature_c) + 273.15
+        k = -np.logaddexp(-p * (a - e / kelvin), -p * (b - f / kelvin)) / p
+        return np.exp(np.minimum(k, 65.0))
+
+
+BULK = Kinetics(1.8e51, 327000.0)  # Weaver–Stoll baseline in the first version.
+# The exponent on E1 in the printed text is inconsistent with Fig. 5.
+# See SKIN_VALIDATION.md for both calculations and the pulse-shape check.
+SKIN = HeatShock(Kinetics(4.7e89, 567000.0), Kinetics(1.45e4, 10300.0), 0.161)
 WALL = Kinetics(A, ACTIVATION)  # Agah, excised arteries, extrapolated here
 
 
@@ -39,7 +79,7 @@ class Thermal:
 
     k: float
     capacity: float
-    kinetics: Kinetics | None = None
+    kinetics: Kinetics | HeatShock | None = None
 
     def __post_init__(self):
         if not (

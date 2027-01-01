@@ -11,7 +11,7 @@ docs/product/research/SKIN_LIGHT.md and SKIN_VALIDATION.md.
 
 from .heat import Boundary
 from .laser import Laser, Pulse, Resolution
-from .materials import Kinetics, Thermal
+from .materials import HeatShock, Kinetics, Thermal
 from .patch import Layer, Patch, Vessel
 from .photons import Beam, Optical
 from .spray import Spray
@@ -19,6 +19,7 @@ from .spray import Spray
 __all__ = [
     "Beam",
     "Boundary",
+    "HeatShock",
     "Kinetics",
     "Laser",
     "Layer",

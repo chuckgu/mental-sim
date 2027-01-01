@@ -46,8 +46,17 @@ class Photons(TestCase):
         self.assertAlmostEqual(((y + 0.1) ** 2 * m).sum(), 0.30**2 / 4, delta=0.001)
         self.assertAlmostEqual(shot.top_j.sum(), shot.specular_j)
         self.assertAlmostEqual(shot.absorbed_j, 0.0, places=14)
+        spill = field.shoot(Beam(1.4, 1.0, (0.5, 0.0)), 65536)
+        area = 0.7**2 * math.acos(0.5 / 0.7) - 0.5 * math.sqrt(0.7**2 - 0.5**2)
+        self.assertAlmostEqual(spill.outside_j, area / 100, delta=0.00006)
+        self.assertAlmostEqual(
+            spill.incident_map_j.sum() + spill.outside_j, spill.incident_j
+        )
+        self.assertAlmostEqual(spill.specular_map_j.sum(), spill.specular_j)
+        self.assertEqual(spill.absorbed_j, 0)
+        self.assertLess(spill.fractions()["error"], 1e-12)
         with self.assertRaises(ValueError):
-            field.shoot(Beam(1.4, 1.0, (0.5, 0.0)), 64)
+            field.shoot(a, 64, sides="wrap")
 
     def test_beer_and_lambert_through_two_absorbers_and_vacuum(self):
         v = np.array([0, 1, 2], np.uint16)[:, None, None]

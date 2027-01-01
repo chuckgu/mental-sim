@@ -233,6 +233,10 @@ class Patch:
             np.inf,
             np.float32,
         )
+        # The nearest lumen owns the wall at a bifurcation. Keep the
+        # angular code with that decision, including when a later lumen
+        # replaces a previously selected wall. Zero denotes no wall.
+        angle = np.zeros(owner.shape, np.uint8)
         for idx, vein in enumerate(self.vessels):
             path = np.asarray(vein.points_mm, float)
             n = max(1, int(math.ceil(vein.length_mm / segment_mm - 1e-9)))
@@ -280,7 +284,37 @@ class Patch:
                     old[use] = d[use]
                     seg = np.minimum(((a + t[use]) / length).astype(int), n - 1)
                     self.labels[k, j, i][use] = first + 2 * seg + (d[use] > 0)
+                    angular = angle[k, j, i]
+                    angular[use] = 0
+                    # Project the direction to the skin (-z) onto the
+                    # local cross-section. Use +x for an axial segment.
+                    face = u * u[2]
+                    face[2] -= 1.0
+                    if np.linalg.norm(face) < 1.0e-10:
+                        face = np.array([1.0, 0.0, 0.0])
+                    face /= np.linalg.norm(face)
+                    side = np.cross(u, face)
+                    wz, wy, wx = np.nonzero(use & (d > 0))
+                    vx = dx.ravel()[wx]
+                    vy = dy.ravel()[wy]
+                    vz = dz.ravel()[wz]
+
+                    def dot(axis):
+                        return vx * axis[0] + vy * axis[1] + vz * axis[2]
+
+                    # Centre sector zero on the superficial face.
+                    phi = np.arctan2(dot(side), dot(face))
+                    angular[wz, wy, wx] = 1 + (
+                        np.floor(phi * (4 / np.pi) + 0.5).astype(int) % 8
+                    )
                 a += ds
+        self.wall_index = np.flatnonzero(angle).astype(np.int32)
+        ids = self.labels.ravel()[self.wall_index]
+        segments = np.array([t.region for t in self.tags], np.int32)[ids]
+        self.wall_bin = segments * 8 + (angle.ravel()[self.wall_index] - 1)
+        self.wall_counts = np.bincount(
+            self.wall_bin, minlength=8 * len(self.segments)
+        ).reshape(-1, 8)
 
     @property
     def length_mm(self):

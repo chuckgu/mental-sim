@@ -1,7 +1,7 @@
 """Steady light transport. Lengths in mm and energy in J.
 
 Woodcock tracking in one refractive medium. Both planar boundaries can
-reflect internally. A finite lateral boundary scores outgoing light.
+reflect internally. Lateral boundaries score escapes or reflect specularly.
 Continuous coordinates, piecewise extinction majorants, no ray marching
 step that might jump over a sub-voxel absorber.
 
@@ -22,7 +22,7 @@ from .region import local_index
 wp.set_module_options({"enable_backward": False})
 QUANTA = wp.constant(1 << 29)
 LIMIT = wp.constant(1 << 18)
-BINS = wp.constant(4)  # upward, downward, lateral, incomplete
+BINS = wp.constant(5)  # up, down, lateral, incomplete, primaries outside
 
 
 @dataclass(frozen=True)
@@ -156,6 +156,22 @@ class _Packet:
     index: int
 
 
+@wp.func
+def _fold(position: wp.vec3, direction: wp.vec3, width: wp.vec3):
+    # Even reflection of each unfolded free path, also after multiple
+    # crossings within one free flight. Only x and y are mirrored.
+    p = position
+    u = direction
+    for axis in range(2):
+        w = width[axis]
+        s = p[axis] - wp.floor(p[axis] / (2.0 * w)) * (2.0 * w)
+        if s >= w:
+            s = 2.0 * w - s
+            u[axis] = -u[axis]
+        p[axis] = wp.clamp(s, 0.0, w)
+    return p, u
+
+
 @wp.kernel
 def _follow(
     labels: wp.array(dtype=wp.uint16),
@@ -212,6 +228,13 @@ def _follow(
     u = direction
     weight = int(QUANTA)
     if resume == 0 and stage == 0 and pixels[0] > 0:
+        # Outside the sample there is no entry interface. Count whole
+        # primaries, before Fresnel loss. Do not reassign them to an edge.
+        if flood == 0 and (
+            uv[0] < 0.0 or uv[0] >= width[0] or uv[1] < 0.0 or uv[1] >= width[1]
+        ):
+            wp.atomic_add(escaped, (i % batches) * BINS + 4, wp.int64(1))
+            return
         # One incident count per primary photon, before any splitting.
         ix = wp.clamp(int(uv[0] * float(pixels[0]) / width[0]), 0, pixels[0] - 1)
         iy = wp.clamp(int(uv[1] * float(pixels[1]) / width[1]), 0, pixels[1] - 1)
@@ -262,9 +285,13 @@ def _follow(
             # Memoryless flight: resample at an internal rate boundary.
             path = (zones[0] - p[2]) / u[2]
             p = wp.vec3(p[0] + path * u[0], p[1] + path * u[1], zones[0])
-            if p[0] < 0.0 or p[0] >= width[0] or p[1] < 0.0 or p[1] >= width[1]:
-                outcome = 2
-                break
+            if lateral != 0 and (
+                p[0] < 0.0 or p[0] >= width[0] or p[1] < 0.0 or p[1] >= width[1]
+            ):
+                if lateral == 1:
+                    outcome = 2
+                    break
+                p, u = _fold(p, u, width)
             continue
         hit = int(-1)
         if z < 0.0:
@@ -277,8 +304,10 @@ def _follow(
         if lateral != 0 and (
             p[0] < 0.0 or p[0] >= width[0] or p[1] < 0.0 or p[1] >= width[1]
         ):
-            outcome = 2
-            break
+            if lateral == 1:
+                outcome = 2
+                break
+            p, u = _fold(p, u, width)
         if hit >= 0:
             if wp.randf(state) >= _reflect(wp.abs(u[2]), eta[hit]):
                 outcome = hit
@@ -377,14 +406,24 @@ class Light:
     epidermis_j: np.ndarray | None
     vessel_j: np.ndarray | None
 
+    outside_rays: np.ndarray
     resolved: object | None = None
     incident_map_j: np.ndarray | None = None
+
+    @property
+    def outside_j(self):
+        """Portion of the commanded spot that did not hit the patch."""
+        return self.incident_j * (int(self.outside_rays.sum()) / self.rays)
 
     @property
     def specular_map_j(self):
         if self.incident_map_j is None:
             return None
-        return self.incident_map_j * (self.specular_j / self.incident_j)
+        if not self.specular_j:
+            return np.zeros_like(self.incident_map_j)
+        return self.incident_map_j * (
+            self.specular_j / (self.incident_j - self.outside_j)
+        )
 
     @property
     def top_j(self):
@@ -395,9 +434,8 @@ class Light:
 
     @property
     def absorbed_j(self):
-        return (
-            self.incident_j - self.specular_j - int(self.exits.sum()) * self.quantum_j
-        )
+        inside = self.rays - int(self.outside_rays.sum())
+        return (inside * QUANTA - int(self.exits.sum())) * self.quantum_j
 
     @property
     def dose_j(self):
@@ -406,20 +444,26 @@ class Light:
     def fractions(self):
         """Mean exit fractions and SEM from equal-size photon batches."""
         e = self.exits * (len(self.exits) * self.quantum_j / self.incident_j)
-        result = {"specular": self.specular_j / self.incident_j}
+        missed = self.outside_rays * (len(self.exits) / self.rays)
+        result = {
+            "specular": self.specular_j / self.incident_j,
+            "outside": float(missed.mean()),
+            "outside_se": float(missed.std(ddof=1) / math.sqrt(len(missed))),
+        }
         for i, key in enumerate(("diffuse", "transmitted", "side")):
             result[key] = float(e[:, i].mean())
             result[key + "_se"] = float(e[:, i].std(ddof=1) / math.sqrt(len(e)))
         result["total_reflection"] = result["specular"] + result["diffuse"]
         emitted = int(self.exits.sum())
         absorbed = int(self.quanta.numpy().sum(dtype=np.int64))
-        if absorbed + emitted != self.rays * QUANTA:
+        if absorbed + emitted != (self.rays - int(self.outside_rays.sum())) * QUANTA:
             raise ArithmeticError("Photon ledger is incomplete")
         result["absorbed"] = absorbed * self.quantum_j / self.incident_j
         result["error"] = (
             abs(
                 (absorbed + emitted) * self.quantum_j
                 + self.specular_j
+                + self.outside_j
                 - self.incident_j
             )
             / self.incident_j
@@ -442,7 +486,7 @@ def packet_counts(rays, batches, seed):
 class Transport:
     """Constant index inside. In planar mode each row is an infinite sheet.
 
-    Finite samples terminate at lateral walls and the bottom. The bottom is
+    Finite samples use open or reflecting lateral walls. The bottom is
     index matched unless an exterior index is specified. A half-space has a
     single material with no artificial deep surface.
     """
@@ -589,6 +633,7 @@ class Transport:
         branches=(),
         surface_only=False,
         paired=False,
+        sides="open",
     ):
         """Return joules, including an exit map for every finite sample.
 
@@ -606,14 +651,8 @@ class Transport:
         rays, batches, seed = packet_counts(rays, batches, seed)
         specular, u = entry(beam, self.index)
         a, b = beam.ellipse_mm
-        if (
-            not self.plane
-            and not flood
-            and np.any(
-                np.hypot(a, b) + np.abs(beam.center_mm) > self.width[:2] / 2 + 1e-10
-            )
-        ):
-            raise ValueError("Incident ellipse crosses a lateral boundary")
+        if sides not in ("open", "mirror"):
+            raise ValueError("Unknown side boundary")
         center = self.width[:2] / 2 + beam.center_mm
         px, py = (
             (0, 0)
@@ -683,7 +722,7 @@ class Transport:
             self.scale,
             wp.vec3(*self.width),
             wp.vec3i(*self.shape[::-1]),
-            int(not self.plane),
+            0 if self.plane else (2 if sides == "mirror" else 1),
             int(self.half_space),
             self.eta,
             wp.vec2(*center),
@@ -776,14 +815,17 @@ class Transport:
                 break
             packets = survivors
         self.population = pop
-        lost = exits.numpy().reshape(batches, BINS)
+        tally = exits.numpy().reshape(batches, BINS)
+        missed = tally[:, 4].copy()
+        on_patch = rays - int(missed.sum())
+        lost = tally[:, :4].copy()
         if lost[:, 3].any():
             raise ArithmeticError("Photon walk reached its step limit")
         unit = joules * (1 - specular) / (rays * QUANTA)
         raster = pixel = epidermis = vessel = incident = None
         if px:
             launched = entry_map.numpy().reshape(py, px)
-            if launched.sum() != rays:
+            if launched.sum() != on_patch:
                 raise ArithmeticError("Entry map is incomplete")
             incident = launched * (joules / rays)
             raster = surface.numpy().reshape(py, px)
@@ -798,7 +840,7 @@ class Transport:
             vessel = energy[tx * ty :]
         return Light(
             joules,
-            joules * specular,
+            joules * specular * (on_patch / rays),
             dose,
             scored_shape,
             unit,
@@ -808,6 +850,7 @@ class Transport:
             pixel,
             epidermis,
             vessel,
+            missed,
             resolved if self.nest and not surface_only else None,
             incident,
         )

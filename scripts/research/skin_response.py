@@ -74,21 +74,28 @@ class Response:
         return float((self.reference_c + fluence * self.slope).max())
 
     def omega(self, fluence):
-        a, e = self.law.logarithmic
         t = self.reference_c + fluence * self.slope
-        rate = np.exp(np.minimum(65.0, a - e / (t + 273.15)))
-        return self.dt @ rate
+        return self.dt @ self.law.rate(t)
 
-    def threshold(self):
-        """Minimum fluence for Omega=1 anywhere in the scored tissue."""
+    def threshold(self, fraction=0.0):
+        """First cell, or a given fraction of equal-volume cells, at Omega >= 1."""
+        if not 0 <= fraction <= 1:
+            raise ValueError("Invalid volume fraction")
+
+        def crossed(energy):
+            values = self.omega(energy)
+            return np.count_nonzero(values >= 1) >= max(
+                1, math.ceil(values.size * fraction)
+            )
+
         low, hi = 0.0, 1.0
-        while self.omega(hi).max() < 1:
+        while not crossed(hi):
             hi *= 2
             if hi > 1e4:
                 raise ArithmeticError("No threshold")
         for _ in range(22):
             x = (low + hi) / 2.0
-            if self.omega(x).max() < 1:
+            if not crossed(x):
                 low = x
             else:
                 hi = x

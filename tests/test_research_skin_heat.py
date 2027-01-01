@@ -13,7 +13,7 @@ from drillbench.skin import (
     Vessel,
 )
 from drillbench.skin.heat import Heat, Mesh, INSULATED
-from drillbench.skin.materials import THERMAL, SKIN, WALL
+from drillbench.skin.materials import BULK, THERMAL, SKIN, WALL
 from drillbench.skin.reflectance import Reflectance, KNOTS
 from scripts.research.skin_heat import cylinder, surface
 from scripts.research.skin_view import missed
@@ -56,11 +56,23 @@ class ThermalTests(TestCase):
         )
         h.advance(0.002, bath=INSULATED)
         for k, law in enumerate((SKIN, WALL)):
-            a, e = law.logarithmic
-            expected = 0.002 * math.exp(a - e / 349.15)
+            expected = 0.002 * law.rate(76.0)
             np.testing.assert_allclose(h.state()[..., k + 2], expected, rtol=3.0e-5)
         np.testing.assert_array_equal(h.temperatures(), 76.0)
         self.assertLess(h.balance()["relative"], 1.0e-12)
+
+    def test_weaver_stoll_remains_available_as_a_comparison(self):
+        heat = Heat(
+            Mesh.uniform(THERMAL["dermis"], (1, 2, 2), 0.02),
+            initial_c=76,
+            device="cpu",
+            laws=(BULK, WALL),
+        )
+        heat.advance(0.001, bath=INSULATED)
+        for k, law in enumerate((BULK, WALL)):
+            a, e = law.logarithmic
+            expected = 0.001 * math.exp(a - e / 349.15)
+            np.testing.assert_allclose(heat.state()[..., k + 2], expected, rtol=3e-5)
 
     def test_z_layers_two_half_resistances_and_no_lateral_wrap(self):
         mesh = Mesh(
@@ -211,7 +223,7 @@ class ThermalTests(TestCase):
             with self.assertRaises(ValueError):
                 r.fire(Beam(0.2, 1.0), 2, Spray(), **args)
         with self.assertRaises(ValueError):
-            r.fire(Beam(0.6, 1.0), 1.0, Spray())
+            r.fire(Beam(0.6, 1.0), -1.0, Spray())
         with self.assertRaises(ValueError):
             r.wait(-1.0)
         self.assertEqual(r.time_s, 0.0)
@@ -254,6 +266,7 @@ class SurfaceTests(TestCase):
             run.fire(Beam(0.32, 5.0), 0.45, wavelength_nm=585)
             run.wait(0.01)
             if look:
+                run.surface_c()
                 run.damage()
                 run.picture((460, 532, 630), rays=2048)
             run.wait(0.01)
@@ -322,6 +335,10 @@ class SurfaceTests(TestCase):
         sim = Laser(q, device="cpu", rays=4096)
         before = sim.picture((595,)).diffuse.copy()
         sim.fire(Beam(0.20, 8.0), 0.45)
+        np.testing.assert_array_equal(sim.picture((595,)).diffuse, before)
+        # The ms law accrues too little damage during the first 450 us.
+        # Check again with the same source after diffusion through skin.
+        sim.wait(0.010)
         self.assertGreater(sim.damage()["epidermis"].max_omega.item(), 1.0)
         np.testing.assert_array_equal(sim.picture((595,)).diffuse, before)
 

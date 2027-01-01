@@ -97,6 +97,7 @@ def picture(run, wavelengths_nm, rays, seed, *, paired=True):
             flood=True,
             surface_only=True,
             paired=paired,
+            sides=run.sides,
         )
         ledger.append(light.fractions())
         pixel_cm2 = np.prod(light.pixels_mm) * 0.01
