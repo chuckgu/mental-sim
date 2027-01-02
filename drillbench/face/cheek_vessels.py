@@ -22,7 +22,7 @@ from typing import Callable
 
 import numpy as np
 
-from drillbench.skin import Beam, Body, Film, Laser, Spray
+from drillbench.skin import Beam, Body, Film, Laser, Resolution, Spray
 
 from .cheek import SIZE_MM, Case, along, patch
 
@@ -185,6 +185,7 @@ def machine(case, device="cuda:0"):
         wavelength_nm=NM,
         device=device,
         seed=case.seed % (1 << 30),
+        resolution=Resolution(sparse=True),
         film=FILM,
         body=Body(),
     )

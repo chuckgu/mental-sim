@@ -5,13 +5,16 @@ control volume exchanges heat with all finer faces that touch it. Covered
 parent cells are scratch space during these steps. Before subsequent slow
 cooling they receive the sensible and latent energy of their children, never an
 extra copy of the photon energy. All histories live at the finer resolution.
+
+A `sparse` refinement takes only those parents of the box that come near a vessel.
+The others stay ordinary cells of the parent grid, and their children are never used.
 """
 
 import math
 import numpy as np
 from ..engine import wp
 from .heat import Heat, Mesh, INSULATED, Junction, Phase
-from .region import combined
+from .region import combined, nothing
 
 wp.set_module_options({"enable_backward": False})
 
@@ -30,8 +33,11 @@ def _collapse(
     parent_phase: Phase,
     temp: wp.array(dtype=float),
     history: wp.array(dtype=wp.vec4),
+    near: wp.array(dtype=int),
 ):
     i = wp.tid()
+    if near.shape[0] > 0:
+        i = near[i]
     x = i % cells[0]
     y = (i / cells[0]) % cells[1]
     z = i / (cells[0] * cells[1])
@@ -60,6 +66,8 @@ def _collapse(
         parent_phase.vapor[j] = wp.vec2(latent / capacity, 0.0)
     # History hereafter measures only changes while the nest sleeps.
     history[j] = wp.vec4(t, t, 0.0, 0.0)
+    if near.shape[0] > 0:
+        history[j] = nothing()
 
 
 @wp.kernel
@@ -75,8 +83,11 @@ def _lift(
     history: wp.array(dtype=wp.vec4),
     fine: wp.array(dtype=float),
     record: wp.array(dtype=wp.vec4),
+    live: wp.array(dtype=int),
 ):
     i = wp.tid()
+    if live.shape[0] > 0:
+        i = live[i]
     x = (i % width) / factor + origin[0]
     y = ((i / width) % height) / factor + origin[1]
     z = parent[i / (width * height)] + origin[2]
@@ -94,13 +105,18 @@ def _clear(
     cells: wp.vec3i,
     temp: wp.array(dtype=float),
     history: wp.array(dtype=wp.vec4),
+    near: wp.array(dtype=int),
 ):
     i = wp.tid()
+    if near.shape[0] > 0:
+        i = near[i]
     x = i % cells[0] + origin[0]
     y = (i / cells[0]) % cells[1] + origin[1]
     z = i / (cells[0] * cells[1]) + origin[2]
     j = (z * ny + y) * nx + x
     history[j] = wp.vec4(temp[j], temp[j], 0.0, 0.0)
+    if near.shape[0] > 0:
+        history[j] = nothing()
 
 
 def _edges(heat, links, i, j, g, *, interior=False):
@@ -146,29 +162,33 @@ def _edges(heat, links, i, j, g, *, interior=False):
     return (wp.array(links, dtype=wp.vec4, device=heat.device), edge), dt
 
 
-def _join(heat, fine, offset, parents):
+def _join(heat, fine, offset, parents, live):
     """Area of each subface divided by both half-thickness resistances."""
     outside = heat.material.numpy().copy().reshape(-1, 4)
+    inside = fine.material.numpy().copy().reshape(-1, 4)
     shape = heat.mesh.shape
     inner = fine.mesh.shape
     tables = []
     for axis in range(3):
         for sign in (-1, 1):
-            last = 0 if sign == -1 else inner[axis] - 1
-            neighbor = parents[axis][last] + offset[axis] + sign
-            if neighbor < 0 or neighbor >= shape[axis]:
-                continue
-            # The two indices tangent to the face run over all subfaces.
-            face = [np.arange(n) for n in inner]
-            face[axis] = np.array([last])
-            a = np.ix_(*face)
+            # Live cells whose neighbour on this side is not live, or not in the box.
+            edge = np.moveaxis(live.copy(), axis, 0)[::-sign]
+            edge[1:] &= ~np.moveaxis(live, axis, 0)[::-sign][:-1]
+            a = np.nonzero(np.moveaxis(edge[::-sign], 0, axis))
             idx = [offset[k] + parents[k][q] for k, q in enumerate(a)]
-            idx[axis] = np.full_like(a[axis], neighbor)
-            b = tuple(idx)
+            idx[axis] = idx[axis] + sign
+            there = (idx[axis] >= 0) & (idx[axis] < shape[axis])
+            a, b = (tuple(q[there] for q in which) for which in (a, idx))
+            if not len(a[0]):
+                continue
             small = np.ravel_multi_index(a, inner)
             big = np.ravel_multi_index(b, shape)
             before = big if sign == -1 else big - (heat.nxy, shape[2], 1)[axis]
             outside[before, 2 - axis] = 0.0
+            # The same for a neighbour in the box that is not live.
+            within = (a[axis] + sign >= 0) & (a[axis] + sign < inner[axis])
+            before = small if sign == 1 else small - (fine.nxy, inner[2], 1)[axis]
+            inside[before[within], 2 - axis] = 0.0
             area = fine.mesh.pitch_mm * (
                 fine.mesh.dz_mm[a[0]] if axis else fine.mesh.pitch_mm
             )
@@ -185,7 +205,7 @@ def _join(heat, fine, offset, parents):
         for v, dtype in zip(zip(*tables), (np.int32, np.int32, np.float32))
     )
     exterior, dt1 = _edges(heat, outside, i, j, g)
-    interior, dt2 = _edges(fine, fine.material.numpy().copy(), j, i, g, interior=True)
+    interior, dt2 = _edges(fine, inside, j, i, g, interior=True)
     return exterior, interior, min(dt1, dt2, heat.dt)
 
 
@@ -210,17 +230,45 @@ def _bounds(patch, factor, counts, margin):
     return window
 
 
+def _near(patch, bounds, margin):
+    """Parents in the box, [z, y, x], that come as close as this to a vessel."""
+    half = [0.0, *(0.5 * n * patch.xy for n in patch.labels.shape[1:])]
+    steps = patch.dz, patch.xy, patch.xy
+    sides = [edges * h - d for edges, h, d in zip(bounds, steps, half)]
+    middles = [0.5 * (e[1:] + e[:-1]) for e in sides]
+    # No point of a cell is further from its middle.
+    most = 0.5 * np.linalg.norm([np.diff(e).max() for e in sides])
+    near = np.zeros([len(m) for m in middles], bool)
+    for tube in patch.vessels:
+        reach = 0.5 * tube.diameter_mm + tube.wall_mm + margin + most
+        path = np.asarray(tube.points_mm, float)[:, ::-1]
+        for start, end in zip(path, path[1:]):
+            lo, hi = np.minimum(start, end) - reach, np.maximum(start, end) + reach
+            part = tuple(
+                slice(*np.searchsorted(m, [u, v])) for m, u, v in zip(middles, lo, hi)
+            )
+            grid = np.meshgrid(*(m[s] for m, s in zip(middles, part)), indexing="ij")
+            away = np.stack(grid, axis=-1) - start
+            along = end - start
+            t = np.clip((away @ along) / (along @ along), 0.0, 1.0)
+            away -= t[..., None] * along
+            near[part] |= np.sum(away**2, axis=-1) <= reach**2
+    return near
+
+
 class Nest:
     @classmethod
-    def make(cls, heat, patch, factor, counts, margin=0.05):
+    def make(cls, heat, patch, factor, counts, margin=0.05, sparse=False):
         if not patch.vessels or margin is None:
             return None
         bounds = _bounds(patch, factor, counts, margin)
         if not bounds or (factor == 1 and (np.diff(bounds[0]) == 1).all()):
             return None
-        return cls(heat, patch, factor, counts, bounds)
+        # The thermometers in the walls look one cell further than the wall.
+        near = _near(patch, bounds, max(margin, 2 * patch.xy)) if sparse else None
+        return cls(heat, patch, factor, counts, bounds, near)
 
-    def __init__(self, heat, patch, factor, counts, bounds):
+    def __init__(self, heat, patch, factor, counts, bounds, near=None):
         self.base = heat
         self.factor = factor
         dev = heat.device
@@ -258,11 +306,27 @@ class Nest:
             initial_c=initial,
             boiling_c=heat.boiling_c,
         )
-        self.exterior, self.interior, self.dt = _join(heat, self.fine, offset, parents)
+        self.near = np.ones(cells, bool) if near is None else near
+        live = self.near[np.ix_(*parents)]
+        self.exterior, self.interior, self.dt = _join(
+            heat, self.fine, offset, parents, live
+        )
+        # Nothing is listed where every cell of the box is live.
+        self.sparse = near is not None
+        self.parents, self.live = (
+            wp.array(
+                np.flatnonzero(a if self.sparse else []).astype(np.int32),
+                dtype=int,
+                device=dev,
+            )
+            for a in (self.near, live)
+        )
         self.dims = (mesh.shape[2], self.fine.nxy, self.fine.size)
         self.top = self.fine.boundary(INSULATED)
         self.window = tuple(origin[::-1]), tuple(labels.shape[::-1])
-        self.count = math.prod(cells)
+        self.count = self.parents.size or math.prod(cells)
+        self.size = self.live.size or self.fine.size
+        self.offset = offset
         self.geometry = (
             heat.mesh.shape[2],
             heat.mesh.shape[1],
@@ -289,6 +353,7 @@ class Nest:
                 h.phase,
                 h.t,
                 h.history,
+                self.parents,
             ],
             device=h.device,
             record_tape=False,
@@ -299,7 +364,7 @@ class Nest:
         h, f = self.base, self.fine
         wp.launch(
             _lift,
-            dim=f.size,
+            dim=self.size,
             inputs=[
                 *self.geometry,
                 *f.mesh.shape[2:0:-1],
@@ -309,6 +374,7 @@ class Nest:
                 h.history,
                 f.t,
                 f.history,
+                self.live,
             ],
             device=h.device,
             record_tape=False,
@@ -316,7 +382,7 @@ class Nest:
         wp.launch(
             _clear,
             dim=self.count,
-            inputs=[*self.geometry, self.cells, h.t, h.history],
+            inputs=[*self.geometry, self.cells, h.t, h.history, self.parents],
             device=h.device,
             record_tape=False,
         )

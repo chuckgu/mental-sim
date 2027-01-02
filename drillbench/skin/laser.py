@@ -53,7 +53,11 @@ def _factor(shape, pitch, width):
 
 @dataclass(frozen=True)
 class Resolution:
-    """Partition optical cells for heating. None selects every fine cell."""
+    """Partition optical cells for heating. None selects every fine cell.
+
+    `sparse` refines only what lies within the margin of a vessel, not the whole box
+    around all of them. That is a small part of it, and much faster.
+    """
 
     lateral_mm: float = 0.10
     surface_mm: float = 0.01
@@ -63,6 +67,7 @@ class Resolution:
     cooldown_s: float = 0.035
     vessel_margin_mm: float | None = 0.05
     vessel_hold_s: float = 0.025
+    sparse: bool = False
 
     def __post_init__(self):
         if not (
@@ -143,7 +148,7 @@ def _state(
                 omega = past(parts, part, history[index])[k]
             if sub >= 0:
                 omega = inner[sub][k]
-                if pending != 0:
+                if pending != 0:  # Nothing, if the cell itself is up to date
                     omega += history[index][k]
             level = int((1.0 - wp.exp(-omega)) * float(levels - 1) + 0.5)
         if wet[j] != 0:
@@ -151,8 +156,8 @@ def _state(
             boiled = phase.vapor[index][1]
             if part >= 0:
                 boiled = steam(parts, part, phase.vapor[index])[1]
-            if sub >= 0:
-                boiled = local_phase.vapor[sub][1]
+            if sub >= 0:  # A refined parent has no peak of its own
+                boiled = wp.max(local_phase.vapor[sub][1], boiled)
             if boiled > 0.0:
                 level += levels
     changed[i] = wp.uint16(j + level * ntypes)
@@ -306,7 +311,12 @@ class Laser:
         self._dirty = False
         if resolution is not None:
             self.nest = Nest.make(
-                self.heat, patch, self.factor, self.counts, resolution.vessel_margin_mm
+                self.heat,
+                patch,
+                self.factor,
+                self.counts,
+                resolution.vessel_margin_mm,
+                resolution.sparse,
             )
             if self.nest:
                 self._hold = min(resolution.vessel_hold_s, self._coarse_at)
@@ -344,6 +354,11 @@ class Laser:
         if self.nest and self._dirty:
             self.nest.update()
             self._dirty = False
+
+    @property
+    def _pending(self):
+        """Does the parent grid know what the finer cells do not? 2: cell by cell."""
+        return 2 if self.nest and self.nest.sparse else int(self._dirty)
 
     def _region(self):
         # Read without folding increments into the fine history. Observation
@@ -390,7 +405,7 @@ class Laser:
                     self.heat.history,
                     *self._region()[:2],
                     (self.nest.fine if self.nest else self.heat).history,
-                    int(self._dirty),
+                    self._pending,
                     self.heat.phase,
                     (self.nest.fine if self.nest else self.heat).phase,
                     self._parts,

@@ -102,6 +102,12 @@ def _sites(run, points):
         (x0, y0, z0), (sx, sy, sz) = run.nest.window
         a, b, c = ix - x0, iy - y0, iz - z0
         ok = (a >= 0) & (a < sx) & (b >= 0) & (b < sy) & (c >= 0) & (c < sz)
+        near = np.pad(run.nest.near, 1)
+        at = [
+            (q - first + 1).clip(0, n - 1)
+            for q, first, n in zip((z, y, x), run.nest.offset, near.shape)
+        ]
+        ok &= near[tuple(at)]
         sub[ok] = ((c * sy + b) * sx + a)[ok]
     late = parent
     if run._coarse:

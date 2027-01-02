@@ -6,7 +6,7 @@ import numpy as np
 from ..engine import wp
 from .film import FROZEN_C
 from .heat import Phase
-from .region import combined, local_index
+from .region import awake, combined, local_index
 from .refill import Components, past, slot, steam
 from .wall import WallSamples
 
@@ -104,11 +104,11 @@ def _read(
         if span[0] > 0:
             sub = local_index(x, y, i / (nx * ny), corner, span)
             if sub >= 0:
-                if pending != 0:
-                    record = combined(local_h[sub], record)
-                else:
+                if awake(pending, record):
                     record = local_h[sub]
                     value = local_temp[sub]
+                else:
+                    record = combined(local_h[sub], record)
         k = kind[what]
         omega = float(0.0)
         if k >= 0:
@@ -131,7 +131,8 @@ def _read(
             capacity = phase.available[j]
             if part >= 0:
                 stored = steam(parts, part, stored)
-            if sub >= 0:
+            # Only a parent that is not refined has a peak of its own.
+            if sub >= 0 and local_phase.vapor[sub][1] >= stored[1]:
                 stored = local_phase.vapor[sub]
                 capacity = local_phase.available[sub]
             if stored[1] > 0.0:
@@ -250,7 +251,7 @@ class Readout:
                     corner,
                     span,
                     history,
-                    int(run._dirty),
+                    run._pending,
                     above,
                 ],
                 device=run.device,
@@ -286,7 +287,7 @@ class Readout:
                 run.heat.t,
                 run.heat.history,
                 *run._region(),
-                int(run._dirty),
+                run._pending,
                 run.heat.phase,
                 (run.nest.fine if run.nest else run.heat).phase,
                 run._parts,
@@ -353,9 +354,11 @@ def _ir(
     factor: int,
     parent: wp.array(dtype=int),
     base: wp.array(dtype=float),
+    history: wp.array(dtype=wp.vec4),
     corner: wp.vec3i,
     span: wp.vec3i,
     detailed: wp.array(dtype=float),
+    pending: int,
     weights: wp.array(dtype=float),
     image: wp.array(dtype=float),
 ):
@@ -366,9 +369,10 @@ def _ir(
     plane = (ny / factor) * (nx / factor)
     value = float(0.0)
     for z in range(weights.shape[0]):
-        q = base[parent[z] * plane + column]
+        cell = parent[z] * plane + column
+        q = base[cell]
         sub = local_index(x, y, z, corner, span)
-        if sub >= 0:
+        if sub >= 0 and awake(pending, history[cell]):
             q = detailed[sub]
         value += q * weights[z]
     image[i] = value
@@ -425,8 +429,6 @@ def infrared(run, depth_um):
     w = np.exp(-np.arange(n) * patch.dz * 1000 / depth_um)
     weights = wp.array(w / w.sum(), dtype=float, device=run.device)
     corner, span, fine, _ = run._region()
-    if run._dirty:
-        span = wp.vec3i()
     _, ny, nx = patch.labels.shape
     frame = wp.empty(nx * ny, dtype=float, device=run.device)
     wp.launch(
@@ -438,9 +440,11 @@ def infrared(run, depth_um):
             run.factor,
             run.grid.parent_z,
             run.heat.t,
+            run.heat.history,
             corner,
             span,
             fine,
+            run._pending,
             weights,
             frame,
         ],

@@ -14,6 +14,18 @@ def local_index(x: int, y: int, z: int, corner: wp.vec3i, span: wp.vec3i):
 
 
 @wp.func
+def nothing():
+    """Record of a parent whose refined cells are up to date. It adds nothing to them."""
+    return wp.vec4(-1.0e30, 1.0e30, 0.0, 0.0)
+
+
+@wp.func
+def awake(pending: int, parent: wp.vec4):
+    """Is a refined cell more recent than its parent? For `pending` 2, ask the parent."""
+    return pending == 0 or (pending == 2 and parent[0] < parent[1])
+
+
+@wp.func
 def combined(history: wp.vec4, delta: wp.vec4):
     """Merge parent increments since the last detailed step just once."""
     return wp.vec4(

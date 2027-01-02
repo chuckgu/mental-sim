@@ -236,8 +236,11 @@ def _step(
     transfer: wp.array(dtype=wp.vec3),
     junction: Junction,
     other_temperatures: wp.array(dtype=float),
+    cells: wp.array(dtype=int),
 ):
     i = wp.tid()
+    if cells.shape[0] > 0:
+        i = cells[i]
     center = temp[i]
     # The regular interior has the same conductance on both sides.
     # Read a byte instead of four vectors when all seven entries agree.
@@ -416,6 +419,7 @@ class Heat:
         self.recorder = None
         self._bath_cache = {}
         self.empty = Junction()
+        self.all = wp.empty(0, dtype=int, device=device)
         self.flow = self.blood = None
         self._owed_s = 0.0  # that blood has flowed and not yet warmed anything
         if mesh.flow_per_s is not None:
@@ -569,6 +573,7 @@ class Heat:
                     self.transfer,
                     edges,
                     self.t if nest is None else fine.t,
+                    self.all,
                 ],
                 device=self.device,
                 record_tape=False,
@@ -576,7 +581,7 @@ class Heat:
             if nest:
                 wp.launch(
                     _step,
-                    dim=fine.size,
+                    dim=nest.size,
                     inputs=[
                         *nest.dims,
                         dt,
@@ -594,6 +599,7 @@ class Heat:
                         fine.transfer,
                         nest.interior[1],
                         self.t,
+                        nest.live,
                     ],
                     device=self.device,
                     record_tape=False,
