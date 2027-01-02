@@ -180,6 +180,20 @@ Ice may explain this. After 200 ms half of the epidermis is below −20°C in th
 takes up much heat before it thaws, and so gets less hot. That heat is missing here. The task therefore allows
 no spray longer than 100 ms.
 
+## When the same place is shot again and again
+
+What light does to the epidermis (Ω) adds up. On the skin of the last section we fired the shot of our robots,
+40 ms with 80 ms of coolant before and 50 ms after it. The skin had gone back to 33°C before every shot. This
+is the dose that burns half of the epidermis, compared with that of a single shot.
+
+|Shots|1|2|3|4|5|6|8|
+|---|---:|---:|---:|---:|---:|---:|---:|
+|Burning dose|100%|96%|95%|93%|93%|92%|91%|
+
+From 1% to 6% pigment these shares agree within 0.6 percentage points. Damage grows very steeply with
+temperature, here about with the 20th power of the dose. So shooting again is like shooting a little stronger,
+and that little can decide whether the skin burns.
+
 ## In your own code
 
 `film` and `body` turn all of this on. Without them the engine gives the same bits as before.

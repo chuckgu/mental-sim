@@ -20,6 +20,7 @@ from unittest.mock import patch
 import numpy as np
 import warp as wp
 
+from drillbench.exam import records
 from drillbench.face import cheek, cheek_board as board, cheek_film, cheek_vessels
 from drillbench.face.cheek import ROMAN, SIZE_MM, Case, Spot
 from drillbench.face.cheek_rules import RULES, measure, shared
@@ -608,6 +609,14 @@ class Robots(unittest.TestCase):
         self.assertLess(((policy.SLIPS * part) ** policy.KEEN).sum(), 1.05)
         alike = policy.RATES.share * policy.SLIPS * np.ones(4)
         self.assertGreater((alike**policy.KEEN).sum(), 1.5)
+
+    def test_so_much_adds_up_in_the_table(self):
+        """Of the dose that burns in one shot, for skin that gets it several times."""
+        table = Path(__file__).resolve().parents[1] / "benchmarks/skin-cold.json"
+        for row in json.loads(table.read_text())["often"]:
+            burns = np.array(row["burns_j_cm2"])
+            told = np.array(row["shots"]) ** (-1 / policy.KEEN)
+            self.assertLess(abs(burns / burns[0] - told).max(), 0.012)
 
     def test_no_skin_gets_the_light_of_two_places(self):
         case = Case(pigment=0.02, nests=((-3.2, -3.2), (3.2, 3.2)))
@@ -1200,6 +1209,14 @@ class Sealed(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "not the one that was sealed"):
                 exam.Round(self.folder)
 
+    def test_the_seal_binds_nothing_else(self):
+        """A page may change while a round is open."""
+        bound = records.sources("scripts.research.cheek_exam")
+        for name in "face.cheek_vessels", "face.cheek_rules", "skin.heat", "kernels":
+            self.assertIn(f"drillbench.{name}", bound)
+        self.assertIn("scripts.research.cheek_policy", bound)
+        self.assertEqual([n for n in bound if n.endswith(("serve", "evaluation"))], [])
+
     def test_the_patients_of_a_round_have_long_seeds(self):
         key = "ab" * 32
         cases = exam.patients(4, key)
@@ -1291,7 +1308,7 @@ class Sealed(unittest.TestCase):
         ((record, case),) = (c.args for c in film.call_args_list)
         self.assertEqual((record["case"], case), ("x02.v", play.cases["x02.v"]))
         # A robot of the program chooses its commands itself.
-        other = {"tested": lambda: policy.Robot(dose="colour")}
+        other = {"tested": lambda: Box(act=lambda o: Report("done"))}
         with patch.dict(policy.POLICIES, other):
             with self.assertRaisesRegex(ValueError, "acts otherwise"):
                 exam.again(body, self.folder, "x01.v-tested")
@@ -1360,7 +1377,22 @@ class Films(unittest.TestCase):
             self.assertEqual(shot["ms"], sorted(shot["ms"]))
             self.assertEqual(len(arrays[f"heat{k}"]), len(shot["ms"]))
             self.assertEqual(len(arrays[f"walls{k}"]), len(shot["walls_ms"]))
+            sides = arrays[f"cooked_walls{k}"]
+            self.assertEqual(sides.shape, arrays[f"walls{k}"].shape[:2])
+            # What is cooked stays cooked, and the last shot cooks some of it.
+            self.assertFalse((sides[:-1] & ~sides[1:]).any())
+            self.assertEqual(bool(sides[-1].any()), k > 0)
             self.assertEqual(arrays[f"tissue{k}"].shape, arrays[f"heat{k}"].shape[1:])
+            self.assertAlmostEqual(sum(shot["where"].values()), 1.0, delta=2e-3)
+            self.assertGreater(min(shot["where"].values()), 0.0)
+            glow = arrays[f"light{k}"] / head["light_step"]
+            self.assertEqual(glow.shape, arrays[f"heat{k}"].shape[1:])
+            # Light that is thrown back adds to what falls in. Half a millimetre beside
+            # the beam there is little.
+            high, middle = glow[:4], glow.shape[1] // 2
+            within = high[:, middle - 2 : middle + 3].mean()
+            self.assertGreater(within, 1.0)
+            self.assertLess(high[:, :2].mean(), within / 2)
 
     def test_the_last_shot_burns_and_the_cooled_one_does_not(self):
         burnt, states = self.film.arrays["burnt"], self.film.head["states_s"]

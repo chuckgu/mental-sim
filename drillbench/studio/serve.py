@@ -25,6 +25,7 @@ from ..atlas.env import ACTIONS, MAX_STEPS
 from ..atlas.publish import encode, export_case
 from ..atlas.section import section
 from ..atlas.serve import jpeg
+from ..exam.lines import invalid_number, unique_keys
 from ..navigation import CASES, DEVELOPMENT
 from .cases import case_ids, describe, is_local
 from ..spine.arm import TCP
@@ -120,16 +121,6 @@ def pack(obj):
     return json.dumps(
         obj, ensure_ascii=False, allow_nan=False, separators=(",", ":")
     ).encode()
-
-
-def unique_keys(items):
-    out = dict(items)
-    check(len(out) == len(items))
-    return out
-
-
-def invalid_number(value):
-    raise ValueError("Non-finite number")
 
 
 class Rejected(Exception):

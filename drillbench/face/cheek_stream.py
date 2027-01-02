@@ -14,8 +14,7 @@ from time import perf_counter
 
 import numpy as np
 
-from drillbench.studio.serve import invalid_number, unique_keys
-from drillbench.studio.stream import Reader
+from drillbench.exam.lines import Reader, load
 
 from .cheek_rules import RULES, TRY_J_CM2, WEAK_J_CM2
 from .cheek_vessels import COLOURS, PIXEL_MM, PLAN, TASK
@@ -42,11 +41,7 @@ def answer(line, expected):
     A wrong line raises an error that names the fault.
     """
     try:
-        v = json.loads(
-            line.decode("utf-8"),
-            object_pairs_hook=unique_keys,
-            parse_constant=invalid_number,
-        )
+        v = load(line)
         if type(v) is not dict or type(v.get("id")) is not int or v["id"] != expected:
             raise ValueError("expected the id of the observation")
         if "report" in v:

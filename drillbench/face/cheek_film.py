@@ -7,9 +7,10 @@ scenes   how the skin looks at the start, after every shot, whenever new blood h
          to a vessel, and at the end;
 states   what is burnt or frozen, what is closed and what looks so, whenever the referee
          has read it, for a burn can come seconds after the light;
-shots    for each shot an upright cut through the middle of its beam, from the moment of
-         the light until the next shot, the heat in the walls of all vessels, and how
-         far coolant covers the skin;
+shots    for each shot an upright cut through the middle of its beam, with the light in
+         it, and with the heat from the moment of the light until the next shot. Where
+         the light went, how far coolant covers the skin, and for the walls of all
+         vessels how hot they are and on which side they are cooked;
 sights, heats   what the policy saw.
 """
 
@@ -26,9 +27,11 @@ from .cheek_vessels import Cheek, Command, Report, Shot, fingerprint
 
 FORMAT = "mental-sim.cheek-film/1"
 WIDE_MM, DEEP_MM = 8.0, 1.6  # of the cut
-STEP_X, STEP_Z = 2, 2  # cells of the cut that make one of the film
+STEP_X, STEP_Z = 2, 1  # cells of the cut that make one of the film
 LOW_C, STEP_C = -40.0, 0.75  # of one byte of temperature
 WHITE = 320.0  # of a byte for all the light that came
+BRIGHT = 50.0  # of a byte for light as strong as what falls on the skin
+KINDS = "epidermis", "dermis", "fat", "blood", "wall"
 RAYS = 48 << 20  # for every colour of a scene
 # The cut is kept so long after the light began, and once more at every time in LATER_S.
 EARLY_MS = *range(0, 20, 2), 20, 25, 30, 40, 50, 60, 80, 100
@@ -49,6 +52,65 @@ def shrink(frames):
     deep, long = frames.shape[-2] // STEP_Z, frames.shape[-1] // STEP_X
     kept = frames[..., : deep * STEP_Z, : long * STEP_X].astype(float)
     return kept.reshape(*frames.shape[:-2], deep, STEP_Z, long, STEP_X).mean((-3, -1))
+
+
+def row(patch, line):
+    """Where a cut lies among the cells: its row, and from where to where in it."""
+    (a, y), (b, _) = line
+    j = min(int((y + SIZE_MM / 2) / patch.xy), len(patch.y) - 1)
+    return j, *(int(round((v + SIZE_MM / 2) / patch.xy)) for v in (a, b))
+
+
+def kinds(patch):
+    """For every label of the patch, which of `KINDS` it is."""
+    return np.array([KINDS.index(t.name) for t in patch.tags], np.uint8)
+
+
+def went(light, skin):
+    """Into what the light of a shot went, as shares of all that fell on the skin."""
+    patch, counts, told = skin.patch, skin.counts, light.fractions()
+    rows = light.dose_j.sum(axis=(1, 2))
+    above = sum(layer.thickness_mm for layer in patch.layers[:-1])
+    under = np.cumsum(counts) * patch.dz - above
+    fat = rows @ np.clip(under / (counts * patch.dz), 0, 1)
+    epidermis, vessels = light.epidermis_j.sum(), light.vessel_j.sum()
+    shares = dict(
+        reflected=told["total_reflection"] * light.incident_j,
+        epidermis=epidermis,
+        dermis=rows.sum() - epidermis - vessels - fat,
+        vessels=vessels,
+        fat=fat,
+        deeper=(told["transmitted"] + told["side"]) * light.incident_j
+        + light.deep_absorbed_j,
+    )
+    fell = light.incident_j - light.outside_j
+    return {k: round(float(v / fell), 4) for k, v in shares.items()}
+
+
+def glow(light, skin, line, j_cm2):
+    """How strong the light was in a cut, as a multiple of what fell on the skin: what
+    the cells there took up, over what they take up of light that strong.
+
+    The engine counts on coarse cells, and on fine ones in a box around all vessels. So
+    the cut is as thick as one coarse cell."""
+    patch, grid, n, counts = skin.patch, skin.grid, skin.factor, skin.counts
+    j, a, b = row(patch, line)
+    j, shape = j // n, patch.labels.shape
+    absorbs = grid.coeff.numpy()[:, 0] * 10 / grid.scale  # per cm
+    labels = grid.labels.reshape(shape)[:, j * n : (j + 1) * n].numpy()
+    takes = absorbs[labels].sum(axis=1) * patch.xy**2 * patch.dz / 1e3  # cm2
+    down, over = np.r_[0, np.cumsum(counts)[:-1]], np.arange(0, shape[2], n)
+    whole = np.add.reduceat(np.add.reduceat(takes, down, axis=0), over, axis=1)
+    each = np.repeat(np.repeat(light.dose_j[:, j] / whole, counts, axis=0), n, axis=1)
+    took = each * takes
+    if skin.nest:
+        (x, y, z), (wide, long, deep) = skin.nest.window
+        if y <= j * n < y + long:
+            fine = light.resolved.reshape((deep, long, wide))
+            fine = fine[:, j * n - y : (j + 1) * n - y].numpy().sum(axis=1)
+            took[z : z + deep, x : x + wide] = fine * light.quantum_j
+    at = np.s_[: round(DEEP_MM / patch.dz), a:b]
+    return shrink(took[at]) / shrink(takes[at]) / j_cm2
 
 
 class Filmed(Cheek):
@@ -104,6 +166,9 @@ class Filmed(Cheek):
         rings = self.skin.damage()["wall"].samples
         last["walls_ms"].append(ms)
         last["walls"].append(warmth(np.nan_to_num(rings.temperature_c[:, ::2], nan=33)))
+        # One bit for every direction. The first is the side of the surface.
+        cooked = np.nan_to_num(rings.omega) >= 1
+        last["cooked_walls"].append(cooked @ (1 << np.arange(cooked.shape[1])))
 
     def _light(self, beam, pulse_ms):
         x, y = beam.center_mm
@@ -114,7 +179,10 @@ class Filmed(Cheek):
         self.shots.append(
             dict(line=line, lit_s=pulse.start_s, ms=[], heat=[], cooked=[], walls_ms=[])
         )
-        self.shots[-1] |= dict(walls=[], began_s=self.began_s, sprays_s=self.sprays_s)
+        self.shots[-1] |= dict(began_s=self.began_s, sprays_s=self.sprays_s)
+        self.shots[-1] |= dict(walls=[], cooked_walls=[])
+        lit = glow(pulse.light, self.skin, line, beam.fluence_j_cm2)
+        self.shots[-1] |= dict(where=went(pulse.light, self.skin), light=lit)
         self.pulse = pulse
         self._walls(pulse_ms)
 
@@ -158,13 +226,8 @@ class Filmed(Cheek):
 
 def tissue(patch, line):
     """What lies in a cut: 0 epidermis, 1 dermis, 2 fat, 3 blood, 4 wall of a vessel."""
-    names = ["epidermis", "dermis", "fat", "blood", "wall"]
-    kind = np.array([names.index(t.name) for t in patch.tags], np.uint8)
-    (a, y), (b, _) = line
-    j = min(int((y + SIZE_MM / 2) / patch.xy), len(patch.y) - 1)
-    i = [int(round((v + SIZE_MM / 2) / patch.xy)) for v in (a, b)]
-    deep = round(DEEP_MM / patch.dz)
-    return kind[patch.labels[:deep:STEP_Z, j, i[0] : i[1] : STEP_X]]
+    (j, a, b), deep = row(patch, line), round(DEEP_MM / patch.dz)
+    return kinds(patch)[patch.labels[:deep:STEP_Z, j, a:b:STEP_X]]
 
 
 def as_read(value):
@@ -226,12 +289,14 @@ def pack(env, result, seen):
     shots = []
     for k, s in enumerate(env.shots):
         arrays[f"tissue{k}"] = tissue(patch, s["line"])
+        arrays[f"light{k}"] = np.clip(np.rint(s["light"] * BRIGHT), 0, 255).astype("u1")
         for name in "heat", "cooked":
             arrays[f"{name}{k}"] = np.concatenate(
                 [a.reshape(-1, *a.shape[-2:]) for a in s[name]]
             )
         arrays[f"walls{k}"] = np.array(s["walls"])
-        kept = "line", "lit_s", "sprays_s", "ms", "walls_ms"
+        arrays[f"cooked_walls{k}"] = np.array(s["cooked_walls"]).astype("<u2")
+        kept = "line", "lit_s", "sprays_s", "where", "ms", "walls_ms"
         shots.append({name: s[name] for name in kept} | dict(wet=env.wet(k)))
     head = dict(
         format=FORMAT,
@@ -244,6 +309,7 @@ def pack(env, result, seen):
         low_c=LOW_C,
         step_c=STEP_C,
         white=WHITE,
+        light_step=BRIGHT,
         burnt=BURNT,
         frozen=FROZEN,
         round=ROUND,

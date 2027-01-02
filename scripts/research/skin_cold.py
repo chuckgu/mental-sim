@@ -3,8 +3,9 @@
 Skin without vessels, in the middle of the beam: one column of cells, with the film of
 `drillbench/skin/film.py`. Burnt means that half of the epidermis is over Omega 1. First
 the trials of Tunnell (2000, 2003), with three groups of skin. Then the laser, the beam
-and the sprays of Dick (2026), for skin of the types I to IV. Last, how cold skin gets
-when it is sprayed again and again, and no light comes.
+and the sprays of Dick (2026), for skin of the types I to IV. Then the same shot several
+times on one place, for damage adds up. Last, how cold skin gets when it is sprayed
+again and again, and no light comes.
 """
 
 import argparse
@@ -38,6 +39,10 @@ PULSES_MS = 30.0, 40.0
 BOTH_MS = (0, 0), (30, 0), (30, 10), (80, 50)
 PIGMENTS = 0.010, 0.015, 0.020, 0.023, 0.030, 0.036, 0.045, 0.060
 BLOOD = 0.0131  # of the dermis, in the cheek
+# The shot of the laser robots, so many times, and every time on skin that has rested.
+ROBOT_MS = 40.0, 80, 50
+OFTEN = 1, 2, 3, 4, 5, 6, 8
+FINER = 1.004
 # Sprays one after the other on skin that lies on a warm body.
 REST_C = 33.0
 EVERY_S, TIMES = (1.0, 5.0, 10.0, 20.0), 8
@@ -60,8 +65,8 @@ class Column:
         self.heat.advance(ms / 1e3, film=self.film)
         self.film.stop()
 
-    def shares(self, j_cm2, pulse_ms, spray_ms, after_ms=0.0, delay_ms=20.0):
-        """Of the epidermis, burnt and frozen."""
+    def shares(self, j_cm2, pulse_ms, spray_ms, after_ms=0.0, delay_ms=20.0, times=1):
+        """Of the epidermis, burnt and frozen after so many of these shots."""
         self.heat.reset()
         self.film.reset()
         if spray_ms:
@@ -74,12 +79,12 @@ class Column:
         self.heat.advance(AFTER_S, film=self.film)
         history = self.heat.history.numpy()[self.cells]
         cold = self.heat.initial_c + history[:, 1] <= FROZEN_C
-        return float((history[:, 2] >= 1).mean()), float(cold.mean())
+        return float((times * history[:, 2] >= 1).mean()), float(cold.mean())
 
-    def burns(self, *how, **more):
+    def burns(self, *how, fine=FINE, **more):
         """The dose that does, in J/cm2."""
         low, high = 0.5, 200.0
-        while high / low > FINE:
+        while high / low > fine:
             dose = (low * high) ** 0.5
             if self.shares(dose, *how, **more)[0] >= HALF:
                 high = dose
@@ -123,6 +128,15 @@ def dick(device):
     return out
 
 
+def often(device):
+    out = []
+    for pigment in PIGMENTS:
+        skin = Column(**DICK, pigment=pigment, blood=BLOOD, device=device)
+        burns = [skin.burns(*ROBOT_MS, times=n, fine=FINER) for n in OFTEN]
+        out.append(dict(pigment=pigment, shots=OFTEN, burns_j_cm2=burns))
+    return out
+
+
 def again():
     """How warm the surface is before the next spray, and what the cold has killed."""
     body, out = Body(), []
@@ -161,7 +175,8 @@ if __name__ == "__main__":
     p.add_argument("--output", type=Path)
     a = p.parse_args()
     found = dict(epidermis_mm=EPIDERMIS_MM, basal_ratio=BASAL_RATIO, burnt=HALF)
-    found |= dict(tunnell=tunnell(a.device), dick=dick(a.device), again=again())
+    found |= dict(tunnell=tunnell(a.device), dick=dick(a.device))
+    found |= dict(often=often(a.device), again=again())
     text = json.dumps(found, indent=1, allow_nan=False)
     if a.output:
         a.output.write_text(text + "\n")
