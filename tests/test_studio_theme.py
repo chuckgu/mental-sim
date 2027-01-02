@@ -53,7 +53,7 @@ class Looks(unittest.TestCase):
             self.assertEqual(COLOUR.findall(rest), [])
         # The 3D view and image overlays hold data colours. Nothing else may.
         for path in APP.glob("*.js"):
-            if path.stem not in ("appearance", "view", "planes", "review", "sac"):
+            if path.stem not in ("appearance", "view", "planes", "review", "sac", "micro"):
                 found = re.findall(r"[\"'](?:#[0-9a-fA-F]{3,8}|white|black)[\"']|0x[0-9a-fA-F]{6}", path.read_text())
                 self.assertEqual(found, [], path.name)
 

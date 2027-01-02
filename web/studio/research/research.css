@@ -49,6 +49,7 @@
   --played: #1c3cff14;
   /* screens: the 3D view and the camera feeds stay black in both themes */
   --screen: #0f1116;
+  --screen-veil: #0f1116ee;
   --screen-line: #2b2f38;
   --screen-text: #f2f4f8;
   --screen-muted: #a2a9b8;
@@ -135,6 +136,7 @@
     --played: #eadfc914;
     /* screens: the 3D view and the camera feeds stay black in both themes */
     --screen: #0f0f0f;
+    --screen-veil: #0f0f0fee;
     --screen-line: #2a2926;
     --screen-text: #f3efe7;
     --screen-muted: #a39e94;

@@ -92,7 +92,7 @@ export class Zoom {
       : "+/− 키, 휠, 두 손가락으로 확대합니다. 끌거나 방향키로 이동하고 Home으로 돌아갑니다. 굳은 피는 표면 사진에서 하얗게 보일 수 있습니다.";
     this.root = document.createElement("div");
     this.root.style.cssText =
-      "position:absolute;z-index:2;top:7px;left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:3px;border-radius:9px;background:#0d131bee;box-shadow:0 0 0 1px #ffffff30;max-width:calc(100% - 12px)";
+      "position:absolute;z-index:2;top:7px;left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:3px;border-radius:9px;background:var(--screen-veil);box-shadow:0 0 0 1px var(--screen-line);max-width:calc(100% - 12px)";
     this.root.setAttribute("role", "group");
     this.root.setAttribute("aria-label", en ? "Zoom into skin" : "피부 확대");
     this.root.title = this.help;
@@ -103,7 +103,7 @@ export class Zoom {
       const b = tr(
         this.root,
         "button",
-        "border:0;border-radius:6px;background:transparent;padding:0 9px;font-size:12px;height:27px;font-weight:600;color:#f5f7fa;min-width:38px;",
+        "border:0;border-radius:6px;background:transparent;padding:0 9px;font-size:12px;height:27px;font-weight:600;color:var(--screen-text);min-width:38px;",
       );
       b.type = "button";
       b.textContent = name;
@@ -147,8 +147,8 @@ export class Zoom {
     this.active = n;
     for (const [i, b] of this.buttons.entries()) {
       b.setAttribute("aria-pressed", String(i === n));
-      b.style.backgroundColor = i === n ? "#f3f6fa" : "transparent";
-      b.style.color = i === n ? "#151b23" : "#f3f6fa";
+      b.style.backgroundColor = i === n ? "var(--screen-text)" : "transparent";
+      b.style.color = i === n ? "var(--screen)" : "var(--screen-text)";
     }
   }
 
@@ -1194,8 +1194,8 @@ function surfaceData({ film, view: { shot, ms, frames } }, left, right) {
 }
 
 const noteStyle =
-  "position:absolute;white-space:nowrap;color:#f9fafc;font-size:11.5px;font-weight:550;line-height:16px;font-variant-numeric:tabular-nums;pointer-events:none;";
-const chipStyle = noteStyle + "padding:4px 8px;border-radius:6px;background:#11171ef2;";
+  "position:absolute;white-space:nowrap;color:var(--screen-text);font-size:11.5px;font-weight:550;line-height:16px;font-variant-numeric:tabular-nums;pointer-events:none;";
+const chipStyle = noteStyle + "padding:4px 8px;border-radius:6px;background:var(--screen-veil);";
 
 function write(el, text) {
   if (el.textContent !== text) el.textContent = text;
@@ -1209,7 +1209,7 @@ class LightBar {
     const root = (this.root = tr(
       parent,
       "div",
-      "position:absolute;left:0;bottom:calc(100% + 5px);width:100%;border-radius:6px;background:#10161ff5;color:white;pointer-events:auto;z-index:2;",
+      "position:absolute;left:0;bottom:calc(100% + 5px);width:100%;border-radius:6px;background:var(--screen-veil);color:var(--screen-text);pointer-events:auto;z-index:2;",
     ));
     const box = (this.box = tr(
       root,
@@ -1383,8 +1383,8 @@ class CutNotes {
           noteStyle +
             "display:flex;gap:4px;align-items:center;text-shadow:0 1px 3px black;font-size:10.5px",
         );
-        tr(t, "i", "height:1px;background:#fff");
-        tr(t, "span", "background:#191a21dc;border-radius:3px;padding:0 2px;");
+        tr(t, "i", "height:1px;background:var(--screen-text)");
+        tr(t, "span", "background:var(--screen-veil);border-radius:3px;padding:0 2px;");
       }
       t.hidden = false;
       const majorTick = i % 5 === 0;
