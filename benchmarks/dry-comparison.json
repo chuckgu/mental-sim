@@ -1,8 +1,8 @@
 {
   "task": "l4-laminotomy/4-dry",
   "reference": "l4-laminotomy/4",
-  "reference_sha256": "dab7a899d2c6889bf765db6bb300073dd81e113f96bdde85e517b489f6b41158",
-  "code": "43cea47258151c52bd82bae39811f2f7abf17d9487a451959223236640327976",
+  "reference_sha256": "4ddc0350c45c4bd437e7685d27d2e58ee9a1e4dc7797ae11a1d2faaa5a861f58",
+  "code": "f422304a6160e0bcb8b608fbee237645597e1b8b4655bc09ed2410334f5beb2c",
   "limits": {
     "clear": 0.6,
     "film": 0.14,
