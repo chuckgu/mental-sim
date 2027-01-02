@@ -512,6 +512,8 @@ def check_zoom(page, axe):
     """Check the camera, the thermal boundary and the literal azimuth bits."""
     js = page.evaluate
     js("""async () => {
+      // The evaluation page's article styles also apply to nested details.
+      document.body.classList.add("page");
       for(const player of [view,other]){
         player.canvas.parentNode.classList.add("double");
         player.resize();
@@ -928,6 +930,16 @@ def check_zoom_labels(page, axe, at=10.2):
                 const n=v.lens.notes, panel=v.canvas.getBoundingClientRect();
                 if(!v.zoom.buttons[level].matches('[aria-pressed=true]'))
                   throw Error("Zoom button");
+                // axe can miss white text on the article's white background
+                // when there is a canvas behind the inset.
+                const d=n.light.details, style=getComputedStyle(d);
+                if(style.backgroundColor!=="rgba(0, 0, 0, 0)" || style.borderWidth!=="0px" ||
+                   style.margin!=="0px" || style.padding!=="0px" || style.borderRadius!=="0px")
+                  throw Error("Article styling on the energy breakdown");
+                const title=document.createRange();
+                title.selectNodeContents(d.querySelector("summary").firstChild);
+                if(title.getBoundingClientRect().right+4>n.light.box.getBoundingClientRect().left)
+                  throw Error("Energy heading overlaps the light switch");
                 const marks=n.marks.slice(0,n.shown).map(m=>m.label);
                 const shown=Array.from(v.canvas.parentNode.querySelectorAll("img,.mode"));
                 const controls=[v.zoom.root, ...n.rows, ...marks, n.legend, n.light.root, ...shown];
@@ -946,11 +958,11 @@ def check_zoom_labels(page, axe, at=10.2):
             }""",
                 [level, expanded, at],
             )
-        if axe:
-            errors = js("""async () => (await axe.run(document, {
-              runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa"]},
-            })).violations.map(v=>[v.id,v.nodes[0].target,v.nodes[0].failureSummary])""")
-            assert not errors, errors
+            if axe:
+                errors = js("""async () => (await axe.run(document, {
+                  runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa"]},
+                })).violations.map(v=>[v.id,v.nodes[0].target,v.nodes[0].failureSummary])""")
+                assert not errors, errors
     print(
         "Zoom controls, true proportions, 16-bit rings, clotting, light and cold depth OK"
     )

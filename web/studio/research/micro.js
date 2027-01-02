@@ -1229,7 +1229,11 @@ class LightBar {
     tr(box, "span").textContent = en ? "Light" : "빛";
     toggle.setAttribute("aria-label", en ? "Light during pulse" : "빛 겹쳐 보기");
     toggle.addEventListener("change", () => view.paint());
-    const details = (this.details = tr(root, "details", "width:100%"));
+    const details = (this.details = tr(
+      root,
+      "details",
+      "width:100%;background:transparent;border:0;border-radius:0;padding:0;margin:0;",
+    ));
     details.addEventListener("toggle", () => {
       if (view.lens?.notes.light === this && view.zoom.level >= 1) view.paint();
     });
