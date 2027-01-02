@@ -127,7 +127,7 @@ command="/srv/drillbench/studio exam run /srv/round --agent lab-v1",restrict ssh
 |---|---|---:|---|---|---|
 |[1회](../../../benchmarks/round-1.json)|[후궁 4판](LAMINOTOMY-4.md), 숨 쉬는 환자|32명|2027-01-01 01시|같은 날 02시 15분|09시 41분|
 |[2회](../../../benchmarks/flavectomy-2.json)|[황색인대 2판](FLAVECTOMY-2.md)|48명|2027-01-01 19시|같은 날 19시 15분|21시 16분|
-|[3회](../../../benchmarks/cheek-vessels.json)|[얼굴 혈관 레이저](CHEEK.md)|64명|2027-01-02 19시 20분|같은 날 20시 30분|아직 시작하지 않음|
+|[3회](../../../benchmarks/cheek-vessels.json)|[얼굴 혈관 레이저](CHEEK.md)|64명|2027-01-02 19시 3분|같은 날 20시 30분|아직 시작하지 않음|
 
 출제자의 정책만 참가해서 공개 값을 섞는다. [drand](https://drand.love)의 난수이고 1회는
 6776876번째, 2회는 6778916번째, 3회는 6781946번째다. 여러 기관이 함께 만들어 30초마다 내는 값이라

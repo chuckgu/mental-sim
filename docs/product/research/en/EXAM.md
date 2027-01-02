@@ -126,7 +126,7 @@ The ranking keeps the verdicts of the sealed code. The [corrected verdicts](../.
 
 ## Round 3
 
-[Round 3](../../../../benchmarks/cheek-vessels.json) puts thirteen robots of this repository in front of 64 new patients of the [laser task on facial vessels](CHEEK.md). We made the seal public at about 19:20 KST on 2027-01-02. drand round 6781946, due at 20:30, will be mixed in. The robots, [the twelve questions](CHEEK.md#evaluation) and what counts as an answer are fixed with the seal. From this round on the seal also binds the rules of the task, the robots and the code of the referee. There are no results yet.
+[Round 3](../../../../benchmarks/cheek-vessels.json) puts thirteen robots of this repository in front of 64 new patients of the [laser task on facial vessels](CHEEK.md). We made the seal public at 19:03 KST on 2027-01-02. drand round 6781946, due at 20:30, will be mixed in. The robots, [the twelve questions](CHEEK.md#evaluation) and what counts as an answer are fixed with the seal. From this round on the seal also binds the rules of the task, the robots and the code of the referee. There are no results yet.
 
 ## Limits of the commitment
 

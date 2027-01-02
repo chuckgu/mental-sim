@@ -30,7 +30,7 @@ Real devices can also [spray after the light](https://doi.org/10.1016/j.ad.2024.
 
 Every shot injures the epidermis a little. This damage does not heal within the treatment, and so it adds up. Skin without vessels burns at 96% of the dose of a single shot when it gets two equal ones, at 93% with four and at 91% with eight ([record](../../../../benchmarks/skin-cold.json)). Vessels are different. Those that close at a given dose do so within the first three or four shots, and after that only more light closes more.
 
-A few percent seem little. But where a robot takes the burning dose for higher than it is, they decide whether the skin burns. In practice three patients with skin of type III were burned in this way. The robot believed that it gave only 80% of what burns. Two of them burned at the sixth and the seventh shot on the same place and one at the third. In that third patient the robot had taken the burning dose for 18% too high. So the instruction allows at most four shots of about the same dose on the same skin, and the reference robot also keeps account of the damage.
+A few percent seem little. But where a robot takes the burning dose for higher than it is, they decide whether the skin burns. In practice two patients with skin of type III were burned in this way. The robot believed that it gave only 80% of what burns. One of them burned at the seventh shot on the same skin and the other at the sixth. So the instruction allows at most four shots of about the same dose on the same skin. Even then the second patient burned again, at the third shot, because the robot had taken the burning dose for 18% too high. So the reference robot now keeps account of the damage as well.
 
 ## Coolant injures as well
 
