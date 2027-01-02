@@ -69,6 +69,9 @@ class Sparse(TestCase):
                 self.assertTrue(live[at])
         ids, weights = (a.numpy() for a in self.run_.heat.wall.maps[id(nest.fine)])
         self.assertTrue(live[ids[weights > 0]].all())
+        # What is never written is still read, times nothing. It has to be a number.
+        for grid in (nest.fine.t, nest.fine.next, machine().nest.fine.next):
+            np.testing.assert_array_equal(grid.numpy()[~live], 0.0)
 
     def test_heat_crosses_every_face_once(self):
         for joined in (self.run_.nest, self.whole.nest):

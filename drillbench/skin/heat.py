@@ -385,7 +385,9 @@ class Heat:
         self.dt = min(step_s or bound, bound)
         self.material = wp.array(links.reshape(-1, 4), dtype=wp.vec4, device=device)
         self.t = wp.zeros(self.size, dtype=float, device=device)
-        self.next = wp.empty_like(self.t)
+        # Not left empty: a sparse nest never writes to some of its cells, and a face
+        # without conductance still multiplies what is behind it.
+        self.next = wp.zeros_like(self.t)
         self.history = wp.zeros(self.size, dtype=wp.vec4, device=device)
         self.boiling_c = boiling_c
         self.phase = Phase()
