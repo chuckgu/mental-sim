@@ -108,6 +108,7 @@ STATIC = {
             "sac",
             "cheek",
             "skin",
+            "micro",
             "check",
             "frame",
         )
