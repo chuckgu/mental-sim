@@ -6,7 +6,9 @@
 
 ## Navigate
 
-The whole 16 mm patch stretches depth threefold. Section (4 mm wide), Vessel (600 µm) and Epidermis (150 µm) use the same scale horizontally and vertically. The left ruler gives depth from the surface. The bar shows length. The first cut goes through the centre. Each shot then selects its recorded cutting plane and focuses on a vessel crossing it.
+The whole 16 mm patch stretches depth threefold. Section (4 mm wide), Vessel (600 µm) and Epidermis (150 µm) use the same scale horizontally and vertically. The left ruler gives depth from the surface. The bar shows length. The first cut goes through the centre. Each shot then selects its recorded cutting plane. Vessel view focuses on a vessel crossing it.
+
+For an injury, the replay uses the row with the most affected squares under the beam. Epidermis centres on the middle affected square, choosing the one on the right if there are two middle squares. Both films can record the same location for comparison. **Site of the other robot’s burn** identifies that location in the uninjured case. Even if you open just one film, the coordinates come from that film, as do its temperatures and verdicts. Elsewhere the cut crosses a row rich in vessels within 1.5 mm of the beam centre, or the centre itself.
 
 Zoom independently on either side. Use the buttons, wheel or a pinch gesture. With the canvas focused, press `+` or `−` to zoom, or `End` to go to the epidermis. Drag or use arrow keys to pan. `Home` or `Esc` returns to the whole patch. Reduced motion skips the zoom transition and slow motion.
 
@@ -18,7 +20,11 @@ Zoom independently on either side. Use the buttons, wheel or a pinch gesture. Wi
 
 Uncheck **Light** to see the temperature overlay alone. Light switches off at the end of the pulse. Brightness follows the recorded value divided by `light_step`. Depending on zoom, the display blends in a local average over up to 3 × 3 samples of the same tissue to reduce grain. The energy percentages come directly from the whole shot.
 
-The peak temperatures refer to the full recorded section. Where a curved vessel crosses a rectangular bin, the magnified view picks the closest sample of the same material by physical distance before interpolating for display. If a material has no samples anywhere in the cut, its field is omitted. Blue hatching marks epidermal samples below −20 °C. The displayed depth is the lower edge of the deepest such cell within the visible horizontal span. The referee assesses frostbite separately. Blood reaching 100 °C is hatched.
+The peak temperatures refer to the full recorded section. Where a curved vessel crosses a rectangular bin, the magnified view picks the closest sample of the same material by physical distance before interpolating for display. If a material has no samples anywhere in the cut, its field is omitted. The incoming light and the wet surface each intersect the cut in a chord. For radius r and distance d from the centre to the cut, its width is 2√(r²−d²) when d is less than r and zero otherwise. Scattered light within the skin can reach beyond that width.
+
+Blue hatching marks epidermal samples below −20 °C. The displayed depth is the lower edge of the deepest such cell within the visible horizontal span. The referee assesses frostbite separately. Blood reaching 100 °C is hatched.
+
+Outlined diamonds show the fraction that has ever reached −20 °C or colder. The pattern remains after reheating. **Frozen to** gives the deepest such epidermal cell in view. The referee marks **Frostbite** when at least half the epidermis in a 1 mm² square has reached that temperature. Older films without the cumulative field omit the pattern.
 
 In damaged epidermis, colour fades and nuclei lose contrast in proportion to the recorded fraction of injured tissue. This represents a grid cell and cannot resolve the fate of a single biological cell. Where the cut crosses an affected 1 mm² square, a solid red-brown line at the surface marks a burn and a dashed blue line marks frostbite. Both can appear together. They follow the referee's recorded state times, including updates after cooling.
 

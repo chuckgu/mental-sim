@@ -101,7 +101,7 @@ def example():
     return head, arrays
 
 
-def zoom_film():
+def zoom_film(*, offset=False):
     """A vessel crosses the plane at a right angle, exactly on a ring.
 
     Only the first and last bit of the ring cook. The last state reopens
@@ -140,8 +140,24 @@ def zoom_film():
     # of the epidermis is cooked. Its appearance must survive cooling.
     heat[2, tissue == 0] = 96
     cooked[2, (tissue == 0) & (x >= 100)] = 255
+    if offset:
+        # Only the square on the selected line is injured.
+        arrays["burnt"].fill(0)
+        arrays["frozen"].fill(0)
     arrays["burnt"][2:, 9, 9] = 128
     arrays["frozen"][1:, 9, 9] = 128
+    if offset:
+        # A section 3 mm from the beam axis. The cold strip is narrow
+        # enough to compare a frozen and an unfrozen part of one field.
+        head["result"] = {"hurt_mm": [[1.5, 1.5]]}
+        head["shots"][0].update(
+            through="injury", injured_mm=[1.5], line=[[-3, 1.5], [5, 1.5]]
+        )
+        head["trace"][-1]["at_mm"] = [1, -1.5]
+        heat[:, tissue == 0] = 96
+        heat[1, :2, 112:] = 25
+        frozen = arrays["frozen0"] = np.zeros_like(heat)
+        frozen[1:, :2, 112:] = 255
     return pack(head, arrays)
 
 
@@ -176,9 +192,10 @@ def check(page, axe=None):
         name = route.request.url.rsplit("/", 1)[-1]
         if name == "film":
             return route.fulfill(body=data, content_type="application/octet-stream")
-        if name == "zoom":
+        if name in ("zoom", "offcentre"):
             return route.fulfill(
-                body=zoom_film(), content_type="application/octet-stream"
+                body=zoom_film(offset=name == "offcentre"),
+                content_type="application/octet-stream",
             )
         if name == "page":
             return route.fulfill(
@@ -719,6 +736,8 @@ def check_zoom(page, axe):
     page.wait_for_function("other.zoom.level>=1", timeout=4000)
     assert js("view.zoom.level===2")
     check_zoom_labels(page, axe)
+    check_offcentre(page)
+    check_zoom_labels(page, None, at=20.2)
     # Early films have neither a light ledger nor a wall mask.
     js("""() => {
       view.load(film);view.show(10.2);view.zoom.go(2,false);
@@ -735,7 +754,123 @@ def check_zoom(page, axe):
     js("view.zoom.go(0,false); view.show(120)")
 
 
-def check_zoom_labels(page, axe):
+def check_offcentre(page):
+    """Keep the chosen line and the incident beam in separate coordinates."""
+    js = page.evaluate
+    js("""async () => {
+      const {read}=await import('/skin.js');
+      const hurt=window.hurt=await read('/offcentre');
+      const safe=window.safe=structuredClone(hurt);
+      safe.head.result.hurt_mm=[];
+      safe.head.shots[0].injured_mm=[-.5,1.5,1.5,2.5];
+      safe.head.trace.at(-1).at_mm=[.75,-1.5];
+      for(const field of ["burnt","frozen","frozen0","cooked0"]) safe.arrays[field].fill(0);
+      safe.arrays.heat0.fill(96);
+      view.load(hurt);
+      view.zoom.go(1,false);
+      view.show(10.1);
+    }""")
+    assert js("view.u.cut.value===1.5 && view.u.spot.value.y===-1.5")
+    assert js("Math.abs(view.u.beamHalf.value-Math.sqrt(3.5**2-3**2))<1e-9")
+    # Sample both sides of a chord in the air. Scattered light below the
+    # surface must still be read from the film, even outside that chord.
+    assert js("""() => {
+      const points=[[2.60,-.04],[2.94,-.04],[2.94,.04]];
+      const toggle=view.lens.notes.light.toggle;
+      const on=capture(...points);
+      toggle.checked=false;const off=capture(...points);
+      toggle.checked=true;
+      return on[0]!==off[0] && on[1]===off[1] && on[2]!==off[2];
+    }""")
+    assert js("""() => {
+      const points=[[2.26,.005],[2.72,.005]];
+      view.u.wet.value=0;
+      const empty=capture(...points);
+      view.u.wet.value=2.99;
+      const miss=capture(...points);
+      view.u.wet.value=3.35;
+      const hit=capture(...points);
+      return empty.join()===miss.join() && hit[0]!==empty[0] && hit[1]===empty[1];
+    }""")
+    # Reverse the offset. The full view keeps only y <= cut, so the wet
+    # cap vanishes behind the cut when it shrinks below the offset.
+    assert js("""() => {
+      const reverse=structuredClone(hurt);
+      reverse.head.trace.at(-1).at_mm=[1,4.5];
+      view.load(reverse);
+      view.zoom.go(0,false);
+      view.show(10);
+      const visible=!view.tags.get("coolant").hidden;
+      view.show(10.2);
+      const hidden=view.tags.get("coolant").hidden;
+      view.load(hurt);
+      return visible && hidden;
+    }""")
+    # Time of the last cold reading, independent of both the instantaneous
+    # temperature and the later 1 mm² decision.
+    js("view.zoom.go(3,false);view.show(10.19999)")
+    assert "Frozen to" not in js("view.lens.node.innerText")
+    js("view.show(10.2)")
+    assert "Frozen to 20 µm" in js("view.lens.node.innerText")
+    js("view.show(11)")
+    assert "Below −20" not in js("view.lens.node.innerText")
+    assert "Frozen to 20 µm" in js("view.lens.node.innerText")
+    assert "Frostbite" not in js("view.lens.node.innerText")
+    assert js("""() => {
+      const points=[[1.45,.014],[1.54,.014],[1.54,.04]];
+      const tex=view.u.slice.value,bytes=tex.image.data, saved=bytes.slice();
+      const ice=capture(...points);
+      for(let i=3;i<bytes.length;i+=4)bytes[i]=0;
+      tex.needsUpdate=true;
+      const clear=capture(...points);
+      bytes.set(saved);tex.needsUpdate=true;
+      return ice[0]===clear[0] && ice[1]!==clear[1] && ice[2]===clear[2];
+    }""")
+    js("""() => {
+      other.load(safe);
+      for(const v of [view,other]){v.show(20.2);v.zoom.go(3,false);}
+    }""")
+    assert js("view.camera.position.x===1.5 && other.camera.position.x===1.5")
+    assert js("view.frozen.length===1 && !other.frozen.length && !other.burns.length")
+    assert "Burn · Frostbite" in js("view.lens.node.innerText")
+    assert "다른 로봇이 화상을 낸 자리" in js("other.lens.node.innerText")
+    assert "동상" not in js("other.lens.node.innerText")
+    local = js("view.canvas.getAttribute('aria-description')")
+    assert "Heat damage in this strip" in local and "Wall injury" not in local
+    assert "Frozen to 20 µm" in local and "Burn area 1 mm²" in local
+    assert "열 손상이 없습니다" in js("other.canvas.getAttribute('aria-description')")
+    js("""() => {
+      view.load(null);
+      other.load(hurt);
+      other.show(20.2);
+      other.zoom.go(1,false);
+      view.load(safe);
+      view.show(20.2);
+      view.zoom.go(3,false);
+    }""")
+    assert "동상" in js("other.lens.node.innerText")
+    assert "다른 로봇" not in js("other.lens.node.innerText")
+    assert "Site of the other robot" in js("view.lens.node.innerText")
+    assert js("view.camera.position.x===1.5")
+    # The comparison site belongs to the file, not its neighbour. It
+    # must survive a cold load of the safe film on its own.
+    js("other.load(null);view.load(safe);view.show(20.2);view.zoom.go(3,false)")
+    assert js(
+        "view.camera.position.x===1.5 && !view.burns.length && !view.frozen.length"
+    )
+    local = js("view.canvas.getAttribute('aria-description')")
+    assert "Site of the other robot" in local
+    assert "No recorded heat damage" in local and "Burn area 0 mm²" in local
+    js("""() => {
+      const unrelated = structuredClone(hurt);
+      unrelated.head.shots[0].injured_mm=[-.5,2.5];
+      other.load(unrelated);other.show(20.2);other.zoom.go(3,false);
+    }""")
+    assert js("other.camera.position.x===2.5 && view.camera.position.x===1.5")
+    print("Off-axis beam and coolant, paired section, reheated frozen cells OK")
+
+
+def check_zoom_labels(page, axe, at=10.2):
     """Exercise both columns with the policy picture in the bottom corner."""
     js = page.evaluate
     if axe:
@@ -746,9 +881,9 @@ def check_zoom_labels(page, axe):
         # must leave it and the camera inset clear on narrow screens.
         for level, expanded in ((z, e) for z in (1, 2, 3) for e in (False, True)):
             js(
-                """([level,expanded])=>{
+                """([level,expanded,at])=>{
               for(const v of [view,other]){
-                v.show(10.2);
+                v.show(at);
                 v.zoom.go(level,false);
                 v.lens.notes.light.details.open=expanded;
                 v.paint();
@@ -771,7 +906,7 @@ def check_zoom_labels(page, axe):
                 }
               }
             }""",
-                [level, expanded],
+                [level, expanded, at],
             )
         if axe:
             errors = js("""async () => (await axe.run(document, {

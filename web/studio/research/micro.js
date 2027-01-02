@@ -28,13 +28,31 @@ export const thermal = `
   }
 `;
 
+// A frozen fraction is cumulative. A cool colour alone would disappear
+// when the pulse reheats the skin. Draw hollow diamonds over the original
+// tissue, even when the same place is also damaged by heat.
+export const frost = `
+  vec3 frozenCells(vec3 base, vec2 q, float fraction) {
+    float dx=max(fwidth(q.x),.00001);
+    if(fraction<=0.)return base;
+    float pitch=max(.010,dx*10.);
+    vec2 local=abs(fract(q/pitch)-.5);
+    float edge=abs(local.x+local.y-.32);
+    float border=1.-smoothstep(.085,.145,edge);
+    float rim=1.-smoothstep(.025,.07,edge);
+    vec3 fill=mix(base,vec3(.54,.82,.93),.46);
+    vec3 ice=mix(mix(fill,vec3(.93,.985,1.),border),vec3(.018,.155,.29),rim);
+    return mix(base,ice,fraction);
+  }
+`;
+
 export const thermogram = `
  // A bilinear sample can span four different materials. Reject mismatches
  // before normalization. Never give blood the temperature of a fibre.
- vec3 thermogram(vec2 uv,float kind){
+ vec4 thermogram(vec2 uv,float kind){
    vec2 p0=uv/pixel-.5;
    vec2 f=fract(p0),i=floor(p0);
-   vec3 sum=vec3(0.);
+   vec4 sum=vec4(0.);
    for(int k=0;k<2;k++)for(int l=0;l<2;l++){
      vec2 dp=vec2(float(l),float(k));
      vec2 q=clamp((i+dp+.5)*pixel,.5*pixel,1.-.5*pixel);
@@ -43,9 +61,9 @@ export const thermogram = `
      vec4 v0=texture2D(slice,vec2(q.x,q.y*scale.x+frames.x));
      vec4 v1=texture2D(slice,vec2(q.x,q.y*scale.x+frames.y));
      float part=w*float(abs(v0.b*255.-kind)<.5);
-     sum+=vec3(mix(v0.rg,v1.rg,frames.z)*part,part);
+     sum+=vec4(mix(v0.rg,v1.rg,frames.z),1.,v0.a)*part;
    }
-   sum.rg/=max(sum.b,.000001);
+   sum.rga/=max(sum.b,.000001);
    return sum;
  }
 `;
@@ -583,7 +601,8 @@ const microFragment =
  varying vec3 p;
  uniform vec2 pixel,scale,grid;
  uniform vec3 frames,zone;
- uniform float measured,stepC,epi,fat,wide,depth,wet,light,fluence;
+ ${frost}
+ uniform float measured,stepC,epi,fat,wide,depth,wet,light,fluence,beamHalf;
  uniform vec2 spot;
  uniform sampler2D slice, fibres, cells, distanceMap, readings, burns;
  uniform float cut,limit;
@@ -756,7 +775,8 @@ const microFragment =
  uniform sampler2D nearestSample;
  uniform sampler2D radiance;
  uniform float blur, overlay;
- vec4 measuredFields(vec2 uv,float kind){
+ vec4 measuredFields(vec2 uv,float kind,out float frozen){
+   frozen=0.;
    vec2 cell=uv/pixel-.5;
    vec2 f=fract(cell),i=floor(cell);
    vec4 total=vec4(0.);
@@ -768,7 +788,7 @@ const microFragment =
      vec2 index=bytes.xz+bytes.yw*256.;
      if(index.x>65534.)return vec4(0.); // no record of this material
      vec2 q=(index+.5)*pixel;
-     vec2 t0=texture2D(slice,vec2(q.x,q.y*scale.x+frames.x)).rg;
+     vec4 t0=texture2D(slice,vec2(q.x,q.y*scale.x+frames.x));
      vec2 t1=texture2D(slice,vec2(q.x,q.y*scale.x+frames.y)).rg;
      float ratio=0.;
      if(light>.5&&overlay>.5){
@@ -776,7 +796,10 @@ const microFragment =
        ratio=mix(values.x,values.y,blur)*fluence;
      }
      vec2 weights=mix(1.-f,f,dp);
-     total+=vec4(mix(t0,t1,frames.z),1.,ratio)*(weights.x*weights.y);
+     float w=weights.x*weights.y;
+     total+=vec4(mix(t0.rg,t1,frames.z),1.,ratio)*w;
+     // Do not reveal a freeze from the next recorded time.
+     frozen+=t0.a*w;
    }
    return total;
  }
@@ -801,7 +824,9 @@ const microFragment =
   bool blood=d>0.;
   bool inWall=d>=-width&&!blood;
   float kind=blood?3.:inWall?4.:z<0.?0.:q.y>lipid?2.:1.;
-  vec4 data=valid?measuredFields(uv,kind):vec4(0.);
+  vec4 data=vec4(0.);
+  float frozen=0.;
+  if(valid)data=measuredFields(uv,kind,frozen);
   float c=data.b>0.?scale.y+data.r*255.*stepC:33.;
   float damage=data.g;
   float wallDamage=0.;
@@ -862,7 +887,13 @@ const microFragment =
     base=mix(base,vec3(.32,.69,.985),.42);
     base+=.19*smoothstep(.8,.96,sin(510.*(q.x+q.y)));
   }
-  if(abs(q.x-spot.x)<wet)base=mix(base,vec3(.84,.94,.99),.52*exp(-q.y*82.));
+  vec2 offset=vec2(q.x,cut)-spot;
+  if(dot(offset,offset)<wet*wet)base=mix(base,vec3(.84,.94,.99),.52*exp(-q.y*82.));
+  // Only the incoming beam has a sharp edge. Keep scattered light below
+  // that edge wherever the measured field extends beyond the beam.
+  if(light>.5&&overlay>.5&&abs(offset.x)<beamHalf)
+    base=mix(base,vec3(1.,.92,.62),.62*exp(-q.y*300.));
+  base=frozenCells(base,q,frozen);
   // The 1 mm² verdict is separate from the fine, continuous field above.
   float edgeDepth=q.y/max(.00001,fwidth(q.y));
   if(edgeDepth<5.){
@@ -1125,9 +1156,7 @@ function surfaceLabels(view, left, right) {
     if (!items.some(spans)) return name + (en ? " outside cut" : " · 단면 밖");
     return name + (en ? " out of view" : " · 시야 밖");
   };
-  return [where(burns, en ? "Burn" : "화상"), where(frozen, en ? "Frostbite" : "냉동 손상")]
-    .filter(Boolean)
-    .join(" · ");
+  return [where(burns, en ? "Burn" : "화상"), where(frozen, view.frostName)].filter(Boolean).join(" · ");
 }
 
 // The deepest recorded epidermal bin below −20 °C in the visible span.
@@ -1138,7 +1167,8 @@ function surfaceData({ film, view: { shot, ms, frames } }, left, right) {
   const key = String(shot.n),
     mask = a["tissue" + key],
     t = a["heat" + key],
-    damage = a["cooked" + key];
+    damage = a["cooked" + key],
+    frozen = a["frozen" + key];
   const [nz, nx] = film.shapes["tissue" + key];
   const dx = h.cut_mm[0] / nx,
     dz = h.cut_mm[1] / nz;
@@ -1146,6 +1176,7 @@ function surfaceData({ film, view: { shot, ms, frames } }, left, right) {
   const lo = Math.max(0, Math.floor((left - shot.line[0][0]) / dx));
   const hi = Math.min(nx, Math.ceil((right - shot.line[0][0]) / dx));
   let deep = 0,
+    ever = 0,
     exposed = false,
     injured = false;
   for (let x = lo; x < hi; x++)
@@ -1156,9 +1187,10 @@ function surfaceData({ film, view: { shot, ms, frames } }, left, right) {
       const a = k + i * mask.length,
         b = k + j * mask.length;
       if (h.low_c + h.step_c * lerp(t[a], t[b], w) < -20) deep = Math.max(deep, z + 1);
+      if (frozen?.[a] > 0) ever = Math.max(ever, z + 1);
       if (lerp(damage[a], damage[b], w) > 0) injured = true;
     }
-  return { cold: ms <= shot.ms.at(-1) ? deep * dz : 0, exposed, injured };
+  return { cold: ms <= shot.ms.at(-1) ? deep * dz : 0, ever: ever * dz, exposed, injured };
 }
 
 const noteStyle =
@@ -1458,9 +1490,10 @@ class CutNotes {
     const middle = !roomy && w >= v.zoom.panelWidth + 210;
     const clockLine = roomy ? 12 : 46;
     const heatLine = roomy || middle ? 46 : 74;
-    const { cold, exposed, injured } = surfaceData(v, x - span / 2, x + span / 2);
+    const { cold, ever, exposed, injured } = surfaceData(v, x - span / 2, x + span / 2);
     const harm = surfaceLabels(v, x - span / 2, x + span / 2);
     const coldNote = cold ? (en ? "Below −20 °C to " : "−20 °C 미만 깊이 ") + unit(cold) : "";
+    const history = ever ? (en ? "Frozen to " : "언 깊이 ") + unit(ever) : "";
     this.chip(0, width, 9, middle ? 12 : clockLine);
     this.chip(1, time ? (en ? "Record · " : "기록 · ") + time : "", w - 9, clockLine, 1);
     this.chip(
@@ -1473,6 +1506,9 @@ class CutNotes {
     const status = [coldNote, harm].filter(Boolean).join(" · ");
     const statusLine = peak ? heatLine + 27 : clockLine + 27;
     this.chip(3, status, w / 2, statusLine, 0.5);
+    const context = [shot?.comparison, history].filter(Boolean).join(" · ");
+    const contextLine = statusLine + (status ? 27 : 0);
+    this.chip(5, context, w / 2, contextLine, 0.5);
     this.legend.style.bottom = px(v.footer);
     this.light.set(shot?.where ?? null, Boolean(u.radiance.value));
     const col = Math.round(u.zone.value.y * u.pixel.value.x * 1000),
@@ -1481,7 +1517,7 @@ class CutNotes {
     const calc = (en ? "Calculated" : "계산") + (pitch ? " · " + pitch : "");
     write(this.pitch, calc);
     this.panelWidth = this.legend.offsetWidth;
-    let top = status ? statusLine + 26 : peak ? heatLine + 26 : clockLine + 26;
+    let top = contextLine + (context ? 26 : 0);
     const noVessel =
       close && !scope.crossings.length
         ? en
@@ -1563,7 +1599,7 @@ class CutNotes {
       const middle = (edge(0.51) + 0.0068) * 0.5;
       const shift = Math.min(h * 0.065, 32);
       this.mark(tags[0], 0.46 * w, sy(0.008) - shift, 0.26 * w, sy(0.008));
-      const layer = exposed && !injured ? tags[1] : en ? "Epidermal cells" : "표피 세포";
+      const layer = exposed && !injured && !ever ? tags[1] : en ? "Epidermal cells" : "표피 세포";
       this.mark(layer, 0.69 * w, sy(middle) - shift, 0.51 * w, sy(middle));
       // An open energy ledger and the inset can both cover the basal
       // layer. Find an exposed anchor on the same interface, or omit it.
@@ -1604,7 +1640,23 @@ class CutNotes {
         );
     }
     for (let i = this.shown; i < this.marks.length; ++i) this.marks[i].label.hidden = true;
-    const brief = f.mm && type ? [label + unit(f.mm), injury, type].join(" ") : "";
+    // An injury square may be some distance from the vessel used at the
+    // previous stop. Describe the cells in the new field, not that vessel.
+    let brief = "";
+    if (span <= 0.32) {
+      if (exposed) {
+        brief = en
+          ? injured
+            ? "Heat damage in this strip of epidermis."
+            : "No recorded heat damage in this strip of epidermis."
+          : injured
+            ? "이 구간의 표피에 열 손상이 있습니다."
+            : "이 구간의 표피에 기록된 열 손상이 없습니다.";
+      }
+      for (let i = 0; i < this.shown; i++) brief += " " + this.marks[i].name.textContent;
+    } else if (f.mm && type && bx + r > 0 && bx - r < w && by + r > 0 && by - r < h) {
+      brief = [label + unit(f.mm), injury, type].join(" ");
+    }
     const lightReading =
       u.radiance.value && u.light.value
         ? this.light.toggle.checked
@@ -1620,13 +1672,14 @@ class CutNotes {
       time,
       peak,
       status,
+      context,
       noVessel,
       calc,
       this.model.textContent,
       brief,
       lightReading,
       this.light.label,
-      (en ? "Last recorded state. " : "마지막으로 읽은 상태. ") +
+      (en ? "Whole patch at the last reading. " : "피부 전체의 마지막 측정값. ") +
         v.summary.split(". ").slice(1).join(". "),
       v.zoom.help,
     ].filter(Boolean);
@@ -1721,7 +1774,7 @@ export class Microscope {
       u.radiance.value?.dispose();
       u.radiance.value = shot ? opticalField(v.T, film, shot.n) : null;
       this.groups = lumenSamples(film, shot, this.probe);
-      this.focus = focusAt(this, u.spot.value.x);
+      this.focus = focusAt(this, shot?.site ?? u.spot.value.x);
     }
     cutState(v, this.groups, this.states);
     this.flags = wallReadings(v, this.states, this.readings);
@@ -1745,7 +1798,9 @@ export class Microscope {
     // same surface normal up to the basal layer. The full piece remains
     // the only view which changes depth relative to width.
     const target = clamp(
-      f.x + clamp(u.spot.value.x - f.x, -1.36, 1.36) * coarse,
+      this.shot?.site == null
+        ? f.x + clamp(u.spot.value.x - f.x, -1.36, 1.36) * coarse
+        : lerp(f.x, this.shot.site, Math.max(coarse, towardSkin)),
       -half + Math.min(2, span / 2),
       half - Math.min(2, span / 2),
     );
@@ -1773,7 +1828,14 @@ export class Microscope {
     u.stretch.value = stretch;
     u.blend.value = smooth(clamp((t - 0.36) / 0.64));
     u.blur.value = lerp(0.28, 1, smooth(clamp(span / 1.45)));
-    u.overlay.value = u.light.value && u.radiance.value && this.notes.light.toggle.checked ? 1 : 0;
+    const lightOn = !u.radiance.value || this.notes.light.toggle.checked;
+    u.overlay.value = u.light.value && u.radiance.value && lightOn ? 1 : 0;
+    // A plane displaced by dy intersects a circular beam in a chord.
+    // The entry point, including the placement error, is independent of
+    // the line chosen for replay. Keep the full cylinder in the overview.
+    const dy = this.cut - u.spot.value.y;
+    const halfChord = Math.sqrt(Math.max(0, u.radius.value ** 2 - dy * dy));
+    u.beamHalf.value = lerp(u.radius.value, lightOn ? halfChord : 0, t);
     this.mesh.visible = u.blend.value > 0;
     c.left = -(c.right = span * 0.5);
     c.bottom = -(c.top = (h * 0.5) / scale);
