@@ -59,7 +59,10 @@ NEAR_MM = 0.5  # And a pixel is half as red at least as the reddest so near to i
 SPECK_MM2 = 0.3  # What is smaller is noise.
 EVEN_MM = 3.0  # wider than any vessel
 SPOT = 0.15  # how much darker than the skin around it a mole is
-STILL = 0.5  # of that is left where a vessel is still open
+# A vessel that is closed for good is brown. Its blood was cooked, and takes up much
+# more red light than blood that flows. In red light the skin over it gets darker by
+# more than this times its redness of before.
+BROWN = 0.9
 LEFT = 0.15  # of all that was red. With less of it the robot is content,
 GOAL = 1 - ENOUGH  # and with more than this in the end it hands over.
 WORTH = 0.05  # share of all that is red which a place has to add at least
@@ -130,6 +133,13 @@ def calm(ink):
     return mean + np.maximum(1 - noise**2 / np.maximum(spread, 1e-12), 0) * (box - mean)
 
 
+def alone(ink):
+    """By how much a spot is darker than the skin around it."""
+    ink = ndimage.gaussian_filter(ink, 0.2 / PIXEL_MM)
+    skin = ndimage.median_filter(ink, 21, mode="nearest")
+    return ink - ndimage.gaussian_filter(skin, 0.6 / PIXEL_MM)
+
+
 class Sight:
     """What a picture says: how dark the skin is, and where there is blood."""
 
@@ -144,9 +154,8 @@ class Sight:
         wide = round(EVEN_MM / PIXEL_MM)
         self.shade = ndimage.median_filter(self.dark, wide, mode="nearest")
         self.mole = self.dark > self.shade + SPOT
-        blood = ndimage.gaussian_filter(ink @ BLOOD, 0.2 / PIXEL_MM)
-        skin = ndimage.median_filter(blood, 21, mode="nearest")
-        self.redness = blood - ndimage.gaussian_filter(skin, 0.6 / PIXEL_MM)
+        self.redness = alone(ink @ BLOOD)
+        self.brown = alone(ink[..., 2])
         self.inside = np.maximum(abs(self.x), abs(self.y)) <= FIELD_MM
         # The rim of a mole can look like blood. A vessel counts by its length, not by
         # how red it is, for a wide one or a high one is much redder than others.
@@ -157,6 +166,10 @@ class Sight:
         size = np.bincount(piece.ravel()) * PIXEL_MM**2
         self.red = (red & (size[piece] > SPECK_MM2)).astype(float)
         self.usual = float(np.median(self.shade[self.inside]))
+
+    def still(self, before):
+        """What was red before and is red again."""
+        return before.red * (self.brown - before.brown < BROWN * before.redness)
 
     def far(self, x, y):
         return np.hypot(self.x - x, self.y - y)
@@ -323,8 +336,7 @@ class Robot:
             clear_s = o.time_s + r.clot_s if self.wait else o.time_s
             while o.time_s < clear_s:
                 o = yield Command(note="waits for the blood to come back")
-            still = Sight(o.image).redness > STILL * before.redness
-            red = np.where(still, before.red, 0.0)
+            red = Sight(o.image).still(before)
             left = float(red.sum() / max(before.red.sum(), 1e-9))
             if left <= LEFT or o.time_s > LATE_S:
                 break

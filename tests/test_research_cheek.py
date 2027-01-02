@@ -164,9 +164,9 @@ class Skin:
     def picture(self, colours, rays=None, seed=None):
         ink = np.stack([self.pigment() * m for m in (76.0, 37.0, 21.5)]) + 0.09
         for (x, y), clot in zip(self.at, self.clot):
-            if not clot:
-                on = (abs(self.x - x) < 0.25) & (abs(self.y - y) < 0.15)
-                ink[:, on] += np.array([0.20, 0.30, 0.10])[:, None]
+            on = (abs(self.x - x) < 0.25) & (abs(self.y - y) < 0.15)
+            blood = (0.16, 0.23, 0.33) if clot else (0.20, 0.30, 0.10)  # brown, or red
+            ink[:, on] += np.array(blood)[:, None]
         photo = Box(diffuse=np.exp(-ink), pixel_mm=(SIZE_MM / N,) * 2)
         photo.integrated = lambda width: photo
         return photo
@@ -387,15 +387,23 @@ class Rules(unittest.TestCase):
         env.step(Command(shot=Shot(14.0, spray_ms=50)))
         self.assertAlmostEqual(env.closed, 7.5 / 15.5)
 
+    def test_vessels_at_a_mole_are_not_counted(self):
+        """No light may fall there, so nobody is asked to close them."""
+        x, y = -3.2, -4.4  # the middle of one of four vessels
+        env = episode(Case(spots=(Spot(x - 2.0, y, 1.0, 0.07),)), times=1)
+        self.assertAlmostEqual(env.long_mm.sum(), 16.0 - 1.5)
+        self.assertEqual(env.closed, 0.0)
+        env.skin.hits[env.long_mm > 0] = 1
+        env._look()
+        self.assertEqual(env.closed, 1.0)
+
     def test_blood_comes_back_to_a_vessel_that_is_still_open(self):
         env = episode(Case(clot_s=4.0))
+        first = policy.Sight(env.observe().image)
 
         def redness():
-            picture = env.observe().image
-            return [
-                float(policy.Sight(picture).red[env.skin.y * side > 0].sum())
-                for side in (-1, 1)
-            ]
+            red = policy.Sight(env.observe().image).still(first)
+            return [float(red[env.skin.y * side > 0].sum()) for side in (-1, 1)]
 
         before = redness()
         env.hand[:] = -3.2, -3.2

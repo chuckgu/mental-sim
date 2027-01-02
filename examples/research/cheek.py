@@ -30,10 +30,8 @@ LIGHT = 0.009  # and this it would be without any
 SHARE = 0.75  # of the dose that burns
 LEAST_J = 11.0  # less closes nothing,
 ENOUGH_J, MORE = 15.5, 1.15  # so much is given at first, and then more by this factor
-OFTEN, MUCH = (
-    4,
-    1.1,
-)  # so often about the same light, which is less than this times more
+# So often about the same light at most, and by what factor more is no more the same.
+OFTEN, MUCH = 4, 1.1
 PULSE_MS, SPRAY_MS, AFTER_MS = 40.0, 80.0, 50.0  # light, and coolant before and after
 CHILL_C = 6.0  # skin that is colder than at first by more than this gets no coolant
 CLEAR_S = 10.0  # until the blood is back in a vessel that is still open

@@ -50,6 +50,7 @@ FROZEN = 0.5  # of the epidermis under 1 mm2, that was once colder than -20 C
 CLOSED = 0.5  # of a piece of vessel, in one direction from its axis
 ROUND = 0.5  # share of the directions in which a piece has to be cooked. See CHEEK.md
 ENOUGH = 0.75  # of the length of the vessels
+MOLE_MM = 0.5  # Nobody is asked to close a vessel so near to a mole. It is not counted.
 BESIDE_MM = 0.5  # outside the beam, no blood clots further away than this
 OUTCOMES = "done", "handoff"
 HARM = "burned", "scarred", "frozen"
@@ -72,6 +73,7 @@ class Plan:
     speed_mm_s: float = 20.0
     place_mm: float = 0.2  # standard deviation between where it aims and where it hits
     enough: float = ENOUGH
+    mole_mm: float = MOLE_MM
     limit_s: float = 150.0
 
 
@@ -232,6 +234,9 @@ class Cheek:
         self.long_mm = there * [b - a for _, a, b in pieces]
         tubes = self.skin.patch.vessels
         self.at_mm = np.array([along(tubes[k], (a + b) / 2) for k, a, b in pieces])
+        for m in case.spots:
+            away = np.hypot(*(self.at_mm[:, :2] - (m.x_mm, m.y_mm)).T)
+            self.long_mm[away < m.radius_mm + MOLE_MM] = 0.0
         # Inside another vessel a piece opens and closes with that one.
         real = np.flatnonzero(there)
         apart = np.linalg.norm(self.at_mm[:, None] - self.at_mm[real], axis=2)
