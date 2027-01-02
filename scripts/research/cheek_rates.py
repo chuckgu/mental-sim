@@ -174,8 +174,8 @@ def measure(case, device):
 
 
 def fit(rows):
-    """`Rates` from what the patients taught, and how far single places are from them, in
-    percent."""
+    """`Rates` from what the patients taught, and how far single places are from them,
+    in percent."""
     darkest = np.array([r["darkest"] for r in rows])
     burns = np.array([r["burns"] for r in rows])
     rises = np.array([r["rises_c"] for r in rows])

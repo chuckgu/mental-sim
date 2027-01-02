@@ -42,6 +42,7 @@ TRIES = 4  # plans at most, one after the other, until every place has been trie
 FULL_MM = PLAN.beam_mm / 2 - 0.6  # from the middle of a shot. So far it does its work,
 EDGE_MM = PLAN.beam_mm / 2  # so far all of its light reaches,
 RIM_MM = PLAN.beam_mm / 2 + 0.6  # and here there is none, even if it goes a bit astray.
+CLEAR_MM = PLAN.beam_mm / 2 + 0.3  # No mole may lie closer.
 FIELD_MM = 7.0  # from the middle of the picture. No vessel lies further out.
 MIDDLE_MM = 4.5  # from there, where the middle of a shot may lie
 GRID_MM = 0.5  # between places where a shot may go
@@ -49,15 +50,17 @@ GRID_MM = 0.5  # between places where a shot may go
 # blood. Pigment absorbs as the inverse fourth power of the wavelength.
 BLOOD = np.array([-0.40, 1.0, -0.31])
 PIGMENT = np.array([0.26, -0.65, 1.20])  # and here blood leaves none
-RED = 0.05  # how much more blood than in the skin around it
+RED = 0.03  # how much more blood than in the skin around it
 EVEN_MM = 3.0  # wider than any vessel
 SPOT = 0.15  # how much darker than the skin around it a mole is
 STILL = 0.5  # of that is left where a vessel is still open
-LEFT = 0.2  # of all that was red. With less of it the robot is content,
+LEFT = 0.15  # of all that was red. With less of it the robot is content,
 GOAL = 1 - ENOUGH  # and with more than this in the end it hands over.
-WORTH = 0.05  # share of all that is red which a place has to add
+WORTH = 0.05  # share of all that is red which a place has to add at least
 TWICE = 0.05  # of it that one square millimetre costs which two places light
 CHASE = 1.15  # times the dose from round to round, as long as a vessel turns red again
+# No shot after this. A canister may have to be changed, and blood needs its time.
+LATE_S = PLAN.limit_s - PLAN.swap_s - 13.0
 
 
 @dataclass(frozen=True)
@@ -81,6 +84,7 @@ class Rates:
     quick: int = 2
     rounds: int = 5
     least: float = 11.0  # J/cm2. Weaker shots close nothing, however often they come.
+    good: float = 14.0  # and two of these close most of what they reach
     clot_s: float = 10.0  # no clot stays longer in an open vessel
 
 
@@ -89,8 +93,8 @@ RATES = Rates()
 
 def warmed(before, after, far):
     """By how much a weak shot has warmed the skin, from a picture of the heat before it
-    and the next one after it. All of the beam counts: the vessels lie in its middle, and
-    a darker side may lie at its rim."""
+    and the next one after it. All of the beam counts: the vessels lie in its middle,
+    and a darker side may lie at its rim."""
     return float((after - before)[far < EDGE_MM].mean())
 
 
@@ -130,18 +134,18 @@ class Sight:
         ink = -np.log(np.maximum(image, 1e-3))
         self.dark = calm(ink @ PIGMENT)
         # Dense vessels look a little like pigment. They are thin, and so are not seen
-        # in the median of the skin around them. A mole is, for it is so much darker.
+        # in the median of the skin around them. A mole is so much darker than that.
         wide = round(EVEN_MM / PIXEL_MM)
-        even = ndimage.median_filter(self.dark, wide, mode="nearest")
-        mole = self.dark > even + SPOT
-        self.shade = np.where(mole, self.dark, even)
+        self.shade = ndimage.median_filter(self.dark, wide, mode="nearest")
+        self.mole = self.dark > self.shade + SPOT
         blood = ndimage.gaussian_filter(ink @ BLOOD, 0.2 / PIXEL_MM)
         skin = ndimage.median_filter(blood, 21, mode="nearest")
         self.redness = blood - ndimage.gaussian_filter(skin, 0.6 / PIXEL_MM)
         self.inside = np.maximum(abs(self.x), abs(self.y)) <= FIELD_MM
-        # The rim of a mole can look like blood.
-        plain = self.inside & ~ndimage.binary_dilation(mole, disc(0.5))
-        self.red = np.where((self.redness > RED) & plain, self.redness, 0.0)
+        # The rim of a mole can look like blood. A vessel counts by its length, not by
+        # how red it is, for a wide one is much redder than a thin one.
+        plain = self.inside & ~ndimage.binary_dilation(self.mole, disc(0.5))
+        self.red = ((self.redness > RED) & plain).astype(float)
         self.usual = float(np.median(self.shade[self.inside]))
 
     def far(self, x, y):
@@ -173,12 +177,12 @@ def burning(sight, limit, x, y):
     return float((limit[part > 0] / part[part > 0]).min())
 
 
-def places(sight, red, limit, least, apart=True, barred=()):
-    """Where shots go. Together they reach what is `red`, and no skin gets the light of
-    two of them. Where less than `least` J/cm2 burns, no shot goes, and none to what is
-    `barred`."""
+def places(sight, red, limit, least, good, apart=True, spots=True, barred=()):
+    """Where shots go. Together they reach what is `red`. No skin gets the light of two
+    of them, and no mole that of any. Where less than `least` J/cm2 burns a shot is of
+    no use, and it is of full use from `good` on. None goes to what is `barred`."""
     total = max(float(sight.red.sum()), 1e-9)
-    found, full, lit = [], [], []
+    found, full, lit, use = [], [], [], []
     for x in np.arange(-MIDDLE_MM, MIDDLE_MM + 0.01, GRID_MM):
         for y in np.arange(-MIDDLE_MM, MIDDLE_MM + 0.01, GRID_MM):
             far = sight.far(x, y)
@@ -186,33 +190,39 @@ def places(sight, red, limit, least, apart=True, barred=()):
                 continue
             if any(math.dist(b, (x, y)) < KNOWN_MM for b in barred):
                 continue
-            if burning(sight, limit, x, y) >= least:
+            if spots and sight.mole[far < CLEAR_MM].any():
+                continue
+            dose = burning(sight, limit, x, y)
+            if dose > least:
                 found.append((float(x), float(y)))
                 full.append((far < FULL_MM).ravel())
                 lit.append((far < EDGE_MM).ravel())
+                use.append(min((dose - least) / (good - least), 1.0))
     if not found:
         return []
-    full, lit, red = np.array(full), np.array(lit), red.ravel() / total
-
-    def best(others):
-        """The place that adds most to the others, and how much."""
-        new = ~full[others].any(axis=0)
-        worth = full @ (red * new)
-        if apart:
-            twice = lit @ lit[others].any(axis=0).astype(float)
-            worth = worth - TWICE * PIXEL_MM**2 * twice
-        k = int(np.argmax(worth))
-        return k, float(worth[k])
-
-    chosen = []
-    while True:
-        k, worth = best(chosen)
-        if worth < WORTH:
-            return [found[k] for k in chosen]
-        chosen.append(k)
-        for _ in range(3):  # the others make room for the new one
-            for i in range(len(chosen)):
-                chosen[i] = best(chosen[:i] + chosen[i + 1 :])[0]
+    full, lit, use = (np.array(v, np.float32) for v in (full, lit, use))
+    red = red.ravel().astype(np.float32) / total
+    worth = use * (full @ red) - WORTH
+    # What two places lose together: red that both reach counts once, and skin that both
+    # light counts against them.
+    lose = np.minimum.outer(use, use) * ((full * red) @ full.T)
+    if apart:
+        lose += TWICE * PIXEL_MM**2 * (lit @ lit.T)
+    np.fill_diagonal(lose, np.inf)
+    pair = worth[:, None] + worth - lose
+    sets = [(float(worth.max()), (int(worth.argmax()),))]
+    sets.append((float(pair.max()), np.unravel_index(pair.argmax(), pair.shape)))
+    for i, one in enumerate(lose):  # with two others
+        three = pair - one - one[:, None]
+        k = np.unravel_index(three.argmax(), pair.shape)
+        sets.append((float(worth[i] + three[k]), (i, *k)))
+    most, chosen = max(sets, key=lambda s: s[0])
+    if most <= 0:
+        return []
+    chosen = list(map(int, chosen))
+    while (more := worth - lose[chosen].sum(axis=0)).max() > 0:
+        chosen.append(int(more.argmax()))
+    return [found[k] for k in sorted(chosen, key=lambda k: -worth[k])]
 
 
 class Robot:
@@ -259,7 +269,8 @@ class Robot:
         """The whole treatment. Gives one command after the other and gets back what
         came of it."""
         r, before = self.rates, Sight(o.image)
-        rest_c, least = float(np.median(o.heat)), r.least / self.share
+        rest_c = float(np.median(o.heat))
+        least, good = r.least / self.share, r.good / self.share
         limit, o = yield from self._limit(o, before)
         tried = []  # places of weak shots, each with what burns there and around it
         barred = []  # where that leaves no dose that is both safe and of use
@@ -274,7 +285,8 @@ class Robot:
             # they tell on this patient counts for the next plan as well.
             for _ in range(TRIES):
                 stands = self._stands(o, limit, rest_c)
-                plan = places(before, red, stands, least, self.apart, barred)
+                flags = self.apart, self.spots, barred
+                plan = places(before, red, stands, least, good, *flags)
                 if self.dose != "test":
                     break
                 for x, y in [at for at in plan if known(at) is None]:
@@ -297,7 +309,7 @@ class Robot:
                     stands = self._stands(o, burns, rest_c)
                     dose = more * self.share * burning(before, stands, x, y)
                     dose = round(min(dose, PLAN.most_j_cm2), 2)
-                    if dose < r.least:
+                    if dose < r.least or o.time_s > LATE_S:
                         break
                     cool = SPRAY_MS, DELAY_MS, self.cold_c, self.after_ms
                     shot = Shot(dose, PULSE_MS, *cool)
@@ -306,10 +318,10 @@ class Robot:
             clear_s = o.time_s + r.clot_s if self.wait else o.time_s
             while o.time_s < clear_s:
                 o = yield Command(note="waits for the blood to come back")
-            still = Sight(o.image).redness > STILL * before.red
+            still = Sight(o.image).redness > STILL * before.redness
             red = np.where(still, before.red, 0.0)
             left = float(red.sum() / max(before.red.sum(), 1e-9))
-            if left <= LEFT:
+            if left <= LEFT or o.time_s > LATE_S:
                 break
             if self.dose == "chase":
                 more *= CHASE
@@ -321,6 +333,8 @@ class Robot:
         while not o.ready:
             o = yield Command()
         while self.warm and each(o.heat)[lit].min() < rest_c - CHILL_C:
+            if o.time_s > LATE_S:
+                break
             for _ in range(round(PAUSE_S / DT)):
                 o = yield Command(note="waits until the skin is warm again")
         return o

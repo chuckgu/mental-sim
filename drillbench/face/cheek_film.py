@@ -8,8 +8,8 @@ scenes   how the skin looks at the start, after every shot, whenever new blood h
 states   what is burnt or frozen, what is closed and what looks so, whenever the referee
          has read it, for a burn can come seconds after the light;
 shots    for each shot an upright cut through the middle of its beam, from the moment of
-         the light until the next shot, the heat in the walls of all vessels, and how far
-         coolant covers the skin;
+         the light until the next shot, the heat in the walls of all vessels, and how
+         far coolant covers the skin;
 sights, heats   what the policy saw.
 """
 

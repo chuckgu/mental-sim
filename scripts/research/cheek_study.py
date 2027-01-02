@@ -88,8 +88,9 @@ def run(folder, label, case, version, names=None, device="cuda:0"):
         s = body["summary"]
         print(
             f"{label} {name:9s} {s['verdict']:11s} {s['time_s']:5.1f} s"
-            f" closed {s['closed']:.2f} burnt {s['worst']:.2f} frozen {s['coldest']:.2f}"
-            f" {s['shots']:2d} shots, took {perf_counter() - start:.0f} s",
+            f" closed {s['closed']:.2f} burnt {s['worst']:.2f}"
+            f" frozen {s['coldest']:.2f} {s['shots']:2d} shots,"
+            f" took {perf_counter() - start:.0f} s",
             flush=True,
         )
     return len(todo)

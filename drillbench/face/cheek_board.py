@@ -40,8 +40,8 @@ def moments(rows, hidden, looked_s=None):
 
 def series(rows, facts):
     """The curves at 10 Hz. A row tells how things stood when a command was over. Until
-    then the row before it holds, and the start stands in front of all. At the end stands
-    what the verdict was made from, for the skin was watched a little longer."""
+    then the row before it holds, and the start stands in front of all. At the end
+    stands what the verdict was made from, for the skin was watched a little longer."""
     first = dict(time_s=0.0, hand_mm=(0.0, 0.0), note="", closed=0.0, pale=0.0)
     first |= dict(worst=0.0, coldest=0.0)
     held = [first, *rows]

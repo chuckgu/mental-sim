@@ -31,6 +31,8 @@ CHILL_C = 6.0  # skin that is colder than at first by more than this gets no coo
 CLEAR_S = 10.0  # until the blood is back in a vessel that is still open
 NEAR_MM, FULL_MM = 2.9, 3.5  # so far a shot works, and so far all of its light comes
 EDGE_MM, FAR_MM = 4.1, 4.5  # so far some of it may come, and so far out a shot may lie
+MOLE_MM = 4.3  # from the middle of a shot, the nearest square with a mole in it
+LATE_S = 35.0  # before the limit, the last shot
 
 
 class Skin:
@@ -54,15 +56,19 @@ class Skin:
                 self.at.append(tuple((k + n / 2 - size / 2) * pixel for k in (i, j)))
                 self.blood.append(-0.40 * blue + green - 0.31 * red)
                 self.dark.append(0.26 * blue - 0.65 * green + 1.20 * red)
-        # The median of nine squares passes over vessels, but it does not pass over moles.
+        # The median of nine squares passes over vessels, but not over moles.
         even = [median(self.dark[k] for k in self.within(*p, 1.5)) for p in self.at]
-        self.dark = [d if d > e + 0.15 else e for d, e in zip(self.dark, even)]
-        usual, most = median(self.blood) + 0.03, median(self.dark) + 1.0
-        moles = [p for p, d in zip(self.at, self.dark) if d > most]
+        self.moles = [p for p, d, e in zip(self.at, self.dark, even) if d > e + 0.15]
+        self.dark = even
+        usual = median(self.blood) + 0.03
         self.red = [  # more blood than elsewhere, and no mole nearby
-            max(b - usual, 0.0) * all(math.dist(p, m) > 1.5 for m in moles)
+            max(b - usual, 0.0) * self.clear(p, 1.5)
             for p, b in zip(self.at, self.blood)
         ]
+
+    def clear(self, place, far):
+        """Whether every mole is further away."""
+        return all(math.dist(place, m) > far for m in self.moles)
 
     def within(self, x, y, far):
         """Numbers of the squares whose middle is no further from there."""
@@ -83,6 +89,7 @@ class Careful:
 
     def __init__(self, hello):
         self.hello, self.plan = hello, hello["plan"]
+        self.late_s = self.plan["limit_s"] - LATE_S
         self.obs = None
         self.sequence = self.steps()
 
@@ -105,7 +112,7 @@ class Careful:
         while True:
             yield dict(feel=True, note="looks at the heat")
             squares = self.squares(place)
-            if min(squares) >= rest_c - CHILL_C:
+            if min(squares) >= rest_c - CHILL_C or self.obs["time_s"] > self.late_s:
                 return max(squares)
 
     def fire(self, note, feel=False, **shot):
@@ -135,7 +142,7 @@ class Careful:
         """Up to three, each where most red is that the others leave. None where by its
         colour the skin burns before a dose does something."""
         s, left, chosen = self.skin, list(self.skin.red), []
-        spots = [p for p in s.at if max(map(abs, p)) <= FAR_MM]
+        spots = [p for p in s.at if max(map(abs, p)) <= FAR_MM and s.clear(p, MOLE_MM)]
         spots = [p for p in spots if SHARE > LEAST_J * (LIGHT + DARK * self.darkest(p))]
         while spots and len(chosen) < 3:
             full = {p: sum(left[k] for k in s.within(*p, NEAR_MM)) for p in spots}
@@ -179,7 +186,7 @@ class Careful:
                     left = 1 - max(warmest - rest_c, 0.0) / LOST_C
                     dose = SHARE * burns[place] * left
                     dose = min(dose, self.plan["most_j_cm2"])
-                    if dose < LEAST_J:
+                    if dose < LEAST_J or self.obs["time_s"] > self.late_s:
                         break
                     shot = dict(j_cm2=dose, pulse_ms=PULSE_MS, after_ms=AFTER_MS)
                     cold = dict(spray_ms=SPRAY_MS, delay_ms=20.0, below_c=-10.0)

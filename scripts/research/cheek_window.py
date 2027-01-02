@@ -1,10 +1,11 @@
 """How much room there is between closing the vessels of a cheek and burning it.
 
-The dose that burns half of the epidermis under one square millimetre, and the dose that
-closes three quarters of the vessels below, for one shot on skin at rest. The patients
-are those who serve for the constants of the robots, each with one nest of vessels. Three
-of them are shot with every setting, and all others as the robots do and as a clinic
-does. The display of the laser is made right, and so the doses are those on the skin.
+The dose that burns half of the epidermis under one square millimetre, and the dose
+that closes three quarters of the vessels below, for one shot on skin at rest. The
+patients are those who serve for the constants of the robots, each with one nest of
+vessels. Three of them are shot with every setting, and all others as the robots do and
+as a clinic does. The display of the laser is made right, and so the doses are those on
+the skin.
 """
 
 from argparse import ArgumentParser

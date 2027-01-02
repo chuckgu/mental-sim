@@ -41,11 +41,11 @@ NAMES = {
     "no_check": ("`cool`만 뺌: 냉각을 확인하지 않음", "tested"),
     "no_after": ("`after`만 뺌: 쏜 뒤에는 식히지 않음", "tested"),
     "no_warm": ("`cold`만 뺌: 찬 피부에도 바로 다시 뿌림", "tested"),
-    "no_spots": ("`mole`만 뺌: 점을 피하지 않음", "tested"),
+    "no_spots": ("`mole`만 뺌: 점도 짙은 쪽도 모름", "tested"),
     "no_gap": ("`gap`만 뺌: 옆자리와 겹쳐도 쏨", "tested"),
-    "no_feel": ("`heat`만 뺌: 남은 열을 재지 않음", "tested"),
+    "no_feel": ("`heat`와 `cold`를 뺌: 다시 쏠 때 적외선을 보지 않음", "tested"),
     "no_wait": ("`wait`만 뺌: 하얘지면 막혔다고 믿음", "tested"),
-    "chase": ("약하게 시작해 붉은색이 없어질 때까지 올림", "tested"),
+    "chase": ("피부형으로 시작해 붉은색이 없어질 때까지 올림", "tested"),
 }
 
 
@@ -119,8 +119,18 @@ def standing(lines):
     return out
 
 
+def holm(chances):
+    """What is left of each when so many questions are asked at once (Holm)."""
+    out, most = {}, 0.0
+    for i, name in enumerate(sorted(chances, key=chances.get)):
+        most = max(most, min((len(chances) - i) * chances[name], 1.0))
+        out[name] = most
+    return out
+
+
 def compared(lines):
-    """Who fares worse, who better than with `tested`, and how likely that is luck."""
+    """Who fares worse, who better than with `tested`, and how likely that is luck: for
+    this question alone, and for the least likely answers of all that were asked."""
     have = dict.fromkeys(x["policy"] for x in lines)
     out = {}
     for name, count in QUESTIONS.items():
@@ -135,6 +145,8 @@ def compared(lines):
             better=sum(x < y for x, y in zip(a, b)),
             p=luck(a, b),
         )
+    for name, p in holm({k: d["p"] for k, d in out.items()}).items():
+        out[name]["of_all"] = p
     return out
 
 
@@ -169,10 +181,14 @@ def markdown(body):
         row += c["verdicts"].get("handed_over", 0), f"{100 * c['closed']:.0f}%"
         out.append(f"|{'|'.join(map(str, row))}|{c['time_s']:.0f}초|")
     if changes := compared(body["episodes"]):
-        out += ["", "|`tested`와 견준 방식|나빠진 환자|나아진 환자|우연일 확률|"]
-        out += ["|---|---:|---:|---:|"]
+        out += [
+            "",
+            "|`tested`와 견준 방식|나빠진 환자|나아진 환자|우연일 확률|고친 확률|",
+        ]
+        out += ["|---|---:|---:|---:|---:|"]
     for name, d in changes.items():
-        out.append(f"|`{name}`|{d['worse']}|{d['better']}|{d['p']:.3g}|")
+        row = f"|`{name}`|{d['worse']}|{d['better']}|{d['p']:.3g}|{d['of_all']:.3g}|"
+        out.append(row)
     return "\n".join(out)
 
 

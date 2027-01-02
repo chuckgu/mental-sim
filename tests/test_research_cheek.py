@@ -1,8 +1,10 @@
 """The task of the cheek without the light. A stand-in for the engine keeps count."""
 
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stdout
 from copy import deepcopy
 from dataclasses import replace
+from functools import partial
 from io import StringIO
 import json
 import math
@@ -54,8 +56,8 @@ MOLE = Spot(5.0, 0.3, 0.9, 0.07)
 
 class Skin:
     """Burns and closes by simple rules. Blood is dark in green, pigment everywhere. A
-    shot leaves some of its warmth, and a spray some of its cold. Both count for the next
-    one. Skin that gets below zero is frozen."""
+    shot leaves some of its warmth, and a spray some of its cold. Both count for the
+    next one. Skin that gets below zero is frozen."""
 
     def __init__(self, case, burns=20.0, closes=12.0, times=2, bare=(), chills=0.08):
         self.case, self.burns, self.closes, self.times = case, burns, closes, times
@@ -98,11 +100,11 @@ class Skin:
             dark[np.hypot(self.x - s.x_mm, self.y - s.y_mm) < s.radius_mm] += s.pigment
         return dark
 
-    def wait(self, seconds):
+    def wait(self, seconds, warms_s=3.0):
         self.time_s += seconds
         self.now = self.now * math.exp(-seconds / 0.3)
         self.left = self.left * math.exp(-seconds / 12.0)
-        self.cold = self.cold * math.exp(-seconds / 3.0)
+        self.cold = self.cold * math.exp(-seconds / warms_s)
         self.coolant.active = self.time_s < self.dry_s - 1e-9
 
     def far(self, at):
@@ -504,11 +506,52 @@ class Robots(unittest.TestCase):
         case = Case(pigment=0.02, nests=((-3.2, -3.2), (3.2, 3.2)))
         sight = policy.Sight(episode(case).observe().image)
         limit = np.full(sight.dark.shape, 20.0)
-        plan = policy.places(sight, sight.red, limit, 10.0)
+        plan = policy.places(sight, sight.red, limit, 10.0, 12.0)
         self.assertEqual(len(plan), 2)
         lit = sum(sight.far(x, y) < policy.EDGE_MM for x, y in plan)
         self.assertEqual(lit.max(), 1)
-        self.assertEqual(policy.places(sight, sight.red, limit, 21.0), [])
+        self.assertEqual(policy.places(sight, sight.red, limit, 21.0, 23.0), [])
+
+    def test_three_nests_get_three_places(self):
+        """The best place of all lies between two nests, and then no other fits."""
+        sight = policy.Sight(episode(Case(pigment=0.02)).observe().image)
+        at = (0.0, 3.0), (-4.0, -2.5), (4.0, -3.5)
+        red = sum((sight.far(*p) < 2.0) * 1.0 for p in at)
+        sight.red, limit = red, np.full(red.shape, 20.0)
+        plan = policy.places(sight, red, limit, 10.0, 12.0)
+        self.assertEqual(len(plan), 3)
+        for p in at:
+            self.assertLess(min(math.dist(p, q) for q in plan), 1.0)
+
+    def test_no_beam_reaches_a_mole(self):
+        """Wherever it lies, and even if the shot falls a little beside its place."""
+        for at in (5.0, 0.3), (1.2, -3.0), (-2.5, 1.5), (0.0, 0.0):
+            case = Case(pigment=0.012, spots=(Spot(*at, 0.9, 0.12),))
+            env = episode(case, closes=30.0)  # so that it goes on for long
+            play(env, policy.Robot())
+            strong = [b for b, *_ in env.skin.fired if b.fluence_j_cm2 > 3]
+            self.assertTrue(strong)
+            near = min(math.dist(b.center_mm, at) for b in strong)
+            self.assertGreater(near - 0.9, policy.EDGE_MM - 0.3)
+
+    def test_it_goes_where_the_skin_stands_more(self):
+        """A beam moved a little burns with more light and still does its work."""
+        sight = policy.Sight(episode(Case(pigment=0.02)).observe().image)
+        red = np.where(sight.x > 0, sight.red, 0.0)
+        limit = np.where(sight.y < 0.5, 14.5, 20.0)
+        for good, low in (17.5, False), (14.2, True):
+            ((x, y),) = policy.places(sight, red, limit, 13.75, good)
+            self.assertEqual(policy.burning(sight, limit, x, y) < 17.5, low, (x, y))
+
+    def test_it_ends_in_time(self):
+        """Skin that stays cold makes it wait. It tells how things stand before the
+        limit, for what is closed counts only then."""
+        env = episode(Case(pigment=0.02, coolant=3), times=99)
+        env.skin.wait = partial(Skin.wait, env.skin, warms_s=60.0)
+        got = play(env, policy.Robot())
+        self.assertEqual((got["end"], got["verdict"]), ("report", "handed_over"))
+        self.assertLess(env.skin.fired[-1][-1], policy.LATE_S + 2)
+        self.assertGreater(env.time_s, policy.LATE_S)
 
     def test_every_robot_comes_to_an_end(self):
         for name, make in policy.POLICIES.items():
@@ -797,6 +840,9 @@ class Sealed(unittest.TestCase):
 
     def setUp(self):
         self.enterContext(patch.object(study, "meet", stand_in))
+        # Another process would not know the stand-in.
+        threads = lambda *_, **__: ThreadPoolExecutor(1)
+        self.enterContext(patch.object(exam, "ProcessPoolExecutor", threads))
         self.folder = Path(self.enterContext(TemporaryDirectory())) / "round"
 
     def command(self, *words):
@@ -868,6 +914,24 @@ class Sealed(unittest.TestCase):
                     study.patients(practice=False)
             public.write_text(json.dumps(body))
             self.assertEqual(study.patients(practice=False), play.cases)
+
+    def test_eleven_questions_at_once(self):
+        """Six harmed against none are rare, but less so the more one asks."""
+        lines = [
+            dict(policy=name, case=k, success=not hurt, harm=hurt)
+            for name, harmed in (("tested", 0), ("no_warm", 6), ("plain", 1))
+            for k in range(8)
+            for hurt in [k < harmed]
+        ]
+        told = report.compared(lines)
+        self.assertEqual((told["no_warm"]["worse"], told["no_warm"]["better"]), (6, 0))
+        self.assertAlmostEqual(told["no_warm"]["p"], 2 / 2**6)
+        self.assertAlmostEqual(told["no_warm"]["of_all"], 2 * 2 / 2**6)
+        self.assertEqual(told["plain"]["of_all"], 1.0)
+        # Nobody gets a better chance than one who was less likely.
+        self.assertEqual(
+            report.holm(dict(a=0.02, b=0.01, c=0.04)), dict(b=0.03, a=0.04, c=0.04)
+        )
 
     def test_an_episode_again(self):
         exam.Round.new(self.folder, n=2)

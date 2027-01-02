@@ -4,7 +4,8 @@ A policy moves the handpiece of a 595 nm laser over the skin and fires. Before t
 and after it comes a spray of coolant. At any time the policy may take a picture under
 three colours of light and an infrared one of the heat, and it knows what the chart says
 of the skin. How dark the skin really is, what the laser really gives and how long the
-coolant lasts stays hidden until the end. Too much light burns, and so does too much cold.
+coolant lasts stays hidden until the end. Too much light burns, and too much cold kills
+the skin as well.
 
 A vessel looks pale as soon as its blood has clotted. Where its wall is not cooked at
 least half around, the clot is washed away within ten seconds, and it is red again.
@@ -79,8 +80,8 @@ PLAN = Plan()
 
 @dataclass(frozen=True, slots=True)
 class Shot:
-    """One trigger pull: coolant, light, and coolant once more. No light comes unless the
-    surface is as cold as `below_c`."""
+    """One trigger pull: coolant, light, and coolant once more. No light comes unless
+    the surface is as cold as `below_c`."""
 
     j_cm2: float
     pulse_ms: float = 6.0
@@ -170,7 +171,7 @@ class Watched:
 
 
 def resized(image, n):
-    """A square picture with n pixels across: means of blocks, or blocks of one value."""
+    """A square picture with n pixels across: means of blocks, or blocks of a value."""
     k = len(image)
     if k >= n:
         return image.reshape(n, k // n, n, k // n).mean((1, 3))

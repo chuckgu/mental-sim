@@ -72,7 +72,7 @@ RULES = {
         "putting strong light on it",
         "move the beam aside, or leave that vessel",
         "least distance from the edge of the beam to the spot",
-        -0.5,  # for the beam may fall a little beside the place that was aimed at
+        -0.3,  # for the beam may fall a little beside the place that was aimed at
         "mm",
         least=True,
     ),

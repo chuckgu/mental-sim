@@ -1,12 +1,14 @@
-"""Sealed rounds of cheek-vessels/1, on one graphics card.
+"""Sealed rounds of cheek-vessels/1, on one graphics card for all patients.
 
 The patients come from a secret key and a public word, so that nobody has met them
 before. The evaluation in CHEEK.md is such a round.
 """
 
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import asdict
 from hashlib import sha256
 import json
+from multiprocessing import get_context
 
 from drillbench.exam import host, rounds
 from drillbench.face.cheek import draw
@@ -44,8 +46,8 @@ class Round(host.Round):
     }
 
     def play(self, agent, *, fd, output, timeout=60.0):
-        """An outside policy with every patient that it has not met. It never learns what
-        came of them."""
+        """An outside policy with every patient that it has not met. It never learns
+        what came of them."""
         if not host.NAME.fullmatch(agent) or agent in policy.POLICIES:
             raise ValueError("Choose a new name of small letters, digits and . _ -")
         version = self.ready()
@@ -63,18 +65,28 @@ class Round(host.Round):
             on_first=lambda label: self.consume(label, agent),
         )
 
-    def compare(self, names=None, workers=1):
-        """Policies of the program, on one card and therefore one after the other."""
+    def compare(self, names=None, workers=2):
+        """Policies of the program, with so many patients at once on the same card."""
         if unknown := set(names or ()) - policy.POLICIES.keys():
             raise ValueError(f"{TASK} has no policy {', '.join(sorted(unknown))}")
-        for label, case in self.cases.items():
-            yield study.run(self.folder, label, case, self.ready(), names)
+        with ProcessPoolExecutor(workers, mp_context=get_context("spawn")) as pool:
+            jobs = [
+                pool.submit(meeting, self.folder, label, names) for label in self.cases
+            ]
+            for job in as_completed(jobs):
+                yield job.result()
 
     @classmethod
     def judge(cls, task, line):
         if line["report"] is not None:
             Report(**line["report"])
         return judge(line)
+
+
+def meeting(folder, label, names):
+    """One patient of a round with these policies, in a process of its own."""
+    play = Round(folder)
+    return study.run(folder, label, play.cases[label], play.ready(), names)
 
 
 def again(body, folder, name):
