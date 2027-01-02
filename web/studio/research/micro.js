@@ -1794,16 +1794,18 @@ export class Microscope {
     const towardSkin = smooth(clamp(level - 2));
     const scale = w / span;
     const stretch = lerp(start?.stretch ?? 1, 1, t);
-    // Keep the vessel in sight while moving to its cut, then follow the
-    // same surface normal up to the basal layer. The full piece remains
-    // the only view which changes depth relative to width.
-    const target = clamp(
-      this.shot?.site == null
-        ? f.x + clamp(u.spot.value.x - f.x, -1.36, 1.36) * coarse
-        : lerp(f.x, this.shot.site, Math.max(coarse, towardSkin)),
-      -half + Math.min(2, span / 2),
-      half - Math.min(2, span / 2),
-    );
+    // A coolant injury can be at either end of the 8 mm recorded strip.
+    // Frame the entire 4 mm view within that strip, then go back to the
+    // exact square at cell scale. Manual panning remains independent.
+    const site = this.shot?.site;
+    const edge = Math.min(stops[1], span) / 2;
+    let aim = f.x + clamp(u.spot.value.x - f.x, -1.36, 1.36) * coarse;
+    if (site != null) {
+      const [a, b] = this.shot.line;
+      const section = clamp(site, a[0] + edge, b[0] - edge);
+      aim = lerp(f.x, section, Math.max(coarse, towardSkin));
+    }
+    const target = clamp(aim, -half + edge, half - edge);
     const middle = lerp(lerp(f.z, 0.95, coarse), rimAt(u, target) * 0.5, towardSkin);
     // Leave the surface below the read-outs even when a comparison panel
     // is almost square. Keep this padding constant through the pulse.
@@ -1812,11 +1814,7 @@ export class Microscope {
     const margin = Math.min(top, (h - 24) * 0.325);
     const offset = Math.min(clearance, h * 0.5 - margin - (middle - 0.005 * towardSkin) * scale);
     const base = middle + lerp(clearance, offset, Math.max(coarse, towardSkin)) / scale;
-    const center = lerp(
-      0,
-      clamp(target + pan[0], -half + Math.min(2, span / 2), half - Math.min(2, span / 2)),
-      t,
-    );
+    const center = lerp(0, clamp(target + pan[0], -half + edge, half - edge), t);
     const depth = lerp(u.depth.value * 0.5, clamp(base + pan[1], 0.01, u.depth.value - 0.01), t);
     if (level >= 1) {
       pan[0] = center - target;
@@ -1836,6 +1834,7 @@ export class Microscope {
     const dy = this.cut - u.spot.value.y;
     const halfChord = Math.sqrt(Math.max(0, u.radius.value ** 2 - dy * dy));
     u.beamHalf.value = lerp(u.radius.value, lightOn ? halfChord : 0, t);
+    v.beam.visible = Boolean(u.light.value && u.beamHalf.value > 0);
     this.mesh.visible = u.blend.value > 0;
     c.left = -(c.right = span * 0.5);
     c.bottom = -(c.top = (h * 0.5) / scale);

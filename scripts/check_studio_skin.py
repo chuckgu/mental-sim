@@ -792,6 +792,44 @@ def check_offcentre(page):
       const hit=capture(...points);
       return empty.join()===miss.join() && hit[0]!==empty[0] && hit[1]===empty[1];
     }""")
+    # Frostbite can lie between two beams. This line misses the direct
+    # light entirely, while coolant and measured scattered light reach it.
+    assert js("""() => {
+      const between=structuredClone(hurt);
+      between.head.trace.at(-1).at_mm=[1,-2.25];
+      between.arrays.burnt.fill(0);
+      view.load(between);
+      view.zoom.go(1,false);
+      view.show(10);
+      if(view.beam.visible || view.u.beamHalf.value!==0 || view.u.wet.value!==4) return false;
+      const points=[[1.5,-.04],[1.5,.04],[1.5,.005]];
+      const lit=capture(...points);
+      view.lens.notes.light.toggle.checked=false;
+      const off=capture(...points);
+      view.u.wet.value=0;
+      const dry=capture(...points);
+      view.lens.notes.light.toggle.checked=true;
+      view.zoom.go(0,false);
+      return view.beam.visible && lit[0]===off[0] && lit[1]!==off[1] && off[2]!==dry[2];
+    }""")
+    # Check the two ends of the recorded [-3, 5] mm strip. The wider
+    # view stays inside the data. The cell view centres on the injury
+    # even when that square is outside the beam.
+    assert js("""() => {
+      for (const x of [-2.5,4.5]) {
+        const edge=structuredClone(hurt);
+        edge.head.shots[0].injured_mm=[x];
+        edge.head.trace.at(-1).at_mm=[1,-3.5];
+        view.load(edge);
+        view.show(10);
+        view.zoom.go(1,false);
+        const c=view.camera;
+        if(view.beam.visible || c.position.x+c.left < -3 || c.position.x+c.right > 5) return false;
+        view.zoom.go(3,false);
+        if(view.beam.visible || c.position.x!==x) return false;
+      }
+      return true;
+    }""")
     # Reverse the offset. The full view keeps only y <= cut, so the wet
     # cap vanishes behind the cut when it shrinks below the offset.
     assert js("""() => {

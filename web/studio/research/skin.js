@@ -1011,7 +1011,6 @@ class Skin {
       u.hand.value.copy(u.spot.value);
     else u.hand.value.set(place?.x ?? 0, place?.y ?? 0);
     u.cut.value = shot?.line[0][1] ?? 0;
-    this.beam.visible = Boolean(u.light.value);
     putWalls(this.tubes.geometry.attributes.state, film, state, shot, ms);
     this.view = {
       shot,
@@ -1048,6 +1047,9 @@ class Skin {
 
   paint() {
     if (!this.view || !this.width) return;
+    // The complete patch always shows the delivered beam. Its section
+    // can miss the source even when coolant reaches the chosen injury.
+    this.beam.visible = Boolean(this.u.light.value);
     if (this.zoom.level && !this.small) this.lens ??= new Microscope(this);
     if (this.zoom.level >= 1 && !this.small) return this.lens.draw(this.zoom.level);
     if (this.lens) {
