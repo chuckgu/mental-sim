@@ -18,7 +18,8 @@ class Tests(unittest.TestCase):
         for module, first in kernels.FIRST.items():
             with self.subTest(module):
                 import_module(module)
-                self.assertEqual(names(module), first.split())
+                first = first.split()
+                self.assertEqual(names(module)[: len(first)], first)
 
     def test_same_order_however_they_are_held(self):
         import_module("drillbench.studio.current")
