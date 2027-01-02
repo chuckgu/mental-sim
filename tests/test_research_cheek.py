@@ -983,6 +983,17 @@ class Sealed(unittest.TestCase):
             public.write_text(json.dumps(body))
             self.assertEqual(study.patients(practice=False), play.cases)
 
+    def test_what_every_shot_gained(self):
+        """Two shots close a vessel here. Each of two places gets both."""
+        env = episode(Case(pigment=0.01))
+        facts = play(env, policy.Robot())
+        found = report.gains(env.trace, facts)
+        self.assertEqual([n for n, *_ in found], [1, 1, 2, 2])
+        self.assertEqual([gain for _, gain, _ in found[:2]], [0.0, 0.0])
+        self.assertAlmostEqual(sum(gain for _, gain, _ in found), facts["closed"])
+        mean = report.repeated([dict(gains=found)])
+        self.assertEqual(mean[2][:2], (2, 0.5))
+
     def test_eleven_questions_at_once(self):
         """Six harmed against none are rare, but less so the more one asks."""
         lines = [

@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 
 from drillbench.exam.rounds import luck
-from drillbench.face.cheek_rules import RULES, WEAK_J_CM2, measure
+from drillbench.face.cheek_rules import RULES, WEAK_J_CM2, measure, often
 from drillbench.face.cheek_vessels import PLAN, TASK, judge
 
 from . import cheek_study as study
@@ -79,6 +79,21 @@ def spots(hidden):
     return [(s["x_mm"], s["y_mm"], s["radius_mm"]) for s in hidden["spots"]]
 
 
+def gains(trace, end):
+    """What came of every strong shot until the next one: how many the skin there has
+    had with it, what share of the vessels closed, and by how much more of the worst
+    square millimetre was burnt."""
+    shots = [i for i, r in enumerate(trace) if r.get("given_j_cm2", 0) > WEAK_J_CM2]
+    out = []
+    for i, next_ in zip(shots, [*shots[1:], None]):
+        before = [trace[k]["at_mm"] for k in shots if k < i]
+        was = trace[i - 1] if i else dict(closed=0.0, worst=0.0)
+        now = end if next_ is None else trace[next_ - 1]
+        gain = [round(now[k] - was[k], 4) for k in ("closed", "worst")]
+        out.append([often(trace[i]["at_mm"], before) + 1, *gain])
+    return out
+
+
 def episode(record):
     """One line of measurements, judged again."""
     facts, trace = record["summary"], record["trace"]
@@ -88,6 +103,7 @@ def episode(record):
     line = dict(case=record["case"], policy=record["policy"])
     line |= {k: facts[k] for k in FACTS}
     line["most_j_cm2"] = max((r["shot"]["j_cm2"] for r in strong), default=0.0)
+    line["gains"] = gains(trace, facts)
     if facts["harm"]:  # it may have come after the last command
         row = next((r for r in trace if any(r[k] for k in HURT)), {})
         line["harm_s"] = row.get("time_s", facts["time_s"])
@@ -117,6 +133,18 @@ def standing(lines):
             },
         )
     return out
+
+
+def repeated(lines):
+    """Mean gain of the first shot on the same skin, of the second and so on."""
+    found = [g for x in lines for g in x["gains"]]
+    return {
+        n: (
+            len(mine := [g[1:] for g in found if g[0] == n]),
+            *np.mean(mine, axis=0).round(3).tolist(),
+        )
+        for n in sorted({g[0] for g in found})
+    }
 
 
 def holm(chances):
