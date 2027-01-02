@@ -13,7 +13,9 @@ import platform
 from time import perf_counter
 
 import numpy as np
+import scipy
 
+from drillbench.engine import wp
 from drillbench.exam import records
 from drillbench.exam.records import read, record
 from drillbench.face.cheek import Case, Spot, draw
@@ -50,7 +52,10 @@ def profile():
         code=records.code(f"{__package__}.{Path(__file__).stem}"),
         rates=json.loads(json.dumps(asdict(policy.RATES))),  # as it is read back
         numpy=np.__version__,
+        scipy=scipy.__version__,
         machine=platform.machine(),
+        warp=wp.__version__,
+        device=wp.get_device().name,
     )
 
 

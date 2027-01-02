@@ -11,8 +11,8 @@ import json
 import sys
 
 import numpy as np
-import warp as wp
 
+from drillbench.engine import wp
 from drillbench.exam.host import named
 from drillbench.face.cheek_stream import session
 from drillbench.face.cheek_vessels import PLAN, TASK
