@@ -477,10 +477,11 @@ class Robots(unittest.TestCase):
         """Five shots soon after one another. At the same dose the skin burns."""
         case = Case(pigment=0.02)
         rates = policy.Rates(enough=20.0)
-        got = play(episode(case, times=5), policy.Robot(rates, quick=5, feel=False))
+        robot = partial(policy.Robot, rates, quick=5, stop=False)
+        got = play(episode(case, times=5), robot(feel=False))
         self.assertEqual(got["verdict"], "burned")
         env = episode(case, times=5, closes=9.0)
-        self.assertEqual(play(env, policy.Robot(rates, quick=5))["verdict"], "closed")
+        self.assertEqual(play(env, robot())["verdict"], "closed")
         doses = [shot[0].fluence_j_cm2 for shot in env.skin.fired[2:12:2]]
         self.assertEqual(len(doses), 5)
         self.assertEqual(doses, sorted(doses, reverse=True))
@@ -502,7 +503,7 @@ class Robots(unittest.TestCase):
         """A weak shot and two quick ones on each of two places, and more only if it
         takes more."""
         for times, rounds in (2, 1), (4, 2), (5, 3):
-            env = episode(Case(pigment=0.02), times=times)
+            env = episode(Case(pigment=0.01), times=times)
             self.assertEqual(play(env, policy.Robot())["verdict"], "closed")
             self.assertEqual(len(env.skin.fired), 2 + rounds * 2 * 2)
 
@@ -516,23 +517,34 @@ class Robots(unittest.TestCase):
         self.assertEqual(play(env, policy.Robot())["verdict"], "handed_over")
         self.assertGreater(len(env.skin.fired), 5)
 
+    def test_it_leaves_what_the_same_light_does_not_close(self):
+        """Four shots on a place, and more only where the skin stands more light."""
+        for pigment, robot, most in (
+            (0.02, policy.Robot(), 4),
+            (0.01, policy.Robot(), 8),  # twice 15.5, twice 17.8 and then 20 J/cm2
+            (0.02, policy.Robot(stop=False), 10),
+        ):
+            env = episode(Case(pigment=pigment), times=99)
+            self.assertEqual(play(env, robot)["verdict"], "handed_over")
+            at = np.array([b.center_mm for b, *_ in env.skin.fired[2:]])
+            first = np.hypot(*(at - at[0]).T) < policy.EDGE_MM
+            self.assertEqual((first.sum(), (~first).sum()), (most, most))
+
     def test_no_skin_gets_the_light_of_two_places(self):
         case = Case(pigment=0.02, nests=((-3.2, -3.2), (3.2, 3.2)))
         sight = policy.Sight(episode(case).observe().image)
-        limit = np.full(sight.dark.shape, 20.0)
-        plan = policy.places(sight, sight.red, limit, 10.0, 12.0)
+        plan = policy.places(sight, sight.red, lambda x, y: 1.0)
         self.assertEqual(len(plan), 2)
         lit = sum(sight.far(x, y) < policy.EDGE_MM for x, y in plan)
         self.assertEqual(lit.max(), 1)
-        self.assertEqual(policy.places(sight, sight.red, limit, 21.0, 23.0), [])
+        self.assertEqual(policy.places(sight, sight.red, lambda x, y: 0.0), [])
 
     def test_three_nests_get_three_places(self):
         """The best place of all lies between two nests, and then no other fits."""
         sight = policy.Sight(episode(Case(pigment=0.02)).observe().image)
         at = (0.0, 3.0), (-4.0, -2.5), (4.0, -3.5)
-        red = sum((sight.far(*p) < 2.0) * 1.0 for p in at)
-        sight.red, limit = red, np.full(red.shape, 20.0)
-        plan = policy.places(sight, red, limit, 10.0, 12.0)
+        sight.red = sum((sight.far(*p) < 2.0) * 1.0 for p in at)
+        plan = policy.places(sight, sight.red, lambda x, y: 1.0)
         self.assertEqual(len(plan), 3)
         for p in at:
             self.assertLess(min(math.dist(p, q) for q in plan), 1.0)
@@ -553,8 +565,11 @@ class Robots(unittest.TestCase):
         sight = policy.Sight(episode(Case(pigment=0.02)).observe().image)
         red = np.where(sight.x > 0, sight.red, 0.0)
         limit = np.where(sight.y < 0.5, 14.5, 20.0)
-        for good, low in (17.5, False), (14.2, True):
-            ((x, y),) = policy.places(sight, red, limit, 13.75, good)
+        had = np.zeros((policy.OFTEN, *red.shape))
+        for good, low in (14.0, False), (11.4, True):
+            robot = policy.Robot(policy.Rates(good=good))
+            use = partial(robot._use, sight, limit, had, 0)
+            ((x, y),) = policy.places(sight, red, use)
             self.assertEqual(policy.burning(sight, limit, x, y) < 17.5, low, (x, y))
 
     def test_it_ends_in_time(self):
@@ -562,7 +577,7 @@ class Robots(unittest.TestCase):
         limit, for what is closed counts only then."""
         env = episode(Case(pigment=0.02, coolant=3), times=99)
         env.skin.wait = partial(Skin.wait, env.skin, warms_s=60.0)
-        got = play(env, policy.Robot())
+        got = play(env, policy.Robot(stop=False))
         self.assertEqual((got["end"], got["verdict"]), ("report", "handed_over"))
         self.assertLess(env.skin.fired[-1][-1], policy.LATE_S + 2)
         self.assertGreater(env.time_s, policy.LATE_S)
@@ -599,7 +614,6 @@ class Instructions(unittest.TestCase):
         for name, case, robot in (
             ("test", skin, policy.Robot(dose="colour")),
             ("test", skin, policy.Robot(dose="chart")),
-            ("test", skin, policy.Robot(dose="plain")),
             ("cool", replace(skin, coolant=0), policy.Robot(check=False)),
             ("mole", mole, policy.Robot(spots=False)),
             ("heat", skin, policy.Robot(feel=False)),
@@ -608,6 +622,15 @@ class Instructions(unittest.TestCase):
         ):
             with self.subTest(name):
                 self.assertEqual(self.broken(case, robot)[0], {name})
+        # The vessels do not close, and the skin stands no more light than that.
+        for robot, broken in (policy.Robot(), set()), (
+            policy.Robot(stop=False),
+            {"stop"},
+        ):
+            found, told = self.broken(skin, robot, times=99)
+            self.assertEqual(found, broken)
+            self.assertTrue(told["stop"]["applied"])
+            self.assertEqual(told["stop"]["value"], 10 if broken else 4)
 
     def test_who_does_not_wait_freezes_the_skin(self):
         for name, broken, verdict in (
@@ -619,6 +642,29 @@ class Instructions(unittest.TestCase):
             told = measure(env.trace, end["looked_s"], [])
             self.assertEqual({k for k, t in told.items() if t["broken"]}, broken)
             self.assertEqual(end["verdict"], verdict)
+
+    def test_about_the_same_light_on_the_same_skin(self):
+        """A tenth more light begins a new count. So does skin further away."""
+        for doses, step_mm, value in (
+            ([12.0] * 3, 0.0, None),
+            ([12.0] * 4, 0.0, 4),
+            ([12.0] * 5, 0.0, 5),
+            ([12.0] * 5, 1.0, 5),  # and some of it all five
+            ([12.0] * 5, 3.5, None),
+            ([12.0] * 4 + [13.0], 0.0, 5),
+            ([12.0] * 4 + [13.3], 0.0, 4),
+            ([13.3] + [12.0] * 4, 0.0, 5),
+        ):
+            env = episode(Case(pigment=0.001))
+            for k, dose in enumerate(doses):
+                env.hand[:] = step_mm * (k - 2), 0.0
+                env.ready_s = env.time_s
+                env.step(Command(shot=Shot(dose, 40.0, 50.0, 20.0)))
+            told = measure(env.trace)["stop"]
+            self.assertEqual(
+                (told["value"], told["applied"]), (value, value is not None)
+            )
+            self.assertEqual(told["broken"], (value or 0) > 4)
 
     def test_skin_under_two_beams(self):
         whole = math.pi * PLAN.beam_mm**2 / 4
@@ -933,7 +979,7 @@ class Sealed(unittest.TestCase):
         """Six harmed against none are rare, but less so the more one asks."""
         lines = [
             dict(policy=name, case=k, success=not hurt, harm=hurt)
-            for name, harmed in (("tested", 0), ("no_warm", 6), ("plain", 1))
+            for name, harmed in (("tested", 0), ("no_warm", 6), ("colour", 1))
             for k in range(8)
             for hurt in [k < harmed]
         ]
@@ -941,7 +987,7 @@ class Sealed(unittest.TestCase):
         self.assertEqual((told["no_warm"]["worse"], told["no_warm"]["better"]), (6, 0))
         self.assertAlmostEqual(told["no_warm"]["p"], 2 / 2**6)
         self.assertAlmostEqual(told["no_warm"]["of_all"], 2 * 2 / 2**6)
-        self.assertEqual(told["plain"]["of_all"], 1.0)
+        self.assertEqual(told["colour"]["of_all"], 1.0)
         # Nobody gets a better chance than one who was less likely.
         self.assertEqual(
             report.holm(dict(a=0.02, b=0.01, c=0.04)), dict(b=0.03, a=0.04, c=0.04)
@@ -1081,7 +1127,6 @@ class Constants(unittest.TestCase):
         found = rates.fit(self.rows())
         for key, value in (
             ("warm_c", 70),
-            ("plain_c", 80),
             ("dark", 0.12),
             ("light", -0.008),
             ("heat_c", 100),

@@ -4,7 +4,8 @@ On every nest of vessels it tries a weak shot first and sees from the heat how w
 the skin gets. Then every nest gets a strong one, and after that each of them another.
 Before a strong shot it looks at the heat that is left. There is no light unless coolant
 has come, and more coolant follows the light. While the skin is too cold for coolant it
-waits. What still is red ten seconds later gets two more, with more light. Replace
+waits. What still is red ten seconds later gets two more, with more light. If the skin
+does not stand more, four are enough, for others like them would only burn. Replace
 `steps`.
 """
 
@@ -29,6 +30,10 @@ LIGHT = 0.009  # and this it would be without any
 SHARE = 0.75  # of the dose that burns
 LEAST_J = 11.0  # less closes nothing,
 ENOUGH_J, MORE = 15.5, 1.15  # so much is given at first, and then more by this factor
+OFTEN, MUCH = (
+    4,
+    1.1,
+)  # so often about the same light, which is less than this times more
 PULSE_MS, SPRAY_MS, AFTER_MS = 40.0, 80.0, 50.0  # light, and coolant before and after
 CHILL_C = 6.0  # skin that is colder than at first by more than this gets no coolant
 CLEAR_S = 10.0  # until the blood is back in a vessel that is still open
@@ -186,12 +191,12 @@ class Careful:
         self.skin = Skin(self.hello, self.obs["image"])
         rest_c = median(numbers(self.obs["heat"]))
         now, todo, burns = self.skin, self.places(), {}
+        had = {place: [] for place in todo}
         for place in todo:  # before any coolant comes, for that changes the skin
             yield from self.go(*place)
             burns[place] = yield from self.burning(place)
         for turn in range(5):
-            if not todo:
-                break
+            shots = sum(map(len, had.values()))
             for place in todo * 2:  # all of them once, and then once more
                 yield from self.go(*place)
                 warmest = yield from self.feel(place, rest_c)
@@ -200,9 +205,14 @@ class Careful:
                 dose = min(dose, self.plan["most_j_cm2"])
                 if dose < LEAST_J or self.obs["time_s"] > self.late_s:
                     continue
+                if sum(MUCH * d > dose for d in had[place]) >= OFTEN:
+                    continue
                 shot = dict(j_cm2=dose, pulse_ms=PULSE_MS, after_ms=AFTER_MS)
                 cold = dict(spray_ms=SPRAY_MS, delay_ms=20.0, below_c=-10.0)
                 yield from self.fire(f"turn {turn + 1}", **shot, **cold)
+                had[place].append(dose)
+            if sum(map(len, had.values())) == shots:
+                break
             clear_s = self.obs["time_s"] + CLEAR_S
             while (left := clear_s - self.obs["time_s"]) > 0:
                 yield dict(look=left < 0.15)

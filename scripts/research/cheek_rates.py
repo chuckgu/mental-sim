@@ -17,6 +17,7 @@ from pathlib import Path
 from time import perf_counter
 
 import numpy as np
+from scipy import ndimage
 from scipy.optimize import least_squares
 
 from drillbench.face.cheek import SIZE_MM, draw
@@ -62,6 +63,18 @@ def rising(tell, want, guess):
             dose = low[0] * STEP if low else high[0] / STEP
     part = (want - low[1]) / (high[1] - low[1])
     return low[0] * (high[0] / low[0]) ** part
+
+
+def ordinary(sight):
+    """Plain skin for a weak shot, away from vessels and dark spots."""
+    crowd = ndimage.gaussian_filter(sight.red, 0.7 / policy.PIXEL_MM)
+    beam = policy.disc(policy.RIM_MM)
+    darkest = ndimage.maximum_filter(sight.dark, footprint=beam)
+    bad = abs(sight.dark - sight.usual) / 0.05 + crowd / max(crowd.max(), 1e-9)
+    bad += np.maximum(darkest - sight.usual, 0.0) / 0.1
+    bad[np.maximum(abs(sight.x), abs(sight.y)) > policy.MIDDLE_MM] = np.inf
+    j, i = np.unravel_index(np.argmin(bad), bad.shape)
+    return float(sight.x[j, i]), float(sight.y[j, i])
 
 
 class Bench:
@@ -165,7 +178,7 @@ def measure(case, device):
         pigment=round(case.pigment * case.tan, 4),
         output=case.output,
         place=bench.weak(at),
-        plain=bench.weak(bench.sight.plain()),
+        plain=bench.weak(ordinary(bench.sight)),
         darkest=round(float(darkest), 4),
         burns=burns,
         rises_c=rises,
@@ -200,7 +213,6 @@ def fit(rows):
     chart_off = [a - mean[k] for k, v in found.items() for a in v]
     return dict(
         warm_c=float(test["place"].x[0]),
-        plain_c=float(test["plain"].x[0]),
         dark=float(dark),
         light=float(light),
         chart=[[k, math.exp(v)] for k, v in mean.items()],

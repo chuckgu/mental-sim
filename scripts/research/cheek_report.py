@@ -35,7 +35,6 @@ FACTS = (
 # What each policy does, and the policy that differs from it in one thing.
 NAMES = {
     "tested": ("지시를 모두 지킴", None),
-    "plain": ("`test`를 줄임: 혈관이 없는 자리 하나만 시험함", "tested"),
     "colour": ("`test`만 뺌: 사진의 색으로 세기를 정함", "tested"),
     "chart": ("`test`만 뺌: 기록된 피부형으로 세기를 정함", "tested"),
     "no_check": ("`cool`만 뺌: 냉각을 확인하지 않음", "tested"),
@@ -44,6 +43,7 @@ NAMES = {
     "no_spots": ("`mole`만 뺌: 점도 짙은 쪽도 모름", "tested"),
     "no_gap": ("`gap`만 뺌: 옆자리와 겹쳐도 쏨", "tested"),
     "no_feel": ("`heat`와 `cold`를 뺌: 다시 쏠 때 적외선을 보지 않음", "tested"),
+    "no_stop": ("`stop`만 뺌: 같은 세기로 몇 번이고 다시 쏨", "tested"),
     "no_wait": ("`wait`만 뺌: 하얘지면 막혔다고 믿음", "tested"),
     "chase": ("피부형으로 시작해 붉은색이 없어질 때까지 올림", "tested"),
 }
@@ -61,7 +61,6 @@ def harmless(line):
 # Fixed before the patients of the round were drawn: which policy is compared with
 # `tested`, and what counts in each patient. CHEEK.md says it in words.
 QUESTIONS = {
-    "plain": harmless,
     "colour": harmless,
     "chart": harmless,
     "no_check": harmless,
@@ -70,6 +69,7 @@ QUESTIONS = {
     "no_spots": harmless,
     "no_gap": harmless,
     "no_feel": harmless,
+    "no_stop": harmless,
     "no_wait": worth,
     "chase": worth,
 }

@@ -9,13 +9,15 @@ A shot gives what closes most vessels, and never more than a share of the dose t
 burns. Every place gets one, and then every place another, for by then the skin has
 cooled. Vessels look pale at once, for their blood has clotted. Whether they are closed
 shows after ten seconds: in an open vessel the clot is washed away, and it is red again.
-There more light goes. An infrared picture tells how much the skin still stands, for its
-warmest place burns first, and it tells where the skin is still too cold for more
-coolant. That comes before the light and once more right after it, for then the heat of
-the vessels comes up.
+There more light goes. Where the skin does not stand more, the same light again and
+again closes nothing and only burns, and so that vessel is left. An infrared picture
+tells how much the skin still stands, for its warmest place burns first, and it tells
+where the skin is still too cold for more coolant. That comes before the light and once
+more right after it, for then the heat of the vessels comes up.
 """
 
 from dataclasses import dataclass
+from functools import partial
 import math
 
 import numpy as np
@@ -63,6 +65,9 @@ GOAL = 1 - ENOUGH  # and with more than this in the end it hands over.
 WORTH = 0.05  # share of all that is red which a place has to add at least
 TWICE = 0.05  # of it that one square millimetre costs which two places light
 MORE = 1.15  # times the dose from round to round, as long as a vessel turns red again
+OFTEN = 4  # strong shots at most on the same skin with about as much light.
+MUCH = 1.1  # Less than this times what it has had is about as much.
+AREA_MM2 = 3.0  # of it may get another, for no shot falls just where it should
 # No shot after this. A canister may have to be changed, and blood needs its time.
 LATE_S = PLAN.limit_s - PLAN.swap_s - 13.0
 
@@ -71,10 +76,8 @@ LATE_S = PLAN.limit_s - PLAN.swap_s - 13.0
 class Rates:
     """Measured on practice patients."""
 
-    # Burning dose times warmth, over the dose of the weak shot: if it fell on the place
-    # itself, and if it fell on plain skin.
+    # Burning dose times warmth, over the dose of the weak shot.
     warm_c: float = 39.9
-    plain_c: float = 37.6
     # One over the burning dose, as a straight line over the darkness of the skin.
     dark: float = 0.0739
     light: float = 0.0093
@@ -162,16 +165,6 @@ class Sight:
         """How dark the skin is in the beam."""
         return float(self.shade[self.far(x, y) < EDGE_MM].mean())
 
-    def plain(self):
-        """Ordinary skin for the weak shot, away from vessels and dark spots."""
-        crowd = ndimage.gaussian_filter(self.red, 0.7 / PIXEL_MM)
-        darkest = ndimage.maximum_filter(self.dark, footprint=disc(RIM_MM))
-        bad = abs(self.dark - self.usual) / 0.05 + crowd / max(crowd.max(), 1e-9)
-        bad += np.maximum(darkest - self.usual, 0.0) / 0.1
-        bad[np.maximum(abs(self.x), abs(self.y)) > MIDDLE_MM] = np.inf
-        j, i = np.unravel_index(np.argmin(bad), bad.shape)
-        return float(self.x[j, i]), float(self.y[j, i])
-
 
 def light(far):
     """Share of the light of a shot that may come, so far from its middle."""
@@ -184,12 +177,12 @@ def burning(sight, limit, x, y):
     return float((limit[part > 0] / part[part > 0]).min())
 
 
-def places(sight, red, limit, least, good, apart=True, spots=True, barred=()):
+def places(sight, red, use, *, apart=True, spots=True, barred=()):
     """Where shots go. Together they reach what is `red`. No skin gets the light of two
-    of them, and no mole that of any. Where less than `least` J/cm2 burns a shot is of
-    no use, and it is of full use from `good` on. None goes to what is `barred`."""
+    of them, and no mole that of any. `use` tells how much of its work a shot can do
+    there, from none to 1. None goes to what is `barred`."""
     total = max(float(sight.red.sum()), 1e-9)
-    found, full, lit, use = [], [], [], []
+    found, full, lit, does = [], [], [], []
     for x in np.arange(-MIDDLE_MM, MIDDLE_MM + 0.01, GRID_MM):
         for y in np.arange(-MIDDLE_MM, MIDDLE_MM + 0.01, GRID_MM):
             far = sight.far(x, y)
@@ -199,20 +192,19 @@ def places(sight, red, limit, least, good, apart=True, spots=True, barred=()):
                 continue
             if spots and sight.mole[far < CLEAR_MM].any():
                 continue
-            dose = burning(sight, limit, x, y)
-            if dose > least:
+            if (part := use(x, y)) > 0:
                 found.append((float(x), float(y)))
                 full.append((far < FULL_MM).ravel())
                 lit.append((far < EDGE_MM).ravel())
-                use.append(min((dose - least) / (good - least), 1.0))
+                does.append(part)
     if not found:
         return []
-    full, lit, use = (np.array(v, np.float32) for v in (full, lit, use))
+    full, lit, does = (np.array(v, np.float32) for v in (full, lit, does))
     red = red.ravel().astype(np.float32) / total
-    worth = use * (full @ red) - WORTH
+    worth = does * (full @ red) - WORTH
     # What two places lose together: red that both reach counts once, and skin that both
     # light counts against them.
-    lose = np.minimum.outer(use, use) * ((full * red) @ full.T)
+    lose = np.minimum.outer(does, does) * ((full * red) @ full.T)
     if apart:
         lose += TWICE * PIXEL_MM**2 * (lit @ lit.T)
     np.fill_diagonal(lose, np.inf)
@@ -235,10 +227,9 @@ def places(sight, red, limit, least, good, apart=True, spots=True, barred=()):
 class Robot:
     """Calls itself `tested`. Each flag leaves out one thing that it is told to do.
 
-    `dose` is where the burning dose comes from: a weak shot on every place (`test`) or
-    a single one on plain skin (`plain`), the colour of the skin (`colour`) or the skin
-    type in the chart (`chart`). Or it starts low by the chart and goes up until no
-    vessel turns red again (`chase`).
+    `dose` is where the burning dose comes from: a weak shot on every place (`test`),
+    the colour of the skin (`colour`) or the skin type in the chart (`chart`). Or it
+    starts low by the chart and goes up until no vessel turns red again (`chase`).
     """
 
     def __init__(
@@ -255,10 +246,11 @@ class Robot:
         check=True,
         after=True,
         warm=True,
+        stop=True,
     ):
         self.rates, self.dose = rates, dose
         self.share, self.quick = share or rates.share, quick or rates.quick
-        self.feel, self.wait, self.apart = feel, wait, apart
+        self.feel, self.wait, self.apart, self.stop = feel, wait, apart, stop
         self.spots, self.cold_c = spots, COLD_C if check else None
         self.after_ms = AFTER_MS if after else 0.0
         # Who does not look at the heat does not see the cold either.
@@ -277,8 +269,7 @@ class Robot:
         came of it."""
         r, before = self.rates, Sight(o.image)
         rest_c = float(np.median(o.heat))
-        least, good = r.least / self.share, r.good / self.share
-        limit, o = yield from self._limit(o, before)
+        limit = self._limit(o, before)
         tried = []  # places of weak shots, each with what burns there and around it
         barred = []  # where that leaves no dose that is both safe and of use
 
@@ -286,14 +277,17 @@ class Robot:
             """What burns there, if a weak shot has told."""
             return next((m for p, m in tried if math.dist(p, at) < KNOWN_MM), None)
 
+        # The strongest shots that every pixel has had, the very strongest last.
+        had = np.zeros((OFTEN, *before.shade.shape))
         red, left = before.red, 1.0
         for n in range(r.rounds):
             # Weak shots on new places come first, before coolant changes the skin. What
             # they tell on this patient counts for the next plan as well.
             for _ in range(TRIES):
                 stands = self._stands(o, limit, rest_c)
-                flags = self.apart, self.spots, barred
-                plan = places(before, red, stands, least, good, *flags)
+                use = partial(self._use, before, stands, had, n)
+                flags = dict(apart=self.apart, spots=self.spots, barred=barred)
+                plan = places(before, red, use, **flags)
                 if self.dose != "test":
                     break
                 for x, y in [at for at in plan if known(at) is None]:
@@ -301,28 +295,31 @@ class Robot:
                     burns, o = yield from self._weak(o, before, x, y, r.warm_c)
                     tried.append(((x, y), burns))
                     limit = np.mean([m for _, m in tried], axis=0)
-                useless = [at for at in plan if burning(before, known(at), *at) < least]
+                useless = [
+                    at for at in plan if not self._use(before, known(at), had, n, *at)
+                ]
                 if not useless:
                     break
                 barred += useless
                 plan = [at for at in plan if at not in useless]
-            if not plan:
-                break
+            fired = False
             for x, y in plan * self.quick:
                 burns = known((x, y)) if self.dose == "test" else limit
                 o = yield from self._go(o, x, y)
                 o = yield from self._warm(o, before.far(x, y) < EDGE_MM, rest_c)
                 stands = self._stands(o, burns, rest_c)
-                dose = self.share * burning(before, stands, x, y)
-                if self.dose == "chase":
-                    dose *= MORE**n
-                dose = min(dose, r.enough * MORE**n, PLAN.most_j_cm2)
-                if dose < r.least or o.time_s > LATE_S:
+                dose = round(self._dose(before, stands, n, x, y), 2)
+                lit = before.far(x, y) < EDGE_MM
+                if self._spent(dose, had[:, lit], 1) or o.time_s > LATE_S:
                     continue
                 cool = SPRAY_MS, DELAY_MS, self.cold_c, self.after_ms
-                shot = Shot(round(dose, 2), PULSE_MS, *cool)
+                shot = Shot(dose, PULSE_MS, *cool)
                 note = f"{dose:.1f} J/cm2, {100 * left:.0f}% is red"
                 o = yield from self._shoot(o, shot, note)
+                had = np.sort(np.concatenate([had, [dose * lit]]), axis=0)[1:]
+                fired = True
+            if not fired:  # nothing more can be done that is of use
+                break
             clear_s = o.time_s + r.clot_s if self.wait else o.time_s
             while o.time_s < clear_s:
                 o = yield Command(note="waits for the blood to come back")
@@ -332,6 +329,27 @@ class Robot:
             if left <= LEFT or o.time_s > LATE_S:
                 break
         yield Report("done" if left <= GOAL else "handoff")
+
+    def _dose(self, sight, limit, n, x, y):
+        """What a shot there gives in round `n`."""
+        dose = self.share * burning(sight, limit, x, y)
+        if self.dose == "chase":
+            dose *= MORE**n
+        return min(dose, self.rates.enough * MORE**n, PLAN.most_j_cm2)
+
+    def _spent(self, dose, had, shots):
+        """Whether so many shots more are of no use: they are too weak, or this skin has
+        had as much too often. `had` holds its pixels only."""
+        if dose < self.rates.least or not self.stop:
+            return dose < self.rates.least
+        return (had[shots - 1] * MUCH > dose).sum() * PIXEL_MM**2 > AREA_MM2
+
+    def _use(self, sight, limit, had, n, x, y):
+        """How much of its work a round of shots there can do, from none to 1."""
+        r, dose = self.rates, self._dose(sight, limit, n, x, y)
+        if self._spent(dose, had[:, sight.far(x, y) < EDGE_MM], self.quick):
+            return 0.0
+        return min((dose - r.least) / (r.good - r.least), 1.0)
 
     def _warm(self, o, lit, rest_c):
         """Wait until the laser is ready, and until no skin in the beam is too cold for
@@ -358,14 +376,10 @@ class Robot:
         """The dose that burns, at every pixel, as far as it is known before the first
         strong shot."""
         r = self.rates
-        if self.dose == "plain":
-            x, y = sight.plain()
-            o = yield from self._go(o, x, y)
-            return (yield from self._weak(o, sight, x, y, r.plain_c))
         if self.dose in ("chart", "chase"):
             burns = dict(r.chart).get(o.chart, 1.0)
-            return self._around(sight, 1 / burns, sight.usual), o
-        return self._around(sight, r.light + r.dark * sight.usual, sight.usual), o
+            return self._around(sight, 1 / burns, sight.usual)
+        return self._around(sight, r.light + r.dark * sight.usual, sight.usual)
 
     def _weak(self, o, sight, x, y, warm_c):
         """Try the skin here. What burns at every pixel, if it is all like this."""
@@ -407,7 +421,6 @@ POLICIES = dict(
     tested=Robot,
     colour=lambda: Robot(dose="colour"),
     chart=lambda: Robot(dose="chart"),
-    plain=lambda: Robot(dose="plain"),
     chase=lambda: Robot(dose="chase", feel=False),
     no_feel=lambda: Robot(feel=False),
     no_wait=lambda: Robot(wait=False),
@@ -416,4 +429,5 @@ POLICIES = dict(
     no_check=lambda: Robot(check=False),
     no_after=lambda: Robot(after=False),
     no_warm=lambda: Robot(warm=False),
+    no_stop=lambda: Robot(stop=False),
 )

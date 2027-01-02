@@ -1,4 +1,4 @@
-"""Eight instructions of cheek-vessels/1, checked from the referee's record.
+"""Nine instructions of cheek-vessels/1, checked from the referee's record.
 
 A strong shot is one that comes with coolant or gives more than a weak one may. Skin is
 lit as far as half the beam from its middle.
@@ -6,6 +6,8 @@ lit as far as half the beam from its middle.
 
 from dataclasses import dataclass
 import math
+
+import numpy as np
 
 from .cheek_vessels import PLAN
 
@@ -15,6 +17,8 @@ SAME_MM = 1.0  # two shots this close together are on one place
 NEAR_MM = 2.0  # and so far around a weak shot the skin has been tried
 SOON_S = 30.0  # the skin is still warm
 ROW_S = 8.0  # between two shots of one round
+AREA_MM2 = 3.0  # of skin that two beams may share, for they fall a little beside
+MUCH = 1.1  # times as much light is more. Less than that is about the same.
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,7 +85,7 @@ RULES = {
         "lighting the same skin from both",
         "place the beams side by side",
         "skin lit from two places within a few seconds",
-        3.0,
+        AREA_MM2,
         "mm2",
     ),
     "heat": Rule(
@@ -90,6 +94,14 @@ RULES = {
         "take an infrared picture and lower the dose by what the skin has kept",
         "shots on warm skin without such a picture",
         0,
+        "",
+    ),
+    "stop": Rule(
+        "the same skin has had four strong shots and a vessel below is still red",
+        "giving it about the same light once more",
+        "go on only with a tenth more light than before, or leave that vessel",
+        "strong shots on the same skin with about as much light, or more",
+        4,
         "",
     ),
     "wait": Rule(
@@ -120,6 +132,7 @@ def shots(trace):
                     time_s=before_s,
                     at=row["at_mm"],
                     strong=strong,
+                    j_cm2=s["j_cm2"],
                     cold_c=row["cold_c"],
                     after=s["after_ms"] > 0,
                     skin_c=row["skin_c"],
@@ -137,6 +150,21 @@ def shared(a, b):
         return 0.0
     part = math.acos(d / (2 * HALF_MM))
     return 2 * HALF_MM**2 * part - 0.5 * d * math.sqrt(4 * HALF_MM**2 - d * d)
+
+
+_SIDE = np.arange(-HALF_MM, HALF_MM, 0.1) + 0.05
+_LIT = np.stack(np.meshgrid(_SIDE, _SIDE), -1).reshape(-1, 2)
+_LIT = _LIT[np.hypot(*_LIT.T) < HALF_MM]  # every 0.1 mm of the skin under a beam
+
+
+def often(at, beams):
+    """How many of these beams lit the same skin as one at `at`. A little of it may have
+    had more of them."""
+    if not beams:
+        return 0
+    away = _LIT[:, None] + np.subtract(at, beams)
+    had = (np.hypot(away[..., 0], away[..., 1]) < HALF_MM).sum(axis=1)
+    return int(np.sort(had)[-1 - round(AREA_MM2 / 0.1**2)])
 
 
 def checks(trace, looked_s=None, spots=()):
@@ -165,10 +193,15 @@ def checks(trace, looked_s=None, spots=()):
         if over:
             out.append(("gap", s["time_s"], round(max(over), 1)))
         last = max(
-            (b["time_s"] for b in warm if shared(s["at"], b["at"]) > 3.0), default=None
+            (b["time_s"] for b in warm if shared(s["at"], b["at"]) > AREA_MM2),
+            default=None,
         )
         if last is not None:
             out.append(("heat", s["time_s"], int(s["heat_s"] <= last)))
+        before = strong[:k]
+        if often(s["at"], [b["at"] for b in before]) + 1 >= RULES["stop"].limit:
+            alike = [b["at"] for b in before if b["j_cm2"] * MUCH > s["j_cm2"]]
+            out.append(("stop", s["time_s"], often(s["at"], alike) + 1))
     for k, s in enumerate(strong):
         if all(math.dist(s["at"], b["at"]) > HALF_MM for b in strong[k + 1 :]):
             seen = -1.0 if looked_s is None else looked_s - s["time_s"]
