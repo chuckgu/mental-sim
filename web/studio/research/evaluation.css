@@ -116,6 +116,11 @@
   cursor: pointer;
   z-index: 1;
 }
+/* Nine instructions stand beside it. It is drawn at any size, and fills what is there */
+.eye .view.pair.double {
+  flex: 1 0 auto;
+  max-height: 640px;
+}
 /* Two pictures side by side, in colour and of the heat */
 .view.pair.double:not(.swapped) img {
   width: 46%;
