@@ -1,6 +1,8 @@
 // A cut through the cheek at the last pulse. Distances in this file are mm.
 // x to the right, y towards the viewer, z into the skin. Only the rendering
 // stretches z. The colours of the surface come from the three recorded lamps.
+import { Zoom, Microscope, clamp, field, project, thermal, thermogram } from "./micro.js";
+
 let library;
 function three() {
   library ??= new Promise((done, fail) => {
@@ -40,7 +42,6 @@ export async function read(url) {
   return { head, arrays, shapes };
 }
 
-const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const milliseconds = (s) => Math.round(s * 1e9) / 1e6;
 const Z = 3;
 // Display colours shared by the vessel material and its legend, in sRGB.
@@ -118,13 +119,6 @@ function spray(u, shot, ms) {
   return Boolean(active);
 }
 
-function field(T, data, width, height, linear = true) {
-  const tex = new T.DataTexture(data, width, height);
-  if (linear) tex.minFilter = tex.magFilter = T.LinearFilter;
-  tex.needsUpdate = true;
-  return tex;
-}
-
 // Keep the two measured fields together. The GPU reads two neighbouring
 // frames for a sub-millisecond still without making a new bitmap per frame.
 function section(T, film, n) {
@@ -139,7 +133,8 @@ function section(T, film, n) {
     data[4 * i + 1] = damage[i];
     data[4 * i + 2] = tissue[i % tissue.length];
   }
-  return field(T, data, w, h * frames);
+  // Interpolate explicitly in the shaders after checking material IDs.
+  return field(T, data, w, h * frames, false);
 }
 
 // Illustrative fine structure only. Independent of the random numbers in the
@@ -213,24 +208,6 @@ function detail(T) {
   return texture;
 }
 
-const project = `
-  varying vec3 p;
-  uniform float stretch;
-  vec4 project(vec3 a) {
-    p=a;
-    return projectionMatrix*modelViewMatrix*vec4(a.x,-a.z*stretch,a.y,1.);
-  }
-`;
-
-const thermal = `
-  vec3 heat(vec3 base, float c) {
-    vec3 warm = mix(vec3(1.,.68,.13),vec3(1.,.245,.07), smoothstep(45.,72.,c));
-    warm = mix(warm,vec3(.72,.028,.16),smoothstep(72.,97.,c));
-    base = mix(base, vec3(.27,.84,1.),.88*(1.-smoothstep(-10.,31.,c)));
-    return mix(base, warm, .94*smoothstep(36.,50.,c));
-  }
-`;
-
 const faceVertex =
   project +
   `
@@ -257,6 +234,7 @@ const faceFragment =
   uniform vec2 texel;
   uniform vec3 frames, zone;
 
+  ${thermogram}
   vec4 surface() {
     vec2 uv=p.xy/wide+.5;
     // Suppress pixel noise before increasing the contrast lost by looking
@@ -315,13 +293,10 @@ const faceFragment =
     vec3 lobes=mix(vec3(.75,.381,.143),vec3(1.1,.99,.7),lobe);
     float ub=epi+.012*sin(174.*x)+.009*sin(61.*x);
     float kind=d<ub?0.:1.;
-    vec3 sampleCut=vec3(0.);
     vec2 uv=vec2((p.x-zone.x)/zone.y,d/zone.z);
     bool valid=face<1.5 && measured>.5 && uv.x>=0. && uv.x<=1. && uv.y<=1.;
     if(valid) {
       vec2 at=clamp(uv,.5*pixel,1.-.5*pixel);
-      sampleCut=mix(texture2D(slice,vec2(at.x,at.y*scale.x+frames.x)).rgb,
-                    texture2D(slice,vec2(at.x,at.y*scale.x+frames.y)).rgb,frames.z);
       // Interpolating categorical tissue IDs would create bogus blood between
       // a wall (4) and the dermis (1). Look up the cell, not a mixture.
       vec2 cell=(floor(at/pixel)+.5)*pixel;
@@ -333,6 +308,7 @@ const faceFragment =
     if(kind==0.) base=mix(vec3(.52,.22,.135),vec3(.98,.79,.64),1.-smoothstep(.0,epi,d));
     if(kind>2.5) base=kind>3.5?vec3(.65,.09,.09):vec3(.49,.015,.035);
     if(valid && measured>1.5){
+      vec3 sampleCut=thermogram(uv,kind);
       float c=scale.y + sampleCut.r*255.*stepC;
       base=heat(base,c);
       base=mix(base,vec3(1.,.977,.87),sampleCut.g*.82);
@@ -599,6 +575,7 @@ function uniformSet(T, film) {
     limit: h.burnt,
     radius: h.beam_mm / 2,
     light: 0,
+    fluence: h.light_step > 0 ? 255 / h.light_step : 0,
     wet: 0,
     spreading: 0,
     sprayTime: 0,
@@ -793,26 +770,8 @@ class Skin {
 
   bind() {
     const c = this.canvas;
-    const on = (source, type, fn) =>
-      source.addEventListener(type, fn, { signal: this.events.signal });
-    let start = null;
-    c.style.touchAction = "pan-y";
-    on(c, "pointerdown", (e) => {
-      start = [e.clientX, e.clientY, this.yaw, this.pitch];
-      c.setPointerCapture(e.pointerId);
-    });
-    on(c, "pointermove", (e) => {
-      if (!start) return;
-      this.yaw = clamp(start[2] - (e.clientX - start[0]) * 0.007, -1.13, 1.13);
-      this.pitch = clamp(start[3] + (e.clientY - start[1]) * 0.007, 0.08, 1.4);
-      this.paint();
-    });
-    for (const kind of ["pointerup", "pointercancel"]) on(c, kind, () => (start = null));
-    on(c, "dblclick", () => {
-      this.yaw = 0.23;
-      this.pitch = 0.75;
-      this.paint();
-    });
+    const on = (source, type, fn) => source.addEventListener(type, fn, { signal: this.events.signal });
+    this.zoom = new Zoom(this, on);
     // A taller verdict column can stretch the canvas without resizing the
     // timeline. Reproject the leaders with the new height of the skin.
     this.sizeChanges = new ResizeObserver(([{ contentRect: r }]) => {
@@ -848,6 +807,9 @@ class Skin {
   load(film) {
     if (this.disposed) return;
     this.stop();
+    this.lens?.node.remove();
+    this.lens = null;
+    this.zoom.reset();
     for (const mesh of this.scene.children) {
       mesh.geometry.dispose();
       mesh.material.dispose();
@@ -860,6 +822,7 @@ class Skin {
       this.renderer.renderLists.dispose();
     }
     this.film = film;
+    this.zoom.sync();
     this.k = this.view = null;
     if (!film) {
       for (const tag of this.tags.values()) tag.hidden = true;
@@ -917,6 +880,7 @@ class Skin {
     this.load(null);
     for (const tag of this.tags.values()) tag.remove();
     this.tags.clear();
+    this.zoom.root.remove();
     this.renderer.dispose();
     this.renderer.forceContextLoss();
     this.disposed = true;
@@ -1008,8 +972,9 @@ class Skin {
       u.scale.value.x = 1 / n;
       u.zone.value.x = shot.line[0][0];
     }
+    const frames = shot ? bracket(shot.ms, ms) : null;
     if (shot) {
-      const [i, j, a] = bracket(shot.ms, ms);
+      const [i, j, a] = frames;
       u.frames.value.set(i / shot.ms.length, j / shot.ms.length, a);
     }
     u.measured.value = !shot ? 0 : ms >= -1e-6 ? 2 : 1;
@@ -1024,7 +989,15 @@ class Skin {
     u.cut.value = shot?.line[0][1] ?? 0;
     this.beam.visible = Boolean(u.light.value);
     putWalls(this.tubes.geometry.attributes.state, film, state, shot, ms);
-    this.view = { shot, ms, place };
+    this.view = {
+      shot,
+      ms,
+      place,
+      frames,
+      wallIndex: shot ? last(shot.walls_ms, ms) : -1,
+      time: shot ? clock(ms, this.en) : "",
+      peak: peakText(film, shot, ms, this.en),
+    };
     this.paint();
   }
 
@@ -1034,8 +1007,12 @@ class Skin {
     if (!width || !height) return;
     const panel = this.canvas.closest(".view.pair");
     this.small = width < 240 || panel?.classList.contains("swapped");
-    this.inset = panel?.querySelector("img:not([hidden])")?.offsetWidth || 0;
+    const inset = panel?.querySelector("img:not([hidden])");
+    this.inset = inset?.offsetWidth || 0;
+    this.insetHeight = inset?.offsetHeight || 0;
+    this.zoom.sync();
     const mode = panel?.querySelector(".mode:not([hidden])");
+    this.footer = mode ? mode.offsetHeight + 16 : 9;
     const legend = this.tags.get("key");
     legend.style.bottom = mode ? `${mode.offsetHeight + 15}px` : "10px";
     legend.style.maxWidth = `${Math.max(0, width - this.inset - 28)}px`;
@@ -1047,10 +1024,17 @@ class Skin {
 
   paint() {
     if (!this.view || !this.width) return;
+    if (this.zoom.level && !this.small) this.lens ??= new Microscope(this);
+    if (this.zoom.level >= 1 && !this.small) return this.lens.draw(this.zoom.level);
+    if (this.lens) {
+      this.lens.node.hidden = true;
+      this.lens.mesh.visible = false;
+      this.u.stretch.value = Z;
+    }
     const {
       camera: c,
       u,
-      view: { shot, ms },
+      view: { shot },
       width: w,
       height: h,
     } = this;
@@ -1065,6 +1049,8 @@ class Skin {
       (half * 2 * Math.abs(Math.sin(a)) + (half + cut) * Math.cos(a)) * Math.sin(b) +
       depth * Math.cos(b);
     const scale = Math.min((0.9 * w) / across, (0.76 * h) / high);
+    if (this.zoom.level && !this.small)
+      return this.lens.draw(this.zoom.level, { a, b, center, span: w / scale, stretch: Z });
     c.right = -(c.left = (-0.5 * w) / scale);
     c.top = -(c.bottom = (-0.5 * h) / scale);
     c.position.set(
@@ -1075,7 +1061,7 @@ class Skin {
     c.lookAt(0, -depth * 0.5, center);
     c.updateProjectionMatrix();
     this.renderer.render(this.scene, c);
-    this.labels(shot, ms);
+    this.labels(shot);
   }
 
   describe(state) {
@@ -1093,10 +1079,9 @@ class Skin {
       : `깊이 ${Z}배. 혈관 조각 중 ${flowing}개에 피가 흐르고, ${pale}개는 하얗지만 열려 있고, ${closed}개는 닫혔습니다. 화상 면적 ${this.burns.length} mm². 냉동 손상 면적 ${this.frozen.length} mm².`;
   }
 
-  labels(shot, ms) {
+  labels(shot) {
     const { width: w, height: h, u, T, tags, en } = this;
-    const time = shot ? clock(ms, en) : "",
-      peak = peakText(this.film, shot, ms, en);
+    const { time, peak } = this.view;
     const coolant = u.wet.value || this.spray.visible ? tags.get("coolant")?.textContent : "";
     // Let the reader query the current image without announcing each frame.
     this.canvas.setAttribute(
@@ -1151,7 +1136,7 @@ class Skin {
       tag.hidden = !shown;
     };
     set("clock", shot, time);
-    set("scale", true);
+    set("scale", true, en ? `Depth ×${Z}` : `깊이 ×${Z}`);
     set("key", true);
     set("peak", peak, peak);
     set("vessel", vessel);
@@ -1187,8 +1172,8 @@ class Skin {
 // Place a tag by its anchor or on the nearest free edge of an existing
 // label. Measure in the page font, including the English two-word labels.
 // Read the boxes in one pass, before writing any of their positions.
-function layout({ width: w, height: h, inset, tags }) {
-  const boxes = [];
+function layout({ width: w, height: h, inset, tags, zoom }) {
+  const boxes = zoom.box ? [zoom.box] : [];
   const sizes = new Map();
   for (const [name, tag] of tags) {
     if (tag.hidden) continue;
@@ -1217,9 +1202,7 @@ function layout({ width: w, height: h, inset, tags }) {
         const cost = (x - i) ** 2 + (y - j) ** 2;
         if (
           cost >= score ||
-          boxes.some(
-            ([l, r, t, d]) => i + a + 3 > l && i - a - 3 < r && j + b + 3 > t && j - b - 3 < d,
-          )
+          boxes.some(([l, r, t, d]) => i + a + 3 > l && i - a - 3 < r && j + b + 3 > t && j - b - 3 < d)
         )
           continue;
         cx = i;

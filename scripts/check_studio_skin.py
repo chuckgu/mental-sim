@@ -3,6 +3,7 @@
 Run with python -m scripts.check_studio_skin in the Studio browser test environment.
 """
 
+import argparse
 import json
 from pathlib import Path
 import struct
@@ -15,7 +16,7 @@ WEB = Path(__file__).resolve().parents[1] / "web"
 APP = WEB / "studio/research"
 
 
-def film():
+def example():
     """One fired shot after one withheld shot. Two pale pieces, only one stays shut."""
     head = dict(
         format="mental-sim.cheek-film/1",
@@ -97,6 +98,54 @@ def film():
         cooked0=np.zeros_like(heat),
         walls0=np.full((2, 12, 8), 100, "u1"),
     )
+    return head, arrays
+
+
+def zoom_film():
+    """A vessel crosses the plane at a right angle, exactly on a ring.
+
+    Only the first and last bit of the ring cook. The last state reopens
+    the cut even though the sample from the preceding shot is still clotted.
+    """
+    head, arrays = example()
+    head["vessels"][0]["points"] = [[1, -1.1, 0.3], [1, 2.9, 0.3]]
+    angle = np.arange(8) * np.pi / 4
+    rings = arrays["rings"]
+    rings[..., 0] = np.rint(1000 + 130 * np.sin(angle))
+    rings[..., 1] = 1000 + (np.arange(12) - 5)[:, None] * 100
+    rings[..., 2] = np.rint(300 - 130 * np.cos(angle))
+    head["light_step"] = 40
+    head["shots"][0]["where"] = dict(
+        reflected=0.34, epidermis=0.2, dermis=0.24, vessels=0.14, fat=0.06, deeper=0.02
+    )
+    y, x = np.mgrid[:160, :200]
+    z = (y + 0.5) * 0.01
+    distance = np.hypot((x + 0.5) * 0.04 - 4, z - 0.3)
+    tissue = np.ones_like(arrays["tissue0"], shape=x.shape)
+    tissue[z < 0.07] = 0
+    tissue[z > 1.28] = 2
+    tissue[distance <= 0.135] = 4
+    tissue[distance <= 0.125] = 3
+    arrays["tissue0"] = tissue
+    arrays["light0"] = np.where(x >= 100, 100, 0).astype("u1")
+    arrays["cooked_walls0"] = np.full((2, len(rings)), 0x8001, "<u2")
+    heat = arrays["heat0"] = np.full((3, *x.shape), 96, "u1")
+    heat[:, :2] = 25  # −21.25 °C to 20 µm, third row exactly at the warm side
+    heat[1, tissue == 3] = 187
+    cooked = arrays["cooked0"] = np.zeros_like(heat)
+    cooked[:, tissue == 1] = 255  # Dermis alone must not clot the blood.
+    cooked[1, tissue == 3] = 3  # Just over one percentage point.
+    cooked[2, tissue == 3] = 230
+    # Same temperature on both sides after cooling. Only the right side
+    # of the epidermis is cooked. Its appearance must survive cooling.
+    heat[2, tissue == 0] = 96
+    cooked[2, (tissue == 0) & (x >= 100)] = 255
+    arrays["burnt"][2:, 9, 9] = 128
+    arrays["frozen"][1:, 9, 9] = 128
+    return pack(head, arrays)
+
+
+def pack(head, arrays):
     buf = bytearray()
     for name, a in arrays.items():
         head["arrays"].append([name, a.dtype.str, a.shape, len(buf)])
@@ -107,12 +156,13 @@ def film():
     return zlib.compress(struct.pack("<I", len(text)) + text + buf)
 
 
-def check(page):
+def check(page, axe=None):
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     files = {
         "skin.js": APP / "skin.js",
+        "micro.js": APP / "micro.js",
         "three.min.js": WEB / "v3/three.min.js",
         "pretendard.woff2": APP / "fonts/PretendardVariable.woff2",
         **{
@@ -120,15 +170,20 @@ def check(page):
             for name in ("frame", "research", "evaluation")
         },
     }
-    data = film()
+    data = pack(*example())
 
     def local(route):
         name = route.request.url.rsplit("/", 1)[-1]
         if name == "film":
             return route.fulfill(body=data, content_type="application/octet-stream")
+        if name == "zoom":
+            return route.fulfill(
+                body=zoom_film(), content_type="application/octet-stream"
+            )
         if name == "page":
             return route.fulfill(
-                body="<!doctype html><html lang=en><body>", content_type="text/html"
+                body="<!doctype html><html lang=en><title>Cheek zoom</title><body>",
+                content_type="text/html",
             )
         return route.fulfill(path=files[name])
 
@@ -321,7 +376,7 @@ def check(page):
         return job===undefined && frames.length===1 && frames[0]===400
           && view.sceneIndex===1 && view.stateIndex===1;
     }""")
-    check_panels(page)
+    check_panels(page, axe)
     assert not errors, errors
 
 
@@ -436,13 +491,307 @@ def check_sprays(page):
     }""")
 
 
-def check_panels(page):
+def check_zoom(page, axe):
+    """Check the camera, the thermal boundary and the literal azimuth bits."""
+    js = page.evaluate
+    js("""async () => {
+      for(const player of [view,other]){
+        player.canvas.parentNode.classList.add("double");
+        player.resize();
+      }
+      const {read} = await import('/skin.js');
+      const cut = window.cut = await read('/zoom');
+      view.load(cut);
+      other.load(cut);
+      view.show(10);
+    }""")
+    # A normal tab stop, native buttons, both keyboards and the wheel.
+    canvas = page.locator("canvas").first
+    canvas.focus()
+    page.keyboard.press("=")
+    assert js("view.zoom.level===1 && !other.lens")
+    assert js("view.camera.right-view.camera.left===4 && view.u.stretch.value===1")
+    assert "Grid 40 × 10 µm" in canvas.get_attribute("aria-description")
+    assert "Below −20 °C to 20 µm" in canvas.get_attribute("aria-description")
+    assert "Flowing" in js("view.lens.node.innerText")
+    assert js("view.lens.flags===null")
+    assert js("""() => {
+      const c=view.canvas;
+      const e=new WheelEvent("wheel",{deltaY:-270,cancelable:true});
+      return !c.dispatchEvent(e) && e.defaultPrevented && view.zoom.level===2;
+    }""")
+    assert js("view.lens.focus.ring===5 && view.lens.focus.seg===0")
+    assert js("""() => {
+        const a=view.u.radiance.value.image.data;
+        // The stored light has a sharp step at column 100. The 3 by 3 means
+        // just across it are 33 and 67 with a left/right split of 0 and 100.
+        return view.u.fluence.value===255/40 && a[396]===0 && a[400]===100 &&
+          a[397]===33 && a[401]===67 && cut.arrays.light0[99]===0 &&
+          cut.arrays.light0[100]===100;
+    }""")
+    # At x + 140 µm the raster says dermis although the smooth wall and
+    # lumen both intersect the cell. Check against an exhaustive search in
+    # physical units, including positions where pixel distance disagrees.
+    assert js("""() => {
+      const {width:w,height:h,data:a}=view.u.nearestSample.value.image;
+      const plane=w*h/5, types=cut.arrays.tissue0;
+      const bins=[[103,29],[102,24],[98,17],[101,31],[0,0],[193,150]];
+      for(let kind=0;kind<5;kind++){
+        for(const [x,y] of bins){
+          const i=4*(kind*plane+y*w+x);
+          const u=a[i]+256*a[i+1], v=a[i+2]+256*a[i+3];
+          if(u>=w||v>=h/5||types[v*w+u]!==kind)return false;
+          const dist=(cx,cy)=>(40*(cx-x))**2+(10*(cy-y))**2;
+          const best=dist(u,v);
+          for(let j=0;j<plane;j++){
+            if(types[j]===kind&&dist(j%w,Math.floor(j/w))<best)return false;
+          }
+        }
+      }
+      return true;
+    }""")
+    page.keyboard.press("ArrowRight")
+    assert js("view.zoom.pan[0]>0 && other.zoom.pan[0]===0")
+    page.keyboard.press("End")
+    assert js("view.lens.span===.15 && view.zoom.pan[0]===0")
+    assert "Basal layer" in js("view.lens.node.innerText")
+    page.keyboard.press("Home")
+    assert js(
+        "view.zoom.level===0 && view.u.stretch.value===3 && !view.lens.mesh.visible"
+    )
+    page.get_by_role("button", name="Vessel", exact=True).click()
+    js("view.show(10.2)")
+    assert js("view.lens.node.innerText.includes('Clotting') && view.stateIndex===0")
+    assert js("view.lens.flags[5]===32769 && view.lens.node.innerText.includes('2/16')")
+    assert js("""() => {
+        const a=view.lens.readings;
+        return Array.from({length:16},(_,d)=>a[(16*5+d)*4+3])
+          .every((b,d)=>b===(d===0||d===15?255:0));
+    }""")
+    assert js("view.lens.notes.light.label.includes('Vessels 14.0%')")
+    # The six destinations are readable without seeing their swatches.
+    summary = page.locator("summary").filter(has_text="Energy")
+    summary.focus()
+    page.keyboard.press("Enter")
+    assert js("""() => {
+      const {details,items}=view.lens.notes.light;
+      return details.open && items.length===6 &&
+        items.every(row=>row.number.offsetWidth && row.number.textContent.endsWith("%")) &&
+        items.reduce((sum,row)=>sum+parseFloat(row.number.textContent),0)===100;
+    }""")
+    page.keyboard.press("Escape")
+    assert js("!view.lens.notes.light.details.open && view.zoom.level===2")
+    assert summary.evaluate("e=>document.activeElement===e")
+    js("view.show(11)")
+    assert js("view.lens.node.innerText.includes('Clotted') && view.stateIndex===0")
+    js("view.show(70.2)")
+    assert "Flowing" in js("view.lens.node.innerText")
+    js("view.show(10.19999)")
+    assert js("view.lens.flags===null && view.stateIndex===0")
+    # Compare real GPU pixels. The vessel's left and right edges are just
+    # 5 µm from a sample edge in this deliberately coarse x grid.
+    js("""() => {
+      const gl=view.renderer.getContext(), w=gl.drawingBufferWidth, h=gl.drawingBufferHeight;
+      window.probe=(x,z)=>{
+        const p=new view.T.Vector3(x,-z,1).project(view.camera);
+        const rgb=new Uint8Array(4);
+        gl.readPixels(Math.floor(w*(1+p.x)/2),Math.floor(h*(1+p.y)/2),
+          1,1,gl.RGBA,gl.UNSIGNED_BYTE,rgb);
+        return rgb.slice(0,3).join();
+      };
+      window.capture=(...points)=>{view.paint();return points.map(([x,z])=>probe(x,z))};
+    }""")
+    assert js("""() => {
+      view.show(10.2);
+      const points=Array.from({length:16},(_,i)=>{
+        const t=i*Math.PI/8;
+        return [1+.13*Math.sin(t),.30-.13*Math.cos(t)];
+      });
+      const mask=cut.arrays.cooked_walls0;
+      const before=capture(...points);
+      mask.fill(0);
+      const after=capture(...points);
+      // Leave only the three deepest directions uninjured. Check the
+      // actual wall pixels, including the odd directions between sensors.
+      mask.fill(0xfc7f);
+      const partial=capture(...points);
+      mask.fill(0x8001);
+      return points.every((_,i)=>(before[i]!==after[i])===(i===0||i===15)
+           && (partial[i]===after[i])===(i>=7&&i<=9));
+    }""")
+    assert js("""() => {
+      view.show(10.1);
+      const points=[[.94,.3],[1.06,.3]];
+      const lit=capture(...points);
+      const raw=view.u.radiance.value, saved=raw.image.data.slice();
+      // With identical heat on the two sides, changing just blood's right
+      // samples must leave the left visibly unaltered.
+      for(let i=0;i<saved.length;i+=4)if(saved[i+2]===3)
+        raw.image.data[i]=raw.image.data[i+1]=0;
+      raw.needsUpdate=true;
+      const shadow=capture(...points);
+      raw.image.data.set(saved);raw.needsUpdate=true;
+      return lit[0]===shadow[0] && lit[1]!==shadow[1];
+    }""")
+    toggle = page.get_by_role("checkbox", name="Light during pulse")
+    assert toggle.is_checked()
+    before = js("capture([1.06,.3])")
+    toggle.uncheck()
+    assert js("view.u.light.value===1 && view.u.overlay.value===0")
+    assert before != js("capture([1.06,.3])")
+    toggle.focus()
+    page.keyboard.press("Space")
+    assert toggle.is_checked()
+    assert before == js("capture([1.06,.3])")
+    js("view.show(10.2)")
+    assert js("!view.u.light.value && !view.u.overlay.value")
+    after = js("capture([1.06,.3])")
+    toggle.uncheck()
+    assert after == js("capture([1.06,.3])")
+    toggle.check()
+    assert js("view.stateIndex===0 && other.zoom.level===0")
+    assert js("""() => {
+      view.show(10);
+      const s=view.u.slice.value, data=s.image.data, saved=data.slice();
+      const points=[[1.114,.30],[1.148,.30]], before=capture(...points);
+      for(let i=0;i<data.length;i+=4)if(data[i+2]===1)data[i]=185;
+      s.needsUpdate=true;
+      const after=capture(...points);
+      data.set(saved);
+      s.needsUpdate=true;
+      return before[0]===after[0] && before[1]!==after[1];
+    }""")
+    # At 129 µm the nearest bin is labelled dermis, but the point lies
+    # inside the curved wall. Its light must come from wall samples only.
+    assert js("""() => {
+      view.show(10.1);
+      const s=view.u.radiance.value, data=s.image.data, saved=data.slice();
+      const sample=()=>capture([1.13,.30],[1.145,.30],[1.119,.30]);
+      const before=sample();
+      for(let i=0;i<data.length;i+=4)if(data[i+2]===4)data[i]=data[i+1]=0;
+      s.needsUpdate=true;
+      const changed=sample();
+      data.set(saved);
+      s.needsUpdate=true;
+      return before[0]!==changed[0] && before[1]===changed[1] && before[2]===changed[2];
+    }""")
+    # Compare tissue colour with and without damage at equal temperature.
+    # A 1 mm² burn appears only at the later state, and can coexist with
+    # frostbite in the same square. Scrubbing backward removes it again.
+    assert js("""() => {
+      view.zoom.go(3,false);
+      view.show(11);
+      if(view.lens.node.innerText.includes("Living cells")||!view.lens.notes.rows[3].hidden)return false;
+      const points=[[.96,.042],[1.04,.042]];
+      const injured=capture(...points);
+      const s=view.u.slice.value, a=s.image.data, saved=a.slice();
+      for(let k=0;k<a.length;k+=4)if(a[k+2]===0)a[k+1]=0;
+      s.needsUpdate=true;
+      const healthy=capture(...points);
+      a.set(saved);s.needsUpdate=true;
+      if(injured[0]!==healthy[0]||injured[1]===healthy[1])return false;
+      view.show(20.19);
+      const status=()=>view.lens.notes.rows[3].textContent;
+      if(status()!=="Frostbite")return false;
+      const surface=[[.96,.0004],[1.04,.0004]];
+      const earlier=capture(...surface);
+      view.show(20.2);
+      if(status()!=="Burn · Frostbite")return false;
+      const later=capture(...surface);
+      view.show(20.19);
+      return status()==="Frostbite"&&earlier[0]===later[0]&&earlier[1]!==later[1];
+    }""")
+    js("view.zoom.go(2,false)")
+    # Two real touch points in Blink, on the other independent viewer.
+    touch = page.context.new_cdp_session(page)
+    box = page.locator("canvas").last.bounding_box()
+    for event, dist in [("touchStart", 20), ("touchMove", 95), ("touchEnd", 0)]:
+        points = (
+            [
+                {"x": box["x"] + 180 + side * dist, "y": box["y"] + 220}
+                for side in (-1, 1)
+            ]
+            if dist
+            else []
+        )
+        touch.send("Input.dispatchTouchEvent", {"type": event, "touchPoints": points})
+    touch.detach()
+    page.wait_for_function("other.zoom.level>=1", timeout=4000)
+    assert js("view.zoom.level===2")
+    check_zoom_labels(page, axe)
+    # Early films have neither a light ledger nor a wall mask.
+    js("""() => {
+      view.load(film);view.show(10.2);view.zoom.go(2,false);
+    }""")
+    assert js(
+        "view.lens.notes.light.root.hidden && !view.lens.flags && !view.u.fluence.value"
+    )
+    assert "No recorded vessel" in js("view.lens.node.innerText")
+    js("view.show(20.2)")
+    assert "Burn outside cut" in js("view.lens.node.innerText")
+    # This coarser film has no recorded wall cells. The missing layer
+    # must remain unmeasured, without spilling another material into it.
+    assert js("view.u.nearestSample.value.image.data.slice(-4).every(v=>v===255)")
+    js("view.zoom.go(0,false); view.show(120)")
+
+
+def check_zoom_labels(page, axe):
+    """Exercise both columns with the policy picture in the bottom corner."""
+    js = page.evaluate
+    if axe:
+        page.add_script_tag(content=axe.read_text(encoding="utf-8"))
+    for theme in ("light", "dark"):
+        js("theme=>document.documentElement.dataset.theme=theme", theme)
+        # Also check the expanded light ledger. The leaders and ruler
+        # must leave it and the camera inset clear on narrow screens.
+        for level, expanded in ((z, e) for z in (1, 2, 3) for e in (False, True)):
+            js(
+                """([level,expanded])=>{
+              for(const v of [view,other]){
+                v.show(10.2);
+                v.zoom.go(level,false);
+                v.lens.notes.light.details.open=expanded;
+                v.paint();
+                const n=v.lens.notes, panel=v.canvas.getBoundingClientRect();
+                if(!v.zoom.buttons[level].matches('[aria-pressed=true]'))
+                  throw Error("Zoom button");
+                const marks=n.marks.slice(0,n.shown).map(m=>m.label);
+                const shown=Array.from(v.canvas.parentNode.querySelectorAll("img,.mode"));
+                const controls=[v.zoom.root, ...n.rows, ...marks, n.legend, n.light.root, ...shown];
+                const boxes=[];
+                for(const el of controls){
+                  if(el.hidden)continue;
+                  const r=el.getBoundingClientRect();
+                  if(r.left<panel.left||r.top<panel.top||r.right>panel.right||r.bottom>panel.bottom)
+                    throw Error("Off canvas: "+el.textContent);
+                  for(const [prev,b] of boxes)if(r.left<b.right && r.right>b.left &&
+                        r.top<b.bottom && r.bottom>b.top)
+                    throw Error(prev+" covers "+el.textContent);
+                  boxes.push([el.textContent||"inset",r]);
+                }
+              }
+            }""",
+                [level, expanded],
+            )
+        if axe:
+            errors = js("""async () => (await axe.run(document, {
+              runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa"]},
+            })).violations.map(v=>[v.id,v.nodes[0].target,v.nodes[0].failureSummary])""")
+            assert not errors, errors
+    print(
+        "Zoom controls, true proportions, 16-bit rings, clotting, light and cold depth OK"
+    )
+    if axe:
+        print("axe, both themes OK")
+
+
+def check_panels(page, axe):
     """Two independent cameras, the labels of the real page and a late injury."""
     js = page.evaluate
     js("""async () => {
       const {open} = await import('/skin.js');
       const parent=view.canvas.parentNode;
-      parent.style.width="360px"; parent.style.height="480px";
+      parent.style.cssText="flex:none;width:360px;height:480px";
       document.body.style.display="flex";
       const next=document.createElement("div");
       next.className=parent.className;
@@ -464,8 +813,11 @@ def check_panels(page):
         const mode=document.createElement("p");
         mode.className="mode";
         mode.textContent=v.en?"Not shown to the policy":"정책이 보지 못한 그림";
-        panel.append(document.createElement('img'),mode);
+        const img=document.createElement('img');
+        img.alt=v.en?"Camera and temperature seen by the policy":"정책이 받은 사진과 온도";
+        panel.append(img,mode);
         v.resize(); v.show(10.2);
+        if(v.width!==360||v.height!==480)throw Error("Expected a 360 by 480 canvas");
       }
       await document.fonts.ready;
     }""")
@@ -510,6 +862,7 @@ def check_panels(page):
     print(
         f"360 × 480, both themes and languages, minimum tag contrast {contrast:.2f}:1"
     )
+    check_zoom(page, axe)
     # Hiding the right side frees that film without losing the left canvas.
     js("other.canvas.hidden=true")
     assert js("""() => {
@@ -539,10 +892,15 @@ def check_panels(page):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--axe", type=Path, help="Optional local axe.min.js")
+    args = parser.parse_args()
     with sync_playwright() as pw:
         browser = pw.chromium.launch(
             args=["--enable-unsafe-swiftshader", "--use-angle=swiftshader"]
         )
-        check(browser.new_page())
+        check(browser.new_page(), args.axe)
         browser.close()
-    print("OK cheek film, sprays, drying, burn and frostbite, cut, pulse, refill and reduced motion")
+    print(
+        "OK cheek film, sprays, drying, burn and frostbite, cut, pulse, refill and reduced motion"
+    )
