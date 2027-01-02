@@ -515,9 +515,11 @@ class Cuts(unittest.TestCase):
 
     def test_through_the_injury_that_the_beam_leaves(self):
         hurt = [(0.5, 2.5), (-1.5, -1.5), (-0.5, -1.5), (0.5, 7.5), (1.5, 7.5)]
-        self.assertEqual(height(self.patch, (0, 0), hurt), (-1.5, "injury"))
+        longest = -1.5, "injury", [-1.5, -0.5]
+        self.assertEqual(height(self.patch, (0, 0), hurt), longest)
         # Of two that are as long the one near the middle.
-        self.assertEqual(height(self.patch, (0, 0.6), hurt[:2]), (2.5, "injury"))
+        near = 2.5, "injury", [0.5]
+        self.assertEqual(height(self.patch, (0, 0.6), hurt[:2]), near)
 
     def test_else_through_most_vessels(self):
         """Of some lines near the middle, the nearest one that meets most of them."""
@@ -530,7 +532,7 @@ class Cuts(unittest.TestCase):
             deep = blood[:, line, a : b + 1].sum(axis=0) * self.patch.dz
             return sum(there for there, _ in groupby(deep > 0.079))
 
-        (y, what), far = height(self.patch, at), round(1.5 / pitch)
+        (y, what, _), far = height(self.patch, at), round(1.5 / pitch)
         self.assertEqual(what, "vessels")
         mine, middle = int((y + SIZE_MM / 2) / pitch), round(cell[1])
         lines = {k: met(k) for k in range(middle - far, middle + far + 1)}
@@ -541,7 +543,7 @@ class Cuts(unittest.TestCase):
                 self.assertLessEqual(abs(mine + 0.5 - cell[1]), abs(k + 0.5 - cell[1]))
 
     def test_where_no_vessel_is(self):
-        self.assertEqual(height(self.patch, (-5.0, -5.0)), (-5.0, "middle"))
+        self.assertEqual(height(self.patch, (-5.0, -5.0)), (-5.0, "middle", []))
 
 
 class Robots(unittest.TestCase):
@@ -1459,6 +1461,9 @@ class Films(unittest.TestCase):
         self.assertEqual({s["through"] for s in shots}, {"injury"})
         (left, y), _ = shots[2]["line"]
         self.assertEqual(shots[1]["line"][0][1], y)
+        self.assertTrue(shots[2]["injured_mm"])
+        for x in shots[2]["injured_mm"]:
+            self.assertIn([x, y], hurt)
         cooked = self.film.arrays["cooked2"][:, :5] / 255  # of the epidermis
         step = (shots[2]["line"][1][0] - left) / cooked.shape[2]
         worst = [

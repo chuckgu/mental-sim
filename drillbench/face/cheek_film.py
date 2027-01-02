@@ -73,11 +73,13 @@ def row(patch, line):
 
 def height(patch, at, hurt=()):
     """On which height to cut through a beam that lands there, and what the cut shows:
-    the injury, where most of it lies in one line, or the vessels."""
+    the injury, where most of it lies in one line, or the vessels. Of an injury also the
+    square millimetres on that line."""
     hurt = [h for h in hurt if math.dist(h, at) < PLAN.beam_mm / 2]
     if hurt:
         lines = Counter(y for _, y in hurt)
-        return min(lines, key=lambda y: (-lines[y], abs(y - at[1]), y)), "injury"
+        line = min(lines, key=lambda y: (-lines[y], abs(y - at[1]), y))
+        return line, "injury", sorted(x for x, y in hurt if y == line)
     cells = [(v + SIZE_MM / 2) / patch.xy for v in at]
     (a, b), (c, d) = (
         (max(round(v - far / patch.xy), 0), round(v + far / patch.xy) + 1)
@@ -90,8 +92,8 @@ def height(patch, at, hurt=()):
     apart = np.abs(np.arange(c, c + len(often)) + 0.5 - cells[1])
     best = np.lexsort((apart, -often))[0]
     if not often[best]:
-        return at[1], "middle"
-    return float((c + best + 0.5) * patch.xy - SIZE_MM / 2), "vessels"
+        return at[1], "middle", []
+    return float((c + best + 0.5) * patch.xy - SIZE_MM / 2), "vessels", []
 
 
 def kinds(patch):
@@ -214,12 +216,13 @@ class Filmed(Cheek):
         last["cooked_walls"].append(cooked @ (1 << np.arange(cooked.shape[1])))
 
     def _light(self, beam, pulse_ms):
-        x, (y, through) = beam.center_mm[0], self._height(beam.center_mm)
+        x, (y, through, places) = beam.center_mm[0], self._height(beam.center_mm)
         half, edge = WIDE_MM / 2, SIZE_MM / 2 - 1e-6
         x = min(max(x, half - edge), edge - half)
         line = (x - half, y), (x + half, y)
         pulse = self.skin.fire(beam, pulse_ms, section=line)
-        self.shots.append(dict(line=line, through=through, lit_s=pulse.start_s))
+        self.shots.append(dict(line=line, through=through, injured_mm=places))
+        self.shots[-1]["lit_s"] = pulse.start_s
         self.shots[-1] |= dict(began_s=self.began_s, sprays_s=self.sprays_s)
         self.shots[-1] |= dict(ms=[], heat=[], cooked=[], frozen=[])
         self.shots[-1] |= dict(walls_ms=[], walls=[], cooked_walls=[])
@@ -347,7 +350,8 @@ def pack(env, result, seen):
             )
         arrays[f"walls{k}"] = np.array(s["walls"])
         arrays[f"cooked_walls{k}"] = np.array(s["cooked_walls"]).astype("<u2")
-        kept = "line", "through", "lit_s", "sprays_s", "where", "ms", "walls_ms"
+        kept = "line", "through", "injured_mm", "lit_s", "sprays_s", "where"
+        kept += "ms", "walls_ms"
         shots.append({name: s[name] for name in kept} | dict(wet=env.wet(k)))
     head = dict(
         format=FORMAT,
