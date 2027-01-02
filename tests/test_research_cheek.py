@@ -1041,7 +1041,7 @@ class Constants(unittest.TestCase):
         bench = rates.Bench(replace(case, output=1.0), None)
         room = {
             (r["pulse_ms"], r["spray_ms"], r["after_ms"]): r
-            for r in window.windows(bench, (-3.2, -3.2))
+            for r in window.windows(bench, (-3.2, -3.2), window.settings(True))
         }
         self.assertEqual(len(room), len(window.SPRAYS) + len(window.PULSES_MS))
         for spray_ms, burns in (0, 12), (80, 20):
