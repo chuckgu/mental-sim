@@ -2,6 +2,8 @@
 
 **A simulator and benchmark for surgical robots.** The first page shows a body. Press the place to operate and you enter its bench. There a robot meets synthetic patients with hidden differences, and a referee checks the outcome and every safety instruction.
 
+![The first page. Press the lit lumbar spine to enter its bench](docs/product/research/images/home.jpg)
+
 [한국어](README.ko.md) · [Install](#install) · [Browser tour](docs/product/research/TOUR.md) · [Test your policy](#test-your-policy) · [What is simulated](#what-is-simulated) · [Model limits](docs/product/research/en/LIMITS.md)
 
 > **Research use only.** Forces, flow, bleeding and tissue response have no clinical calibration. The software plans no operation and drives no hardware.
@@ -46,8 +48,6 @@ Open [the two runs side by side](http://127.0.0.1:8780/evaluation?set=flavectomy
 **No GPU?** You can also [practise on a breathing lamina](docs/product/research/en/DRY.md) with `./studio dry --case p01.4`. Dry practice skips the water and camera and has no ranking. For the [full task with a marker](docs/product/research/en/LAMINOTOMY.md#following-a-marker) use an NVIDIA GPU.
 
 ## Available benches
-
-![The first page. Press the lit lumbar spine to enter its bench](docs/product/research/images/home.jpg)
 
 |Bench|Task|Now|
 |---|---|---|

@@ -2,6 +2,8 @@
 
 **수술 로봇을 위한 시뮬레이터이자 벤치마크입니다.** 첫 화면의 몸에서 수술할 곳을 누르면 그곳의 벤치로 들어갑니다. 로봇은 숨은 조건이 저마다 다른 합성 환자를 만나고, 심판은 결과와 안전 지시를 하나씩 확인합니다.
 
+![첫 화면. 몸에서 밝게 보이는 허리뼈를 누르면 척추 벤치로 들어간다](docs/product/research/images/home.ko.jpg)
+
 [English](README.md) · [설치](#설치) · [브라우저로 둘러보기](docs/product/research/TOUR.md) · [내 정책 시험하기](#내-정책-시험하기) · [무엇을 계산하나](#무엇을-계산하나) · [알려진 오차](docs/product/research/NUMERICS.md)
 
 > **연구용입니다.** 힘, 물, 출혈, 조직 반응을 임상 자료로 보정하지 않았습니다. 수술 계획을 세우거나 장비를 움직이는 기능은 없습니다.
@@ -46,8 +48,6 @@ node examples/research/robot.mjs flavectomy --task l4-flavectomy/2 --practice --
 **GPU가 없다면** `./studio dry --case p01.4`로 [숨 쉬는 후궁](docs/product/research/DRY.md)도 연습할 수 있습니다. 물과 화면은 생략하고 순위는 매기지 않습니다. [표지를 따라가는 본 과제](docs/product/research/LAMINOTOMY-4.md#표지로-뼈-따라가기)는 NVIDIA GPU에서 실행하세요.
 
 ## 벤치 둘러보기
-
-![첫 화면. 몸에서 밝게 보이는 허리뼈를 누르면 척추 벤치로 들어간다](docs/product/research/images/home.ko.jpg)
 
 |벤치|과제|지금|
 |---|---|---|

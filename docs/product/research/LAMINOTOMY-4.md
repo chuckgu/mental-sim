@@ -310,7 +310,7 @@ node examples/research/robot.mjs laminotomy --task l4-laminotomy/4 --practice --
 같은 연습 환자에서 기준 정책 `follow`를 실행한 뒤 [나란히 재생](http://127.0.0.1:8780/evaluation?set=practice-4&case=p02.4&a=move-js&b=follow&t=0)한다. 환자별 JSON, 그림 ZIP과 연습 결과표를 함께 둔다. 서버의 결과 폴더를 바꿀 때는 기존 서버를 먼저 닫는다.
 
 ```sh
-.studio-env/bin/.studio-env/bin/python -m examples.research.reference --policy follow --case p02.4 --folder .build/breath
+.studio-env/bin/python -m examples.research.reference --policy follow --case p02.4 --folder .build/breath
 ```
 
 CUDA를 숨기면 CPU로 물을 계산하는 데 몇 시간이 걸릴 수 있다. 뼈와 팔만 먼저 보려면 `node examples/research/robot.mjs dry --stdio --case p02.4`로 같은 정책을 [연습장](DRY.md)에서 시험한다. 연습장 결과는 터미널에 나오고 이 재생 화면에는 남지 않는다.
