@@ -1,9 +1,10 @@
 """An outside policy for cheek-vessels/1. It needs Python 3.10 and nothing else.
 
-On every nest of vessels it tries a weak shot first and sees from the heat how warm the
-skin gets. Then come two strong ones, each after a look at the heat that is left, each only
-if coolant has come, and each with more of it afterwards. While the skin is too cold for
-coolant it waits. What still is red ten seconds later gets two more. Replace `steps`.
+On every nest of vessels it tries a weak shot first and sees from the heat how warm
+the skin gets. Then come two strong ones, each after a look at the heat that is left,
+each only if coolant has come, and each with more of it afterwards. While the skin is
+too cold for coolant it waits. What still is red ten seconds later gets two more.
+Replace `steps`.
 """
 
 import argparse

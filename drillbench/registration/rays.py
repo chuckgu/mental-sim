@@ -3,7 +3,8 @@
 from functools import lru_cache
 
 import numpy as np
-import warp as wp
+
+from ..kernels import wp
 
 wp.config.quiet = True
 
