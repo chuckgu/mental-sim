@@ -1,7 +1,7 @@
 """An outside policy for cheek-vessels/1. It needs Python 3.10 and nothing else.
 
-On every nest of vessels it tries a weak shot first and reads off how warm the skin
-gets. Then come two strong ones, each after a look at the heat that is left, each only
+On every nest of vessels it tries a weak shot first and sees from the heat how warm the
+skin gets. Then come two strong ones, each after a look at the heat that is left, each only
 if coolant has come, and each with more of it afterwards. While the skin is too cold for
 coolant it waits. What still is red ten seconds later gets two more. Replace `steps`.
 """
@@ -19,16 +19,17 @@ from laminotomy import connect
 
 FORMAT = "drillbench.cheek-stream/1"
 WEAK_J = 2.5  # J/cm2
-KEPT_C = 62.0  # burning dose times warmth, over the dose of the weak shot
-LOST_C = 100.0  # warmer than at first by this much the skin stands nothing any more
-DARK = 0.116  # by so much one over the burning dose grows with the darkness
-LIGHT = -0.008  # and this it would be without any
+KEPT_C = 39.9  # burning dose times warmth, over the dose of the weak shot
+LOST_C = 92.0  # warmer than at first by this much the skin stands nothing any more
+DARK = 0.074  # by so much one over the burning dose grows with the darkness
+LIGHT = 0.009  # and this it would be without any
 SHARE = 0.75  # of the dose that burns
-LEAST_J = 8.0  # less closes nothing
+LEAST_J = 11.0  # less closes nothing
 PULSE_MS, SPRAY_MS, AFTER_MS = 40.0, 80.0, 50.0  # light, and coolant before and after
 CHILL_C = 6.0  # skin that is colder than at first by more than this gets no coolant
 CLEAR_S = 10.0  # until the blood is back in a vessel that is still open
-NEAR_MM, EDGE_MM, FAR_MM = 2.9, 4.1, 4.5  # a shot works, its light ends, it may lie
+NEAR_MM, FULL_MM = 2.9, 3.5  # so far a shot works, and so far all of its light comes
+EDGE_MM, FAR_MM = 4.1, 4.5  # so far some of it may come, and so far out a shot may lie
 
 
 class Skin:
@@ -106,24 +107,24 @@ class Careful:
             if min(squares) >= rest_c - CHILL_C:
                 return max(squares)
 
-    def fire(self, note, **shot):
+    def fire(self, note, feel=False, **shot):
         """As soon as the laser is ready. Without coolant there is no light, and a new
         canister is needed."""
         while True:
             while not self.obs["ready"]:
                 yield dict()
-            yield dict(shot=shot, note=note)
+            yield dict(shot=shot, feel=feel, note=note)
             if not self.obs["held"]:
                 return
             yield dict(swap=True, note="new canister")
 
-    def squares(self, place):
+    def squares(self, place, far=EDGE_MM):
         """How warm each of them is in the beam, in the last picture of the heat."""
         heat = numbers(self.obs["heat"])
         size, pixel = self.hello["heat"]["shape"][0], self.hello["heat"]["pixel_mm"]
         n = round(1 / pixel)
         found = []
-        for x, y in (self.skin.at[k] for k in self.skin.within(*place, EDGE_MM)):
+        for x, y in (self.skin.at[k] for k in self.skin.within(*place, far)):
             i, j = (round(v / pixel + (size - n) / 2) for v in (x, y))
             rows = (heat[r * size + i : r * size + i + n] for r in range(j, j + n))
             found.append(sum(map(sum, rows)) / n**2)
@@ -151,10 +152,13 @@ class Careful:
 
     def burning(self, place):
         """The dose that burns here, from a weak shot on this very place."""
-        yield from self.fire("a weak shot", j_cm2=WEAK_J, pulse_ms=PULSE_MS)
-        late = [c for ms, c in self.obs["warm"] if 30 <= ms <= 80]
-        part = (fmean(late) - self.obs["cold_c"]) / WEAK_J / KEPT_C
-        here = fmean(self.skin.dark[k] for k in self.skin.within(*place, 1.2))
+        while not self.obs["ready"]:
+            yield dict()
+        yield dict(feel=True, note="looks at the heat")
+        before = fmean(self.squares(place, FULL_MM))
+        yield from self.fire("a weak shot", True, j_cm2=WEAK_J, pulse_ms=PULSE_MS)
+        part = (fmean(self.squares(place, FULL_MM)) - before) / WEAK_J / KEPT_C
+        here = fmean(self.skin.dark[k] for k in self.skin.within(*place, FULL_MM))
         return 1 / max(part + DARK * (self.darkest(place) - here), 0.02)
 
     def steps(self):

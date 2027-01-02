@@ -41,7 +41,6 @@ FINE = 1.08  # between those two at the end
 PAUSES_S = PLAN.recharge_s, policy.RATES.clot_s + 1.5  # from shot to shot
 GUESS = 0.85, 0.95  # of the first burning dose, for the later ones
 AFTER_S = 5.0  # the damage is read, for the heat of the vessels goes on burning
-TYPES = "I", "II", "III", "IV", "V"
 
 
 def mole(case, at):
@@ -77,8 +76,10 @@ class Bench:
         self.skin.reset()
         env = Cheek(self.case, engine=self.skin)
         env.hand[:] = at
+        before = env.observe().heat
         o = env.step(Command(shot=Shot(policy.TEST_J_CM2, policy.PULSE_MS)))
-        return dict(here=round(self.sight.here(*at), 4), warm_c=policy.warmth(o))
+        warm_c = policy.warmed(before, o.heat, self.sight.far(*at))
+        return dict(here=round(self.sight.here(*at), 4), warm_c=round(warm_c, 3))
 
     def _squares(self, at):
         """Temperature of every square millimetre in the beam."""
@@ -189,33 +190,27 @@ def fit(rows):
         here, warm = (np.array([r[spot][k] for r in rows]) for k in ("here", "warm_c"))
         part, more = warm / policy.TEST_J_CM2, dark * (darkest - here)
         test[spot] = least_squares(miss(lambda p: part / p[0] + more), (60.0,))
-    n = np.broadcast_to(np.arange(burns.shape[1]), burns.shape)
-    left = burns / burns[:, :1]
-    later = n > 0
-    terms = np.stack([rises[later], n[later]], axis=1)
-    (slope, wear), *_ = np.linalg.lstsq(terms, 1 - left[later], rcond=None)
-    off = (1 - terms @ (slope, wear)) / left[later] - 1
+    warm, lost = rises[:, 1:].ravel(), 1 - (burns[:, 1:] / burns[:, :1]).ravel()
+    slope = warm @ lost / (warm @ warm)
+    off = (1 - slope * warm) / (1 - lost) - 1
     found = {}
     for r in rows:
-        found.setdefault(TYPES.index(r["chart"]), []).append(math.log(r["burns"][0]))
-    mean = {k: float(np.mean(v)) for k, v in sorted(found.items())}
-    # A type that nobody had is taken to be like its neighbours.
-    chart = np.exp(np.interp(range(len(TYPES)), list(mean), list(mean.values())))
+        found.setdefault(r["chart"], []).append(math.log(r["burns"][0]))
+    mean = {k: float(np.mean(v)) for k, v in sorted(found.items())}  # I, II, III
     chart_off = [a - mean[k] for k, v in found.items() for a in v]
     return dict(
         warm_c=float(test["place"].x[0]),
         plain_c=float(test["plain"].x[0]),
         dark=float(dark),
         light=float(light),
-        chart=[[k, float(v)] for k, v in zip(TYPES, chart)],
+        chart=[[k, math.exp(v)] for k, v in mean.items()],
         heat_c=float(1 / slope),
-        wear=float(wear),
         sd_percent=dict(
             weak_shot=100 * float(test["place"].fun.std(ddof=1)),
             weak_shot_elsewhere=100 * float(test["plain"].fun.std(ddof=1)),
             colour=100 * float(line.fun.std(ddof=2)),
             chart=100 * float(np.std(chart_off)),
-            later_shots=100 * float(off.std(ddof=2)),
+            later_shots=100 * float(off.std(ddof=1)),
         ),
         # How much more the skin stands with coolant after the light as well.
         gain=[round(r["burns"][0] / r["burns_without"], 3) for r in rows],

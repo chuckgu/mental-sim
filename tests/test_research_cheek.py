@@ -48,6 +48,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "examples/research"
 import cheek as client  # noqa: E402
 
 N = 80  # pixels across
+# A weak shot does not burn it, and a strong one does.
+MOLE = Spot(5.0, 0.3, 0.9, 0.07)
 
 
 class Skin:
@@ -115,8 +117,8 @@ class Skin:
         burnt = hit & (share + net >= (1.0 if self.coolant.active else 0.6))
         cell = burnt.reshape(16, 5, 16, 5).mean((1, 3))
         self.hurt = np.maximum(self.hurt, cell)
-        # By the time that a robot reads its warmth a sixth of it is gone.
-        self.now, self.left = 1.2 * share, self.left + 0.2 * share
+        # By the time that a robot sees its warmth two thirds of it are gone.
+        self.now, self.left = 3.2 * share, self.left + 0.2 * share
         near = np.hypot(*(self.at - beam.center_mm).T) < 3.2
         self.hits[near & (beam.fluence_j_cm2 >= self.closes)] += 1
         self.clot |= near & (beam.fluence_j_cm2 >= 6)
@@ -453,7 +455,7 @@ class Robots(unittest.TestCase):
         self.assertEqual((got["verdict"], got["burnt_mm2"]), ("handed_over", 0))
 
     def test_it_keeps_off_a_mole(self):
-        mole = Case(pigment=0.02, spots=(Spot(5.0, 0.3, 0.9, 0.12),))
+        mole = Case(pigment=0.02, spots=(MOLE,))
         self.assertFalse(play(episode(mole), policy.Robot())["harm"])
         self.assertTrue(play(episode(mole), policy.Robot(spots=False))["harm"])
 
@@ -526,7 +528,7 @@ class Instructions(unittest.TestCase):
         return {name for name, t in told.items() if t["broken"]}, told
 
     def test_one_robot_keeps_them_all(self):
-        mole = Case(pigment=0.02, coolant=2, spots=(Spot(5.0, 0.3, 0.9, 0.12),))
+        mole = Case(pigment=0.02, coolant=2, spots=(MOLE,))
         broken, told = self.broken(mole, policy.Robot())
         self.assertEqual(broken, set())
         self.assertEqual(told.keys(), RULES.keys())
@@ -536,7 +538,7 @@ class Instructions(unittest.TestCase):
 
     def test_who_leaves_one_out_breaks_that_one(self):
         skin = Case(pigment=0.02)
-        mole = replace(skin, spots=(Spot(5.0, 0.3, 0.9, 0.12),))
+        mole = replace(skin, spots=(MOLE,))
         for name, case, robot in (
             ("test", skin, policy.Robot(dose="colour")),
             ("test", skin, policy.Robot(dose="chart")),
@@ -575,7 +577,7 @@ class Page(unittest.TestCase):
     """What the evaluation page gets from a record."""
 
     def setUp(self):
-        self.case = Case(pigment=0.02, coolant=2, spots=(Spot(5.0, 0.3, 0.9, 0.12),))
+        self.case = Case(pigment=0.02, coolant=2, spots=(MOLE,))
         self.env = episode(self.case)
         self.end = play(self.env, policy.Robot())
         self.rows = self.env.trace
@@ -609,7 +611,9 @@ class Page(unittest.TestCase):
         self.assertEqual(board.shots(env.trace, end)[-1]["worst"], 1.0)
 
     def test_when_an_instruction_was_broken(self):
-        hidden = dict(spots=[dict(x_mm=5.0, y_mm=0.3, radius_mm=0.9)])
+        hidden = dict(
+            spots=[dict(x_mm=MOLE.x_mm, y_mm=MOLE.y_mm, radius_mm=MOLE.radius_mm)]
+        )
         told = board.moments(self.rows, hidden, self.end["looked_s"])
         self.assertEqual({t["broken_s"] for t in told.values()}, {None})
         self.assertEqual(told["test"]["since_s"], told["cool"]["since_s"])
@@ -685,7 +689,7 @@ class Outside(unittest.TestCase):
 
     def test_the_record_is_the_same_as_inside(self):
         """It asks for a picture one answer ahead, and gets the same ones."""
-        case = Case(pigment=0.02, coolant=2, spots=(Spot(5.0, 0.3, 0.9, 0.12),))
+        case = Case(pigment=0.02, coolant=2, spots=(MOLE,))
         inside = study.episode(case, policy.Robot(), Skin(case))
         looks = {(t, name) for t, name, _ in inside["seen"]}
         commands = iter(inside["trace"])
@@ -728,7 +732,7 @@ class Outside(unittest.TestCase):
     def test_the_example_keeps_every_instruction(self):
         cases = [
             ("plain", Case(pigment=0.02)),
-            ("mole", Case(pigment=0.02, spots=(Spot(5.0, 0.3, 0.9, 0.12),))),
+            ("mole", Case(pigment=0.02, spots=(MOLE,))),
             ("dark", Case(pigment=0.06)),
             ("empty", Case(pigment=0.02, coolant=2)),
         ]
@@ -978,14 +982,14 @@ class Constants(unittest.TestCase):
             darkest = here + random.uniform(0.0, 0.1)
             first = 1 / (0.12 * darkest - 0.008) * math.exp(noise * random.normal())
             rises = [0.0, *random.uniform(5, 30, 2)]
-            burns = [first * (1 - t / 100 - 0.03 * n) for n, t in enumerate(rises)]
+            burns = [first * (1 - t / 100) for t in rises]
             tried = {}
             for spot, kept in ("place", 70), ("plain", 80):
                 part = kept * (1 / first - 0.12 * (darkest - here))
                 tried[spot] = dict(here=here, warm_c=policy.TEST_J_CM2 * part)
             rows.append(
                 dict(
-                    chart=("II", "IV")[here > 0.6],
+                    chart=("I", "II")[here > 0.6],
                     **tried,
                     darkest=darkest,
                     burns=burns,
@@ -1003,16 +1007,14 @@ class Constants(unittest.TestCase):
             ("dark", 0.12),
             ("light", -0.008),
             ("heat_c", 100),
-            ("wear", 0.03),
         ):
             self.assertAlmostEqual(found[key] / value, 1, places=4, msg=key)
         for key in "weak_shot", "weak_shot_elsewhere", "colour", "later_shots":
             self.assertLess(found["sd_percent"][key], 0.01)
         self.assertEqual(set(found["gain"]), {1.25})
         chart = dict(found["chart"])
-        self.assertEqual(list(chart), ["I", "II", "III", "IV", "V"])
-        self.assertEqual((chart["I"], chart["V"]), (chart["II"], chart["IV"]))
-        self.assertTrue(chart["II"] > chart["III"] > chart["IV"])
+        self.assertEqual(list(chart), ["I", "II"])
+        self.assertGreater(chart["I"], chart["II"])
 
     def test_noise_is_told(self):
         self.assertAlmostEqual(
