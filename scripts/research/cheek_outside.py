@@ -11,8 +11,9 @@ import json
 import sys
 
 import numpy as np
+import warp as wp
 
-from drillbench.exam.host import NAME
+from drillbench.exam.host import named
 from drillbench.face.cheek_stream import session
 from drillbench.face.cheek_vessels import PLAN, TASK
 
@@ -39,10 +40,9 @@ def table(folder, agent, cases, version):
 
 def play(folder, agent, cases, labels=None, *, fd, output, timeout=60.0, make=None):
     """All chosen patients that are still missing. Returns the table so far."""
-    if not NAME.fullmatch(agent) or agent in policy.POLICIES:
-        raise ValueError("Choose a new name of small letters, digits and . _ -")
+    named(agent, policy.POLICIES)
     if set(labels or ()) - set(cases):
-        raise ValueError(f"Choose from {', '.join(cases)}")
+        raise ValueError(f"Check --case. Choose from {', '.join(cases)}")
     folder.mkdir(parents=True, exist_ok=True)
     version = study.profile()
     todo = [
@@ -51,6 +51,12 @@ def play(folder, agent, cases, labels=None, *, fd, output, timeout=60.0, make=No
         if label in (labels or cases)
         and study.read(folder, label, agent, version) is None
     ]
+    if not todo:
+        print(
+            f"No new cases for {agent}. Reusing completed records. "
+            "For a revised practice policy use a fresh --agent.",
+            file=sys.stderr,
+        )
 
     def keep(label, case, body, film, waits):
         study.record(folder, label, case, agent, version, body, [agent], film)
@@ -71,6 +77,8 @@ def evaluate(args):
     """The command line. Only messages go to standard output."""
     channel = sys.stdout.buffer
     with redirect_stdout(sys.stderr):
+        if not wp.is_cuda_available():
+            raise ValueError("The light in the skin is computed on an NVIDIA GPU")
         cases, fd = study.patients(args.practice), sys.stdin.fileno()
         pipe = dict(fd=fd, output=channel, timeout=args.timeout)
         body = play(args.folder, args.agent, cases, args.case, **pipe)

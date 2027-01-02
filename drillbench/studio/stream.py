@@ -43,7 +43,11 @@ class Reader:
                 return msg
             left = deadline - monotonic()
             if left <= 0 or not select([self.fd], [], [], left)[0]:
-                raise ValueError("Policy reply timeout")
+                raise ValueError(
+                    f"Policy reply timeout after {self.timeout:g} s. Send and flush "
+                    "one line per observation. Check the deadline in hello. "
+                    "In practice, allow more time with --timeout."
+                )
             chunk = os.read(self.fd, LIMIT + 1 - len(self.buffer))
             if not chunk:
                 raise ValueError("Policy input closed before a full reply")

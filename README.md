@@ -2,9 +2,52 @@
 
 **A simulator and benchmark for surgical robots.** The first page shows a body. Press the place to operate and you enter its bench. There a robot meets synthetic patients with hidden differences, and a referee checks the outcome and every safety instruction.
 
-[한국어](README.ko.md) · [First run in the browser](docs/product/research/TOUR.md) · [Test your policy](#test-your-policy) · [What is simulated](#what-is-simulated) · [Model limits](docs/product/research/en/LIMITS.md)
-
 ![The first page. Press the lit lumbar spine to enter its bench](docs/product/research/images/home.jpg)
+
+[한국어](README.ko.md) · [Install](#install) · [Browser tour](docs/product/research/TOUR.md) · [Test your policy](#test-your-policy) · [What is simulated](#what-is-simulated) · [Model limits](docs/product/research/en/LIMITS.md)
+
+> **Research use only.** Forces, flow, bleeding and tissue response have no clinical calibration. The software plans no operation and drives no hardware.
+
+## Install
+
+**You can run the first robot on CPU without any CT downloads.** Use Ubuntu 24.04 with CPython 3.12, venv, g++, curl and Chromium with WebGL. Studio installs packages into `.studio-env` in this checkout.
+
+```sh
+git clone https://github.com/chuckgu/mental-sim.git
+cd mental-sim
+./studio setup --dependencies-only
+```
+
+## Test your policy
+
+### Run the example robot
+
+Try [ligament removal](docs/product/research/en/FLAVECTOMY-2.md) on a single practice patient. The example uses only Python's standard library. When `q09.f2` and its verdict appear, start the server.
+
+```sh
+python3 examples/research/flavectomy.py --task l4-flavectomy/2 --practice --case q09.f2 --agent example --folder .build/ligament
+./studio serve --evaluation .build/ligament
+```
+
+### See the result
+
+Open [the practice replay](http://127.0.0.1:8780/evaluation?set=flavectomy-2-practice&case=q09.f2&a=example&t=0) and press Play. The cutaway shows where the dura was when the jaws closed. Check the safety instructions against the force and the gap at that moment. Studio also serves the [body map](http://127.0.0.1:8780/) on this computer.
+
+Keep this terminal open. If a Studio server is already using this workspace, stop that server with Ctrl+C before starting it with `--evaluation`. [Troubleshooting](docs/product/research/en/FLAVECTOMY-2.md#replay-and-recovery)
+
+### Connect your robot
+
+Open a second terminal in the same checkout. This example needs Node.js and uses only built-in modules. Replace [the decision function](examples/research/punch.mjs) to control the punch yourself. Keep the patient and folder the same, and use a fresh agent name for each revision.
+
+```sh
+node examples/research/robot.mjs flavectomy --task l4-flavectomy/2 --practice --case q09.f2 --agent my-js --folder .build/ligament
+```
+
+Open [the two runs side by side](http://127.0.0.1:8780/evaluation?set=flavectomy-2-practice&case=q09.f2&a=example&b=my-js&t=0). A different language works too. Start Studio as a subprocess, read a JSON line from its stdout and reply on its stdin only to `observe`. [Messages and units](docs/product/research/en/FLAVECTOMY-2.md#run-your-own-policy) · [Run a ranked round on CPU](docs/product/research/en/EXAM.md#rehearse-a-ligament-round-on-cpu)
+
+**No GPU?** You can also [practise on a breathing lamina](docs/product/research/en/DRY.md) with `./studio dry --case p01.4`. Dry practice skips the water and camera and has no ranking. For the [full task with a marker](docs/product/research/en/LAMINOTOMY.md#following-a-marker) use an NVIDIA GPU.
+
+## Available benches
 
 |Bench|Task|Now|
 |---|---|---|
@@ -14,29 +57,9 @@
 
 On the **spine bench** a policy sees through the endoscope, feels the forces of the arm and commands the burr, the suction tube and the water. Bone goes where the burr meets it. Powder and blood cloud the view.
 
-> **Research use only.** Forces, flow, bleeding and tissue response have no clinical calibration. The software plans no operation and drives no hardware.
-
-## Install
-
-Ubuntu 24.04, CPython 3.12, a C++17 compiler, curl and a Chromium browser with WebGL. Water, powder and blood need an NVIDIA GPU.
-
-```bash
-git clone https://github.com/chuckgu/mental-sim.git
-cd mental-sim
-./studio setup --track quick
-./studio serve
-```
-
-Open [the first page](http://127.0.0.1:8780/). It answers on this computer only. Everything is installed into `.studio-env` inside the folder.
-
-Start with [two policies that open the lamina of a breathing patient](http://127.0.0.1:8780/evaluation). The recordings come with the repository, so this needs no GPU. The picture below shows the same patient [without the breath](http://127.0.0.1:8780/evaluation?set=evaluation-2).
+Watch [two policies that open the lamina of a breathing patient](http://127.0.0.1:8780/evaluation). The recordings come with the repository, so this needs no GPU. The picture below shows the same patient [without the breath](http://127.0.0.1:8780/evaluation?set=evaluation-2).
 
 ![Two policies open the same lamina. The page shows what each one saw, how deep it was and which instructions it broke](docs/product/research/images/evaluation.jpg)
-
-**No GPU?** Start [CPU practice](docs/product/research/en/DRY.md) with `./studio dry --case p01.4`.
-Cut a moving lamina, then lift the burr to inspect the opening. Practice assumes clear water and has no ranking.
-
-## Test your policy
 
 ### Open a lamina and decide
 
@@ -83,7 +106,7 @@ Each instruction was also left out once. Without a look through the hole, or wit
 |`go_on`|follows the bone by its marker, cuts on when the marker is lost|15|3|0|
 |`feel`|has no marker; rests the halted burr on the bone and learns the breath|15|2|1|
 
-The rules that never failed above harm seven patients once the bone moves. A burr halted in the groove of a moving bone also gets caught there and seldom comes out. Write `--task l4-laminotomy/4` to try it in the same way. See [what changes on sloping laminae when CT readings are uncertain](docs/product/research/en/TILT.md).
+The rules that never failed above harm seven patients once the bone moves. A burr halted in the groove of a moving bone also gets caught there and seldom comes out. For [marker tracking](docs/product/research/en/LAMINOTOMY.md#following-a-marker) use `--task l4-laminotomy/4 --practice --case p05.4`. See [what changes on sloping laminae when CT readings are uncertain](docs/product/research/en/TILT.md).
 
 **A patient whose bleeding has to be stopped.** In [version 3](docs/product/research/en/LAMINOTOMY.md#versions) the robot seals the vein with bone wax and has to find out for itself whether the wax holds. `careful`, which keeps all eight instructions, succeeded in eleven of fifteen patients and harmed none. A policy that never released the water pressure left five patients bleeding and called them dry. Of the four that `careful` could not finish, three were in fact sealed. It could not tell old blood flowing back into the groove from new blood, and that problem is still open.
 
@@ -105,11 +128,6 @@ In the [first round](docs/product/research/en/EXAM.md#round-1) on 1 January 2027
 This comes after the bone is open. The robot slides a Kerrison punch under the ligamentum flavum and bites it away. In two patients of three a band ties the dura to the ligament. Keep to the plan there and a fold of dura comes along into the jaws. The robot is not told about the band, and the picture does not show it.
 
 In the [second round](docs/product/research/en/EXAM.md#round-2) on 1 January ten policies met 48 new patients. Following the plan harmed 25. The policy that first touches the ligament from below to find its height, and bites where the footplate is pushed aside, completed 47 and harmed one. Leave out either of the two and 18 are harmed. A robot that has no force sensor and goes by the picture handed over 19 of the 24 patients who bled. These numbers come from the code after we corrected [errors found once the round was open](docs/product/research/en/FLAVECTOMY-2.md#errors-found-afterwards).
-
-```bash
-python3 examples/research/flavectomy.py --task l4-flavectomy/2 --folder .build/ligament --practice --case q09.f2
-./studio serve --evaluation .build/ligament
-```
 
 No GPU is needed. [The task and its three instructions](docs/product/research/en/FLAVECTOMY-2.md) · [Version 1, which stops the water](docs/product/research/en/FLAVECTOMY.md)
 
@@ -203,6 +221,7 @@ Assumed values are marked as such in each document. [What comes next](docs/produ
 
 ## Setup details
 
+- For the CT workspace stop the server, run `./studio setup --track quick` and start the server again. You can run `./studio setup --help` before installing anything.
 - `./studio setup` without options installs all twelve CT fixtures. After a quick setup, stop the server, run `./studio prepare` and start it again.
 - `STUDIO_PYTHON` selects another CPython 3.12. `--workspace` or `DRILLBENCH_WORKSPACE` selects where projects are kept.
 - Reference results were computed on ARM64. The [lock file](release/research/linux-cp312.lock) also has x86-64 wheels. [Differences between the two](docs/product/research/PORTABILITY.md)

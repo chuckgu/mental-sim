@@ -131,23 +131,51 @@ Keeping the three rows level was tried as a fourth instruction and dropped. A po
 
 ## Run your own policy
 
-Add `--task` to the command of version 1. No GPU is needed.
+From a [fresh installation](../../../../README.md#install), run the example and your controller on the **same practice patient**, saving them under different names in a single folder. Neither program requires a GPU.
 
-```bash
-python3 examples/research/flavectomy.py --task l4-flavectomy/2 \
-  --folder .build/ligament-2 --practice --case q09.f2
-./studio serve --evaluation .build/ligament-2
+```sh
+python3 examples/research/flavectomy.py --task l4-flavectomy/2 --practice --case q09.f2 --agent example --folder .build/ligament
+node examples/research/robot.mjs flavectomy --task l4-flavectomy/2 --practice --case q09.f2 --agent my-js --folder .build/ligament
+./studio serve --evaluation .build/ligament
 ```
 
-Open [the practice replay](http://127.0.0.1:8780/evaluation?set=flavectomy-2-practice). It plots the gap under the ligament, the force across and what the lens saw on one clock.
+The [Node.js client](../../../../examples/research/robot.mjs) launches Studio and handles the pipes. Replace [the punch controller](../../../../examples/research/punch.mjs) to try another policy. For a different language, start the process below from the repository root. Read one line at a time on its stdout and send replies on its stdin. Flush each line and send diagnostics to stderr.
 
-The [messages](FLAVECTOMY.md#run-your-own-policy) gain one field. Every command names the lens, and `obs.lens` says where it is: `above`, `below` or `moving`. The `camera` in `hello` holds both places.
-
-```json
-{"id": 12, "velocity_mm_s": [2.0, 0.0, 0.0], "close": false, "water_cm": 33.0, "lens": "below"}
+```sh
+./studio flavectomy --task l4-flavectomy/2 --practice --case q01.f2 q02.f2 --agent lab-v1 --folder .build/ligament
 ```
 
-For one attempt per new patient, use `./studio exam new FOLDER --task l4-flavectomy/2` and [hold a round](EXAM.md#rehearse-a-ligament-round-on-cpu).
+* `hello` identifies the task and `drillbench.flavectomy-stream/2`. Practice IDs run from `q01.f2` to `q24.f2`. Read the plan, force channels, both camera calibrations, instructions, `hz` and `timeout_s`.
+* For **each** `observe` send exactly one newline-terminated JSON object with the same integer `id`. Read from `obs`. Simulation time waits for the answer. The reply deadline still runs on wall time.
+* `terminal` ends one case. Clear controller state before the next one. Never reply to `hello`, `terminal` or `complete`. A new patient need not restart the ID counter.
+
+These replies show two alternatives, a movement and a final report. Each line corresponds to one observation.
+
+```jsonl
+{"id":12,"velocity_mm_s":[2,0,0],"close":false,"water_cm":33,"lens":"below"}
+{"id":13,"report":"handoff"}
+```
+
+* `obs.tip_mm` gives the position of the punch across, up and along the ligament. The velocity uses the same axes in mm/s, up to `plan.speed_mm_s` per axis. `obs.force` holds the recent 2 ms samples in N. Compare them with the unloaded tip to account for zero offset.
+* Send `close` as a boolean. While `obs.jaws` is `closing`, hold still. When `full`, withdraw to the outside at the same height. Lift to the start height and let the jaws empty. Wait for `open`. Move along the rows at that height to the next `plan.rows_mm` position **before lowering**. A command along the rows while the tip is low can leave the tip in place.
+* `water_cm` commands the pump, from 0 to 33 cmH₂O. The observation is the pressure at the site. It may differ from the command. Pick `above` or `below` for `lens`. While `obs.lens` is `moving`, the image is dark. `obs.rgb_png` is a Base64 PNG. Setting `"look":false` skips the next picture. Allow for a missing image when skipping it. The optional `note` explains the command in the replay.
+* End with `report` set to `removed` or `handoff` as the only field alongside `id`. The referee determines the outcome.
+
+## Replay and recovery
+
+You can also run the built-in `touch` on that same practice patient. Run this command from the repository root, then refresh the browser. It writes the recording and the table needed to find it. The controller in your own process stays separate.
+
+```sh
+.studio-env/bin/python -m examples.research.reference --policy touch --case q09.f2 --folder .build/ligament
+```
+
+Open [Practice 2](http://127.0.0.1:8780/evaluation?set=flavectomy-2-practice&case=q09.f2&a=my-js&b=touch&t=0) under Ligament. Select a patient and both policies. Press Play. At a harmful bite, pause and step back to see the gap and lateral force just before the jaws closed. The cutaway and hidden conditions are for analysis after the run.
+
+Check the server points to the result folder. To run alongside an existing server, give this one its own port **and** workspace with `./studio serve --port 8781 --workspace .build/view --evaluation .build/ligament` and open the same link on port 8781.
+
+Keep the patient's `.json` and `.film` together with the agent's `.flavectomy-2-practice.json` table. If one is missing, restore it from the same run or use a fresh practice folder. Repeating a command reuses finished patients. `hello.episodes = 0` means there is no work left for that name. Change the name when you change your code. Use `--timeout` for slow policies in practice. If Studio reports a closed pipe, check the robot process for an exception and ensure every reply ends with a newline.
+
+[Host a ranked CPU round](EXAM.md#rehearse-a-ligament-round-on-cpu) to compare your robot with reference policies on new patients.
 
 ## Limits
 

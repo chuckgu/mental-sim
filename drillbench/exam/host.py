@@ -11,6 +11,19 @@ from . import rounds
 NAME = re.compile(r"[a-z0-9][a-z0-9._-]{0,39}")
 
 
+def named(agent, taken):
+    """Raises an error unless an outside policy may be called so."""
+    if not NAME.fullmatch(agent):
+        raise ValueError(
+            "--agent needs 1 to 40 lowercase letters, digits, . _ or -. "
+            "Start with a letter or digit, e.g. lab-v1."
+        )
+    if agent in taken:
+        raise ValueError(
+            f"{agent} is a reference policy. Choose another --agent, e.g. lab-v1."
+        )
+
+
 class Round(rounds.Round):
     """Each line of the table holds what its verdict follows from."""
 

@@ -897,7 +897,7 @@ class Outside(unittest.TestCase):
         self.assertEqual(len(played), 2)  # nobody twice
         self.assertEqual(both["episodes"][0], one["episodes"][0])
         self.assertEqual(both["policies"]["mine"]["success"], 1)
-        with self.assertRaisesRegex(ValueError, "new name"):
+        with self.assertRaisesRegex(ValueError, "reference policy"):
             outside.play(folder, "tested", cases, fd=0, output=None)
         with self.assertRaisesRegex(ValueError, "Choose from a, b"):
             outside.play(folder, "mine", cases, ["c"], fd=0, output=None)
@@ -941,7 +941,7 @@ class Sealed(unittest.TestCase):
         self.assertNotIn(play.key, json.dumps(told))
         with self.assertRaisesRegex(ValueError, "every patient"):
             play.remaining("mine")
-        with self.assertRaisesRegex(ValueError, "new name"):
+        with self.assertRaisesRegex(ValueError, "reference policy"):
             play.play("tested", fd=0, output=None)
         said = self.command("open")
         body = json.loads((self.folder / "round.cheek-vessels-exam.json").read_text())

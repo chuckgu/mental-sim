@@ -266,7 +266,12 @@ async function choose(c, picks = {}, at = null) {
       ? `<span class="sign ${outcome(e)}">${glyph[outcome(e)]}</span><span>${html(task.verdict(e))}<small>${html(corrected(e))}</small></span>`
       : "";
     $("blank-" + x).textContent = !e
-      ? L("비교할 정책을 고르세요.", "Choose a policy to compare.")
+      ? listed().some((policy) => line(c, policy))
+        ? L("비교할 정책을 고르세요.", "Choose a policy to compare.")
+        : L(
+            "이 환자로 끝낸 기록이 없습니다. 표에서 기록이 있는 환자를 고르세요.",
+            "No run for this patient. Choose a patient with a result in Table.",
+          )
       : shown[x]?.frames
         ? ""
         : task.missing;

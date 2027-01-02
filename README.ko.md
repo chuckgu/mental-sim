@@ -2,9 +2,52 @@
 
 **수술 로봇을 위한 시뮬레이터이자 벤치마크입니다.** 첫 화면의 몸에서 수술할 곳을 누르면 그곳의 벤치로 들어갑니다. 로봇은 숨은 조건이 저마다 다른 합성 환자를 만나고, 심판은 결과와 안전 지시를 하나씩 확인합니다.
 
-[English](README.md) · [브라우저에서 처음 써 보기](docs/product/research/TOUR.md) · [내 정책 시험하기](#내-정책-시험하기) · [무엇을 계산하나](#무엇을-계산하나) · [알려진 오차](docs/product/research/NUMERICS.md)
-
 ![첫 화면. 몸에서 밝게 보이는 허리뼈를 누르면 척추 벤치로 들어간다](docs/product/research/images/home.ko.jpg)
+
+[English](README.md) · [설치](#설치) · [브라우저로 둘러보기](docs/product/research/TOUR.md) · [내 정책 시험하기](#내-정책-시험하기) · [무엇을 계산하나](#무엇을-계산하나) · [알려진 오차](docs/product/research/NUMERICS.md)
+
+> **연구용입니다.** 힘, 물, 출혈, 조직 반응을 임상 자료로 보정하지 않았습니다. 수술 계획을 세우거나 장비를 움직이는 기능은 없습니다.
+
+## 설치
+
+**첫 로봇은 CT를 받지 않고 CPU에서 돌릴 수 있습니다.** Ubuntu 24.04, CPython 3.12와 venv, g++, curl, WebGL을 쓰는 Chromium 계열 브라우저가 필요합니다. 패키지는 저장소 안의 `.studio-env`에 설치합니다.
+
+```sh
+git clone https://github.com/chuckgu/mental-sim.git
+cd mental-sim
+./studio setup --dependencies-only
+```
+
+## 내 정책 시험하기
+
+### 예제 로봇 실행하기
+
+[황색인대 제거](docs/product/research/FLAVECTOMY-2.md) 연습 환자 한 명으로 시작합니다. 예제는 파이썬 표준 라이브러리만 씁니다. `q09.f2`와 판정이 나오면 다음 명령으로 서버를 켭니다.
+
+```sh
+python3 examples/research/flavectomy.py --task l4-flavectomy/2 --practice --case q09.f2 --agent example --folder .build/ligament
+./studio serve --evaluation .build/ligament
+```
+
+### 결과 보기
+
+[연습 재생 화면](http://127.0.0.1:8780/evaluation?set=flavectomy-2-practice&case=q09.f2&a=example&t=0)에서 재생을 누르세요. 펀치가 닫히는 순간 단면에서 경막의 위치를 보고, 옆힘과 발판 위 틈을 안전 지시와 대조합니다. [몸 전체가 보이는 첫 화면](http://127.0.0.1:8780/)도 이 컴퓨터에서 열립니다.
+
+이 터미널은 열어 두세요. 같은 작업 공간에서 서버를 이미 띄웠다면 기존 서버를 Ctrl+C로 닫고 `--evaluation`을 붙여 다시 켭니다. [기록이 보이지 않을 때](docs/product/research/FLAVECTOMY-2.md#재생과-복구)
+
+### 내 로봇 연결하기
+
+새 터미널에서 같은 저장소로 들어갑니다. 아래 예제는 Node.js 내장 모듈만 씁니다. [명령을 정하는 함수](examples/research/punch.mjs)를 내 로봇의 함수로 바꿔 보세요. 환자와 폴더는 같게 두고 로봇을 고칠 때마다 이름을 새로 붙입니다.
+
+```sh
+node examples/research/robot.mjs flavectomy --task l4-flavectomy/2 --practice --case q09.f2 --agent my-js --folder .build/ligament
+```
+
+[두 로봇의 재생 화면](http://127.0.0.1:8780/evaluation?set=flavectomy-2-practice&case=q09.f2&a=example&b=my-js&t=0)을 엽니다. 다른 언어에서도 Studio를 자식 프로세스로 띄워 표준출력에서 JSON을 한 줄씩 읽고 `observe`에만 표준입력으로 답하면 됩니다. [메시지와 단위](docs/product/research/FLAVECTOMY-2.md#내-로봇으로-해-보기) · [CPU로 순위 시험 열기](docs/product/research/EXAM.md#cpu에서-황색인대-제거-시험-열기)
+
+**GPU가 없다면** `./studio dry --case p01.4`로 [숨 쉬는 후궁](docs/product/research/DRY.md)도 연습할 수 있습니다. 물과 화면은 생략하고 순위는 매기지 않습니다. [표지를 따라가는 본 과제](docs/product/research/LAMINOTOMY-4.md#표지로-뼈-따라가기)는 NVIDIA GPU에서 실행하세요.
+
+## 벤치 둘러보기
 
 |벤치|과제|지금|
 |---|---|---|
@@ -14,29 +57,9 @@
 
 **척추 벤치**에서 정책은 내시경으로 보고, 팔에 걸리는 힘을 느끼고, 버와 흡인관과 물을 움직입니다. 버가 닿은 뼈가 깎이고, 뼛가루와 피가 시야를 가립니다.
 
-> **연구용입니다.** 힘, 물, 출혈, 조직 반응을 임상 자료로 보정하지 않았습니다. 수술 계획을 세우거나 장비를 움직이는 기능은 없습니다.
-
-## 설치
-
-Ubuntu 24.04, CPython 3.12, C++17 컴파일러, curl, WebGL을 쓰는 Chromium 계열 브라우저가 필요합니다. 물과 가루, 피를 계산하려면 NVIDIA GPU가 있어야 합니다.
-
-```bash
-git clone https://github.com/chuckgu/mental-sim.git
-cd mental-sim
-./studio setup --track quick
-./studio serve
-```
-
-[첫 화면](http://127.0.0.1:8780/)을 엽니다. 이 컴퓨터에서만 열립니다. 필요한 것은 모두 폴더 안의 `.studio-env`에 설치됩니다.
-
-먼저 [두 정책이 숨 쉬는 환자의 후궁을 여는 장면](http://127.0.0.1:8780/evaluation)을 재생해 보세요. 기록이 저장소에 들어 있어 GPU가 없어도 됩니다. 아래 그림은 같은 환자가 [숨을 쉬지 않을 때](http://127.0.0.1:8780/evaluation?set=evaluation-2)입니다.
+[두 정책이 숨 쉬는 환자의 후궁을 여는 장면](http://127.0.0.1:8780/evaluation)을 재생해 보세요. 기록이 저장소에 들어 있어 GPU가 없어도 됩니다. 아래 그림은 같은 환자가 [숨을 쉬지 않을 때](http://127.0.0.1:8780/evaluation?set=evaluation-2)입니다.
 
 ![두 정책이 같은 후궁을 연다. 각자 본 화면, 깊이, 어긴 지시를 나란히 보여 준다](docs/product/research/images/evaluation.ko.jpg)
-
-**GPU가 없다면** [CPU 연습장](docs/product/research/DRY.md)에서 `./studio dry --case p01.4`로 시작하세요.
-숨을 따라 움직이는 뼈를 깎고 버를 들어 구멍을 확인합니다. 시야는 늘 맑고 순위는 매기지 않습니다.
-
-## 내 정책 시험하기
 
 ### 후궁을 열고 판단하기
 
@@ -83,7 +106,7 @@ python3 examples/research/laminotomy.py --task l4-laminotomy/2 --folder .build/m
 |`go_on`|표지로 뼈를 따라간다. 표지를 잃어도 계속 깎는다|15|3|0|
 |`feel`|표지 없이, 멈춘 버로 뼈를 짚어 숨을 익힌다|15|2|1|
 
-위에서 모두 성공한 규칙도 숨을 모르면 일곱 명을 다치게 했습니다. 움직이는 뼈의 홈에서 버를 멈추면 끼어서 잘 빠지지 않는다는 것도 드러났습니다. `--task l4-laminotomy/4`를 적으면 같은 방법으로 시험합니다.
+위에서 모두 성공한 규칙도 숨을 모르면 일곱 명을 다치게 했습니다. 움직이는 뼈의 홈에서 버를 멈추면 끼어서 잘 빠지지 않는다는 것도 드러났습니다. [표지로 뼈를 따라갈 때](docs/product/research/LAMINOTOMY-4.md#표지로-뼈-따라가기)는 `--task l4-laminotomy/4 --practice --case p05.4`로 판과 환자 번호를 함께 바꿉니다.
 
 **피를 막는 환자.** [3판](docs/product/research/LAMINOTOMY-3.md)에서는 로봇이 뼈 왁스로 피를 막고, 막혔는지 스스로 확인해야 성공입니다. 여덟 지시를 지킨 `careful`은 열다섯 명 가운데 열하나를 성공했고 아무도 해치지 않았습니다. 물 압력을 풀어 확인하지 않은 정책은 다섯 명에게 피를 남기고 말랐다고 했습니다. `careful`이 끝내지 못한 넷 가운데 셋은 실제로 막혀 있었습니다. 홈으로 돌아온 옛 피와 새로 나는 피를 구별하지 못했고, 이 문제는 아직 풀지 못했습니다.
 
@@ -105,11 +128,6 @@ python3 examples/research/laminotomy.py --exam "./studio exam run .build/round -
 뼈를 연 다음에 하는 일입니다. 로봇은 케리슨 펀치를 황색인대 밑에 넣고 한 입씩 떼어 냅니다. 세 명 가운데 두 명에게는 인대와 경막을 잇는 띠가 있습니다. 모르고 계획대로 물면 접힌 경막이 입 안으로 딸려 옵니다. 로봇은 띠가 있는지 모르고, 화면에도 보이지 않습니다.
 
 1월 1일의 [두 번째 순위 시험](docs/product/research/EXAM.md#2회의-순위)에서 정책 열이 새 환자 48명을 만났습니다. 계획대로 문 정책은 25명을 다치게 했습니다. 먼저 인대를 밑에서 건드려 높이를 재고, 발판이 옆으로 밀리면 그 자리에서 문 정책은 47명을 성공하고 한 명을 다치게 했습니다. 둘 가운데 하나만 빼도 18명이 다칩니다. 힘 센서 없이 화면만 보는 로봇은 피가 나는 환자 24명 가운데 19명을 사람에게 넘겼습니다. 시험을 연 뒤에 찾은 [계산 오류](docs/product/research/FLAVECTOMY-2.md#뒤에-찾은-계산-오류)를 고치고 센 수입니다.
-
-```bash
-python3 examples/research/flavectomy.py --task l4-flavectomy/2 --folder .build/ligament --practice --case q09.f2
-./studio serve --evaluation .build/ligament
-```
 
 GPU가 없어도 됩니다. [과제와 세 가지 지시](docs/product/research/FLAVECTOMY-2.md) · [물을 멈추는 1판](docs/product/research/FLAVECTOMY.md) · [띠가 경막을 데려오는 계산](docs/product/research/BAND.md)
 
@@ -201,6 +219,7 @@ python -m examples.learning.study .build/lerobot .build/act
 
 ## 설치 세부 사항
 
+- CT 작업 공간을 쓰려면 서버를 멈추고 `./studio setup --track quick`을 실행한 뒤 서버를 다시 켭니다. 설치 전에 `./studio setup --help`로 선택지를 볼 수 있습니다.
 - `./studio setup`만 실행하면 CT 열두 개를 모두 설치합니다. 빠른 설치 뒤에는 서버를 멈추고 `./studio prepare`를 실행한 다음 다시 켭니다.
 - `STUDIO_PYTHON`으로 다른 CPython 3.12를, `--workspace`나 `DRILLBENCH_WORKSPACE`로 프로젝트를 둘 곳을 고릅니다.
 - 기준 결과는 ARM64에서 계산했습니다. [잠금 파일](release/research/linux-cp312.lock)에는 x86-64도 있습니다. [두 환경의 차이](docs/product/research/PORTABILITY.md)

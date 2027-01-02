@@ -6,7 +6,7 @@ The policy has to decide **whether to keep cutting**. It knows the planned groov
 
 ## Start with one practice case
 
-Run from the repository root after setup. The live simulator needs CUDA. The [decision test](CHECK.md) runs on a CPU.
+Run from the repository root after setup. Use CUDA for the live water simulation. The [decision test](CHECK.md) runs on a CPU.
 
 ```sh
 python3 examples/research/laminotomy.py --task l4-laminotomy/2 --folder .build/mine --practice --case p05.2
@@ -14,6 +14,29 @@ python3 examples/research/laminotomy.py --task l4-laminotomy/2 --folder .build/m
 ```
 
 Open [the practice replay](http://127.0.0.1:8780/evaluation?set=practice-2). The [example](../../../../examples/research/laminotomy.py) uses force alone, so expect mistakes. Replace `ByForce` to try your own policy. Omit `--case` for all ten practice cases. Freeze the policy before replacing `--practice` with `--agent lab-v1` for the public evaluation. Use a fresh folder for a changed policy.
+
+## Following a marker
+
+Use **both** the task version and the matching patient suffix. For instance, `p02.4` is a breathing patient, while `p02.2` belongs to a different task. Practice covers `p01.4` through `p10.4`. Omit `--case` only when you intend to run the whole set. With CUDA available, start with one case.
+
+```sh
+node examples/research/robot.mjs laminotomy --task l4-laminotomy/4 --practice --case p02.4 --agent move-js --folder .build/breath
+./studio serve --evaluation .build/breath
+```
+
+Open [Practice 4](http://127.0.0.1:8780/evaluation?set=practice-4). The [marker example](../../../../examples/research/burr.mjs) tracks the bone, withdraws on marker loss and hands over. It never labels an image or claims to have finished. Check `follow` and `lost` separately from the outcome. If the marker never disappears, `lost` does not apply.
+
+In an `observe` message `obs.bone_mm` gives the latest visible offset or `null` on loss. Zero is a valid offset. Read `hello.marker` for the sampling rate, delay and noise. Look up each column by name in `hello.arm.channels`.
+
+In a motion reply add `"follow":true` to `arm` to follow the marker, or give `"bone_mm"` with your own estimate in mm. Do not send both. With neither field the arm assumes the bone stayed at its starting position. The example exits the groove with the burr turning when the marker is lost. It parks the stopped tool outside while the marker is hidden. It reports `{"outcome":"handoff","tissue":"unknown","bleeding":"unchecked"}` in the `report` field, together with the current `id`.
+
+For a direct comparison, run the built-in `follow` on the same practice patient and refresh [the replay](http://127.0.0.1:8780/evaluation?set=practice-4&case=p02.4&a=move-js&b=follow&t=0). Keep each run's JSON, ZIP of frames and practice table together. Stop a previous Studio server before switching folders.
+
+```sh
+.studio-env/bin/python -m examples.research.reference --policy follow --case p02.4 --folder .build/breath
+```
+
+With CUDA hidden, the water solver can take hours on CPU. To try the same marker controller with bones and arm alone, run `node examples/research/robot.mjs dry --stdio --case p02.4`. [Dry practice](DRY.md) returns its result on the terminal. It does not produce this replay.
 
 ## Exchange one JSON line at a time
 

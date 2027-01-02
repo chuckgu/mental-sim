@@ -18,8 +18,7 @@ class Round(host.Round):
     def play(self, agent, *, fd, output, timeout=60.0):
         """Receive only the normal policy replies. Never return the verdict here."""
         kit = EDITIONS[self.task]
-        if not NAME.fullmatch(agent) or agent in kit.study.policy.policies():
-            raise ValueError("Choose a new name of small letters, digits and . _ -")
+        kit.check_name(agent)
         left = self.remaining(agent)
         version = self.notice["profile"]
 

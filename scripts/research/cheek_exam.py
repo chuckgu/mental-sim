@@ -48,8 +48,7 @@ class Round(host.Round):
     def play(self, agent, *, fd, output, timeout=60.0):
         """An outside policy with every patient that it has not met. It never learns
         what came of them."""
-        if not host.NAME.fullmatch(agent) or agent in policy.POLICIES:
-            raise ValueError("Choose a new name of small letters, digits and . _ -")
+        host.named(agent, policy.POLICIES)
         version = self.ready()
 
         def keep(label, case, body, film, waits):

@@ -85,7 +85,18 @@ def answer(line, expected, kit=ONE):
             raise ValueError(f"a note has at most {NOTE} characters")
         order = "id", *kit.fields
         if v.keys() != set(order):
-            raise ValueError(f"expected exactly {', '.join(order)}, a note and look")
+            missing = set(order) - v.keys()
+            extra = v.keys() - set(order)
+            details = []
+            if missing:
+                details.append("missing " + ", ".join(sorted(missing)))
+            if extra:
+                details.append("unexpected " + ", ".join(map(repr, sorted(extra))))
+            raise ValueError(
+                ". ".join(details)
+                + f". Send {', '.join(order)} (note and look are optional), "
+                "or just id and report"
+            )
         numbers = [*v["velocity_mm_s"], v["water_cm"]]
         if not all(type(x) in (int, float) for x in numbers):
             raise ValueError("speeds and pressure are numbers")

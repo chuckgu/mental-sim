@@ -216,26 +216,51 @@
 
 ## 내 로봇으로 해 보기
 
-1판과 같은 [예제](../../../examples/research/flavectomy.py)에 `--task`만 붙인다. GPU가 필요 없다.
+[설치](../../../README.ko.md#설치)를 마치면 예제와 내 로봇을 **같은 연습 환자**에 돌립니다. 한 폴더에 서로 다른 이름으로 기록합니다. GPU는 필요 없습니다.
 
-```bash
-python3 examples/research/flavectomy.py --task l4-flavectomy/2 \
-  --folder .build/ligament-2 --practice --case q09.f2
-./studio serve --evaluation .build/ligament-2
+```sh
+python3 examples/research/flavectomy.py --task l4-flavectomy/2 --practice --case q09.f2 --agent example --folder .build/ligament
+node examples/research/robot.mjs flavectomy --task l4-flavectomy/2 --practice --case q09.f2 --agent my-js --folder .build/ligament
+./studio serve --evaluation .build/ligament
 ```
 
-[http://127.0.0.1:8780/evaluation?set=flavectomy-2-practice](http://127.0.0.1:8780/evaluation?set=flavectomy-2-practice)에서
-발판과 인대 사이의 틈, 옆힘, 렌즈가 본 화면을 같은 시각에 놓고 본다.
+[Node.js 예제](../../../examples/research/robot.mjs)가 Studio를 띄우고 표준입출력을 처리합니다. [펀치에 명령하는 함수](../../../examples/research/punch.mjs)를 바꿔 내 정책을 시험하세요. 다른 언어라면 아래 명령을 저장소 맨 위에서 자식 프로세스로 띄웁니다. 자식의 표준출력에서 한 줄씩 읽고 표준입력에 답을 쓰고 바로 내보냅니다. 로그는 표준오류로 보냅니다.
 
-[1판의 입출력](FLAVECTOMY.md#내-로봇으로-해-보기)에 `lens` 하나가 더해진다. `hello`의 `camera`에는
-두 자리의 카메라 값이 모두 들어 있다.
-
-```json
-{"id": 12, "velocity_mm_s": [2.0, 0.0, 0.0], "close": false, "water_cm": 33.0, "lens": "below"}
+```sh
+./studio flavectomy --task l4-flavectomy/2 --practice --case q01.f2 q02.f2 --agent lab-v1 --folder .build/ligament
 ```
 
-같은 정책을 새 환자에게 한 번씩만 시험하려면
-`./studio exam new 폴더 --task l4-flavectomy/2`로 [순위 시험](EXAM.md#cpu에서-황색인대-제거-시험-열기)을 연다.
+* 연습 환자는 `q01.f2`부터 `q24.f2`까지입니다. 첫 줄 `hello`에는 과제와 형식 `drillbench.flavectomy-stream/2`, 계획, 힘의 열 이름, 두 카메라의 보정값, 지시, `hz`, `timeout_s`가 들어 있습니다.
+* `observe`가 오면 `obs`를 보고 **그 줄의 정수 `id`를 그대로** 담은 JSON 한 줄로 답합니다. 마지막에 줄바꿈을 붙입니다. 답을 기다리는 동안 모의 시각은 멈추고 답변 제한 시간은 흐릅니다.
+* `terminal`은 환자 한 명이 끝났다는 뜻입니다. 다음 환자에게 넘어갈 때 로봇의 기억을 비웁니다. `id`는 이어질 수 있습니다. `hello`, `terminal`, `complete`에는 답하지 않습니다.
+
+아래 두 줄은 움직이는 답과 보고하고 끝내는 답입니다. 한 번에 하나만 보냅니다.
+
+```jsonl
+{"id":12,"velocity_mm_s":[2,0,0],"close":false,"water_cm":33,"lens":"below"}
+{"id":13,"report":"handoff"}
+```
+
+* `obs.tip_mm`는 발판 끝의 위치입니다. 순서대로 인대를 가로지르는 방향, 위, 줄을 바꾸는 방향입니다. 속도도 같은 순서이고 각 축의 한도는 `plan.speed_mm_s`입니다. `obs.force`의 단위는 N이고 2 ms 간격입니다. 아무것도 닿지 않았을 때의 힘과 견주면 영점 오차를 줄일 수 있습니다.
+* `close`는 참·거짓입니다. `obs.jaws`가 `closing`이면 멈추고, `full`이면 높이를 유지한 채 밖으로 뺍니다. 시작 높이까지 올리고 입이 비어 `open`이 되기를 기다립니다. **그 높이에서 먼저** `plan.rows_mm`의 다음 줄로 옮기고 나서 내립니다. 낮은 채로 줄을 옮기라고 해도 발판이 움직이지 않을 수 있습니다.
+* `water_cm`은 펌프에 주는 0~33 cmH₂O의 지령입니다. 관측에 오는 현장 수압은 이와 다를 수 있습니다. `lens`는 `above` 또는 `below`입니다. `obs.lens`가 `moving`이면 화면이 어둡습니다. `obs.rgb_png`는 Base64로 적은 PNG입니다. `look`을 거짓으로 주면 다음 그림을 생략합니다. `note`에는 재생 화면에 보일 이유를 적을 수 있습니다.
+* 끝낼 때는 `id`와 `report`만 보내고 `report`에 `removed` 또는 `handoff`를 넣습니다. 결과는 심판이 판정합니다.
+
+## 재생과 복구
+
+내 로봇과 같은 연습 환자에서 기준 정책 `touch`를 보려면 저장소 맨 위에서 아래 명령을 실행한 뒤 화면을 새로 고칩니다. 재생에 필요한 기록과 결과표를 함께 만듭니다. 내 로봇은 계속 별도 프로세스에서 실행합니다.
+
+```sh
+.studio-env/bin/python -m examples.research.reference --policy touch --case q09.f2 --folder .build/ligament
+```
+
+황색인대의 [2판 연습](http://127.0.0.1:8780/evaluation?set=flavectomy-2-practice&case=q09.f2&a=my-js&b=touch&t=0)에서 환자와 정책 둘을 고르고 재생을 누릅니다. 다친 순간에 멈추고 한 걸음 뒤로 가서 펀치가 닫히기 직전의 틈과 옆힘을 확인합니다. 단면과 숨은 조건은 수술이 끝난 뒤 원인을 찾는 데에만 씁니다.
+
+서버가 결과 폴더를 읽는지 확인하세요. 서버 두 개를 함께 쓰려면 `./studio serve --port 8781 --workspace .build/view --evaluation .build/ligament`로 포트와 작업 공간을 **둘 다** 바꾸고 위 주소의 포트를 8781로 바꿔 엽니다.
+
+환자별 `.json`과 `.film`, 로봇별 `.flavectomy-2-practice.json` 결과표를 함께 보관합니다. 빠진 것이 있으면 그때의 사본에서 복구하거나 새 연습 폴더에서 다시 돌립니다. 같은 명령은 끝난 기록을 다시 씁니다. `hello.episodes`가 0이면 그 이름으로 할 일이 남지 않았습니다. 정책을 바꾸면 이름도 바꾸세요. 연습에서 답이 오래 걸리면 `--timeout`으로 시간을 늘릴 수 있습니다. 입력이 닫혔다면 로봇의 오류와 답 끝의 줄바꿈을 확인하세요.
+
+[CPU로 순위 시험을 열면](EXAM.md) 새 환자에서 기준 정책과 비교할 수 있습니다.
 
 ## 한계
 
