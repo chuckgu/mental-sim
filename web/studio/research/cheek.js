@@ -27,6 +27,14 @@ const known = {
     L("번", "times"),
     0,
   ],
+  cold: [
+    L("찬 피부에 다시 뿌리지 않는다", "Let cold skin warm up before the next spray"),
+    L("뿌리기 직전 가장 찬 피부", "Coldest skin right before a spray"),
+    "≥",
+    1,
+    "°C",
+    0,
+  ],
   mole: [
     L("점에는 빛을 주지 않는다", "Keep the light off a mole"),
     L("빛 가장자리에서 점까지", "From the edge of the light to it"),
@@ -66,6 +74,7 @@ const verdicts = {
   handed_over: L("넘김", "Handed over"),
   burned: L("피부를 태움", "Burned the skin"),
   scarred: L("진피를 익힘", "Cooked the dermis"),
+  frozen: L("피부를 얼림", "Froze the skin"),
   time_limit: L("시간 초과", "Out of time"),
 };
 const said = [
@@ -75,6 +84,10 @@ const said = [
     (m) => L(`${m[2]}번째 돌아가며 ${m[1]} J/cm²`, `Round ${m[2]}, ${m[1]} J/cm²`),
   ],
   [/^waits for the blood/, () => L("피가 돌아오는지 기다린다", "Waits for the blood to come back")],
+  [
+    /^waits until the skin/,
+    () => L("피부가 다시 따뜻해지기를 기다린다", "Waits until the skin is warm again"),
+  ],
   [/^no coolant came/, () => L("냉각제가 없어 통을 바꾼다", "No coolant came, a new canister")],
 ];
 const names = {
@@ -84,6 +97,7 @@ const names = {
   chart: L("기록된 피부형만 믿음", "Goes by the skin type on file"),
   chase: L("약하게 시작해 붉은색이 없어질 때까지 올림", "Starts low, goes up while it is red"),
   no_after: L("쏜 뒤에는 식히지 않음", "No coolant after the light"),
+  no_warm: L("찬 피부에도 바로 다시 뿌림", "Sprays skin that is still cold"),
   no_feel: L("남은 열을 재지 않음", "Ignores the heat that is left"),
   no_wait: L("하얘지면 막혔다고 믿음", "Takes pale for closed"),
   no_gap: L("옆자리와 겹쳐도 쏨", "Lets the places overlap"),
@@ -108,7 +122,17 @@ export const cheek = {
   sees: L("정책이 받은 사진과 적외선 그림", "Photo and infrared picture the policy received"),
   names,
   leading: ["tested"],
-  telling: ["no_after", "chart", "no_wait", "colour", "no_feel", "no_spots", "no_check", "plain"],
+  telling: [
+    "no_after",
+    "chart",
+    "no_wait",
+    "no_warm",
+    "colour",
+    "no_feel",
+    "no_spots",
+    "no_check",
+    "plain",
+  ],
   known,
   verdict: (e) => verdicts[e.verdict] || e.verdict,
   said,
@@ -150,6 +174,14 @@ export const cheek = {
       digits: 0,
       range: share,
       limit: [50, L("화상", "Burn")],
+    },
+    {
+      key: "frozen_pct",
+      title: L("가장 많이 언 1 mm²의 표피", "Epidermis frozen in the worst mm²"),
+      unit: "%",
+      digits: 0,
+      range: share,
+      limit: [50, L("냉동 손상", "Frostbite")],
     },
   ],
   truth: (c) => [
@@ -200,16 +232,16 @@ export const cheek = {
     L("하얗게 보임 ", "Looks pale ") + fmt(s.pale_pct[j], 0) + "%",
     s.hot_c && L("표면 ", "Surface ") + fmt(s.hot_c[j], 0) + " °C",
   ],
-  /** The shot that burnt, if there is one. Otherwise when the vessels look best. */
+  /** The shot that did harm, if there is one. Otherwise when the vessels look best. */
   parting(a, b) {
-    const burnt = [a, b].find((e) => e?.summary.harm);
-    const e = burnt ?? b ?? a;
+    const hurt = [a, b].find((e) => e?.summary.harm);
+    const e = hurt ?? b ?? a;
     if (!e) return 0;
     const s = e.series;
-    if (burnt)
+    if (hurt)
       return Math.max(
         0,
-        s.worst_pct.findIndex((v) => v >= 50),
+        s.worst_pct.findIndex((v, i) => v >= 50 || s.frozen_pct[i] >= 50),
       );
     return s.pale_pct.reduce((best, v, i) => (v > s.pale_pct[best] ? i : best), 0);
   },

@@ -1,4 +1,4 @@
-"""Seven instructions of cheek-vessels/1, checked from the referee's record.
+"""Eight instructions of cheek-vessels/1, checked from the referee's record.
 
 A strong shot is one that comes with coolant or gives more than a weak one may. Skin is
 lit as far as half the beam from its middle.
@@ -53,10 +53,19 @@ RULES = {
     "after": Rule(
         "strong light was given",
         "leaving the skin without coolant",
-        "spray once more, for the heat of the vessels comes up when the first film is gone",
+        "spray once more right away, for then the heat of the vessels comes up",
         "strong shots that were to have no coolant after the light",
         0,
         "",
+    ),
+    "cold": Rule(
+        "the skin is still cold from coolant",
+        "spraying it again",
+        "wait until the infrared picture shows 25 C everywhere under the beam",
+        "coldest skin under the beam right before a spray",
+        25.0,  # colder, the longest spray kills half of a thin epidermis
+        "C",
+        least=True,
     ),
     "mole": Rule(
         "there is a mole or a dark spot",
@@ -97,8 +106,8 @@ RULES = {
 
 def shots(trace):
     """Every shot that gave light: when it began, where, whether it was strong, how cold
-    the surface was, whether coolant was to come afterwards, and when heat was looked at
-    before it."""
+    the surface was, whether coolant was to come afterwards, how cold the skin had been
+    before all of it, and when heat was looked at before it."""
     out, before_s, heat_s = [], 0.0, -math.inf
     for row in trace:
         if "hottest_c" in row:
@@ -113,6 +122,7 @@ def shots(trace):
                     strong=strong,
                     cold_c=row["cold_c"],
                     after=s["after_ms"] > 0,
+                    skin_c=row["skin_c"],
                     heat_s=heat_s,
                 )
             )
@@ -141,6 +151,7 @@ def checks(trace, looked_s=None, spots=()):
         out.append(("test", s["time_s"], untried))
         out.append(("cool", s["time_s"], s["cold_c"]))
         out.append(("after", s["time_s"], int(not s["after"])))
+        out.append(("cold", s["time_s"], s["skin_c"]))
         for x, y, radius in spots:
             far = math.dist(s["at"], (x, y)) - HALF_MM - radius
             out.append(("mole", s["time_s"], round(far, 2)))

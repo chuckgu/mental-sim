@@ -16,9 +16,8 @@ import numpy as np
 
 from drillbench.exam import records
 from drillbench.exam.records import read, record
-from drillbench.face.cheek import Case, Spot, draw, patch
-from drillbench.face.cheek_vessels import NM, TASK, Cheek, Report, Watched
-from drillbench.skin import Laser
+from drillbench.face.cheek import Case, Spot, draw
+from drillbench.face.cheek_vessels import TASK, Cheek, Report, Watched, machine
 
 from . import cheek_policy as policy
 
@@ -57,9 +56,7 @@ def profile():
 
 def meet(case, device="cuda:0"):
     """The patient as the referee has it, before anybody has done anything."""
-    seed = case.seed % (1 << 30)
-    skin = Laser(patch(case), wavelength_nm=NM, device=device, seed=seed)
-    return Cheek(case, engine=skin)
+    return Cheek(case, engine=machine(case, device))
 
 
 def episode(case, robot, skin):
@@ -91,7 +88,7 @@ def run(folder, label, case, version, names=None, device="cuda:0"):
         s = body["summary"]
         print(
             f"{label} {name:9s} {s['verdict']:11s} {s['time_s']:5.1f} s"
-            f" closed {s['closed']:.2f} burnt {s['worst']:.2f}"
+            f" closed {s['closed']:.2f} burnt {s['worst']:.2f} frozen {s['coldest']:.2f}"
             f" {s['shots']:2d} shots, took {perf_counter() - start:.0f} s",
             flush=True,
         )

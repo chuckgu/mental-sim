@@ -43,9 +43,9 @@ def series(rows, facts):
     then the row before it holds, and the start stands in front of all. At the end stands
     what the verdict was made from, for the skin was watched a little longer."""
     first = dict(time_s=0.0, hand_mm=(0.0, 0.0), note="", closed=0.0, pale=0.0)
-    first |= dict(worst=0.0, burnt_mm2=0)
+    first |= dict(worst=0.0, coldest=0.0)
     held = [first, *rows]
-    last = {k: facts[k] for k in ("worst", "burnt_mm2", "closed")}
+    last = {k: facts[k] for k in ("worst", "coldest", "closed")}
     held.append(held[-1] | last | dict(pale=facts["closed"]))
     ends = [r["time_s"] for r in held]
     ticks = [round(DT * k, 1) for k in range(round(ends[-1] / DT) + 1)]
@@ -78,6 +78,7 @@ def series(rows, facts):
         pale_pct=column(1, lambda r: 100 * r["pale"]),
         closed_pct=column(1, lambda r: 100 * r["closed"]),
         worst_pct=column(1, lambda r: 100 * r["worst"]),
+        frozen_pct=column(1, lambda r: 100 * r["coldest"]),
         note=[held[k]["note"] for k in now],
     )
 
@@ -85,7 +86,7 @@ def series(rows, facts):
 def shots(rows, facts):
     """Every trigger pull: when, where, how much, and what had come of it when the next
     one was due."""
-    out, stood, before = [], [], dict(time_s=0.0, closed=0.0, worst=0.0)
+    out, stood, before = [], [], dict(time_s=0.0, closed=0.0)
     for r in rows:
         if r.get("shot"):
             stood.append(before)
@@ -100,7 +101,8 @@ def shots(rows, facts):
             )
         before = r
     for s, a, b in zip(out, stood, [*stood[1:], facts]):
-        s |= dict(closed=round(b["closed"] - a["closed"], 4), worst=b["worst"])
+        s |= {k: b[k] for k in ("worst", "coldest")}
+        s["closed"] = round(b["closed"] - a["closed"], 4)
     return out
 
 

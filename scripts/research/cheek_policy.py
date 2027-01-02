@@ -8,9 +8,9 @@ from a weak shot on the very place that a strong one is meant for.
 A shot gives a share of the dose that burns. Its vessels look pale at once, for their
 blood has clotted. Whether they are closed shows after ten seconds: in an open vessel
 the clot is washed away, and it is red again. There another shot goes. An infrared
-picture tells how much the skin still stands, for its warmest place burns first. Coolant
-comes before the light and once more after it: when the first film is gone, the heat of
-the vessels comes up.
+picture tells how much the skin still stands, for its warmest place burns first, and it
+tells where the skin is still too cold for more coolant. That comes before the light and
+once more right after it, for then the heat of the vessels comes up.
 """
 
 from dataclasses import dataclass
@@ -20,6 +20,7 @@ import numpy as np
 from scipy import ndimage
 
 from drillbench.face.cheek_vessels import (
+    DT,
     EYE_MM,
     PIXEL_MM,
     PLAN,
@@ -28,10 +29,13 @@ from drillbench.face.cheek_vessels import (
     Shot,
 )
 
-PULSE_MS = 20.0
-SPRAY_MS = 100.0
+PULSE_MS = 40.0
+SPRAY_MS = 80.0  # before the light,
+AFTER_MS = 50.0  # and right after it
 DELAY_MS = 20.0
 COLD_C = -10.0  # no light unless the surface is colder than this
+CHILL_C = 6.0  # no coolant on skin that is colder than at first by more than this
+PAUSE_S = 0.5  # between two looks whether it is warm
 TEST_J_CM2 = 2.5  # of a weak shot, without coolant
 WARM_MS = 30, 80  # after it, between which its warmth is read
 KNOWN_MM = 1.0  # so far around it the skin is known
@@ -227,12 +231,15 @@ class Robot:
         spots=True,
         check=True,
         after=True,
+        warm=True,
     ):
         self.rates, self.dose = rates, dose
         self.share, self.quick = share or rates.share, quick or rates.quick
         self.feel, self.wait, self.apart = feel, wait, apart
         self.spots, self.cold_c = spots, COLD_C if check else None
-        self.after_ms = SPRAY_MS if after else 0.0
+        self.after_ms = AFTER_MS if after else 0.0
+        # Who does not look at the heat does not see the cold either.
+        self.warm = warm and feel
         self.course = None
 
     def act(self, o):
@@ -266,8 +273,7 @@ class Robot:
                         tried.append(((x, y), *near))
                     burns = near[0]
                 for _ in range(self.quick):
-                    while not o.ready:
-                        o = yield Command()
+                    o = yield from self._warm(o, before.far(x, y) < EDGE_MM, rest_c)
                     stands = self._stands(o, burns, rest_c, shots)
                     dose = more * self.share * burning(before, stands, x, y)
                     dose = round(min(dose, PLAN.most_j_cm2), 2)
@@ -290,14 +296,25 @@ class Robot:
                 more *= CHASE
         yield Report("done" if left <= LEFT else "handoff")
 
+    def _warm(self, o, lit, rest_c):
+        """Wait until the laser is ready, and until no skin in the beam is too cold for
+        coolant."""
+        while not o.ready:
+            o = yield Command()
+        while self.warm and each(o.heat)[lit].min() < rest_c - CHILL_C:
+            for _ in range(round(PAUSE_S / DT)):
+                o = yield Command(note="waits until the skin is warm again")
+        return o
+
     def _stands(self, o, limit, rest_c, shots):
         """The dose that burns now. It is lower where the skin is warm, and a little
-        where it was lit before."""
+        where it was lit before. Where the coolant has left it cold it may still be warm
+        below, and so it is not taken to stand more."""
         if not self.feel:
             return limit
         r = self.rates
-        left = 1 - (each(o.heat) - rest_c) / r.heat_c - r.wear * shots
-        return limit * np.maximum(left, 0.01)
+        warm = np.maximum(each(o.heat) - rest_c, 0.0)
+        return limit * np.maximum(1 - warm / r.heat_c - r.wear * shots, 0.01)
 
     def _limit(self, o, sight):
         """The dose that burns, at every pixel, as far as it is known before the first
@@ -356,4 +373,5 @@ POLICIES = dict(
     no_spots=lambda: Robot(spots=False),
     no_check=lambda: Robot(check=False),
     no_after=lambda: Robot(after=False),
+    no_warm=lambda: Robot(warm=False),
 )

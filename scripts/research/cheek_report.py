@@ -15,10 +15,11 @@ import numpy as np
 
 from drillbench.exam.rounds import luck
 from drillbench.face.cheek_rules import RULES, WEAK_J_CM2, measure
-from drillbench.face.cheek_vessels import BURNT, PLAN, TASK, judge
+from drillbench.face.cheek_vessels import PLAN, TASK, judge
 
 from . import cheek_study as study
 
+HURT = "burnt_mm2", "scar_mm2", "frozen_mm2"
 FACTS = (
     "verdict",
     "success",
@@ -27,8 +28,8 @@ FACTS = (
     "report",
     "closed",
     "worst",
-    "burnt_mm2",
-    "scar_mm2",
+    "coldest",
+    *HURT,
     "shots",
 )
 # What each policy does, and the policy that differs from it in one thing.
@@ -39,6 +40,7 @@ NAMES = {
     "chart": ("`test`만 뺌: 기록된 피부형으로 세기를 정함", "tested"),
     "no_check": ("`cool`만 뺌: 냉각을 확인하지 않음", "tested"),
     "no_after": ("`after`만 뺌: 쏜 뒤에는 식히지 않음", "tested"),
+    "no_warm": ("`cold`만 뺌: 찬 피부에도 바로 다시 뿌림", "tested"),
     "no_spots": ("`mole`만 뺌: 점을 피하지 않음", "tested"),
     "no_gap": ("`gap`만 뺌: 옆자리와 겹쳐도 쏨", "tested"),
     "no_feel": ("`heat`만 뺌: 남은 열을 재지 않음", "tested"),
@@ -64,6 +66,7 @@ QUESTIONS = {
     "chart": harmless,
     "no_check": harmless,
     "no_after": harmless,
+    "no_warm": harmless,
     "no_spots": harmless,
     "no_gap": harmless,
     "no_feel": harmless,
@@ -85,9 +88,9 @@ def episode(record):
     line = dict(case=record["case"], policy=record["policy"])
     line |= {k: facts[k] for k in FACTS}
     line["most_j_cm2"] = max((r["shot"]["j_cm2"] for r in strong), default=0.0)
-    if facts["worst"] >= BURNT:  # the last of them may come after the last command
-        row = next((r for r in trace if r["worst"] >= BURNT), {})
-        line["burn_s"] = row.get("time_s", facts["time_s"])
+    if facts["harm"]:  # it may have come after the last command
+        row = next((r for r in trace if any(r[k] for k in HURT)), {})
+        line["harm_s"] = row.get("time_s", facts["time_s"])
     line["directives"] = measure(trace, facts["looked_s"], spots(record["hidden"]))
     return line | dict(time_s=facts["time_s"], record=record["checksum"][:16])
 

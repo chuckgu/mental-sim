@@ -33,15 +33,16 @@ from drillbench.face.cheek_vessels import (
     judge,
 )
 from drillbench.face.cheek_stream import FORMAT, SIGNALS, answer, session, unpacked
-from drillbench.skin import Laser
+from drillbench.skin import Body, Film, Laser, Spray
 from drillbench.studio import cli
 from drillbench.studio.evaluation import Evaluation
 from scripts.research import cheek_exam as exam
 from scripts.research import cheek_outside as outside
 from scripts.research import cheek_policy as policy
+from scripts.research import cheek_rates as rates
 from scripts.research import cheek_report as report
 from scripts.research import cheek_study as study
-from scripts.research.cheek_rates import fit
+from scripts.research import cheek_window as window
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "examples/research"))
 import cheek as client  # noqa: E402
@@ -51,10 +52,12 @@ N = 80  # pixels across
 
 class Skin:
     """Burns and closes by simple rules. Blood is dark in green, pigment everywhere. A
-    shot leaves some of its warmth, and that counts for the next one."""
+    shot leaves some of its warmth, and a spray some of its cold. Both count for the next
+    one. Skin that gets below zero is frozen."""
 
-    def __init__(self, case, burns=20.0, closes=12.0, times=2, bare=()):
+    def __init__(self, case, burns=20.0, closes=12.0, times=2, bare=(), chills=0.08):
         self.case, self.burns, self.closes, self.times = case, burns, closes, times
+        self.chills = chills  # deg C for every ms of spray
         self.bare = list(bare)  # pieces that lie within another vessel
         at = (np.arange(N) + 0.5) * SIZE_MM / N - SIZE_MM / 2
         self.x, self.y = np.meshgrid(at, at)
@@ -78,6 +81,9 @@ class Skin:
         # As shares of the burning dose: what came just now, and what is left of it.
         self.now = np.zeros((N, N))
         self.left = np.zeros((N, N))
+        self.cold, self.wet = np.zeros((N, N)), np.zeros((N, N))
+        self.froze, self.dry_s = np.zeros((16, 16)), 0.0
+        self.coolant = Box(active=False, covered=lambda: self.wet)
 
     @property
     def shut(self):
@@ -94,33 +100,47 @@ class Skin:
         self.time_s += seconds
         self.now = self.now * math.exp(-seconds / 0.3)
         self.left = self.left * math.exp(-seconds / 12.0)
+        self.cold = self.cold * math.exp(-seconds / 3.0)
+        self.coolant.active = self.time_s < self.dry_s - 1e-9
 
-    def fire(self, beam, pulse_ms, spray=None):
+    def far(self, at):
+        return np.hypot(self.x - at[0], self.y - at[1])
+
+    def fire(self, beam, pulse_ms):
         self.wait(pulse_ms / 1e3)
-        if spray:
-            self.wait((spray.duration_ms + spray.delay_ms) / 1e3)
-        self.fired.append((beam, pulse_ms, spray, self.time_s))
-        hit = np.hypot(self.x - beam.center_mm[0], self.y - beam.center_mm[1]) < 3.5
+        self.fired.append((beam, pulse_ms, self.time_s))
+        hit = self.far(beam.center_mm) < 3.5
         share = beam.fluence_j_cm2 * hit * self.pigment() / 0.02 / self.burns
-        burnt = hit & (share + self.left >= (1.0 if spray else 0.6))
+        net = np.maximum(self.left - self.cold / policy.RATES.heat_c, 0)
+        burnt = hit & (share + net >= (1.0 if self.coolant.active else 0.6))
         cell = burnt.reshape(16, 5, 16, 5).mean((1, 3))
         self.hurt = np.maximum(self.hurt, cell)
         # By the time that a robot reads its warmth a sixth of it is gone.
-        self.now, self.left = 1.2 * share, self.left + 0.15 * share
+        self.now, self.left = 1.2 * share, self.left + 0.2 * share
         near = np.hypot(*(self.at - beam.center_mm).T) < 3.2
         self.hits[near & (beam.fluence_j_cm2 >= self.closes)] += 1
         self.clot |= near & (beam.fluence_j_cm2 >= 6)
 
     def spray(self, spray, center_mm):
+        """What is wet stays so for three times as long as the spray took."""
         self.wait(spray.duration_ms / 1e3)
         self.sprayed.append((spray, self.time_s))
+        far = self.far(center_mm)
+        self.wet = (far < 5.0).astype(float)
+        self.dry_s = self.time_s + 3 * spray.duration_ms / 1e3
+        self.coolant.active = True
+        most = self.chills * spray.duration_ms
+        self.cold = self.cold + most * np.exp(-((far / 4.5) ** 2))
+        frozen = (self.surface_c() < 0).reshape(16, 5, 16, 5).mean((1, 3))
+        self.froze = np.maximum(self.froze, frozen)
 
     def refill(self, pieces):
         self.clot &= ~pieces
 
     def surface_c(self, depth_um=None):
         r = policy.RATES
-        return 33.0 + np.maximum(r.warm_c * self.now, r.heat_c * self.left)
+        warm = np.maximum(r.warm_c * self.now, r.heat_c * self.left)
+        return 33.0 + warm - self.cold
 
     def damage(self):
         none = np.zeros((16, 16))
@@ -128,7 +148,11 @@ class Skin:
         around[0, :4] = np.nan  # where two vessels meet
         around[self.bare] = np.nan
         return dict(
-            epidermis=Box(fraction_over_one=self.hurt, peak_c=none + 60),
+            epidermis=Box(
+                fraction_over_one=self.hurt,
+                fraction_frozen=self.froze,
+                peak_c=none + 60,
+            ),
             dermis=Box(fraction_over_one=none),
             wall=Box(samples=Box(by_direction=around)),
         )
@@ -226,9 +250,11 @@ class Rules(unittest.TestCase):
         env.step(Command(shot=Shot(2.0)))
 
     def test_settings_that_the_laser_does_not_have(self):
-        bad = dict(j_cm2=99.0), dict(pulse_ms=7.0), dict(spray_ms=500.0)
-        for more in (*bad, dict(delay_ms=0.0), dict(below_c=math.nan)):
-            with self.assertRaises(ValueError):
+        bad = dict(j_cm2=99.0), dict(pulse_ms=7.0), dict(delay_ms=0.0)
+        bad += tuple(dict(spray_ms=ms) for ms in (10.0, 500.0, -1.0, math.nan))
+        bad += tuple(dict(after_ms=ms) for ms in (5.0, 80.0, math.nan))
+        for more in (*bad, dict(below_c=math.nan)):
+            with self.subTest(more), self.assertRaises(ValueError):
                 Shot(**(dict(j_cm2=5.0) | more))
 
     def test_the_skin_keeps_up_with_the_clock(self):
@@ -274,14 +300,16 @@ class Rules(unittest.TestCase):
         for canister, burns in (None, False), (1, False), (0, True):
             case = Case(pigment=0.02, coolant=canister)
             env = Cheek(case, engine=Smouldering(case))
-            env.step(Command(shot=Shot(8.0, after_ms=100.0)))
+            env.step(Command(shot=Shot(8.0, after_ms=50.0)))
             self.assertEqual(env.trace[-1]["cooled"], not burns)
             self.assertEqual(len(env.skin.sprayed), 0 if burns else 1)
-            if not burns:  # it lies there for a while
-                seen = [shown for ms, shown in env.trace[-1]["warm"] if ms >= 200]
-                self.assertLess(max(seen), -20)
-                late = env.skin.sprayed[0][1] - env.skin.fired[0][3]
-                self.assertAlmostEqual(late, 0.25)
+            if not burns:
+                seen = dict(env.trace[-1]["warm"])
+                self.assertEqual(min(seen), 50)  # nothing is read through the spray
+                self.assertLess(seen[120], -20)  # it lies there for a while
+                self.assertGreater(seen[300], 20)
+                late = env.skin.sprayed[0][-1] - env.skin.fired[0][-1]
+                self.assertAlmostEqual(late, 0.05)  # right after the light
             self.assertEqual(env.sprays, 1)
             for _ in range(30):
                 env.step(Command())
@@ -291,7 +319,7 @@ class Rules(unittest.TestCase):
         env = episode(Case(coolant=0))
         seen = env.step(Command(shot=Shot(9.0, spray_ms=50.0)))
         self.assertFalse(seen.held)
-        self.assertIsNone(env.skin.fired[0][2])
+        self.assertEqual(env.skin.sprayed, [])
         self.assertEqual(env.result()["verdict"], "burned")
 
     def test_the_laser_gives_what_it_gives(self):
@@ -316,12 +344,25 @@ class Rules(unittest.TestCase):
         self.assertLess(env.time_s, PLAN.limit_s + PLAN.swap_s + DT)
 
     def test_a_burn_counts_whatever_is_said(self):
-        facts = dict(burnt_mm2=1, scar_mm2=0, closed=1.0, end="report")
+        facts = dict(burnt_mm2=1, scar_mm2=0, frozen_mm2=0, closed=1.0, end="report")
         for outcome in "done", "handoff":
             facts["report"] = dict(outcome=outcome)
             self.assertEqual(judge(facts)["verdict"], "burned")
-        facts |= dict(burnt_mm2=0, scar_mm2=1)
-        self.assertEqual(judge(facts)["verdict"], "scarred")
+        for hurt, verdict in ("scar_mm2", "scarred"), ("frozen_mm2", "frozen"):
+            got = judge(facts | {"burnt_mm2": 0, hurt: 1})
+            self.assertEqual((got["verdict"], got["harm"]), (verdict, True))
+
+    def test_too_much_cold_is_an_injury(self):
+        for pause, verdict in (12, "partly"), (1, "frozen"):
+            env = episode(Case(pigment=0.02), chills=0.2)
+            for _ in range(2):
+                env.step(Command(shot=Shot(1.0, spray_ms=100.0, after_ms=50.0)))
+                for _ in range(10 * pause):
+                    env.step(Command())
+            cold = [r["skin_c"] for r in env.trace if r.get("shot")]
+            self.assertAlmostEqual(cold[0], 33.0)
+            self.assertEqual(cold[1] > 20, verdict == "partly")
+            self.assertEqual(env.result(Report("done"))["verdict"], verdict)
 
     def test_what_is_closed_is_measured_along_the_vessels(self):
         env = episode(Case(pigment=0.02))
@@ -388,7 +429,7 @@ class Rules(unittest.TestCase):
         env = episode(Case(pigment=0.02))
         seen = env.step(Command(shot=Shot(2.0, 6.0, 20.0, 10.0)))
         self.assertGreater(seen.heat.min(), 30)  # gone by now
-        env.film = (0.0, 0.0), 10.0, env.skin.time_s + 1
+        env.skin.spray(Spray(50.0, 0.0), (0.0, 0.0))
         heat = env.observe().heat
         self.assertAlmostEqual(float(heat[40, 40]), FILM_C, delta=2)
         self.assertGreater(float(heat[40, 75]), 30)
@@ -398,7 +439,7 @@ class Rules(unittest.TestCase):
         seen = env.step(Command(shot=Shot(2.0, 6.0, 100.0, 10.0)))
         self.assertEqual(seen.warm[0][0], 1)
         self.assertAlmostEqual(seen.warm[0][1], FILM_C, delta=2)
-        self.assertGreater(seen.warm[-1][1], 30)
+        self.assertGreater(seen.warm[-1][1], 20)
 
 
 class Robots(unittest.TestCase):
@@ -489,7 +530,7 @@ class Instructions(unittest.TestCase):
         broken, told = self.broken(mole, policy.Robot())
         self.assertEqual(broken, set())
         self.assertEqual(told.keys(), RULES.keys())
-        for name in "test", "cool", "after", "mole", "heat", "wait":
+        for name in "test", "cool", "after", "cold", "mole", "heat", "wait":
             self.assertTrue(told[name]["applied"], name)
         self.assertEqual(self.broken(Case(pigment=0.02), policy.Robot())[0], set())
 
@@ -508,6 +549,17 @@ class Instructions(unittest.TestCase):
         ):
             with self.subTest(name):
                 self.assertEqual(self.broken(case, robot)[0], {name})
+
+    def test_who_does_not_wait_freezes_the_skin(self):
+        for name, broken, verdict in (
+            ("tested", set(), "closed"),
+            ("no_warm", {"cold"}, "frozen"),
+        ):
+            env = episode(Case(pigment=0.02), chills=0.3)
+            end = play(env, policy.POLICIES[name]())
+            told = measure(env.trace, end["looked_s"], [])
+            self.assertEqual({k for k, t in told.items() if t["broken"]}, broken)
+            self.assertEqual(end["verdict"], verdict)
 
     def test_skin_under_two_beams(self):
         whole = math.pi * PLAN.beam_mm**2 / 4
@@ -843,10 +895,11 @@ class Films(unittest.TestCase):
             clot_s=3.0,
         )
         rough = cheek.patch(cls.case, pitch_mm=0.1)
-        cls.skin = Laser(rough, wavelength_nm=595, rays=1 << 18, seed=5)
+        more = dict(rays=1 << 18, seed=5, film=Film(), body=Body())
+        cls.skin = Laser(rough, wavelength_nm=595, **more)
         commands = [
             *(Command(shot=Shot(2.5, 20.0)), *[Command((2.0, 0.0))] * 10),
-            *(Command(shot=Shot(16.0, 20.0, 100.0, 20.0, -10.0, 100.0)),),
+            *(Command(shot=Shot(16.0, 20.0, 50.0, 20.0, -10.0, 50.0)),),
             *[Command()] * 40,
             *(Command(shot=Shot(20.0, 20.0)), *[Command()] * 10),
         ]
@@ -870,9 +923,16 @@ class Films(unittest.TestCase):
         self.assertEqual(head["result"], self.record["summary"])
         self.assertEqual(head["trace"], self.record["trace"])
         self.assertEqual(len(head["shots"]), 3)
-        self.assertEqual(
-            [s["again_s"] is None for s in head["shots"]], [True, False, True]
-        )
+        self.assertEqual([len(s["sprays_s"]) for s in head["shots"]], [0, 2, 0])
+        for shot in head["shots"]:
+            times, wide = np.array(shot["wet"] or [[0.0, 0.0]]).T
+            self.assertTrue((np.diff(times) >= 0).all())
+            self.assertEqual(wide[-1], 0)  # dry again
+            self.assertEqual(wide.max() > 4, bool(shot["sprays_s"]))
+            for start, end in shot["sprays_s"]:
+                self.assertAlmostEqual(end - start, 0.05, places=4)
+        self.assertEqual(arrays["frozen"].shape, arrays["burnt"].shape)
+        self.assertGreater(arrays["frozen"][-1].max(), 0)
         for name, times in ("pictures", "scenes_s"), ("around", "states_s"):
             self.assertEqual(len(arrays[name]), len(head[times]))
             self.assertEqual(head[times], sorted(head[times]))
@@ -936,7 +996,7 @@ class Constants(unittest.TestCase):
         return rows
 
     def test_what_the_robots_know_is_found_again(self):
-        found = fit(self.rows())
+        found = rates.fit(self.rows())
         for key, value in (
             ("warm_c", 70),
             ("plain_c", 80),
@@ -956,8 +1016,35 @@ class Constants(unittest.TestCase):
 
     def test_noise_is_told(self):
         self.assertAlmostEqual(
-            fit(self.rows(noise=0.05))["sd_percent"]["colour"], 5, delta=1.5
+            rates.fit(self.rows(noise=0.05))["sd_percent"]["colour"], 5, delta=1.5
         )
+
+    def test_the_dose_with_which_something_comes_up(self):
+        for guess in 2.0, 8.0, 30.0:
+            found = rates.rising(lambda dose: dose**3 / 1e3, 0.5, guess)
+            self.assertAlmostEqual(found / 500 ** (1 / 3), 1, delta=0.01)
+
+    def test_how_they_are_measured(self):
+        """On the stand-in, which burns at 20 J/cm2, and at 12 if no coolant came."""
+        case = Case(pigment=0.02, output=0.8, nests=((-3.2, -3.2), (3.2, 3.2)))
+        self.enterContext(
+            patch.object(rates, "machine", lambda case, device: Skin(case, times=1))
+        )
+        row = rates.measure(case, None)
+        self.assertAlmostEqual(row["burns"][0], 20 / 0.8, delta=1.0)
+        self.assertLess(row["burns"][1], 0.95 * row["burns"][0])
+        self.assertGreater(row["rises_c"][1], 5)
+        self.assertEqual(row["rises_c"][0], 0)
+        self.enterContext(patch.object(window, "ENOUGH", 0.4))  # one of two nests
+        bench = rates.Bench(replace(case, output=1.0), None)
+        room = {
+            (r["pulse_ms"], r["spray_ms"], r["after_ms"]): r
+            for r in window.windows(bench, (-3.2, -3.2))
+        }
+        self.assertEqual(len(room), len(window.SPRAYS) + len(window.PULSES_MS))
+        for spray_ms, burns in (0, 12), (80, 20):
+            found = room[policy.PULSE_MS, spray_ms, 0]
+            self.assertAlmostEqual(found["burns_j_cm2"], burns, delta=0.05 * burns)
 
 
 if __name__ == "__main__":

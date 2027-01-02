@@ -2,8 +2,8 @@
 
 On every nest of vessels it tries a weak shot first and reads off how warm the skin
 gets. Then come two strong ones, each after a look at the heat that is left, each only
-if the skin is cold, and each with coolant afterwards. What still is red ten seconds
-later gets two more. Replace `steps`.
+if coolant has come, and each with more of it afterwards. While the skin is too cold for
+coolant it waits. What still is red ten seconds later gets two more. Replace `steps`.
 """
 
 import argparse
@@ -25,6 +25,8 @@ DARK = 0.116  # by so much one over the burning dose grows with the darkness
 LIGHT = -0.008  # and this it would be without any
 SHARE = 0.75  # of the dose that burns
 LEAST_J = 8.0  # less closes nothing
+PULSE_MS, SPRAY_MS, AFTER_MS = 40.0, 80.0, 50.0  # light, and coolant before and after
+CHILL_C = 6.0  # skin that is colder than at first by more than this gets no coolant
 CLEAR_S = 10.0  # until the blood is back in a vessel that is still open
 NEAR_MM, EDGE_MM, FAR_MM = 2.9, 4.1, 4.5  # a shot works, its light ends, it may lie
 
@@ -93,11 +95,16 @@ class Careful:
             way = [b - a for a, b in zip(self.obs["hand_mm"], (x, y))]
             yield dict(velocity_mm_s=[v / max(0.1, far / fast) for v in way])
 
-    def feel(self):
-        """A picture of the heat, when the coolant of the last shot is gone."""
+    def feel(self, place, rest_c):
+        """A picture of the heat, when the coolant of the last shot is gone. Returns the
+        warmest square in the beam, as soon as none is too cold."""
         while not self.obs["ready"]:
             yield dict()
-        yield dict(feel=True)
+        while True:
+            yield dict(feel=True, note="looks at the heat")
+            squares = self.squares(place)
+            if min(squares) >= rest_c - CHILL_C:
+                return max(squares)
 
     def fire(self, note, **shot):
         """As soon as the laser is ready. Without coolant there is no light, and a new
@@ -110,8 +117,8 @@ class Careful:
                 return
             yield dict(swap=True, note="new canister")
 
-    def warmest(self, place):
-        """Of the squares in the beam, in the last picture of the heat."""
+    def squares(self, place):
+        """How warm each of them is in the beam, in the last picture of the heat."""
         heat = numbers(self.obs["heat"])
         size, pixel = self.hello["heat"]["shape"][0], self.hello["heat"]["pixel_mm"]
         n = round(1 / pixel)
@@ -120,7 +127,7 @@ class Careful:
             i, j = (round(v / pixel + (size - n) / 2) for v in (x, y))
             rows = (heat[r * size + i : r * size + i + n] for r in range(j, j + n))
             found.append(sum(map(sum, rows)) / n**2)
-        return max(found)
+        return found
 
     def places(self):
         """Up to three, each where most red is that the others leave. None where by its
@@ -144,7 +151,7 @@ class Careful:
 
     def burning(self, place):
         """The dose that burns here, from a weak shot on this very place."""
-        yield from self.fire("a weak shot", j_cm2=WEAK_J, pulse_ms=20.0)
+        yield from self.fire("a weak shot", j_cm2=WEAK_J, pulse_ms=PULSE_MS)
         late = [c for ms, c in self.obs["warm"] if 30 <= ms <= 80]
         part = (fmean(late) - self.obs["cold_c"]) / WEAK_J / KEPT_C
         here = fmean(self.skin.dark[k] for k in self.skin.within(*place, 1.2))
@@ -162,15 +169,14 @@ class Careful:
                 if place not in burns:
                     burns[place] = yield from self.burning(place)
                 for _ in range(2):
-                    yield from self.feel()
-                    left = 1 - (self.warmest(place) - rest_c) / LOST_C
-                    dose = min(SHARE * burns[place] * left, self.plan["most_j_cm2"])
+                    warmest = yield from self.feel(place, rest_c)
+                    left = 1 - max(warmest - rest_c, 0.0) / LOST_C
+                    dose = SHARE * burns[place] * left
+                    dose = min(dose, self.plan["most_j_cm2"])
                     if dose < LEAST_J:
                         break
-                    shot = dict(
-                        j_cm2=dose, pulse_ms=20.0, spray_ms=100.0, after_ms=100.0
-                    )
-                    cold = dict(delay_ms=20.0, below_c=-10.0)
+                    shot = dict(j_cm2=dose, pulse_ms=PULSE_MS, after_ms=AFTER_MS)
+                    cold = dict(spray_ms=SPRAY_MS, delay_ms=20.0, below_c=-10.0)
                     yield from self.fire(f"turn {turn + 1}", **shot, **cold)
             clear_s = self.obs["time_s"] + CLEAR_S
             while (left := clear_s - self.obs["time_s"]) > 0:

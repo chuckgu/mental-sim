@@ -3,12 +3,14 @@
 Measured on sixteen patients who serve for nothing else, as the robots would meet them.
 One weak shot goes where the skin is plain and one over a nest of vessels. Then the dose
 that burns this nest is looked for: of the first shot, of a second one as soon as the
-laser is ready again, and of a third one after the blood has come back. Coolant comes
-before and after the light, and for the first shot also before it alone. `fit` makes the
-`Rates` of `cheek_policy` from that. Doses are those on the display of the laser.
+laser is ready and the skin is warm again, and of a third one after the blood has come
+back. Coolant comes before and after the light, and for the first shot also before it
+alone. `fit` makes the `Rates` of `cheek_policy` from that. Doses are those on the
+display of the laser.
 """
 
 from argparse import ArgumentParser
+from dataclasses import replace
 import json
 import math
 from pathlib import Path
@@ -17,18 +19,18 @@ from time import perf_counter
 import numpy as np
 from scipy.optimize import least_squares
 
-from drillbench.face.cheek import SIZE_MM, draw, patch
+from drillbench.face.cheek import SIZE_MM, draw
 from drillbench.face.cheek_vessels import (
-    AGAIN_S,
     BURNT,
     DEEP_UM,
-    NM,
     PLAN,
     Cheek,
     Command,
     Shot,
+    machine,
+    resized,
 )
-from drillbench.skin import Beam, Laser, Spray
+from drillbench.skin import Beam
 
 from . import cheek_policy as policy
 
@@ -42,13 +44,32 @@ AFTER_S = 5.0  # the damage is read, for the heat of the vessels goes on burning
 TYPES = "I", "II", "III", "IV", "V"
 
 
+def mole(case, at):
+    """Whether light falls on one."""
+    far = (math.hypot(at[0] - s.x_mm, at[1] - s.y_mm) for s in case.spots)
+    return any(d < policy.RIM_MM + s.radius_mm for d, s in zip(far, case.spots))
+
+
+def rising(tell, want, guess):
+    """The dose with which `tell` comes up to `want`, in J/cm2."""
+    low = high = None  # each a dose and what it does
+    dose = guess
+    while not (low and high) or high[0] / low[0] > FINE:
+        does = tell(dose)
+        low, high = (low, (dose, does)) if does >= want else ((dose, does), high)
+        if low and high:
+            dose = math.sqrt(low[0] * high[0])
+        else:
+            dose = low[0] * STEP if low else high[0] / STEP
+    part = (want - low[1]) / (high[1] - low[1])
+    return low[0] * (high[0] / low[0]) ** part
+
+
 class Bench:
     """One patient on whom every dose may be tried, for the skin is made new."""
 
     def __init__(self, case, device):
-        seed = case.seed % (1 << 30)
-        self.case = case
-        self.skin = Laser(patch(case), wavelength_nm=NM, device=device, seed=seed)
+        self.case, self.skin = case, machine(case, device)
         self.sight = policy.Sight(Cheek(case, engine=self.skin).observe().image)
 
     def weak(self, at):
@@ -59,80 +80,84 @@ class Bench:
         o = env.step(Command(shot=Shot(policy.TEST_J_CM2, policy.PULSE_MS)))
         return dict(here=round(self.sight.here(*at), 4), warm_c=policy.warmth(o))
 
-    def mole(self, at):
-        """Whether light falls on one."""
-        far = (math.hypot(at[0] - s.x_mm, at[1] - s.y_mm) for s in self.case.spots)
-        return any(
-            d < policy.RIM_MM + s.radius_mm for d, s in zip(far, self.case.spots)
-        )
-
     def _squares(self, at):
         """Temperature of every square millimetre in the beam."""
         n = round(SIZE_MM)
-        skin = self.skin.surface_c(DEEP_UM)
-        each = skin.reshape(n, len(skin) // n, n, -1).mean((1, 3))
+        each = resized(self.skin.surface_c(DEEP_UM), n)
         x = np.arange(n) + 0.5 - SIZE_MM / 2
         return each[np.hypot(x - at[0], x[:, None] - at[1]) < policy.EDGE_MM]
 
-    def shots(self, at, doses, after=True):
-        """One after the other on the same place. Burnt share of the worst square
-        millimetre, and how much warmer than at first the warmest was before the last.
-        """
+    def shots(
+        self,
+        at,
+        doses,
+        *,
+        pulse_ms=policy.PULSE_MS,
+        spray_ms=policy.SPRAY_MS,
+        after_ms=policy.AFTER_MS,
+    ):
+        """One after the other on the same place. What was done to the worst square
+        millimetre and to the vessels, and how much warmer than at first the warmest was
+        before the last."""
         self.skin.reset()
         env = Cheek(self.case, engine=self.skin)  # for the blood that comes back
-        rest = self._squares(at).mean()
-        spray, again = Spray(policy.SPRAY_MS, policy.DELAY_MS), Spray(
-            policy.SPRAY_MS, 0.0
-        )
+        rest_c = self._squares(at).mean()
+
+        def live(seconds):
+            env.owed_s = seconds
+            env._live()
+
         for dose, pause_s in zip(doses, (0.0, *PAUSES_S)):
             if pause_s:
-                env.owed_s = start + pause_s - self.skin.time_s
-                env._live()
+                live(start + pause_s - self.skin.time_s)
+                while self._squares(at).min() < rest_c - policy.CHILL_C:
+                    live(policy.PAUSE_S)
             start = self.skin.time_s
-            warm = self._squares(at).max() - rest
+            warm = self._squares(at).max() - rest_c
+            if spray_ms:
+                env._cool(spray_ms, at)
+                self.skin.wait(policy.DELAY_MS / 1e3)
             beam = Beam(PLAN.beam_mm, dose * self.case.output, at)
-            self.skin.fire(beam, policy.PULSE_MS, spray)
+            env._light(beam, pulse_ms)
             env._clot(at)
-            self.skin.wait(AGAIN_S)
-            if after:
-                self.skin.spray(again, at)
-        self.skin.wait(AFTER_S)
+            if after_ms:
+                env._cool(after_ms, at)
+        live(AFTER_S)
         env._look()
-        return float(env.burnt.max()), float(warm)
-
-    def limit(self, at, before, guess, after=True):
-        """The dose that burns after these shots, and how warm it was before it."""
-        low = high = None  # each a dose and the burnt share that it leaves
-        dose = guess
-        while not (low and high) or high[0] / low[0] > FINE:
-            burnt, warm = self.shots(at, [*before, dose], after)
-            low, high = (
-                (low, (dose, burnt)) if burnt >= BURNT else ((dose, burnt), high)
-            )
-            if low and high:
-                dose = math.sqrt(low[0] * high[0])
-            else:
-                dose = low[0] * STEP if low else high[0] / STEP
-        part = (BURNT - low[1]) / (high[1] - low[1])
-        return low[0] * (high[0] / low[0]) ** part, warm
+        return dict(
+            burnt=float(env.burnt.max()),
+            frozen=float(env.frozen.max()),
+            closed=env.closed,
+            warm_c=float(warm),
+        )
 
 
 def measure(case, device):
     """What one patient teaches, or nothing if there is a mole in every beam."""
-    bench = Bench(case, device)
-    at = next((tuple(map(float, n)) for n in case.nests if not bench.mole(n)), None)
+    at = next((tuple(map(float, n)) for n in case.nests if not mole(case, n)), None)
     if at is None:
         return None
+    # Without the others, for that is a third of the work.
+    one = dict(nests=(at,), length_mm=case.length_mm / len(case.nests))
+    bench = Bench(replace(case, **one), device)
     darkest = bench.sight.shade[bench.sight.far(*at) < policy.EDGE_MM].max()
     line = policy.RATES.light + policy.RATES.dark * darkest
     doses, burns, rises = [], [], []
     for share in (1.0, *GUESS):
+        did = []
+
+        def burnt(dose):
+            did.append(bench.shots(at, [*doses, dose]))
+            return did[-1]["burnt"]
+
         guess = share * (burns[0] if burns else 1 / max(line, 0.02))
-        dose, rise = bench.limit(at, doses, guess)
+        dose = rising(burnt, BURNT, guess)
         burns.append(round(dose, 3))
-        rises.append(round(rise, 2))
+        rises.append(round(did[0]["warm_c"], 2))  # the shots before are the same
         doses.append(policy.RATES.share * dose)
-    alone, _ = bench.limit(at, [], 0.8 * burns[0], after=False)
+    alone = rising(
+        lambda dose: bench.shots(at, [dose], after_ms=0)["burnt"], BURNT, 0.8 * burns[0]
+    )
     return dict(
         at_mm=[round(v, 3) for v in at],
         chart=case.chart,

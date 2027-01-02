@@ -5,10 +5,11 @@ policy took has to come out the same, and so has the end. What the film keeps be
 
 scenes   how the skin looks at the start, after every shot, whenever new blood has come
          to a vessel, and at the end;
-states   what is burnt, what is closed and what looks so, whenever the referee has read
-         it, for a burn can come seconds after the light;
+states   what is burnt or frozen, what is closed and what looks so, whenever the referee
+         has read it, for a burn can come seconds after the light;
 shots    for each shot an upright cut through the middle of its beam, from the moment of
-         the light until the next shot, and the heat in the walls of all vessels;
+         the light until the next shot, the heat in the walls of all vessels, and how far
+         coolant covers the skin;
 sights, heats   what the policy saw.
 """
 
@@ -20,7 +21,7 @@ import zlib
 import numpy as np
 
 from .cheek import REACH_MM, SIZE_MM, skin
-from .cheek_vessels import BURNT, COLOURS, PLAN, ROUND
+from .cheek_vessels import BURNT, COLOURS, FROZEN, PLAN, ROUND
 from .cheek_vessels import Cheek, Command, Report, Shot, fingerprint
 
 FORMAT = "mental-sim.cheek-film/1"
@@ -55,6 +56,7 @@ class Filmed(Cheek):
 
     def __init__(self, case, **more):
         self.scenes, self.states, self.shots = [], [], []
+        self.began_s, self.sprays_s = 0.0, []  # of the shot that is being given
         super().__init__(case, **more)
         rings = self.skin.damage()["wall"].samples
         self.rings = dict(segment=rings.segment, xyz_mm=rings.xyz_mm[:, ::2])
@@ -76,6 +78,7 @@ class Filmed(Cheek):
                 around=part(self.around),
                 pale=pale.astype(np.uint8),
                 burnt=part(self.burnt),
+                frozen=part(self.frozen),
             )
         )
 
@@ -102,26 +105,28 @@ class Filmed(Cheek):
         last["walls_ms"].append(ms)
         last["walls"].append(warmth(np.nan_to_num(rings.temperature_c[:, ::2], nan=33)))
 
-    def _light(self, beam, pulse_ms, spray):
+    def _light(self, beam, pulse_ms):
         x, y = beam.center_mm
         half, edge = WIDE_MM / 2, SIZE_MM / 2 - 1e-6
         x = min(max(x, half - edge), edge - half)
         line = (x - half, y), (x + half, y)
-        pulse = self.skin.fire(beam, pulse_ms, spray, section=line)
+        pulse = self.skin.fire(beam, pulse_ms, section=line)
         self.shots.append(
             dict(line=line, lit_s=pulse.start_s, ms=[], heat=[], cooked=[], walls_ms=[])
         )
-        self.shots[-1] |= dict(walls=[], again_s=None)
+        self.shots[-1] |= dict(walls=[], began_s=self.began_s, sprays_s=self.sprays_s)
         self.pulse = pulse
         self._walls(pulse_ms)
 
-    def _cool(self, spray, at):
+    def _cool(self, ms, at):
         start = self.skin.time_s
-        super()._cool(spray, at)
-        self.shots[-1]["again_s"] = [round(start, 4), round(self.skin.time_s, 4)]
+        super()._cool(ms, at)
+        self.sprays_s.append([round(start, 4), round(self.skin.time_s, 4)])
 
     def _fire(self, shot):
         before = len(self.shots)
+        self._live()
+        self.began_s, self.sprays_s = self.skin.time_s, []
         told = super()._fire(shot)
         if len(self.shots) > before:
             cut = self.pulse.section
@@ -131,6 +136,17 @@ class Filmed(Cheek):
             self._later()
             self._scene()
         return told
+
+    def wet(self, k):
+        """How far coolant lay around the middle of a shot: ms from the start of its
+        light, and mm."""
+        mine, later = self.shots[k], self.shots[k + 1 : k + 2]
+        end_s = later[0]["began_s"] if later else math.inf
+        return [
+            [round(1e3 * (s - mine["lit_s"]), 1), round(math.sqrt(mm2 / math.pi), 2)]
+            for s, mm2 in self.skin.coolant.course
+            if mine["began_s"] < s <= end_s
+        ]
 
     def _later(self):
         """Between two shots the skin cools, and that is kept as well."""
@@ -200,6 +216,7 @@ def pack(env, result, seen):
         around=np.array([s["around"] for s in env.states]),
         pale=np.array([s["pale"] for s in env.states]),
         burnt=np.array([s["burnt"] for s in env.states]),
+        frozen=np.array([s["frozen"] for s in env.states]),
         sights=np.array([light(v) for _, v in seen["image"]]),
         heats=np.array([warmth(v) for _, v in seen["heat"]]),
         pigment=np.clip(np.rint(pigment * 1000), 0, 255).astype(np.uint8),
@@ -214,7 +231,8 @@ def pack(env, result, seen):
                 [a.reshape(-1, *a.shape[-2:]) for a in s[name]]
             )
         arrays[f"walls{k}"] = np.array(s["walls"])
-        shots.append({k: s[k] for k in ("line", "lit_s", "again_s", "ms", "walls_ms")})
+        kept = "line", "lit_s", "sprays_s", "ms", "walls_ms"
+        shots.append({name: s[name] for name in kept} | dict(wet=env.wet(k)))
     head = dict(
         format=FORMAT,
         size_mm=SIZE_MM,
@@ -227,6 +245,7 @@ def pack(env, result, seen):
         step_c=STEP_C,
         white=WHITE,
         burnt=BURNT,
+        frozen=FROZEN,
         round=ROUND,
         chart=case.chart,
         vessels=[dict(mm=v.diameter_mm, points=v.points_mm) for v in patch.vessels],

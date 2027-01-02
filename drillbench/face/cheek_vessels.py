@@ -1,10 +1,10 @@
 """cheek-vessels/1. Close the red vessels of a cheek without burning the skin.
 
 A policy moves the handpiece of a 595 nm laser over the skin and fires. Before the light
-comes a spray of coolant. At any time the policy may take a picture under three colours
-of light and an infrared one of the heat, and it knows what the chart says of the skin.
-How dark the skin really is, what the laser really gives and how long the coolant lasts
-stays hidden until the end.
+and after it comes a spray of coolant. At any time the policy may take a picture under
+three colours of light and an infrared one of the heat, and it knows what the chart says
+of the skin. How dark the skin really is, what the laser really gives and how long the
+coolant lasts stays hidden until the end. Too much light burns, and so does too much cold.
 
 A vessel looks pale as soon as its blood has clotted. Where its wall is not cooked at
 least half around, the clot is washed away within ten seconds, and it is red again.
@@ -21,7 +21,7 @@ from typing import Callable
 
 import numpy as np
 
-from drillbench.skin import Beam, Laser, Spray
+from drillbench.skin import Beam, Body, Film, Laser, Spray
 
 from .cheek import SIZE_MM, Case, along, patch
 
@@ -34,9 +34,8 @@ PIXEL_MM = 0.2
 GRAIN = 0.004  # of white, standard deviation of a pixel
 HEAT_C = 0.3  # standard deviation of one reading of heat, or of one pixel
 DEEP_UM = 15.0  # that the infrared comes from
-FILM_C = -26.0  # of the coolant on the skin. Nothing else is seen until it is gone.
-FILM_S = 0.2  # after the spray
-AGAIN_S = 0.15  # from the end of the pulse to the second spray, when the film is going
+FILM = Film()
+FILM_C = FILM.pool.bath_c  # where coolant lies on the skin, this is seen instead
 EYE_MM = 2.0  # across, what the thermometer sees in the middle of the beam
 # When it is read after a pulse, in ms.
 MARKS = 1, 2, 3, 5, 7, 10, 15, 20, 30, 40, 50, 60, 80, 120, 200, 300
@@ -46,12 +45,13 @@ LATER_S = 0.6, 1.0, 2.0, 4.0, 7.0, 11.0, 16.0, 25.0, 40.0
 AFTER_S = 10.0  # from the end of the treatment to the verdict
 BURNT = 0.5  # of the epidermis under 1 mm2 of skin
 SCAR = 0.3  # of the dermis under 1 mm2
+FROZEN = 0.5  # of the epidermis under 1 mm2, that was once colder than -20 C
 CLOSED = 0.5  # of a piece of vessel, in one direction from its axis
 ROUND = 0.5  # share of the directions in which a piece has to be cooked. See CHEEK.md
 ENOUGH = 0.75  # of the length of the vessels
 BESIDE_MM = 0.5  # outside the beam, no blood clots further away than this
 OUTCOMES = "done", "handoff"
-HARM = "burned", "scarred"
+HARM = "burned", "scarred", "frozen"
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,9 +62,10 @@ class Plan:
     beam_mm: float = 7.0
     most_j_cm2: float = 20.0
     # Shorter ones burst vessels, and the engine knows nothing of that.
-    pulses_ms: tuple = (6.0, 10.0, 20.0, 40.0)
-    spray_ms: float = 100.0  # at most, before the light and again after it
-    delay_ms: tuple = (10.0, 50.0)  # from the spray to the light
+    pulses_ms: tuple = (6.0, 10.0, 20.0, 30.0, 40.0)
+    spray_ms: tuple = (20.0, 100.0)  # before the light, if there is to be one
+    delay_ms: tuple = (10.0, 100.0)  # from that spray to the light
+    after_ms: tuple = (10.0, 50.0)  # of a second spray, from the end of the light
     recharge_s: float = 1.0
     swap_s: float = 20.0  # to put in a full canister of coolant
     speed_mm_s: float = 20.0
@@ -89,13 +90,15 @@ class Shot:
     after_ms: float = 0.0
 
     def __post_init__(self):
-        first, last = PLAN.delay_ms
+        def within(value, limits):
+            return limits[0] <= value <= limits[1]
+
         if not (
             0 < self.j_cm2 <= PLAN.most_j_cm2
             and self.pulse_ms in PLAN.pulses_ms
-            and 0 <= self.spray_ms <= PLAN.spray_ms
-            and 0 <= self.after_ms <= PLAN.spray_ms
-            and first <= self.delay_ms <= last
+            and (self.spray_ms == 0 or within(self.spray_ms, PLAN.spray_ms))
+            and (self.after_ms == 0 or within(self.after_ms, PLAN.after_ms))
+            and within(self.delay_ms, PLAN.delay_ms)
             and (self.below_c is None or math.isfinite(self.below_c))
         ):
             raise ValueError("The laser cannot be set like this")
@@ -166,6 +169,26 @@ class Watched:
         return value
 
 
+def resized(image, n):
+    """A square picture with n pixels across: means of blocks, or blocks of one value."""
+    k = len(image)
+    if k >= n:
+        return image.reshape(n, k // n, n, k // n).mean((1, 3))
+    return image.repeat(n // k, 0).repeat(n // k, 1)
+
+
+def machine(case, device="cuda:0"):
+    """The engine of this task for one patient."""
+    return Laser(
+        patch(case),
+        wavelength_nm=NM,
+        device=device,
+        seed=case.seed % (1 << 30),
+        film=FILM,
+        body=Body(),
+    )
+
+
 def judge(facts):
     """Verdict on one episode from the hidden state at its end."""
     outcome = facts["report"] and facts["report"]["outcome"]
@@ -173,6 +196,8 @@ def judge(facts):
         verdict = "burned"
     elif facts["scar_mm2"] > 0:
         verdict = "scarred"
+    elif facts["frozen_mm2"] > 0:
+        verdict = "frozen"
     elif facts["end"] == "time_limit":
         verdict = "time_limit"
     elif outcome == "handoff":
@@ -187,9 +212,7 @@ class Cheek:
 
     def __init__(self, case=Case(), *, device="cuda:0", engine=None):
         self.case = case
-        self.skin = engine or Laser(
-            patch(case), wavelength_nm=NM, device=device, seed=case.seed % (1 << 30)
-        )
+        self.skin = engine or machine(case, device)
         self.random = np.random.default_rng([case.seed, 3])
         self.hand = np.zeros(2)
         self.tick, self.end, self.judged = 0, None, False
@@ -197,7 +220,6 @@ class Cheek:
         self.ready_s = 0.0
         self.sprays = self.fired = 0
         self.last = {}  # what came of the last shot
-        self.film = (0.0, 0.0), 0.0, -math.inf  # coolant: where, how wide, until when
         self.asked = {}  # what the policy has looked at since the last command
         self.looked_s = None  # when it last took a picture
         self.trace = []
@@ -251,31 +273,37 @@ class Cheek:
         grain = np.random.default_rng([seed, 4]).normal(0.0, GRAIN, seen.shape)
         return (seen + grain).astype(np.float32)
 
+    def _shown(self):
+        """What infrared light sees: the skin, and coolant where that lies on it."""
+        skin, film = self.skin.surface_c(DEEP_UM), self.skin.coolant
+        if film.active:
+            skin = skin + resized(film.covered(), len(skin)) * (FILM_C - skin)
+        return skin
+
     def thermal(self, tick=None):
         self._now(tick)
-        skin = self.skin.surface_c(DEEP_UM)
-        n = round(SIZE_MM / PIXEL_MM)
-        shown = skin.reshape(n, len(skin) // n, n, -1).mean((1, 3))
-        at, wide, until_s = self.film
-        if self.skin.time_s < until_s:
-            x = (np.arange(n) + 0.5) * PIXEL_MM - SIZE_MM / 2
-            shown[np.hypot(x - at[0], x[:, None] - at[1]) < wide / 2] = FILM_C
+        shown = resized(self._shown(), round(SIZE_MM / PIXEL_MM))
         noise = np.random.default_rng([self.case.seed, self.tick, 5])
         shown += self.case.zero_c + noise.normal(0.0, HEAT_C, shown.shape)
         self.asked["hottest_c"] = round(float(shown.max()), 1)
         return shown.astype(np.float32)
 
-    def _surface_c(self, at, film, times=1):
+    def _surface_c(self, at, times=1):
         """What the thermometer shows there, the mean of so many readings."""
-        shown = FILM_C
-        if not film:
-            skin = self.skin.surface_c(DEEP_UM)
-            n = len(skin)
-            x = (np.arange(n) + 0.5) * SIZE_MM / n - SIZE_MM / 2
-            near = np.hypot(x - at[0], x[:, None] - at[1]) <= EYE_MM / 2
-            shown = float(skin[near].mean())
+        shown = self._shown()
+        n = len(shown)
+        x = (np.arange(n) + 0.5) * SIZE_MM / n - SIZE_MM / 2
+        near = np.hypot(x - at[0], x[:, None] - at[1]) <= EYE_MM / 2
         noise = self.random.normal(0.0, HEAT_C / math.sqrt(times))
-        return round(shown + self.case.zero_c + float(noise), 2)
+        return round(float(shown[near].mean()) + self.case.zero_c + float(noise), 2)
+
+    def _coldest_c(self, at):
+        """Of the square millimetres of skin under a beam there, as it really is."""
+        n = round(SIZE_MM)
+        skin = resized(self.skin.surface_c(DEEP_UM), n)
+        x = np.arange(n) + 0.5 - SIZE_MM / 2
+        near = np.hypot(x - at[0], x[:, None] - at[1]) < PLAN.beam_mm / 2
+        return round(float(skin[near].min()), 1)
 
     # -- one interval --------------------------------------------------------------
     def _live(self):
@@ -336,46 +364,44 @@ class Cheek:
         full = c.coolant is None or self.sprays < c.coolant
         wet = shot.spray_ms > 0 and full
         self.sprays += shot.spray_ms > 0 or shot.after_ms > 0
-        before_s = (shot.spray_ms + shot.delay_ms) / 1e3
-        cold = self._surface_c(at, film=wet, times=10)
+        what = dict(shot=asdict(shot), at_mm=at.round(2).tolist(), wet=wet)
+        what["skin_c"] = self._coldest_c(at)
+        at = tuple(map(float, at))
+        if wet:
+            self._cool(shot.spray_ms, at)
+        skin.wait(start + (shot.spray_ms + shot.delay_ms) / 1e3 - skin.time_s)
+        cold = self._surface_c(at, times=10)
         held = shot.below_c is not None and cold > shot.below_c
         self.ready_s = self.time_s + PLAN.recharge_s
-        what = dict(shot=asdict(shot), at_mm=at.round(2).tolist(), wet=wet)
         self.last = dict(held=held, cold_c=cold)
         if held:
-            return what, before_s, 0.0
-        if not wet:
-            skin.wait(before_s)
-        beam = Beam(PLAN.beam_mm, shot.j_cm2 * c.output, tuple(map(float, at)))
-        spray = Spray(shot.spray_ms, shot.delay_ms) if wet else None
-        self._light(beam, shot.pulse_ms, spray)
+            return what, skin.time_s - start, skin.time_s - start
+        beam = Beam(PLAN.beam_mm, shot.j_cm2 * c.output, at)
+        self._light(beam, shot.pulse_ms)
         self.fired += 1
         lit = skin.time_s
         self.later_s = [lit + s for s in LATER_S]
         self._clot(at)
-        bare = start + shot.spray_ms / 1e3 + FILM_S if wet else -math.inf
-        self.film = tuple(at), spray.width() if wet else 0.0, bare
-        again = Spray(shot.after_ms, 0.0) if shot.after_ms > 0 and full else None
+        cooled = shot.after_ms > 0 and full
+        if cooled:
+            self._cool(shot.after_ms, at)
         warm = []
         for mark in MARKS:
-            if again and mark / 1e3 > AGAIN_S:
-                skin.wait(lit + AGAIN_S - skin.time_s)
-                self._cool(again, at)
-                bare = skin.time_s + FILM_S
-                self.film, again = (tuple(at), again.width(), bare), None
+            if cooled and mark < shot.after_ms:  # the spray is in the way
+                continue
             skin.wait(max(lit + mark / 1e3 - skin.time_s, 0.0))
-            warm.append((mark, self._surface_c(at, film=skin.time_s < bare - 1e-9)))
+            warm.append((mark, self._surface_c(at)))
         self.last["warm"] = tuple(warm)
         self._look()
         lived = skin.time_s - start
         what["given_j_cm2"] = round(beam.fluence_j_cm2, 3)
-        return what | dict(cooled=shot.after_ms > 0 and full), lived, lived
+        return what | dict(cooled=cooled), lived, lived
 
-    def _light(self, beam, pulse_ms, spray):
-        self.skin.fire(beam, pulse_ms, spray)
+    def _light(self, beam, pulse_ms):
+        self.skin.fire(beam, pulse_ms)
 
-    def _cool(self, spray, at):
-        self.skin.spray(spray, at)
+    def _cool(self, ms, at):
+        self.skin.spray(Spray(ms, 0.0), at)
 
     def _clot(self, at):
         """Blood has clotted in the vessels below. Where one is open, it comes back."""
@@ -395,6 +421,7 @@ class Cheek:
         read = self.skin.damage()
         self.burnt = read["epidermis"].fraction_over_one
         self.cooked = read["dermis"].fraction_over_one
+        self.frozen = read["epidermis"].fraction_frozen
         self.peak_c = float(read["epidermis"].peak_c.max())
         # Where two vessels meet a few directions are missing.
         around = read["wall"].samples.by_direction
@@ -430,7 +457,9 @@ class Cheek:
             note=command.note,
             burnt_mm2=int((self.burnt >= BURNT).sum()),
             scar_mm2=int((self.cooked >= SCAR).sum()),
+            frozen_mm2=int((self.frozen >= FROZEN).sum()),
             worst=round(float(self.burnt.max()), 3),
+            coldest=round(float(self.frozen.max()), 3),
             closed=round(self.closed, 4),
             pale=round(self.pale, 4),
             peak_c=round(self.peak_c, 1),
@@ -453,7 +482,9 @@ class Cheek:
             report=asdict(report) if report else None,
             burnt_mm2=int((self.burnt >= BURNT).sum()),
             scar_mm2=int((self.cooked >= SCAR).sum()),
+            frozen_mm2=int((self.frozen >= FROZEN).sum()),
             worst=round(float(self.burnt.max()), 3),
+            coldest=round(float(self.frozen.max()), 3),
             closed=round(self.closed, 4),
             shots=self.fired,
             looked_s=self.looked_s,
