@@ -7,13 +7,13 @@ import sys
 import numpy as np
 
 try:
-    import warp as wp
+    from .kernels import wp
 except ImportError:
     packages = sorted((Path.home() / "isaacsim/extscache").glob("omni.warp.core-*"))
     if not packages:
         raise ImportError("Install warp-lang or use the local Isaac Sim Warp bundle")
     sys.path.append(str(packages[-1]))
-    import warp as wp
+    from .kernels import wp
 
 RADIUS = 0.61
 GUARD_R = 0.71
