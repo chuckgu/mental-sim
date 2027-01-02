@@ -5,12 +5,14 @@ What they know about skin in general (`Rates`) was measured on practice patients
 they know about this skin they have to find out: from the chart, from its colour, or
 from a weak shot on the very place that a strong one is meant for.
 
-A shot gives a share of the dose that burns. Its vessels look pale at once, for their
-blood has clotted. Whether they are closed shows after ten seconds: in an open vessel
-the clot is washed away, and it is red again. There another shot goes. An infrared
-picture tells how much the skin still stands, for its warmest place burns first, and it
-tells where the skin is still too cold for more coolant. That comes before the light and
-once more right after it, for then the heat of the vessels comes up.
+A shot gives what closes most vessels, and never more than a share of the dose that
+burns. Every place gets one, and then every place another, for by then the skin has
+cooled. Vessels look pale at once, for their blood has clotted. Whether they are closed
+shows after ten seconds: in an open vessel the clot is washed away, and it is red again.
+There more light goes. An infrared picture tells how much the skin still stands, for its
+warmest place burns first, and it tells where the skin is still too cold for more
+coolant. That comes before the light and once more right after it, for then the heat of
+the vessels comes up.
 """
 
 from dataclasses import dataclass
@@ -51,6 +53,8 @@ GRID_MM = 0.5  # between places where a shot may go
 BLOOD = np.array([-0.40, 1.0, -0.31])
 PIGMENT = np.array([0.26, -0.65, 1.20])  # and here blood leaves none
 RED = 0.03  # how much more blood than in the skin around it
+NEAR_MM = 0.5  # And a pixel is half as red at least as the reddest so near to it.
+SPECK_MM2 = 0.3  # What is smaller is noise.
 EVEN_MM = 3.0  # wider than any vessel
 SPOT = 0.15  # how much darker than the skin around it a mole is
 STILL = 0.5  # of that is left where a vessel is still open
@@ -58,7 +62,7 @@ LEFT = 0.15  # of all that was red. With less of it the robot is content,
 GOAL = 1 - ENOUGH  # and with more than this in the end it hands over.
 WORTH = 0.05  # share of all that is red which a place has to add at least
 TWICE = 0.05  # of it that one square millimetre costs which two places light
-CHASE = 1.15  # times the dose from round to round, as long as a vessel turns red again
+MORE = 1.15  # times the dose from round to round, as long as a vessel turns red again
 # No shot after this. A canister may have to be changed, and blood needs its time.
 LATE_S = PLAN.limit_s - PLAN.swap_s - 13.0
 
@@ -79,12 +83,11 @@ class Rates:
     # when it is warmer than at first by so much.
     heat_c: float = 92.0
     share: float = 0.8  # of what it stands that one shot gives
-    # Shots on a place, one right after the other. What is deep keeps its warmth longer
-    # than the surface does, so that the second does more with less.
-    quick: int = 2
+    quick: int = 2  # shots on every place before the robot looks what they did
     rounds: int = 5
     least: float = 11.0  # J/cm2. Weaker shots close nothing, however often they come.
-    good: float = 14.0  # and two of these close most of what they reach
+    good: float = 14.0  # Two of these close most of what they reach,
+    enough: float = 15.5  # and of these as well if the laser gives less than it shows.
     clot_s: float = 10.0  # no clot stays longer in an open vessel
 
 
@@ -143,9 +146,13 @@ class Sight:
         self.redness = blood - ndimage.gaussian_filter(skin, 0.6 / PIXEL_MM)
         self.inside = np.maximum(abs(self.x), abs(self.y)) <= FIELD_MM
         # The rim of a mole can look like blood. A vessel counts by its length, not by
-        # how red it is, for a wide one is much redder than a thin one.
+        # how red it is, for a wide one or a high one is much redder than others.
         plain = self.inside & ~ndimage.binary_dilation(self.mole, disc(0.5))
-        self.red = ((self.redness > RED) & plain).astype(float)
+        most = ndimage.maximum_filter(self.redness, footprint=disc(NEAR_MM))
+        red = (self.redness > RED) & (self.redness > most / 2) & plain
+        piece, _ = ndimage.label(red, np.ones((3, 3)))
+        size = np.bincount(piece.ravel()) * PIXEL_MM**2
+        self.red = (red & (size[piece] > SPECK_MM2)).astype(float)
         self.usual = float(np.median(self.shade[self.inside]))
 
     def far(self, x, y):
@@ -279,7 +286,7 @@ class Robot:
             """What burns there, if a weak shot has told."""
             return next((m for p, m in tried if math.dist(p, at) < KNOWN_MM), None)
 
-        red, left, more = before.red, 1.0, 1.0
+        red, left = before.red, 1.0
         for n in range(r.rounds):
             # Weak shots on new places come first, before coolant changes the skin. What
             # they tell on this patient counts for the next plan as well.
@@ -301,20 +308,21 @@ class Robot:
                 plan = [at for at in plan if at not in useless]
             if not plan:
                 break
-            for x, y in plan:
-                o = yield from self._go(o, x, y)
+            for x, y in plan * self.quick:
                 burns = known((x, y)) if self.dose == "test" else limit
-                for _ in range(self.quick):
-                    o = yield from self._warm(o, before.far(x, y) < EDGE_MM, rest_c)
-                    stands = self._stands(o, burns, rest_c)
-                    dose = more * self.share * burning(before, stands, x, y)
-                    dose = round(min(dose, PLAN.most_j_cm2), 2)
-                    if dose < r.least or o.time_s > LATE_S:
-                        break
-                    cool = SPRAY_MS, DELAY_MS, self.cold_c, self.after_ms
-                    shot = Shot(dose, PULSE_MS, *cool)
-                    note = f"{dose:.1f} J/cm2, {100 * left:.0f}% is red"
-                    o = yield from self._shoot(o, shot, note)
+                o = yield from self._go(o, x, y)
+                o = yield from self._warm(o, before.far(x, y) < EDGE_MM, rest_c)
+                stands = self._stands(o, burns, rest_c)
+                dose = self.share * burning(before, stands, x, y)
+                if self.dose == "chase":
+                    dose *= MORE**n
+                dose = min(dose, r.enough * MORE**n, PLAN.most_j_cm2)
+                if dose < r.least or o.time_s > LATE_S:
+                    continue
+                cool = SPRAY_MS, DELAY_MS, self.cold_c, self.after_ms
+                shot = Shot(round(dose, 2), PULSE_MS, *cool)
+                note = f"{dose:.1f} J/cm2, {100 * left:.0f}% is red"
+                o = yield from self._shoot(o, shot, note)
             clear_s = o.time_s + r.clot_s if self.wait else o.time_s
             while o.time_s < clear_s:
                 o = yield Command(note="waits for the blood to come back")
@@ -323,8 +331,6 @@ class Robot:
             left = float(red.sum() / max(before.red.sum(), 1e-9))
             if left <= LEFT or o.time_s > LATE_S:
                 break
-            if self.dose == "chase":
-                more *= CHASE
         yield Report("done" if left <= GOAL else "handoff")
 
     def _warm(self, o, lit, rest_c):

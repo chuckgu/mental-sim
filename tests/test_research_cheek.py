@@ -474,15 +474,29 @@ class Robots(unittest.TestCase):
         self.assertFalse(play(episode(sun), policy.Robot())["harm"])
 
     def test_the_warmth_of_the_skin_sets_the_dose(self):
-        """Five shots one right after the other. At the same dose the skin burns."""
+        """Five shots soon after one another. At the same dose the skin burns."""
         case = Case(pigment=0.02)
-        got = play(episode(case, times=5), policy.Robot(quick=5, feel=False))
+        rates = policy.Rates(enough=20.0)
+        got = play(episode(case, times=5), policy.Robot(rates, quick=5, feel=False))
         self.assertEqual(got["verdict"], "burned")
         env = episode(case, times=5, closes=9.0)
-        self.assertEqual(play(env, policy.Robot(quick=5))["verdict"], "closed")
-        doses = [shot[0].fluence_j_cm2 for shot in env.skin.fired[2:6]]
+        self.assertEqual(play(env, policy.Robot(rates, quick=5))["verdict"], "closed")
+        doses = [shot[0].fluence_j_cm2 for shot in env.skin.fired[2:12:2]]
+        self.assertEqual(len(doses), 5)
         self.assertEqual(doses, sorted(doses, reverse=True))
         self.assertLess(doses[-1], 0.9 * doses[0])
+
+    def test_places_take_turns_and_get_no_more_than_is_needed(self):
+        """Pale skin would stand more. Where blood comes back there is more light."""
+        env = episode(Case(pigment=0.01), times=4)
+        self.assertEqual(play(env, policy.Robot())["verdict"], "closed")
+        beams = [shot[0] for shot in env.skin.fired[2:]]
+        at = [b.center_mm for b in beams]
+        for now, then in zip(at, at[1:]):
+            self.assertGreater(math.dist(now, then), policy.EDGE_MM)
+        enough = policy.RATES.enough
+        doses = np.array([b.fluence_j_cm2 for b in beams]) / enough
+        np.testing.assert_allclose(doses, [1] * 4 + [policy.MORE] * 4, atol=1e-3)
 
     def test_it_shoots_again_only_where_the_blood_came_back(self):
         """A weak shot and two quick ones on each of two places, and more only if it
