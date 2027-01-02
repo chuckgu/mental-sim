@@ -448,6 +448,14 @@ class Cheek:
             frozen_mm2=int((self.frozen >= FROZEN).sum()),
         )
 
+    def _where(self):
+        """The middles of the square millimetres with an injury, the worst one first."""
+        kinds = (self.burnt, BURNT), (self.cooked, SCAR), (self.frozen, FROZEN)
+        places = np.argwhere(np.any([v >= limit for v, limit in kinds], axis=0))
+        much = np.max([v / limit for v, limit in kinds], axis=0)
+        places = sorted(places.tolist(), key=lambda p: -much[tuple(p)])
+        return [[i + 0.5 - SIZE_MM / 2, j + 0.5 - SIZE_MM / 2] for j, i in places]
+
     def _told(self):
         """How things stand."""
         return dict(
@@ -506,6 +514,7 @@ class Cheek:
             **self._hurt(),
             **self._told(),
             harm_s=None if self.harm_s is None else round(self.harm_s, 1),
+            hurt_mm=self._where(),
             shots=self.fired,
             looked_s=self.looked_s,
             time_s=self.time_s,

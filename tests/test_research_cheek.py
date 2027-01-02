@@ -6,6 +6,7 @@ from copy import deepcopy
 from dataclasses import asdict, replace
 from functools import partial
 from io import StringIO
+from itertools import groupby
 import json
 import math
 import os
@@ -23,6 +24,7 @@ import warp as wp
 from drillbench.exam import records
 from drillbench.face import cheek, cheek_board as board, cheek_film, cheek_vessels
 from drillbench.face.cheek import ROMAN, SIZE_MM, Case, Spot
+from drillbench.face.cheek_film import KINDS, height, kinds
 from drillbench.face.cheek_rules import RULES, measure, shared
 from drillbench.face.cheek_vessels import (
     DT,
@@ -305,6 +307,7 @@ class Rules(unittest.TestCase):
         # When it came is known, though the policy had looked at nothing.
         after_s = end["harm_s"] - env.skin.fired[-1][-1]
         self.assertTrue(2 < after_s < 4.1, after_s)
+        self.assertEqual(end["hurt_mm"], [[0.5, 0.5]])
         # It was the end. Nothing more can be done, and asking again changes nothing.
         self.assertEqual(env.result(Report("done")), end)
         with self.assertRaises(RuntimeError):
@@ -365,6 +368,12 @@ class Rules(unittest.TestCase):
         for hurt, verdict in ("scar_mm2", "scarred"), ("frozen_mm2", "frozen"):
             got = judge(facts | {"burnt_mm2": 0, hurt: 1})
             self.assertEqual((got["verdict"], got["harm"]), (verdict, True))
+
+    def test_where_the_injuries_are(self):
+        env = episode()
+        env.skin.hurt[3, 12], env.skin.froze[7, 2], env.skin.hurt[9, 1] = 0.7, 1, 0.4
+        self.assertEqual(env.result()["hurt_mm"], [[-5.5, -0.5], [4.5, -4.5]])
+        self.assertEqual(episode().result()["hurt_mm"], [])
 
     def test_too_much_cold_is_an_injury(self):
         for pause, verdict in (12, "partly"), (1, "frozen"):
@@ -495,6 +504,44 @@ class Rules(unittest.TestCase):
         self.assertEqual(seen.warm[0][0], 1)
         self.assertAlmostEqual(seen.warm[0][1], FILM_C, delta=2)
         self.assertGreater(seen.warm[-1][1], 20)
+
+
+class Cuts(unittest.TestCase):
+    """Where a film cuts through the skin under a beam."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.patch = cheek.patch(Case(nests=((3.0, 2.0),)), pitch_mm=0.05)
+
+    def test_through_the_injury_that_the_beam_leaves(self):
+        hurt = [(0.5, 2.5), (-1.5, -1.5), (-0.5, -1.5), (0.5, 7.5), (1.5, 7.5)]
+        self.assertEqual(height(self.patch, (0, 0), hurt), (-1.5, "injury"))
+        # Of two that are as long the one near the middle.
+        self.assertEqual(height(self.patch, (0, 0.6), hurt[:2]), (2.5, "injury"))
+
+    def test_else_through_most_vessels(self):
+        """Of some lines near the middle, the nearest one that meets most of them."""
+        blood = kinds(self.patch)[self.patch.labels] == KINDS.index("blood")
+        at, pitch = (3.1, 1.8), self.patch.xy
+        cell = [(v + SIZE_MM / 2) / pitch for v in at]
+        a, b = (round(cell[0] + v / pitch) for v in (-2.5, 2.5))
+
+        def met(line):
+            deep = blood[:, line, a : b + 1].sum(axis=0) * self.patch.dz
+            return sum(there for there, _ in groupby(deep > 0.079))
+
+        (y, what), far = height(self.patch, at), round(1.5 / pitch)
+        self.assertEqual(what, "vessels")
+        mine, middle = int((y + SIZE_MM / 2) / pitch), round(cell[1])
+        lines = {k: met(k) for k in range(middle - far, middle + far + 1)}
+        self.assertEqual(lines[mine], max(lines.values()))
+        self.assertGreater(lines[mine], lines[middle])
+        for k, n in lines.items():
+            if n == lines[mine]:
+                self.assertLessEqual(abs(mine + 0.5 - cell[1]), abs(k + 0.5 - cell[1]))
+
+    def test_where_no_vessel_is(self):
+        self.assertEqual(height(self.patch, (-5.0, -5.0)), (-5.0, "middle"))
 
 
 class Robots(unittest.TestCase):
@@ -1368,6 +1415,12 @@ class Films(unittest.TestCase):
             self.assertEqual(wide.max() > 4, bool(shot["sprays_s"]))
             for start, end in shot["sprays_s"]:
                 self.assertAlmostEqual(end - start, 0.05, places=4)
+        # Without coolant nothing freezes, and what is frozen stays so.
+        for k, cold in enumerate((False, True, True)):
+            frozen = arrays[f"frozen{k}"].astype(int)
+            self.assertEqual(frozen.shape, arrays[f"cooked{k}"].shape)
+            self.assertEqual(bool(frozen.any()), cold)
+            self.assertTrue((np.diff(frozen, axis=0) >= 0).all())
         self.assertEqual(arrays["frozen"].shape, arrays["burnt"].shape)
         self.assertGreater(arrays["frozen"][-1].max(), 0)
         for name, times in ("pictures", "scenes_s"), ("around", "states_s"):
@@ -1401,6 +1454,20 @@ class Films(unittest.TestCase):
         self.assertLess(burnt[before].max(), 255 * cheek_vessels.BURNT)
         self.assertGreater(burnt[-1].max(), 255 * cheek_vessels.BURNT)
         self.assertEqual(self.record["summary"]["verdict"], "burned")
+        # The cut goes through the burn, and so does the one of the shot before it.
+        hurt, shots = self.record["summary"]["hurt_mm"], self.film.head["shots"]
+        self.assertEqual({s["through"] for s in shots}, {"injury"})
+        (left, y), _ = shots[2]["line"]
+        self.assertEqual(shots[1]["line"][0][1], y)
+        cooked = self.film.arrays["cooked2"][:, :5] / 255  # of the epidermis
+        step = (shots[2]["line"][1][0] - left) / cooked.shape[2]
+        worst = [
+            cooked[:, :, round((x - 0.5 - left) / step) :][:, :, : round(1 / step)]
+            for x, v in hurt
+            if v == y and left <= x - 0.5
+        ]
+        self.assertGreater(max(w[-1].mean() for w in worst), 0.5)
+        self.assertLess(max(w[0].mean() for w in worst), 0.5)
 
     def test_an_open_vessel_is_pale_and_then_red_again(self):
         pale, shut = (self.film.arrays[k] for k in ("pale", "around"))

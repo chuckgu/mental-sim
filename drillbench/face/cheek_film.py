@@ -7,13 +7,18 @@ scenes   how the skin looks at the start, after every shot, whenever new blood h
          to a vessel, and at the end;
 states   what is burnt or frozen, what is closed and what looks so, whenever the referee
          has read it, for a burn can come seconds after the light;
-shots    for each shot an upright cut through the middle of its beam, with the light in
-         it, and with the heat from the moment of the light until the next shot. Where
-         the light went, how far coolant covers the skin, and for the walls of all
-         vessels how hot they are and on which side they are cooked;
+shots    for each shot an upright cut through its beam, with the light in it, and with
+         the heat, the burns and the frost from the moment of the light until the next
+         shot. Where the light went, how far coolant covers the skin, and for the walls
+         of all vessels how hot they are and on which side they are cooked;
 sights, heats   what the policy saw.
+
+A cut goes through the injury that the beam leaves, if it leaves one, and else through
+the vessels near its middle, for that is what a replay has to show. It need not be the
+worst place under a beam that hurts nobody.
 """
 
+from collections import Counter
 import json
 import math
 import struct
@@ -21,12 +26,17 @@ import zlib
 
 import numpy as np
 
+from ..skin.film import FROZEN_C
 from .cheek import REACH_MM, SIZE_MM, skin
 from .cheek_vessels import BURNT, COLOURS, FROZEN, PLAN, ROUND
 from .cheek_vessels import Cheek, Command, Report, Shot, fingerprint
 
 FORMAT = "mental-sim.cheek-film/1"
 WIDE_MM, DEEP_MM = 8.0, 1.6  # of the cut
+ASIDE_MM = 1.5  # from the middle of the beam to a cut through vessels, at most
+LIT_MM = 2.5  # to both sides of the middle, where a vessel in the cut counts
+THICK_MM = 0.08  # of blood in the cut. Less is a vessel that is only grazed.
+SAME_MM = 1.0  # apart at most are two beams on the same place
 STEP_X, STEP_Z = 2, 1  # cells of the cut that make one of the film
 LOW_C, STEP_C = -40.0, 0.75  # of one byte of temperature
 WHITE = 320.0  # of a byte for all the light that came
@@ -59,6 +69,29 @@ def row(patch, line):
     (a, y), (b, _) = line
     j = min(int((y + SIZE_MM / 2) / patch.xy), len(patch.y) - 1)
     return j, *(int(round((v + SIZE_MM / 2) / patch.xy)) for v in (a, b))
+
+
+def height(patch, at, hurt=()):
+    """On which height to cut through a beam that lands there, and what the cut shows:
+    the injury, where most of it lies in one line, or the vessels."""
+    hurt = [h for h in hurt if math.dist(h, at) < PLAN.beam_mm / 2]
+    if hurt:
+        lines = Counter(y for _, y in hurt)
+        return min(lines, key=lambda y: (-lines[y], abs(y - at[1]), y)), "injury"
+    cells = [(v + SIZE_MM / 2) / patch.xy for v in at]
+    (a, b), (c, d) = (
+        (max(round(v - far / patch.xy), 0), round(v + far / patch.xy) + 1)
+        for v, far in zip(cells, (LIT_MM, ASIDE_MM))
+    )
+    blood = kinds(patch)[patch.labels[: round(DEEP_MM / patch.dz), c:d, a:b]]
+    blood = (blood == KINDS.index("blood")).sum(axis=0) >= THICK_MM / patch.dz
+    # How often a line comes from other tissue into a vessel.
+    often = (np.diff(blood.astype(int), axis=1, prepend=0) > 0).sum(axis=1)
+    apart = np.abs(np.arange(c, c + len(often)) + 0.5 - cells[1])
+    best = np.lexsort((apart, -often))[0]
+    if not often[best]:
+        return at[1], "middle"
+    return float((c + best + 0.5) * patch.xy - SIZE_MM / 2), "vessels"
 
 
 def kinds(patch):
@@ -116,8 +149,9 @@ def glow(light, skin, line, j_cm2):
 class Filmed(Cheek):
     """The same operation under a second camera."""
 
-    def __init__(self, case, **more):
+    def __init__(self, case, hurt=(), **more):
         self.scenes, self.states, self.shots = [], [], []
+        self.hurt, self.cuts = hurt, []  # where it will be, and the cuts so far
         self.began_s, self.sprays_s = 0.0, []  # of the shot that is being given
         super().__init__(case, **more)
         rings = self.skin.damage()["wall"].samples
@@ -153,13 +187,22 @@ class Filmed(Cheek):
         self._state()
         self._scene()
 
-    def _keep(self, ms, heat, cooked):
-        """Add cuts and the walls to the last shot."""
+    def _height(self, at):
+        """Another shot on the same place is shown in the same cut."""
+        for there, found in self.cuts:
+            if math.dist(there, at) < SAME_MM:
+                return found
+        self.cuts.append((at, height(self.skin.patch, at, self.hurt)))
+        return self.cuts[-1][1]
+
+    def _keep(self, ms, heat, cooked, coldest):
+        """Add cuts to the last shot."""
         last = self.shots[-1]
         deep = round(DEEP_MM / self.skin.patch.dz)
         last["ms"] += [round(float(v), 1) for v in np.atleast_1d(ms)]
         last["heat"].append(warmth(shrink(heat[..., :deep, :-1])))
         last["cooked"].append(part(shrink(cooked[..., :deep, :-1] >= 1)))
+        last["frozen"].append(part(shrink(coldest[..., :deep, :-1] <= FROZEN_C)))
 
     def _walls(self, ms):
         last = self.shots[-1]
@@ -171,16 +214,15 @@ class Filmed(Cheek):
         last["cooked_walls"].append(cooked @ (1 << np.arange(cooked.shape[1])))
 
     def _light(self, beam, pulse_ms):
-        x, y = beam.center_mm
+        x, (y, through) = beam.center_mm[0], self._height(beam.center_mm)
         half, edge = WIDE_MM / 2, SIZE_MM / 2 - 1e-6
         x = min(max(x, half - edge), edge - half)
         line = (x - half, y), (x + half, y)
         pulse = self.skin.fire(beam, pulse_ms, section=line)
-        self.shots.append(
-            dict(line=line, lit_s=pulse.start_s, ms=[], heat=[], cooked=[], walls_ms=[])
-        )
+        self.shots.append(dict(line=line, through=through, lit_s=pulse.start_s))
         self.shots[-1] |= dict(began_s=self.began_s, sprays_s=self.sprays_s)
-        self.shots[-1] |= dict(walls=[], cooked_walls=[])
+        self.shots[-1] |= dict(ms=[], heat=[], cooked=[], frozen=[])
+        self.shots[-1] |= dict(walls_ms=[], walls=[], cooked_walls=[])
         lit = glow(pulse.light, self.skin, line, beam.fluence_j_cm2)
         self.shots[-1] |= dict(where=went(pulse.light, self.skin), light=lit)
         self.pulse = pulse
@@ -199,7 +241,12 @@ class Filmed(Cheek):
         if len(self.shots) > before:
             cut = self.pulse.section
             at = [int(abs(cut.times_ms - ms).argmin()) for ms in EARLY_MS]
-            self._keep(cut.times_ms[at], cut.temperature_c[at], cut.omega[at])
+            self._keep(
+                cut.times_ms[at],
+                cut.temperature_c[at],
+                cut.omega[at],
+                cut.coldest_c[at],
+            )
             self.pulse = None
             self._later()
             self._scene()
@@ -220,7 +267,9 @@ class Filmed(Cheek):
         """Between two shots the skin cools, and that is kept as well."""
         last = self.shots[-1]
         cut, ms = self.skin.cut(last["line"]), 1e3 * (self.skin.time_s - last["lit_s"])
-        self._keep(ms, cut.temperature_c[None], cut.omega[None])
+        self._keep(
+            ms, *(v[None] for v in (cut.temperature_c, cut.omega, cut.coldest_c))
+        )
         self._walls(round(ms, 1))
 
 
@@ -241,9 +290,11 @@ def command(row):
     return Command(tuple(row["velocity_mm_s"]), shot, row["swap"], row["note"])
 
 
-def film(record, case, engine=None, **more):
-    """Repeat a recorded operation and keep what a replay needs."""
-    env = Filmed(case, engine=engine, **more)
+def film(record, case, engine=None, hurt=(), **more):
+    """Repeat a recorded operation and keep what a replay needs. The cuts go through its
+    injuries, and through those that other policies left in this patient, if told."""
+    hurt = dict.fromkeys(map(tuple, [*record["summary"]["hurt_mm"], *hurt]))
+    env = Filmed(case, hurt, engine=engine, **more)
     album, seen = list(record["seen"]), dict(image=[], heat=[])
     for row in [*record["trace"], None]:
         o = env.observe()
@@ -290,13 +341,13 @@ def pack(env, result, seen):
     for k, s in enumerate(env.shots):
         arrays[f"tissue{k}"] = tissue(patch, s["line"])
         arrays[f"light{k}"] = np.clip(np.rint(s["light"] * BRIGHT), 0, 255).astype("u1")
-        for name in "heat", "cooked":
+        for name in "heat", "cooked", "frozen":
             arrays[f"{name}{k}"] = np.concatenate(
                 [a.reshape(-1, *a.shape[-2:]) for a in s[name]]
             )
         arrays[f"walls{k}"] = np.array(s["walls"])
         arrays[f"cooked_walls{k}"] = np.array(s["cooked_walls"]).astype("<u2")
-        kept = "line", "lit_s", "sprays_s", "where", "ms", "walls_ms"
+        kept = "line", "through", "lit_s", "sprays_s", "where", "ms", "walls_ms"
         shots.append({name: s[name] for name in kept} | dict(wet=env.wet(k)))
     head = dict(
         format=FORMAT,

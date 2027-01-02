@@ -8,6 +8,7 @@ import numpy as np
 from ..engine import wp
 from .heat import Rates, _damage_rate
 from .refill import Components, past, slot
+from .region import combined
 
 wp.set_module_options({"enable_backward": False})
 
@@ -32,7 +33,7 @@ def _sample(
     dt: float,
     fraction: float,
     frame: int,
-    result: wp.array2d(dtype=wp.vec2),
+    result: wp.array2d(dtype=wp.vec3),
 ):
     i = wp.tid()
     site = cells[i]
@@ -44,7 +45,7 @@ def _sample(
     h = history[j]
     if active == 2:
         # The late-grid accumulator only contains this interval's increment.
-        h += parent_history[parent]
+        h = combined(parent_history[parent], h)
     part = slot(parts, parent, sites[i][1])
     if part >= 0:
         h = past(parts, part, h)
@@ -57,7 +58,7 @@ def _sample(
             b = inner_t[sub]
             h = inner_history[sub]
         else:
-            h += inner_history[sub]
+            h = combined(h, inner_history[sub])
     k = kinds[site[3]]
     dose = float(0.0)
     if k >= 0:
@@ -83,7 +84,9 @@ def _sample(
                     * dt
                     * _damage_rate(kelvin, law.second, law.power[1])
                 )
-    result[frame, i] = wp.vec2(offset + wp.lerp(a, b, fraction), wp.max(0.0, dose))
+    result[frame, i] = wp.vec3(
+        offset + wp.lerp(a, b, fraction), wp.max(0.0, dose), offset + h[1]
+    )
 
 
 def _sites(run, points):
@@ -130,19 +133,21 @@ def _sites(run, points):
 
 @dataclass(frozen=True)
 class Cut:
-    """A passive snapshot. Both fields have axes [depth, point along line]."""
+    """A passive snapshot. The fields have axes [depth, point along line]."""
 
     xy_mm: np.ndarray
     z_mm: np.ndarray
     temperature_c: np.ndarray
     omega: np.ndarray
+    coldest_c: np.ndarray  # since the start
 
 
 class Section:
     """Snapshots made available as the caller advances through 100 ms.
 
-    times_ms is relative to light onset. Temperature and cumulative damage
-    have axes [time, z, point along the line]. The spatial values are those
+    times_ms is relative to light onset. Temperature, cumulative damage and the
+    lowest temperature since the start, to the end of the step that holds the
+    moment, have axes [time, z, point along the line]. The spatial values are those
     in the cell containing each requested sample, without any rendering.
     """
 
@@ -173,7 +178,7 @@ class Section:
         self._sites = wp.array(sites, dtype=wp.vec2i, device=run.device)
         self._parts = run._parts
         self._frames = wp.empty(
-            (len(self._targets), self._cells.size), dtype=wp.vec2, device=run.device
+            (len(self._targets), self._cells.size), dtype=wp.vec3, device=run.device
         )
         self._kinds = run._kinds
         self._parent = weakref.ref(run.heat)
@@ -185,10 +190,9 @@ class Section:
         # A sleeping nest still holds the earlier dose. Read the parent
         # increment as for a time-resolved section, without lifting it.
         frame._step(run.heat, None if run._dirty else run.nest, 0.0)
-        values = frame._frames.numpy().reshape(len(frame.z_mm), len(frame.xy_mm), 2)
-        return Cut(
-            frame.xy_mm, frame.z_mm, values[..., 0].copy(), values[..., 1].copy()
-        )
+        values = frame._frames.numpy().reshape(len(frame.z_mm), len(frame.xy_mm), 3)
+        fields = (values[..., k].copy() for k in range(3))
+        return Cut(frame.xy_mm, frame.z_mm, *fields)
 
     @property
     def times_ms(self):
@@ -202,7 +206,7 @@ class Section:
         return (
             self._frames[: self._n]
             .numpy()
-            .reshape(self._n, len(self.z_mm), len(self.xy_mm), 2)[..., channel]
+            .reshape(self._n, len(self.z_mm), len(self.xy_mm), 3)[..., channel]
             .copy()
         )
 
@@ -213,6 +217,10 @@ class Section:
     @property
     def omega(self):
         return self._read(1)
+
+    @property
+    def coldest_c(self):
+        return self._read(2)
 
     def _step(self, grid, nest, dt):
         end = self._elapsed + dt

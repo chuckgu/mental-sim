@@ -8,12 +8,14 @@ import numpy as np
 
 from drillbench.engine import wp
 from drillbench.skin import Beam, Body, Film, Laser, Patch, Spray, Vessel
+from drillbench.skin.film import FROZEN_C
 from drillbench.skin.heat import AIR, INSULATED, Boundary, Heat, Mesh
 from drillbench.skin.materials import THERMAL
 from scripts.research import skin_cold as cold
 from scripts.research import skin_film as study
 
 COLD = dict(film=Film(), body=Body())
+ACROSS = (-0.29, 0.0), (0.29, 0.0)
 
 
 def strip():
@@ -198,6 +200,30 @@ class Injury(TestCase):
             share, _ = study.frozen(float(s.patch.epidermis_mm.max()), 33.0, ms, Film())
             # One layer of cells is an eighth of it.
             self.assertAlmostEqual(float(count.max()), share, delta=0.13)
+            # And so does a cut through the skin.
+            cut = s.cut(ACROSS)
+            above = cut.z_mm < s.patch.epidermis_mm.max()
+            cold = (cut.coldest_c[above] <= FROZEN_C).mean()
+            self.assertAlmostEqual(cold, float(count.max()), places=6)
+
+    def test_a_cut_keeps_the_lowest_temperature(self):
+        s = laser(seed=3, **COLD)
+        s.spray(Spray(30.0, 0.0))
+        told = s.fire(Beam(7.0, 8.0), 10.0, Spray(50.0, 20.0), section=ACROSS)
+        s.wait(0.2)
+        t, low = told.section.temperature_c, told.section.coldest_c
+        self.assertLess(low.min(), 0)
+        self.assertTrue((np.diff(low, axis=0) <= 1e-4).all())
+        # It is not above what was seen. A wall shows the heat at its surface, which is
+        # not quite that of the cell.
+        seen = np.minimum.accumulate(t, axis=0)
+        self.assertLess((low - seen).max(), 0.3)
+        # Where it still fell it is not far below either, seen every 1 or 5 ms.
+        fell = low[-1] < low[0] - 0.1
+        self.assertGreater(fell.sum(), 100)
+        self.assertLess((seen - low)[-1][fell].max(), 1.0)
+        # The next reading goes on from there, in large cells and in small ones.
+        self.assertTrue((s.cut(ACROSS).coldest_c <= low[-1] + 1e-3).all())
 
 
 class Plain(TestCase):

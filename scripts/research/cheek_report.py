@@ -105,7 +105,7 @@ def episode(record):
     line["most_j_cm2"] = max((r["shot"]["j_cm2"] for r in strong), default=0.0)
     line["gains"] = gains(trace, facts)
     if facts["harm"]:  # it may have come after the last command
-        line["harm_s"] = facts["harm_s"]
+        line |= dict(harm_s=facts["harm_s"], hurt_mm=facts["hurt_mm"][0])
     line["directives"] = measure(trace, facts, spots(record["hidden"]))
     return line | dict(time_s=facts["time_s"], record=record["checksum"][:16])
 
