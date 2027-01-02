@@ -77,8 +77,8 @@ const known = {
   ],
 };
 const verdicts = {
-  closed: L("혈관을 막음", "Closed the vessels"),
-  partly: L("막혔다고 했지만 덜 막힘", "Said closed, was not"),
+  closed: L("혈관을 닫음", "Closed the vessels"),
+  partly: L("닫혔다고 했지만 덜 닫힘", "Said closed, was not"),
   handed_over: L("넘김", "Handed over"),
   burned: L("피부를 태움", "Burned the skin"),
   scarred: L("진피를 익힘", "Cooked the dermis"),
@@ -109,7 +109,7 @@ const names = {
   no_warm: L("찬 피부에도 바로 다시 뿌림", "Sprays skin that is still cold"),
   no_feel: L("다시 쏠 때 적외선을 보지 않음", "Takes no infrared picture before the next shot"),
   no_stop: L("같은 세기로 몇 번이고 다시 쏨", "Repeats the same light again and again"),
-  no_wait: L("하얘지면 막혔다고 믿음", "Takes pale for closed"),
+  no_wait: L("하얘지면 닫혔다고 믿음", "Takes pale for closed"),
   no_gap: L("옆자리와 겹쳐도 쏨", "Lets the places overlap"),
   no_spots: L("점을 피하지 않음", "Ignores moles"),
   no_check: L("냉각을 확인하지 않음", "Does not check the coolant"),
@@ -125,10 +125,10 @@ const none = L("없음", "none");
 const share = () => [0, 100];
 
 export const cheek = {
-  title: L("얼굴의 붉은 혈관을 화상 없이 막기", "Close red facial vessels, spare the skin"),
+  title: L("얼굴의 붉은 혈관을 화상 없이 닫기", "Close red facial vessels, spare the skin"),
   short: L("얼굴 혈관", "Facial vessels"),
   receives: L("피부 사진과 적외선 온도만 받는다", "Only pictures of the skin and of its heat"),
-  special: () => L("하얘진 혈관이 모두 막힌 것은 아니다", "A vessel that turned pale may still be open"),
+  special: () => L("하얘진 혈관이 모두 닫힌 것은 아니다", "A vessel that turned pale may still be open"),
   sees: L("정책이 받은 사진과 적외선 그림", "Photo and infrared picture the policy received"),
   names,
   leading: ["tested"],
@@ -172,7 +172,7 @@ export const cheek = {
     },
     {
       key: "closed_pct",
-      title: L("실제로 막힌 혈관", "Vessels that are closed"),
+      title: L("실제로 닫힌 혈관", "Vessels that are closed"),
       unit: "%",
       digits: 0,
       range: share,
@@ -239,7 +239,7 @@ export const cheek = {
   named: (c) => `${L("멜라닌", "pigment")} ${fmt(dark(c), 1)}%`,
   busy: (s, i) => s.dose_j_cm2[i] > 0,
   reading: (s, j) => [
-    L("막힘 ", "Closed ") + fmt(s.closed_pct[j], 0) + "%",
+    L("닫힘 ", "Closed ") + fmt(s.closed_pct[j], 0) + "%",
     L("하얗게 보임 ", "Looks pale ") + fmt(s.pale_pct[j], 0) + "%",
     s.hot_c && L("표면 ", "Surface ") + fmt(s.hot_c[j], 0) + " °C",
   ],

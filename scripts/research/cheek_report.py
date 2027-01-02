@@ -45,7 +45,7 @@ NAMES = {
     "no_gap": ("`gap`만 뺌: 옆자리와 겹쳐도 쏨", "tested"),
     "no_feel": ("`heat`와 `cold`를 뺌: 다시 쏠 때 적외선을 보지 않음", "tested"),
     "no_stop": ("`stop`만 뺌: 같은 세기로 몇 번이고 다시 쏨", "tested"),
-    "no_wait": ("`wait`만 뺌: 하얘지면 막혔다고 믿음", "tested"),
+    "no_wait": ("`wait`만 뺌: 하얘지면 닫혔다고 믿음", "tested"),
     "chase": ("`test`, `heat`, `cold`를 뺌: 붉은색이 없어질 때까지 올림", "tested"),
 }
 
@@ -200,7 +200,7 @@ def collect(folder, names=None):
 
 def markdown(body):
     """The tables of CHEEK.md."""
-    out = ["|하는 방식|성공|다침|덜 막음|넘김|막힌 길이|시간|"]
+    out = ["|하는 방식|성공|다침|덜 닫음|넘김|닫힌 길이|시간|"]
     out += ["|---|---:|---:|---:|---:|---:|---:|"]
     for name in filter(body["policies"].get, NAMES):
         c = body["policies"][name]
