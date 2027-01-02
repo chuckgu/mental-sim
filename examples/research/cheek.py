@@ -10,6 +10,7 @@ more. Replace `steps`.
 import argparse
 from array import array
 from base64 import b64decode
+from itertools import combinations
 import math
 from pathlib import Path
 import shlex
@@ -32,39 +33,49 @@ CLEAR_S = 10.0  # until the blood is back in a vessel that is still open
 NEAR_MM, FULL_MM = 2.9, 3.5  # so far a shot works, and so far all of its light comes
 EDGE_MM, FAR_MM = 4.1, 4.5  # so far some of it may come, and so far out a shot may lie
 MOLE_MM = 4.3  # from the middle of a shot, the nearest square with a mole in it
+APART_MM = 6.5  # between two shots, so that no skin gets the light of both
+RED = 0.04  # how much more blood there is in a vessel than in the skin around it
 LATE_S = 35.0  # before the limit, the last shot
 
 
 class Skin:
-    """A colour picture, as the blood and the pigment of every square millimetre."""
+    """A colour picture, as the vessels and the pigment of every square millimetre."""
 
     def __init__(self, hello, text):
         size, _, colours = hello["image"]["shape"]
         pixel = hello["image"]["pixel_mm"]
+        ink = [-math.log(max(v, 1e-3)) for v in numbers(text)]
+        blue, green, red = (ink[k::colours] for k in range(3))
+        blood = [-0.40 * b + g - 0.31 * r for b, g, r in zip(blue, green, red)]
+        brown = [0.26 * b - 0.65 * g + 1.20 * r for b, g, r in zip(blue, green, red)]
+
+        def block(i, j, far):
+            """Numbers of the pixels from there to that far."""
+            rows = range(max(j, 0), min(j + far, size))
+            across = range(max(i, 0), min(i + far, size))
+            return [y * size + x for y in rows for x in across]
+
         n = round(1 / pixel)
-        light = numbers(text)
-        self.at, self.blood, self.dark = [], [], []
-        for j in range(0, size, n):
-            for i in range(0, size, n):
-                ink = [0.0] * colours
-                for row in range(j, j + n):
-                    for k in range(
-                        (row * size + i) * colours, (row * size + i + n) * colours
-                    ):
-                        ink[k % colours] -= math.log(max(light[k], 1e-3)) / n**2
-                blue, green, red = ink
-                self.at.append(tuple((k + n / 2 - size / 2) * pixel for k in (i, j)))
-                self.blood.append(-0.40 * blue + green - 0.31 * red)
-                self.dark.append(0.26 * blue - 0.65 * green + 1.20 * red)
+        corners = [(i, j) for j in range(0, size, n) for i in range(0, size, n)]
+        self.at = [tuple((k + n / 2 - size / 2) * pixel for k in c) for c in corners]
+        mine = [block(*c, n) for c in corners]
+        dark = [fmean(brown[k] for k in m) for m in mine]
         # The median of nine squares passes over vessels, but not over moles.
-        even = [median(self.dark[k] for k in self.within(*p, 1.5)) for p in self.at]
-        self.moles = [p for p, d, e in zip(self.at, self.dark, even) if d > e + 0.15]
-        self.dark = even
-        usual = median(self.blood) + 0.03
-        self.red = [  # more blood than elsewhere, and no mole nearby
-            max(b - usual, 0.0) * self.clear(p, 1.5)
-            for p, b in zip(self.at, self.blood)
-        ]
+        self.dark = [median(dark[k] for k in self.within(*p, 1.5)) for p in self.at]
+        self.moles = [p for p, d, e in zip(self.at, dark, self.dark) if d > e + 0.15]
+        # How much of a square is red. Adding up how red it is would pass over the thin
+        # vessels. The rim of a mole can look like blood.
+        calm = [fmean(blood[k] for k in block(*c, 3)) for c in self.around(size)]
+        self.red = []
+        for p, m in zip(self.at, mine):
+            skin = median(blood[k] for q in self.within(*p, 2.3) for k in mine[q])
+            part = fmean(calm[k] > skin + RED for k in m)
+            self.red.append(part * self.clear(p, 1.5))
+
+    @staticmethod
+    def around(size):
+        """For every pixel, the corner of the nine with it in their middle."""
+        return ((i - 1, j - 1) for j in range(size) for i in range(size))
 
     def clear(self, place, far):
         """Whether every mole is further away."""
@@ -139,20 +150,20 @@ class Careful:
         return found
 
     def places(self):
-        """Up to three, each where most red is that the others leave. None where by its
-        colour the skin burns before a dose does something."""
-        s, left, chosen = self.skin, list(self.skin.red), []
+        """Up to three, side by side, that together reach most of what is red. None at a
+        mole, and none where by its colour the skin burns before a dose does much."""
+        s, least = self.skin, LEAST_J / SHARE
         spots = [p for p in s.at if max(map(abs, p)) <= FAR_MM and s.clear(p, MOLE_MM)]
-        spots = [p for p in spots if SHARE > LEAST_J * (LIGHT + DARK * self.darkest(p))]
-        while spots and len(chosen) < 3:
-            full = {p: sum(left[k] for k in s.within(*p, NEAR_MM)) for p in spots}
-            best = max(full, key=full.get)
-            if full[best] < 0.1 * sum(s.red):
-                break
-            chosen.append(best)
-            for k in s.within(*best, NEAR_MM + 0.6):
-                left[k] = 0.0
-        return chosen
+        spots = [p for p in spots if least * (LIGHT + DARK * self.darkest(p)) < 1]
+        each = 0.1 * sum(s.red)  # that a place has to add
+        gain = {p: sum(s.red[k] for k in s.within(*p, NEAR_MM)) - each for p in spots}
+        sets = (
+            some
+            for n in range(4)
+            for some in combinations(spots, n)
+            if all(math.dist(*pair) > APART_MM for pair in combinations(some, 2))
+        )
+        return list(max(sets, key=lambda some: sum(gain[p] for p in some)))
 
     def darkest(self, place):
         """Of the squares in the beam."""
