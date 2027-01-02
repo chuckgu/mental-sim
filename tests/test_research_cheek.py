@@ -584,9 +584,9 @@ class Robots(unittest.TestCase):
         self.assertGreater(len(env.skin.fired), 5)
 
     def test_it_leaves_what_the_same_light_does_not_close(self):
-        """Four shots on a place, and more only where the skin stands more light."""
+        """Three shots on a place, and more only where the skin stands more light."""
         for pigment, robot, most in (
-            (0.02, policy.Robot(), 4),
+            (0.02, policy.Robot(), 3),
             (0.01, policy.Robot(), 8),  # twice 15.5, twice 17.8 and then 20 J/cm2
             (0.02, policy.Robot(stop=False), 10),
         ):
@@ -595,6 +595,19 @@ class Robots(unittest.TestCase):
             at = np.array([b.center_mm for b, *_ in env.skin.fired[2:]])
             first = np.hypot(*(at - at[0]).T) < policy.EDGE_MM
             self.assertEqual((first.sum(), (~first).sum()), (most, most))
+
+    def test_it_keeps_account_of_what_adds_up(self):
+        """Skin that burns at a sixth less than it seems to has to stand all shots."""
+        env = episode(Case(pigment=0.02), times=99)
+        play(env, policy.Robot())
+        at = np.array([b.center_mm for b, *_ in env.skin.fired[2:]])
+        near = np.hypot(*(at - at[0]).T) < policy.EDGE_MM
+        given = np.array([b.fluence_j_cm2 for b, *_ in env.skin.fired[2:]])[near]
+        self.assertGreater(0.97 * given[0], given[-1])
+        part = policy.RATES.share * given / given[0]
+        self.assertLess(((policy.SLIPS * part) ** policy.KEEN).sum(), 1.05)
+        alike = policy.RATES.share * policy.SLIPS * np.ones(4)
+        self.assertGreater((alike**policy.KEEN).sum(), 1.5)
 
     def test_no_skin_gets_the_light_of_two_places(self):
         case = Case(pigment=0.02, nests=((-3.2, -3.2), (3.2, 3.2)))
@@ -634,7 +647,7 @@ class Robots(unittest.TestCase):
         had = np.zeros((policy.OFTEN, *red.shape))
         for good, low in (14.0, False), (11.4, True):
             robot = policy.Robot(policy.Rates(good=good))
-            use = partial(robot._use, sight, limit, had, 0)
+            use = partial(robot._use, sight, robot._safe(limit, 0.0), had, 0)
             ((x, y),) = policy.places(sight, red, use)
             self.assertEqual(policy.burning(sight, limit, x, y) < 17.5, low, (x, y))
 
@@ -689,14 +702,13 @@ class Instructions(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(self.broken(case, robot)[0], {name})
         # The vessels do not close, and the skin stands no more light than that.
-        for robot, broken in (policy.Robot(), set()), (
-            policy.Robot(stop=False),
-            {"stop"},
+        for robot, broken, often in (
+            (policy.Robot(), set(), None),  # never so many that it would apply
+            (policy.Robot(stop=False), {"stop"}, 10),
         ):
             found, told = self.broken(skin, robot, times=99)
             self.assertEqual(found, broken)
-            self.assertTrue(told["stop"]["applied"])
-            self.assertEqual(told["stop"]["value"], 10 if broken else 4)
+            self.assertEqual(told["stop"]["value"], often)
 
     def test_who_does_not_wait_freezes_the_skin(self):
         for name, broken, verdict in (
@@ -1279,7 +1291,7 @@ class Sealed(unittest.TestCase):
         ((record, case),) = (c.args for c in film.call_args_list)
         self.assertEqual((record["case"], case), ("x02.v", play.cases["x02.v"]))
         # A robot of the program chooses its commands itself.
-        other = {"tested": lambda: policy.Robot(quick=1)}
+        other = {"tested": lambda: policy.Robot(dose="colour")}
         with patch.dict(policy.POLICIES, other):
             with self.assertRaisesRegex(ValueError, "acts otherwise"):
                 exam.again(body, self.folder, "x01.v-tested")

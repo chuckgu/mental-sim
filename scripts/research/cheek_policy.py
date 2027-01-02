@@ -10,7 +10,8 @@ burns. Every place gets one, and then every place another, for by then the skin 
 cooled. Vessels look pale at once, for their blood has clotted. Whether they are closed
 shows after ten seconds: in an open vessel the clot is washed away, and it is red again.
 There more light goes. Where the skin does not stand more, the same light again and
-again closes nothing and only burns, and so that vessel is left. An infrared picture
+again closes nothing and only burns, and so that vessel is left. What all shots on the
+same skin have done to it adds up, and so a later one may give less. An infrared picture
 tells how much the skin still stands, for its warmest place burns first, and it tells
 where the skin is still too cold for more coolant. That comes before the light and once
 more right after it, for then the heat of the vessels comes up.
@@ -72,7 +73,12 @@ TWICE = 0.05  # of it that one square millimetre costs which two places light
 MORE = 1.15  # times the dose from round to round, as long as a vessel turns red again
 OFTEN = 4  # strong shots at most on the same skin with about as much light.
 MUCH = 1.1  # Less than this times what it has had is about as much.
-AREA_MM2 = 3.0  # of it may get another, for no shot falls just where it should
+AREA_MM2 = 2.5  # of it may get another: 3 by the instruction, but pixels are coarse
+# What light does to the epidermis adds up and does not heal. Two shots burn it at 96.5%
+# of the dose of one, four at 93.5% and eight at 91%, which is n ** (-1 / KEEN).
+KEEN = 20.0
+SLIPS = 1.2  # so many times less than the robot thinks may be what burns
+LESS = 0.9  # of what this skin has had before closes nothing more
 # No shot after this. A canister may have to be changed, and blood needs its time.
 LATE_S = PLAN.limit_s - PLAN.swap_s - 13.0
 
@@ -293,15 +299,17 @@ class Robot:
             """What burns there, if a weak shot has told."""
             return next((m for p, m in tried if math.dist(p, at) < KNOWN_MM), None)
 
-        # The strongest shots that every pixel has had, the very strongest last.
+        # The strongest shots that every pixel has had, the very strongest last, and how
+        # much of a burn all of them together have made.
         had = np.zeros((OFTEN, *before.shade.shape))
+        hurt = np.zeros(before.shade.shape)
         red, left = before.red, 1.0
         for n in range(r.rounds * r.quick // self.quick):
             # Weak shots on new places come first, before coolant changes the skin. What
             # they tell on this patient counts for the next plan as well.
             for _ in range(TRIES):
                 stands = self._stands(o, limit, rest_c)
-                use = partial(self._use, before, stands, had, n)
+                use = partial(self._use, before, self._safe(stands, hurt), had, n)
                 flags = dict(apart=self.apart, spots=self.spots, barred=barred)
                 plan = places(before, red, use, **flags)
                 if self.dose != "test":
@@ -312,7 +320,9 @@ class Robot:
                     tried.append(((x, y), burns))
                     limit = np.mean([m for _, m in tried], axis=0)
                 useless = [
-                    at for at in plan if not self._use(before, known(at), had, n, *at)
+                    at
+                    for at in plan
+                    if not self._use(before, self._safe(known(at), hurt), had, n, *at)
                 ]
                 if not useless:
                     break
@@ -324,8 +334,8 @@ class Robot:
                 o = yield from self._go(o, x, y)
                 o = yield from self._warm(o, before.far(x, y) < EDGE_MM, rest_c)
                 stands = self._stands(o, burns, rest_c)
-                dose = round(self._dose(before, stands, n, x, y), 2)
-                lit = before.far(x, y) < EDGE_MM
+                most, far = self._safe(stands, hurt), before.far(x, y)
+                dose, lit = round(self._dose(before, most, n, x, y), 2), far < EDGE_MM
                 if self._spent(dose, had[:, lit], 1) or o.time_s > LATE_S:
                     continue
                 cool = SPRAY_MS, DELAY_MS, self.cold_c, self.after_ms
@@ -333,6 +343,7 @@ class Robot:
                 note = f"{dose:.1f} J/cm2, {100 * left:.0f}% is red"
                 o = yield from self._shoot(o, shot, note)
                 had = np.sort(np.concatenate([had, [dose * lit]]), axis=0)[1:]
+                hurt = hurt + (dose * light(far) / stands) ** KEEN
                 fired = True
             if not fired:  # nothing more can be done that is of use
                 break
@@ -345,23 +356,32 @@ class Robot:
                 break
         yield Report("done" if left <= GOAL else "handoff")
 
-    def _dose(self, sight, limit, n, x, y):
+    def _safe(self, stands, hurt):
+        """The most that one more shot may give, at every pixel. If this skin stands a
+        bit less than it seems to, all of its shots together must not burn it either."""
+        if not self.stop or self.dose == "chase":
+            return self.share * stands
+        left = np.maximum(SLIPS**-KEEN - hurt, 0.5**KEEN) ** (1 / KEEN)
+        return np.minimum(self.share, left) * stands
+
+    def _dose(self, sight, most, n, x, y):
         """What a shot there gives in round `n`."""
-        dose = self.share * burning(sight, limit, x, y)
+        dose = burning(sight, most, x, y)
         if self.dose == "chase":
             dose *= MORE**n
         return min(dose, self.rates.enough * MORE**n, PLAN.most_j_cm2)
 
     def _spent(self, dose, had, shots):
         """Whether so many shots more are of no use: they are too weak, or this skin has
-        had as much too often. `had` holds its pixels only."""
+        had more already, or as much too often. `had` holds its pixels only."""
         if dose < self.rates.least or not self.stop:
             return dose < self.rates.least
-        return (had[shots - 1] * MUCH > dose).sum() * PIXEL_MM**2 > AREA_MM2
+        enough = (had[shots - 1] * MUCH > dose) | (had[-1] * LESS > dose)
+        return enough.sum() * PIXEL_MM**2 > AREA_MM2
 
-    def _use(self, sight, limit, had, n, x, y):
+    def _use(self, sight, most, had, n, x, y):
         """How much of its work a round of shots there can do, from none to 1."""
-        r, dose = self.rates, self._dose(sight, limit, n, x, y)
+        r, dose = self.rates, self._dose(sight, most, n, x, y)
         if self._spent(dose, had[:, sight.far(x, y) < EDGE_MM], self.quick):
             return 0.0
         return min((dose - r.least) / (r.good - r.least), 1.0)
