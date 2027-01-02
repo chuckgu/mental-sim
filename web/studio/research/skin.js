@@ -66,44 +66,56 @@ function bracket(times, ms) {
   return [i, j, i === j ? 0 : clamp((ms - times[i]) / (times[j] - times[i]))];
 }
 
+// Interpolate the recorded radius, or invert a playback clock. For repeated
+// samples at the same time use the last (most recent) value.
+function sample(curve, t, axis = 0) {
+  const other = 1 - axis;
+  let i = 0;
+  while (i + 1 < curve.length && curve[i + 1][axis] <= t) i++;
+  const a = curve[i],
+    b = curve[i + 1];
+  if (!b || t <= a[axis]) return a[other];
+  return a[other] + ((t - a[axis]) / (b[axis] - a[axis])) * (b[other] - a[other]);
+}
+
 function pulses(head) {
   const rows = head.trace.filter((row) => row.shot && row.given_j_cm2 != null);
   if (rows.length !== head.shots.length) throw new Error("Shot count differs from the trace");
   return head.shots.map((record, n) => {
-    const { shot, at_mm, wet, cooled } = rows[n];
-    // The skin clock gives delivery, including an empty canister (null).
-    // Earlier recordings reported it only in the trace, relative to light-off.
-    const again = record.again_s;
-    const after = (record.cooled ?? cooled) ? (record.after_ms ?? shot.after_ms) : 0;
-    return {
-      ...shot,
-      ...record,
-      n,
-      at: at_mm,
-      wet,
-      after_ms: again ? milliseconds(again[1] - again[0]) : again === null ? 0 : after || 0,
-      after_start_ms: again ? milliseconds(again[0] - record.lit_s) : shot.pulse_ms + 150,
-    };
+    const {
+      shot: { pulse_ms },
+      at_mm,
+    } = rows[n];
+    // Only delivered sprays count. A command can request both with an empty
+    // canister. The two endpoints are absolute, wet times are already relative.
+    const sprays = record.sprays_s.map((pair) => pair.map((t) => milliseconds(t - record.lit_s)));
+    const first = sprays[0]?.[0] ?? 0;
+    const wet = record.wet.slice();
+    // The first recorded area is at the end of a thermal step.
+    if (wet.length && wet[0][0] > first) wet.unshift([first, 0]);
+    const begin = Math.min(0, first, wet[0]?.[0] ?? 0);
+    const off = Math.max(pulse_ms, sprays.at(-1)?.[1] ?? 0);
+    const end = Math.max(100, off, wet.at(-1)?.[0] ?? 0);
+    // One continuous clip per shot. Keep even the shortest pulse and spray
+    // visible. Each knot pairs film milliseconds with a fraction of the clip.
+    const pace = [[begin, 0]];
+    if (begin < 0) pace.push([0, 0.25]);
+    pace.push([pulse_ms, 0.58]);
+    if (off > pulse_ms) pace.push([off, 0.78]);
+    if (end > off) pace.push([end, 1]);
+    else pace.at(-1)[1] = 1;
+    return { ...record, n, at: at_mm, pulse_ms, wet, sprays, pace };
   });
 }
 
-// Same wet area and surface film lifetime as Spray.width and Cheek._fire.
-function frost(elapsed, duration) {
-  if (!duration || elapsed < 1e-6 || elapsed >= duration + 200 - 1e-6) return 0;
-  return 11.5 * Math.sqrt(Math.min(elapsed, duration, 70) / 70);
-}
-
 function spray(u, shot, ms) {
-  const first = shot?.wet ? shot.spray_ms : 0;
-  const second = shot?.after_ms ?? 0;
-  const t = ms + first + (shot?.delay_ms ?? 0),
-    t2 = ms - (shot?.after_start_ms ?? 0);
-  const a = frost(t, first),
-    b = frost(t2, second);
-  // A fresh deposit covers part of an earlier film without removing its rim.
-  u.wet.value = Math.max(a, b);
-  u.spreading.value = b && t2 < second ? b : t < first ? a : 0;
-  u.sprayTime.value = b ? t2 : t;
+  const active = shot?.sprays.find(([a, b]) => ms >= a && ms < b);
+  const wet = shot?.wet;
+  const radius = wet?.length && ms >= wet[0][0] && ms <= wet.at(-1)[0] ? sample(wet, ms) : 0;
+  u.wet.value = radius;
+  u.spreading.value = active ? radius : 0;
+  u.sprayTime.value = active ? ms - active[0] : 0;
+  return Boolean(active);
 }
 
 function field(T, data, width, height, linear = true) {
@@ -270,13 +282,26 @@ const faceFragment =
     }
     // One nearest sample per square mm. The ashen tint is continuous, but
     // only a cell that meets the referee's limit gets a fine outline.
-    float injury=texture2D(burns,uv).r;
+    vec2 flags=texture2D(burns,uv).rg;
+    float injury=flags.r;
     skin=mix(skin,vec3(.94,.935,.91),injury);
     opacity=mix(opacity,.96,injury);
-    vec2 edge=(.5-abs(fract(p.xy+wide*.5)-.5))/max(fwidth(p.xy),vec2(.0001));
+    vec2 cell=abs(fract(p.xy+wide*.5)-.5);
+    vec2 px=max(fwidth(p.xy),vec2(.0001));
+    vec2 edge=(.5-cell)/px;
     float stroke=step(limit,injury)*(1.-smoothstep(.45,1.35,min(edge.x,edge.y)));
     skin=mix(skin,vec3(.25,.155,.115),stroke);
     opacity=mix(opacity,1.,stroke);
+    // A cold injury is a separate decision. Inset the diamond so a burn
+    // still has a visible square border, even in a monochrome screenshot.
+    if (flags.g>.5) {
+      float d=(cell.x+cell.y-.37)/max(px.x,px.y);
+      float ice=1.-smoothstep(-.6,.6,d);
+      float rim=1.-smoothstep(.55,1.45,abs(d));
+      skin=mix(skin,vec3(.43,.81,1.),.84*ice);
+      skin=mix(skin,vec3(.025,.19,.44),rim);
+      opacity=max(opacity,max(.94*ice,rim));
+    }
     return vec4(skin,opacity);
   }
 
@@ -333,13 +358,15 @@ function vessels(T, film) {
     head,
     arrays: { rings, ring_segment: pieces },
   } = film;
-  const position = [],
+  const centres = [],
+    position = [],
     normal = [],
     index = [];
   for (let j = 0; j < pieces.length; ++j) {
     const same = j > 0 && head.segments[pieces[j]][0] === head.segments[pieces[j - 1]][0];
     const c = [0, 0, 0];
     for (let i = 0; i < 24; ++i) c[i % 3] += rings[j * 24 + i] / 8000;
+    centres.push(c);
     for (let i = 0; i < 8; ++i) {
       const k = 8 * j + i,
         next = 8 * j + ((i + 1) % 8);
@@ -359,7 +386,7 @@ function vessels(T, film) {
     new T.BufferAttribute(new Float32Array(pieces.length * 16), 2).setUsage(T.DynamicDrawUsage),
   );
   geometry.setIndex(index);
-  return geometry;
+  return { geometry, centres };
 }
 
 const vesselVertex =
@@ -457,7 +484,7 @@ const cuffFragment = `
 `;
 
 // Fine jets leaving the rim during an actual spray. Their envelope follows
-// Spray.width. Nothing is emitted while only the deposited film remains.
+// the recorded wet radius. Nothing is emitted while only the deposited film remains.
 function jets(T) {
   const data = [];
   for (let i = 0; i < 240; i++) data.push(i, 0, 0, i, 1, 0);
@@ -606,23 +633,27 @@ function putPhoto(u, { arrays: a }, scene) {
   tex.needsUpdate = true;
 }
 
-function putBurns(u, { arrays: a }, state) {
-  const burns = u.burns.value,
-    { data: bytes, width, height } = burns.image;
-  const cells = width * height;
-  const mask = a.burnt.subarray(state * cells, (state + 1) * cells);
-  const marked = [];
-  for (let i = 0; i < cells; ++i) {
-    bytes[4 * i] = mask[i];
-    if (mask[i] / 255 >= u.limit.value)
-      marked.push({
-        x: (i % width) + 0.5 - width / 2,
-        y: Math.floor(i / width) - height / 2,
-        injury: mask[i],
-      });
+// Both masks share the 1 mm² grid. Only burns have a visible tint below
+// the threshold. A pixel can count towards both areas at the same time.
+function putInjuries(u, { head, arrays }, state) {
+  const field = u.burns.value;
+  const { data, width, height } = field.image;
+  const offset = state * width * height;
+  const burns = [],
+    frozen = [];
+  for (let i = 0; i < width * height; ++i) {
+    const hot = arrays.burnt[offset + i],
+      cold = arrays.frozen[offset + i];
+    const x = (i % width) + 0.5 - width / 2,
+      y = Math.floor(i / width) - height / 2;
+    data[4 * i] = hot;
+    data[4 * i + 1] = cold / 255 >= head.frozen ? 255 : 0;
+    if (hot / 255 >= head.burnt) burns.push({ x, y, injury: hot });
+    if (data[4 * i + 1]) frozen.push({ x, y, injury: cold });
   }
-  burns.needsUpdate = true;
-  return marked.sort((a, b) => b.injury - a.injury);
+  field.needsUpdate = true;
+  const strongest = (a, b) => b.injury - a.injury;
+  return { burns: burns.sort(strongest), frozen: frozen.sort(strongest) };
 }
 
 function putWalls(state, { head: h, arrays: a }, scene, shot, ms) {
@@ -641,43 +672,20 @@ function putWalls(state, { head: h, arrays: a }, scene, shot, ms) {
   state.needsUpdate = true;
 }
 
-/** Animation time is deliberately not uniform. Give the 6–40 ms pulse a
- * full third of the replay. Time coordinates inside the film never change. */
-function elapsed(shot, f, end) {
-  const before = Math.max(120, shot.spray_ms + shot.delay_ms);
-  if (f < 0.25) return (4 * f - 1) * before;
-  if (f < 0.58) return (shot.pulse_ms * (f - 0.25)) / 0.33;
-  return shot.pulse_ms + ((Math.min(end, 100) - shot.pulse_ms) * (f - 0.58)) / 0.42;
-}
-
-// Both the light and the second spray can straddle a 100 ms tick. Replay
-// only the part crossed by this update. Never reveal a later photo or burn.
+// Map both ends of a board update to the same playback clock. Crossing a
+// tick inside a spray splits it without replaying the earlier part or
+// looking ahead to a later state. Short pulses still get time on screen.
 function clips(shots, from, to) {
   const result = [];
   for (const shot of shots) {
-    const a = (from - shot.lit_s) * 1000,
-      b = (to - shot.lit_s) * 1000;
-    if (b < -1e-6 || a > shot.after_start_ms + shot.after_ms) continue;
-    function portion(phase, duration, at) {
-      const start = phase(a),
-        span = phase(b) - start;
-      if (span > 1e-6)
-        result.push({ shot, duration: duration * span, at: (f) => at(start + f * span) });
-    }
-    portion(
-      (ms) =>
-        ms < -1e-6 ? 0 : ms > shot.pulse_ms + 1e-6 ? 1 : 0.25 + 0.33 * clamp(ms / shot.pulse_ms),
-      shot.after_ms ? 2000 : 2500,
-      (f) => elapsed(shot, f, b),
-    );
-    if (shot.after_ms) {
-      const start = shot.after_start_ms;
-      portion(
-        (ms) => clamp((ms - start) / shot.after_ms),
-        500,
-        (f) => start + shot.after_ms * f,
-      );
-    }
+    const start = sample(shot.pace, milliseconds(from - shot.lit_s));
+    const stop = sample(shot.pace, milliseconds(to - shot.lit_s));
+    if (stop <= start) continue;
+    result.push({
+      shot,
+      duration: 2500 * (stop - start),
+      at: (f) => sample(shot.pace, start + f * (stop - start), 1),
+    });
   }
   return result;
 }
@@ -750,7 +758,8 @@ class Skin {
     this.tags = new Map();
     for (const [key, text] of Object.entries(names)) this.tag(key, text);
     this.tag("burn", this.en ? "Burn" : "화상");
-    for (const name of ["vessel", "burn"]) {
+    this.tag("frostbite", this.en ? "Frostbite" : "냉동 손상");
+    for (const name of ["vessel", "burn", "frostbite"]) {
       const line = document.createElement("i");
       line.style.cssText =
         "position:absolute;top:100%;left:50%;height:1px;transform-origin:0 50%;background:var(--screen-text);box-shadow:0 1px 1px var(--screen-line);opacity:.8";
@@ -804,6 +813,12 @@ class Skin {
       this.pitch = 0.75;
       this.paint();
     });
+    // A taller verdict column can stretch the canvas without resizing the
+    // timeline. Reproject the leaders with the new height of the skin.
+    this.sizeChanges = new ResizeObserver(([{ contentRect: r }]) => {
+      if (r.width !== this.width || r.height !== this.height) this.resize();
+    });
+    this.sizeChanges.observe(c);
     // The comparison page hides an empty side and reuses its canvas later.
     // Watch only its ancestor chain, not every text update in the timeline.
     this.removal = new MutationObserver(() => {
@@ -841,7 +856,7 @@ class Skin {
     if (this.u) {
       for (const { value } of Object.values(this.u)) if (value?.isTexture) value.dispose();
       this.u = this.surface = this.tubes = this.beam = this.guide = this.spray = null;
-      this.shots = this.centres = this.fireTimes = this.burns = null;
+      this.shots = this.centres = this.beginTimes = this.burns = this.frozen = null;
       this.renderer.renderLists.dispose();
     }
     this.film = film;
@@ -855,8 +870,7 @@ class Skin {
     const { T } = this,
       u = (this.u = uniformSet(T, film));
     this.shots = pulses(film.head);
-    this.centres = film.head.vessels.flatMap((v) => v.points);
-    this.fireTimes = this.shots.map((s) => s.lit_s);
+    this.beginTimes = this.shots.map((s) => s.lit_s + s.pace[0][0] / 1000);
     this.textured = -1;
     this.sceneIndex = this.stateIndex = -1;
     const add = (geo, vertexShader, fragmentShader, options = {}, Kind = T.Mesh) => {
@@ -877,7 +891,9 @@ class Skin {
     const half = u.wide.value / 2,
       depth = u.depth.value;
     add(block(T, half, depth, false), faceVertex, faceFragment);
-    this.tubes = add(vessels(T, film), vesselVertex, vesselFragment);
+    const tubes = vessels(T, film);
+    this.centres = tubes.centres;
+    this.tubes = add(tubes.geometry, vesselVertex, vesselFragment);
     this.surface = add(block(T, half, depth, true), faceVertex, faceFragment, {
       side: T.FrontSide,
       transparent: true,
@@ -896,6 +912,7 @@ class Skin {
   dispose() {
     if (this.disposed) return;
     this.events.abort();
+    this.sizeChanges.disconnect();
     this.removal.disconnect();
     this.load(null);
     for (const tag of this.tags.values()) tag.remove();
@@ -962,27 +979,23 @@ class Skin {
     // Before that point the two clocks must advance independently.
     const h = this.film.head,
       end = h.result?.time_s;
-    if (t + 1e-9 >= end) t = Math.max(end, h.scenes_s.at(-1), h.states_s?.at(-1) ?? 0);
-    let n = last(this.fireTimes, t);
-    const next = this.shots[n + 1];
-    if (next && t >= next.lit_s - (next.spray_ms + next.delay_ms) / 1000 - 1e-8) n++;
-    const shot = this.shots[n];
+    if (t + 1e-9 >= end) t = Math.max(end, h.scenes_s.at(-1), h.states_s.at(-1));
+    const shot = this.shots[last(this.beginTimes, t)];
     this.frame(shot, shot ? milliseconds(t - shot.lit_s) : 0, place, t);
   }
 
   frame(shot, ms, place, t = shot.lit_s + ms / 1000) {
     const { u, film } = this,
       h = film.head;
-    // A burn or closure can appear as heat spreads between pictures.
-    // Earlier films stored both on the photo clock. Never look ahead.
+    // Burns, frostbite and vessel closure can change between photographs.
     const scene = Math.max(0, last(h.scenes_s, t));
-    const state = Math.max(0, last(h.states_s ?? h.scenes_s, t));
+    const state = Math.max(0, last(h.states_s, t));
     if (scene !== this.sceneIndex) {
       putPhoto(u, film, scene);
       this.sceneIndex = scene;
     }
     if (state !== this.stateIndex) {
-      this.burns = putBurns(u, film, state);
+      ({ burns: this.burns, frozen: this.frozen } = putInjuries(u, film, state));
       this.summary = this.describe(state);
       this.stateIndex = state;
     }
@@ -1000,17 +1013,16 @@ class Skin {
       u.frames.value.set(i / shot.ms.length, j / shot.ms.length, a);
     }
     u.measured.value = !shot ? 0 : ms >= -1e-6 ? 2 : 1;
-    spray(u, shot, ms);
+    this.spray.visible = spray(u, shot, ms);
     u.light.value = shot && ms >= -1e-6 && ms < shot.pulse_ms - 1e-6 ? 1 : 0;
     u.spot.value.set(...(shot?.at ?? [0, 0]));
     // The policy reports a hand position between shots. During delivery
     // the recorded impact can differ from it by the placement error.
-    if (shot && (!place || u.light.value || u.spreading.value || ms <= 0))
+    if (shot && (!place || u.light.value || this.spray.visible || ms <= 0))
       u.hand.value.copy(u.spot.value);
     else u.hand.value.set(place?.x ?? 0, place?.y ?? 0);
     u.cut.value = shot?.line[0][1] ?? 0;
     this.beam.visible = Boolean(u.light.value);
-    this.spray.visible = u.spreading.value > 0;
     putWalls(this.tubes.geometry.attributes.state, film, state, shot, ms);
     this.view = { shot, ms, place };
     this.paint();
@@ -1077,15 +1089,15 @@ class Skin {
     }
     const flowing = n - closed - pale;
     return this.en
-      ? `Depth ×${Z}. Vessel segments. ${flowing} flowing, ${pale} pale but open, ${closed} closed. Burn area ${this.burns.length} mm².`
-      : `깊이 ${Z}배. 혈관 조각 중 ${flowing}개에 피가 흐르고, ${pale}개는 하얗지만 열려 있고, ${closed}개는 닫혔습니다. 화상 면적 ${this.burns.length} mm².`;
+      ? `Depth ×${Z}. Vessel segments. ${flowing} flowing, ${pale} pale but open, ${closed} closed. Burn area ${this.burns.length} mm². Frostbite area ${this.frozen.length} mm².`
+      : `깊이 ${Z}배. 혈관 조각 중 ${flowing}개에 피가 흐르고, ${pale}개는 하얗지만 열려 있고, ${closed}개는 닫혔습니다. 화상 면적 ${this.burns.length} mm². 냉동 손상 면적 ${this.frozen.length} mm².`;
   }
 
   labels(shot, ms) {
     const { width: w, height: h, u, T, tags, en } = this;
     const time = shot ? clock(ms, en) : "",
       peak = peakText(this.film, shot, ms, en);
-    const coolant = u.wet.value ? tags.get("coolant")?.textContent : "";
+    const coolant = u.wet.value || this.spray.visible ? tags.get("coolant")?.textContent : "";
     // Let the reader query the current image without announcing each frame.
     this.canvas.setAttribute(
       "aria-description",
@@ -1104,15 +1116,31 @@ class Skin {
     };
     // Use the highest visible vessel and the most injured visible square.
     // An injury in front of the section must not point into healthy skin.
-    let vessel;
+    let vessel,
+      best = Infinity;
+    // The tube has to be visible through the transparent top, not behind
+    // the opaque face of the cut or a side wall.
+    const dx = (Z * Math.sin(this.yaw)) / Math.tan(this.pitch),
+      dy = (Z * Math.cos(this.yaw)) / Math.tan(this.pitch);
     for (const [x, y, z] of this.centres) {
-      if (y > cut - 0.65 || Math.max(Math.abs(x), Math.abs(y)) > half) continue;
+      if (y > cut || Math.max(Math.abs(x), Math.abs(y)) > half) continue;
+      if (y + z * dy > cut - 0.1 || Math.abs(x + z * dx) > half - 0.1) continue;
+      // Prefer a ring whose projection is clear of the applicator rim.
+      const zHand = z + u.height.value / Z;
+      const radial = Math.hypot(x + zHand * dx - u.hand.value.x, y + zHand * dy - u.hand.value.y);
       const p = project(x, y, z);
-      if (!vessel || p[1] < vessel[1]) vessel = p;
+      const score = p[1] + (Math.abs(radial - u.radius.value) < 0.55 ? h : 0);
+      if (score < best) {
+        best = score;
+        vessel = p;
+      }
     }
-    const burn = this.burns.find((cell) => cell.y < cut);
-    const tip = burn && project(burn.x, burn.y + Math.min(1, cut - burn.y) * 0.5, 0);
-    const mark = burn ? (en ? "Burn" : "화상") : en ? "Burn in cutaway" : "화상 · 잘라낸 쪽";
+    const anchor = (cells) => {
+      const cell = cells.find((c) => c.y < cut);
+      return cell && project(cell.x, cell.y + Math.min(1, cut - cell.y) * 0.5, 0);
+    };
+    const burn = anchor(this.burns),
+      cold = anchor(this.frozen);
     const set = (key, shown, text) => {
       const tag = tags.get(key);
       if (!tag) return;
@@ -1127,7 +1155,9 @@ class Skin {
     set("key", true);
     set("peak", peak, peak);
     set("vessel", vessel);
-    set("burn", this.burns.length, mark);
+    const suffix = en ? " in cutaway" : " · 잘라낸 쪽";
+    set("burn", this.burns.length, (en ? "Burn" : "화상") + (burn ? "" : suffix));
+    set("frostbite", this.frozen.length, (en ? "Frostbite" : "냉동 손상") + (cold ? "" : suffix));
     set("coolant", coolant);
     for (const name of ["epidermis", "dermis", "fat"]) set(name, true);
     const place = layout(this);
@@ -1140,8 +1170,10 @@ class Skin {
     place("dermis", ...project(x, cut, u.fat.value * 0.53));
     place("fat", ...project(x, cut, (u.depth.value + u.fat.value) / 2));
     if (vessel) place("vessel", vessel[0] + (vessel[0] > w / 2 ? 40 : -40), vessel[1] - 38, vessel);
-    if (tip) place("burn", tip[0] + (tip[0] > w / 2 ? -39 : 39), tip[1] - 37, tip);
+    if (burn) place("burn", burn[0] + (burn[0] > w / 2 ? -39 : 39), burn[1] - 37, burn);
     else if (this.burns.length) place("burn", w - 72, 48);
+    if (cold) place("frostbite", cold[0] + (cold[0] > w / 2 ? 54 : -54), cold[1] - 39, cold);
+    else if (this.frozen.length) place("frostbite", 80, 48);
     if (coolant) {
       const [sx] = shot.at,
         wet = u.wet.value;
