@@ -23,11 +23,11 @@ def _spots(hidden):
     return [(s["x_mm"], s["y_mm"], s["radius_mm"]) for s in hidden["spots"]]
 
 
-def moments(rows, hidden, looked_s=None):
+def moments(rows, hidden, facts=None):
     """When each instruction began to apply and when it was broken, if it was."""
-    found = checks(rows, looked_s, _spots(hidden))
+    found = checks(rows, facts, _spots(hidden))
     out = {}
-    for name, state in measure(rows, looked_s, _spots(hidden)).items():
+    for name, state in measure(rows, facts, _spots(hidden)).items():
         rule, mine = RULES[name], [(t, v) for r, t, v in found if r == name]
         wrong = (t for t, v in mine if rule.broken(v))
         out[name] = dict(
@@ -39,9 +39,10 @@ def moments(rows, hidden, looked_s=None):
 
 
 def series(rows, facts):
-    """The curves at 10 Hz. A row tells how things stood when a command was over. Until
-    then the row before it holds, and the start stands in front of all. At the end
-    stands what the verdict was made from, for the skin was watched a little longer."""
+    """The curves at 10 Hz. A row tells how things stood when a command was over, as far
+    as the skin had been looked at by then. Until then the row before it holds, and the
+    start stands in front of all. At the end stands what the verdict was made from, for
+    the skin was watched a little longer."""
     first = dict(time_s=0.0, hand_mm=(0.0, 0.0), note="", closed=0.0, pale=0.0)
     first |= dict(worst=0.0, coldest=0.0)
     held = [first, *rows]
@@ -86,20 +87,20 @@ def series(rows, facts):
 def shots(rows, facts):
     """Every trigger pull: when, where, how much, and what had come of it when the next
     one was due."""
-    out, stood, before = [], [], dict(time_s=0.0, closed=0.0)
+    out, stood, before_s = [], [], 0.0
     for r in rows:
         if r.get("shot"):
-            stood.append(before)
+            stood.append(r["was"])
             out.append(
                 dict(
-                    time_s=before["time_s"],
+                    time_s=before_s,
                     at_mm=r["at_mm"],
                     j_cm2=r["shot"]["j_cm2"],
                     held=r.get("given_j_cm2") is None,
                     cold_c=r["cold_c"],
                 )
             )
-        before = r
+        before_s = r["time_s"]
     for s, a, b in zip(out, stood, [*stood[1:], facts]):
         s |= {k: b[k] for k in ("worst", "coldest")}
         s["closed"] = round(b["closed"] - a["closed"], 4)
@@ -110,7 +111,7 @@ def episode(r):
     """What was kept and what was broken, the curves, and every shot."""
     rows, hidden, facts = r["trace"], r["hidden"], r["summary"]
     return dict(
-        directives=moments(rows, hidden, facts["looked_s"]),
+        directives=moments(rows, hidden, facts),
         series=series(rows, facts),
         shots=shots(rows, facts),
     )

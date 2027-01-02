@@ -2,7 +2,8 @@
 
 `./studio cheek` calls this. The policy runs in its own process and speaks JSON Lines
 over standard input and output. CHEEK.md describes the messages. Finished patients are
-kept, so an interrupted run goes on where it stopped. It needs a graphics card.
+kept, so an interrupted run goes on where it stopped. A patient whom the policy left
+is met again. It needs a graphics card.
 """
 
 from contextlib import redirect_stdout
@@ -59,8 +60,11 @@ def play(folder, agent, cases, labels=None, *, fd, output, timeout=60.0, make=No
         )
 
     def keep(label, case, body, film, waits):
-        study.record(folder, label, case, agent, version, body, [agent], film)
         s, slow = body["summary"], 1e3 * np.percentile(waits, [50, 100])
+        if s["end"] == "left":  # this is practice, and it may try again
+            print(f"{label} left after {s['time_s']:.1f} s, not kept", file=sys.stderr)
+            return
+        study.record(folder, label, case, agent, version, body, [agent], film)
         ended = "success" if s["success"] else "harm" if s["harm"] else "-"
         print(
             f"{label} {s['verdict']:11s} {s['time_s']:5.1f} s {ended:7s}"

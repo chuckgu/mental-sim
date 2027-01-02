@@ -5,7 +5,7 @@ that choice before the draw. Only the task's protocol accepts policy actions.
 """
 
 from collections import Counter
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Container, Iterable, Mapping
 from dataclasses import dataclass
 from datetime import date
 from functools import cached_property
@@ -31,11 +31,17 @@ class Task:
     summarise: Callable[[list[dict], dict], dict]
     # A released task can have its own byte representation and checksum.
     read: Callable[[Path, str, str, dict], dict | None] = records.read
+    # The fingerprint of all that plays and judges a round, robots included. With it the
+    # seal covers the profile and this. Rounds that were sealed earlier have none.
+    referee: Callable[[], str] | None = None
+    robots: Container[str] = ()  # of the program. Each has to meet every patient.
 
 
 def seal(notice, key):
-    """The published commitment uses the same fields as the original exam."""
-    said = (notice[k] for k in ("format", "task", "patients", "word_from"))
+    """The published commitment to the key and to what is done with it."""
+    said = [notice[k] for k in ("format", "task", "patients", "word_from")]
+    if "referee" in notice:
+        said += [records.digest(notice["profile"]), notice["referee"]]
     return sha256("\n".join(map(str, (*said, key))).encode()).hexdigest()
 
 
@@ -75,10 +81,13 @@ class Round:
         notice = dict(
             format=rules.format, task=task, patients=n, word_from=word_from, word=""
         )
+        judges = dict(referee=rules.referee()) if rules.referee else {}
+        bound = notice | dict(profile=rules.profile()) | judges
         notice.update(
-            seal=seal(notice, key),
+            seal=seal(bound, key),
             drawn=date.today().isoformat(),
-            profile=rules.profile(),
+            profile=bound["profile"],
+            **judges,
         )
         (folder / "notice.json").write_text(json.dumps(notice, indent=1) + "\n")
         return notice
@@ -124,6 +133,8 @@ class Round:
     def ready(self):
         if self.rules.profile() != self.notice["profile"]:
             raise ValueError("The simulator has changed since the round was drawn")
+        if "referee" in self.notice and self.rules.referee() != self.notice["referee"]:
+            raise ValueError("The referee has changed since the round was drawn")
         return self.notice["profile"]
 
     def mark(self, label, agent):
@@ -217,6 +228,12 @@ class Round:
             )
         if standings(body["episodes"], body["lost"], n) != body["standings"]:
             raise ValueError("The episodes give another ranking")
+        for row in body["standings"]:
+            if row["agent"] in rules.robots and (row["lost"] or row["met"] < n):
+                raise ValueError(
+                    f"{row['agent']} is a robot of the program. "
+                    f"It has to finish all {n} patients"
+                )
         if folder:
             for x in body["episodes"]:
                 name = f"{x['case']}-{x['policy']}"
@@ -307,4 +324,7 @@ def markdown(rows, n):
             f"|{r['rank'] or '–'}|`{r['agent']}`|{r['score']:.2f}|{r['success']}"
             f"|{r['harm']}|{rest}|{r['broken']}|{time_s}|{end}|"
         )
+    for r in rows:
+        if r["lost"]:
+            out += ["", f"`{r['agent']}`: 시작한 {r['lost']}명은 기록이 없습니다."]
     return "\n".join(out)

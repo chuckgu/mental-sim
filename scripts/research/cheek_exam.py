@@ -5,12 +5,12 @@ before. The evaluation in CHEEK.md is such a round.
 """
 
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from hashlib import sha256
 import json
 from multiprocessing import get_context
 
-from drillbench.exam import host, rounds
+from drillbench.exam import host, records, rounds
 from drillbench.face.cheek import draw
 from drillbench.face.cheek_film import film
 from drillbench.face.cheek_stream import session
@@ -24,14 +24,28 @@ FORMAT = "drillbench.cheek-exam/1"
 
 
 def patients(n, key):
-    """Spread over the same ranges as those of practice."""
-    told = json.dumps([FORMAT, TASK, n, key], separators=(",", ":")).encode()
-    seed = int.from_bytes(sha256(told).digest(), "big")
-    return {f"x{k + 1:02d}{study.MARK}": c for k, c in enumerate(draw(n, seed))}
+    """Spread over the same ranges as those of practice. The noise of a picture follows
+    from the seed of a patient, and so do the vessels. A short seed could be found from
+    the first picture by trying all of them. These have 256 bits."""
+
+    def secret(*more):
+        told = json.dumps([FORMAT, TASK, n, key, *more], separators=(",", ":"))
+        return int.from_bytes(sha256(told.encode()).digest(), "big")
+
+    return {
+        f"x{k + 1:02d}{study.MARK}": replace(case, seed=secret(k))
+        for k, case in enumerate(draw(n, secret()))
+    }
+
+
+def referee():
+    """Everything that plays and judges a round."""
+    return records.code(f"{__package__}.cheek_exam")
 
 
 class Round(host.Round):
-    default_task, default_count = TASK, 24
+    default_task, default_count = TASK, 48
+    ends = *host.Round.ends, "left"
     tasks = {
         TASK: rounds.Task(
             format=FORMAT,
@@ -42,6 +56,8 @@ class Round(host.Round):
             patients=patients,
             episode=report.episode,
             summarise=lambda lines, cases: report.standing(lines),
+            referee=referee,
+            robots=policy.POLICIES,
         )
     }
 
@@ -89,7 +105,9 @@ def meeting(folder, label, names):
 
 
 def again(body, folder, name):
-    """The stored commands once more. Every picture and the end have to be the same."""
+    """Once more. A robot of the program has to choose the same commands as before, and
+    those of another one are given as they were stored. Every picture and the end have
+    to be the same."""
     label, _, agent = name.partition("-")
     record = study.read(folder, label, agent, body["profile"])
     line = {f"{x['case']}-{x['policy']}": x for x in body["episodes"]}.get(name)
@@ -98,7 +116,12 @@ def again(body, folder, name):
     if report.episode(record) != line:
         raise ValueError(f"{name} is not the published episode")
     case = Round.drawn(body, body["key"])[label]
-    film(record, case)
+    if agent not in policy.POLICIES:
+        film(record, case)
+        return
+    body = study.episode(case, policy.POLICIES[agent](), study.meet(case).skin)
+    if json.loads(json.dumps(body)) != {k: record[k] for k in body}:
+        raise ValueError(f"{agent} acts otherwise than in the record of {label}")
 
 
 def hold(args):

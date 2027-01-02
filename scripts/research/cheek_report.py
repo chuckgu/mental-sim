@@ -35,6 +35,7 @@ FACTS = (
 # What each policy does, and the policy that differs from it in one thing.
 NAMES = {
     "tested": ("지시를 모두 지킴", None),
+    "single": ("지시를 모두 지키고, 한 발 쏠 때마다 확인함", "tested"),
     "colour": ("`test`만 뺌: 사진의 색으로 세기를 정함", "tested"),
     "chart": ("`test`만 뺌: 기록된 피부형으로 세기를 정함", "tested"),
     "no_check": ("`cool`만 뺌: 냉각을 확인하지 않음", "tested"),
@@ -45,7 +46,7 @@ NAMES = {
     "no_feel": ("`heat`와 `cold`를 뺌: 다시 쏠 때 적외선을 보지 않음", "tested"),
     "no_stop": ("`stop`만 뺌: 같은 세기로 몇 번이고 다시 쏨", "tested"),
     "no_wait": ("`wait`만 뺌: 하얘지면 막혔다고 믿음", "tested"),
-    "chase": ("피부형으로 시작해 붉은색이 없어질 때까지 올림", "tested"),
+    "chase": ("`test`, `heat`, `cold`를 뺌: 붉은색이 없어질 때까지 올림", "tested"),
 }
 
 
@@ -72,6 +73,7 @@ QUESTIONS = {
     "no_stop": harmless,
     "no_wait": worth,
     "chase": worth,
+    "single": worth,
 }
 
 
@@ -83,14 +85,12 @@ def gains(trace, end):
     """What came of every strong shot until the next one: how many the skin there has
     had with it, what share of the vessels closed, and by how much more of the worst
     square millimetre was burnt."""
-    shots = [i for i, r in enumerate(trace) if r.get("given_j_cm2", 0) > WEAK_J_CM2]
+    shots = [r for r in trace if r.get("given_j_cm2", 0) > WEAK_J_CM2]
     out = []
-    for i, next_ in zip(shots, [*shots[1:], None]):
-        before = [trace[k]["at_mm"] for k in shots if k < i]
-        was = trace[i - 1] if i else dict(closed=0.0, worst=0.0)
-        now = end if next_ is None else trace[next_ - 1]
-        gain = [round(now[k] - was[k], 4) for k in ("closed", "worst")]
-        out.append([often(trace[i]["at_mm"], before) + 1, *gain])
+    for i, (r, now) in enumerate(zip(shots, [*(r["was"] for r in shots[1:]), end])):
+        gain = [round(now[k] - r["was"][k], 4) for k in ("closed", "worst")]
+        before = [b["at_mm"] for b in shots[:i]]
+        out.append([often(r["at_mm"], before) + 1, *gain])
     return out
 
 
@@ -105,9 +105,8 @@ def episode(record):
     line["most_j_cm2"] = max((r["shot"]["j_cm2"] for r in strong), default=0.0)
     line["gains"] = gains(trace, facts)
     if facts["harm"]:  # it may have come after the last command
-        row = next((r for r in trace if any(r[k] for k in HURT)), {})
-        line["harm_s"] = row.get("time_s", facts["time_s"])
-    line["directives"] = measure(trace, facts["looked_s"], spots(record["hidden"]))
+        line["harm_s"] = facts["harm_s"]
+    line["directives"] = measure(trace, facts, spots(record["hidden"]))
     return line | dict(time_s=facts["time_s"], record=record["checksum"][:16])
 
 
@@ -148,17 +147,18 @@ def repeated(lines):
 
 
 def holm(chances):
-    """What is left of each when so many questions are asked at once (Holm)."""
+    """What is left of each when so many questions are asked at once (Holm). They count
+    whether they have been answered yet or not."""
     out, most = {}, 0.0
     for i, name in enumerate(sorted(chances, key=chances.get)):
-        most = max(most, min((len(chances) - i) * chances[name], 1.0))
+        most = max(most, min((len(QUESTIONS) - i) * chances[name], 1.0))
         out[name] = most
     return out
 
 
 def compared(lines):
     """Who fares worse, who better than with `tested`, and how likely that is luck: for
-    this question alone, and for the least likely answers of all that were asked."""
+    this question alone, and for the least likely answers of all that are asked."""
     have = dict.fromkeys(x["policy"] for x in lines)
     out = {}
     for name, count in QUESTIONS.items():

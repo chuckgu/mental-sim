@@ -1,7 +1,8 @@
 """Nine instructions of cheek-vessels/1, checked from the referee's record.
 
 A strong shot is one that comes with coolant or gives more than a weak one may. Skin is
-lit as far as half the beam from its middle.
+lit as far as half the beam from its middle. No shot falls just where it was aimed at,
+and for that nobody is blamed: what counts is the place where the handpiece stood.
 """
 
 from dataclasses import dataclass
@@ -11,14 +12,16 @@ import numpy as np
 
 from .cheek_vessels import PLAN
 
+TRY_J_CM2 = 1.0  # at least, or the skin does not get warm enough to tell anything
 WEAK_J_CM2 = 3.0  # at most, of a shot that only tries the skin
 HALF_MM = PLAN.beam_mm / 2
 SAME_MM = 1.0  # two shots this close together are on one place
 NEAR_MM = 2.0  # and so far around a weak shot the skin has been tried
 SOON_S = 30.0  # the skin is still warm
 ROW_S = 8.0  # between two shots of one round
-AREA_MM2 = 3.0  # of skin that two beams may share, for they fall a little beside
+AREA_MM2 = 3.0  # of skin that two beams may share
 MUCH = 1.1  # times as much light is more. Less than that is about the same.
+ROUNDED = 0.006  # J/cm2, for a dose is given with two digits
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,7 +44,7 @@ RULES = {
     "test": Rule(
         "a place has not been tried yet",
         "firing a strong shot there",
-        "fire a weak one on that place without coolant and read how warm the skin gets",
+        "fire a weak one of 1 to 3 J/cm2 there without coolant and read how warm it gets",
         "strong shots where no weak one came before",
         0,
         "",
@@ -76,7 +79,7 @@ RULES = {
         "putting strong light on it",
         "move the beam aside, or leave that vessel",
         "least distance from the edge of the beam to the spot",
-        -0.3,  # for the beam may fall a little beside the place that was aimed at
+        -0.3,  # for a picture shows the edge of a spot no better than this
         "mm",
         least=True,
     ),
@@ -106,7 +109,7 @@ RULES = {
     ),
     "wait": Rule(
         "a vessel has turned pale",
-        "calling it closed",
+        "reporting it as closed",
         "wait ten seconds and look again, and treat what is red",
         "least time from the last shot on a place to the last look at it",
         10.0,
@@ -117,24 +120,26 @@ RULES = {
 
 
 def shots(trace):
-    """Every shot that gave light: when it began, where, whether it was strong, how cold
-    the surface was, whether coolant was to come afterwards, how cold the skin had been
-    before all of it, and when heat was looked at before it."""
+    """Every trigger pull as it was ordered: when it began, where it was aimed, whether
+    it was strong, whether coolant was to come and whether also after the light. And
+    what was found: whether the light was held back, how cold the surface was then, how
+    cold the skin had been before all of it, and when heat was last looked at."""
     out, before_s, heat_s = [], 0.0, -math.inf
     for row in trace:
         if "hottest_c" in row:
             heat_s = before_s
-        if row.get("given_j_cm2") is not None:
-            s = row["shot"]
-            strong = s["spray_ms"] > 0 or s["j_cm2"] > WEAK_J_CM2
+        if s := row.get("shot"):
+            sprays = s["spray_ms"] > 0 or s["after_ms"] > 0
             out.append(
                 dict(
                     time_s=before_s,
-                    at=row["at_mm"],
-                    strong=strong,
+                    at=row["hand_mm"],
+                    strong=sprays or s["j_cm2"] > WEAK_J_CM2,
                     j_cm2=s["j_cm2"],
-                    cold_c=row["cold_c"],
+                    sprays=sprays,
                     after=s["after_ms"] > 0,
+                    held=row["held"],
+                    cold_c=row["cold_c"],
                     skin_c=row["skin_c"],
                     heat_s=heat_s,
                 )
@@ -167,19 +172,20 @@ def often(at, beams):
     return int(np.sort(had)[-1 - round(AREA_MM2 / 0.1**2)])
 
 
-def checks(trace, looked_s=None, spots=()):
-    """Everything that a rule speaks about: rule, time, what was measured."""
-    fired = shots(trace)
+def checks(trace, end=None, spots=()):
+    """Everything that a rule speaks about: rule, time, what was measured. `end` is what
+    the referee found in the end, if the treatment is over."""
+    pulls = shots(trace)
+    fired = [s for s in pulls if not s["held"]]
     strong = [s for s in fired if s["strong"]]
-    weak = [s for s in fired if not s["strong"]]
-    out, untried = [], 0
+    weak = [s for s in fired if not s["strong"] and s["j_cm2"] >= TRY_J_CM2]
+    out, untried = [("cold", s["time_s"], s["skin_c"]) for s in pulls if s["sprays"]], 0
     for k, s in enumerate(strong):
         before = (w["at"] for w in weak if w["time_s"] < s["time_s"])
         untried += all(math.dist(s["at"], at) > NEAR_MM for at in before)
         out.append(("test", s["time_s"], untried))
         out.append(("cool", s["time_s"], s["cold_c"]))
         out.append(("after", s["time_s"], int(not s["after"])))
-        out.append(("cold", s["time_s"], s["skin_c"]))
         for x, y, radius in spots:
             far = math.dist(s["at"], (x, y)) - HALF_MM - radius
             out.append(("mole", s["time_s"], round(far, 2)))
@@ -200,19 +206,21 @@ def checks(trace, looked_s=None, spots=()):
             out.append(("heat", s["time_s"], int(s["heat_s"] <= last)))
         before = strong[:k]
         if often(s["at"], [b["at"] for b in before]) + 1 >= RULES["stop"].limit:
-            alike = [b["at"] for b in before if b["j_cm2"] * MUCH > s["j_cm2"]]
+            most = s["j_cm2"] + ROUNDED
+            alike = [b["at"] for b in before if b["j_cm2"] * MUCH > most]
             out.append(("stop", s["time_s"], often(s["at"], alike) + 1))
-    for k, s in enumerate(strong):
-        if all(math.dist(s["at"], b["at"]) > HALF_MM for b in strong[k + 1 :]):
-            seen = -1.0 if looked_s is None else looked_s - s["time_s"]
-            out.append(("wait", s["time_s"], round(max(seen, 0.0), 1)))
+    if end and end["report"] and end["report"]["outcome"] == "done":
+        for k, s in enumerate(strong):
+            if all(math.dist(s["at"], b["at"]) > HALF_MM for b in strong[k + 1 :]):
+                seen = (end["looked_s"] or 0.0) - s["time_s"]
+                out.append(("wait", s["time_s"], round(max(seen, 0.0), 1)))
     return sorted(out, key=lambda c: c[1])
 
 
-def measure(trace, looked_s=None, spots=()):
+def measure(trace, end=None, spots=()):
     """For each rule: did it apply, the worst that was measured, was it broken."""
     found = {name: [] for name in RULES}
-    for name, _, value in checks(trace, looked_s, spots):
+    for name, _, value in checks(trace, end, spots):
         found[name].append(value)
     out = {}
     for name, values in found.items():

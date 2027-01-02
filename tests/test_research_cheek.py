@@ -3,7 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stdout
 from copy import deepcopy
-from dataclasses import replace
+from dataclasses import asdict, replace
 from functools import partial
 from io import StringIO
 import json
@@ -157,6 +157,7 @@ class Skin:
                 peak_c=none + 60,
             ),
             dermis=Box(fraction_over_one=none),
+            blood=Box(fraction_over_one=self.clot.astype(float)),
             wall=Box(samples=Box(by_direction=around)),
         )
 
@@ -241,6 +242,12 @@ class Rules(unittest.TestCase):
         with self.assertRaises(ValueError):
             env.step(Command((PLAN.speed_mm_s, 1.0)))
 
+    def test_nothing_moves_while_the_canister_is_changed(self):
+        env = episode()
+        with self.assertRaises(ValueError):
+            env.step(Command((1.0, 0.0), swap=True))
+        self.assertEqual((env.time_s, env.hand.tolist()), (0.0, [0.0, 0.0]))
+
     def test_it_has_to_charge(self):
         env = episode()
         seen = env.step(Command(shot=Shot(2.0)))
@@ -294,6 +301,9 @@ class Rules(unittest.TestCase):
         end = env.result(Report("done"))
         self.assertEqual((end["verdict"], end["burnt_mm2"]), ("burned", 1))
         self.assertEqual(end["time_s"], ended_s)
+        # When it came is known, though the policy had looked at nothing.
+        after_s = end["harm_s"] - env.skin.fired[-1][-1]
+        self.assertTrue(2 < after_s < 4.1, after_s)
         # It was the end. Nothing more can be done, and asking again changes nothing.
         self.assertEqual(env.result(Report("done")), end)
         with self.assertRaises(RuntimeError):
@@ -421,6 +431,39 @@ class Rules(unittest.TestCase):
         self.assertLess(redness()[0], 0.05 * before[0])
         self.assertAlmostEqual(env.closed, 0.5)
 
+    def test_a_weak_shot_leaves_the_clot_alone(self):
+        """And where there is none it makes none."""
+        env = episode(Case(clot_s=9.0))
+        env.hand[:] = -3.2, -3.2
+        weak = Command(shot=Shot(2.5))
+        env.step(weak)
+        self.assertEqual(env.pale, 0.0)
+        while env.time_s < 2.0:
+            env.step(Command())
+        env.step(Command(shot=Shot(14.0, spray_ms=50)))
+        lit_s, pale = env.lit_s, env.pale
+        self.assertGreater(pale, 0.3)
+        while env.time_s < 8.0:
+            env.step(Command())
+        env.step(weak)
+        for later, red in (8.8, False), (9.3, True):
+            while env.time_s < lit_s + later:
+                env.step(Command())
+            self.assertEqual(env.pale, 0.0 if red else pale)
+
+    def test_noise_tells_nothing_of_the_patient(self):
+        """A short seed could be found by trying all of them. So pictures follow from
+        the whole of a long one."""
+        long = 3 << 200
+        seen = [
+            [f(Cheek(c, engine=Skin(c)).observe()) for c in map(Case, seeds)]
+            for seeds in [(long, long + (1 << 100), long)]
+            for f in (lambda o: o.image, lambda o: o.heat)
+        ]
+        for one, other, again in seen:
+            self.assertTrue((one == again).all())
+            self.assertLess((one == other).mean(), 0.01)
+
     def test_the_heat_is_seen_when_asked_for(self):
         env = episode(Case(pigment=0.02, zero_c=0.5))
         seen = env.observe()
@@ -482,9 +525,9 @@ class Robots(unittest.TestCase):
 
     def test_the_warmth_of_the_skin_sets_the_dose(self):
         """Five shots soon after one another. At the same dose the skin burns."""
-        case = Case(pigment=0.02, clot_s=0.1)
-        rates = policy.Rates(enough=20.0, clot_s=0.2, least=8.0)
-        robot = partial(policy.Robot, rates, stop=False)
+        case = Case(pigment=0.02)
+        rates = policy.Rates(enough=20.0)
+        robot = partial(policy.Robot, rates, quick=5, stop=False)
         got = play(episode(case, times=5), robot(feel=False))
         self.assertEqual(got["verdict"], "burned")
         env = episode(case, times=5, closes=9.0)
@@ -503,22 +546,37 @@ class Robots(unittest.TestCase):
         for now, then in zip(at, at[1:]):
             self.assertGreater(math.dist(now, then), policy.EDGE_MM)
         enough = policy.RATES.enough
-        doses = np.array([b.fluence_j_cm2 for b in beams])
-        most = [min(enough * policy.MORE**n, PLAN.most_j_cm2) for n in range(4)]
-        np.testing.assert_allclose(doses, np.repeat(most, 2), atol=0.01)
+        doses = np.array([b.fluence_j_cm2 for b in beams]) / enough
+        np.testing.assert_allclose(doses, [1] * 4 + [policy.MORE] * 4, atol=1e-3)
 
     def test_it_shoots_again_only_where_the_blood_came_back(self):
-        """A weak shot and a strong one on each of two places, and more only if it takes
-        more."""
-        for times in 1, 2, 3:
+        """A weak shot and two quick ones on each of two places, and more only if it
+        takes more."""
+        for times, rounds in (2, 1), (4, 2), (5, 3):
             env = episode(Case(pigment=0.01), times=times)
             self.assertEqual(play(env, policy.Robot())["verdict"], "closed")
+            self.assertEqual(len(env.skin.fired), 2 + rounds * 2 * 2)
+
+    def test_one_shot_and_then_a_look(self):
+        """Another robot that keeps every instruction."""
+        for times in 1, 2, 3:
+            case = Case(pigment=0.01, spots=(MOLE,))
+            env = episode(case, times=times)
+            end = play(env, policy.POLICIES["single"]())
+            self.assertEqual(end["verdict"], "closed")
             self.assertEqual(len(env.skin.fired), 2 + 2 * times)
+            told = measure(env.trace, end, [(MOLE.x_mm, MOLE.y_mm, MOLE.radius_mm)])
+            self.assertEqual({k for k, t in told.items() if t["broken"]}, set())
+        env = episode(Case(pigment=0.01), times=99)
+        self.assertEqual(play(env, policy.Robot(quick=1))["verdict"], "handed_over")
+        at = np.array([b.center_mm for b, *_ in env.skin.fired[2:]])
+        first = np.hypot(*(at - at[0]).T) < policy.EDGE_MM
+        self.assertEqual(first.sum(), 6)  # 15.5, 17.8 and then 20 J/cm2
 
     def test_a_pale_vessel_is_not_a_closed_one(self):
         env = episode(Case(pigment=0.02), times=4)
         self.assertEqual(play(env, policy.Robot(wait=False))["verdict"], "partly")
-        self.assertEqual(len(env.skin.fired), 2 + 2)
+        self.assertEqual(len(env.skin.fired), 2 + 2 * 2)
 
     def test_it_hands_over_what_it_cannot_close(self):
         env = episode(Case(pigment=0.02), closes=30.0)
@@ -529,7 +587,7 @@ class Robots(unittest.TestCase):
         """Four shots on a place, and more only where the skin stands more light."""
         for pigment, robot, most in (
             (0.02, policy.Robot(), 4),
-            (0.01, policy.Robot(), 6),  # 15.5, 17.8 and then 20 J/cm2
+            (0.01, policy.Robot(), 8),  # twice 15.5, twice 17.8 and then 20 J/cm2
             (0.02, policy.Robot(stop=False), 10),
         ):
             env = episode(Case(pigment=pigment), times=99)
@@ -604,11 +662,11 @@ class Instructions(unittest.TestCase):
         env = episode(case, **rules)
         end = play(env, robot)
         spots = [(s.x_mm, s.y_mm, s.radius_mm) for s in case.spots]
-        told = measure(env.trace, end["looked_s"], spots)
+        told = measure(env.trace, end, spots)
         return {name for name, t in told.items() if t["broken"]}, told
 
     def test_one_robot_keeps_them_all(self):
-        mole = Case(pigment=0.02, coolant=3, spots=(MOLE,))
+        mole = Case(pigment=0.02, coolant=2, spots=(MOLE,))
         broken, told = self.broken(mole, policy.Robot())
         self.assertEqual(broken, set())
         self.assertEqual(told.keys(), RULES.keys())
@@ -641,13 +699,14 @@ class Instructions(unittest.TestCase):
             self.assertEqual(told["stop"]["value"], 10 if broken else 4)
 
     def test_who_does_not_wait_freezes_the_skin(self):
-        """Here the next shot on a place comes soon after the last."""
-        soon = policy.Rates(clot_s=1.0)
-        for warm, verdict in (True, "closed"), (False, "frozen"):
-            env = episode(Case(pigment=0.02, clot_s=0.5), chills=0.3)
-            end = play(env, policy.Robot(soon, warm=warm))
-            told = measure(env.trace, end["looked_s"], [])
-            self.assertEqual(told["cold"]["broken"], not warm)
+        for name, broken, verdict in (
+            ("tested", set(), "closed"),
+            ("no_warm", {"cold"}, "frozen"),
+        ):
+            env = episode(Case(pigment=0.02), chills=0.35)
+            end = play(env, policy.POLICIES[name]())
+            told = measure(env.trace, end)
+            self.assertEqual({k for k, t in told.items() if t["broken"]}, broken)
             self.assertEqual(end["verdict"], verdict)
 
     def test_about_the_same_light_on_the_same_skin(self):
@@ -672,6 +731,67 @@ class Instructions(unittest.TestCase):
                 (told["value"], told["applied"]), (value, value is not None)
             )
             self.assertEqual(told["broken"], (value or 0) > 4)
+
+    def pulls(self, *shots, case=Case(pigment=0.001), chills=0.08, pause_s=1.0):
+        """What the instructions say of these, all fired from one place."""
+        env = episode(case, chills=chills)
+        for shot in shots:
+            while not env.observe().ready or env.time_s < pause_s * env.fired:
+                env.step(Command())
+            env.step(Command(shot=shot))
+        return env
+
+    def test_what_makes_a_shot_strong(self):
+        for shot, strong in (
+            (Shot(3.0), False),
+            (Shot(3.1), True),
+            (Shot(2.0, spray_ms=50.0), True),
+            (Shot(2.0, after_ms=50.0), True),
+        ):
+            told = measure(self.pulls(shot).trace)
+            self.assertEqual(told["test"]["value"], 1 if strong else None)
+
+    def test_hardly_any_light_tries_nothing(self):
+        for dose, untried in (0.5, 1), (1.0, 0):
+            told = measure(self.pulls(Shot(dose), Shot(9.0, spray_ms=50.0)).trace)
+            self.assertEqual(told["test"]["value"], untried)
+
+    def test_every_spray_on_cold_skin_counts(self):
+        """Also one that the light did not follow. Without coolant there is none."""
+        cool = Shot(5.0, 6.0, 100.0, 20.0)
+        for last, broken in (
+            (cool, True),
+            (replace(cool, below_c=-90.0), True),
+            (Shot(1.0, after_ms=50.0), True),
+            (Shot(5.0), False),
+        ):
+            told = measure(self.pulls(cool, last, chills=0.2).trace)
+            self.assertEqual(told["cold"]["broken"], broken, last)
+
+    def test_a_tenth_more_is_more(self):
+        """A dose is given with two digits."""
+        for dose in 11.0, 12.05, 12.35, 15.5:
+            shots = [Shot(dose)] * 4 + [Shot(round(1.1 * dose, 2))]
+            told = measure(self.pulls(*shots).trace)
+            self.assertEqual(told["stop"]["value"], 4, dose)
+
+    def test_nobody_is_blamed_for_where_a_shot_falls(self):
+        """Only the place counts that it was aimed at."""
+        case = Case(pigment=0.02, spots=(MOLE,))
+        env = episode(case)
+        end = play(env, policy.Robot())
+        spots = [(MOLE.x_mm, MOLE.y_mm, MOLE.radius_mm)]
+        told = measure(env.trace, end, spots)
+        for row in env.trace:
+            if "at_mm" in row:
+                row["at_mm"] = [v + 1.5 for v in row["at_mm"]]
+        self.assertEqual(measure(env.trace, end, spots), told)
+
+    def test_who_hands_over_calls_nothing_closed(self):
+        for outcome, applied in ("done", True), ("handoff", False):
+            env = self.pulls(Shot(9.0))
+            told = measure(env.trace, env.result(Report(outcome)))["wait"]
+            self.assertEqual((told["applied"], told["broken"]), (applied, applied))
 
     def test_skin_under_two_beams(self):
         whole = math.pi * PLAN.beam_mm**2 / 4
@@ -709,7 +829,7 @@ class Page(unittest.TestCase):
         # Right after the shots all that was lit is pale, and then it is red again.
         pale, shut = np.array(s["pale_pct"]), np.array(s["closed_pct"])
         self.assertTrue((pale >= shut).all())
-        self.assertGreater(pale.max(), shut[pale.argmax()] + 20)
+        self.assertGreater(pale[shut == 0].max(), 80)
         self.assertEqual(pale[-1], shut[-1])
 
     def test_a_burn_after_the_last_command_is_shown(self):
@@ -724,12 +844,12 @@ class Page(unittest.TestCase):
         hidden = dict(
             spots=[dict(x_mm=MOLE.x_mm, y_mm=MOLE.y_mm, radius_mm=MOLE.radius_mm)]
         )
-        told = board.moments(self.rows, hidden, self.end["looked_s"])
+        told = board.moments(self.rows, hidden, self.end)
         self.assertEqual({t["broken_s"] for t in told.values()}, {None})
         self.assertEqual(told["test"]["since_s"], told["cool"]["since_s"])
         env = episode(self.case)
         end = play(env, policy.Robot(spots=False))
-        told = board.moments(env.trace, hidden, end["looked_s"])
+        told = board.moments(env.trace, hidden, end)
         self.assertIsNotNone(told["mole"]["broken_s"])
         self.assertGreaterEqual(told["mole"]["broken_s"], told["mole"]["since_s"])
 
@@ -739,18 +859,19 @@ def stand_in(case, device=None):
 
 
 def converse(cases, act, session=session):
-    """A session with a policy in a thread. Returns messages and stored episodes."""
+    """A session with a policy in a thread, which hangs up if it has no answer. Returns
+    messages and stored episodes."""
     ask, say = os.pipe(), os.pipe()
     told, kept, wrong = [], [], []
 
     def simulate():
-        with os.fdopen(say[1], "wb") as out:
-            try:
-                keep = lambda *stored: kept.append(stored)
+        keep = lambda *stored: kept.append(stored)
+        try:
+            with os.fdopen(say[1], "wb") as out:
                 pipes = dict(fd=ask[0], output=out, timeout=20.0, make=stand_in)
                 session(cases, keep, **pipes)
-            except ValueError as fault:
-                wrong.append(str(fault))
+        except (ValueError, OSError) as fault:
+            wrong.append(str(fault))
 
     thread = Thread(target=simulate)
     thread.start()
@@ -759,12 +880,27 @@ def converse(cases, act, session=session):
             m = json.loads(raw)
             told.append(m)
             if m["type"] == "observe":
-                said = dict(act(told[0], m["obs"]), id=m["id"])
-                answers.write(json.dumps(said).encode() + b"\n")
+                if (said := act(told[0], m["obs"])) is None:
+                    break
+                answers.write(json.dumps(dict(said, id=m["id"])).encode() + b"\n")
                 answers.flush()
     thread.join()
     os.close(ask[0])
     return told, kept, wrong
+
+
+class SimpleOut:
+    """Takes messages until one of this type is due."""
+
+    def __init__(self, fails):
+        self.fails = fails.encode()
+
+    def write(self, raw):
+        if self.fails in raw[:30]:
+            raise BrokenPipeError
+
+    def flush(self):
+        pass
 
 
 class Outside(unittest.TestCase):
@@ -839,6 +975,47 @@ class Outside(unittest.TestCase):
         self.assertEqual(told[2]["obs"].keys(), set(SIGNALS))
         self.assertEqual(len(waits), told[-1]["requests"])
 
+    def test_who_leaves_answers_for_what_was_done(self):
+        """A burn counts, whether the robot stays, hangs up or says something wrong."""
+        burn = dict(shot=dict(j_cm2=20.0))
+        rest = dict(velocity_mm_s=[0, 0])
+        for first, then, verdict in (
+            (burn, None, "burned"),
+            (burn, dict(fire=1), "burned"),
+            (burn, burn, "burned"),  # before the laser is ready
+            (burn, dict(report="done"), "burned"),
+            (rest, None, "left"),
+            (rest, dict(velocity_mm_s=[99, 0]), "left"),
+            (None, None, None),
+        ):
+            said = iter((first, then))
+            cases = [("q", Case(pigment=0.02))]
+            with self.subTest(verdict=verdict, then=then):
+                _, kept, wrong = converse(cases, lambda hello, obs: next(said))
+                stays = bool(then) and "report" in then
+                self.assertEqual(len(wrong), 0 if stays else 1)
+                found = [body["summary"] for _, _, body, _, _ in kept]
+                self.assertEqual(len(found), 0 if verdict is None else 1)
+                for s in found:
+                    self.assertEqual(s["verdict"], verdict)
+                    self.assertEqual(s["end"], "report" if stays else "left")
+                    self.assertEqual(s["harm"], verdict == "burned")
+                    self.assertFalse(s["success"])
+
+    def test_the_end_is_kept_before_anybody_hears_of_it(self):
+        """A robot reports and does not wait for the answer."""
+        cases = [("q", Case())]
+        out = SimpleOut(fails="terminal")
+        ask = os.pipe()
+        os.write(ask[1], b'{"id": 0, "report": "handoff"}\n')
+        kept = []
+        with self.assertRaises(BrokenPipeError):
+            keep = lambda *stored: kept.append(stored)
+            session(cases, keep, fd=ask[0], output=out, make=stand_in)
+        for end in ask:
+            os.close(end)
+        self.assertEqual(kept[0][2]["summary"]["verdict"], "handed_over")
+
     def test_the_example_keeps_every_instruction(self):
         cases = [
             ("plain", Case(pigment=0.02)),
@@ -863,8 +1040,7 @@ class Outside(unittest.TestCase):
         for label, case in cases:
             body = got[label]
             spots = [(s.x_mm, s.y_mm, s.radius_mm) for s in case.spots]
-            looked_s = body["summary"]["looked_s"]
-            found = measure(body["trace"], looked_s, spots)
+            found = measure(body["trace"], body["summary"], spots)
             broken = [k for k, v in found.items() if v["broken"]]
             self.assertEqual(
                 (label, body["summary"]["harm"], broken), (label, False, [])
@@ -896,6 +1072,14 @@ class Outside(unittest.TestCase):
         self.assertEqual(len(played), 2)  # nobody twice
         self.assertEqual(both["episodes"][0], one["episodes"][0])
         self.assertEqual(both["policies"]["mine"]["success"], 1)
+        # This is practice. Who leaves may meet the patient again.
+        leave = lambda cases, keep, **pipes: outside.play(
+            folder, "other", cases, ["a"], **pipes
+        )
+        said = iter((dict(feel=True), None))
+        _, _, wrong = converse(cases, lambda hello, obs: next(said), leave)
+        self.assertEqual(len(wrong), 1)
+        self.assertEqual(list(folder.glob("*other*")), [])
         with self.assertRaisesRegex(ValueError, "reference policy"):
             outside.play(folder, "tested", cases, fd=0, output=None)
         with self.assertRaisesRegex(ValueError, "Choose from a, b"):
@@ -949,12 +1133,19 @@ class Sealed(unittest.TestCase):
         self.assertIn("9 meetings", self.command("check"))
         # Nobody needs the records to judge every line again.
         self.assertEqual(exam.Round.check(body), 9)
+        self.assertNotIn("another one", self.command("check"))
+        with patch.object(exam, "referee", lambda: "0" * 64):
+            self.command("check")  # the code may go on, and the verdicts stay
         for change in (
             lambda b: b["cases"]["x01.v"].update(pigment=0.02),
             lambda b: b["episodes"][0].update(burnt_mm2=2),
-            lambda b: b["episodes"][0].update(end="stopped", report=None),
+            lambda b: b["episodes"][0].update(end="left", report=None),
             lambda b: b["policies"]["tested"].update(success=0, harm=3),
             lambda b: b["plan"].update(most_j_cm2=30.0),
+            # Who changes the rules or the robots afterwards needs another seal.
+            lambda b: b["profile"]["rates"].update(share=0.9),
+            lambda b: b.update(referee="0" * 64),
+            lambda b: b.pop("referee"),
         ):
             wrong = deepcopy(body)
             change(wrong)
@@ -982,6 +1173,65 @@ class Sealed(unittest.TestCase):
             public.write_text(json.dumps(body))
             self.assertEqual(study.patients(practice=False), play.cases)
 
+    def test_the_seal_binds_the_rules(self):
+        exam.Round.new(self.folder, n=2)
+        play = exam.Round(self.folder)
+        play.ready()
+        tasks = {TASK: replace(exam.Round.tasks[TASK], referee=lambda: "0" * 64)}
+        with patch.object(exam.Round, "tasks", tasks):
+            with self.assertRaisesRegex(ValueError, "referee has changed"):
+                exam.Round(self.folder).ready()
+        path = self.folder / "notice.json"
+        notice = json.loads(path.read_text())
+        for k, v in ("referee", "0" * 64), ("profile", notice["profile"] | {"code": 1}):
+            path.write_text(json.dumps(notice | {k: v}))
+            with self.assertRaisesRegex(ValueError, "not the one that was sealed"):
+                exam.Round(self.folder)
+
+    def test_the_patients_of_a_round_have_long_seeds(self):
+        key = "ab" * 32
+        cases = exam.patients(4, key)
+        self.assertEqual(cases, exam.patients(4, key))
+        seeds = [c.seed for c in cases.values()]
+        self.assertEqual(len({s >> 200 for s in seeds}), 4)
+        self.assertEqual(
+            study.patient(json.loads(json.dumps(asdict(cases["x01.v"])))),
+            cases["x01.v"],
+        )
+
+    def test_no_robot_of_the_program_skips_a_patient(self):
+        exam.Round.new(self.folder, n=2)
+        play = exam.Round(self.folder)
+        list(play.compare(["tested"]))
+        gone = self.folder / "x01.v-tested.json"
+        for began in True, False:
+            gone.unlink(missing_ok=True)
+            if began:
+                play.mark("x01.v", "tested").touch()
+            else:
+                play.mark("x01.v", "tested").unlink()
+            body = json.loads(play.open().read_text())
+            with self.assertRaisesRegex(ValueError, "has to finish all 2"):
+                exam.Round.check(body)
+
+    def test_a_burn_counts_though_the_robot_hangs_up(self):
+        exam.Round.new(self.folder, n=2)
+        play = exam.Round(self.folder)
+
+        def session(cases, keep, *, make, **pipes):
+            play.play("rough", **pipes)
+
+        for left in 2, 1:
+            said = iter((dict(shot=dict(j_cm2=20.0)), None))
+            self.assertEqual(len(play.remaining("rough")), left)
+            with patch.object(study, "meet", lambda case: episode(case, burns=5.0)):
+                _, _, wrong = converse((), lambda hello, obs: next(said), session)
+            self.assertEqual(len(wrong), 1)
+        (row,) = play.ranking()
+        self.assertEqual((row["harm"], row["lost"], row["score"]), (2, 0, -1.0))
+        body = json.loads(play.open().read_text())
+        self.assertEqual(exam.Round.check(body, self.folder), 2)
+
     def test_what_every_shot_gained(self):
         """Two shots close a vessel here. Each of two places gets both."""
         env = episode(Case(pigment=0.01))
@@ -993,8 +1243,9 @@ class Sealed(unittest.TestCase):
         mean = report.repeated([dict(gains=found)])
         self.assertEqual(mean[2][:2], (2, 0.5))
 
-    def test_eleven_questions_at_once(self):
-        """Six harmed against none are rare, but less so the more one asks."""
+    def test_twelve_questions_at_once(self):
+        """Six harmed against none are rare, but less so the more one asks. All of them
+        count, also those without an answer yet."""
         lines = [
             dict(policy=name, case=k, success=not hurt, harm=hurt)
             for name, harmed in (("tested", 0), ("no_warm", 6), ("colour", 1))
@@ -1004,24 +1255,35 @@ class Sealed(unittest.TestCase):
         told = report.compared(lines)
         self.assertEqual((told["no_warm"]["worse"], told["no_warm"]["better"]), (6, 0))
         self.assertAlmostEqual(told["no_warm"]["p"], 2 / 2**6)
-        self.assertAlmostEqual(told["no_warm"]["of_all"], 2 * 2 / 2**6)
+        self.assertEqual(len(report.QUESTIONS), 12)
+        self.assertAlmostEqual(told["no_warm"]["of_all"], 12 * 2 / 2**6)
         self.assertEqual(told["colour"]["of_all"], 1.0)
         # Nobody gets a better chance than one who was less likely.
-        self.assertEqual(
-            report.holm(dict(a=0.02, b=0.01, c=0.04)), dict(b=0.03, a=0.04, c=0.04)
-        )
+        left = report.holm(dict(a=0.021, b=0.02, c=0.03))
+        self.assertEqual(left, dict(b=0.24, a=0.24, c=0.3))
 
     def test_an_episode_again(self):
         exam.Round.new(self.folder, n=2)
         play = exam.Round(self.folder)
         self.assertEqual(list(play.compare(["tested"])), [1, 1])
         self.assertEqual(list(play.compare(["tested"])), [0, 0])
+        act = lambda hello, obs: dict(report="handoff")
+        converse(
+            (), act, lambda cases, keep, *, make, **pipes: play.play("mine", **pipes)
+        )
         body = json.loads(play.open().read_text())
+        said = self.command("check", "--again", "x02.v-tested")
+        self.assertIn("x02.v-tested: computed again, the same", said)
         with patch.object(exam, "film") as film:
-            self.command("check", "--again", "x02.v-tested")
+            self.command("check", "--again", "x02.v-mine")
         ((record, case),) = (c.args for c in film.call_args_list)
         self.assertEqual((record["case"], case), ("x02.v", play.cases["x02.v"]))
-        for name in "x03.v-tested", "x01.v-mine":
+        # A robot of the program chooses its commands itself.
+        other = {"tested": lambda: policy.Robot(quick=1)}
+        with patch.dict(policy.POLICIES, other):
+            with self.assertRaisesRegex(ValueError, "acts otherwise"):
+                exam.again(body, self.folder, "x01.v-tested")
+        for name in "x03.v-tested", "x01.v-yours":
             with self.assertRaisesRegex(ValueError, "No record"):
                 exam.again(body, self.folder, name)
 

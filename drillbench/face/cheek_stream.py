@@ -17,7 +17,7 @@ import numpy as np
 from drillbench.studio.serve import invalid_number, unique_keys
 from drillbench.studio.stream import Reader
 
-from .cheek_rules import RULES, WEAK_J_CM2
+from .cheek_rules import RULES, TRY_J_CM2, WEAK_J_CM2
 from .cheek_vessels import COLOURS, PIXEL_MM, PLAN, TASK
 from .cheek_vessels import Cheek, Command, Report, Shot, Watched
 
@@ -84,7 +84,9 @@ def session(cases, keep, *, fd, output, timeout=60.0, make=Cheek, on_first=None)
 
     `keep(label, case, body, film, waits)` stores a finished one. The film is made
     afterwards, from the commands. In a ranked round, charge an attempt on the first
-    parsed reply, even if the participant disconnects before the terminal line.
+    parsed reply. Who hangs up after that, is too late or sends a wrong line has left
+    the patient. That is judged and stored like any other end, and then the fault is
+    raised.
     """
     cases = list(cases)
     reader, sent, seq = Reader(fd, timeout), sha256(), 0
@@ -107,20 +109,24 @@ def session(cases, keep, *, fd, output, timeout=60.0, make=Cheek, on_first=None)
         plan=asdict(PLAN),
         image=dict(shape=[side, side, len(COLOURS)], nm=COLOURS, pixel_mm=PIXEL_MM),
         heat=dict(shape=[side, side], pixel_mm=PIXEL_MM),
-        weak_j_cm2=WEAK_J_CM2,
+        weak_j_cm2=[TRY_J_CM2, WEAK_J_CM2],
         instructions={name: asdict(rule) for name, rule in RULES.items()},
     )
     for slot, (label, case) in enumerate(cases):
         env = make(case)
         o, album, waits = env.observe(), [], []
-        report, wanted = None, ("image", "heat")
+        report, wanted, fault = None, ("image", "heat"), None
         while not env.done and report is None:
             seen = Watched(o, album)
             obs = {k: getattr(o, k) for k in SIGNALS}
             obs |= {k: packed(getattr(seen, k)) for k in wanted}
-            emit("observe", episode=slot, id=seq, obs=obs)
-            asked = perf_counter()
-            reply, wanted = answer(reader.line(), seq)
+            try:
+                emit("observe", episode=slot, id=seq, obs=obs)
+                asked = perf_counter()
+                reply, wanted = answer(reader.line(), seq)
+            except (OSError, ValueError) as error:
+                fault = error
+                break
             waits.append(perf_counter() - asked)
             if len(waits) == 1 and on_first is not None:
                 on_first(label)
@@ -129,13 +135,16 @@ def session(cases, keep, *, fd, output, timeout=60.0, make=Cheek, on_first=None)
             else:
                 try:
                     o = env.step(reply)
-                except ValueError as fault:
-                    text = f"Refused command for id {seq}: {fault}"
-                    raise ValueError(text) from None
+                except ValueError as error:
+                    fault = ValueError(f"Refused command for id {seq}: {error}")
+                    break
             seq += 1
+        if waits:
+            body = dict(summary=env.result(report), trace=env.trace, seen=album)
+            keep(label, case, body, None, waits)
+        if fault:
+            raise fault
         emit("terminal", episode=slot, end=env.end or "report")
-        body = dict(summary=env.result(report), trace=env.trace, seen=album)
-        keep(label, case, body, None, waits)
     emit(
         "complete",
         episodes=len(cases),

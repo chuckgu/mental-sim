@@ -84,6 +84,7 @@ const verdicts = {
   scarred: L("진피를 익힘", "Cooked the dermis"),
   frozen: L("피부를 얼림", "Froze the skin"),
   time_limit: L("시간 초과", "Out of time"),
+  left: L("도중에 떠남", "Left before the end"),
 };
 const said = [
   [/^a weak shot/, () => L("약하게 한 발 쏘아 본다", "Tries a weak shot")],
@@ -100,12 +101,13 @@ const said = [
 ];
 const names = {
   tested: L("지시를 모두 따름", "Follows every instruction"),
+  single: L("모두 따르고 한 발마다 확인함", "Follows all, looks after every shot"),
   colour: L("약한 발 없이 사진의 색으로 정함", "No weak shot, goes by the colour"),
   chart: L("기록된 피부형만 믿음", "Goes by the skin type on file"),
-  chase: L("약하게 시작해 붉은색이 없어질 때까지 올림", "Starts low, goes up while it is red"),
+  chase: L("시험도 열도 보지 않고 세기를 올림", "No weak shot, no heat, goes up while it is red"),
   no_after: L("쏜 뒤에는 식히지 않음", "No coolant after the light"),
   no_warm: L("찬 피부에도 바로 다시 뿌림", "Sprays skin that is still cold"),
-  no_feel: L("남은 열을 재지 않음", "Ignores the heat that is left"),
+  no_feel: L("다시 쏠 때 적외선을 보지 않음", "Takes no infrared picture before the next shot"),
   no_stop: L("같은 세기로 몇 번이고 다시 쏨", "Repeats the same light again and again"),
   no_wait: L("하얘지면 막혔다고 믿음", "Takes pale for closed"),
   no_gap: L("옆자리와 겹쳐도 쏨", "Lets the places overlap"),
@@ -140,6 +142,7 @@ export const cheek = {
     "no_spots",
     "no_check",
     "no_stop",
+    "single",
   ],
   known,
   verdict: (e) => verdicts[e.verdict] || e.verdict,

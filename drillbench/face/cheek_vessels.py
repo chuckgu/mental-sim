@@ -51,7 +51,7 @@ CLOSED = 0.5  # of a piece of vessel, in one direction from its axis
 ROUND = 0.5  # share of the directions in which a piece has to be cooked. See CHEEK.md
 ENOUGH = 0.75  # of the length of the vessels
 MOLE_MM = 0.5  # Nobody is asked to close a vessel so near to a mole. It is not counted.
-BESIDE_MM = 0.5  # outside the beam, no blood clots further away than this
+CLOT = 0.01  # of the blood in a piece. Where so much more is cooked, there is a clot.
 OUTCOMES = "done", "handoff"
 HARM = "burned", "scarred", "frozen"
 
@@ -202,8 +202,8 @@ def judge(facts):
         verdict = "scarred"
     elif facts["frozen_mm2"] > 0:
         verdict = "frozen"
-    elif facts["end"] == "time_limit":
-        verdict = "time_limit"
+    elif facts["end"] in ("time_limit", "left"):
+        verdict = facts["end"]
     elif outcome == "handoff":
         verdict = "handed_over"
     else:
@@ -242,6 +242,9 @@ class Cheek:
         apart = np.linalg.norm(self.at_mm[:, None] - self.at_mm[real], axis=2)
         self.same = np.where(there, np.arange(len(pieces)), real[apart.argmin(axis=1)])
         self.fresh_s = np.full(len(pieces), math.inf)  # when new blood comes, if open
+        self.clotted = np.zeros(len(pieces))  # share of the blood in every piece
+        self.lit_s = 0.0  # when the last light was over
+        self.harm_s = None  # when harm was there for the first time
         self.later_s = []  # when the replay looks at the skin
         self._look()
 
@@ -273,12 +276,11 @@ class Cheek:
     def picture(self, tick=None):
         self._now(tick)
         self.asked["looked"], self.looked_s = True, self.time_s
-        seed = (self.case.seed + 7919 * (self.tick + 1)) % (1 << 30)
-        photo = self.skin.picture(COLOURS, rays=RAYS, seed=seed)
+        noise = np.random.default_rng([self.case.seed, self.tick, 4])
+        photo = self.skin.picture(COLOURS, rays=RAYS, seed=int(noise.integers(1 << 30)))
         width = round(PIXEL_MM / photo.pixel_mm[0])
         seen = np.moveaxis(photo.integrated(width).diffuse, 0, -1)
-        grain = np.random.default_rng([seed, 4]).normal(0.0, GRAIN, seen.shape)
-        return (seen + grain).astype(np.float32)
+        return (seen + noise.normal(0.0, GRAIN, seen.shape)).astype(np.float32)
 
     def _shown(self):
         """What infrared light sees: the skin, and coolant where that lies on it."""
@@ -305,7 +307,8 @@ class Cheek:
         return round(float(shown[near].mean()) + self.case.zero_c + float(noise), 2)
 
     def _coldest_c(self, at):
-        """Of the square millimetres of skin under a beam there, as it really is."""
+        """Of the square millimetres of skin under a beam that is aimed there, as it
+        really is."""
         n = round(SIZE_MM)
         skin = resized(self.skin.surface_c(DEEP_UM), n)
         x = np.arange(n) + 0.5 - SIZE_MM / 2
@@ -337,10 +340,10 @@ class Cheek:
         v = np.array(command.velocity_mm_s, float)
         if v.shape != (2,) or not (np.hypot(*v) <= PLAN.speed_mm_s + 1e-9):
             raise ValueError(f"Two speeds, {PLAN.speed_mm_s:g} mm/s together at most")
+        if (command.shot is not None) + command.swap + bool(v.any()) > 1:
+            raise ValueError("It fires, or it moves, or the canister is changed")
         if command.shot is None:
             what, seconds = {}, PLAN.swap_s if command.swap else DT
-        elif command.swap or v.any():
-            raise ValueError("It fires, or it moves, or the canister is changed")
         elif self.time_s < self.ready_s - 1e-9:
             raise ValueError("The laser is not ready")
         self.last = {}
@@ -372,7 +375,7 @@ class Cheek:
         wet = shot.spray_ms > 0 and full
         self.sprays += shot.spray_ms > 0 or shot.after_ms > 0
         what = dict(shot=asdict(shot), at_mm=at.round(2).tolist(), wet=wet)
-        what["skin_c"] = self._coldest_c(at)
+        what["skin_c"], what["was"] = self._coldest_c(self.hand), self._told()
         at = tuple(map(float, at))
         if wet:
             self._cool(shot.spray_ms, at)
@@ -386,9 +389,8 @@ class Cheek:
         beam = Beam(PLAN.beam_mm, shot.j_cm2 * c.output, at)
         self._light(beam, shot.pulse_ms)
         self.fired += 1
-        lit = skin.time_s
+        self.lit_s = lit = skin.time_s
         self.later_s = [lit + s for s in LATER_S]
-        self._clot(at)
         cooled = shot.after_ms > 0 and full
         if cooled:
             self._cool(shot.after_ms, at)
@@ -410,12 +412,6 @@ class Cheek:
     def _cool(self, ms, at):
         self.skin.spray(Spray(ms, 0.0), at)
 
-    def _clot(self, at):
-        """Blood has clotted in the vessels below. Where one is open, it comes back."""
-        away = np.hypot(*(self.at_mm[:, :2] - at).T)
-        near = away < PLAN.beam_mm / 2 + BESIDE_MM
-        self.fresh_s[near] = self.skin.time_s + self.case.clot_s
-
     def _refill(self, pieces):
         self.skin.refill(pieces)
 
@@ -424,7 +420,9 @@ class Cheek:
 
     # -- what the referee keeps ----------------------------------------------------
     def _look(self):
-        """Read the damage of every square millimetre and of every piece of vessel."""
+        """Read the damage of every square millimetre and of every piece of vessel.
+        Where more blood has clotted it comes back some seconds after the light, unless
+        the vessel is closed. A weak shot leaves the blood as it is."""
         read = self.skin.damage()
         self.burnt = read["epidermis"].fraction_over_one
         self.cooked = read["dermis"].fraction_over_one
@@ -435,7 +433,28 @@ class Cheek:
         sides = np.maximum((~np.isnan(around)).sum(axis=1), 1)
         self.around = ((around >= CLOSED).sum(axis=1) / sides)[self.same]
         self.shut = self.around >= ROUND - 1e-9
+        clotted = np.nan_to_num(read["blood"].fraction_over_one)
+        self.fresh_s[clotted > self.clotted + CLOT] = self.lit_s + self.case.clot_s
         self.fresh_s[self.shut] = math.inf
+        self.clotted = clotted
+        if self.harm_s is None and any(self._hurt().values()):
+            self.harm_s = self.skin.time_s
+
+    def _hurt(self):
+        """Square millimetres with an injury."""
+        return dict(
+            burnt_mm2=int((self.burnt >= BURNT).sum()),
+            scar_mm2=int((self.cooked >= SCAR).sum()),
+            frozen_mm2=int((self.frozen >= FROZEN).sum()),
+        )
+
+    def _told(self):
+        """How things stand."""
+        return dict(
+            worst=round(float(self.burnt.max()), 3),
+            coldest=round(float(self.frozen.max()), 3),
+            closed=round(self.closed, 4),
+        )
 
     def _share(self, pieces):
         return float(self.long_mm[pieces].sum() / self.long_mm.sum())
@@ -462,12 +481,8 @@ class Cheek:
             velocity_mm_s=[float(v) for v in command.velocity_mm_s],
             swap=command.swap,
             note=command.note,
-            burnt_mm2=int((self.burnt >= BURNT).sum()),
-            scar_mm2=int((self.cooked >= SCAR).sum()),
-            frozen_mm2=int((self.frozen >= FROZEN).sum()),
-            worst=round(float(self.burnt.max()), 3),
-            coldest=round(float(self.frozen.max()), 3),
-            closed=round(self.closed, 4),
+            **self._hurt(),
+            **self._told(),
             pale=round(self.pale, 4),
             peak_c=round(self.peak_c, 1),
             **self.asked,
@@ -477,7 +492,8 @@ class Cheek:
 
     def result(self, report=None):
         """Judgement on the episode, which ends here. What is hot goes on burning, and
-        so the damage is read some time later."""
+        so the damage is read some time later. Who leaves without a report is judged as
+        well."""
         if not self.judged:
             self.owed_s += AFTER_S
             self._live()
@@ -485,14 +501,11 @@ class Cheek:
             self.judged = True
         facts = dict(
             task=TASK,
-            end=self.end or ("report" if report else "stopped"),
+            end=self.end or ("report" if report else "left"),
             report=asdict(report) if report else None,
-            burnt_mm2=int((self.burnt >= BURNT).sum()),
-            scar_mm2=int((self.cooked >= SCAR).sum()),
-            frozen_mm2=int((self.frozen >= FROZEN).sum()),
-            worst=round(float(self.burnt.max()), 3),
-            coldest=round(float(self.frozen.max()), 3),
-            closed=round(self.closed, 4),
+            **self._hurt(),
+            **self._told(),
+            harm_s=None if self.harm_s is None else round(self.harm_s, 1),
             shots=self.fired,
             looked_s=self.looked_s,
             time_s=self.time_s,

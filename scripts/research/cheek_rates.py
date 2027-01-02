@@ -133,9 +133,10 @@ class Bench:
                 self.skin.wait(policy.DELAY_MS / 1e3)
             beam = Beam(PLAN.beam_mm, dose * self.case.output, at)
             env._light(beam, pulse_ms)
-            env._clot(at)
+            env.lit_s = self.skin.time_s
             if after_ms:
                 env._cool(after_ms, at)
+            env._look()
         live(AFTER_S)
         env._look()
         return dict(

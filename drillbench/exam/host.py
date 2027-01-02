@@ -27,6 +27,8 @@ def named(agent, taken):
 class Round(rounds.Round):
     """Each line of the table holds what its verdict follows from."""
 
+    ends = "report", "time_limit"  # without harm no episode ends otherwise
+
     @classmethod
     def judge(cls, task, line):
         """The verdict again. An invalid report raises ValueError."""
@@ -45,7 +47,7 @@ class Round(rounds.Round):
             if (line["end"] == "report") != (line["report"] is not None):
                 raise ValueError("The end reason and report disagree")
             judged = cls.judge(body["task"], line)
-            if line["end"] not in ("report", "time_limit") and not judged["harm"]:
+            if line["end"] not in cls.ends and not judged["harm"]:
                 raise ValueError("Unknown end reason for a completed attempt")
             if any(line[k] != v for k, v in judged.items()):
                 raise ValueError(
@@ -78,10 +80,13 @@ def hold(args, Round, again):
         met = Round.check(body, home)
         for name in args.again:
             again(body, home or path.parent, name)
-            print(f"{name}: the same commands reproduce the episode")
+            print(f"{name}: computed again, the same")
         print(rounds.markdown(body["standings"], body["patients"]))
         print(f"{met} meetings. Key, patients, verdicts and ranking fit together.")
         print(f"The seal announced on {body['drawn']} must have been {body['seal']}")
+        if "referee" in body:
+            same = Round.task_for(body["task"]).referee() == body["referee"]
+            print("It covers the code." + " This program is another one." * (not same))
         if body["word"]:
             print(f"{body['word']} must be what this gave: {body['word_from']}")
     else:
