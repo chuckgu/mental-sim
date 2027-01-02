@@ -1,10 +1,11 @@
 """An outside policy for cheek-vessels/1. It needs Python 3.10 and nothing else.
 
 On every nest of vessels it tries a weak shot first and sees from the heat how warm
-the skin gets. Then every nest gets two strong ones, each after a look at the heat that
-is left, each only if coolant has come, and each with more of it afterwards. While the
-skin is too cold for coolant it waits. What still is red ten seconds later gets two
-more. Replace `steps`.
+the skin gets. Then every nest gets a strong one, and after that each of them another.
+Before a strong shot it looks at the heat that is left. There is no light unless coolant
+has come, and more coolant follows the light. While the skin is too cold for coolant it
+waits. What still is red ten seconds later gets two more, with more light. Replace
+`steps`.
 """
 
 import argparse
@@ -26,7 +27,8 @@ LOST_C = 92.0  # warmer than at first by this much the skin stands nothing any m
 DARK = 0.074  # by so much one over the burning dose grows with the darkness
 LIGHT = 0.009  # and this it would be without any
 SHARE = 0.75  # of the dose that burns
-LEAST_J = 11.0  # less closes nothing
+LEAST_J = 11.0  # less closes nothing,
+ENOUGH_J, MORE = 15.5, 1.15  # so much is given at first, and then more by this factor
 PULSE_MS, SPRAY_MS, AFTER_MS = 40.0, 80.0, 50.0  # light, and coolant before and after
 CHILL_C = 6.0  # skin that is colder than at first by more than this gets no coolant
 CLEAR_S = 10.0  # until the blood is back in a vessel that is still open
@@ -190,18 +192,17 @@ class Careful:
         for turn in range(5):
             if not todo:
                 break
-            for place in todo:
+            for place in todo * 2:  # all of them once, and then once more
                 yield from self.go(*place)
-                for _ in range(2):
-                    warmest = yield from self.feel(place, rest_c)
-                    left = 1 - max(warmest - rest_c, 0.0) / LOST_C
-                    dose = SHARE * burns[place] * left
-                    dose = min(dose, self.plan["most_j_cm2"])
-                    if dose < LEAST_J or self.obs["time_s"] > self.late_s:
-                        break
-                    shot = dict(j_cm2=dose, pulse_ms=PULSE_MS, after_ms=AFTER_MS)
-                    cold = dict(spray_ms=SPRAY_MS, delay_ms=20.0, below_c=-10.0)
-                    yield from self.fire(f"turn {turn + 1}", **shot, **cold)
+                warmest = yield from self.feel(place, rest_c)
+                left = 1 - max(warmest - rest_c, 0.0) / LOST_C
+                dose = min(SHARE * burns[place] * left, ENOUGH_J * MORE**turn)
+                dose = min(dose, self.plan["most_j_cm2"])
+                if dose < LEAST_J or self.obs["time_s"] > self.late_s:
+                    continue
+                shot = dict(j_cm2=dose, pulse_ms=PULSE_MS, after_ms=AFTER_MS)
+                cold = dict(spray_ms=SPRAY_MS, delay_ms=20.0, below_c=-10.0)
+                yield from self.fire(f"turn {turn + 1}", **shot, **cold)
             clear_s = self.obs["time_s"] + CLEAR_S
             while (left := clear_s - self.obs["time_s"]) > 0:
                 yield dict(look=left < 0.15)
