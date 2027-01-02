@@ -1,0 +1,46 @@
+{
+ "format": "drillbench.cheek-exam/1",
+ "task": "cheek-vessels/1",
+ "patients": 64,
+ "word_from": "drand, chain 8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce, randomness of round 6781946 (due 2027-01-02T11:30:00Z), https://api.drand.sh/public/6781946",
+ "word": "",
+ "seal": "04ef126837a7e4580c3e254d93a51baa0a5a5ce3d2c8dd5d9276f9e4fe1bf8f7",
+ "drawn": "2027-01-02",
+ "profile": {
+  "task": "cheek-vessels/1",
+  "code": "fa10068546a78cc328a8062fce24f24afdbdf3d1712b63eb19b7fa67a2770472",
+  "rates": {
+   "warm_c": 39.9,
+   "dark": 0.0739,
+   "light": 0.0093,
+   "chart": [
+    [
+     "I",
+     23.0
+    ],
+    [
+     "II",
+     18.4
+    ],
+    [
+     "III",
+     14.4
+    ]
+   ],
+   "heat_c": 92.0,
+   "share": 0.8,
+   "quick": 2,
+   "rounds": 5,
+   "least": 11.0,
+   "good": 14.0,
+   "enough": 15.5,
+   "clot_s": 10.0
+  },
+  "numpy": "2.2.6",
+  "scipy": "1.18.1",
+  "machine": "aarch64",
+  "warp": "1.13.0",
+  "device": "NVIDIA GB10"
+ },
+ "referee": "f2e941096efa3991ee5c71821a8c1e24195aee2c832514c435202875a4b71d0a"
+}

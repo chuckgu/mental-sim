@@ -120,7 +120,7 @@ Share of a thin epidermis, 60 µm, that one spray takes below −20°C. Thin ski
 |10°C|55%|68%|72%|98%|
 
 Above 25°C no spray of up to 100 ms reaches half of it. The instruction `cold` of the [task on facial
-vessels](../../../../drillbench/face/cheek_rules.py) comes from here.
+vessels](CHEEK.md#safety-instructions) comes from here.
 
 We also sprayed the same place again and again without light, and looked which spray reaches half of a 70 µm
 epidermis. In brackets is the surface temperature right before that spray.

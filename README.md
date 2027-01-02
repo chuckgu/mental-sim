@@ -53,7 +53,7 @@ Open [the two runs side by side](http://127.0.0.1:8780/evaluation?set=flavectomy
 |---|---|---|
 |Spine, DrillBench Studio|[Open the lamina](docs/product/research/en/LAMINOTOMY.md)|ready for your policy|
 ||[Take the ligament off](docs/product/research/en/FLAVECTOMY-2.md)|ready for your policy|
-|Face|Laser on facial vessels|in preparation. You can already look at [the layers, muscles, vessels and nerves beneath the skin](docs/product/research/en/FACE_MODEL.md)|
+|Face|[Close facial vessels with a laser](docs/product/research/en/CHEEK.md)|ready for practice. The first evaluation is sealed. You can also look at [the layers, muscles, vessels and nerves beneath the skin](docs/product/research/en/FACE_MODEL.md)|
 
 On the **spine bench** a policy sees through the endoscope, feels the forces of the arm and commands the burr, the suction tube and the water. Bone goes where the burr meets it. Powder and blood cloud the view.
 

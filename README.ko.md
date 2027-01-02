@@ -53,7 +53,7 @@ node examples/research/robot.mjs flavectomy --task l4-flavectomy/2 --practice --
 |---|---|---|
 |척추, DrillBench Studio|[후궁 열기](docs/product/research/LAMINOTOMY.md)|정책을 시험할 수 있습니다|
 ||[황색인대 떼기](docs/product/research/FLAVECTOMY-2.md)|정책을 시험할 수 있습니다|
-|얼굴|얼굴 혈관 레이저|준비하고 있습니다. [피부 아래의 층, 근육, 혈관, 신경](docs/product/research/FACE_MODEL.md)은 지금 볼 수 있습니다|
+|얼굴|[얼굴 혈관 닫기](docs/product/research/CHEEK.md)|첫 평가의 봉인을 알렸습니다. 로봇을 연결해 연습할 수 있습니다. [피부 아래의 층, 근육, 혈관, 신경](docs/product/research/FACE_MODEL.md)도 볼 수 있습니다|
 
 **척추 벤치**에서 정책은 내시경으로 보고, 팔에 걸리는 힘을 느끼고, 버와 흡인관과 물을 움직입니다. 버가 닿은 뼈가 깎이고, 뼛가루와 피가 시야를 가립니다.
 

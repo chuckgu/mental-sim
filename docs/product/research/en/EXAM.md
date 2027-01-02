@@ -16,7 +16,7 @@ For a laminotomy policy that chooses [one order at a time](ORDERS.md), use `pyth
 
 For a remote round, use the connection the host gives you, for example `--exam "ssh -T exam@host"`. Laminotomy requires CUDA on the simulator host. Ligament removal runs on CPU. Your policy can run elsewhere. Reserve stdout for the protocol.
 
-**Your first reply uses the attempt.** If the connection drops later, the case counts as other. Reconnect with the same name to resume at the next case. You receive observations and an end reason. The per-case verdicts are released when the host opens the round.
+**Your first reply uses the attempt.** If the connection drops later, the case counts as other. In the laser task it counts as harm if the patient was harmed before that. Reconnect with the same name to resume at the next case. You receive observations and an end reason. The per-case verdicts are released when the host opens the round.
 
 ## As the host
 
@@ -124,6 +124,10 @@ Before opening the round we found four places where the sealed grading code was 
 
 The ranking keeps the verdicts of the sealed code. The [corrected verdicts](../../../../benchmarks/corrected-verdicts.json) stand in a file of their own, and the replay page and the first page count with them. The sealed code is in commit `79179a0`. With it we computed 16 operations of all ten policies again from the start, and all came out bit for bit the same.
 
+## Round 3
+
+[Round 3](../../../../benchmarks/cheek-vessels.json) puts thirteen robots of this repository in front of 64 new patients of the [laser task on facial vessels](CHEEK.md). We made the seal public at about 19:20 KST on 2027-01-02. drand round 6781946, due at 20:30, will be mixed in. The robots, [the twelve questions](CHEEK.md#evaluation) and what counts as an answer are fixed with the seal. From this round on the seal also binds the rules of the task, the robots and the code of the referee. There are no results yet.
+
 ## Limits of the commitment
 
-After opening, anyone can verify that the released key matches the earlier commitment. A round may also mix in a future public draw that its notice names, as both rounds did. Neither measure prevents coaching, an entrant using multiple names or a host leaking cases. Publish host policies before the round. Retire opened cases and use fresh ones for any policy revised after seeing results.
+After opening, anyone can verify that the released key matches the earlier commitment. A round may also mix in a future public draw that its notice names, as all three rounds did. Neither measure prevents coaching, an entrant using multiple names or a host leaking cases. Publish host policies before the round. Retire opened cases and use fresh ones for any policy revised after seeing results.
