@@ -105,6 +105,8 @@ STATIC = {
             "lamina",
             "ligament",
             "sac",
+            "cheek",
+            "skin",
             "check",
             "frame",
         )

@@ -10,7 +10,9 @@ For units, experiments and unresolved comparisons see
 docs/product/research/SKIN_LIGHT.md and SKIN_VALIDATION.md.
 """
 
+from .body import Body
 from .bubbles import Bubbles
+from .film import Film
 from .heat import Boundary
 from .laser import Laser, Pulse, Resolution
 from .materials import HeatShock, Kinetics, Thermal
@@ -21,9 +23,11 @@ from .section import Cut, Section
 
 __all__ = [
     "Beam",
+    "Body",
     "Bubbles",
     "Cut",
     "Boundary",
+    "Film",
     "HeatShock",
     "Kinetics",
     "Laser",

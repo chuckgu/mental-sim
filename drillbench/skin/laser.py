@@ -8,7 +8,8 @@ from secrets import randbelow
 import numpy as np
 from ..engine import wp
 from .bubbles import Bubbles
-from .heat import AIR, Heat, Mesh, Cooldown, Phase
+from .film import LOOK_S, Coolant
+from .heat import AIR, Boundary, Heat, Mesh, Cooldown, Phase
 from .materials import SKIN, WALL
 from .photons import Light, Optical, entry, packet_counts
 from .refinement import Nest
@@ -190,6 +191,8 @@ class Laser:
     The light field is frozen within each pulse, updated between pulses.
     boiling_c=None selects the linear thermal control. bubbles=None keeps
     latent heat but switches off optical memory from residual voids.
+    With a `film` the coolant lasts as long as its liquid does, not for the
+    fixed time of a Spray. A `body` lies below the patch and warms it again.
     """
 
     def __init__(
@@ -208,6 +211,8 @@ class Laser:
         sides="mirror",
         boiling_c=100.0,
         bubbles=Bubbles(),
+        film=None,
+        body=None,
     ):
         if sides not in ("open", "mirror"):
             raise ValueError("Unknown side boundary")
@@ -216,7 +221,8 @@ class Laser:
         self.wavelength_nm = wavelength_nm
         self.device = device
         self.rays, _, self.seed = packet_counts(rays, 32, seed)
-        self.air = air
+        # At rest the body sends what the air takes, and nothing changes.
+        self.air = air if body is None else Boundary(air.h, initial_c)
         self.shots = 0
         self.split = split
         self._pools = []
@@ -277,7 +283,10 @@ class Laser:
             for t in patch.tags
         ]
         self._kinds = wp.array(np.asarray(kinds, np.int32), dtype=int, device=device)
-        mesh = Mesh.from_patch(patch, self.factor, self.counts)
+        flow = body and body.flow_per_s
+        mesh = Mesh.from_patch(patch, self.factor, self.counts, flow)
+        if body is not None:
+            mesh = mesh.deepen(body.depth_mm, body.growth)
         self.heat = Heat(
             mesh,
             initial_c=initial_c,
@@ -286,6 +295,7 @@ class Laser:
             step_s=step_s,
             boiling_c=boiling_c,
         )
+        self.coolant = film and Coolant(self.heat, film, self.air)
         if resolution is not None and resolution.cooldown_s < math.inf:
             self._coarse_at = resolution.cooldown_s
             k = _factor(mesh.shape, mesh.pitch_mm, 0.10)
@@ -310,6 +320,8 @@ class Laser:
 
     def reset(self):
         """New independent exposure on this geometry, with unchanged inputs."""
+        if self.coolant:
+            self.coolant.reset()
         self.heat.recorder = None
         self.heat.reset()
         if self.heat.wall is not None:
@@ -430,10 +442,16 @@ class Laser:
 
     def _intervals(self, seconds, *, active=None):
         """Split exactly at each expiry; time advances in the caller."""
+        while self.coolant and self.coolant.active and seconds > 1e-13:
+            span = min(seconds, LOOK_S)
+            yield span, dict(bath=self.air, pools=(), film=self.coolant)
+            seconds -= span
+            self.coolant.settle()
+        most = math.inf if self.heat.flow is None else 1.0
         while seconds > 1e-13:
             f, bath = active if active is not None else (None, self.air)
             films = list(self._remaining(f))
-            span = min([seconds] + [t - self.time_s for t, _, _ in films])
+            span = min([seconds, most] + [t - self.time_s for t, _, _ in films])
             yield (
                 span,
                 dict(
@@ -455,6 +473,8 @@ class Laser:
     def _cool(self, span, **boundary):
         self._parts.pending = 1
         active = min(span, max(self._coarse_at - self._age, 0.0))
+        if "film" in boundary:  # which lies on the finer grid
+            active = span
         detail = min(active, max(0.0, self._emitted_at + self._hold - self.time_s))
         if detail > 1e-13:
             self._resolve()
@@ -492,13 +512,17 @@ class Laser:
         self._age += span
 
     def spray(self, spray, center_mm=(0.0, 0.0)):
-        """Coolant without light. Its film stays for `spray.pool_ms`."""
+        """Coolant without light. Without a `film` it stays for `spray.pool_ms`."""
         self._spray(replace(spray, center_mm=tuple(center_mm)), None)
 
     def _spray(self, spray, beam):
         self.wait(spray.start_ms * 0.001)
         ms = spray.duration_ms
-        if ms:
+        if ms and self.coolant:
+            self.coolant.spread(self._supply(spray, beam))
+            self.wait(0.001 * ms)
+            self.coolant.stop()
+        elif ms:
             steps = 1 if spray.diameter_mm else min(30, math.ceil(ms / 2.0))
             for j in range(steps):
                 f = spray.coverage(self.heat.mesh, beam, (j + 0.5) * ms / steps)
@@ -515,6 +539,17 @@ class Laser:
                     0, (self.time_s + 0.001 * spray.pool_ms, f, spray.pool)
                 )
         self.wait(0.001 * spray.delay_ms)
+
+    def _supply(self, spray, beam):
+        """Relative to the middle, by surface cell. A given diameter is a fixed mask."""
+        mesh = self.heat.mesh
+        if spray.diameter_mm:
+            return spray.coverage(mesh, beam)
+        x, y = spray.center(beam)
+        rows, columns = (
+            (np.arange(n) + 0.5 - 0.5 * n) * mesh.pitch_mm for n in mesh.shape[1:]
+        )
+        return self.coolant.film.share(np.hypot(columns - x, rows[:, None] - y))
 
     def _radii(self, beam, nm):
         # Variance reduction in the very dim halo, tested at 595 nm.

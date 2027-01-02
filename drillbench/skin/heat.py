@@ -86,6 +86,8 @@ class Mesh:
     pitch_mm: float
     dz_mm: np.ndarray
     water_kg_m3: np.ndarray | None = None
+    flow_per_s: np.ndarray | None = None  # share of its heat that blood replaces
+    deep: int = 0  # layers below the patch, where no light is followed
 
     @property
     def shape(self):
@@ -104,7 +106,7 @@ class Mesh:
         )
 
     @classmethod
-    def from_patch(cls, patch, scale, counts_z):
+    def from_patch(cls, patch, scale, counts_z, flow_per_s=None):
         q = patch.labels
 
         # Process in z bands to avoid a temporary array the size of a
@@ -124,7 +126,35 @@ class Mesh:
         k = mix(np.array([m.thermal.k for m in patch.tags], np.float32))
         c = mix(np.array([m.thermal.capacity for m in patch.tags], np.float32))
         water = mix(np.array([m.thermal.water_kg_m3 for m in patch.tags], np.float32))
-        return cls(k, c, patch.xy * scale, np.array(counts_z) * patch.dz, water)
+        flow = None
+        if flow_per_s:
+            rates = [flow_per_s.get(m.name, 0.0) for m in patch.tags]
+            flow = mix(np.array(rates, np.float32))
+        return cls(k, c, patch.xy * scale, np.array(counts_z) * patch.dz, water, flow)
+
+    def deepen(self, depth_mm, growth):
+        """Go on with the lowest layer, in cells that grow with depth."""
+        below = depth_mm - float(self.dz_mm.sum())
+        if below <= 0:
+            return self
+        sizes = [self.dz_mm[-1] * growth]
+        while sum(sizes) < below:
+            sizes.append(sizes[-1] * growth)
+        n = len(sizes)
+        more = np.array(sizes) * (below / sum(sizes))
+
+        def extend(a):
+            return None if a is None else np.concatenate([a, np.repeat(a[-1:], n, 0)])
+
+        return Mesh(
+            extend(self.k),
+            extend(self.c),
+            self.pitch_mm,
+            np.r_[self.dz_mm, more],
+            extend(self.water_kg_m3),
+            extend(self.flow_per_s),
+            self.deep + n,
+        )
 
     def coarsen(self, factor, counts):
         dz = self.dz_mm[:, None, None]
@@ -136,7 +166,10 @@ class Mesh:
             ).astype(np.float32)
 
         water = None if self.water_kg_m3 is None else merge(self.water_kg_m3)
-        return Mesh(merge(self.k), merge(self.c), self.pitch_mm * factor, dz2, water)
+        flow = None if self.flow_per_s is None else merge(self.flow_per_s)
+        return Mesh(
+            merge(self.k), merge(self.c), self.pitch_mm * factor, dz2, water, flow
+        )
 
 
 @wp.struct
@@ -273,6 +306,32 @@ def _step(
         history[i] = h
 
 
+@wp.kernel
+def _perfuse(
+    plane: int,
+    layers: int,
+    dt: float,
+    limit: float,
+    flow: wp.array(dtype=float),
+    material: wp.array(dtype=wp.vec4),
+    temp: wp.array(dtype=float),
+    given: wp.array(dtype=float),
+):
+    """Blood as warm as at the start takes the place of some that is not.
+
+    One thread for each column, so that the sum does not depend on their order.
+    """
+    i = wp.tid()
+    joules = float(0.0)
+    for z in range(layers):
+        j = z * plane + i
+        if temp[j] < limit:
+            change = -temp[j] * (1.0 - wp.exp(-flow[j] * dt))
+            temp[j] += change
+            joules += change / wp.abs(material[j][3])
+    given[i] += joules
+
+
 class Heat:
     """Temperatures stored as deviations so a constant bath is stationary."""
 
@@ -357,6 +416,12 @@ class Heat:
         self.recorder = None
         self._bath_cache = {}
         self.empty = Junction()
+        self.flow = self.blood = None
+        self._owed_s = 0.0  # that blood has flowed and not yet warmed anything
+        if mesh.flow_per_s is not None:
+            flow = np.ascontiguousarray(mesh.flow_per_s, np.float32).ravel()
+            self.flow = wp.array(flow, dtype=float, device=device)
+            self.blood = wp.zeros(self.nxy, dtype=float, device=device)  # J brought
 
     def reset(self):
         """Return a fixed mesh to its spatially uniform initial state."""
@@ -372,6 +437,9 @@ class Heat:
         self.origin_j = 0.0
         self.absorbed_j = 0.0
         self.refill_j = 0.0
+        self._owed_s = 0.0
+        if self.blood is not None:
+            self.blood.zero_()
 
     def start(self, temperature_c):
         """Initial condition for thermal tests. No previous exposure."""
@@ -431,8 +499,12 @@ class Heat:
         fraction=1.0,
         nest=None,
         background=AIR,
+        film=None,
     ):
-        """Deposit the supplied energy uniformly in time during this interval."""
+        """Deposit the supplied energy uniformly in time during this interval.
+
+        A `film` of coolant sets the surface itself, before each step.
+        """
         if not (
             0 <= seconds < math.inf
             and parts >= 1
@@ -447,15 +519,29 @@ class Heat:
         bound = self.dt if nest is None else nest.dt
         count = max(math.ceil(seconds / bound), parts)
         dt = seconds / count
-        top = self.boundary(bath, coverage, background, channel=channel, pools=pools)
+        if film is None:
+            top = self.boundary(
+                bath, coverage, background, channel=channel, pools=pools
+            )
+        elif coverage is not None or pools:
+            raise ValueError("A film covers the whole surface")
+        else:
+            top = film.top
         self.top = top
         self.surface_parent = None
         emission = self.dark
         rate = 0.0
         if light is not None:
-            if light.shape != self.mesh.shape or light.quanta.device != self.t.device:
+            layers, *plane = light.shape
+            if (
+                layers + self.mesh.deep,
+                *plane,
+            ) != self.mesh.shape or light.quanta.device != self.t.device:
                 raise ValueError("Heat source and volume grids differ")
             emission = light.quanta
+            if self.mesh.deep:
+                emission = wp.zeros(self.size, dtype=wp.int64, device=self.device)
+                wp.copy(emission, light.quanta, count=light.quanta.size)
             rate = light.quantum_j * fraction / seconds
             self.absorbed_j += fraction * light.absorbed_j
         args = [self.mesh.shape[2], self.nxy, self.size, dt, self.initial_c]
@@ -468,6 +554,8 @@ class Heat:
             if extra is None:
                 raise ValueError("Missing deposition in the vessel region")
         for _ in range(count):
+            if film is not None:
+                film.step(dt)
             wp.launch(
                 _step,
                 dim=self.size,
@@ -520,6 +608,29 @@ class Heat:
             nest.restrict()
         self.elapsed_s += seconds
         self.steps += count
+        if self.flow is not None:
+            self._owed_s += seconds
+            if nest is None:
+                self._perfuse()
+
+    def _perfuse(self):
+        wp.launch(
+            _perfuse,
+            dim=self.nxy,
+            inputs=[
+                self.nxy,
+                self.mesh.shape[0],
+                self._owed_s,
+                self.phase.limit,
+                self.flow,
+                self.material,
+                self.t,
+                self.blood,
+            ],
+            device=self.device,
+            record_tape=False,
+        )
+        self._owed_s = 0.0
 
     def saturated(self):
         """Can averaging now move or condense steam artificially?"""
@@ -551,14 +662,19 @@ class Heat:
 
     def balance(self, other=None):
         surface = self.transfer.numpy().sum(axis=0, dtype=np.float64)
+        blood = (
+            0.0 if self.blood is None else float(self.blood.numpy().sum(dtype=float))
+        )
         if other is not None:
-            surface += other.numpy().sum(axis=0, dtype=np.float64)
+            surface += other.transfer.numpy().sum(axis=0, dtype=np.float64)
+            if other.blood is not None:
+                blood += float(other.blood.numpy().sum(dtype=float))
         final = float(
             np.sum(self.cap * self.t.numpy().reshape(self.mesh.shape), dtype=np.float64)
         )
         latent = self.latent_j()
         defect = final + latent - self.origin_j + float(surface.sum()) - self.absorbed_j
-        defect += self.refill_j
+        defect += self.refill_j - blood
         scale = self.absorbed_j or max(
             abs(self.origin_j),
             abs(final),
@@ -577,6 +693,7 @@ class Heat:
             refill_j=float(self.refill_j),
             residual_j=float(defect),
             relative=abs(float(defect)) / scale,
+            **({} if self.blood is None else dict(blood_j=blood)),
         )
 
 
@@ -745,4 +862,4 @@ class Cooldown:
         fine.elapsed_s += seconds
 
     def balance(self):
-        return self.fine.balance(self.heat.transfer)
+        return self.fine.balance(self.heat)

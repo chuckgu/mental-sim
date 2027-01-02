@@ -4,6 +4,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from ..engine import wp
+from .film import FROZEN_C
 from .heat import Phase
 from .region import combined, local_index
 from .refill import Components, past, slot, steam
@@ -44,6 +45,7 @@ class Regions:
     vapor_mg: np.ndarray
     cell_peak_sum_mg: np.ndarray
     fraction_dried: np.ndarray
+    fraction_frozen: np.ndarray  # that was once colder than FROZEN_C
     sectors: Sectors | None = None
     samples: WallSamples | None = None
 
@@ -76,6 +78,7 @@ def _read(
     local_phase: Phase,
     parts: Components,
     water: wp.array(dtype=float),
+    frozen: float,
     stats: wp.array2d(dtype=float),
     counts: wp.array2d(dtype=wp.int64),
 ):
@@ -117,6 +120,8 @@ def _read(
         wp.atomic_add(counts, region, 0, wp.int64(1))
         if initial + record[1] <= 0.0:
             wp.atomic_add(counts, region, 3, wp.int64(1))
+        if initial + record[1] <= frozen:
+            wp.atomic_add(counts, region, 8, wp.int64(1))
         if phase.vapor.shape[0] == 0:
             # The intentionally linear control flags excursions past 100 °C.
             if initial + record[0] >= 100.0:
@@ -262,7 +267,7 @@ class Readout:
     def read(self, run):
         patch = run.patch
         peak = wp.full((self.n, 4), -1.0e30, dtype=float, device=run.device)
-        counts = wp.zeros((self.n, 8), dtype=wp.int64, device=run.device)
+        counts = wp.zeros((self.n, 9), dtype=wp.int64, device=run.device)
         _, ny, nx = patch.labels.shape
         wp.launch(
             _read,
@@ -286,6 +291,7 @@ class Readout:
                 (run.nest.fine if run.nest else run.heat).phase,
                 run._parts,
                 self.water,
+                FROZEN_C,
                 peak,
                 counts,
             ],
@@ -326,6 +332,7 @@ class Readout:
             n[:, 5] * mass_mg,
             n[:, 6] * mass_mg,
             fractions[:, 6],
+            fractions[:, 7],
         ]
         return {
             name: Regions(
