@@ -241,8 +241,8 @@ export const ligament = {
     return Math.max(0, a && b ? s.time_s.length - 2 : top);
   },
   missing: L(
-    "이 컴퓨터에 기록이 없습니다. FLAVECTOMY.md의 명령으로 만들 수 있습니다.",
-    "No recording on this computer. FLAVECTOMY.md has the command.",
+    "이곳에 재생 기록이 없습니다. 같은 실행의 .json과 .film을 결과표 곁에 두고 새로 고치세요.",
+    "No local replay. Put the matching .json and .film beside the table and refresh.",
   ),
   file: "flavectomy.json",
   scene: () => import("./sac.js"),

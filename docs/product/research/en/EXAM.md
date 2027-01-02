@@ -2,7 +2,7 @@
 
 [한국어](../EXAM.md) · [Policy interface](LAMINOTOMY.md) · [Round implementation](../../../../scripts/research/laminotomy_exam.py)
 
-Choose [laminotomy](LAMINOTOMY.md) or [ligament removal](FLAVECTOMY.md). The public evaluation cases are visible in this repository. A ranked round draws fresh synthetic cases and gives each entrant one attempt per case. Practice first and freeze your policy before entering.
+Choose [laminotomy](LAMINOTOMY.md) or [ligament removal](FLAVECTOMY-2.md). The public evaluation cases are visible in this repository. A ranked round draws fresh synthetic cases and gives each entrant one attempt per case. Practice first and freeze your policy before entering.
 
 ## As an entrant
 
@@ -41,20 +41,45 @@ Open [the leaderboard and replays](http://127.0.0.1:8780/evaluation). Plain `che
 
 ## Rehearse a ligament round on CPU
 
-This is a round of [version 1](FLAVECTOMY.md). For [version 2](FLAVECTOMY-2.md) give `--task l4-flavectomy/2`. Use a fresh folder. This [CPU round](../../../../scripts/research/flavectomy_exam.py) plays two synthetic patients. For a competition, publish the notice and restrict access before anyone connects.
+Start with [version 2](FLAVECTOMY-2.md) after trying the [JavaScript example](../../../../examples/research/robot.mjs) in practice. Use a new private folder for each round. This local rehearsal draws four synthetic patients.
 
 ```sh
-./studio exam new .build/ligament-round --task l4-flavectomy/1 --patients 2
-python3 examples/research/flavectomy.py --exam "./studio exam run .build/ligament-round --agent demo"
-./studio exam compare .build/ligament-round --policy plan careful --workers 2
+./studio exam new .build/ligament-round --task l4-flavectomy/2 --patients 4
+```
+
+**Before anyone plays**, give the participants only `notice.json`, their assigned name and the connection command. Keep `key.txt`, the whole folder and access to the simulator host private. A real competition also needs a public commitment before the draw. The local command below runs on the host.
+
+```sh
+node examples/research/robot.mjs exam run .build/ligament-round --agent visitor-js
+./studio exam compare .build/ligament-round --policy plan touch --workers 1
 ./studio exam rank .build/ligament-round
 ./studio exam open .build/ligament-round
-./studio exam check .build/ligament-round/round.flavectomy-exam-1.json
+./studio exam check .build/ligament-round
+./studio exam check .build/ligament-round/round.flavectomy-exam-2.json
+```
+
+Expect `12 meetings` from four patients and three policies. If interrupted, resume with the same agent name and folder. A patient whose first answer has been received is already counted. Use `rank` to inspect totals. Only `open` releases the key.
+
+**After opening**, send `round.flavectomy-exam-2.json` to other teams. The last command works with this one file alone. It verifies the draw, verdicts and ranks. Checking the folder also verifies instructions and recordings. If a recording is missing, restore the matching `.json` and `.film` from that round's backup. A public table cannot reconstruct a missing replay.
+
+Stop the practice server and run `./studio serve --evaluation .build/ligament-round`. In [the round replay](http://127.0.0.1:8780/evaluation?set=flavectomy-exam-2) choose a row for `visitor-js`, then `touch` or `plan` for comparison. Pause before a harmful bite to check the gap, sideways force and instructions.
+
+### Version 1 and the draw
+
+The [version 1](FLAVECTOMY.md) example below plays two patients. Give it its own directory.
+
+```sh
+./studio exam new .build/ligament-v1 --task l4-flavectomy/1 --patients 2
+python3 examples/research/flavectomy.py --exam "./studio exam run .build/ligament-v1 --agent demo"
+./studio exam compare .build/ligament-v1 --policy plan careful --workers 2
+./studio exam rank .build/ligament-v1
+./studio exam open .build/ligament-v1
+./studio exam check .build/ligament-v1/round.flavectomy-exam-1.json
 ```
 
 The key and optional public word select the [study ranges](../../../../scripts/research/flavectomy_study.py), sensor biases and seeds for the initial sac shapes. Each complete group of three contributes two patients with a band. The remaining patients also have bands. The host shuffles band assignments. In version 2 half of the patients also bleed. Without `--policy`, the references are `plan`, `careful` and `pressed` in version 1, and `touch`, `by_eye`, `no_level` and `no_feel` in version 2. The [example policy](../../../../examples/research/flavectomy.py) sends punch commands or a report. Only laminotomy supports `--orders`.
 
-Expect `6 meetings` for three policies on two patients. The public JSON lets anyone verify the draw and recalculate verdicts and ranks from the recorded end reason, report and remaining length. Running `check` on the folder also rechecks instructions from the traces and checks each film. Add `--again x01.f-demo` for a full CPU replay. Run `./studio serve --evaluation .build/ligament-round` to [watch the round](http://127.0.0.1:8780/evaluation?set=flavectomy-exam-1).
+Expect `6 meetings` for three policies on two patients. The public JSON lets anyone verify the draw and recalculate verdicts and ranks from the recorded end reason, report and remaining length. Running `check` on the folder also rechecks instructions from the traces and checks each film. Add `--again x01.f-demo` for a full CPU replay. Run `./studio serve --evaluation .build/ligament-v1` to [watch the round](http://127.0.0.1:8780/evaluation?set=flavectomy-exam-1).
 
 ## Interpret a rank
 

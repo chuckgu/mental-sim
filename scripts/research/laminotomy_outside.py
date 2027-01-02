@@ -80,8 +80,15 @@ def practice(task=TASK):
 
 
 def named(text):
-    if not NAME.fullmatch(text) or text in study.everyone():
-        raise ValueError("Choose a new name of small letters, digits and . _ -")
+    if not NAME.fullmatch(text):
+        raise ValueError(
+            "--agent needs 1 to 40 lowercase letters, digits, . _ or -. "
+            "Start with a letter or digit, e.g. lab-v1."
+        )
+    if text in study.everyone():
+        raise ValueError(
+            f"{text} is a reference policy. Choose another --agent, e.g. lab-v1."
+        )
     return text
 
 
@@ -132,12 +139,21 @@ def play(
     folder.mkdir(parents=True, exist_ok=True)
     version = study.profile(task)
     if set(labels or ()) - set(cases):
-        raise ValueError(f"Choose from {', '.join(cases)}")
+        raise ValueError(
+            f"Check --case for {task} and the selected split. Choose from {', '.join(cases)}"
+        )
     todo = [
         (n, c)
         for n, c in cases.items()
         if n in (labels or cases) and study.read(folder, n, agent, version) is None
     ]
+
+    if not todo:
+        print(
+            f"No new cases for {agent}. Reusing completed records. "
+            "For a revised practice policy use a fresh --agent.",
+            file=sys.stderr,
+        )
 
     def keep(label, case, body, film, waits, talk=None):
         reel = f"{label}-{agent}.zip"

@@ -34,6 +34,17 @@ class Edition:
     stream: ModuleType
     references: tuple
 
+    def check_name(self, agent):
+        if not NAME.fullmatch(agent):
+            raise ValueError(
+                "--agent needs 1 to 40 lowercase letters, digits, . _ or -. "
+                "Start with a letter or digit, e.g. lab-v1."
+            )
+        if agent in self.study.policy.policies():
+            raise ValueError(
+                f"{agent} is a reference policy. Choose another --agent, e.g. lab-v1."
+            )
+
     def patients(self, n, key):
         """Stratify each coordinate independently, including the logarithmic ones."""
         s = self.study
@@ -92,7 +103,10 @@ class Edition:
             raise ValueError(f"{label}-{name} belongs to another episode")
         path = folder / f"{label}-{name}.film"
         if not path.is_file() or sha256(path.read_bytes()).hexdigest() != r["film"]:
-            raise ValueError(f"{label}-{name} has a missing or changed film")
+            raise ValueError(
+                f"{label}-{name} has a missing or changed film. "
+                f"Restore {path.name} from the same round before checking again."
+            )
         return r
 
     def episode(self, record):

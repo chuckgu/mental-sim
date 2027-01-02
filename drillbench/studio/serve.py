@@ -163,7 +163,10 @@ class Service:
             fcntl.flock(self.lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as exc:
             self.lease.close()
-            raise RuntimeError("Workspace already in use") from exc
+            raise RuntimeError(
+                "Workspace already in use. Stop your previous server or pass "
+                "both a different --workspace and a free --port."
+            ) from exc
         self.store = Catalog(self.workspace / "studio.sqlite")
         unavailable = []
         for job in self.store.studies():

@@ -133,7 +133,11 @@ class Round:
         self.ready()
         left = [x for x in self.cases if not self.mark(x, agent).exists()]
         if not left:
-            raise ValueError(f"{agent} has met every patient of this round")
+            raise ValueError(
+                f"{agent} has met every patient of this round. "
+                "Each entry has one attempt. "
+                "The host can review it with ./studio exam rank FOLDER."
+            )
         return left
 
     def consume(self, label, agent):
@@ -218,7 +222,10 @@ class Round:
                 name = f"{x['case']}-{x['policy']}"
                 r = rules.read(folder, x["case"], x["policy"], body["profile"])
                 if r is None or r["hidden"] != body["cases"][x["case"]]:
-                    raise ValueError(f"{name} is missing or is another patient")
+                    raise ValueError(
+                        f"{name} is missing or is another patient. "
+                        f"Restore {name}.json from the same round and run check again."
+                    )
                 if json.loads(json.dumps(rules.episode(r))) != x:
                     raise ValueError(f"{name} ended otherwise")
         return len(met)

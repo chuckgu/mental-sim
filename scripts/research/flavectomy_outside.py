@@ -14,7 +14,7 @@ import numpy as np
 
 from drillbench.studio.flavectomy import PLAN, TASK
 
-from .flavectomy_editions import EDITIONS, NAME
+from .flavectomy_editions import EDITIONS
 
 
 def table(folder, agent, cases, version):
@@ -36,10 +36,11 @@ def table(folder, agent, cases, version):
 def play(folder, agent, cases, labels=None, *, fd, output, timeout=60.0, task=TASK):
     """All chosen patients that are still missing. Returns the table so far."""
     study, stream = EDITIONS[task].study, EDITIONS[task].stream
-    if not NAME.fullmatch(agent) or agent in study.policy.policies():
-        raise ValueError("Choose a new name of small letters, digits and . _ -")
+    EDITIONS[task].check_name(agent)
     if set(labels or ()) - set(cases):
-        raise ValueError(f"Choose from {', '.join(cases)}")
+        raise ValueError(
+            f"Check --case for {task} and the selected split. Choose from {', '.join(cases)}"
+        )
     folder.mkdir(parents=True, exist_ok=True)
     version = study.profile()
     todo = [
@@ -48,6 +49,13 @@ def play(folder, agent, cases, labels=None, *, fd, output, timeout=60.0, task=TA
         if label in (labels or cases)
         and study.read(folder, label, agent, version) is None
     ]
+
+    if not todo:
+        print(
+            f"No new cases for {agent}. Reusing completed records. "
+            "For a revised practice policy use a fresh --agent.",
+            file=sys.stderr,
+        )
 
     def keep(label, case, body, film, waits):
         study.record(folder, label, case, agent, version, body, [agent], film)

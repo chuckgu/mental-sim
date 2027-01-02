@@ -12,6 +12,23 @@ if [[ -e "$kit" || ( -d "$root/wheelhouse" && -e "$root/MANIFEST.sha256" ) ]]; t
 fi
 if [[ "${1:-}" == setup ]]; then
     shift
+    for arg in "$@"; do
+        if [[ "$arg" == -h || "$arg" == --help ]]; then
+            cat <<'HELP'
+Usage: ./studio setup [--dependencies-only | --track NAME]
+
+  --dependencies-only  Install the locked Python environment. Enough for
+                       ligament removal, dry practice and recorded replays.
+  --track NAME         Also prepare and check a CT set (quick, stress,
+                       precision). Use quick for a small download.
+  No options           Prepare and check the full CT set.
+
+Run from the checkout. Set STUDIO_PYTHON to a CPython 3.12 executable
+with venv support. See the README for a first run with a CPU robot.
+HELP
+            exit 0
+        fi
+    done
     required=(g++)
     if [[ "${DRILLBENCH_OFFLINE:-0}" != 1 ]]; then required+=(curl); fi
     for command in "${required[@]}"; do

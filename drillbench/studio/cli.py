@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from contextlib import redirect_stdout
+import errno
 import json
 import os
 from pathlib import Path
@@ -252,6 +253,12 @@ def run(args):
     elif action == "laminotomy":
         from scripts.research.laminotomy_outside import evaluate
 
+        if os.environ.get("CUDA_VISIBLE_DEVICES") in ("", "-1"):
+            print(
+                "CUDA is hidden. Simulating water on CPU can take hours. "
+                "For a CPU motion test use ./studio dry --case p01.4.",
+                file=sys.stderr,
+            )
         evaluate(args)
     elif action == "flavectomy":
         from scripts.research.flavectomy_outside import evaluate
@@ -555,7 +562,12 @@ def parser():
                 default=None if track == "all" else "quick",
             )
         if store:
-            cmd.add_argument("--workspace", type=Path, required=store == "required")
+            cmd.add_argument(
+                "--workspace",
+                type=Path,
+                required=store == "required",
+                help="Project folder. Each running server needs its own workspace.",
+            )
         return cmd
 
     cmd = sub("mill", "Run the synthetic M1 lamina experiment", out=True)
@@ -602,9 +614,12 @@ def parser():
         track="all",
     )
     cmd = sub("serve", "Start the loopback web app", store=True)
-    cmd.add_argument("--port", type=int, default=8780)
+    cmd.add_argument("--port", type=int, default=8780, help="Local port (default 8780)")
     cmd.add_argument(
-        "--evaluation", type=Path, help="Folder with recorded laminotomy episodes"
+        "--evaluation",
+        type=Path,
+        help="Result folder from --folder or exam open, including the table "
+        "and replay files. Open /evaluation on this server.",
     )
     cmd = sub("dry", "Practise on a breathing lamina using only the CPU")
     mode = cmd.add_mutually_exclusive_group()
@@ -663,13 +678,20 @@ def parser():
         choices=("visible", "once", "estimate", "opposite"),
         help="When to stop widening in CT practice (wary or peek)",
     )
-    cmd = sub("laminotomy", "Score an outside policy that opens a lamina by sight")
-    cmd.add_argument("--agent", required=True, help="Name of the policy in the table")
-    cmd.add_argument("--folder", type=Path, required=True, help="Keeps finished cases")
+    agent = "Use a non-reserved name, e.g. lab-v1. Finished cases under it are reused."
+    output = "Save results here. Pass the same folder to ./studio serve --evaluation."
+    cmd = sub("laminotomy", "Score a JSON Lines policy that opens a lamina by sight")
+    cmd.add_argument("--agent", required=True, help=agent)
+    cmd.add_argument("--folder", type=Path, required=True, help=output)
     cmd.add_argument(
         "--practice", action="store_true", help="Ten other cases, for development"
     )
-    cmd.add_argument("--case", nargs="*", help="Labels such as c01, all by default")
+    cmd.add_argument(
+        "--case",
+        nargs="*",
+        help="Match the suffix to --task, e.g. p02.4 with --practice for version 4, "
+        "c02.4 for evaluation. Omit for the whole set.",
+    )
     versions = list(TASKS)
     cmd.add_argument(
         "--task",
@@ -683,9 +705,9 @@ def parser():
     cmd.add_argument("--timeout", type=float, help=wait)
     from scripts.research.flavectomy_editions import EDITIONS
 
-    cmd = sub("flavectomy", "Score an outside policy that takes off the ligament")
-    cmd.add_argument("--agent", required=True, help="Name of the policy in the table")
-    cmd.add_argument("--folder", type=Path, required=True, help="Keeps finished cases")
+    cmd = sub("flavectomy", "Score a JSON Lines policy that removes the ligament on CPU")
+    cmd.add_argument("--agent", required=True, help=agent)
+    cmd.add_argument("--folder", type=Path, required=True, help=output)
     cmd.add_argument(
         "--practice", action="store_true", help="Other patients, for development"
     )
@@ -695,8 +717,13 @@ def parser():
         default=next(iter(EDITIONS)),
         help="2 has a lens that looks under the ligament, and arteries that bleed",
     )
-    cmd.add_argument("--case", nargs="*", help="Labels such as c01.f, all by default")
-    wait = "Seconds per answer"
+    cmd.add_argument(
+        "--case",
+        nargs="*",
+        help="With --practice use q09.f2 for version 2 or q09.f for version 1. "
+        "Omit for the whole set.",
+    )
+    wait = "Seconds per answer (default 60)"
     cmd.add_argument("--timeout", type=float, default=60.0, help=wait)
     cmd = sub("demos", "Record teacher decisions on a public training draw")
     cmd.add_argument("folder", type=Path, help="Local episodes and separate outcomes")
@@ -744,7 +771,11 @@ def parser():
         " adds policies of the program, rank shows totals, open publishes the key,"
         " check verifies an opened round",
     )
-    cmd.add_argument("folder", type=Path, help="Of the round, or a published table")
+    cmd.add_argument(
+        "folder",
+        type=Path,
+        help="Private round folder. For check alone, a published table also works.",
+    )
     cmd.add_argument("--task", choices=[*versions, *EDITIONS], default=versions[1])
     cmd.add_argument("--patients", type=int, default=18)
     cmd.add_argument(
@@ -754,7 +785,11 @@ def parser():
     cmd.add_argument("--agent", help="run: name of the policy in the ranking")
     cmd.add_argument("--orders", action="store_true", help=f"run: {talk}")
     cmd.add_argument("--timeout", type=float, help=f"run: {wait}")
-    cmd.add_argument("--policy", nargs="+", help="compare: these of the program")
+    cmd.add_argument(
+        "--policy",
+        nargs="+",
+        help="compare: reference policies, e.g. plan touch for l4-flavectomy/2",
+    )
     cmd.add_argument("--workers", type=int, default=2, help="compare: at a time")
     cmd.add_argument(
         "--again", nargs="+", default=(), help="check: compute x01.2-lab-v1 once more"
@@ -1005,7 +1040,21 @@ def main(argv=None):
         sqlite3.Error,
         subprocess.CalledProcessError,
     ) as exc:
-        root.error(str(exc))
+        message = str(exc)
+        if message == "Policy input closed before a full reply":
+            message += (
+                ". Check the robot's stderr and flush each JSON reply with a newline."
+            )
+        elif (
+            args.action == "serve"
+            and isinstance(exc, OSError)
+            and exc.errno == errno.EADDRINUSE
+        ):
+            message += (
+                ". Use a free --port and a separate --workspace, "
+                "or stop your previous server."
+            )
+        root.error(message)
     return 0
 
 

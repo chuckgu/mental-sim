@@ -243,8 +243,8 @@ export const lamina = {
     return i < 0 ? both - 1 : i + 4;
   },
   missing: L(
-    "이 컴퓨터에 영상 기록이 없습니다. LAMINOTOMY.md의 명령으로 만들 수 있습니다.",
-    "No recording on this computer. LAMINOTOMY.md has the command.",
+    "이곳에 재생 기록이 없습니다. 같은 실행의 .json과 .zip을 결과표 곁에 두고 새로 고치세요.",
+    "No local replay. Put the matching .json and .zip beside the table and refresh.",
   ),
   file: "laminotomy.json",
 };

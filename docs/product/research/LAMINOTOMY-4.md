@@ -292,13 +292,33 @@ python -m scripts.research.laminotomy_laminae  # 위의 표
 
 ## 시험과 실행
 
+### 표지로 뼈 따라가기
+
+과제의 판과 환자 번호의 끝을 **함께** 바꾼다. 숨 쉬는 4판은 `p02.4`, 2판은 `p02.2`다. 4판에서 `--practice`로 고를 수 있는 환자는 `p01.4`부터 `p10.4`까지다. `--case`를 빼면 모두 돌린다. CUDA를 쓸 수 있다면 우선 한 명으로 시험한다.
+
 ```sh
-python -m unittest tests.test_research_laminotomy_four
-python -m scripts.research.laminotomy_study --task l4-laminotomy/4 --out .build/laminotomy --film
-python -m scripts.research.laminotomy_report .build/laminotomy --task l4-laminotomy/4
-python3 examples/research/laminotomy.py --task l4-laminotomy/4 --folder .build/mine --practice
+node examples/research/robot.mjs laminotomy --task l4-laminotomy/4 --practice --case p02.4 --agent move-js --folder .build/breath
+./studio serve --evaluation .build/breath
 ```
 
-밖에서 접속하는 정책은 `arm`에 `"follow": true`나 `"bone_mm": 0.4`를 더 쓸 수 있다.
-둘 다 빼면 팔은 뼈가 처음 자리에 있다고 본다. 관측에는 `bone_mm`이 더 들어 있고, 표지가
-안 보이면 `null`이다. 표지의 속도와 지연과 잡음은 첫 메시지의 `marker`에 적혀 있다.
+[4판 연습](http://127.0.0.1:8780/evaluation?set=practice-4)에서 결과를 본다. [표지 예제](../../../examples/research/burr.mjs)는 뼈를 따라가고, 표지를 잃으면 물러나서 넘긴다. 조직과 출혈을 판별하지 않으므로 성공을 보고하지 않는다. 판정과 별도로 `follow`, `lost`를 확인한다. 표지가 사라지지 않은 환자는 `lost`가 해당하지 않는다.
+
+`observe`의 `obs.bone_mm`은 표지에서 읽은 변위다. 표지가 가려지면 `null`이고 0은 유효한 값이다. `hello.marker`에서 주기, 지연, 잡음을 읽는다. 팔의 열 순서는 `hello.arm.channels`에서 확인한다.
+
+`arm`에 `"follow":true`를 넣으면 표지를 따른다. 직접 추정한 변위를 쓸 때는 `"bone_mm"`에 mm로 넣는다. 둘을 함께 보내지 않는다. 둘 다 빼면 팔은 뼈가 처음 자리에 있다고 본다. 예제는 표지가 사라지면 더 깎지 않고 버를 돌리며 빼고, 홈 밖에서 멈춘다. `report`에 `{"outcome":"handoff","tissue":"unknown","bleeding":"unchecked"}`를 담고 현재 `id`를 함께 보낸다.
+
+같은 연습 환자에서 기준 정책 `follow`를 실행한 뒤 [나란히 재생](http://127.0.0.1:8780/evaluation?set=practice-4&case=p02.4&a=move-js&b=follow&t=0)한다. 환자별 JSON, 그림 ZIP과 연습 결과표를 함께 둔다. 서버의 결과 폴더를 바꿀 때는 기존 서버를 먼저 닫는다.
+
+```sh
+.studio-env/bin/.studio-env/bin/python -m examples.research.reference --policy follow --case p02.4 --folder .build/breath
+```
+
+CUDA를 숨기면 CPU로 물을 계산하는 데 몇 시간이 걸릴 수 있다. 뼈와 팔만 먼저 보려면 `node examples/research/robot.mjs dry --stdio --case p02.4`로 같은 정책을 [연습장](DRY.md)에서 시험한다. 연습장 결과는 터미널에 나오고 이 재생 화면에는 남지 않는다.
+
+### 공개 평가 재현
+
+```sh
+.studio-env/bin/python -m unittest tests.test_research_laminotomy_four
+.studio-env/bin/python -m scripts.research.laminotomy_study --task l4-laminotomy/4 --out .build/laminotomy --film
+.studio-env/bin/python -m scripts.research.laminotomy_report .build/laminotomy --task l4-laminotomy/4
+```

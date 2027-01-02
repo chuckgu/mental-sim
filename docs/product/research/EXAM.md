@@ -27,20 +27,45 @@
 
 ## CPU에서 황색인대 제거 시험 열기
 
-황색인대 제거는 [추첨부터 명령 재현까지](../../../scripts/research/flavectomy_exam.py) 모두 CPU에서 돈다. 아래는 [1판](FLAVECTOMY.md)에서 환자 두 명으로 진행하는 로컬 연습이다. [2판](FLAVECTOMY-2.md)은 `--task l4-flavectomy/2`로 연다.
+[2판 연습](FLAVECTOMY-2.md#내-로봇으로-해-보기)에서 [자바스크립트 예제](../../../examples/research/robot.mjs)가 끝까지 도는지 먼저 확인한다. 아래는 합성 환자 네 명으로 여는 로컬 시험이다. 매번 새 비공개 폴더를 쓴다.
 
 ```sh
-./studio exam new .build/ligament-round --task l4-flavectomy/1 --patients 2
-python3 examples/research/flavectomy.py --exam "./studio exam run .build/ligament-round --agent demo"
-./studio exam compare .build/ligament-round --policy plan careful --workers 2
+./studio exam new .build/ligament-round --task l4-flavectomy/2 --patients 4
+```
+
+**첫 로봇을 돌리기 전**에는 `notice.json`만 보내고 참가자마다 이름과 접속 명령을 알려 준다. `key.txt`와 시험 폴더, 출제자 컴퓨터의 셸은 공개하지 않는다. 정식 대회라면 추첨 전에 봉인도 공개한다. 아래는 출제자 컴퓨터에서 직접 실행하는 명령이다.
+
+```sh
+node examples/research/robot.mjs exam run .build/ligament-round --agent visitor-js
+./studio exam compare .build/ligament-round --policy plan touch --workers 1
 ./studio exam rank .build/ligament-round
 ./studio exam open .build/ligament-round
-./studio exam check .build/ligament-round/round.flavectomy-exam-1.json
+./studio exam check .build/ligament-round
+./studio exam check .build/ligament-round/round.flavectomy-exam-2.json
+```
+
+네 환자를 세 정책이 만나 `12 meetings`가 나온다. 연결이 끊어지면 같은 이름과 폴더로 이어 간다. 첫 답을 받은 환자는 이미 시도한 것으로 센다. 중간 집계는 `rank`로 보고 열쇠는 `open`에서 공개한다.
+
+**연 뒤** 다른 팀에 줄 파일은 `round.flavectomy-exam-2.json`이다. 이 파일 하나로 마지막 명령을 실행하면 추첨, 판정, 순위를 확인할 수 있다. 폴더에 `check`를 실행하면 지시 위반과 기록까지 대조한다. 기록이 빠졌으면 그 회차의 백업에서 짝이 맞는 `.json`과 `.film`을 복구한다. 공개 표만으로 재생 파일을 복구할 수는 없다.
+
+연습 서버를 닫고 `./studio serve --evaluation .build/ligament-round`로 다시 켠다. [순위 시험 재생](http://127.0.0.1:8780/evaluation?set=flavectomy-exam-2)에서 `visitor-js`와 `touch` 또는 `plan`을 고른다. 다친 순간 바로 앞에서 멈춰 틈과 옆힘, 지시를 확인한다.
+
+### 1판과 추첨 방식
+
+아래 [1판](FLAVECTOMY.md) 예제는 다른 폴더에서 환자 두 명을 만난다.
+
+```sh
+./studio exam new .build/ligament-v1 --task l4-flavectomy/1 --patients 2
+python3 examples/research/flavectomy.py --exam "./studio exam run .build/ligament-v1 --agent demo"
+./studio exam compare .build/ligament-v1 --policy plan careful --workers 2
+./studio exam rank .build/ligament-v1
+./studio exam open .build/ligament-v1
+./studio exam check .build/ligament-v1/round.flavectomy-exam-1.json
 ```
 
 열쇠와 공개 값이 [공개 연구](../../../scripts/research/flavectomy_study.py)와 같은 범위에서 환자, 힘 센서 영점, 경막낭의 처음 모양을 정하는 씨앗을 뽑는다. 세 명 중 두 명에게 띠가 있고, 세 명씩 나눈 뒤 남는 환자에게도 띠가 있다. 띠 없는 환자의 차례는 섞는다. 2판에서는 환자 절반에게서 피도 난다. `--policy`를 빼면 1판은 `plan`, `careful`, `pressed`를, 2판은 `touch`, `by_eye`, `no_level`, `no_feel`을 비교한다. 외부 정책은 매번 펀치 명령이나 보고를 보낸다. `--orders`는 후궁 시험에서만 쓴다.
 
-이 예제에서는 환자 두 명을 세 정책이 만나 `6 meetings`가 나온다. 공개 JSON으로 열쇠와 추첨을 확인하고 기록된 종료 이유·보고·남은 길이로 판정과 순위를 다시 계산한다. 기록 폴더로 `check`를 실행하면 시계열에서 지시 위반도 다시 세고 영상 지문도 대조한다. `--again x01.f-demo`를 붙이면 해당 환자의 명령을 다시 실행한다. 재생은 `./studio serve --evaluation .build/ligament-round`로 서버를 띄워 [인대 순위 시험](http://127.0.0.1:8780/evaluation?set=flavectomy-exam-1)을 연다.
+이 예제에서는 환자 두 명을 세 정책이 만나 `6 meetings`가 나온다. 공개 JSON으로 열쇠와 추첨을 확인하고 기록된 종료 이유·보고·남은 길이로 판정과 순위를 다시 계산한다. 기록 폴더로 `check`를 실행하면 시계열에서 지시 위반도 다시 세고 영상 지문도 대조한다. `--again x01.f-demo`를 붙이면 해당 환자의 명령을 다시 실행한다. 재생은 `./studio serve --evaluation .build/ligament-v1`로 서버를 띄워 [인대 순위 시험](http://127.0.0.1:8780/evaluation?set=flavectomy-exam-1)을 연다.
 
 ## 참가하기
 
