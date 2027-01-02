@@ -63,8 +63,10 @@ SPOT = 0.15  # how much darker than the skin around it a mole is
 # more red light than blood that flows. In red light the skin over it gets darker by
 # more than this times its redness of before.
 BROWN = 0.9
-LEFT = 0.15  # of all that was red. With less of it the robot is content,
-GOAL = 1 - ENOUGH  # and with more than this in the end it hands over.
+# Of all that was red. With less than `LEFT` the robot is content, and with more than
+# `GOAL` in the end it hands over. Thin vessels lie deep and hardly show. So about a
+# twentieth more is open than it sees.
+LEFT, GOAL = 0.15, 1 - ENOUGH - 0.05
 WORTH = 0.05  # share of all that is red which a place has to add at least
 TWICE = 0.05  # of it that one square millimetre costs which two places light
 MORE = 1.15  # times the dose from round to round, as long as a vessel turns red again

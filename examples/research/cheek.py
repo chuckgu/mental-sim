@@ -51,7 +51,8 @@ class Skin:
         pixel = hello["image"]["pixel_mm"]
         ink = [-math.log(max(v, 1e-3)) for v in numbers(text)]
         blue, green, red = (ink[k::colours] for k in range(3))
-        blood = [-0.40 * b + g - 0.31 * r for b, g, r in zip(blue, green, red)]
+        # Pigment leaves no trace here, and the brown blood of closed vessels hardly any.
+        blood = [-0.35 * b + g - 0.50 * r for b, g, r in zip(blue, green, red)]
         brown = [0.26 * b - 0.65 * g + 1.20 * r for b, g, r in zip(blue, green, red)]
 
         def block(i, j, far):
