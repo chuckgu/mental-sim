@@ -23,6 +23,7 @@ from typing import Callable
 import numpy as np
 
 from drillbench.skin import Beam, Body, Film, Laser, Resolution, Spray
+from drillbench.skin.film import COLDER_C, FROZEN_C
 
 from .cheek import SIZE_MM, Case, along, patch
 
@@ -49,6 +50,7 @@ SCAR = 0.3  # of the dermis under 1 mm2
 FROZEN = 0.5  # of the epidermis under 1 mm2, that was once colder than -20 C
 CLOSED = 0.5  # of a piece of vessel, in one direction from its axis
 ROUND = 0.5  # share of the directions in which a piece has to be cooked. See CHEEK.md
+ROUNDS = 0.25, 0.5, 0.75, 1.0  # told as well, for other limits
 ENOUGH = 0.75  # of the length of the vessels
 MOLE_MM = 0.5  # Nobody is asked to close a vessel so near to a mole. It is not counted.
 CLOT = 0.01  # of the blood in a piece. Where so much more is cooked, there is a clot.
@@ -427,6 +429,7 @@ class Cheek:
         self.burnt = read["epidermis"].fraction_over_one
         self.cooked = read["dermis"].fraction_over_one
         self.frozen = read["epidermis"].fraction_frozen
+        self.colder = read["epidermis"].fraction_colder
         self.peak_c = float(read["epidermis"].peak_c.max())
         # Where two vessels meet a few directions are missing.
         around = read["wall"].samples.by_direction
@@ -455,6 +458,18 @@ class Cheek:
         much = np.max([v / limit for v, limit in kinds], axis=0)
         places = sorted(places.tolist(), key=lambda p: -much[tuple(p)])
         return [[i + 0.5 - SIZE_MM / 2, j + 0.5 - SIZE_MM / 2] for j, i in places]
+
+    def _otherwise(self):
+        """What counts for the verdict, if the limits that it rests on were others: how
+        much of a vessel has to be cooked around, and how cold kills."""
+        cold = dict(zip(COLDER_C, self.colder.T)) | {FROZEN_C: self.frozen}
+        cold = sorted(cold.items(), reverse=True)
+        return dict(
+            closed_if={
+                f"{r:g}": round(self._share(self.around >= r - 1e-9), 4) for r in ROUNDS
+            },
+            coldest_if={f"{c:g}": round(float(v.max()), 3) for c, v in cold},
+        )
 
     def _told(self):
         """How things stand."""
@@ -515,6 +530,7 @@ class Cheek:
             **self._told(),
             harm_s=None if self.harm_s is None else round(self.harm_s, 1),
             hurt_mm=self._where(),
+            **self._otherwise(),
             shots=self.fired,
             looked_s=self.looked_s,
             time_s=self.time_s,

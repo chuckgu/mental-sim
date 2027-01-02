@@ -8,7 +8,7 @@ import numpy as np
 
 from drillbench.engine import wp
 from drillbench.skin import Beam, Body, Film, Laser, Patch, Spray, Vessel
-from drillbench.skin.film import FROZEN_C
+from drillbench.skin.film import COLDER_C, FROZEN_C
 from drillbench.skin.heat import AIR, INSULATED, Boundary, Heat, Mesh
 from drillbench.skin.materials import THERMAL
 from scripts.research import skin_cold as cold
@@ -203,8 +203,11 @@ class Injury(TestCase):
             # And so does a cut through the skin.
             cut = s.cut(ACROSS)
             above = cut.z_mm < s.patch.epidermis_mm.max()
-            cold = (cut.coldest_c[above] <= FROZEN_C).mean()
-            self.assertAlmostEqual(cold, float(count.max()), places=6)
+            others = s.damage()["epidermis"].fraction_colder
+            self.assertEqual(others.shape, (*count.shape, 2))
+            for limit, told in zip((FROZEN_C, *COLDER_C), (count, *others.T)):
+                cold = (cut.coldest_c[above] <= limit).mean()
+                self.assertAlmostEqual(cold, float(told.max()), places=6)
 
     def test_a_cut_keeps_the_lowest_temperature(self):
         s = laser(seed=3, **COLD)

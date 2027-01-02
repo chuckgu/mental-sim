@@ -25,6 +25,7 @@ DRY_J_M2 = 1.0  # less liquid than this counts as none
 # Cells of the epidermis that were once colder than this are taken to be dead. In a
 # culture of human skin that separates the sprays that did harm, and how deep it went.
 FROZEN_C = -20.0
+COLDER_C = -15.0, -25.0  # counted as well, to tell how much hangs on that limit
 LOOK_S = 0.02  # between two looks whether the film is gone
 
 

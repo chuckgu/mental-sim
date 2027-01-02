@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from ..engine import wp
-from .film import FROZEN_C
+from .film import COLDER_C, FROZEN_C
 from .heat import Phase
 from .region import awake, combined, local_index
 from .refill import Components, past, slot, steam
@@ -46,6 +46,7 @@ class Regions:
     cell_peak_sum_mg: np.ndarray
     fraction_dried: np.ndarray
     fraction_frozen: np.ndarray  # that was once colder than FROZEN_C
+    fraction_colder: np.ndarray  # the same for each of COLDER_C, on the last axis
     sectors: Sectors | None = None
     samples: WallSamples | None = None
 
@@ -79,6 +80,7 @@ def _read(
     parts: Components,
     water: wp.array(dtype=float),
     frozen: float,
+    colder: wp.vec2,
     stats: wp.array2d(dtype=float),
     counts: wp.array2d(dtype=wp.int64),
 ):
@@ -122,6 +124,9 @@ def _read(
             wp.atomic_add(counts, region, 3, wp.int64(1))
         if initial + record[1] <= frozen:
             wp.atomic_add(counts, region, 8, wp.int64(1))
+        for c in range(2):
+            if initial + record[1] <= colder[c]:
+                wp.atomic_add(counts, region, 9 + c, wp.int64(1))
         if phase.vapor.shape[0] == 0:
             # The intentionally linear control flags excursions past 100 °C.
             if initial + record[0] >= 100.0:
@@ -268,7 +273,7 @@ class Readout:
     def read(self, run):
         patch = run.patch
         peak = wp.full((self.n, 4), -1.0e30, dtype=float, device=run.device)
-        counts = wp.zeros((self.n, 9), dtype=wp.int64, device=run.device)
+        counts = wp.zeros((self.n, 11), dtype=wp.int64, device=run.device)
         _, ny, nx = patch.labels.shape
         wp.launch(
             _read,
@@ -293,6 +298,7 @@ class Readout:
                 run._parts,
                 self.water,
                 FROZEN_C,
+                wp.vec2(*COLDER_C),
                 peak,
                 counts,
             ],
@@ -334,10 +340,11 @@ class Readout:
             n[:, 6] * mass_mg,
             fractions[:, 6],
             fractions[:, 7],
+            fractions[:, 8:],
         ]
         return {
             name: Regions(
-                *(f[idx].reshape(shape) for f in fields),
+                *(f[idx].reshape(*shape, *f.shape[1:]) for f in fields),
                 sectors=self.sectors(run, omega) if name == "wall" else None,
                 samples=run.heat.wall.read()
                 if name == "wall" and run.heat.wall is not None

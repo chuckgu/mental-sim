@@ -157,6 +157,7 @@ class Skin:
             epidermis=Box(
                 fraction_over_one=self.hurt,
                 fraction_frozen=self.froze,
+                fraction_colder=np.stack((self.froze, self.froze / 2), axis=-1),
                 peak_c=none + 60,
             ),
             dermis=Box(fraction_over_one=none),
@@ -385,7 +386,11 @@ class Rules(unittest.TestCase):
             cold = [r["skin_c"] for r in env.trace if r.get("shot")]
             self.assertAlmostEqual(cold[0], 33.0)
             self.assertEqual(cold[1] > 20, verdict == "partly")
-            self.assertEqual(env.result(Report("done"))["verdict"], verdict)
+            end = env.result(Report("done"))
+            self.assertEqual(end["verdict"], verdict)
+            most = end["coldest"]
+            told = {"-15": most, "-20": most, "-25": most / 2}
+            self.assertEqual(end["coldest_if"], told)
 
     def test_what_is_closed_is_measured_along_the_vessels(self):
         env = episode(Case(pigment=0.02))
@@ -397,6 +402,21 @@ class Rules(unittest.TestCase):
         env.step(Command(shot=Shot(12.5, spray_ms=50.0)))
         self.assertAlmostEqual(env.closed, 0.5, delta=0.05)
         self.assertEqual(env.result(Report("done"))["verdict"], "partly")
+
+    def test_what_other_limits_would_call_closed(self):
+        class Partly(Skin):
+            """From piece to piece more of the wall is cooked."""
+
+            def damage(self):
+                read, n = super().damage(), len(self.at)
+                cooked = np.arange(16) < 16 / n * np.arange(n)[:, None]
+                read["wall"].samples.by_direction = cooked.astype(float)
+                return read
+
+        end = Cheek(Case(), engine=Partly(Case())).result()
+        self.assertEqual(end["closed_if"]["0.5"], end["closed"])
+        for limit, share in end["closed_if"].items():
+            self.assertAlmostEqual(share, 1 - float(limit), delta=2 / 32)
 
     def test_a_piece_without_a_wall_does_not_count(self):
         env = episode(times=1, bare=[1])

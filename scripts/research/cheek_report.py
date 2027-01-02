@@ -27,8 +27,10 @@ FACTS = (
     "end",
     "report",
     "closed",
+    "closed_if",
     "worst",
     "coldest",
+    "coldest_if",
     *HURT,
     "shots",
 )
