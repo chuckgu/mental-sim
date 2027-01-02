@@ -1,0 +1,894 @@
+{
+ "epidermis_mm": 0.07,
+ "basal_ratio": 3.0,
+ "burnt": 0.5,
+ "tunnell": [
+  {
+   "pigment": 0.02,
+   "dermal_blood": 0.0094,
+   "spray_ms": 0,
+   "burns_j_cm2": 8.61,
+   "frozen": 0.0
+  },
+  {
+   "pigment": 0.02,
+   "dermal_blood": 0.0094,
+   "spray_ms": 20,
+   "burns_j_cm2": 14.5,
+   "frozen": 0.0
+  },
+  {
+   "pigment": 0.02,
+   "dermal_blood": 0.0094,
+   "spray_ms": 40,
+   "burns_j_cm2": 17.79,
+   "frozen": 0.14
+  },
+  {
+   "pigment": 0.02,
+   "dermal_blood": 0.0094,
+   "spray_ms": 50,
+   "burns_j_cm2": 18.65,
+   "frozen": 0.21
+  },
+  {
+   "pigment": 0.02,
+   "dermal_blood": 0.0094,
+   "spray_ms": 100,
+   "burns_j_cm2": 20.24,
+   "frozen": 0.36
+  },
+  {
+   "pigment": 0.02,
+   "dermal_blood": 0.0094,
+   "spray_ms": 200,
+   "burns_j_cm2": 21.46,
+   "frozen": 0.5
+  },
+  {
+   "pigment": 0.02,
+   "dermal_blood": 0.0094,
+   "spray_ms": 300,
+   "burns_j_cm2": 22.1,
+   "frozen": 0.64
+  },
+  {
+   "pigment": 0.04,
+   "dermal_blood": 0.0131,
+   "spray_ms": 0,
+   "burns_j_cm2": 5.62,
+   "frozen": 0.0
+  },
+  {
+   "pigment": 0.04,
+   "dermal_blood": 0.0131,
+   "spray_ms": 20,
+   "burns_j_cm2": 9.51,
+   "frozen": 0.0
+  },
+  {
+   "pigment": 0.04,
+   "dermal_blood": 0.0131,
+   "spray_ms": 40,
+   "burns_j_cm2": 11.54,
+   "frozen": 0.14
+  },
+  {
+   "pigment": 0.04,
+   "dermal_blood": 0.0131,
+   "spray_ms": 50,
+   "burns_j_cm2": 11.95,
+   "frozen": 0.21
+  },
+  {
+   "pigment": 0.04,
+   "dermal_blood": 0.0131,
+   "spray_ms": 100,
+   "burns_j_cm2": 12.9,
+   "frozen": 0.36
+  },
+  {
+   "pigment": 0.04,
+   "dermal_blood": 0.0131,
+   "spray_ms": 200,
+   "burns_j_cm2": 13.68,
+   "frozen": 0.5
+  },
+  {
+   "pigment": 0.04,
+   "dermal_blood": 0.0131,
+   "spray_ms": 300,
+   "burns_j_cm2": 14.16,
+   "frozen": 0.64
+  },
+  {
+   "pigment": 0.172,
+   "dermal_blood": 0.0055,
+   "spray_ms": 0,
+   "burns_j_cm2": 2.46,
+   "frozen": 0.0
+  },
+  {
+   "pigment": 0.172,
+   "dermal_blood": 0.0055,
+   "spray_ms": 20,
+   "burns_j_cm2": 4.27,
+   "frozen": 0.0
+  },
+  {
+   "pigment": 0.172,
+   "dermal_blood": 0.0055,
+   "spray_ms": 40,
+   "burns_j_cm2": 4.94,
+   "frozen": 0.14
+  },
+  {
+   "pigment": 0.172,
+   "dermal_blood": 0.0055,
+   "spray_ms": 50,
+   "burns_j_cm2": 5.12,
+   "frozen": 0.21
+  },
+  {
+   "pigment": 0.172,
+   "dermal_blood": 0.0055,
+   "spray_ms": 100,
+   "burns_j_cm2": 5.82,
+   "frozen": 0.36
+  },
+  {
+   "pigment": 0.172,
+   "dermal_blood": 0.0055,
+   "spray_ms": 200,
+   "burns_j_cm2": 6.14,
+   "frozen": 0.5
+  },
+  {
+   "pigment": 0.172,
+   "dermal_blood": 0.0055,
+   "spray_ms": 300,
+   "burns_j_cm2": 6.32,
+   "frozen": 0.64
+  }
+ ],
+ "dick": [
+  {
+   "pigment": 0.01,
+   "pulse_ms": 30.0,
+   "spray_ms": 0,
+   "after_ms": 0,
+   "burns_j_cm2": 14.93
+  },
+  {
+   "pigment": 0.01,
+   "pulse_ms": 30.0,
+   "spray_ms": 30,
+   "after_ms": 0,
+   "burns_j_cm2": 26.03
+  },
+  {
+   "pigment": 0.01,
+   "pulse_ms": 30.0,
+   "spray_ms": 30,
+   "after_ms": 10,
+   "burns_j_cm2": 29.26
+  },
+  {
+   "pigment": 0.01,
+   "pulse_ms": 30.0,
+   "spray_ms": 80,
+   "after_ms": 50,
+   "burns_j_cm2": 44.33
+  },
+  {
+   "pigment": 0.01,
+   "pulse_ms": 40.0,
+   "spray_ms": 0,
+   "after_ms": 0,
+   "burns_j_cm2": 15.11
+  },
+  {
+   "pigment": 0.01,
+   "pulse_ms": 40.0,
+   "spray_ms": 30,
+   "after_ms": 0,
+   "burns_j_cm2": 25.88
+  },
+  {
+   "pigment": 0.01,
+   "pulse_ms": 40.0,
+   "spray_ms": 30,
+   "after_ms": 10,
+   "burns_j_cm2": 28.92
+  },
+  {
+   "pigment": 0.01,
+   "pulse_ms": 40.0,
+   "spray_ms": 80,
+   "after_ms": 50,
+   "burns_j_cm2": 45.12
+  },
+  {
+   "pigment": 0.015,
+   "pulse_ms": 30.0,
+   "spray_ms": 0,
+   "after_ms": 0,
+   "burns_j_cm2": 11.47
+  },
+  {
+   "pigment": 0.015,
+   "pulse_ms": 30.0,
+   "spray_ms": 30,
+   "after_ms": 0,
+   "burns_j_cm2": 20.6
+  },
+  {
+   "pigment": 0.015,
+   "pulse_ms": 30.0,
+   "spray_ms": 30,
+   "after_ms": 10,
+   "burns_j_cm2": 22.62
+  },
+  {
+   "pigment": 0.015,
+   "pulse_ms": 30.0,
+   "spray_ms": 80,
+   "after_ms": 50,
+   "burns_j_cm2": 33.48
+  },
+  {
+   "pigment": 0.015,
+   "pulse_ms": 40.0,
+   "spray_ms": 0,
+   "after_ms": 0,
+   "burns_j_cm2": 11.68
+  },
+  {
+   "pigment": 0.015,
+   "pulse_ms": 40.0,
+   "spray_ms": 30,
+   "after_ms": 0,
+   "burns_j_cm2": 20.48
+  },
+  {
+   "pigment": 0.015,
+   "pulse_ms": 40.0,
+   "spray_ms": 30,
+   "after_ms": 10,
+   "burns_j_cm2": 22.49
+  },
+  {
+   "pigment": 0.015,
+   "pulse_ms": 40.0,
+   "spray_ms": 80,
+   "after_ms": 50,
+   "burns_j_cm2": 34.27
+  },
+  {
+   "pigment": 0.02,
+   "pulse_ms": 30.0,
+   "spray_ms": 0,
+   "after_ms": 0,
+   "burns_j_cm2": 9.46
+  },
+  {
+   "pigment": 0.02,
+   "pulse_ms": 30.0,
+   "spray_ms": 30,
+   "after_ms": 0,
+   "burns_j_cm2": 17.18
+  },
+  {
+   "pigment": 0.02,
+   "pulse_ms": 30.0,
+   "spray_ms": 30,
+   "after_ms": 10,
+   "burns_j_cm2": 18.65
+  },
+  {
+   "pigment": 0.02,
+   "pulse_ms": 30.0,
+   "spray_ms": 80,
+   "after_ms": 50,
+   "burns_j_cm2": 27.44
+  },
+  {
+   "pigment": 0.02,
+   "pulse_ms": 40.0,
+   "spray_ms": 0,
+   "after_ms": 0,
+   "burns_j_cm2": 9.68
+  },
+  {
+   "pigment": 0.02,
+   "pulse_ms": 40.0,
+   "spray_ms": 30,
+   "after_ms": 0,
+   "burns_j_cm2": 17.08
+  },
+  {
+   "pigment": 0.02,
+   "pulse_ms": 40.0,
+   "spray_ms": 30,
+   "after_ms": 10,
+   "burns_j_cm2": 18.65
+  },
+  {
+   "pigment": 0.02,
+   "pulse_ms": 40.0,
+   "spray_ms": 80,
+   "after_ms": 50,
+   "burns_j_cm2": 28.09
+  },
+  {
+   "pigment": 0.023,
+   "pulse_ms": 30.0,
+   "spray_ms": 0,
+   "after_ms": 0,
+   "burns_j_cm2": 8.61
+  },
+  {
+   "pigment": 0.023,
+   "pulse_ms": 30.0,
+   "spray_ms": 30,
+   "after_ms": 0,
+   "burns_j_cm2": 15.74
+  },
+  {
+   "pigment": 0.023,
+   "pulse_ms": 30.0,
+   "spray_ms": 30,
+   "after_ms": 10,
+   "burns_j_cm2": 16.98
+  },
+  {
+   "pigment": 0.023,
+   "pulse_ms": 30.0,
+   "spray_ms": 80,
+   "after_ms": 50,
+   "burns_j_cm2": 24.84
+  },
+  {
+   "pigment": 0.023,
+   "pulse_ms": 40.0,
+   "spray_ms": 0,
+   "after_ms": 0,
+   "burns_j_cm2": 8.82
+  },
+  {
+   "pigment": 0.023,
+   "pulse_ms": 40.0,
+   "spray_ms": 30,
+   "after_ms": 0,
+   "burns_j_cm2": 15.55
+  },
+  {
+   "pigment": 0.023,
+   "pulse_ms": 40.0,
+   "spray_ms": 30,
+   "after_ms": 10,
+   "burns_j_cm2": 17.08
+  },
+  {
+   "pigment": 0.023,
+   "pulse_ms": 40.0,
+   "spray_ms": 80,
+   "after_ms": 50,
+   "burns_j_cm2": 25.58
+  },
+  {
+   "pigment": 0.03,
+   "pulse_ms": 30.0,
+   "spray_ms": 0,
+   "after_ms": 0,
+   "burns_j_cm2": 7.23
+  },
+  {
+   "pigment": 0.03,
+   "pulse_ms": 30.0,
+   "spray_ms": 30,
+   "after_ms": 0,
+   "burns_j_cm2": 13.2
+  },
+  {
+   "pigment": 0.03,
+   "pulse_ms": 30.0,
+   "spray_ms": 30,
+   "after_ms": 10,
+   "burns_j_cm2": 14.33
+  },
+  {
+   "pigment": 0.03,
+   "pulse_ms": 30.0,
+   "spray_ms": 80,
+   "after_ms": 50,
+   "burns_j_cm2": 20.84
+  },
+  {
+   "pigment": 0.03,
+   "pulse_ms": 40.0,
+   "spray_ms": 0,
+   "after_ms": 0,
+   "burns_j_cm2": 7.4
+  },
+  {
+   "pigment": 0.03,
+   "pulse_ms": 40.0,
+   "spray_ms": 30,
+   "after_ms": 0,
+   "burns_j_cm2": 13.13
+  },
+  {
+   "pigment": 0.03,
+   "pulse_ms": 40.0,
+   "spray_ms": 30,
+   "after_ms": 10,
+   "burns_j_cm2": 14.25
+  },
+  {
+   "pigment": 0.03,
+   "pulse_ms": 40.0,
+   "spray_ms": 80,
+   "after_ms": 50,
+   "burns_j_cm2": 21.46
+  },
+  {
+   "pigment": 0.036,
+   "pulse_ms": 30.0,
+   "spray_ms": 0,
+   "after_ms": 0,
+   "burns_j_cm2": 6.39
+  },
+  {
+   "pigment": 0.036,
+   "pulse_ms": 30.0,
+   "spray_ms": 30,
+   "after_ms": 0,
+   "burns_j_cm2": 11.75
+  },
+  {
+   "pigment": 0.036,
+   "pulse_ms": 30.0,
+   "spray_ms": 30,
+   "after_ms": 10,
+   "burns_j_cm2": 12.67
+  },
+  {
+   "pigment": 0.036,
+   "pulse_ms": 30.0,
+   "spray_ms": 80,
+   "after_ms": 50,
+   "burns_j_cm2": 18.43
+  },
+  {
+   "pigment": 0.036,
+   "pulse_ms": 40.0,
+   "spray_ms": 0,
+   "after_ms": 0,
+   "burns_j_cm2": 6.58
+  },
+  {
+   "pigment": 0.036,
+   "pulse_ms": 40.0,
+   "spray_ms": 30,
+   "after_ms": 0,
+   "burns_j_cm2": 11.75
+  },
+  {
+   "pigment": 0.036,
+   "pulse_ms": 40.0,
+   "spray_ms": 30,
+   "after_ms": 10,
+   "burns_j_cm2": 12.67
+  },
+  {
+   "pigment": 0.036,
+   "pulse_ms": 40.0,
+   "spray_ms": 80,
+   "after_ms": 50,
+   "burns_j_cm2": 18.98
+  },
+  {
+   "pigment": 0.045,
+   "pulse_ms": 30.0,
+   "spray_ms": 0,
+   "after_ms": 0,
+   "burns_j_cm2": 5.59
+  },
+  {
+   "pigment": 0.045,
+   "pulse_ms": 30.0,
+   "spray_ms": 30,
+   "after_ms": 0,
+   "burns_j_cm2": 10.27
+  },
+  {
+   "pigment": 0.045,
+   "pulse_ms": 30.0,
+   "spray_ms": 30,
+   "after_ms": 10,
+   "burns_j_cm2": 11.08
+  },
+  {
+   "pigment": 0.045,
+   "pulse_ms": 30.0,
+   "spray_ms": 80,
+   "after_ms": 50,
+   "burns_j_cm2": 16.02
+  },
+  {
+   "pigment": 0.045,
+   "pulse_ms": 40.0,
+   "spray_ms": 0,
+   "after_ms": 0,
+   "burns_j_cm2": 5.75
+  },
+  {
+   "pigment": 0.045,
+   "pulse_ms": 40.0,
+   "spray_ms": 30,
+   "after_ms": 0,
+   "burns_j_cm2": 10.21
+  },
+  {
+   "pigment": 0.045,
+   "pulse_ms": 40.0,
+   "spray_ms": 30,
+   "after_ms": 10,
+   "burns_j_cm2": 11.08
+  },
+  {
+   "pigment": 0.045,
+   "pulse_ms": 40.0,
+   "spray_ms": 80,
+   "after_ms": 50,
+   "burns_j_cm2": 16.59
+  },
+  {
+   "pigment": 0.06,
+   "pulse_ms": 30.0,
+   "spray_ms": 0,
+   "after_ms": 0,
+   "burns_j_cm2": 4.71
+  },
+  {
+   "pigment": 0.06,
+   "pulse_ms": 30.0,
+   "spray_ms": 30,
+   "after_ms": 0,
+   "burns_j_cm2": 8.66
+  },
+  {
+   "pigment": 0.06,
+   "pulse_ms": 30.0,
+   "spray_ms": 30,
+   "after_ms": 10,
+   "burns_j_cm2": 9.35
+  },
+  {
+   "pigment": 0.06,
+   "pulse_ms": 30.0,
+   "spray_ms": 80,
+   "after_ms": 50,
+   "burns_j_cm2": 13.52
+  },
+  {
+   "pigment": 0.06,
+   "pulse_ms": 40.0,
+   "spray_ms": 0,
+   "after_ms": 0,
+   "burns_j_cm2": 4.85
+  },
+  {
+   "pigment": 0.06,
+   "pulse_ms": 40.0,
+   "spray_ms": 30,
+   "after_ms": 0,
+   "burns_j_cm2": 8.66
+  },
+  {
+   "pigment": 0.06,
+   "pulse_ms": 40.0,
+   "spray_ms": 30,
+   "after_ms": 10,
+   "burns_j_cm2": 9.29
+  },
+  {
+   "pigment": 0.06,
+   "pulse_ms": 40.0,
+   "spray_ms": 80,
+   "after_ms": 50,
+   "burns_j_cm2": 14.0
+  }
+ ],
+ "again": [
+  {
+   "every_s": 1.0,
+   "spray_ms": 30,
+   "before_c": [
+    33.0,
+    26.3,
+    21.7,
+    18.0,
+    14.9,
+    12.0,
+    9.4,
+    7.0
+   ],
+   "frozen": [
+    0.09,
+    0.13,
+    0.16,
+    0.2,
+    0.24,
+    0.28,
+    0.32,
+    0.36
+   ]
+  },
+  {
+   "every_s": 1.0,
+   "spray_ms": 50,
+   "before_c": [
+    33.0,
+    22.6,
+    15.7,
+    10.3,
+    5.7,
+    1.7,
+    -2.0,
+    -5.4
+   ],
+   "frozen": [
+    0.19,
+    0.28,
+    0.36,
+    0.46,
+    0.56,
+    0.67,
+    0.81,
+    0.97
+   ]
+  },
+  {
+   "every_s": 1.0,
+   "spray_ms": 80,
+   "before_c": [
+    33.0,
+    17.7,
+    7.9,
+    0.5,
+    -5.7,
+    -11.2,
+    -16.1,
+    -21.1
+   ],
+   "frozen": [
+    0.3,
+    0.46,
+    0.64,
+    0.85,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "every_s": 5.0,
+   "spray_ms": 30,
+   "before_c": [
+    33.0,
+    30.0,
+    27.6,
+    25.6,
+    23.7,
+    22.0,
+    20.4,
+    18.9
+   ],
+   "frozen": [
+    0.09,
+    0.1,
+    0.12,
+    0.13,
+    0.15,
+    0.16,
+    0.18,
+    0.19
+   ]
+  },
+  {
+   "every_s": 5.0,
+   "spray_ms": 50,
+   "before_c": [
+    33.0,
+    28.4,
+    24.8,
+    21.7,
+    18.9,
+    16.4,
+    14.0,
+    11.9
+   ],
+   "frozen": [
+    0.19,
+    0.23,
+    0.26,
+    0.3,
+    0.33,
+    0.37,
+    0.41,
+    0.45
+   ]
+  },
+  {
+   "every_s": 5.0,
+   "spray_ms": 80,
+   "before_c": [
+    33.0,
+    26.3,
+    21.3,
+    17.0,
+    13.1,
+    9.7,
+    6.5,
+    3.7
+   ],
+   "frozen": [
+    0.3,
+    0.37,
+    0.44,
+    0.51,
+    0.6,
+    0.69,
+    0.8,
+    0.92
+   ]
+  },
+  {
+   "every_s": 10.0,
+   "spray_ms": 30,
+   "before_c": [
+    33.0,
+    30.6,
+    28.7,
+    27.0,
+    25.6,
+    24.3,
+    23.1,
+    22.0
+   ],
+   "frozen": [
+    0.09,
+    0.1,
+    0.11,
+    0.12,
+    0.13,
+    0.14,
+    0.15,
+    0.16
+   ]
+  },
+  {
+   "every_s": 10.0,
+   "spray_ms": 50,
+   "before_c": [
+    33.0,
+    29.3,
+    26.4,
+    23.9,
+    21.8,
+    19.8,
+    18.0,
+    16.4
+   ],
+   "frozen": [
+    0.19,
+    0.22,
+    0.25,
+    0.27,
+    0.3,
+    0.32,
+    0.34,
+    0.37
+   ]
+  },
+  {
+   "every_s": 10.0,
+   "spray_ms": 80,
+   "before_c": [
+    33.0,
+    27.7,
+    23.6,
+    20.1,
+    17.1,
+    14.4,
+    12.0,
+    9.8
+   ],
+   "frozen": [
+    0.3,
+    0.35,
+    0.4,
+    0.46,
+    0.51,
+    0.57,
+    0.63,
+    0.69
+   ]
+  },
+  {
+   "every_s": 20.0,
+   "spray_ms": 30,
+   "before_c": [
+    33.0,
+    31.0,
+    29.5,
+    28.3,
+    27.2,
+    26.3,
+    25.5,
+    24.7
+   ],
+   "frozen": [
+    0.09,
+    0.1,
+    0.11,
+    0.11,
+    0.12,
+    0.13,
+    0.13,
+    0.14
+   ]
+  },
+  {
+   "every_s": 20.0,
+   "spray_ms": 50,
+   "before_c": [
+    33.0,
+    30.0,
+    27.7,
+    25.8,
+    24.2,
+    22.9,
+    21.6,
+    20.5
+   ],
+   "frozen": [
+    0.19,
+    0.21,
+    0.23,
+    0.25,
+    0.27,
+    0.28,
+    0.29,
+    0.31
+   ]
+  },
+  {
+   "every_s": 20.0,
+   "spray_ms": 80,
+   "before_c": [
+    33.0,
+    28.7,
+    25.4,
+    22.8,
+    20.6,
+    18.7,
+    17.0,
+    15.5
+   ],
+   "frozen": [
+    0.3,
+    0.34,
+    0.38,
+    0.41,
+    0.44,
+    0.48,
+    0.51,
+    0.54
+   ]
+  }
+ ]
+}

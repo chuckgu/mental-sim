@@ -2,6 +2,7 @@
 
 import math
 from unittest import TestCase
+from unittest.mock import patch
 
 import numpy as np
 
@@ -9,6 +10,7 @@ from drillbench.engine import wp
 from drillbench.skin import Beam, Body, Film, Laser, Patch, Spray, Vessel
 from drillbench.skin.heat import AIR, INSULATED, Boundary, Heat, Mesh
 from drillbench.skin.materials import THERMAL
+from scripts.research import skin_cold as cold
 from scripts.research import skin_film as study
 
 COLD = dict(film=Film(), body=Body())
@@ -196,6 +198,39 @@ class Injury(TestCase):
             share, _ = study.frozen(float(s.patch.epidermis_mm.max()), 33.0, ms, Film())
             # One layer of cells is an eighth of it.
             self.assertAlmostEqual(float(count.max()), share, delta=0.13)
+
+
+class Plain(TestCase):
+    """Skin without vessels: what it stands, and what many sprays do to it."""
+
+    def test_skin_gets_colder_with_every_spray_until_it_freezes(self):
+        self.enterContext(patch.multiple(cold, EVERY_S=(5.0,), AGAIN_MS=(80,), TIMES=4))
+        (row,) = cold.again()
+        self.assertEqual(row["before_c"], sorted(row["before_c"], reverse=True))
+        self.assertEqual([v >= 0.5 for v in row["frozen"]], [False] * 3 + [True])
+
+    def test_coolant_before_and_after_the_light_lets_it_stand_more(self):
+        """Of this light a tenth stays in the epidermis, and nothing below it."""
+        skin = Patch((cold.HZ, cold.HZ), pitch_mm=cold.HZ)
+        mesh = Mesh.from_patch(skin, 1, np.ones(len(skin.z), int))
+        cells = np.arange(round(cold.EPIDERMIS_MM / cold.HZ))
+        light = np.zeros(len(mesh.dz_mm))
+        light[cells] = 0.1 / len(cells)
+        self.enterContext(
+            patch.multiple(
+                cold,
+                pencil=lambda *a, **k: (light, mesh, cells, None),
+                central=lambda dose, mm: dose,
+            )
+        )
+        skin = cold.Column(595, 7.0, 0.02, 0.01, "cpu")
+        how = (0, 0), (30, 0), (30, 10), (80, 50)
+        stands = [skin.burns(40.0, *ms) for ms in how]
+        self.assertEqual(stands, sorted(stands))
+        self.assertGreater(stands[1], 1.3 * stands[0])
+        for dose, burnt in (0.97, False), (1.03, True):
+            share, _ = skin.shares(dose * stands[1], 40.0, 30.0)
+            self.assertEqual(share >= cold.HALF, burnt)
 
 
 class Together(TestCase):

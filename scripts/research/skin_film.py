@@ -67,7 +67,18 @@ EPOXY = {
 class Column:
     """A solid under the film. A metal sheet on it only adds heat capacity."""
 
-    def __init__(self, k, c, initial_c, *, sheet=0.0, film=Film(), dz_mm=None):
+    def __init__(
+        self,
+        k,
+        c,
+        initial_c,
+        *,
+        sheet=0.0,
+        film=Film(),
+        dz_mm=None,
+        flow=None,
+        air=AIR,
+    ):
         if dz_mm is None:
             dz_mm = [0.01]
             while sum(dz_mm) < 12:
@@ -81,11 +92,14 @@ class Column:
         c[0] += sheet / (dz[0] * 1e-3)
         shape = (len(dz), 1, 1)
         self.k0 = float(k[0])
+        if flow is not None:
+            flow = np.array(flow(self.z), np.float32).reshape(shape)
         self.mesh = Mesh(
-            *(np.array(v, np.float32).reshape(shape) for v in (k, c)), 1.0, dz
+            *(np.array(v, np.float32).reshape(shape) for v in (k, c)),
+            *(1.0, dz, None, flow),
         )
         self.heat = Heat(self.mesh, initial_c=initial_c, device="cpu")
-        self.film = Coolant(self.heat, film, AIR)
+        self.film = Coolant(self.heat, film, air)
         self.sheet, self.rows = sheet, [(0.0, initial_c, initial_c, 0.0)]
 
     def go(self, seconds, watch=None, heat_w=None):
@@ -133,28 +147,37 @@ def plastic(initial_c, film):
     return Column(0.19, 1190 * 1470.0, initial_c, sheet=20e-6 * 2710 * 896, film=film)
 
 
-def skin(epidermis_mm, initial_c, film, dz_mm=None):
+def skin(epidermis_mm, initial_c, film, dz_mm=None, **more):
     def k(z):
         return np.where(z < epidermis_mm, 0.26, 0.53)
 
-    return Column(k, 4.32e6, initial_c, film=film, dz_mm=dz_mm)
+    return Column(k, 4.32e6, initial_c, film=film, dz_mm=dz_mm, **more)
+
+
+def fine(depth_mm=6.0):
+    """Layers of 5 um down to 0.1 mm, and thicker ones below."""
+    dz_mm = [0.005] * 20
+    while sum(dz_mm) < depth_mm:
+        dz_mm.append(min(dz_mm[-1] * 1.12, 0.5))
+    return dz_mm
+
+
+def coldest(column, epidermis_mm):
+    """Share of the epidermis that was once colder than FROZEN_C, and the lowest
+    temperature half way through it."""
+    lowest = column.heat.initial_c + column.heat.history.numpy()[:, 1]
+    reach = np.interp(FROZEN_C, lowest, column.z) if lowest[0] < FROZEN_C else 0.0
+    half = float(np.interp(epidermis_mm / 2, column.z, lowest))
+    return min(reach / epidermis_mm, 1.0), half
 
 
 def frozen(epidermis_mm, initial_c, ms, film):
-    """Share of the epidermis that is once colder than FROZEN_C, and the lowest
-    temperature half way through it, after one spray."""
-    fine = [0.005] * 20
-    while sum(fine) < 6.0:
-        fine.append(min(fine[-1] * 1.12, 0.5))
-    c = skin(epidermis_mm, initial_c, film, fine)
+    """What one spray does to it."""
+    assert epidermis_mm <= 0.1
+    c = skin(epidermis_mm, initial_c, film, fine())
     c.spray(ms)
     c.go(0.15)
-    lowest = c.heat.initial_c + c.heat.history.numpy()[:, 1]
-    edges = np.r_[0.0, np.cumsum(c.mesh.dz_mm)]
-    reach = np.interp(FROZEN_C, lowest, c.z) if lowest[0] < FROZEN_C else 0.0
-    half = float(np.interp(epidermis_mm / 2, c.z, lowest))
-    assert edges[20] >= epidermis_mm
-    return min(reach / epidermis_mm, 1.0), half
+    return coldest(c, epidermis_mm)
 
 
 class Lit:
@@ -293,7 +316,7 @@ def injuries(film=Film()):
         )
         for um in (60, 75, 90)
         for start in (33.0, 25.0, 20.0, 15.0, 10.0, 5.0)
-        for ms in (30, 50, 100, 200)
+        for ms in (30, 50, 80, 100, 200)
     ]
     return dict(frozen_c=FROZEN_C, culture=culture, face=face)
 

@@ -90,7 +90,7 @@ Before the optical update, the half-thickness ranges were 11.47–20.03 and 6.36
 
 ### Cooling and alignment
 
-For cooling comparisons we used the three cheek profiles below with a 10 ms delay and 5 mm diameter. They have no one-to-one correspondence with clinical skin types. The model reached −8.5°C and −18.0°C before emission after sprays of 100 and 300 ms. The omission of freezing limits absolute thresholds in these runs.
+The numbers here come from the first version, in which the film always stays for 0.2 s. [Coolant](SKIN_COLD.md) has those with a film that lasts as long as its liquid, and a comparison with a clinical study of 2026. For cooling comparisons we used the three cheek profiles below with a 10 ms delay and 5 mm diameter. They have no one-to-one correspondence with clinical skin types. The model reached −8.5°C and −18.0°C before emission after sprays of 100 and 300 ms. The omission of freezing limits absolute thresholds in these runs.
 
 * [Tunnell et al. (2003)](https://doi.org/10.1001/archderm.139.6.743) studied abdominal skin in 20 people at 585 nm and 1.5 ms. With sprays over 200 ms the epidermis remained protected at 30 J/cm² in types I–IV, while types V–VI showed injury even at 8. From light to dark our thresholds were 8.69, 5.64 and 2.48 J/cm² without spray and 18.50, 12.17 and 5.22 after 300 ms. We underestimated protection in lighter skin.
 * [Dai et al. (2003), abstract](https://doi.org/10.1002/lsm.10183) report no injury in excised type I–II skin up to 15 J/cm² at 595 nm, or 20 with cooling. Type VI showed damage at 4 with 100 ms of spray and a 40 ms pulse. At 40 ms our lightest profile gave 9.70 without spray and 20.35 with 100 ms. The darkest gave 6.25 with spray.

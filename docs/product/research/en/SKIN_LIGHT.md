@@ -1,8 +1,10 @@
 # Simulating light and heat in skin
 
-[한국어](../SKIN_LIGHT.md) · [Validation and reproduction](SKIN_VALIDATION.md) · [Boiling and reflectance](SKIN_PHASE.md) · [Vessel and skin experiments](SKIN_CLOSURE.md)
+[한국어](../SKIN_LIGHT.md) · [Validation and reproduction](SKIN_VALIDATION.md) · [Boiling and reflectance](SKIN_PHASE.md) · [Vessel and skin experiments](SKIN_CLOSURE.md) · [Coolant](SKIN_COLD.md)
 
 Use one `Laser` per synthetic patch. It carries heat, vapour and accumulated thermal damage from one exposure to the next. **Read the vessel wall around its circumference and measure the affected volume of the epidermis.** The closest proxy in [three animal studies](SKIN_CLOSURE.md) was Ω ≥ 1 at 8 or more of 16 wall sites 90 ms after the pulse ended. It cannot establish a closure threshold for pulses of 1.5 ms or less. The engine simulates temperature and colour, but cannot predict when flow will return or select settings for treating a person.
+
+**Coolant lasts as long as its liquid, and can freeze the skin.** With `film=Film()` and `body=Body()` a `Laser` counts [the liquid that is left and the epidermis that froze](SKIN_COLD.md). The example and records on this page use the first version, in which the film always stays for 0.2 s.
 
 ## Try two overlapping exposures
 
