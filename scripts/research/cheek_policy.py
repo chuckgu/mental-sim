@@ -38,6 +38,7 @@ CHILL_C = 6.0  # no coolant on skin that is colder than at first by more than th
 PAUSE_S = 0.5  # between two looks whether it is warm
 TEST_J_CM2 = 2.5  # of a weak shot, without coolant
 KNOWN_MM = 1.0  # so far around it the skin is known
+TRIES = 4  # plans at most, one after the other, until every place has been tried
 FULL_MM = PLAN.beam_mm / 2 - 0.6  # from the middle of a shot. So far it does its work,
 EDGE_MM = PLAN.beam_mm / 2  # so far all of its light reaches,
 RIM_MM = PLAN.beam_mm / 2 + 0.6  # and here there is none, even if it goes a bit astray.
@@ -52,7 +53,7 @@ RED = 0.05  # how much more blood than in the skin around it
 EVEN_MM = 3.0  # wider than any vessel
 SPOT = 0.15  # how much darker than the skin around it a mole is
 STILL = 0.5  # of that is left where a vessel is still open
-LEFT = 0.15  # of all that was red. With less of it the robot is content,
+LEFT = 0.2  # of all that was red. With less of it the robot is content,
 GOAL = 1 - ENOUGH  # and with more than this in the end it hands over.
 WORTH = 0.05  # share of all that is red which a place has to add
 TWICE = 0.05  # of it that one square millimetre costs which two places light
@@ -132,12 +133,15 @@ class Sight:
         # in the median of the skin around them. A mole is, for it is so much darker.
         wide = round(EVEN_MM / PIXEL_MM)
         even = ndimage.median_filter(self.dark, wide, mode="nearest")
-        self.shade = np.where(self.dark > even + SPOT, self.dark, even)
+        mole = self.dark > even + SPOT
+        self.shade = np.where(mole, self.dark, even)
         blood = ndimage.gaussian_filter(ink @ BLOOD, 0.2 / PIXEL_MM)
         skin = ndimage.median_filter(blood, 21, mode="nearest")
         self.redness = blood - ndimage.gaussian_filter(skin, 0.6 / PIXEL_MM)
         self.inside = np.maximum(abs(self.x), abs(self.y)) <= FIELD_MM
-        self.red = np.where((self.redness > RED) & self.inside, self.redness, 0.0)
+        # The rim of a mole can look like blood.
+        plain = self.inside & ~ndimage.binary_dilation(mole, disc(0.5))
+        self.red = np.where((self.redness > RED) & plain, self.redness, 0.0)
         self.usual = float(np.median(self.shade[self.inside]))
 
     def far(self, x, y):
@@ -257,26 +261,37 @@ class Robot:
         r, before = self.rates, Sight(o.image)
         rest_c, least = float(np.median(o.heat)), r.least / self.share
         limit, o = yield from self._limit(o, before)
-        tried = []  # places of weak shots, each with what burns around it
+        tried = []  # places of weak shots, each with what burns there and around it
         barred = []  # where that leaves no dose that is both safe and of use
-        red, left, more, fired = before.red, 1.0, 1.0, -1
+
+        def known(at):
+            """What burns there, if a weak shot has told."""
+            return next((m for p, m in tried if math.dist(p, at) < KNOWN_MM), None)
+
+        red, left, more = before.red, 1.0, 1.0
         for n in range(r.rounds):
-            stands = self._stands(o, limit, rest_c)
-            plan = places(before, red, stands, least, self.apart, barred)
+            # Weak shots on new places come first, before coolant changes the skin. What
+            # they tell on this patient counts for the next plan as well.
+            for _ in range(TRIES):
+                stands = self._stands(o, limit, rest_c)
+                plan = places(before, red, stands, least, self.apart, barred)
+                if self.dose != "test":
+                    break
+                for x, y in [at for at in plan if known(at) is None]:
+                    o = yield from self._go(o, x, y)
+                    burns, o = yield from self._weak(o, before, x, y, r.warm_c)
+                    tried.append(((x, y), burns))
+                    limit = np.mean([m for _, m in tried], axis=0)
+                useless = [at for at in plan if burning(before, known(at), *at) < least]
+                if not useless:
+                    break
+                barred += useless
+                plan = [at for at in plan if at not in useless]
             if not plan:
                 break
             for x, y in plan:
                 o = yield from self._go(o, x, y)
-                burns = limit
-                if self.dose == "test":
-                    near = [m for at, m in tried if math.dist(at, (x, y)) < KNOWN_MM]
-                    if not near:
-                        near, o = yield from self._weak(o, before, x, y, r.warm_c)
-                        tried.append(((x, y), *near))
-                    burns = near[0]
-                if burning(before, burns, x, y) < least:
-                    barred.append((x, y))
-                    continue
+                burns = known((x, y)) if self.dose == "test" else limit
                 for _ in range(self.quick):
                     o = yield from self._warm(o, before.far(x, y) < EDGE_MM, rest_c)
                     stands = self._stands(o, burns, rest_c)
@@ -286,11 +301,8 @@ class Robot:
                         break
                     cool = SPRAY_MS, DELAY_MS, self.cold_c, self.after_ms
                     shot = Shot(dose, PULSE_MS, *cool)
-                    note = f"{dose:.1f} J/cm2, round {n + 1}"
+                    note = f"{dose:.1f} J/cm2, {100 * left:.0f}% is red"
                     o = yield from self._shoot(o, shot, note)
-                    fired = n
-            if fired < n:
-                continue
             clear_s = o.time_s + r.clot_s if self.wait else o.time_s
             while o.time_s < clear_s:
                 o = yield Command(note="waits for the blood to come back")
@@ -329,8 +341,7 @@ class Robot:
         if self.dose == "plain":
             x, y = sight.plain()
             o = yield from self._go(o, x, y)
-            (limit,), o = yield from self._weak(o, sight, x, y, r.plain_c)
-            return limit, o
+            return (yield from self._weak(o, sight, x, y, r.plain_c))
         if self.dose in ("chart", "chase"):
             burns = dict(r.chart).get(o.chart, 1.0)
             return self._around(sight, 1 / burns, sight.usual), o
@@ -344,7 +355,7 @@ class Robot:
         o = yield Command(shot=Shot(TEST_J_CM2, PULSE_MS), note="a weak shot")
         warm_by = warmed(before, o.heat, sight.far(x, y))
         part = max(warm_by, 0.5) / TEST_J_CM2 / warm_c
-        return [self._around(sight, part, sight.here(x, y))], o
+        return self._around(sight, part, sight.here(x, y)), o
 
     def _around(self, sight, part, here):
         """One over the burning dose is `part` where the skin is as dark as `here`."""

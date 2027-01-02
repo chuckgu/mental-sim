@@ -1,10 +1,10 @@
 """An outside policy for cheek-vessels/1. It needs Python 3.10 and nothing else.
 
 On every nest of vessels it tries a weak shot first and sees from the heat how warm
-the skin gets. Then come two strong ones, each after a look at the heat that is left,
-each only if coolant has come, and each with more of it afterwards. While the skin is
-too cold for coolant it waits. What still is red ten seconds later gets two more.
-Replace `steps`.
+the skin gets. Then every nest gets two strong ones, each after a look at the heat that
+is left, each only if coolant has come, and each with more of it afterwards. While the
+skin is too cold for coolant it waits. What still is red ten seconds later gets two
+more. Replace `steps`.
 """
 
 import argparse
@@ -166,13 +166,14 @@ class Careful:
         self.skin = Skin(self.hello, self.obs["image"])
         rest_c = median(numbers(self.obs["heat"]))
         now, todo, burns = self.skin, self.places(), {}
+        for place in todo:  # before any coolant comes, for that changes the skin
+            yield from self.go(*place)
+            burns[place] = yield from self.burning(place)
         for turn in range(5):
             if not todo:
                 break
             for place in todo:
                 yield from self.go(*place)
-                if place not in burns:
-                    burns[place] = yield from self.burning(place)
                 for _ in range(2):
                     warmest = yield from self.feel(place, rest_c)
                     left = 1 - max(warmest - rest_c, 0.0) / LOST_C

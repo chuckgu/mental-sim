@@ -478,7 +478,7 @@ class Robots(unittest.TestCase):
         self.assertEqual(got["verdict"], "burned")
         env = episode(case, times=5, closes=9.0)
         self.assertEqual(play(env, policy.Robot(quick=5))["verdict"], "closed")
-        doses = [shot[0].fluence_j_cm2 for shot in env.skin.fired[1:6]]
+        doses = [shot[0].fluence_j_cm2 for shot in env.skin.fired[2:6]]
         self.assertEqual(doses, sorted(doses, reverse=True))
         self.assertLess(doses[-1], 0.9 * doses[0])
 
