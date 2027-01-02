@@ -39,6 +39,8 @@ When all entrants have run, add the reference policies, open the round and check
 
 Open [the leaderboard and replays](http://127.0.0.1:8780/evaluation). Plain `check` runs on CPU. It reconstructs the draw, checks the commitment and accounting, and recomputes ranks. With recordings it also checks verdicts. For laminotomy, `--again` replays a selected trial on GPU. Keep the simulator, reference code and GPU model fixed during a round.
 
+The installation that made a record and the one that checks it compile the functions of the simulator [in the same order](../../../../drillbench/kernels.py). Before 2 January 2027 that order changed with every installation. With another order the compiler fuses and rounds other products and sums, and some seconds later the powder lies elsewhere. Two installations that were given the same commands differed by up to 0.14 in the transmission of the view. The verdicts of those four operations were the same, but an honest record could have failed the check. With the order fixed, 12 published operations (three of each version) come out bit for bit the same from freshly compiled code. On another GPU model the last digits may differ.
+
 ## Rehearse a ligament round on CPU
 
 Start with [version 2](FLAVECTOMY-2.md) after trying the [JavaScript example](../../../../examples/research/robot.mjs) in practice. Use a new private folder for each round. This local rehearsal draws four synthetic patients.

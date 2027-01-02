@@ -1,7 +1,8 @@
 """Nearest points and rays on a triangle mesh, on the processor."""
 
 import numpy as np
-import warp as wp
+
+from ..kernels import wp
 
 wp.config.quiet = True
 
