@@ -5,8 +5,8 @@ One weak shot goes where the skin is plain and one over a nest of vessels. Then 
 that burns this nest is looked for: of the first shot, of a second one as soon as the
 laser is ready and the skin is warm again, and of a third one after the blood has come
 back. Coolant comes before and after the light, and for the first shot also before it
-alone. `fit` makes the `Rates` of `cheek_policy` from that. Doses are those on the
-display of the laser.
+alone. `fit` makes the `Rates` of `cheek_policy` from that, which have fewer digits.
+Doses are those on the display of the laser.
 """
 
 from argparse import ArgumentParser
@@ -234,6 +234,7 @@ def fit(rows):
 def main():
     p = ArgumentParser(description=__doc__)
     p.add_argument("out", type=Path, help="a file of JSON lines, continued if there")
+    p.add_argument("--table", type=Path, help="a file for the patients and the fit")
     p.add_argument("--device", default="cuda:0")
     args = p.parse_args()
     rows = []
@@ -255,7 +256,12 @@ def main():
         said.append(f"without coolant after it {row['burns_without']:.1f}")
         seconds = perf_counter() - start
         print(f"{k} {row['chart']}: burns at {', '.join(said)} ({seconds:.0f} s)")
-    print(json.dumps(fit(rows), indent=1))
+    found = fit(rows)
+    print(json.dumps(found, indent=1))
+    if args.table:
+        drawn = dict(patients=PATIENTS, source=SOURCE)
+        table = dict(drawn=drawn, fit=found, patients=rows)
+        args.table.write_text(json.dumps(table, indent=1) + "\n")
 
 
 if __name__ == "__main__":

@@ -197,6 +197,7 @@ print(epidermis.fraction_over_one.max(), epidermis.fraction_frozen.max())
 ```
 
 `fraction_over_one`은 1 mm²마다 표피가 익은 비율, `fraction_frozen`은 −20℃ 아래로 내려간 적이 있는 비율이다.
+`fraction_colder`는 그 기준을 −15℃와 −25℃로 잡았을 때의 비율이고, 마지막 축에 이 순서로 들어 있다.
 `skin.coolant.covered()`는 지금 액체가 덮은 비율, `frost_s()`는 0℃ 아래에 가장 오래 머문 시간이다.
 `skin.coolant.balance()`에서 들어온 열과 나간 열이 맞는지 볼 수 있다. 위 예에서 어긋난 비율은 10⁻⁷이었다.
 

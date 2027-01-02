@@ -211,9 +211,10 @@ print(epidermis.fraction_over_one.max(), epidermis.fraction_frozen.max())
 ```
 
 For every square millimetre, `fraction_over_one` is the share of the epidermis that was cooked, and
-`fraction_frozen` the share that was once colder than −20°C. `skin.coolant.covered()` is the share of the
-surface that liquid covers now, and `frost_s()` the longest stay below 0°C. `skin.coolant.balance()` tells
-whether the heat that came and went adds up. In this example it was off by 10⁻⁷ of it.
+`fraction_frozen` the share that was once colder than −20°C. `fraction_colder` is the same for −15°C and
+−25°C, in this order on its last axis. `skin.coolant.covered()` is the share of the surface that liquid
+covers now, and `frost_s()` the longest stay below 0°C. `skin.coolant.balance()` tells whether the heat that
+came and went adds up. In this example it was off by 10⁻⁷ of it.
 
 ## What is missing
 

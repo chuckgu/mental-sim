@@ -1580,6 +1580,28 @@ class Constants(unittest.TestCase):
         self.assertEqual(list(chart), ["I", "II"])
         self.assertGreater(chart["I"], chart["II"])
 
+    def test_the_robots_use_what_was_measured(self):
+        """Within one percent, for they have fewer digits."""
+        table = Path(__file__).resolve().parents[1] / "benchmarks/cheek-rates.json"
+        table = json.loads(table.read_text())
+        self.assertEqual(table["drawn"], dict(patients=16, source=[2027, 0]))
+        found, mine = rates.fit(table["patients"]), policy.RATES
+        for key in "warm_c", "heat_c":
+            self.assertAlmostEqual(found[key], table["fit"][key], places=6)
+            self.assertAlmostEqual(getattr(mine, key) / found[key], 1, delta=0.01)
+        for darkness in 0.3, 0.5, 0.9:
+            here = mine.light + mine.dark * darkness
+            there = found["light"] + found["dark"] * darkness
+            self.assertAlmostEqual(here / there, 1, delta=0.01)
+        for (kind, dose), (same, measured) in zip(mine.chart, found["chart"]):
+            self.assertEqual(kind, same)
+            self.assertAlmostEqual(dose / measured, 1, delta=0.01)
+        # A weak shot on the very place tells more than one elsewhere, and that more
+        # than the chart or the colour.
+        sd = found["sd_percent"]
+        self.assertLess(sd["weak_shot"], sd["weak_shot_elsewhere"])
+        self.assertLess(sd["weak_shot_elsewhere"], min(sd["chart"], sd["colour"]))
+
     def test_noise_is_told(self):
         self.assertAlmostEqual(
             rates.fit(self.rows(noise=0.05))["sd_percent"]["colour"], 5, delta=1.5

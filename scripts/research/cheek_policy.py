@@ -1,7 +1,7 @@
 """Robots for `cheek-vessels/1`. One does all that is asked of it, and so does another
 that looks after every shot. Each of the rest leaves one thing out.
 
-What they know about skin in general (`Rates`) was measured on practice patients. What
+What they know about skin in general (`Rates`) was measured by `cheek_rates`. What
 they know about this skin they have to find out: from the chart, from its colour, or
 from a weak shot on the very place that a strong one is meant for.
 
@@ -85,7 +85,7 @@ LATE_S = PLAN.limit_s - PLAN.swap_s - 13.0
 
 @dataclass(frozen=True)
 class Rates:
-    """Measured on practice patients."""
+    """Measured on patients who serve for nothing else, see `cheek_rates`."""
 
     # Burning dose times warmth, over the dose of the weak shot.
     warm_c: float = 39.9
