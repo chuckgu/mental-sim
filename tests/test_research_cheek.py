@@ -24,7 +24,7 @@ import warp as wp
 from drillbench.exam import records
 from drillbench.face import cheek, cheek_board as board, cheek_film, cheek_vessels
 from drillbench.face.cheek import ROMAN, SIZE_MM, Case, Spot
-from drillbench.face.cheek_film import KINDS, height, kinds
+from drillbench.face.cheek_film import KINDS, Cuts, height, kinds
 from drillbench.face.cheek_rules import RULES, measure, shared
 from drillbench.face.cheek_vessels import (
     DT,
@@ -526,7 +526,7 @@ class Rules(unittest.TestCase):
         self.assertGreater(seen.warm[-1][1], 20)
 
 
-class Cuts(unittest.TestCase):
+class Lines(unittest.TestCase):
     """Where a film cuts through the skin under a beam."""
 
     @classmethod
@@ -540,6 +540,31 @@ class Cuts(unittest.TestCase):
         # Of two that are as long the one near the middle.
         near = 2.5, "injury", [0.5]
         self.assertEqual(height(self.patch, (0, 0.6), hurt[:2]), near)
+        # What lies beside the beam is told as well, if the cut is wide enough. At the
+        # rim of the patch it reaches farther to one side.
+        line = [(x, 1.5) for x in (-0.5, 0.5, 3.5, 4.5, 7.5)]
+        wide = (0, [-0.5, 0.5, 3.5]), (6, [0.5, 3.5, 4.5, 7.5]), (-6, [-0.5])
+        for x, seen in wide:
+            got = height(self.patch, (x, 0), line, line)
+            self.assertEqual(got, (1.5, "injury", seen), x)
+
+    def test_through_the_worst_injury_even_between_the_beams(self):
+        """Frost where the coolant of two places meets lies in none of the beams."""
+        places = [(4.4, 0.3), (-3.5, 2.5), (4.7, 0.8), (-3.7, -4.4)]
+        frost = [(0.5, -0.5), (-0.5, -0.5), (-6.5, -0.5)]
+        cuts = Cuts(self.patch, places, [frost, []])
+        self.assertEqual(cuts.at((4.4, 0.3)), (-0.5, "injury", [0.5]))
+        self.assertEqual(cuts.at((4.7, 0.8)), cuts.at((4.4, 0.3)))
+        for at in places[1], places[3]:
+            self.assertEqual(cuts.at(at), height(self.patch, at))
+        # Not without a word, nor if it is too far away.
+        self.assertNotEqual(height(self.patch, places[0], frost)[1], "injury")
+        far = Cuts(self.patch, places, [[(0.5, 7.5)]])
+        self.assertEqual({far.at(at)[1] for at in places} & {"injury"}, set())
+        # Two policies, each with its own.
+        both = Cuts(self.patch, places, [frost, [(-3.5, -0.5)]])
+        self.assertEqual(both.at((4.4, 0.3))[1], "injury")
+        self.assertEqual(both.at((-3.5, 2.5)), (-0.5, "injury", [-6.5, -3.5, -0.5]))
 
     def test_else_through_most_vessels(self):
         """Of some lines near the middle, the nearest one that meets most of them."""

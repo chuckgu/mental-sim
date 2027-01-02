@@ -27,7 +27,7 @@ def main():
     hurt = {}
     for record in stored.values():
         records.verify(record)
-        hurt.setdefault(record["case"], []).extend(record["summary"]["hurt_mm"])
+        hurt.setdefault(record["case"], []).append(record["summary"]["hurt_mm"])
     for name, record in stored.items():
         path = args.folder / f"{name}.film"
         if path.exists():

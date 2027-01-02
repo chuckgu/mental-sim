@@ -13,9 +13,9 @@ shots    for each shot an upright cut through its beam, with the light in it, an
          of all vessels how hot they are and on which side they are cooked;
 sights, heats   what the policy saw.
 
-A cut goes through the injury that the beam leaves, if it leaves one, and else through
-the vessels near its middle, for that is what a replay has to show. It need not be the
-worst place under a beam that hurts nobody.
+A cut goes through the injury in its beam, if there is one, and else through the vessels
+near the middle, for that is what a replay has to show. It need not be the worst place
+under a beam that hurts nobody.
 """
 
 from collections import Counter
@@ -37,6 +37,7 @@ ASIDE_MM = 1.5  # from the middle of the beam to a cut through vessels, at most
 LIT_MM = 2.5  # to both sides of the middle, where a vessel in the cut counts
 THICK_MM = 0.08  # of blood in the cut. Less is a vessel that is only grazed.
 SAME_MM = 1.0  # apart at most are two beams on the same place
+REACHES_MM = 5.0  # from the middle of a beam to frost that its coolant may have left
 STEP_X, STEP_Z = 2, 1  # cells of the cut that make one of the film
 LOW_C, STEP_C = -40.0, 0.75  # of one byte of temperature
 WHITE = 320.0  # of a byte for all the light that came
@@ -71,13 +72,22 @@ def row(patch, line):
     return j, *(int(round((v + SIZE_MM / 2) / patch.xy)) for v in (a, b))
 
 
-def height(patch, at, hurt=()):
+def span(x):
+    """From where to where a cut goes whose beam lands at `x`."""
+    half, edge = WIDE_MM / 2, SIZE_MM / 2 - 1e-6
+    x = min(max(x, half - edge), edge - half)
+    return x - half, x + half
+
+
+def height(patch, at, hurt=(), always=()):
     """On which height to cut through a beam that lands there, and what the cut shows:
-    the injury, where most of it lies in one line, or the vessels. Of an injury also the
-    square millimetres on that line."""
-    hurt = [h for h in hurt if math.dist(h, at) < PLAN.beam_mm / 2]
-    if hurt:
-        lines = Counter(y for _, y in hurt)
+    an injury in the beam, or one that it has to show `always`, where most of it lies in
+    one line. Else the vessels. Of an injury also the square millimetres in the cut."""
+    (a, b), beam = span(at[0]), PLAN.beam_mm / 2
+    hurt = [h for h in hurt if a - 0.01 < h[0] - 0.5 and h[0] + 0.5 < b + 0.01]
+    due = {h[1] for h in hurt if h in always or math.dist(h, at) < beam}
+    if due:
+        lines = Counter(y for _, y in hurt if y in due)
         line = min(lines, key=lambda y: (-lines[y], abs(y - at[1]), y))
         return line, "injury", sorted(x for x, y in hurt if y == line)
     cells = [(v + SIZE_MM / 2) / patch.xy for v in at]
@@ -94,6 +104,34 @@ def height(patch, at, hurt=()):
     if not often[best]:
         return at[1], "middle", []
     return float((c + best + 0.5) * patch.xy - SIZE_MM / 2), "vessels", []
+
+
+class Cuts:
+    """Where the film of an operation cuts through its places.
+
+    Coolant reaches farther than light. Where that of two places meets, skin can freeze
+    that lies in no beam. So the worst injury of every policy is shown at the place that
+    is nearest to it, even from outside the beam."""
+
+    def __init__(self, patch, places=(), hurt=()):
+        """`places` are where the shots land, and `hurt` is for every policy the square
+        millimetres that it injured, the worst one first."""
+        self.patch, self.made = patch, []
+        self.hurt = list(dict.fromkeys(tuple(h) for each in hurt for h in each))
+        self.worst = []
+        for worst in {tuple(each[0]) for each in hurt if each}:
+            near = min(places, key=lambda at: math.dist(at, worst), default=None)
+            if near and math.dist(near, worst) < REACHES_MM:
+                self.worst.append((near, worst))
+
+    def at(self, middle):
+        """Another shot on the same place is shown in the same cut."""
+        for there, found in self.made:
+            if math.dist(there, middle) < SAME_MM:
+                return found
+        always = [h for near, h in self.worst if math.dist(near, middle) < SAME_MM]
+        self.made.append((middle, height(self.patch, middle, self.hurt, always)))
+        return self.made[-1][1]
 
 
 def kinds(patch):
@@ -151,11 +189,11 @@ def glow(light, skin, line, j_cm2):
 class Filmed(Cheek):
     """The same operation under a second camera."""
 
-    def __init__(self, case, hurt=(), **more):
+    def __init__(self, case, places=(), hurt=(), **more):
         self.scenes, self.states, self.shots = [], [], []
-        self.hurt, self.cuts = hurt, []  # where it will be, and the cuts so far
         self.began_s, self.sprays_s = 0.0, []  # of the shot that is being given
         super().__init__(case, **more)
+        self.cuts = Cuts(self.skin.patch, places, hurt)
         rings = self.skin.damage()["wall"].samples
         self.rings = dict(segment=rings.segment, xyz_mm=rings.xyz_mm[:, ::2])
         self._scene()
@@ -189,14 +227,6 @@ class Filmed(Cheek):
         self._state()
         self._scene()
 
-    def _height(self, at):
-        """Another shot on the same place is shown in the same cut."""
-        for there, found in self.cuts:
-            if math.dist(there, at) < SAME_MM:
-                return found
-        self.cuts.append((at, height(self.skin.patch, at, self.hurt)))
-        return self.cuts[-1][1]
-
     def _keep(self, ms, heat, cooked, coldest):
         """Add cuts to the last shot."""
         last = self.shots[-1]
@@ -216,12 +246,10 @@ class Filmed(Cheek):
         last["cooked_walls"].append(cooked @ (1 << np.arange(cooked.shape[1])))
 
     def _light(self, beam, pulse_ms):
-        x, (y, through, places) = beam.center_mm[0], self._height(beam.center_mm)
-        half, edge = WIDE_MM / 2, SIZE_MM / 2 - 1e-6
-        x = min(max(x, half - edge), edge - half)
-        line = (x - half, y), (x + half, y)
+        y, through, injured = self.cuts.at(beam.center_mm)
+        line = tuple((x, y) for x in span(beam.center_mm[0]))
         pulse = self.skin.fire(beam, pulse_ms, section=line)
-        self.shots.append(dict(line=line, through=through, injured_mm=places))
+        self.shots.append(dict(line=line, through=through, injured_mm=injured))
         self.shots[-1]["lit_s"] = pulse.start_s
         self.shots[-1] |= dict(began_s=self.began_s, sprays_s=self.sprays_s)
         self.shots[-1] |= dict(ms=[], heat=[], cooked=[], frozen=[])
@@ -295,9 +323,11 @@ def command(row):
 
 def film(record, case, engine=None, hurt=(), **more):
     """Repeat a recorded operation and keep what a replay needs. The cuts go through its
-    injuries, and through those that other policies left in this patient, if told."""
-    hurt = dict.fromkeys(map(tuple, [*record["summary"]["hurt_mm"], *hurt]))
-    env = Filmed(case, hurt, engine=engine, **more)
+    injuries, and through those that other policies left in this patient, if told: for
+    each of them the `hurt_mm` of its summary."""
+    places = [row["at_mm"] for row in record["trace"] if row.get("given_j_cm2")]
+    hurt = [record["summary"]["hurt_mm"], *hurt]
+    env = Filmed(case, places, hurt, engine=engine, **more)
     album, seen = list(record["seen"]), dict(image=[], heat=[])
     for row in [*record["trace"], None]:
         o = env.observe()
