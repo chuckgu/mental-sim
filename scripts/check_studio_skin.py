@@ -15,7 +15,7 @@ WEB = Path(__file__).resolve().parents[1] / "web"
 APP = WEB / "studio/research"
 
 
-def film(*, previous=False):
+def film():
     """One fired shot after one withheld shot. Two pale pieces, only one stays shut."""
     head = dict(
         format="mental-sim.cheek-film/1",
@@ -28,12 +28,22 @@ def film(*, previous=False):
         step_c=0.75,
         white=320,
         burnt=0.5,
+        frozen=0.5,
         round=0.5,
         vessels=[dict(mm=0.25, points=[[-2, -2, 0.3], [2, -2, 0.3]])],
         segments=[[0, 0, 2], [0, 2, 4]],
-        scenes_s=[0, 1.32, 7.02],
+        scenes_s=[0, 1.32, 7.02, 12],
+        # Immediately before and after refill are two states of the same time.
+        states_s=[0, 1.32, 2.02, 7.02, 7.02],
         shots=[
-            dict(lit_s=1, line=[[-3, 1], [5, 1]], ms=[0, 20, 100], walls_ms=[20, 100])
+            dict(
+                lit_s=1,
+                line=[[-3, 1], [5, 1]],
+                ms=[0, 20, 100],
+                walls_ms=[20, 100],
+                sprays_s=[[0.88, 0.98], [1.02, 1.05]],
+                wet=[[-60, 4], [-20, 5], [0, 4], [20, 2], [50, 5], [160, 2], [257, 0]],
+            )
         ],
         trace=[
             dict(time_s=0.2, held=True, shot=dict(pulse_ms=6)),
@@ -42,7 +52,7 @@ def film(*, previous=False):
                 wet=True,
                 at_mm=[1, 1],
                 given_j_cm2=12,
-                shot=dict(pulse_ms=20, spray_ms=100, delay_ms=20),
+                shot=dict(pulse_ms=20, spray_ms=100, delay_ms=20, after_ms=30),
             ),
         ],
         arrays=[],
@@ -58,15 +68,14 @@ def film(*, previous=False):
     tissue[8:16, 92:100] = 3
     heat = np.full((3, 80, 200), 96, "u1")
     heat[1, tissue == 3] = 187
-    if not previous:
-        head["scenes_s"].append(12)
-        # Two states at the same time, immediately before and after refill.
-        head["states_s"] = [0, 1.32, 2.02, 7.02, 7.02]
     pictures = np.full((len(head["scenes_s"]), 160, 160, 3), [60, 85, 160], "u1")
     pictures[:, 0, 0, 2] += np.arange(len(pictures), dtype="u1")
-    count = len(head.get("states_s", head["scenes_s"]))
+    count = len(head["states_s"])
     burns = np.zeros((count, 16, 16), "u1")
-    burns[1 if previous else 2 :, 3, 4:9] = [0, 64, 127, 128, 255]
+    burns[2:, 3, 4:9] = [0, 64, 127, 128, 255]
+    frozen = np.zeros_like(burns)
+    frozen[1:, 5, 4:7] = [0, 127, 128]
+    frozen[2:, 3, 8] = 255  # Same square as the largest burn.
     around = np.zeros((count, 2), "u1")
     around[1:] = [127, 128]
     pale = np.ones_like(around)
@@ -77,6 +86,7 @@ def film(*, previous=False):
         around=around,
         pale=pale,
         burnt=burns,
+        frozen=frozen,
         pigment=np.full((160, 160), 20, "u1"),
         sights=np.array([]),
         heats=np.array([]),
@@ -116,10 +126,6 @@ def check(page):
         name = route.request.url.rsplit("/", 1)[-1]
         if name == "film":
             return route.fulfill(body=data, content_type="application/octet-stream")
-        if name == "previous":
-            return route.fulfill(
-                body=film(previous=True), content_type="application/octet-stream"
-            )
         if name == "page":
             return route.fulfill(
                 body="<!doctype html><html lang=en><body>", content_type="text/html"
@@ -144,6 +150,18 @@ def check(page):
     }""")
     js = page.evaluate
     assert js("view.film === film && film.arrays.rings[0] === -2000")
+    # The other column can grow after a film loads without changing the
+    # timeline's width. The labels and drawing must still share coordinates.
+    assert js("""async () => {
+      const c = view.canvas, panel = c.parentNode;
+      panel.style.height = "470px";
+      await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+      const resized = c.clientHeight === 470 && view.height === 470 &&
+        c.height === Math.floor(470 * view.renderer.getPixelRatio());
+      panel.style.height = "420px";
+      await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+      return resized && view.height === 420;
+    }""")
     assert js(
         "film.arrays.ring_segment instanceof Uint16Array && !film.arrays.sights.length"
     )
@@ -175,6 +193,7 @@ def check(page):
     assert js("!view.spray.visible && view.u.hand.value.equals(view.u.spot.value)")
     js("view.show(10.2)")
     assert js("!view.beam.visible")
+    assert js("view.spray.visible && view.u.wet.value===2")
     assert "100 °C" in page.locator(".view").inner_text()
     canvas = page.locator("canvas")
     hot = canvas.screenshot()
@@ -190,13 +209,19 @@ def check(page):
         )
 
     assert states(13.19) == [0, 0]
+    assert "Frostbite" not in page.locator(".view").inner_text()
     assert states(13.2) == [1, 2]
+    assert js("view.tags.get('frostbite').innerText") == "Frostbite"
+    assert js("view.frozen.map(c=>c.injury)") == [128]
+    assert "Frostbite area 1 mm²" in canvas.get_attribute("aria-description")
     assert states(20.19999) == [1, 2]
     assert "Burn" not in page.locator(".view").inner_text()
     assert states(20.2) == [1, 2]
     assert "Burn" in page.locator(".view").inner_text()
     assert js("view.burns.map(b => b.injury)") == [255, 128]
     assert "Burn area 2 mm²" in canvas.get_attribute("aria-description")
+    assert "Frostbite area 2 mm²" in canvas.get_attribute("aria-description")
+    assert js("view.frozen.map(c=>c.injury)") == [255, 128]
     assert js("view.tags.get('burn').textContent") == "Burn"
     assert js("view.u.photo.value.image.data[0]") == 161
     # At exactly the same time, compare the rendered top in five adjacent
@@ -213,7 +238,8 @@ def check(page):
         return pixel[2];
       };
       function blue(on){
-        if(on) t.image.data.set(saved); else t.image.data.fill(0);
+        t.image.data.fill(0);
+        if(on)for(let i=0;i<saved.length;i+=4)t.image.data[i]=saved[i];
         t.needsUpdate=true;
         view.paint();
         return [-3.5,-2.5,-1.5,-.5,.5].map(probe);
@@ -233,12 +259,7 @@ def check(page):
     js("view.show(10.2)")
     assert "Burn" not in page.locator(".view").inner_text()
     assert hot == canvas.screenshot()
-    js("async () => {view.load(await (await import('/skin.js')).read('/previous'))}")
-    assert states(13.19) == [0, 0]
-    assert states(13.2) == [1, 2]
-    assert "Burn" in page.locator(".view").inner_text()
-    assert states(70.2) == [0, 2]
-    js("view.load(film)")
+    check_injuries(page)
     # A seek or a replacement must settle an outstanding promise and prevent
     # any scheduled draw of the old operation from overwriting the new view.
     assert js("""async () => {
@@ -275,43 +296,7 @@ def check(page):
       view.frame=draw;
       return last===0 && seen.some(ms=>ms>0 && ms<20);
     }""")
-    # A requested spray may never arrive. Exercise both the command trace
-    # and the per-shot film header, including a later recorded start.
-    assert js("""async () => {
-      const head = structuredClone(film.head);
-      const row = head.trace.at(-1), shot = head.shots[0];
-      const wet = ms => {
-        view.show(10 + ms/100);
-        return view.u.wet.value;
-      };
-      row.shot.after_ms = 100;
-      row.cooled = false;
-      view.load({...film,head});
-      if (wet(200) !== 0) return false;
-      shot.after_ms = 35;
-      shot.cooled = true;
-      view.load({...film,head});
-      // At 170 ms the first film still covers the smaller second spray.
-      if (wet(175) !== 11.5 || Math.abs(wet(210) - 11.5/Math.sqrt(2)) > 1e-6) return false;
-      if (wet(404) <= 0 || wet(405) !== 0) return false;
-      row.wet = false;
-      view.load({...film,head});
-      if (wet(170) !== 0 || Math.abs(wet(187.5)-5.75)>1e-6) return false;
-      // Absolute times on the skin clock override all requested values.
-      shot.again_s = null;
-      view.load({...film,head});
-      if (wet(200) !== 0) return false;
-      shot.again_s = [1.185,1.2025];
-      view.load({...film,head});
-      if (wet(184) !== 0 || wet(186) <= 0 || !view.spray.visible || Math.abs(wet(300)-5.75)>1e-6) return false;
-      if (view.spray.visible) return false;
-      if (wet(402) <= 0 || wet(402.5) !== 0) return false;
-      view.show(11);
-      const job = view.show(13,null,{playing:true,rate:2});
-      await job;
-      return job instanceof Promise && view.u.wet.value>0 && !view.beam.visible
-          && view.sceneIndex===0 && view.stateIndex===0;
-    }""")
+    check_sprays(page)
     # The public player ends at the last command. This case burns only
     # in the referee's observation ten seconds after that command.
     js("""() => {
@@ -340,6 +325,117 @@ def check(page):
     assert not errors, errors
 
 
+def check_injuries(page):
+    """Read back the surface, including the same cell with both masks set."""
+    result = page.evaluate("""() => {
+      const masks = film.arrays;
+      function pixels(hot, cold) {
+        const burnt=masks.burnt.slice(), frozen=masks.frozen.slice();
+        burnt.fill(0); frozen.fill(0);
+        const index=2*256+3*16+8;
+        burnt[index]=hot;
+        frozen[index]=cold;
+        view.load({...film,arrays:{...masks,burnt,frozen}});
+        view.show(21);
+        const gl=view.renderer.getContext(), w=gl.drawingBufferWidth, h=gl.drawingBufferHeight;
+        const bytes=new Uint8Array(w*h*4);
+        gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,bytes);
+        const sample=(x,y) => {
+          const p=new view.T.Vector3(x,0,y).project(view.camera);
+          const at=4*(w*Math.floor(h*(p.y+1)/2)+Math.floor(w*(p.x+1)/2));
+          return [...bytes.slice(at,at+3)];
+        };
+        // The projected edge can run between two pixel centres.
+        const edge=x=>Math.min(...[0,.02,.04,.06,.08].map(d=>
+          sample(x ? 1-d : d,-4.24)[0]));
+        return {
+          marked:[view.burns.length,view.frozen.length],
+          center:sample(.5,-4.5), corner:sample(.18,-4.18),
+          left:edge(0), right:edge(1),
+          outside:sample(1.5,-4.5),
+        };
+      }
+      const samples=[pixels(0,0),pixels(0,127),pixels(0,128),pixels(255,0),pixels(255,128)];
+      view.load(film);
+      return samples;
+    }""")
+    plain, below, cold, hot, both = result
+    assert below == plain
+    assert cold["marked"] == [0, 1] and hot["marked"] == [1, 0]
+    assert both["marked"] == [1, 1]
+    assert cold["center"][2] > cold["center"][0] + 45
+    assert both["center"][2] > both["center"][0] + 45
+    assert cold["corner"] == plain["corner"]
+    assert both["corner"] == hot["corner"] != plain["corner"]
+    for pos in ("left", "right"):
+        assert both[pos] == hot[pos] < cold[pos] - 40
+    assert len({tuple(row["outside"]) for row in result}) == 1
+
+
+def check_sprays(page):
+    """Delivery and drying have different clocks. The request can be unfulfilled."""
+    page.evaluate("""() => {
+      const head=structuredClone(film.head), shot=head.shots[0];
+      function trial(sprays_s,wet) {
+        Object.assign(shot,{sprays_s,wet});
+        view.load({...film,head});
+      }
+      function check(ms, radius, spray=false, beam=false) {
+        view.show(10 + ms/100);
+        const actual=[view.u.wet.value,view.spray.visible,view.beam.visible];
+        if (Math.abs(radius-actual[0])>1e-6 || actual[1]!==spray || actual[2]!==beam)
+          throw Error('at '+ms+' ms got '+actual+' expected '+[radius,spray,beam]);
+      }
+      // No spray was commanded, then the can ran out although both were commanded.
+      const command=head.trace.at(-1).shot;
+      command.spray_ms=command.after_ms=0;
+      trial([],[]);
+      check(-15,0);check(10,0,false,true);check(25,0);
+      command.spray_ms=100;command.after_ms=50;
+      trial([],[]);
+      check(-50,0);check(5,0,false,true);check(45,0);
+      // Only the pre-spray reached the skin. Its film dries before the pulse.
+      trial([[.94,.96]],[[-50,2],[-40,3],[-10,0]]);
+      check(-61,0);check(-60,0,true);check(-55,1,true);
+      check(-40,3);check(-20,1);check(-10,0);check(0,0,false,true);check(25,0);
+      // One spray entirely after the light, with no wet skin during the light.
+      trial([[1.02,1.06]],[[40,4],[60,5],[190,0]]);
+      check(15,0,false,true);check(19.999,0,false,true);
+      check(20,0,true);check(30,2,true);check(60,5);check(125,2.5);check(191,0);
+      // Both jets. The measured radius changes throughout the pulse.
+      view.load(film);
+      check(-120,0,true);check(-90,2,true);check(-20,5);
+      check(0,4,false,true);check(10,3,false,true);
+      check(20,2,true);check(35,3.5,true);check(50,5);check(105,3.5);
+      check(160,2);check(257,0);check(300,0);
+      // Split the clip at board updates including the middle of a pulse.
+      // Compare endpoints and duration, independent of refresh rate.
+      const saved=view.slow;
+      function clips(ticks){
+        const times=[];
+        let duration=0;
+        view.slow=function(parts){
+          for (const {at,duration:ms} of parts) {
+            duration+=ms;
+            for (let i=0;i<=100;i++) times.push(at(i/100));
+          }
+        };
+        view.show(8);
+        for (const k of ticks)view.show(k,null,{playing:true});
+        if (Math.abs(duration-2500)>1e-6 || times[0]!==-120 ||
+            Math.abs(times.at(-1)-257)>1e-6 ||
+            times.some((x,i)=>i && x<times[i-1]-1e-6) ||
+            !times.some(x=>x>20 && x<50) || !times.some(x=>x>100 && x<257))
+          throw Error('missing or repeated part of clip '+duration);
+      }
+      clips([13]);
+      clips([9,10,10.1,10.2,10.4,11,12,13]);
+      view.slow=saved;
+      const job=view.show(14,null,{playing:true});
+      if(job)throw Error("coolant played again after the surface dried");
+    }""")
+
+
 def check_panels(page):
     """Two independent cameras, the labels of the real page and a late injury."""
     js = page.evaluate
@@ -357,8 +453,12 @@ def check_panels(page):
         {epidermis:"표피",dermis:"진피",fat:"지방",vessel:"혈관",coolant:"냉각제"});
       // A neighbouring square was already burnt when the beam came on.
       const burnt=film.arrays.burnt.slice();
-      for(let i=0;i<burnt.length;i+=256) burnt[i+5*16+11]=180;
-      other.load({...film,arrays:{...film.arrays,burnt}});
+      const frozen=film.arrays.frozen.slice();
+      for(let i=0;i<burnt.length;i+=256) {
+        burnt[i+5*16+11]=180;
+        frozen[i+5*16+11]=160;
+      }
+      other.load({...film,arrays:{...film.arrays,burnt,frozen}});
       for(const v of [view,other]){
         const panel=v.canvas.parentNode;
         const mode=document.createElement("p");
@@ -371,6 +471,8 @@ def check_panels(page):
     }""")
     assert js("view.renderer !== other.renderer && view.burns.length===0")
     assert js("other.tags.get('burn').innerText") == "화상"
+    assert js("other.tags.get('frostbite').innerText") == "냉동 손상"
+    assert "냉동 손상 면적 1 mm²" in js("other.canvas.getAttribute('aria-description')")
     assert js("other.tags.get('coolant').innerText") == "냉각제"
     assert js("view.tags.get('peak').innerText").startswith("Epidermis")
     # A semi-transparent dark tag over pure white is the worst contrast
@@ -443,4 +545,4 @@ if __name__ == "__main__":
         )
         check(browser.new_page())
         browser.close()
-    print("OK cheek film, cut, pulse, refill and reduced motion")
+    print("OK cheek film, sprays, drying, burn and frostbite, cut, pulse, refill and reduced motion")
