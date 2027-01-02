@@ -1,12 +1,11 @@
 """An outside policy for cheek-vessels/1. It needs Python 3.10 and nothing else.
 
 On every nest of vessels it tries a weak shot first and sees from the heat how warm
-the skin gets. Then every nest gets a strong one, and after that each of them another.
-Before a strong shot it looks at the heat that is left. There is no light unless coolant
-has come, and more coolant follows the light. While the skin is too cold for coolant it
-waits. What still is red ten seconds later gets two more, with more light. If the skin
-does not stand more, four are enough, for others like them would only burn. Replace
-`steps`.
+the skin gets. Then every nest gets a strong one. What still is red ten seconds later
+gets another, with more light. Before a strong shot it looks at the heat that is left.
+There is no light unless coolant has come, and more coolant follows the light. While the
+skin is too cold for coolant it waits. If the skin does not stand more light, four shots
+are enough, for others like them would only burn. Replace `steps`.
 """
 
 import argparse
@@ -51,7 +50,7 @@ class Skin:
         pixel = hello["image"]["pixel_mm"]
         ink = [-math.log(max(v, 1e-3)) for v in numbers(text)]
         blue, green, red = (ink[k::colours] for k in range(3))
-        # Pigment leaves no trace here, and the brown blood of closed vessels hardly any.
+        # Pigment leaves no trace here, and the brown blood of closed vessels little.
         blood = [-0.35 * b + g - 0.50 * r for b, g, r in zip(blue, green, red)]
         brown = [0.26 * b - 0.65 * g + 1.20 * r for b, g, r in zip(blue, green, red)]
 
@@ -194,9 +193,9 @@ class Careful:
         for place in todo:  # before any coolant comes, for that changes the skin
             yield from self.go(*place)
             burns[place] = yield from self.burning(place)
-        for turn in range(5):
+        for turn in range(10):
             shots = sum(map(len, had.values()))
-            for place in todo * 2:  # all of them once, and then once more
+            for place in todo:
                 yield from self.go(*place)
                 warmest = yield from self.feel(place, rest_c)
                 left = 1 - max(warmest - rest_c, 0.0) / LOST_C
@@ -217,7 +216,7 @@ class Careful:
                 yield dict(look=left < 0.15)
             now = Skin(self.hello, self.obs["image"])
             todo = [p for p in todo if self.still(now, p)]
-        pale = sum(now.red) < 0.25 * sum(self.skin.red)
+        pale = sum(now.red) < 0.2 * sum(self.skin.red)
         yield dict(report="done" if pale else "handoff")
 
     def still(self, now, place):

@@ -119,8 +119,8 @@ class Skin:
         burnt = hit & (share + net >= (1.0 if self.coolant.active else 0.6))
         cell = burnt.reshape(16, 5, 16, 5).mean((1, 3))
         self.hurt = np.maximum(self.hurt, cell)
-        # By the time that a robot sees its warmth two thirds of it are gone.
-        self.now, self.left = 3.2 * share, self.left + 0.2 * share
+        # By the time that a robot sees its warmth two thirds of `now` are gone.
+        self.now, self.left = 1.77 * share, self.left + 0.2 * share
         near = np.hypot(*(self.at - beam.center_mm).T) < 3.2
         self.hits[near & (beam.fluence_j_cm2 >= self.closes)] += 1
         self.clot |= near & (beam.fluence_j_cm2 >= 6)
@@ -143,8 +143,7 @@ class Skin:
 
     def surface_c(self, depth_um=None):
         r = policy.RATES
-        warm = np.maximum(r.warm_c * self.now, r.heat_c * self.left)
-        return 33.0 + warm - self.cold
+        return 33.0 + r.warm_c * self.now + r.heat_c * self.left - self.cold
 
     def damage(self):
         none = np.zeros((16, 16))
@@ -483,9 +482,9 @@ class Robots(unittest.TestCase):
 
     def test_the_warmth_of_the_skin_sets_the_dose(self):
         """Five shots soon after one another. At the same dose the skin burns."""
-        case = Case(pigment=0.02)
-        rates = policy.Rates(enough=20.0)
-        robot = partial(policy.Robot, rates, quick=5, stop=False)
+        case = Case(pigment=0.02, clot_s=0.1)
+        rates = policy.Rates(enough=20.0, clot_s=0.2, least=8.0)
+        robot = partial(policy.Robot, rates, stop=False)
         got = play(episode(case, times=5), robot(feel=False))
         self.assertEqual(got["verdict"], "burned")
         env = episode(case, times=5, closes=9.0)
@@ -504,21 +503,22 @@ class Robots(unittest.TestCase):
         for now, then in zip(at, at[1:]):
             self.assertGreater(math.dist(now, then), policy.EDGE_MM)
         enough = policy.RATES.enough
-        doses = np.array([b.fluence_j_cm2 for b in beams]) / enough
-        np.testing.assert_allclose(doses, [1] * 4 + [policy.MORE] * 4, atol=1e-3)
+        doses = np.array([b.fluence_j_cm2 for b in beams])
+        most = [min(enough * policy.MORE**n, PLAN.most_j_cm2) for n in range(4)]
+        np.testing.assert_allclose(doses, np.repeat(most, 2), atol=0.01)
 
     def test_it_shoots_again_only_where_the_blood_came_back(self):
-        """A weak shot and two quick ones on each of two places, and more only if it
-        takes more."""
-        for times, rounds in (2, 1), (4, 2), (5, 3):
+        """A weak shot and a strong one on each of two places, and more only if it takes
+        more."""
+        for times in 1, 2, 3:
             env = episode(Case(pigment=0.01), times=times)
             self.assertEqual(play(env, policy.Robot())["verdict"], "closed")
-            self.assertEqual(len(env.skin.fired), 2 + rounds * 2 * 2)
+            self.assertEqual(len(env.skin.fired), 2 + 2 * times)
 
     def test_a_pale_vessel_is_not_a_closed_one(self):
         env = episode(Case(pigment=0.02), times=4)
         self.assertEqual(play(env, policy.Robot(wait=False))["verdict"], "partly")
-        self.assertEqual(len(env.skin.fired), 2 + 2 * 2)
+        self.assertEqual(len(env.skin.fired), 2 + 2)
 
     def test_it_hands_over_what_it_cannot_close(self):
         env = episode(Case(pigment=0.02), closes=30.0)
@@ -529,7 +529,7 @@ class Robots(unittest.TestCase):
         """Four shots on a place, and more only where the skin stands more light."""
         for pigment, robot, most in (
             (0.02, policy.Robot(), 4),
-            (0.01, policy.Robot(), 8),  # twice 15.5, twice 17.8 and then 20 J/cm2
+            (0.01, policy.Robot(), 6),  # 15.5, 17.8 and then 20 J/cm2
             (0.02, policy.Robot(stop=False), 10),
         ):
             env = episode(Case(pigment=pigment), times=99)
@@ -608,7 +608,7 @@ class Instructions(unittest.TestCase):
         return {name for name, t in told.items() if t["broken"]}, told
 
     def test_one_robot_keeps_them_all(self):
-        mole = Case(pigment=0.02, coolant=2, spots=(MOLE,))
+        mole = Case(pigment=0.02, coolant=3, spots=(MOLE,))
         broken, told = self.broken(mole, policy.Robot())
         self.assertEqual(broken, set())
         self.assertEqual(told.keys(), RULES.keys())
@@ -641,14 +641,13 @@ class Instructions(unittest.TestCase):
             self.assertEqual(told["stop"]["value"], 10 if broken else 4)
 
     def test_who_does_not_wait_freezes_the_skin(self):
-        for name, broken, verdict in (
-            ("tested", set(), "closed"),
-            ("no_warm", {"cold"}, "frozen"),
-        ):
-            env = episode(Case(pigment=0.02), chills=0.3)
-            end = play(env, policy.POLICIES[name]())
+        """Here the next shot on a place comes soon after the last."""
+        soon = policy.Rates(clot_s=1.0)
+        for warm, verdict in (True, "closed"), (False, "frozen"):
+            env = episode(Case(pigment=0.02, clot_s=0.5), chills=0.3)
+            end = play(env, policy.Robot(soon, warm=warm))
             told = measure(env.trace, end["looked_s"], [])
-            self.assertEqual({k for k, t in told.items() if t["broken"]}, broken)
+            self.assertEqual(told["cold"]["broken"], not warm)
             self.assertEqual(end["verdict"], verdict)
 
     def test_about_the_same_light_on_the_same_skin(self):
